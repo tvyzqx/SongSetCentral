@@ -53,6 +53,7 @@ class ChordProDocument {
     final sections = <ChordProSection>[];
     var current = ChordProSection(kind: 'verse', label: null, lines: []);
     var hasCurrentContent = false;
+    var inTab = false;
 
     void flush() {
       if (hasCurrentContent && current.lines.isNotEmpty) {
@@ -62,6 +63,26 @@ class ChordProDocument {
 
     for (final rawLine in source.split('\n')) {
       final line = rawLine.trimRight();
+
+      // Inside a tab environment every line is verbatim (monospace, no chord
+      // parsing, blank lines kept) until the matching end directive.
+      if (inTab) {
+        final end = _directivePattern.firstMatch(line.trim());
+        if (end != null &&
+            _sectionEnd.contains(end.group(1)!.trim().toLowerCase())) {
+          flush();
+          current = ChordProSection(kind: 'verse', label: null, lines: []);
+          hasCurrentContent = false;
+          inTab = false;
+          continue;
+        }
+        current.lines.add(
+          ChordProLine(segments: [ChordProSegment(chord: null, text: line)]),
+        );
+        hasCurrentContent = true;
+        continue;
+      }
+
       if (line.trim().startsWith('#')) continue;
 
       final directive = _directivePattern.firstMatch(line.trim());
@@ -70,12 +91,14 @@ class ChordProDocument {
         final value = directive.group(2)?.trim() ?? '';
         if (_sectionStart.containsKey(name)) {
           flush();
+          final kind = _sectionStart[name]!;
           current = ChordProSection(
-            kind: _sectionStart[name]!,
+            kind: kind,
             label: value.isEmpty ? null : value,
             lines: [],
           );
           hasCurrentContent = true;
+          inTab = kind == 'tab';
         } else if (_sectionEnd.contains(name)) {
           flush();
           current = ChordProSection(kind: 'verse', label: null, lines: []);
@@ -214,6 +237,14 @@ class ChordProLine {
   final List<ChordProSegment> segments;
   final bool isComment;
   final String? comment;
+
+  /// Reconstructs the line's source text (chords back in brackets). Used for
+  /// verbatim monospace rendering of tab/notation lines.
+  String get rawText => isComment
+      ? (comment ?? '')
+      : segments
+          .map((s) => (s.chord != null ? '[${s.chord}]' : '') + s.text)
+          .join();
 }
 
 /// A run of lyric [text] optionally preceded by a [chord] sitting above it.

@@ -93,6 +93,18 @@ void main() {
       expect(doc.sections, hasLength(2));
     });
 
+    test('keeps tab environments verbatim, including blank lines', () {
+      const src = '{sot}\ne|--0--2--|\nB|--1--3--|\n\nB|--4--|\n{eot}';
+      final doc = ChordProDocument.parse(src);
+      expect(doc.sections, hasLength(1));
+      final tab = doc.sections.first;
+      expect(tab.kind, 'tab');
+      // 3 content lines + 1 blank line preserved.
+      expect(tab.lines, hasLength(4));
+      expect(tab.lines.first.rawText, 'e|--0--2--|');
+      expect(tab.lines[2].rawText, '');
+    });
+
     test('transposes every chord in the document', () {
       final doc = ChordProDocument.parse('[G]hi [Am]there').transposed(2);
       final segs = doc.sections.first.lines.first.segments;

@@ -49,14 +49,21 @@ class ChordProView extends StatelessWidget {
         for (final section in document.sections) ...[
           _SectionHeader(section: section, stageMode: stageMode),
           const SizedBox(height: AppTokens.space4),
-          for (final line in section.lines)
-            _Line(
-              line: line,
-              lyricStyle: lyricStyle,
-              chordStyle: chordStyle,
-              showChords: showChords,
-              mutedColor: context.palette.muted,
-            ),
+          if (section.kind == 'tab')
+            _TabSection(
+              section: section,
+              fontScale: fontScale,
+              color: lyricColor,
+            )
+          else
+            for (final line in section.lines)
+              _Line(
+                line: line,
+                lyricStyle: lyricStyle,
+                chordStyle: chordStyle,
+                showChords: showChords,
+                mutedColor: context.palette.muted,
+              ),
           const SizedBox(height: AppTokens.space16),
         ],
       ],
@@ -97,6 +104,37 @@ class _SectionHeader extends StatelessWidget {
       'tab' => 'Tab',
       _ => null,
     };
+  }
+}
+
+/// Renders a tab/notation section verbatim in a horizontally scrollable
+/// monospace block so ASCII alignment is preserved.
+class _TabSection extends StatelessWidget {
+  const _TabSection({
+    required this.section,
+    required this.fontScale,
+    required this.color,
+  });
+
+  final ChordProSection section;
+  final double fontScale;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = section.lines.map((l) => l.rawText).join('\n');
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Text(
+        text,
+        style: TextStyle(
+          fontFamily: 'monospace',
+          fontSize: 14 * fontScale,
+          height: 1.3,
+          color: color,
+        ),
+      ),
+    );
   }
 }
 

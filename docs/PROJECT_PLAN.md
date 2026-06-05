@@ -180,7 +180,7 @@ Each table includes `SyncColumns`. Core entities:
 - [x] `main.dart` / `app.dart` wired (riverpod scope, theme, locale, router)
 - [x] `flutter analyze` clean (0 issues) + smoke test passing + first commit pushed
 
-### Phase 1 — Song Management  `[~]`
+### Phase 1 — Song Management  `[x]`
 - [x] Song list (search, filter by favorite, sort by title/artist/recent/difficulty)
 - [x] Song detail view (per-instrument views: all/guitar/piano/voice/bass/drums)
 - [x] Song CRUD + metadata editor (title, artist, composer, lyricist, key, bpm,
@@ -192,17 +192,21 @@ Each table includes `SyncColumns`. Core entities:
 - [x] Tags UI + tag filtering (create tag, assign in editor, filter bar on library)
 - [x] Sections structure editor (quick-insert toolbar inserts section labels,
   chord brackets & comments; parser derives sections from them)
-- [~] Smart collections + grid view + full-text — grid view ✅, full-text ✅
-  (lyrics-aware, markup-stripped, multi-term AND); smart collections pending
+- [x] Smart collections + grid view + full-text — grid view ✅, full-text ✅
+  (lyrics-aware, markup-stripped, multi-term AND), smart collections ✅
+  (All/Recent/Learning/Stage-ready)
 
 ### Phase 2 — Smart Song Editor  `[~]`
 - [x] ChordPro parser/renderer (canonical format)
 - [x] Chord-over-lyrics editor with live preview (quick-insert toolbar +
   segmented edit/preview toggle)
 - [x] Transpose/capo engine + Nashville numbers
-- [ ] Tab editor, basic notation, dynamics/repeats/jumps
-- [ ] Inline comments
-- [ ] Real-time collaborative editing
+- [~] Tab editor, basic notation, dynamics/repeats/jumps — tab/notation
+  sections render verbatim in monospace; structured tab *editing* + dynamics
+  markup still pending
+- [x] Inline comments (song-scoped discussion tab; per-section/line anchoring
+  arrives with the collaborative editor)
+- [ ] Real-time collaborative editing (needs Supabase sync — Phase 8)
 
 ### Phase 3 — Import / Export  `[ ]`
 - [ ] Import: ChordPro, TXT, PDF, image, audio, MIDI, MusicXML, Guitar Pro
@@ -294,6 +298,17 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-05
+
+**Phase 2 continued ✅ (2026-06-05, session 3)**
+- Inline comments: Comments tab on the song detail view (`song_comments_tab`)
+  backed by the `song_comments` table — add, resolve/reopen, delete; repo gains
+  watch/add/setResolved/delete; tab bar made scrollable for the 4th tab.
+- Verbatim tab rendering: `{sot}…{eot}` environments parse line-for-line
+  (no chord splitting, blank lines kept) and render in a scrollable monospace
+  block; added `ChordProLine.rawText`.
+- Smart collections: dynamic library selector (All/Recent/Learning/Stage-ready)
+  from recency + mastery — completes the last Phase 1 item.
+- `flutter analyze` clean; **25 unit tests passing**. Phase 1 now fully done.
 
 **Phase 1 finished + Phase 2 editor core ✅ (2026-06-05, session 2)**
 - ChordPro editor (`widgets/chordpro_editor.dart`): quick-insert chips for chord

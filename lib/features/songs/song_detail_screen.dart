@@ -401,13 +401,18 @@ class _OverflowMenu extends ConsumerWidget {
     return PopupMenuButton<String>(
       icon: const Icon(LucideIcons.moreVertical),
       onSelected: (value) async {
-        if (value == 'export_cho' || value == 'export_pdf') {
+        if (value == 'export_cho' ||
+            value == 'export_pdf' ||
+            value == 'export_pdf2') {
           final song = await ref.read(songRepositoryProvider).getSong(songId);
           if (song == null) return;
-          if (value == 'export_cho') {
-            await shareChordPro(song);
-          } else {
-            await shareSongPdf(song);
+          switch (value) {
+            case 'export_cho':
+              await shareChordPro(song);
+            case 'export_pdf':
+              await shareSongPdf(song);
+            case 'export_pdf2':
+              await shareSongPdf(song, columns: 2);
           }
           return;
         }
@@ -453,6 +458,16 @@ class _OverflowMenu extends ConsumerWidget {
               const Icon(LucideIcons.fileDown, size: 18),
               const SizedBox(width: 8),
               Text(l10n.songExportPdf),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 'export_pdf2',
+          child: Row(
+            children: [
+              const Icon(LucideIcons.columns, size: 18),
+              const SizedBox(width: 8),
+              Text(l10n.songExportPdf2),
             ],
           ),
         ),

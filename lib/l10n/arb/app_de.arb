@@ -136,6 +136,7 @@
   "songExport": "Export",
   "songExportChordPro": "ChordPro exportieren",
   "songExportPdf": "PDF exportieren",
+  "songExportPdf2": "PDF exportieren (2-spaltig)",
   "songExported": "Exportiert.",
 
   "importFile": "Datei importieren (ChordPro / TXT)",

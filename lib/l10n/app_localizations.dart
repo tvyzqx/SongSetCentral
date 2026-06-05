@@ -818,6 +818,12 @@ abstract class AppLocalizations {
   /// **'Export PDF'**
   String get songExportPdf;
 
+  /// No description provided for @songExportPdf2.
+  ///
+  /// In en, this message translates to:
+  /// **'Export PDF (2 columns)'**
+  String get songExportPdf2;
+
   /// No description provided for @songExported.
   ///
   /// In en, this message translates to:

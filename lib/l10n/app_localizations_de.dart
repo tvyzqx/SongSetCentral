@@ -375,6 +375,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get songExportPdf => 'PDF exportieren';
 
   @override
+  String get songExportPdf2 => 'PDF exportieren (2-spaltig)';
+
+  @override
   String get songExported => 'Exportiert.';
 
   @override

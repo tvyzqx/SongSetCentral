@@ -1,0 +1,61 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:songsetcentral/features/home/home_shell.dart';
+import 'package:songsetcentral/features/practice/practice_screen.dart';
+import 'package:songsetcentral/features/settings/profile_screen.dart';
+import 'package:songsetcentral/features/songs/songs_screen.dart';
+import 'package:songsetcentral/features/workspaces/workspaces_screen.dart';
+
+final _rootKey = GlobalKey<NavigatorState>();
+
+/// Top-level router. Uses a [StatefulShellRoute] so each tab keeps its own
+/// navigation stack. Feature routes are nested under their branch as the app
+/// grows (see PROJECT_PLAN.md phases).
+final appRouterProvider = Provider<GoRouter>((ref) {
+  return GoRouter(
+    navigatorKey: _rootKey,
+    initialLocation: '/songs',
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            HomeShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/songs',
+                builder: (context, state) => const SongsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/practice',
+                builder: (context, state) => const PracticeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/collaborate',
+                builder: (context, state) => const WorkspacesScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/profile',
+                builder: (context, state) => const ProfileScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+});

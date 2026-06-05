@@ -1,0 +1,316 @@
+# SongSetCentral — Master Project Plan & Progress Tracker
+
+> **Living document.** This is the single source of truth for the build. Update the
+> checkboxes and the "Current Status" section at the end of every working session so
+> any future session can resume without context loss.
+>
+> Legend: `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked
+
+---
+
+## 1. Vision
+
+SongSetCentral is the all-in-one platform for musicians, bands and choirs. It unifies
+songbook, practice assistant, band/choir management, communication and event
+organization into one app that accompanies a piece of music through its full lifecycle:
+
+**receive → practice → collaborate → rehearse → perform → reflect**
+
+Target users: bands, choirs, music associations, worship teams, music schools, solo
+artists, ensembles, orchestras, project groups.
+
+We are **not** building an MVP. We build the full feature set, structured cleanly so it
+can be implemented across many sessions.
+
+---
+
+## 2. Tech Stack & Architecture (locked-in)
+
+Mirrors the proven stack of the sibling app `packalong` (same monorepo).
+
+| Concern | Choice |
+|---|---|
+| Framework | Flutter 3.41.x / Dart 3.11.x |
+| State management | `flutter_riverpod` ^3 |
+| Routing | `go_router` ^17 |
+| Local DB (offline-first) | `drift` (SQLite) + `SyncColumns` mixin |
+| Multi-user sync | `supabase_flutter` (realtime, RLS, roles) |
+| Single-user sync | WebDAV + Files app / Storage Access Framework |
+| Localization | Flutter `gen-l10n` via ARB (`de`, `en`) |
+| Typography | `google_fonts` |
+| Icons | `lucide_icons` + Material |
+| Animation | `flutter_animate` |
+| Charts | `fl_chart` |
+| AI | Anthropic Claude API (server-proxied) |
+
+**Architecture: feature-first.**
+
+```
+lib/
+  main.dart
+  app.dart
+  core/            # cross-cutting: theme, tokens, routing, models, widgets, supabase, locale, ai, audio
+  db/              # drift database + tables (offline-first, sync columns)
+  features/<name>/ # one folder per domain feature (screens, providers, repos, widgets)
+  l10n/arb/        # localization sources
+```
+
+**Principles**
+- Offline-first: every read/write hits local drift first; sync reconciles in background.
+- Each table carries `SyncColumns` (origin, userId, timestamps, dirty, deleted).
+- ChordPro is the **canonical internal song format** (industry standard, lossless import/export).
+- Repositories wrap drift; Riverpod providers expose state; screens stay thin.
+- Design system first: never hardcode colors/spacing — use `AppColors`/`AppTokens`.
+
+---
+
+## 3. Design Direction — "Spotlight"
+
+Modern, music-forward, premium. Dark-first (musicians live on stage and in dim rooms),
+with a polished light mode. Glassmorphism, expressive large type, fluid micro-interactions,
+waveform/equalizer motifs, gradient accents that evoke stage lighting.
+
+**Proposed brand palette** (refine in `core/theme.dart`):
+
+- Base (dark): midnight `#0B0B16` → surface `#15151F`
+- Primary: electric violet `#7C5CFF`
+- Accent: cyan `#33E1ED` (gradient violet→cyan = "stage light")
+- Secondary accent: magenta `#FF5CA8` (energy/highlights, practice streaks)
+- Success `#3BC39E` · Warning `#F0B85B` · Danger `#F07B8A`
+
+Signature UI elements:
+- Glass cards over a subtle animated gradient background.
+- Gradient text for titles (violet→cyan).
+- "Stage Mode": true-black OLED theme, huge type, high contrast.
+- Waveform + chord-diagram visual language throughout.
+
+> Brand colors are intentionally easy to swap — confirm/redirect with the user early.
+
+---
+
+## 4. Feature Improvements Beyond the Spec (our additions)
+
+These extend the original idea and are folded into the phases below:
+
+1. **Built-in Tuner** (chromatic + instrument presets) and **Metronome** (accents,
+   polyrhythm, subdivisions, tap-tempo, setlist-linked tempos).
+2. **Practice gamification**: streaks, XP, levels, badges, weekly goals, optional
+   workspace leaderboards.
+3. **Smart Setlist Builder**: analyze key flow (circle of fifths), energy/tempo curve,
+   total duration with changeover buffers; flag awkward key jumps; encore pool.
+4. **Real-time page-sync ("Follow the Leader")**: one performer scrolls, the whole band's
+   devices follow live during a gig.
+5. **Real-time collaborative song editing** (Google-Docs-style for chord sheets).
+6. **Advanced audio practice**: tempo/pitch-independent slow-down (time-stretch), A/B
+   loop, count-in, EQ, AI stem separation ("mute my part" / "solo my part").
+7. **Transpose/Capo engine**: per-instrument transposition, smart capo suggestions,
+   Nashville Number System view.
+8. **AI suite (Claude)**: audio→chords, sheet-photo OCR→ChordPro, transposition,
+   leadsheet generation, harmony/2nd-voice generation, setlist analysis, auto practice
+   plans, "explain this progression".
+9. **Availability polling** (Doodle-style) for rehearsals + RSVP for events.
+10. **Calendar integration**: ICS export/subscribe, system calendar, Google Calendar.
+11. **Home-screen widgets**: next event, today's practice, current streak.
+12. **Accessibility**: dyslexia-friendly font option, large-text stage mode, high
+    contrast, full screen-reader support.
+13. **Cross-device handoff** + QR/link workspace join.
+14. **Professional PDF/print export** (multi-column chord sheets, setlist run sheets).
+15. **Backup/restore** + selectable sync backend (local-only / own cloud / shared workspace).
+
+---
+
+## 5. Domain / Data Model (drift tables)
+
+Each table includes `SyncColumns`. Core entities:
+
+**Songs domain**
+- `songs` — metadata (title, artist, composer, lyricist, copyright, language, key, bpm,
+  genre, difficulty, duration, tags), canonical ChordPro body.
+- `song_versions` — versioning (original, acoustic, choir, band, christmas…); diffable.
+- `song_sections` — structured sections (intro, verse, chorus…) with order + repeats.
+- `song_attachments` — pdf/audio/midi/video/image/leadsheet/link blobs (file refs).
+- `song_voices` — choir voices (SATB+) each with own notes/audio/exercises.
+- `song_comments` — inline discussion anchored to sections/lines.
+- `tags`, `song_tags`.
+
+**Practice domain**
+- `practice_sessions` — per-song, duration, tempo, mode, score.
+- `practice_stats` — aggregates per song/instrument; mastery level.
+- `practice_plans` / `practice_plan_items` — generated training plans.
+- `practice_goals`, `achievements`, `streaks` (gamification).
+- `loop_markers` — saved A/B loops & smart-loop hot spots.
+
+**Collaboration domain**
+- `workspaces` (band/choir/ensemble) — the org unit.
+- `workspace_members` — membership + role.
+- `roles` / permissions (admin, leader, editor, member, guest).
+- `chat_channels`, `chat_messages` (group chat, event chat, song discussion).
+- `notifications`.
+
+**Events & rehearsals**
+- `events` — date/time/location, meeting point, contact, logistics (clothing,
+  equipment, travel, parking, catering).
+- `event_rsvps` — yes/maybe/no.
+- `setlists`, `setlist_items` (ordered, with timing).
+- `event_documents`.
+- `rehearsals` — agenda, song selection, goals.
+- `rehearsal_notes`, `tasks` (assignable to-dos).
+- `availability_polls`, `availability_responses`.
+
+**Sync/infra**
+- `sync_state`, `outbox` (pending mutations), `attachments_cache`.
+
+---
+
+## 6. Phased Implementation Plan
+
+### Phase 0 — Foundation & Structure  `[x]`
+- [x] Create Flutter project (org `app.tvelope`, name `songsetcentral`, all platforms)
+- [x] Git init + remote `github.com/tvyzqx/SongSetCentral`
+- [x] Write this master plan
+- [x] Configure `pubspec.yaml` with full dependency set + assets/fonts
+- [x] Scaffold full directory structure (core + features + db) with placeholders
+- [x] Core theme + design tokens ("Spotlight" palette, light + dark + stage)
+- [x] Core reusable widgets (GlassCard, AppButton, GradientText, EmptyState, GradientBackground)
+  — _remaining (AppFab, section cards, shimmer, etc.) added on demand per feature_
+- [x] go_router skeleton with shell + bottom nav (Songs / Practice / Collaborate / Profile)
+- [x] drift database skeleton + `SyncColumns` mixin + 26 tables across all domains
+- [x] l10n setup (de/en) + `l10n.yaml`
+- [x] Supabase config + bootstrap (env + prefs)
+- [x] `main.dart` / `app.dart` wired (riverpod scope, theme, locale, router)
+- [x] `flutter analyze` clean (0 issues) + smoke test passing + first commit pushed
+
+### Phase 1 — Song Management  `[ ]`
+- [ ] Song list (search, filter, sort, tags, smart collections, grid/list)
+- [ ] Song detail view (per-instrument views: guitar/piano/voice/bass/drums)
+- [ ] Song CRUD + metadata editor
+- [ ] Song sections / structure editor
+- [ ] Versioning (create, switch, diff, restore)
+- [ ] Attachments (pdf/audio/midi/video/image/links) attach/view
+- [ ] Tags + full-text search
+
+### Phase 2 — Smart Song Editor  `[ ]`
+- [ ] ChordPro parser/renderer (canonical format)
+- [ ] Chord-over-lyrics editor with live preview
+- [ ] Transpose/capo engine + Nashville numbers
+- [ ] Tab editor, basic notation, dynamics/repeats/jumps
+- [ ] Inline comments
+- [ ] Real-time collaborative editing
+
+### Phase 3 — Import / Export  `[ ]`
+- [ ] Import: ChordPro, TXT, PDF, image, audio, MIDI, MusicXML, Guitar Pro
+- [ ] AI import (audio/photo → chords/lyrics/structure/key/bpm)
+- [ ] Export: PDF (pro layouts), ChordPro, MIDI, MusicXML, offline packages
+
+### Phase 4 — Performance / Stage Mode  `[ ]`
+- [ ] Stage view (large type, high contrast, OLED dark, configurable)
+- [ ] Auto-scroll (manual / BPM / timed)
+- [ ] Bluetooth foot pedal support
+- [ ] Performance helpers (announcements, changeover notes, capo/instrument reminders)
+- [ ] "Follow the Leader" real-time page sync
+- [ ] Setlist playback navigation
+
+### Phase 5 — Practice Studio  `[ ]`
+- [ ] Practice session runner + timer
+- [ ] Loop mode (A/B), smart loop (hard-spot detection)
+- [ ] Speed trainer (gradual tempo ramp)
+- [ ] Audio engine: time-stretch slow-down, count-in, EQ
+- [ ] Built-in Metronome
+- [ ] Built-in Tuner
+- [ ] Live feedback (pitch/intonation/rhythm via mic) — vocals + instruments
+- [ ] Stem separation ("mute/solo my part") via AI
+- [ ] Progress analysis (charts, success/error rate, mastery)
+- [ ] Gamification (streaks, XP, badges, goals)
+- [ ] AI practice plan generator
+
+### Phase 6 — Workspaces, Roles & Collaboration  `[ ]`
+- [ ] Workspace CRUD (band/choir/ensemble/school/project)
+- [ ] Membership + roles & permissions enforcement
+- [ ] Invite via QR / link / email
+- [ ] Choir voices (SATB+): per-voice notes/audio/exercises + mixes
+  (own only / own loud / all / piano accompaniment)
+- [ ] Group chat, event chat, song discussions
+- [ ] Notifications (push + in-app)
+
+### Phase 7 — Events & Rehearsals  `[ ]`
+- [ ] Event management (date/time/location/logistics/contacts)
+- [ ] RSVP (yes/maybe/no)
+- [ ] Setlist builder + Smart Setlist (key/energy/duration analysis)
+- [ ] Event documents (run sheets, stage plans, PDFs)
+- [ ] Rehearsal planning (agenda, song selection, goals)
+- [ ] Rehearsal follow-up (insights, tasks, open points)
+- [ ] Task management (assignable to-dos)
+- [ ] Availability polls
+- [ ] Calendar integration (ICS / system / Google)
+
+### Phase 8 — Sync, Offline & Settings  `[ ]`
+- [ ] Supabase realtime sync + conflict resolution + outbox
+- [ ] WebDAV single-user sync (Nextcloud/ownCloud/Synology/NAS)
+- [ ] Offline package management + attachment caching
+- [ ] Sync status UI
+- [ ] Settings (theme, locale, sync backend, account, security/biometric lock)
+- [ ] Backup / restore
+- [ ] Home-screen widgets
+- [ ] Onboarding + profile setup
+
+### Phase 9 — AI Suite (Claude)  `[ ]`
+- [ ] Server proxy for Anthropic API (key never on device)
+- [ ] Audio → chords/structure/key/bpm
+- [ ] Photo/PDF → ChordPro (OCR)
+- [ ] Transpose / simplify chords / capo suggestions
+- [ ] Leadsheet & 2nd-voice/harmony generation
+- [ ] Setlist analysis + duration calc
+- [ ] "Explain this progression" / coaching hints
+
+### Phase 10 — Polish, QA & Release  `[ ]`
+- [ ] Accessibility pass (dyslexia font, large text, contrast, screen reader)
+- [ ] Empty/loading/error states everywhere
+- [ ] Animations & transitions polish
+- [ ] Tests (unit: parsers/engines; widget: key screens)
+- [ ] App icons + splash (`flutter_launcher_icons`, `flutter_native_splash`)
+- [ ] Store assets (descriptions, screenshots) — Apple + Android
+- [ ] CI (codemagic) + signing
+- [ ] Performance profiling
+
+---
+
+## 7. Cross-Session Working Agreement
+
+- Always read this file first; update checkboxes + "Current Status" last.
+- One feature folder at a time; keep `flutter analyze` clean before committing.
+- Run `dart run build_runner build` after touching drift tables.
+- Commit per logical unit; push to `main`.
+- Never hardcode strings (use l10n) or colors/spacing (use tokens) in shipped UI.
+
+---
+
+## 8. Current Status
+
+**Last updated:** 2026-06-05
+
+**Done — Phase 0 complete ✅**
+- Project scaffold created (all 6 platforms), git initialized, remote added.
+- Master plan written (this file).
+- Full `pubspec.yaml` dependency set resolved.
+- Feature-first directory structure scaffolded (core + db + 20 feature folders).
+- "Spotlight" design system: `theme.dart` (light/dark/stage palettes, `AppPalette`
+  extension), `styles/tokens.dart`, core widgets (GlassCard, AppButton, GradientText,
+  EmptyState, GradientBackground).
+- Offline-first drift DB: `SyncColumns` mixin + 26 tables (songs, versions, sections,
+  attachments, voices, comments, tags, workspaces, members, chat, notifications,
+  events, rsvps, setlists, documents, rehearsals, tasks, polls, practice, loops,
+  plans, gamification). Code generated.
+- l10n (de/en) wired with `context.l10n` helper.
+- Supabase config + optional bootstrap (app fully works offline if unconfigured).
+- go_router `StatefulShellRoute` with 4-tab bottom nav + 4 placeholder screens.
+- `flutter analyze` = 0 issues, smoke test passing.
+
+**Next up — Phase 1: Song Management**
+- Song list (search/filter/sort/tags/grid-list) backed by drift repository + Riverpod.
+- Song detail with per-instrument views.
+- Song CRUD + metadata editor; sections editor; versioning; attachments.
+
+**Open questions for the user**
+- Confirm brand/color direction ("Spotlight": violet→cyan, dark-first). Easy to change.
+- Supabase project: needs URL + anon key (or self-host) before sync phases.
+- AI: confirm Anthropic Claude as provider + that a server proxy is acceptable.

@@ -1,0 +1,103 @@
+import 'package:drift/drift.dart';
+
+import 'sync_columns.dart';
+
+/// A musical work. The canonical body is stored as ChordPro in [bodyChordPro];
+/// all editor/performance views render from it.
+class Songs extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get workspaceId => text().nullable()(); // null = personal library
+  TextColumn get ownerUserId => text().nullable()();
+
+  TextColumn get title => text()();
+  TextColumn get artist => text().nullable()();
+  TextColumn get composer => text().nullable()();
+  TextColumn get lyricist => text().nullable()();
+  TextColumn get copyright => text().nullable()();
+  TextColumn get language => text().nullable()();
+
+  TextColumn get songKey => text().nullable()(); // e.g. "G", "Am"
+  IntColumn get bpm => integer().nullable()();
+  TextColumn get genre => text().nullable()();
+  IntColumn get difficulty => integer().nullable()(); // 1..5
+  IntColumn get durationSeconds => integer().nullable()();
+
+  /// Canonical ChordPro source for the active version.
+  TextColumn get bodyChordPro => text().withDefault(const Constant(''))();
+
+  TextColumn get masteryLevel =>
+      text().withDefault(const Constant('new'))(); // new|learning|solid|stage
+  BoolColumn get isFavorite => boolean().withDefault(const Constant(false))();
+  BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Named alternate arrangements of a [Songs] row (acoustic, choir, christmas…).
+class SongVersions extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get songId => text()();
+  TextColumn get name => text()();
+  TextColumn get songKey => text().nullable()();
+  IntColumn get bpm => integer().nullable()();
+  TextColumn get bodyChordPro => text().withDefault(const Constant(''))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Structural sections (intro, verse, chorus…) with order and repeat info.
+class SongSections extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get songId => text()();
+  TextColumn get versionId => text().nullable()();
+  TextColumn get kind => text()(); // intro|verse|prechorus|chorus|bridge|solo|outro|custom
+  TextColumn get label => text().nullable()();
+  IntColumn get position => integer().withDefault(const Constant(0))();
+  IntColumn get repeatCount => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Files/links attached to a song (pdf, audio, midi, video, image, leadsheet).
+class SongAttachments extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get songId => text()();
+  TextColumn get kind => text()(); // pdf|audio|midi|video|image|leadsheet|link
+  TextColumn get title => text().nullable()();
+  TextColumn get localPath => text().nullable()();
+  TextColumn get remoteUrl => text().nullable()();
+  TextColumn get voiceId => text().nullable()(); // optional: choir voice scoping
+  IntColumn get sizeBytes => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Choir voices (SATB and beyond) attached to a song.
+class SongVoices extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get songId => text()();
+  TextColumn get name => text()(); // Soprano|Alto|Tenor|Bass|custom
+  IntColumn get position => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Inline discussion threads anchored to a song (optionally a section/line).
+class SongComments extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get songId => text()();
+  TextColumn get authorUserId => text().nullable()();
+  TextColumn get anchorSectionId => text().nullable()();
+  IntColumn get anchorLine => integer().nullable()();
+  TextColumn get body => text()();
+  BoolColumn get resolved => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

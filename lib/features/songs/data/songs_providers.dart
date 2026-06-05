@@ -11,6 +11,11 @@ final songRepositoryProvider = Provider<SongRepository>((ref) {
 
 enum SongSort { titleAsc, artistAsc, recent, difficulty }
 
+enum SongLayout { list, grid }
+
+/// Library layout (list rows vs. compact grid tiles).
+final songLayoutProvider = StateProvider<SongLayout>((ref) => SongLayout.list);
+
 /// Free-text search query for the song library.
 final songSearchProvider = StateProvider<String>((ref) => '');
 

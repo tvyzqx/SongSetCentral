@@ -7,6 +7,7 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/song_card.dart';
+import 'package:songsetcentral/features/songs/widgets/song_grid_card.dart';
 import 'package:songsetcentral/features/songs/widgets/tag_filter_bar.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -18,6 +19,7 @@ class SongsScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final songsAsync = ref.watch(filteredSongsProvider);
     final favoritesOnly = ref.watch(songFavoritesOnlyProvider);
+    final layout = ref.watch(songLayoutProvider);
     final repo = ref.watch(songRepositoryProvider);
 
     return Scaffold(
@@ -32,6 +34,18 @@ class SongsScreen extends ConsumerWidget {
             icon: Icon(
               LucideIcons.heart,
               color: favoritesOnly ? Theme.of(context).colorScheme.tertiary : null,
+            ),
+          ),
+          IconButton(
+            tooltip: layout == SongLayout.list
+                ? l10n.songsLayoutGrid
+                : l10n.songsLayoutList,
+            onPressed: () => ref.read(songLayoutProvider.notifier).state =
+                layout == SongLayout.list ? SongLayout.grid : SongLayout.list,
+            icon: Icon(
+              layout == SongLayout.list
+                  ? LucideIcons.layoutGrid
+                  : LucideIcons.list,
             ),
           ),
           _SortMenu(),
@@ -66,13 +80,38 @@ class SongsScreen extends ConsumerWidget {
                     onAction: searching ? null : () => _createSong(context, ref),
                   );
                 }
+                void open(String id) => context.push('/songs/$id');
+                void fav(String id, bool isFav) =>
+                    repo.setFavorite(id, !isFav);
+                const padding = EdgeInsets.fromLTRB(
+                  AppTokens.space16,
+                  AppTokens.space8,
+                  AppTokens.space16,
+                  96,
+                );
+                if (layout == SongLayout.grid) {
+                  return GridView.builder(
+                    padding: padding,
+                    gridDelegate:
+                        const SliverGridDelegateWithMaxCrossAxisExtent(
+                      maxCrossAxisExtent: 220,
+                      mainAxisExtent: 150,
+                      crossAxisSpacing: AppTokens.space12,
+                      mainAxisSpacing: AppTokens.space12,
+                    ),
+                    itemCount: songs.length,
+                    itemBuilder: (context, i) {
+                      final song = songs[i];
+                      return SongGridCard(
+                        song: song,
+                        onTap: () => open(song.id),
+                        onToggleFavorite: () => fav(song.id, song.isFavorite),
+                      );
+                    },
+                  );
+                }
                 return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppTokens.space16,
-                    AppTokens.space8,
-                    AppTokens.space16,
-                    96,
-                  ),
+                  padding: padding,
                   itemCount: songs.length,
                   separatorBuilder: (_, _) =>
                       const SizedBox(height: AppTokens.space12),
@@ -80,9 +119,8 @@ class SongsScreen extends ConsumerWidget {
                     final song = songs[i];
                     return SongCard(
                       song: song,
-                      onTap: () => context.push('/songs/${song.id}'),
-                      onToggleFavorite: () =>
-                          repo.setFavorite(song.id, !song.isFavorite),
+                      onTap: () => open(song.id),
+                      onToggleFavorite: () => fav(song.id, song.isFavorite),
                     );
                   },
                 );

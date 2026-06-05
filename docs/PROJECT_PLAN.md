@@ -214,9 +214,9 @@ Each table includes `SyncColumns`. Core entities:
   Guitar Pro still pending
 - [~] AI import (audio/photo → chords/lyrics/structure/key/bpm) — server-proxied
   AiClient foundation + photo/PDF → ChordPro (OCR) shipped; audio pending
-- [~] Export: ChordPro ✅ (.cho share) + PDF ✅ (single-column monospace
-  chord sheet, offline built-in fonts); pro multi-column layouts, MIDI,
-  MusicXML, offline packages still pending
+- [~] Export: ChordPro ✅ (.cho share) + PDF ✅ (single-column + balanced
+  two-column "2-up" with safe single-column fallback, offline built-in fonts);
+  MIDI, setlist run sheets, offline packages still pending
 
 ### Phase 4 — Performance / Stage Mode  `[~]`
 - [x] Stage view (large type, high contrast, OLED dark, configurable)
@@ -360,7 +360,13 @@ Added & wired a curated set of packages across design/UX/perf/infra. All
 - Settings: an "AI assistant" card on the profile screen writes the proxy URL /
   optional token / model override to prefs and invalidates the AI providers, so
   the import menu lights up immediately (status pill shows active vs not).
-- `flutter analyze` clean; **51 unit tests passing** (was 34).
+- MusicXML import (`core/music/musicxml.dart`): pure `.musicxml`/`.xml`/`.mxl`
+  → ChordPro converter (harmony + lyric/syllable handling, slash chords, zipped
+  containers), wired into the library import menu. 9 tests.
+- Pro two-column PDF export (`song_export.dart`): pure `balanceSections` splits
+  sections into two balanced columns with a safe fallback to single-column;
+  "Export PDF (2 columns)" in the detail menu. 5 tests.
+- `flutter analyze` clean; **73 unit tests passing**.
 - Next: AI audio import (needs task proxy), more import formats (PDF-text/
   MusicXML/Guitar Pro), pro multi-column PDF export; Phase 4 BT pedal + Follow
   the Leader + BPM-synced auto-scroll.

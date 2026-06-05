@@ -115,6 +115,11 @@
   "songsLayoutList": "Liste",
   "songsLayoutGrid": "Raster",
 
+  "collectionAll": "Alle",
+  "collectionRecent": "Neu",
+  "collectionLearning": "In Arbeit",
+  "collectionStage": "Auftrittsreif",
+
   "songNashville": "Nashville",
   "songNashvilleHint": "Lege eine Tonart fest, um Nashville-Zahlen anzuzeigen.",
   "songCapo": "Kapo",

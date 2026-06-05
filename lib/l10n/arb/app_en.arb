@@ -115,6 +115,11 @@
   "songsLayoutList": "List",
   "songsLayoutGrid": "Grid",
 
+  "collectionAll": "All",
+  "collectionRecent": "Recent",
+  "collectionLearning": "Learning",
+  "collectionStage": "Stage-ready",
+
   "songNashville": "Nashville",
   "songNashvilleHint": "Set a key to show Nashville numbers.",
   "songCapo": "Capo",

@@ -319,6 +319,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get songsLayoutGrid => 'Grid';
 
   @override
+  String get collectionAll => 'All';
+
+  @override
+  String get collectionRecent => 'Recent';
+
+  @override
+  String get collectionLearning => 'Learning';
+
+  @override
+  String get collectionStage => 'Stage-ready';
+
+  @override
   String get songNashville => 'Nashville';
 
   @override

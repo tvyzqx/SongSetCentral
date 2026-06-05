@@ -320,6 +320,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get songsLayoutGrid => 'Raster';
 
   @override
+  String get collectionAll => 'Alle';
+
+  @override
+  String get collectionRecent => 'Neu';
+
+  @override
+  String get collectionLearning => 'In Arbeit';
+
+  @override
+  String get collectionStage => 'Auftrittsreif';
+
+  @override
   String get songNashville => 'Nashville';
 
   @override

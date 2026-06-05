@@ -710,6 +710,30 @@ abstract class AppLocalizations {
   /// **'Grid'**
   String get songsLayoutGrid;
 
+  /// No description provided for @collectionAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get collectionAll;
+
+  /// No description provided for @collectionRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get collectionRecent;
+
+  /// No description provided for @collectionLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning'**
+  String get collectionLearning;
+
+  /// No description provided for @collectionStage.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage-ready'**
+  String get collectionStage;
+
   /// No description provided for @songNashville.
   ///
   /// In en, this message translates to:

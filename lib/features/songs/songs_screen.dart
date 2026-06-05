@@ -6,6 +6,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/widgets/collection_bar.dart';
 import 'package:songsetcentral/features/songs/widgets/song_card.dart';
 import 'package:songsetcentral/features/songs/widgets/song_grid_card.dart';
 import 'package:songsetcentral/features/songs/widgets/tag_filter_bar.dart';
@@ -60,6 +61,7 @@ class SongsScreen extends ConsumerWidget {
       body: Column(
         children: [
           const _SearchField(),
+          const CollectionBar(),
           const TagFilterBar(),
           Expanded(
             child: songsAsync.when(
@@ -69,7 +71,10 @@ class SongsScreen extends ConsumerWidget {
                 if (songs.isEmpty) {
                   final searching =
                       ref.read(songSearchProvider).trim().isNotEmpty ||
-                          favoritesOnly;
+                          favoritesOnly ||
+                          ref.read(songCollectionProvider) !=
+                              SongCollection.all ||
+                          ref.read(selectedTagIdsProvider).isNotEmpty;
                   return EmptyState(
                     icon: LucideIcons.music,
                     title: searching

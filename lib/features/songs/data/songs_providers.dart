@@ -17,6 +17,13 @@ enum SongLayout { list, grid }
 /// Library layout (list rows vs. compact grid tiles).
 final songLayoutProvider = StateProvider<SongLayout>((ref) => SongLayout.list);
 
+/// Dynamic "smart" collections — saved filters computed from song state.
+enum SongCollection { all, recent, learning, stageReady }
+
+/// Active smart collection filter for the library.
+final songCollectionProvider =
+    StateProvider<SongCollection>((ref) => SongCollection.all);
+
 /// Free-text search query for the song library.
 final songSearchProvider = StateProvider<String>((ref) => '');
 
@@ -58,12 +65,34 @@ final songsStreamProvider = StreamProvider<List<Song>>((ref) {
   return ref.watch(songRepositoryProvider).watchSongs();
 });
 
+/// Filters [songs] down to a smart [collection]. "recent" keeps songs touched
+/// in the last 30 days; "learning"/"stageReady" filter on mastery level.
+List<Song> _applyCollection(List<Song> songs, SongCollection collection) {
+  switch (collection) {
+    case SongCollection.all:
+      return songs;
+    case SongCollection.recent:
+      final cutoff = DateTime.now().subtract(const Duration(days: 30));
+      return songs
+          .where((s) => s.updatedAt != null && s.updatedAt!.isAfter(cutoff))
+          .toList();
+    case SongCollection.learning:
+      return songs
+          .where((s) =>
+              s.masteryLevel == 'new' || s.masteryLevel == 'learning')
+          .toList();
+    case SongCollection.stageReady:
+      return songs.where((s) => s.masteryLevel == 'stage').toList();
+  }
+}
+
 /// Songs after applying search, favorite filter and sort.
 final filteredSongsProvider = Provider<AsyncValue<List<Song>>>((ref) {
   final asyncSongs = ref.watch(songsStreamProvider);
   final query = ref.watch(songSearchProvider).trim().toLowerCase();
   final sort = ref.watch(songSortProvider);
   final favoritesOnly = ref.watch(songFavoritesOnlyProvider);
+  final collection = ref.watch(songCollectionProvider);
   final selectedTags = ref.watch(selectedTagIdsProvider);
   final tagMap = ref.watch(songTagMapProvider).value ?? const {};
 
@@ -72,6 +101,7 @@ final filteredSongsProvider = Provider<AsyncValue<List<Song>>>((ref) {
     if (favoritesOnly) {
       list = list.where((s) => s.isFavorite).toList();
     }
+    list = _applyCollection(list, collection);
     if (selectedTags.isNotEmpty) {
       list = list.where((s) {
         final tags = tagMap[s.id] ?? const <String>{};

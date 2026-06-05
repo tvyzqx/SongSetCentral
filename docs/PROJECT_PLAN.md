@@ -208,10 +208,13 @@ Each table includes `SyncColumns`. Core entities:
   arrives with the collaborative editor)
 - [ ] Real-time collaborative editing (needs Supabase sync — Phase 8)
 
-### Phase 3 — Import / Export  `[ ]`
-- [ ] Import: ChordPro, TXT, PDF, image, audio, MIDI, MusicXML, Guitar Pro
+### Phase 3 — Import / Export  `[~]`
+- [~] Import: ChordPro ✅ + TXT ✅ (directive metadata extraction); PDF, image,
+  audio, MIDI, MusicXML, Guitar Pro still pending
 - [ ] AI import (audio/photo → chords/lyrics/structure/key/bpm)
-- [ ] Export: PDF (pro layouts), ChordPro, MIDI, MusicXML, offline packages
+- [~] Export: ChordPro ✅ (.cho share) + PDF ✅ (single-column monospace
+  chord sheet, offline built-in fonts); pro multi-column layouts, MIDI,
+  MusicXML, offline packages still pending
 
 ### Phase 4 — Performance / Stage Mode  `[ ]`
 - [ ] Stage view (large type, high contrast, OLED dark, configurable)
@@ -298,6 +301,19 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-05
+
+**Phase 3 started ✅ (2026-06-05, session 4)**
+- ChordPro/TXT import: library toolbar action → file picker
+  (.cho/.chopro/.chordpro/.crd/.pro/.txt) → `importChordPro` lifts
+  title/artist/key/tempo from directives (file name = title fallback).
+- Export (detail overflow menu): canonical `.cho` file via the share sheet,
+  and a paginated single-column monospace chord-sheet PDF (built-in PDF fonts
+  = offline) via `printing`.
+- Pure helpers in `data/song_io.dart` (parse meta / serialize / monospace
+  chord-over-lyric render / filename stem) — **11 new tests, 34 total**.
+- `data/song_export.dart` wraps share_plus + pdf/printing.
+- Next in Phase 3: AI import (Claude), PDF/photo/audio/MIDI/MusicXML import,
+  pro multi-column PDF layouts.
 
 **Phase 2 continued ✅ (2026-06-05, session 3)**
 - Inline comments: Comments tab on the song detail view (`song_comments_tab`)

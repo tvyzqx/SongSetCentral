@@ -23,6 +23,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   final _form = GlobalKey<FormState>();
   final _ctrls = <String, TextEditingController>{};
   int _difficulty = 0;
+  Set<String> _selectedTags = {};
   bool _initialized = false;
   bool _saving = false;
 
@@ -45,6 +46,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     _c('copyright').text = song.copyright ?? '';
     _c('body').text = song.bodyChordPro;
     _difficulty = song.difficulty ?? 0;
+    _selectedTags = {...ref.read(songTagIdsProvider(widget.songId))};
   }
 
   @override
@@ -82,6 +84,9 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
             bodyChordPro: Value(_c('body').text),
           ),
         );
+    await ref
+        .read(songRepositoryProvider)
+        .setSongTags(widget.songId, _selectedTags);
     if (mounted) {
       setState(() => _saving = false);
       Navigator.of(context).pop();
@@ -185,6 +190,13 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
                 ),
                 const SizedBox(height: AppTokens.space16),
                 GlassCard(
+                  child: _TagsEditor(
+                    selected: _selectedTags,
+                    onChanged: (s) => setState(() => _selectedTags = s),
+                  ),
+                ),
+                const SizedBox(height: AppTokens.space16),
+                GlassCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -241,6 +253,83 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
             : null,
       ),
     );
+  }
+}
+
+class _TagsEditor extends ConsumerWidget {
+  const _TagsEditor({required this.selected, required this.onChanged});
+
+  final Set<String> selected;
+  final ValueChanged<Set<String>> onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final tags = ref.watch(tagsStreamProvider).value ?? const [];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.tagsLabel,
+          style: Theme.of(context)
+              .textTheme
+              .titleSmall
+              ?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: AppTokens.space8),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final tag in tags)
+              FilterChip(
+                label: Text(tag.label),
+                selected: selected.contains(tag.id),
+                onSelected: (isSel) {
+                  final next = {...selected};
+                  isSel ? next.add(tag.id) : next.remove(tag.id);
+                  onChanged(next);
+                },
+              ),
+            ActionChip(
+              avatar: const Icon(LucideIcons.plus, size: 16),
+              label: Text(l10n.tagNew),
+              onPressed: () => _createTag(context, ref),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Future<void> _createTag(BuildContext context, WidgetRef ref) async {
+    final controller = TextEditingController();
+    final l10n = context.l10n;
+    final label = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.tagNew),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: InputDecoration(labelText: l10n.tagName),
+          onSubmitted: (v) => Navigator.pop(context, v.trim()),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.songCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: Text(l10n.songSave),
+          ),
+        ],
+      ),
+    );
+    if (label == null || label.isEmpty) return;
+    final id = await ref.read(songRepositoryProvider).createTag(label);
+    onChanged({...selected, id});
   }
 }
 

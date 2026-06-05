@@ -43,6 +43,11 @@
   "songBody": "Text & Akkorde (ChordPro)",
   "songBodyHint": "Setze [G]-Akkorde in eckige Klammern direkt vor die Silbe.\nTrenne Abschnitte mit einer Leerzeile; beschrifte sie z.B. mit Refrain: oder Strophe:.",
 
+  "tagsLabel": "Tags",
+  "tagNew": "Neuer Tag",
+  "tagName": "Tag-Name",
+  "tagAddHint": "Tag eingeben und Enter drücken",
+
   "songMetadata": "Details",
   "songMastery": "Beherrschung",
   "masteryNew": "Neu",

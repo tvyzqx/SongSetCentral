@@ -7,6 +7,7 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/song_card.dart';
+import 'package:songsetcentral/features/songs/widgets/tag_filter_bar.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 class SongsScreen extends ConsumerWidget {
@@ -45,6 +46,7 @@ class SongsScreen extends ConsumerWidget {
       body: Column(
         children: [
           const _SearchField(),
+          const TagFilterBar(),
           Expanded(
             child: songsAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),

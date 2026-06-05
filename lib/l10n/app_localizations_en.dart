@@ -129,6 +129,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Put [G] chords in square brackets right before the syllable.\nSeparate sections with a blank line; label them like Chorus: or Verse:.';
 
   @override
+  String get tagsLabel => 'Tags';
+
+  @override
+  String get tagNew => 'New tag';
+
+  @override
+  String get tagName => 'Tag name';
+
+  @override
+  String get tagAddHint => 'Add a tag and press enter';
+
+  @override
   String get songMetadata => 'Details';
 
   @override

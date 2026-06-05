@@ -332,6 +332,30 @@ abstract class AppLocalizations {
   /// **'Put [G] chords in square brackets right before the syllable.\nSeparate sections with a blank line; label them like Chorus: or Verse:.'**
   String get songBodyHint;
 
+  /// No description provided for @tagsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get tagsLabel;
+
+  /// No description provided for @tagNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New tag'**
+  String get tagNew;
+
+  /// No description provided for @tagName.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag name'**
+  String get tagName;
+
+  /// No description provided for @tagAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a tag and press enter'**
+  String get tagAddHint;
+
   /// No description provided for @songMetadata.
   ///
   /// In en, this message translates to:

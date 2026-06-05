@@ -217,4 +217,72 @@ class SongRepository {
       dirty: const Value(true),
     ));
   }
+
+  // ---- Tags ----
+
+  Stream<List<Tag>> watchTags({String? workspaceId}) {
+    final query = _db.select(_db.tags)..where((t) => t.deleted.equals(false));
+    if (workspaceId != null) {
+      query.where((t) => t.workspaceId.equals(workspaceId));
+    }
+    query.orderBy([(t) => OrderingTerm(expression: t.label)]);
+    return query.watch();
+  }
+
+  Future<String> createTag(String label, {String? color, String? workspaceId}) async {
+    final id = newId();
+    final now = DateTime.now();
+    await _db.into(_db.tags).insert(
+          TagsCompanion.insert(
+            id: id,
+            label: label,
+            color: Value(color),
+            workspaceId: Value(workspaceId),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+            dirty: const Value(true),
+          ),
+        );
+    return id;
+  }
+
+  Future<void> deleteTag(String id) async {
+    await _db.transaction(() async {
+      await (_db.update(_db.tags)..where((t) => t.id.equals(id))).write(
+        TagsCompanion(
+          deleted: const Value(true),
+          updatedAt: Value(DateTime.now()),
+          dirty: const Value(true),
+        ),
+      );
+      await (_db.delete(_db.songTags)..where((t) => t.tagId.equals(id))).go();
+    });
+  }
+
+  /// Streams every song→tag link (non-deleted), for in-memory filtering.
+  Stream<List<SongTag>> watchAllSongTags() {
+    return (_db.select(_db.songTags)..where((t) => t.deleted.equals(false)))
+        .watch();
+  }
+
+  /// Replaces the full set of tags assigned to [songId].
+  Future<void> setSongTags(String songId, Set<String> tagIds) async {
+    await _db.transaction(() async {
+      await (_db.delete(_db.songTags)..where((t) => t.songId.equals(songId)))
+          .go();
+      final now = DateTime.now();
+      for (final tagId in tagIds) {
+        await _db.into(_db.songTags).insert(
+              SongTagsCompanion.insert(
+                id: newId(),
+                songId: songId,
+                tagId: tagId,
+                createdAt: Value(now),
+                updatedAt: Value(now),
+                dirty: const Value(true),
+              ),
+            );
+      }
+    });
+  }
 }

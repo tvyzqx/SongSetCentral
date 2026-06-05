@@ -189,7 +189,7 @@ Each table includes `SyncColumns`. Core entities:
 - [x] Live transpose in detail view (+/- semitones, per-instrument chord hiding)
 - [x] Versioning (create snapshot, switch/activate, delete)
 - [x] Attachments (pick file + add link, open, delete)
-- [ ] Tags UI + tag filtering (tables exist; UI pending)
+- [x] Tags UI + tag filtering (create tag, assign in editor, filter bar on library)
 - [ ] Sections structure editor (parser derives sections; manual editor pending)
 - [ ] Smart collections + grid view + full-text (drift FTS)
 

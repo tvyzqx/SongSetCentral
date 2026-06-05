@@ -20,6 +20,33 @@ final songSortProvider = StateProvider<SongSort>((ref) => SongSort.titleAsc);
 /// Show only favorites when true.
 final songFavoritesOnlyProvider = StateProvider<bool>((ref) => false);
 
+/// Tag ids the library is currently filtered by (a song must carry all of them).
+final selectedTagIdsProvider = StateProvider<Set<String>>((ref) => {});
+
+/// All available tags.
+final tagsStreamProvider = StreamProvider<List<Tag>>((ref) {
+  return ref.watch(songRepositoryProvider).watchTags();
+});
+
+/// Map of songId -> set of assigned tag ids, kept live for filtering.
+final songTagMapProvider = StreamProvider<Map<String, Set<String>>>((ref) {
+  return ref.watch(songRepositoryProvider).watchAllSongTags().map((links) {
+    final map = <String, Set<String>>{};
+    for (final link in links) {
+      map.putIfAbsent(link.songId, () => {}).add(link.tagId);
+    }
+    return map;
+  });
+});
+
+/// The set of tag ids assigned to a single song.
+final songTagIdsProvider = Provider.family<Set<String>, String>((ref, songId) {
+  return ref.watch(songTagMapProvider).maybeWhen(
+        data: (map) => map[songId] ?? const {},
+        orElse: () => const {},
+      );
+});
+
 /// Raw stream of non-archived, non-deleted songs.
 final songsStreamProvider = StreamProvider<List<Song>>((ref) {
   return ref.watch(songRepositoryProvider).watchSongs();
@@ -31,11 +58,19 @@ final filteredSongsProvider = Provider<AsyncValue<List<Song>>>((ref) {
   final query = ref.watch(songSearchProvider).trim().toLowerCase();
   final sort = ref.watch(songSortProvider);
   final favoritesOnly = ref.watch(songFavoritesOnlyProvider);
+  final selectedTags = ref.watch(selectedTagIdsProvider);
+  final tagMap = ref.watch(songTagMapProvider).value ?? const {};
 
   return asyncSongs.whenData((songs) {
     var list = songs;
     if (favoritesOnly) {
       list = list.where((s) => s.isFavorite).toList();
+    }
+    if (selectedTags.isNotEmpty) {
+      list = list.where((s) {
+        final tags = tagMap[s.id] ?? const <String>{};
+        return selectedTags.every(tags.contains);
+      }).toList();
     }
     if (query.isNotEmpty) {
       list = list.where((s) {

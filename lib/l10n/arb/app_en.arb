@@ -43,6 +43,11 @@
   "songBody": "Lyrics & chords (ChordPro)",
   "songBodyHint": "Put [G] chords in square brackets right before the syllable.\nSeparate sections with a blank line; label them like Chorus: or Verse:.",
 
+  "tagsLabel": "Tags",
+  "tagNew": "New tag",
+  "tagName": "Tag name",
+  "tagAddHint": "Add a tag and press enter",
+
   "songMetadata": "Details",
   "songMastery": "Mastery",
   "masteryNew": "New",

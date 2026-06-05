@@ -129,6 +129,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Setze [G]-Akkorde in eckige Klammern direkt vor die Silbe.\nTrenne Abschnitte mit einer Leerzeile; beschrifte sie z.B. mit Refrain: oder Strophe:.';
 
   @override
+  String get tagsLabel => 'Tags';
+
+  @override
+  String get tagNew => 'Neuer Tag';
+
+  @override
+  String get tagName => 'Tag-Name';
+
+  @override
+  String get tagAddHint => 'Tag eingeben und Enter drücken';
+
+  @override
   String get songMetadata => 'Details';
 
   @override

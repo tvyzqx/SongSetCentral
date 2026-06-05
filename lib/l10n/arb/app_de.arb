@@ -129,5 +129,12 @@
   "commentHint": "Notiz oder Frage schreiben…",
   "commentResolve": "Erledigt",
   "commentReopen": "Wieder öffnen",
-  "commentResolved": "Erledigt"
+  "commentResolved": "Erledigt",
+
+  "songsImport": "Import",
+  "songImportFailed": "Datei konnte nicht gelesen werden.",
+  "songExport": "Export",
+  "songExportChordPro": "ChordPro exportieren",
+  "songExportPdf": "PDF exportieren",
+  "songExported": "Exportiert."
 }

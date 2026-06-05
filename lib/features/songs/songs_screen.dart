@@ -1,7 +1,11 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import 'package:path/path.dart' as p;
 
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
@@ -27,6 +31,11 @@ class SongsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.songsTitle),
         actions: [
+          IconButton(
+            tooltip: l10n.songsImport,
+            onPressed: () => _importSong(context, ref),
+            icon: const Icon(LucideIcons.import),
+          ),
           IconButton(
             tooltip: favoritesOnly ? l10n.songsTitle : l10n.songsFavoritesOnly,
             onPressed: () => ref
@@ -142,6 +151,35 @@ class SongsScreen extends ConsumerWidget {
         .read(songRepositoryProvider)
         .createSong(title: context.l10n.songUntitled);
     if (context.mounted) context.push('/songs/$id/edit');
+  }
+
+  Future<void> _importSong(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final result = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const [
+        'cho', 'chopro', 'chordpro', 'crd', 'pro', 'txt'
+      ],
+    );
+    final picked = result?.files.singleOrNull;
+    final path = picked?.path;
+    if (path == null) return;
+    String content;
+    try {
+      content = await File(path).readAsString();
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.songImportFailed)),
+        );
+      }
+      return;
+    }
+    final fallback = p.basenameWithoutExtension(picked!.name);
+    final id = await ref
+        .read(songRepositoryProvider)
+        .importChordPro(content: content, fallbackTitle: fallback);
+    if (context.mounted) context.push('/songs/$id');
   }
 }
 

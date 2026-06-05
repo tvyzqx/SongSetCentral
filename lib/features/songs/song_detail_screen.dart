@@ -9,6 +9,7 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/info_pill.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/songs/data/song_export.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/chordpro_view.dart';
 import 'package:songsetcentral/features/songs/widgets/song_attachments_tab.dart';
@@ -364,6 +365,16 @@ class _OverflowMenu extends ConsumerWidget {
     return PopupMenuButton<String>(
       icon: const Icon(LucideIcons.moreVertical),
       onSelected: (value) async {
+        if (value == 'export_cho' || value == 'export_pdf') {
+          final song = await ref.read(songRepositoryProvider).getSong(songId);
+          if (song == null) return;
+          if (value == 'export_cho') {
+            await shareChordPro(song);
+          } else {
+            await shareSongPdf(song);
+          }
+          return;
+        }
         if (value == 'delete') {
           final confirmed = await showDialog<bool>(
             context: context,
@@ -389,6 +400,27 @@ class _OverflowMenu extends ConsumerWidget {
         }
       },
       itemBuilder: (context) => [
+        PopupMenuItem(
+          value: 'export_cho',
+          child: Row(
+            children: [
+              const Icon(LucideIcons.fileText, size: 18),
+              const SizedBox(width: 8),
+              Text(l10n.songExportChordPro),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 'export_pdf',
+          child: Row(
+            children: [
+              const Icon(LucideIcons.fileDown, size: 18),
+              const SizedBox(width: 8),
+              Text(l10n.songExportPdf),
+            ],
+          ),
+        ),
+        const PopupMenuDivider(),
         PopupMenuItem(
           value: 'delete',
           child: Row(

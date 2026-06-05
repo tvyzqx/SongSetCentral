@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import 'package:songsetcentral/core/utils/ids.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/songs/data/song_io.dart';
 
 /// Offline-first data access for songs and their related rows (sections,
 /// versions, attachments, tags). All writes stamp the [SyncColumns] bookkeeping
@@ -49,6 +50,35 @@ class SongRepository {
             artist: Value(artist),
             workspaceId: Value(workspaceId),
             bodyChordPro: Value(bodyChordPro),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+            dirty: const Value(true),
+          ),
+        );
+    return id;
+  }
+
+  /// Creates a song from raw ChordPro [content], lifting metadata from its
+  /// directives. [fallbackTitle] (e.g. the file name) is used when there is no
+  /// `{title}` directive. Returns the new song id.
+  Future<String> importChordPro({
+    required String content,
+    required String fallbackTitle,
+  }) async {
+    final meta = parseChordProMeta(content, fallbackTitle: fallbackTitle);
+    final id = newId();
+    final now = DateTime.now();
+    await _db.into(_db.songs).insert(
+          SongsCompanion.insert(
+            id: id,
+            title: meta.title,
+            artist: Value(meta.artist),
+            composer: Value(meta.composer),
+            lyricist: Value(meta.lyricist),
+            songKey: Value(meta.songKey),
+            bpm: Value(meta.bpm),
+            genre: Value(meta.genre),
+            bodyChordPro: Value(content),
             createdAt: Value(now),
             updatedAt: Value(now),
             dirty: const Value(true),

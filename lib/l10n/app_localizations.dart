@@ -787,6 +787,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resolved'**
   String get commentResolved;
+
+  /// No description provided for @songsImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get songsImport;
+
+  /// No description provided for @songImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read that file.'**
+  String get songImportFailed;
+
+  /// No description provided for @songExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get songExport;
+
+  /// No description provided for @songExportChordPro.
+  ///
+  /// In en, this message translates to:
+  /// **'Export ChordPro'**
+  String get songExportChordPro;
+
+  /// No description provided for @songExportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Export PDF'**
+  String get songExportPdf;
+
+  /// No description provided for @songExported.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported.'**
+  String get songExported;
 }
 
 class _AppLocalizationsDelegate

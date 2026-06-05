@@ -358,4 +358,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get commentResolved => 'Erledigt';
+
+  @override
+  String get songsImport => 'Import';
+
+  @override
+  String get songImportFailed => 'Datei konnte nicht gelesen werden.';
+
+  @override
+  String get songExport => 'Export';
+
+  @override
+  String get songExportChordPro => 'ChordPro exportieren';
+
+  @override
+  String get songExportPdf => 'PDF exportieren';
+
+  @override
+  String get songExported => 'Exportiert.';
 }

@@ -11,7 +11,8 @@ import 'package:songsetcentral/core/widgets/info_pill.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/song_export.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
-import 'package:songsetcentral/features/songs/widgets/chordpro_view.dart';
+import 'package:songsetcentral/features/songs/widgets/chord_diagrams_bar.dart';
+import 'package:songsetcentral/features/songs/widgets/sectioned_sheet_view.dart';
 import 'package:songsetcentral/features/songs/widgets/song_attachments_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/song_comments_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/song_versions_tab.dart';
@@ -32,6 +33,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
   InstrumentView _view = InstrumentView.all;
   int _transpose = 0;
   bool _nashville = false;
+  bool _diagrams = false;
 
   bool get _showChords => _view != InstrumentView.voice;
 
@@ -97,11 +99,14 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                   transpose: _transpose,
                   showChords: _showChords,
                   nashville: _nashville,
+                  diagrams: _diagrams,
                   onViewChanged: (v) => setState(() => _view = v),
                   onTranspose: (d) => setState(() => _transpose += d),
                   onResetTranspose: () => setState(() => _transpose = 0),
                   onToggleNashville: () =>
                       setState(() => _nashville = !_nashville),
+                  onToggleDiagrams: () =>
+                      setState(() => _diagrams = !_diagrams),
                 ),
                 SongVersionsTab(songId: song.id),
                 SongAttachmentsTab(songId: song.id),
@@ -122,10 +127,12 @@ class _SheetTab extends StatelessWidget {
     required this.transpose,
     required this.showChords,
     required this.nashville,
+    required this.diagrams,
     required this.onViewChanged,
     required this.onTranspose,
     required this.onResetTranspose,
     required this.onToggleNashville,
+    required this.onToggleDiagrams,
   });
 
   final Song song;
@@ -133,10 +140,12 @@ class _SheetTab extends StatelessWidget {
   final int transpose;
   final bool showChords;
   final bool nashville;
+  final bool diagrams;
   final ValueChanged<InstrumentView> onViewChanged;
   final ValueChanged<int> onTranspose;
   final VoidCallback onResetTranspose;
   final VoidCallback onToggleNashville;
+  final VoidCallback onToggleDiagrams;
 
   @override
   Widget build(BuildContext context) {
@@ -148,40 +157,49 @@ class _SheetTab extends StatelessWidget {
         : base.transposed(transpose);
     final hasContent = doc.sections.any((s) => s.lines.isNotEmpty);
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        AppTokens.space16,
-        AppTokens.space12,
-        AppTokens.space16,
-        AppTokens.space48,
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _MetaHeader(song: song, transpose: transpose),
-        const SizedBox(height: AppTokens.space12),
-        _Toolbar(
-          view: view,
-          transpose: transpose,
-          showChords: showChords,
-          nashville: nashville,
-          songKey: hasKey ? song.songKey : null,
-          onViewChanged: onViewChanged,
-          onTranspose: onTranspose,
-          onResetTranspose: onResetTranspose,
-          onToggleNashville: onToggleNashville,
-        ),
-        const SizedBox(height: AppTokens.space20),
-        if (!hasContent)
-          Padding(
-            padding: const EdgeInsets.only(top: AppTokens.space48),
-            child: Center(
-              child: Text(
-                l10n.songNoSheet,
-                style: TextStyle(color: context.palette.muted),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppTokens.space16,
+            AppTokens.space12,
+            AppTokens.space16,
+            0,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _MetaHeader(song: song, transpose: transpose),
+              const SizedBox(height: AppTokens.space12),
+              _Toolbar(
+                view: view,
+                transpose: transpose,
+                showChords: showChords,
+                nashville: nashville,
+                diagrams: diagrams,
+                songKey: hasKey ? song.songKey : null,
+                onViewChanged: onViewChanged,
+                onTranspose: onTranspose,
+                onResetTranspose: onResetTranspose,
+                onToggleNashville: onToggleNashville,
+                onToggleDiagrams: onToggleDiagrams,
               ),
-            ),
-          )
-        else
-          ChordProView(document: doc, showChords: showChords),
+              if (showChords && diagrams) ChordDiagramsBar(document: doc),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppTokens.space12),
+        Expanded(
+          child: !hasContent
+              ? Center(
+                  child: Text(
+                    l10n.songNoSheet,
+                    style: TextStyle(color: context.palette.muted),
+                  ),
+                )
+              : SectionedSheetView(document: doc, showChords: showChords),
+        ),
       ],
     );
   }
@@ -244,22 +262,26 @@ class _Toolbar extends StatelessWidget {
     required this.transpose,
     required this.showChords,
     required this.nashville,
+    required this.diagrams,
     required this.songKey,
     required this.onViewChanged,
     required this.onTranspose,
     required this.onResetTranspose,
     required this.onToggleNashville,
+    required this.onToggleDiagrams,
   });
 
   final InstrumentView view;
   final int transpose;
   final bool showChords;
   final bool nashville;
+  final bool diagrams;
   final String? songKey;
   final ValueChanged<InstrumentView> onViewChanged;
   final ValueChanged<int> onTranspose;
   final VoidCallback onResetTranspose;
   final VoidCallback onToggleNashville;
+  final VoidCallback onToggleDiagrams;
 
   @override
   Widget build(BuildContext context) {
@@ -338,6 +360,12 @@ class _Toolbar extends StatelessWidget {
                 selected: nashville,
                 onSelected:
                     songKey == null ? null : (_) => onToggleNashville(),
+              ),
+              FilterChip(
+                avatar: const Icon(LucideIcons.music3, size: 15),
+                label: Text(l10n.chordDiagramsTitle),
+                selected: diagrams,
+                onSelected: (_) => onToggleDiagrams(),
               ),
               if (capo != null)
                 InfoPill(

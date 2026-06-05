@@ -155,5 +155,22 @@
   "settingsAiActive": "AI active",
   "settingsAiInactive": "Not configured",
   "settingsSave": "Save",
-  "settingsSaved": "Saved."
+  "settingsSaved": "Saved.",
+
+  "settingsDiagnostics": "Diagnostics",
+  "settingsViewLogs": "View logs",
+
+  "stageBrightnessBoost": "Brightness boost",
+
+  "chordDiagramsTitle": "Chord diagrams",
+  "chordDiagramsShow": "Show chord diagrams",
+
+  "metronomeTitle": "Metronome",
+  "metronomeTapTempo": "Tap tempo",
+  "metronomeBeatsPerBar": "Beats per bar",
+
+  "eventsTitle": "Events",
+  "eventsEmptyTitle": "No events yet",
+  "eventsEmptyMessage": "Plan a rehearsal or gig to see it on the calendar.",
+  "eventAdd": "Add event"
 }

@@ -5,14 +5,17 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   file_selector_linux
   flutter_midi_command_linux
+  flutter_secure_storage_linux
   gtk
   printing
   record_linux
+  sentry_flutter
   syncfusion_pdfviewer_linux
   url_launcher_linux
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST
+  flutter_soloud
   jni
 )
 

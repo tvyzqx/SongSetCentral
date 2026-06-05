@@ -1,3 +1,4 @@
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -5,11 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import 'package:songsetcentral/core/device/stage_brightness.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/chordpro_view.dart';
+import 'package:songsetcentral/l10n/l10n.dart';
 
 /// How the auto-scroll derives its speed.
 enum StageScrollMode {
@@ -57,6 +60,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
 
   bool _controlsVisible = true;
   bool _playing = false;
+  bool _bright = false;
   double _fontScale = 1.6;
   double _manualPxPerSec = 24;
   StageScrollMode _mode = StageScrollMode.manual;
@@ -78,8 +82,18 @@ class _StageScreenState extends ConsumerState<StageScreen>
     _ticker.dispose();
     _scroll.dispose();
     WakelockPlus.disable();
+    StageBrightness.restore();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
+  }
+
+  void _toggleBrightness() {
+    setState(() => _bright = !_bright);
+    if (_bright) {
+      StageBrightness.boost();
+    } else {
+      StageBrightness.restore();
+    }
   }
 
   void _onTick(Duration elapsed) {
@@ -150,8 +164,11 @@ class _StageScreenState extends ConsumerState<StageScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          AutoSizeText(
                             song.title,
+                            maxLines: 2,
+                            minFontSize: 18,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: AppColorsStage.textStrong,
                               fontSize: 24 * _fontScale.clamp(1.0, 2.0),
@@ -214,6 +231,16 @@ class _StageScreenState extends ConsumerState<StageScreen>
                   fontWeight: FontWeight.w600,
                 ),
               ),
+            ),
+            IconButton(
+              tooltip: context.l10n.stageBrightnessBoost,
+              icon: Icon(
+                _bright ? LucideIcons.sun : LucideIcons.sunDim,
+                color: _bright
+                    ? AppColorsStage.accent
+                    : AppColorsStage.textStrong,
+              ),
+              onPressed: _toggleBrightness,
             ),
           ],
         ),

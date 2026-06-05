@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/widgets/empty_state.dart';
@@ -13,9 +14,19 @@ class WorkspacesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.collaborateTitle)),
+      appBar: AppBar(
+        title: Text(l10n.collaborateTitle),
+        actions: [
+          IconButton(
+            tooltip: l10n.eventsTitle,
+            icon: const Icon(LucideIcons.calendarDays),
+            onPressed: () => context.push('/collaborate/events'),
+          ),
+        ],
+      ),
       body: EmptyState(
         icon: LucideIcons.users,
+        svgAsset: 'assets/images/brand_mark.svg',
         title: l10n.collaborateEmptyTitle,
         message: l10n.collaborateEmptyMessage,
         actionLabel: l10n.collaborateCreate,

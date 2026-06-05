@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -10,7 +11,9 @@ import 'package:path/path.dart' as p;
 
 import 'package:songsetcentral/core/ai/ai_client.dart';
 import 'package:songsetcentral/core/ai/ai_providers.dart';
+import 'package:songsetcentral/core/media/image_compression.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
+import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/collection_bar.dart';
@@ -130,10 +133,40 @@ class SongsScreen extends ConsumerWidget {
                       const SizedBox(height: AppTokens.space12),
                   itemBuilder: (context, i) {
                     final song = songs[i];
-                    return SongCard(
-                      song: song,
-                      onTap: () => open(song.id),
-                      onToggleFavorite: () => fav(song.id, song.isFavorite),
+                    return Slidable(
+                      key: ValueKey(song.id),
+                      endActionPane: ActionPane(
+                        motion: const DrawerMotion(),
+                        extentRatio: 0.5,
+                        children: [
+                          SlidableAction(
+                            onPressed: (_) => fav(song.id, song.isFavorite),
+                            backgroundColor:
+                                Theme.of(context).colorScheme.tertiary,
+                            foregroundColor: Colors.white,
+                            icon: LucideIcons.heart,
+                            label: l10n.songsFavoritesOnly,
+                            borderRadius:
+                                BorderRadius.circular(AppTokens.radiusM),
+                          ),
+                          SlidableAction(
+                            onPressed: (_) =>
+                                _confirmDelete(context, ref, song),
+                            backgroundColor:
+                                Theme.of(context).colorScheme.error,
+                            foregroundColor: Colors.white,
+                            icon: LucideIcons.trash2,
+                            label: l10n.songDelete,
+                            borderRadius:
+                                BorderRadius.circular(AppTokens.radiusM),
+                          ),
+                        ],
+                      ),
+                      child: SongCard(
+                        song: song,
+                        onTap: () => open(song.id),
+                        onToggleFavorite: () => fav(song.id, song.isFavorite),
+                      ),
                     );
                   },
                 );
@@ -152,6 +185,33 @@ class SongsScreen extends ConsumerWidget {
     if (context.mounted) context.push('/songs/$id/edit');
   }
 
+  Future<void> _confirmDelete(
+    BuildContext context,
+    WidgetRef ref,
+    Song song,
+  ) async {
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.songDeleteConfirmTitle),
+        content: Text(l10n.songDeleteConfirmMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.songCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.songDelete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await ref.read(songRepositoryProvider).deleteSong(song.id);
+    }
+  }
 }
 
 /// Library import menu: a plain ChordPro/TXT file import always, plus AI photo
@@ -235,7 +295,9 @@ class _ImportMenu extends ConsumerWidget {
         : ImageSource.gallery;
     final picked = await ImagePicker().pickImage(source: source);
     if (picked == null) return;
-    final bytes = await picked.readAsBytes();
+    final raw = await picked.readAsBytes();
+    // Compress before upload (smaller, faster AI request). Output is JPEG.
+    final bytes = await ImageCompression.toUploadBytes(raw);
     final ai = ref.read(aiClientProvider);
     if (context.mounted) {
       await _runAiImport(
@@ -244,7 +306,7 @@ class _ImportMenu extends ConsumerWidget {
         fallbackTitle: context.l10n.songUntitled,
         transcribe: () => ai.imageToChordPro(
           bytes: bytes,
-          mediaType: _imageMediaType(picked.path),
+          mediaType: 'image/jpeg',
         ),
       );
     }
@@ -305,15 +367,6 @@ class _ImportMenu extends ConsumerWidget {
         .read(songRepositoryProvider)
         .importChordPro(content: chordPro, fallbackTitle: fallbackTitle);
     if (context.mounted) context.push('/songs/$id');
-  }
-
-  static String _imageMediaType(String path) {
-    return switch (p.extension(path).toLowerCase()) {
-      '.png' => 'image/png',
-      '.gif' => 'image/gif',
-      '.webp' => 'image/webp',
-      _ => 'image/jpeg',
-    };
   }
 }
 

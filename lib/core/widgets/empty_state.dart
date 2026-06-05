@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/app_button.dart';
 
 /// Friendly placeholder shown when a list/section has no content yet.
+///
+/// Provide [svgAsset] for a vector illustration inside the gradient badge;
+/// otherwise [icon] is drawn.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -13,6 +17,7 @@ class EmptyState extends StatelessWidget {
     this.message,
     this.actionLabel,
     this.onAction,
+    this.svgAsset,
   });
 
   final IconData icon;
@@ -20,6 +25,7 @@ class EmptyState extends StatelessWidget {
   final String? message;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final String? svgAsset;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +43,17 @@ class EmptyState extends StatelessWidget {
                 shape: BoxShape.circle,
                 boxShadow: AppTokens.shadowGlow,
               ),
-              child: Icon(icon, size: 36, color: Colors.white),
+              child: svgAsset != null
+                  ? SvgPicture.asset(
+                      svgAsset!,
+                      width: 36,
+                      height: 36,
+                      colorFilter: const ColorFilter.mode(
+                        Colors.white,
+                        BlendMode.srcIn,
+                      ),
+                    )
+                  : Icon(icon, size: 36, color: Colors.white),
             ),
             const SizedBox(height: AppTokens.space20),
             Text(

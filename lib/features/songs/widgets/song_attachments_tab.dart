@@ -1,9 +1,14 @@
+import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:songsetcentral/core/audio/waveform_player_view.dart';
+import 'package:songsetcentral/core/media/image_compression.dart';
+import 'package:songsetcentral/core/music/midi_file.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
@@ -50,38 +55,61 @@ class SongAttachmentsTab extends ConsumerWidget {
             separatorBuilder: (_, _) => const SizedBox(height: AppTokens.space12),
             itemBuilder: (context, i) {
               final a = items[i];
+              final localAudio =
+                  a.kind == 'audio' && (a.localPath?.isNotEmpty ?? false);
+              final localMidi =
+                  a.kind == 'midi' && (a.localPath?.isNotEmpty ?? false);
               return GlassCard(
                 onTap: () => _open(a),
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(_iconFor(a.kind),
-                        color: Theme.of(context).colorScheme.primary),
-                    const SizedBox(width: AppTokens.space12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(a.title ?? a.remoteUrl ?? a.localPath ?? a.kind,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleSmall
-                                  ?.copyWith(fontWeight: FontWeight.w700)),
-                          Text(a.kind,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(color: context.palette.muted)),
-                        ],
-                      ),
+                    Row(
+                      children: [
+                        Icon(_iconFor(a.kind),
+                            color: Theme.of(context).colorScheme.primary),
+                        const SizedBox(width: AppTokens.space12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                  a.title ??
+                                      a.remoteUrl ??
+                                      a.localPath ??
+                                      a.kind,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleSmall
+                                      ?.copyWith(fontWeight: FontWeight.w700)),
+                              Text(a.kind,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.copyWith(color: context.palette.muted)),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(LucideIcons.trash2, size: 18),
+                          onPressed: () => ref
+                              .read(songRepositoryProvider)
+                              .deleteAttachment(a.id),
+                        ),
+                      ],
                     ),
-                    IconButton(
-                      icon: const Icon(LucideIcons.trash2, size: 18),
-                      onPressed: () => ref
-                          .read(songRepositoryProvider)
-                          .deleteAttachment(a.id),
-                    ),
+                    // Inline waveform player for local audio attachments.
+                    if (localAudio) ...[
+                      const SizedBox(height: AppTokens.space8),
+                      WaveformPlayerView(path: a.localPath!),
+                    ],
+                    // Parsed metadata for local MIDI attachments.
+                    if (localMidi) ...[
+                      const SizedBox(height: AppTokens.space4),
+                      _MidiInfoLine(path: a.localPath!),
+                    ],
                   ],
                 ),
               );
@@ -145,12 +173,25 @@ class SongAttachmentsTab extends ConsumerWidget {
     final result = await FilePicker.pickFiles();
     final file = result?.files.singleOrNull;
     if (file == null || file.path == null) return;
+    final kind = _kindFromExtension(file.extension);
+
+    // Compress image attachments to keep storage and (later) sync lean.
+    var path = file.path!;
+    var size = file.size;
+    if (kind == 'image') {
+      final compressed = await ImageCompression.toCompressedFile(path);
+      if (compressed != null) {
+        path = compressed;
+        size = await File(compressed).length();
+      }
+    }
+
     await ref.read(songRepositoryProvider).addAttachment(
           songId: songId,
-          kind: _kindFromExtension(file.extension),
+          kind: kind,
           title: file.name,
-          localPath: file.path,
-          sizeBytes: file.size,
+          localPath: path,
+          sizeBytes: size,
         );
   }
 
@@ -209,5 +250,52 @@ class SongAttachmentsTab extends ConsumerWidget {
     if (['mp4', 'mov', 'avi', 'mkv'].contains(e)) return 'video';
     if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'heic'].contains(e)) return 'image';
     return 'pdf';
+  }
+}
+
+/// Shows parsed metadata (tempo / time signature / track count) for a local
+/// MIDI attachment, read once via the dependency-free [MidiFileInfo] parser.
+class _MidiInfoLine extends StatelessWidget {
+  const _MidiInfoLine({required this.path});
+
+  final String path;
+
+  Future<MidiFileInfo?> _load() async {
+    try {
+      return MidiFileInfo.parse(await File(path).readAsBytes());
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<MidiFileInfo?>(
+      future: _load(),
+      builder: (context, snap) {
+        final info = snap.data;
+        if (info == null) return const SizedBox.shrink();
+        final parts = <String>[
+          if (info.bpm != null) '${info.bpm!.round()} BPM',
+          if (info.timeSignature != null) info.timeSignature!,
+          '${info.trackCount} ${info.trackCount == 1 ? 'track' : 'tracks'}',
+        ];
+        return Row(
+          children: [
+            Icon(LucideIcons.music2, size: 14, color: context.palette.muted),
+            const SizedBox(width: AppTokens.space8),
+            Expanded(
+              child: Text(
+                parts.join(' · '),
+                style: Theme.of(context)
+                    .textTheme
+                    .bodySmall
+                    ?.copyWith(color: context.palette.muted),
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 }

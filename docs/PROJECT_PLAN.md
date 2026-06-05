@@ -230,7 +230,7 @@ Each table includes `SyncColumns`. Core entities:
 - [ ] Loop mode (A/B), smart loop (hard-spot detection)
 - [ ] Speed trainer (gradual tempo ramp)
 - [ ] Audio engine: time-stretch slow-down, count-in, EQ
-- [ ] Built-in Metronome
+- [x] Built-in Metronome (SoLoud low-latency clicks, tap-tempo, beats/bar)
 - [ ] Built-in Tuner
 - [ ] Live feedback (pitch/intonation/rhythm via mic) — vocals + instruments
 - [ ] Stem separation ("mute/solo my part") via AI
@@ -304,6 +304,36 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-05
+
+**Capability packages integrated ✅ (2026-06-05, session 6)**
+Added & wired a curated set of packages across design/UX/perf/infra. All
+`flutter analyze` clean; **61 unit tests passing** (9 new).
+- **Audio:** `flutter_soloud` low-latency engine (`core/audio/audio_engine.dart`)
+  + drift-corrected `MetronomeEngine` with in-memory synth clicks; Metronome
+  screen at `/practice/metronome`. `audio_waveforms` inline `WaveformPlayerView`
+  on audio attachments.
+- **Music UI:** `flutter_guitar_chord` diagram strip (`ChordDiagramsBar`) on a
+  new chord-shape DB (`core/music/guitar_chords.dart`: open voicings + movable
+  E/A barre generation) — toggle in song detail. `auto_size_text` in Stage
+  title. `scrollable_positioned_list` `SectionedSheetView` (section-jump).
+  `flutter_slidable` favorite/delete swipe on the song list.
+- **Stage/perf:** `screen_brightness` boost toggle in Stage Mode;
+  `flutter_displaymode` high-refresh init in `main`.
+- **Events:** `table_calendar` calendar at `/collaborate/events` backed by a new
+  `EventsRepository` on the existing `events` table.
+- **Files:** `flutter_image_compress` on AI photo-import + image attachments;
+  self-written SMF parser (`core/music/midi_file.dart`, no dep — `dart_midi`
+  isn't null-safe) shows MIDI metadata on attachments.
+- **Infra:** `talker_flutter` logging + route observer + in-app log viewer in
+  Settings; `flutter_secure_storage` (encrypted Supabase session via
+  `SecureLocalStorage`); `permission_handler` (`PermissionService`);
+  `sentry_flutter` opt-in (DSN via dart-define); `home_widget` service
+  (next-event push); `flutter_svg` brand mark in empty states;
+  `freezed`+`json_serializable` (`SyncEnvelope` outbox model).
+- **Deferred (need external config/native work):** push (FCM/OneSignal — backend
+  + native config); `riverpod_lint`/`custom_lint` (not yet Riverpod-3.3
+  compatible). Native TODO: Info.plist/AndroidManifest permission strings,
+  home-widget native extensions, mic entitlements.
 
 **AI import foundation + Stage Mode ✅ (2026-06-05, session 5)**
 - AI client foundation (`core/ai/`): server-proxied, key never on device.

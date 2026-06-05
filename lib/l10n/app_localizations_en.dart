@@ -424,4 +424,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSaved => 'Saved.';
+
+  @override
+  String get settingsDiagnostics => 'Diagnostics';
+
+  @override
+  String get settingsViewLogs => 'View logs';
+
+  @override
+  String get stageBrightnessBoost => 'Brightness boost';
+
+  @override
+  String get chordDiagramsTitle => 'Chord diagrams';
+
+  @override
+  String get chordDiagramsShow => 'Show chord diagrams';
+
+  @override
+  String get metronomeTitle => 'Metronome';
+
+  @override
+  String get metronomeTapTempo => 'Tap tempo';
+
+  @override
+  String get metronomeBeatsPerBar => 'Beats per bar';
+
+  @override
+  String get eventsTitle => 'Events';
+
+  @override
+  String get eventsEmptyTitle => 'No events yet';
+
+  @override
+  String get eventsEmptyMessage =>
+      'Plan a rehearsal or gig to see it on the calendar.';
+
+  @override
+  String get eventAdd => 'Add event';
 }

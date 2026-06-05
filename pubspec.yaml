@@ -84,6 +84,36 @@ dependencies:
   intl: any
   cupertino_icons: ^1.0.8
 
+  # Low-latency audio engine + waveforms (metronome/tuner/practice, waveform UI)
+  flutter_soloud: ^4.0.7
+  audio_waveforms: ^2.0.2
+
+  # UI / design system (added)
+  flutter_guitar_chord: ^0.0.3        # chord-diagram rendering
+  auto_size_text: ^3.0.0              # stage-mode auto-fitting type
+  scrollable_positioned_list: ^0.3.8  # auto-scroll / follow-the-leader
+  flutter_slidable: ^4.0.3            # swipe actions on list items
+  flutter_svg: ^2.3.0                 # vector illustrations / icons
+  table_calendar: ^3.2.0              # events / rehearsals calendar UI
+
+  # Performance / device (added)
+  flutter_displaymode: ^0.7.0         # high-refresh (120 Hz) on Android
+  screen_brightness: ^2.1.9           # stage-mode brightness boost
+  flutter_image_compress: ^2.4.0      # compress sheet photos before OCR/storage
+  home_widget: ^0.9.2                 # home-screen widgets
+
+  # Permissions & security (added)
+  permission_handler: ^12.0.3         # unified mic/camera/BLE/notification grants
+  flutter_secure_storage: ^10.3.1     # encrypted token/session storage
+
+  # Observability (added)
+  talker_flutter: ^5.1.16             # structured logging + in-app log viewer
+  sentry_flutter: ^8.14.2             # crash / performance monitoring (opt-in)
+
+  # Codegen models (AI / Supabase JSON payloads)
+  freezed_annotation: ^3.1.0
+  json_annotation: ^4.12.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -92,6 +122,8 @@ dev_dependencies:
   drift_dev: ^2.0.0
   flutter_launcher_icons: ^0.14.4
   flutter_native_splash: ^2.4.3
+  freezed: ^3.2.5
+  json_serializable: ^6.14.0
 
 flutter_native_splash:
   color: "#0B0B16"

@@ -919,6 +919,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved.'**
   String get settingsSaved;
+
+  /// No description provided for @settingsDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics'**
+  String get settingsDiagnostics;
+
+  /// No description provided for @settingsViewLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'View logs'**
+  String get settingsViewLogs;
+
+  /// No description provided for @stageBrightnessBoost.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness boost'**
+  String get stageBrightnessBoost;
+
+  /// No description provided for @chordDiagramsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chord diagrams'**
+  String get chordDiagramsTitle;
+
+  /// No description provided for @chordDiagramsShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show chord diagrams'**
+  String get chordDiagramsShow;
+
+  /// No description provided for @metronomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Metronome'**
+  String get metronomeTitle;
+
+  /// No description provided for @metronomeTapTempo.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap tempo'**
+  String get metronomeTapTempo;
+
+  /// No description provided for @metronomeBeatsPerBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Beats per bar'**
+  String get metronomeBeatsPerBar;
+
+  /// No description provided for @eventsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get eventsTitle;
+
+  /// No description provided for @eventsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No events yet'**
+  String get eventsEmptyTitle;
+
+  /// No description provided for @eventsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a rehearsal or gig to see it on the calendar.'**
+  String get eventsEmptyMessage;
+
+  /// No description provided for @eventAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add event'**
+  String get eventAdd;
 }
 
 class _AppLocalizationsDelegate

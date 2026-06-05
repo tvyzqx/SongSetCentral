@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import 'package:talker_flutter/talker_flutter.dart';
 
 import 'package:songsetcentral/core/ai/ai_config.dart';
 import 'package:songsetcentral/core/ai/ai_providers.dart';
 import 'package:songsetcentral/core/locale/locale_settings.dart';
+import 'package:songsetcentral/core/logging/app_logger.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
@@ -106,7 +108,40 @@ class ProfileScreen extends ConsumerWidget {
           ),
           const SizedBox(height: AppTokens.space16),
           const _AiSettingsCard(),
+          const SizedBox(height: AppTokens.space16),
+          const _DiagnosticsCard(),
         ],
+      ),
+    );
+  }
+}
+
+/// Developer/support diagnostics. Opens the in-app structured log viewer
+/// (`talker_flutter`) so issues can be inspected on-device without a debugger.
+class _DiagnosticsCard extends ConsumerWidget {
+  const _DiagnosticsCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    return GlassCard(
+      padding: EdgeInsets.zero,
+      child: ListTile(
+        leading: const Icon(LucideIcons.scrollText),
+        title: Text(l10n.settingsViewLogs),
+        subtitle: Text(
+          l10n.settingsDiagnostics,
+          style: Theme.of(context)
+              .textTheme
+              .bodySmall
+              ?.copyWith(color: context.palette.muted),
+        ),
+        trailing: const Icon(LucideIcons.chevronRight, size: 18),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => TalkerScreen(talker: ref.read(talkerProvider)),
+          ),
+        ),
       ),
     );
   }

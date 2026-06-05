@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:talker_flutter/talker_flutter.dart';
 
+import 'package:songsetcentral/core/logging/app_logger.dart';
+import 'package:songsetcentral/features/events/events_screen.dart';
 import 'package:songsetcentral/features/home/home_shell.dart';
+import 'package:songsetcentral/features/metronome/metronome_screen.dart';
 import 'package:songsetcentral/features/practice/practice_screen.dart';
 import 'package:songsetcentral/features/settings/profile_screen.dart';
 import 'package:songsetcentral/features/songs/song_detail_screen.dart';
@@ -20,6 +24,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     navigatorKey: _rootKey,
     initialLocation: '/songs',
+    observers: [TalkerRouteObserver(talker)],
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
@@ -66,6 +71,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/practice',
                 builder: (context, state) => const PracticeScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'metronome',
+                    builder: (context, state) => const MetronomeScreen(),
+                  ),
+                ],
               ),
             ],
           ),
@@ -74,6 +85,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/collaborate',
                 builder: (context, state) => const WorkspacesScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'events',
+                    builder: (context, state) => const EventsScreen(),
+                  ),
+                ],
               ),
             ],
           ),

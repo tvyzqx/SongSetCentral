@@ -4,9 +4,12 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:path/path.dart' as p;
 
+import 'package:songsetcentral/core/ai/ai_client.dart';
+import 'package:songsetcentral/core/ai/ai_providers.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
@@ -31,11 +34,7 @@ class SongsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.songsTitle),
         actions: [
-          IconButton(
-            tooltip: l10n.songsImport,
-            onPressed: () => _importSong(context, ref),
-            icon: const Icon(LucideIcons.import),
-          ),
+          const _ImportMenu(),
           IconButton(
             tooltip: favoritesOnly ? l10n.songsTitle : l10n.songsFavoritesOnly,
             onPressed: () => ref
@@ -153,7 +152,56 @@ class SongsScreen extends ConsumerWidget {
     if (context.mounted) context.push('/songs/$id/edit');
   }
 
-  Future<void> _importSong(BuildContext context, WidgetRef ref) async {
+}
+
+/// Library import menu: a plain ChordPro/TXT file import always, plus AI photo
+/// and PDF scanning when an AI proxy is configured (otherwise those entries are
+/// simply absent — no crash, no dead buttons).
+class _ImportMenu extends ConsumerWidget {
+  const _ImportMenu();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final ai = ref.watch(aiClientProvider);
+
+    return PopupMenuButton<String>(
+      tooltip: l10n.songsImport,
+      icon: const Icon(LucideIcons.import),
+      onSelected: (value) {
+        switch (value) {
+          case 'file':
+            _importFile(context, ref);
+          case 'photo':
+            _importPhoto(context, ref);
+          case 'pdf':
+            _importPdf(context, ref);
+        }
+      },
+      itemBuilder: (context) => [
+        _item('file', LucideIcons.fileText, l10n.importFile),
+        if (ai.supports(AiCapability.imageImport))
+          _item('photo', LucideIcons.camera, l10n.importPhoto),
+        if (ai.supports(AiCapability.pdfImport))
+          _item('pdf', LucideIcons.fileScan, l10n.importPdf),
+      ],
+    );
+  }
+
+  PopupMenuItem<String> _item(String value, IconData icon, String label) {
+    return PopupMenuItem(
+      value: value,
+      child: Row(
+        children: [
+          Icon(icon, size: 18),
+          const SizedBox(width: AppTokens.space12),
+          Flexible(child: Text(label)),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _importFile(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
     final result = await FilePicker.pickFiles(
       type: FileType.custom,
@@ -169,9 +217,8 @@ class SongsScreen extends ConsumerWidget {
       content = await File(path).readAsString();
     } catch (_) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.songImportFailed)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.songImportFailed)));
       }
       return;
     }
@@ -180,6 +227,116 @@ class SongsScreen extends ConsumerWidget {
         .read(songRepositoryProvider)
         .importChordPro(content: content, fallbackTitle: fallback);
     if (context.mounted) context.push('/songs/$id');
+  }
+
+  Future<void> _importPhoto(BuildContext context, WidgetRef ref) async {
+    final source = (Platform.isAndroid || Platform.isIOS)
+        ? ImageSource.camera
+        : ImageSource.gallery;
+    final picked = await ImagePicker().pickImage(source: source);
+    if (picked == null) return;
+    final bytes = await picked.readAsBytes();
+    final ai = ref.read(aiClientProvider);
+    if (context.mounted) {
+      await _runAiImport(
+        context,
+        ref,
+        fallbackTitle: context.l10n.songUntitled,
+        transcribe: () => ai.imageToChordPro(
+          bytes: bytes,
+          mediaType: _imageMediaType(picked.path),
+        ),
+      );
+    }
+  }
+
+  Future<void> _importPdf(BuildContext context, WidgetRef ref) async {
+    final result = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['pdf'],
+    );
+    final picked = result?.files.singleOrNull;
+    final path = picked?.path;
+    if (path == null) return;
+    final bytes = await File(path).readAsBytes();
+    final ai = ref.read(aiClientProvider);
+    if (context.mounted) {
+      await _runAiImport(
+        context,
+        ref,
+        fallbackTitle: p.basenameWithoutExtension(picked!.name),
+        transcribe: () => ai.pdfToChordPro(bytes: bytes),
+      );
+    }
+  }
+
+  /// Shows a blocking progress dialog while [transcribe] runs, then imports the
+  /// resulting ChordPro and opens the new song. Errors surface as a snackbar.
+  Future<void> _runAiImport(
+    BuildContext context,
+    WidgetRef ref, {
+    required String fallbackTitle,
+    required Future<String> Function() transcribe,
+  }) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context, rootNavigator: true);
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _AiProgressDialog(message: l10n.importAiRunning),
+    );
+
+    String chordPro;
+    try {
+      chordPro = await transcribe();
+    } on AiException catch (e) {
+      navigator.pop();
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+      return;
+    } catch (_) {
+      navigator.pop();
+      messenger.showSnackBar(SnackBar(content: Text(l10n.importAiFailed)));
+      return;
+    }
+    navigator.pop();
+
+    final id = await ref
+        .read(songRepositoryProvider)
+        .importChordPro(content: chordPro, fallbackTitle: fallbackTitle);
+    if (context.mounted) context.push('/songs/$id');
+  }
+
+  static String _imageMediaType(String path) {
+    return switch (p.extension(path).toLowerCase()) {
+      '.png' => 'image/png',
+      '.gif' => 'image/gif',
+      '.webp' => 'image/webp',
+      _ => 'image/jpeg',
+    };
+  }
+}
+
+class _AiProgressDialog extends StatelessWidget {
+  const _AiProgressDialog({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      content: Row(
+        children: [
+          const SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(strokeWidth: 2.5),
+          ),
+          const SizedBox(width: AppTokens.space16),
+          Flexible(child: Text(message)),
+        ],
+      ),
+    );
   }
 }
 

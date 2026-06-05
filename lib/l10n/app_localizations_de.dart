@@ -376,4 +376,23 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get songExported => 'Exportiert.';
+
+  @override
+  String get importFile => 'Datei importieren (ChordPro / TXT)';
+
+  @override
+  String get importPhoto => 'Foto scannen (KI)';
+
+  @override
+  String get importPdf => 'PDF importieren (KI)';
+
+  @override
+  String get importAiRunning => 'Wird per KI transkribiert …';
+
+  @override
+  String get importAiFailed => 'KI-Import fehlgeschlagen.';
+
+  @override
+  String get importAiHint =>
+      'KI-Scan braucht einen Proxy – in den Einstellungen einrichten.';
 }

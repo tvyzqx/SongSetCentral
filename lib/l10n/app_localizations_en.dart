@@ -374,4 +374,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get songExported => 'Exported.';
+
+  @override
+  String get importFile => 'Import file (ChordPro / TXT)';
+
+  @override
+  String get importPhoto => 'Scan a photo (AI)';
+
+  @override
+  String get importPdf => 'Import a PDF (AI)';
+
+  @override
+  String get importAiRunning => 'Transcribing with AI…';
+
+  @override
+  String get importAiFailed => 'AI import failed.';
+
+  @override
+  String get importAiHint =>
+      'AI scanning needs a proxy — set it up in Settings.';
 }

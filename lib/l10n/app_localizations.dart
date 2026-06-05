@@ -823,6 +823,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exported.'**
   String get songExported;
+
+  /// No description provided for @importFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Import file (ChordPro / TXT)'**
+  String get importFile;
+
+  /// No description provided for @importPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a photo (AI)'**
+  String get importPhoto;
+
+  /// No description provided for @importPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a PDF (AI)'**
+  String get importPdf;
+
+  /// No description provided for @importAiRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribing with AI…'**
+  String get importAiRunning;
+
+  /// No description provided for @importAiFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'AI import failed.'**
+  String get importAiFailed;
+
+  /// No description provided for @importAiHint.
+  ///
+  /// In en, this message translates to:
+  /// **'AI scanning needs a proxy — set it up in Settings.'**
+  String get importAiHint;
 }
 
 class _AppLocalizationsDelegate

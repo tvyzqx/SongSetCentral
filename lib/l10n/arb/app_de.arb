@@ -136,5 +136,12 @@
   "songExport": "Export",
   "songExportChordPro": "ChordPro exportieren",
   "songExportPdf": "PDF exportieren",
-  "songExported": "Exportiert."
+  "songExported": "Exportiert.",
+
+  "importFile": "Datei importieren (ChordPro / TXT)",
+  "importPhoto": "Foto scannen (KI)",
+  "importPdf": "PDF importieren (KI)",
+  "importAiRunning": "Wird per KI transkribiert …",
+  "importAiFailed": "KI-Import fehlgeschlagen.",
+  "importAiHint": "KI-Scan braucht einen Proxy – in den Einstellungen einrichten."
 }

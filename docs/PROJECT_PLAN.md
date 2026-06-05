@@ -326,10 +326,13 @@ Each table includes `SyncColumns`. Core entities:
   (Manual px/sec + Timed whole-sheet modes; pure `stageScrollSpeed` helper),
   wakelock + immersive full-screen. Route `/songs/:id/stage` pushed above the
   shell; launched from a presentation icon in the detail bar, carries transpose.
+- Settings: an "AI assistant" card on the profile screen writes the proxy URL /
+  optional token / model override to prefs and invalidates the AI providers, so
+  the import menu lights up immediately (status pill shows active vs not).
 - `flutter analyze` clean; **51 unit tests passing** (was 34).
 - Next: AI audio import (needs task proxy), more import formats (PDF-text/
   MusicXML/Guitar Pro), pro multi-column PDF export; Phase 4 BT pedal + Follow
-  the Leader; a Settings screen to enter the AI proxy URL/token.
+  the Leader + BPM-synced auto-scroll.
 
 **Phase 3 started ✅ (2026-06-05, session 4)**
 - ChordPro/TXT import: library toolbar action → file picker

@@ -37,7 +37,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get songsAdd => 'Song hinzufügen';
 
   @override
-  String get songsSearchHint => 'Titel, Künstler, Genre suchen…';
+  String get songsSearchHint => 'Titel, Künstler, Text suchen…';
 
   @override
   String get songsFavoritesOnly => 'Favoriten';
@@ -276,4 +276,56 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsThemeDark => 'Dunkel';
+
+  @override
+  String get editorPreviewShow => 'Vorschau';
+
+  @override
+  String get editorPreviewHide => 'Bearbeiten';
+
+  @override
+  String get editorInsert => 'Einfügen';
+
+  @override
+  String get editorInsertChord => 'Akkord';
+
+  @override
+  String get editorInsertComment => 'Kommentar';
+
+  @override
+  String get secVerse => 'Strophe';
+
+  @override
+  String get secChorus => 'Refrain';
+
+  @override
+  String get secPreChorus => 'Pre-Chorus';
+
+  @override
+  String get secBridge => 'Bridge';
+
+  @override
+  String get secIntro => 'Intro';
+
+  @override
+  String get secOutro => 'Outro';
+
+  @override
+  String get secSolo => 'Solo';
+
+  @override
+  String get songsLayoutList => 'Liste';
+
+  @override
+  String get songsLayoutGrid => 'Raster';
+
+  @override
+  String get songNashville => 'Nashville';
+
+  @override
+  String get songNashvilleHint =>
+      'Lege eine Tonart fest, um Nashville-Zahlen anzuzeigen.';
+
+  @override
+  String get songCapo => 'Kapo';
 }

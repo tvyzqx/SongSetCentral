@@ -10,7 +10,7 @@
   "songsEmptyTitle": "No songs yet",
   "songsEmptyMessage": "Add your first song or import one to get started.",
   "songsAdd": "Add song",
-  "songsSearchHint": "Search title, artist, genre…",
+  "songsSearchHint": "Search title, artist, lyrics…",
   "songsFavoritesOnly": "Favorites",
   "songsNoResults": "No songs match your search.",
   "songsSort": "Sort",
@@ -97,5 +97,25 @@
   "settingsLanguage": "Language",
   "settingsThemeSystem": "System",
   "settingsThemeLight": "Light",
-  "settingsThemeDark": "Dark"
+  "settingsThemeDark": "Dark",
+
+  "editorPreviewShow": "Preview",
+  "editorPreviewHide": "Edit",
+  "editorInsert": "Insert",
+  "editorInsertChord": "Chord",
+  "editorInsertComment": "Comment",
+  "secVerse": "Verse",
+  "secChorus": "Chorus",
+  "secPreChorus": "Pre-Chorus",
+  "secBridge": "Bridge",
+  "secIntro": "Intro",
+  "secOutro": "Outro",
+  "secSolo": "Solo",
+
+  "songsLayoutList": "List",
+  "songsLayoutGrid": "Grid",
+
+  "songNashville": "Nashville",
+  "songNashvilleHint": "Set a key to show Nashville numbers.",
+  "songCapo": "Capo"
 }

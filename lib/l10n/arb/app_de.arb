@@ -10,7 +10,7 @@
   "songsEmptyTitle": "Noch keine Songs",
   "songsEmptyMessage": "Füge deinen ersten Song hinzu oder importiere einen, um zu starten.",
   "songsAdd": "Song hinzufügen",
-  "songsSearchHint": "Titel, Künstler, Genre suchen…",
+  "songsSearchHint": "Titel, Künstler, Text suchen…",
   "songsFavoritesOnly": "Favoriten",
   "songsNoResults": "Keine Songs passen zur Suche.",
   "songsSort": "Sortieren",
@@ -97,5 +97,25 @@
   "settingsLanguage": "Sprache",
   "settingsThemeSystem": "System",
   "settingsThemeLight": "Hell",
-  "settingsThemeDark": "Dunkel"
+  "settingsThemeDark": "Dunkel",
+
+  "editorPreviewShow": "Vorschau",
+  "editorPreviewHide": "Bearbeiten",
+  "editorInsert": "Einfügen",
+  "editorInsertChord": "Akkord",
+  "editorInsertComment": "Kommentar",
+  "secVerse": "Strophe",
+  "secChorus": "Refrain",
+  "secPreChorus": "Pre-Chorus",
+  "secBridge": "Bridge",
+  "secIntro": "Intro",
+  "secOutro": "Outro",
+  "secSolo": "Solo",
+
+  "songsLayoutList": "Liste",
+  "songsLayoutGrid": "Raster",
+
+  "songNashville": "Nashville",
+  "songNashvilleHint": "Lege eine Tonart fest, um Nashville-Zahlen anzuzeigen.",
+  "songCapo": "Kapo"
 }

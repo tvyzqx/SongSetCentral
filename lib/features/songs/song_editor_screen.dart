@@ -7,6 +7,7 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/widgets/chordpro_editor.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// Create/edit form for a song: metadata + ChordPro body.
@@ -197,32 +198,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
                 ),
                 const SizedBox(height: AppTokens.space16),
                 GlassCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.songBody,
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleSmall
-                            ?.copyWith(fontWeight: FontWeight.w700),
-                      ),
-                      const SizedBox(height: AppTokens.space8),
-                      TextFormField(
-                        controller: _c('body'),
-                        maxLines: null,
-                        minLines: 10,
-                        style: const TextStyle(
-                          fontFamily: 'monospace',
-                          height: 1.5,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: l10n.songBodyHint,
-                          alignLabelWithHint: true,
-                        ),
-                      ),
-                    ],
-                  ),
+                  child: ChordProEditor(controller: _c('body')),
                 ),
               ],
             ),

@@ -155,7 +155,7 @@ abstract class AppLocalizations {
   /// No description provided for @songsSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search title, artist, genre…'**
+  /// **'Search title, artist, lyrics…'**
   String get songsSearchHint;
 
   /// No description provided for @songsFavoritesOnly.
@@ -625,6 +625,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dark'**
   String get settingsThemeDark;
+
+  /// No description provided for @editorPreviewShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get editorPreviewShow;
+
+  /// No description provided for @editorPreviewHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editorPreviewHide;
+
+  /// No description provided for @editorInsert.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert'**
+  String get editorInsert;
+
+  /// No description provided for @editorInsertChord.
+  ///
+  /// In en, this message translates to:
+  /// **'Chord'**
+  String get editorInsertChord;
+
+  /// No description provided for @editorInsertComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment'**
+  String get editorInsertComment;
+
+  /// No description provided for @secVerse.
+  ///
+  /// In en, this message translates to:
+  /// **'Verse'**
+  String get secVerse;
+
+  /// No description provided for @secChorus.
+  ///
+  /// In en, this message translates to:
+  /// **'Chorus'**
+  String get secChorus;
+
+  /// No description provided for @secPreChorus.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-Chorus'**
+  String get secPreChorus;
+
+  /// No description provided for @secBridge.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridge'**
+  String get secBridge;
+
+  /// No description provided for @secIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Intro'**
+  String get secIntro;
+
+  /// No description provided for @secOutro.
+  ///
+  /// In en, this message translates to:
+  /// **'Outro'**
+  String get secOutro;
+
+  /// No description provided for @secSolo.
+  ///
+  /// In en, this message translates to:
+  /// **'Solo'**
+  String get secSolo;
+
+  /// No description provided for @songsLayoutList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get songsLayoutList;
+
+  /// No description provided for @songsLayoutGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid'**
+  String get songsLayoutGrid;
+
+  /// No description provided for @songNashville.
+  ///
+  /// In en, this message translates to:
+  /// **'Nashville'**
+  String get songNashville;
+
+  /// No description provided for @songNashvilleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a key to show Nashville numbers.'**
+  String get songNashvilleHint;
+
+  /// No description provided for @songCapo.
+  ///
+  /// In en, this message translates to:
+  /// **'Capo'**
+  String get songCapo;
 }
 
 class _AppLocalizationsDelegate

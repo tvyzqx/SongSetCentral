@@ -398,4 +398,32 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get stageMode => 'Bühnenmodus';
+
+  @override
+  String get settingsAi => 'KI-Assistent';
+
+  @override
+  String get settingsAiHint =>
+      'Dein Anthropic-Schlüssel bleibt auf dem Proxy-Server – nie auf diesem Gerät.';
+
+  @override
+  String get settingsAiUrl => 'Proxy-URL';
+
+  @override
+  String get settingsAiToken => 'App-Token (optional)';
+
+  @override
+  String get settingsAiModel => 'Modell (optional)';
+
+  @override
+  String get settingsAiActive => 'KI aktiv';
+
+  @override
+  String get settingsAiInactive => 'Nicht eingerichtet';
+
+  @override
+  String get settingsSave => 'Speichern';
+
+  @override
+  String get settingsSaved => 'Gespeichert.';
 }

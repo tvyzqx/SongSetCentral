@@ -145,5 +145,15 @@
   "importAiFailed": "AI import failed.",
   "importAiHint": "AI scanning needs a proxy — set it up in Settings.",
 
-  "stageMode": "Stage mode"
+  "stageMode": "Stage mode",
+
+  "settingsAi": "AI assistant",
+  "settingsAiHint": "Your Anthropic key stays on the proxy server — never on this device.",
+  "settingsAiUrl": "Proxy URL",
+  "settingsAiToken": "App token (optional)",
+  "settingsAiModel": "Model (optional)",
+  "settingsAiActive": "AI active",
+  "settingsAiInactive": "Not configured",
+  "settingsSave": "Save",
+  "settingsSaved": "Saved."
 }

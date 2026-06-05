@@ -865,6 +865,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stage mode'**
   String get stageMode;
+
+  /// No description provided for @settingsAi.
+  ///
+  /// In en, this message translates to:
+  /// **'AI assistant'**
+  String get settingsAi;
+
+  /// No description provided for @settingsAiHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Anthropic key stays on the proxy server — never on this device.'**
+  String get settingsAiHint;
+
+  /// No description provided for @settingsAiUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy URL'**
+  String get settingsAiUrl;
+
+  /// No description provided for @settingsAiToken.
+  ///
+  /// In en, this message translates to:
+  /// **'App token (optional)'**
+  String get settingsAiToken;
+
+  /// No description provided for @settingsAiModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model (optional)'**
+  String get settingsAiModel;
+
+  /// No description provided for @settingsAiActive.
+  ///
+  /// In en, this message translates to:
+  /// **'AI active'**
+  String get settingsAiActive;
+
+  /// No description provided for @settingsAiInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Not configured'**
+  String get settingsAiInactive;
+
+  /// No description provided for @settingsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get settingsSave;
+
+  /// No description provided for @settingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get settingsSaved;
 }
 
 class _AppLocalizationsDelegate

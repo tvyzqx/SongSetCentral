@@ -396,4 +396,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stageMode => 'Stage mode';
+
+  @override
+  String get settingsAi => 'AI assistant';
+
+  @override
+  String get settingsAiHint =>
+      'Your Anthropic key stays on the proxy server — never on this device.';
+
+  @override
+  String get settingsAiUrl => 'Proxy URL';
+
+  @override
+  String get settingsAiToken => 'App token (optional)';
+
+  @override
+  String get settingsAiModel => 'Model (optional)';
+
+  @override
+  String get settingsAiActive => 'AI active';
+
+  @override
+  String get settingsAiInactive => 'Not configured';
+
+  @override
+  String get settingsSave => 'Save';
+
+  @override
+  String get settingsSaved => 'Saved.';
 }

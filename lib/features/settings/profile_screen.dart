@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/ai/ai_config.dart';
+import 'package:songsetcentral/core/ai/ai_providers.dart';
 import 'package:songsetcentral/core/locale/locale_settings.dart';
+import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/theme/theme_settings.dart';
@@ -101,7 +104,158 @@ class ProfileScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: AppTokens.space16),
+          const _AiSettingsCard(),
         ],
+      ),
+    );
+  }
+}
+
+/// Lets the user point the app at their AI proxy. The Anthropic key lives only
+/// on that proxy; here we store just the proxy URL, an optional app token, and
+/// an optional model override — then invalidate the AI providers so the change
+/// takes effect immediately.
+class _AiSettingsCard extends ConsumerStatefulWidget {
+  const _AiSettingsCard();
+
+  @override
+  ConsumerState<_AiSettingsCard> createState() => _AiSettingsCardState();
+}
+
+class _AiSettingsCardState extends ConsumerState<_AiSettingsCard> {
+  late final TextEditingController _url;
+  late final TextEditingController _token;
+  late final TextEditingController _model;
+
+  @override
+  void initState() {
+    super.initState();
+    final config = ref.read(aiConfigProvider);
+    _url = TextEditingController(text: config.endpoint);
+    _token = TextEditingController(text: config.token);
+    _model = TextEditingController(text: config.modelOverride);
+  }
+
+  @override
+  void dispose() {
+    _url.dispose();
+    _token.dispose();
+    _model.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final prefs = ref.read(sharedPreferencesInstanceProvider);
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    await prefs.setString(AiConfig.endpointKey, _url.text.trim());
+    await prefs.setString(AiConfig.tokenKey, _token.text.trim());
+    await prefs.setString(AiConfig.modelKey, _model.text.trim());
+    ref.invalidate(aiConfigProvider);
+    ref.invalidate(aiClientProvider);
+    messenger.showSnackBar(SnackBar(content: Text(l10n.settingsSaved)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final active = ref.watch(aiConfigProvider).isConfigured;
+
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.settingsAi,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+              ),
+              _StatusPill(active: active),
+            ],
+          ),
+          const SizedBox(height: AppTokens.space4),
+          Text(
+            l10n.settingsAiHint,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: context.palette.muted,
+                ),
+          ),
+          const SizedBox(height: AppTokens.space12),
+          TextField(
+            controller: _url,
+            keyboardType: TextInputType.url,
+            autocorrect: false,
+            decoration: InputDecoration(
+              labelText: l10n.settingsAiUrl,
+              hintText: 'https://my-proxy.example.com',
+              prefixIcon: const Icon(LucideIcons.link, size: 18),
+            ),
+          ),
+          const SizedBox(height: AppTokens.space8),
+          TextField(
+            controller: _token,
+            obscureText: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: InputDecoration(
+              labelText: l10n.settingsAiToken,
+              prefixIcon: const Icon(LucideIcons.key, size: 18),
+            ),
+          ),
+          const SizedBox(height: AppTokens.space8),
+          TextField(
+            controller: _model,
+            autocorrect: false,
+            decoration: InputDecoration(
+              labelText: l10n.settingsAiModel,
+              hintText: AiConfig.defaultModel,
+              prefixIcon: const Icon(LucideIcons.sparkles, size: 18),
+            ),
+          ),
+          const SizedBox(height: AppTokens.space12),
+          Align(
+            alignment: Alignment.centerRight,
+            child: FilledButton.icon(
+              onPressed: _save,
+              icon: const Icon(LucideIcons.check, size: 18),
+              label: Text(l10n.settingsSave),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({required this.active});
+
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final color = active
+        ? Theme.of(context).colorScheme.tertiary
+        : context.palette.muted;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTokens.space8,
+        vertical: 2,
+      ),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+      ),
+      child: Text(
+        active ? l10n.settingsAiActive : l10n.settingsAiInactive,
+        style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 12),
       ),
     );
   }

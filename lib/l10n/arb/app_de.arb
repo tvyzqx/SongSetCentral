@@ -145,5 +145,15 @@
   "importAiFailed": "KI-Import fehlgeschlagen.",
   "importAiHint": "KI-Scan braucht einen Proxy – in den Einstellungen einrichten.",
 
-  "stageMode": "Bühnenmodus"
+  "stageMode": "Bühnenmodus",
+
+  "settingsAi": "KI-Assistent",
+  "settingsAiHint": "Dein Anthropic-Schlüssel bleibt auf dem Proxy-Server – nie auf diesem Gerät.",
+  "settingsAiUrl": "Proxy-URL",
+  "settingsAiToken": "App-Token (optional)",
+  "settingsAiModel": "Modell (optional)",
+  "settingsAiActive": "KI aktiv",
+  "settingsAiInactive": "Nicht eingerichtet",
+  "settingsSave": "Speichern",
+  "settingsSaved": "Gespeichert."
 }

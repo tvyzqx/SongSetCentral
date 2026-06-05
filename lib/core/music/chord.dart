@@ -58,8 +58,68 @@ class Chord {
     );
   }
 
+  // Nashville scale degrees for each chromatic step above the tonic, using the
+  // major scale as the reference and flats for the non-diatonic steps.
+  static const _degrees = [
+    '1', 'b2', '2', 'b3', '3', '4', '#4', '5', 'b6', '6', 'b7', '7',
+  ];
+
+  static String _degreeOf(int keyRoot, int noteIdx) {
+    final interval = ((noteIdx - keyRoot) % 12 + 12) % 12;
+    return _degrees[interval];
+  }
+
+  /// Renders this chord in the Nashville Number System relative to [key]
+  /// (e.g. in the key of G: `G` -> `1`, `Em` -> `6m`, `D/F#` -> `5/7`).
+  /// Returns null if [key] or this chord's root can't be parsed.
+  String? toNashville(String key) {
+    final keyChord = Chord.tryParse(key);
+    if (keyChord == null) return null;
+    final keyRoot = _indexOf(keyChord.root);
+    final rootIdx = _indexOf(root);
+    if (keyRoot == -1 || rootIdx == -1) return null;
+    final number = _degreeOf(keyRoot, rootIdx);
+    if (bass == null) return '$number$quality';
+    final bassIdx = _indexOf(bass!);
+    final bassPart = bassIdx == -1 ? bass! : _degreeOf(keyRoot, bassIdx);
+    return '$number$quality/$bassPart';
+  }
+
   @override
   String toString() => bass == null ? '$root$quality' : '$root$quality/$bass';
+}
+
+/// A capo recommendation: clamp at [fret] and play in the open-chord [shape].
+class CapoSuggestion {
+  const CapoSuggestion({required this.fret, required this.shape});
+
+  final int fret;
+  final String shape;
+}
+
+/// Suggests a capo position so a song in [key] can be played with common open
+/// chord shapes (C, G, D, A, E), picking the lowest workable fret. Returns null
+/// when [key] is unparseable or already an open-shape key (no capo needed).
+CapoSuggestion? capoSuggestion(String key) {
+  final k = Chord.tryParse(key);
+  if (k == null) return null;
+  final keyIdx = Chord._indexOf(k.root);
+  if (keyIdx == -1) return null;
+  // Preference order of open-chord shapes by root note index.
+  const shapes = [
+    ('C', 0),
+    ('G', 7),
+    ('D', 2),
+    ('A', 9),
+    ('E', 4),
+  ];
+  for (var fret = 1; fret <= 11; fret++) {
+    final shapeIdx = (((keyIdx - fret) % 12) + 12) % 12;
+    for (final (name, idx) in shapes) {
+      if (shapeIdx == idx) return CapoSuggestion(fret: fret, shape: name);
+    }
+  }
+  return null;
 }
 
 /// Number of semitones between two key roots (e.g. "G" -> "A" = 2).

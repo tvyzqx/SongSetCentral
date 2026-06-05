@@ -36,6 +36,34 @@ void main() {
       expect(semitonesBetween('G', 'A'), 2);
       expect(semitonesBetween('C', 'C'), 0);
     });
+
+    test('toNashville maps diatonic chords in the key of G', () {
+      expect(Chord.tryParse('G')!.toNashville('G'), '1');
+      expect(Chord.tryParse('C')!.toNashville('G'), '4');
+      expect(Chord.tryParse('D')!.toNashville('G'), '5');
+      expect(Chord.tryParse('Em')!.toNashville('G'), '6m');
+      expect(Chord.tryParse('D/F#')!.toNashville('G'), '5/7');
+    });
+
+    test('toNashville flats non-diatonic roots', () {
+      expect(Chord.tryParse('Bb')!.toNashville('C'), 'b7');
+      expect(Chord.tryParse('Eb')!.toNashville('C'), 'b3');
+    });
+
+    test('capoSuggestion picks the lowest open-shape fret', () {
+      // Bb is one fret above A, so an A shape at capo 1 sounds Bb.
+      final bb = capoSuggestion('Bb')!;
+      expect(bb.fret, 1);
+      expect(bb.shape, 'A');
+      // A needs capo 2 to be played with a G shape.
+      final a = capoSuggestion('A')!;
+      expect(a.fret, 2);
+      expect(a.shape, 'G');
+    });
+
+    test('capoSuggestion returns null for unparseable keys', () {
+      expect(capoSuggestion('xyz'), isNull);
+    });
   });
 
   group('ChordProDocument', () {

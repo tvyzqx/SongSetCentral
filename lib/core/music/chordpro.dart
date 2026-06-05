@@ -151,6 +151,24 @@ class ChordProDocument {
       return chord.transpose(semitones, preferFlats: preferFlats).toString();
     }
 
+    return _mapChords(shift);
+  }
+
+  /// Returns a copy with every chord rewritten as a Nashville number relative
+  /// to [key]. Chords (or [key]) that can't be parsed are left unchanged.
+  ChordProDocument toNashville(String key) {
+    String convert(String token) {
+      final chord = Chord.tryParse(token);
+      if (chord == null) return token;
+      return chord.toNashville(key) ?? token;
+    }
+
+    return _mapChords(convert);
+  }
+
+  /// Returns a copy of this document with [transform] applied to every chord
+  /// token, preserving sections, lyrics and comments.
+  ChordProDocument _mapChords(String Function(String chord) transform) {
     return ChordProDocument(
       directives: directives,
       sections: [
@@ -166,7 +184,8 @@ class ChordProDocument {
                         segments: [
                           for (final seg in l.segments)
                             ChordProSegment(
-                              chord: seg.chord == null ? null : shift(seg.chord!),
+                              chord:
+                                  seg.chord == null ? null : transform(seg.chord!),
                               text: seg.text,
                             ),
                         ],

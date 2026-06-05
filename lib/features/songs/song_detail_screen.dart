@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/music/chord.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
@@ -28,6 +29,7 @@ class SongDetailScreen extends ConsumerStatefulWidget {
 class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
   InstrumentView _view = InstrumentView.all;
   int _transpose = 0;
+  bool _nashville = false;
 
   bool get _showChords => _view != InstrumentView.voice;
 
@@ -81,9 +83,12 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                   view: _view,
                   transpose: _transpose,
                   showChords: _showChords,
+                  nashville: _nashville,
                   onViewChanged: (v) => setState(() => _view = v),
                   onTranspose: (d) => setState(() => _transpose += d),
                   onResetTranspose: () => setState(() => _transpose = 0),
+                  onToggleNashville: () =>
+                      setState(() => _nashville = !_nashville),
                 ),
                 SongVersionsTab(songId: song.id),
                 SongAttachmentsTab(songId: song.id),
@@ -102,23 +107,31 @@ class _SheetTab extends StatelessWidget {
     required this.view,
     required this.transpose,
     required this.showChords,
+    required this.nashville,
     required this.onViewChanged,
     required this.onTranspose,
     required this.onResetTranspose,
+    required this.onToggleNashville,
   });
 
   final Song song;
   final InstrumentView view;
   final int transpose;
   final bool showChords;
+  final bool nashville;
   final ValueChanged<InstrumentView> onViewChanged;
   final ValueChanged<int> onTranspose;
   final VoidCallback onResetTranspose;
+  final VoidCallback onToggleNashville;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final doc = ChordProDocument.parse(song.bodyChordPro).transposed(transpose);
+    final hasKey = song.songKey != null && song.songKey!.isNotEmpty;
+    final base = ChordProDocument.parse(song.bodyChordPro);
+    final doc = nashville && hasKey
+        ? base.toNashville(song.songKey!)
+        : base.transposed(transpose);
     final hasContent = doc.sections.any((s) => s.lines.isNotEmpty);
 
     return ListView(
@@ -135,9 +148,12 @@ class _SheetTab extends StatelessWidget {
           view: view,
           transpose: transpose,
           showChords: showChords,
+          nashville: nashville,
+          songKey: hasKey ? song.songKey : null,
           onViewChanged: onViewChanged,
           onTranspose: onTranspose,
           onResetTranspose: onResetTranspose,
+          onToggleNashville: onToggleNashville,
         ),
         const SizedBox(height: AppTokens.space20),
         if (!hasContent)
@@ -213,21 +229,28 @@ class _Toolbar extends StatelessWidget {
     required this.view,
     required this.transpose,
     required this.showChords,
+    required this.nashville,
+    required this.songKey,
     required this.onViewChanged,
     required this.onTranspose,
     required this.onResetTranspose,
+    required this.onToggleNashville,
   });
 
   final InstrumentView view;
   final int transpose;
   final bool showChords;
+  final bool nashville;
+  final String? songKey;
   final ValueChanged<InstrumentView> onViewChanged;
   final ValueChanged<int> onTranspose;
   final VoidCallback onResetTranspose;
+  final VoidCallback onToggleNashville;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
     String viewLabel(InstrumentView v) => switch (v) {
           InstrumentView.all => l10n.instrumentAll,
           InstrumentView.guitar => l10n.instrumentGuitar,
@@ -236,6 +259,13 @@ class _Toolbar extends StatelessWidget {
           InstrumentView.bass => l10n.instrumentBass,
           InstrumentView.drums => l10n.instrumentDrums,
         };
+
+    // Capo suggestion follows the sounding key (after any transpose).
+    final parsedKey = songKey == null ? null : Chord.tryParse(songKey!);
+    final soundingKey = parsedKey?.transpose(transpose).toString();
+    final capo = (soundingKey == null || nashville)
+        ? null
+        : capoSuggestion(soundingKey);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -256,39 +286,63 @@ class _Toolbar extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: AppTokens.space8),
-        if (showChords)
-          Row(
+        if (showChords) ...[
+          const SizedBox(height: AppTokens.space8),
+          Wrap(
+            spacing: AppTokens.space8,
+            runSpacing: AppTokens.space8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(l10n.songTranspose,
-                  style: Theme.of(context).textTheme.bodySmall),
-              const SizedBox(width: AppTokens.space8),
-              IconButton.filledTonal(
-                visualDensity: VisualDensity.compact,
-                onPressed: () => onTranspose(-1),
-                icon: const Icon(LucideIcons.minus, size: 16),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Text(
+              if (!nashville) ...[
+                Text(l10n.songTranspose,
+                    style: theme.textTheme.bodySmall),
+                IconButton.filledTonal(
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => onTranspose(-1),
+                  icon: const Icon(LucideIcons.minus, size: 16),
+                ),
+                Text(
                   transpose == 0
                       ? '0'
                       : (transpose > 0 ? '+$transpose' : '$transpose'),
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
+                IconButton.filledTonal(
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () => onTranspose(1),
+                  icon: const Icon(LucideIcons.plus, size: 16),
+                ),
+                if (transpose != 0)
+                  TextButton(
+                    onPressed: onResetTranspose,
+                    child: const Text('Reset'),
+                  ),
+              ],
+              FilterChip(
+                avatar: const Icon(LucideIcons.hash, size: 15),
+                label: Text(l10n.songNashville),
+                selected: nashville,
+                onSelected:
+                    songKey == null ? null : (_) => onToggleNashville(),
               ),
-              IconButton.filledTonal(
-                visualDensity: VisualDensity.compact,
-                onPressed: () => onTranspose(1),
-                icon: const Icon(LucideIcons.plus, size: 16),
-              ),
-              if (transpose != 0)
-                TextButton(
-                  onPressed: onResetTranspose,
-                  child: const Text('Reset'),
+              if (capo != null)
+                InfoPill(
+                  label: '${l10n.songCapo} ${capo.fret} · ${capo.shape}',
+                  icon: LucideIcons.music3,
+                  color: theme.colorScheme.tertiary,
                 ),
             ],
           ),
+          if (nashville && songKey != null)
+            Padding(
+              padding: const EdgeInsets.only(top: AppTokens.space4),
+              child: Text(
+                '${l10n.songNashville} · ${songKey!}',
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: context.palette.muted),
+              ),
+            ),
+        ],
       ],
     );
   }

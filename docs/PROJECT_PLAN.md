@@ -211,14 +211,15 @@ Each table includes `SyncColumns`. Core entities:
 ### Phase 3 — Import / Export  `[~]`
 - [~] Import: ChordPro ✅ + TXT ✅ (directive metadata extraction); PDF, image,
   audio, MIDI, MusicXML, Guitar Pro still pending
-- [ ] AI import (audio/photo → chords/lyrics/structure/key/bpm)
+- [~] AI import (audio/photo → chords/lyrics/structure/key/bpm) — server-proxied
+  AiClient foundation + photo/PDF → ChordPro (OCR) shipped; audio pending
 - [~] Export: ChordPro ✅ (.cho share) + PDF ✅ (single-column monospace
   chord sheet, offline built-in fonts); pro multi-column layouts, MIDI,
   MusicXML, offline packages still pending
 
-### Phase 4 — Performance / Stage Mode  `[ ]`
-- [ ] Stage view (large type, high contrast, OLED dark, configurable)
-- [ ] Auto-scroll (manual / BPM / timed)
+### Phase 4 — Performance / Stage Mode  `[~]`
+- [x] Stage view (large type, high contrast, OLED dark, configurable)
+- [~] Auto-scroll (manual / BPM / timed) — manual (px/sec) + timed done; BPM pending
 - [ ] Bluetooth foot pedal support
 - [ ] Performance helpers (announcements, changeover notes, capo/instrument reminders)
 - [ ] "Follow the Leader" real-time page sync
@@ -267,10 +268,12 @@ Each table includes `SyncColumns`. Core entities:
 - [ ] Home-screen widgets
 - [ ] Onboarding + profile setup
 
-### Phase 9 — AI Suite (Claude)  `[ ]`
-- [ ] Server proxy for Anthropic API (key never on device)
+### Phase 9 — AI Suite (Claude)  `[~]`
+- [~] Server proxy for Anthropic API (key never on device) — on-device
+  AiClient + Anthropic pass-through client done; the proxy server itself is
+  external/not yet deployed (feature disabled until configured)
 - [ ] Audio → chords/structure/key/bpm
-- [ ] Photo/PDF → ChordPro (OCR)
+- [x] Photo/PDF → ChordPro (OCR) — via the proxied AiClient
 - [ ] Transpose / simplify chords / capo suggestions
 - [ ] Leadsheet & 2nd-voice/harmony generation
 - [ ] Setlist analysis + duration calc
@@ -301,6 +304,32 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-05
+
+**AI import foundation + Stage Mode ✅ (2026-06-05, session 5)**
+- AI client foundation (`core/ai/`): server-proxied, key never on device.
+  `AiConfig` resolves a proxy URL + optional app token + model override from
+  prefs/env (prefs win), default model `claude-opus-4-8`; feature stays disabled
+  until an endpoint is set. Abstract `AiClient` + `AiCapability` + `AiException`
+  + `AudioAnalysis`, with a `DisabledAiClient` null-object for the unconfigured
+  case. `AnthropicProxyClient` is a thin Messages-API pass-through (image +
+  document content blocks, adaptive-thinking ChordPro transcription prompt, pure
+  tested request/response helpers); audio import is reported unsupported here
+  (belongs on a future task-oriented endpoint). Providers in `ai_providers.dart`.
+- Library import button became a menu: ChordPro/TXT file always, plus AI "Scan a
+  photo" (camera on mobile, gallery on desktop) and AI "Import a PDF" when
+  configured. Transcribed ChordPro flows through the existing `importChordPro`.
+- **Proxy contract decision (user):** build it abstract — ship the thin Anthropic
+  pass-through as the default concrete client now; task-oriented proxy endpoints
+  can back the same `AiClient` later. Keep the feature disabled until a URL is set.
+- Phase 4 Stage Mode (`features/songs/stage_screen.dart`): OLED-black, high-
+  contrast, large adjustable type, tap-to-toggle controls, hands-free auto-scroll
+  (Manual px/sec + Timed whole-sheet modes; pure `stageScrollSpeed` helper),
+  wakelock + immersive full-screen. Route `/songs/:id/stage` pushed above the
+  shell; launched from a presentation icon in the detail bar, carries transpose.
+- `flutter analyze` clean; **51 unit tests passing** (was 34).
+- Next: AI audio import (needs task proxy), more import formats (PDF-text/
+  MusicXML/Guitar Pro), pro multi-column PDF export; Phase 4 BT pedal + Follow
+  the Leader; a Settings screen to enter the AI proxy URL/token.
 
 **Phase 3 started ✅ (2026-06-05, session 4)**
 - ChordPro/TXT import: library toolbar action → file picker

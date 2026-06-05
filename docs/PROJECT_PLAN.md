@@ -190,13 +190,16 @@ Each table includes `SyncColumns`. Core entities:
 - [x] Versioning (create snapshot, switch/activate, delete)
 - [x] Attachments (pick file + add link, open, delete)
 - [x] Tags UI + tag filtering (create tag, assign in editor, filter bar on library)
-- [ ] Sections structure editor (parser derives sections; manual editor pending)
-- [ ] Smart collections + grid view + full-text (drift FTS)
+- [x] Sections structure editor (quick-insert toolbar inserts section labels,
+  chord brackets & comments; parser derives sections from them)
+- [~] Smart collections + grid view + full-text — grid view ✅, full-text ✅
+  (lyrics-aware, markup-stripped, multi-term AND); smart collections pending
 
-### Phase 2 — Smart Song Editor  `[ ]`
-- [ ] ChordPro parser/renderer (canonical format)
-- [ ] Chord-over-lyrics editor with live preview
-- [ ] Transpose/capo engine + Nashville numbers
+### Phase 2 — Smart Song Editor  `[~]`
+- [x] ChordPro parser/renderer (canonical format)
+- [x] Chord-over-lyrics editor with live preview (quick-insert toolbar +
+  segmented edit/preview toggle)
+- [x] Transpose/capo engine + Nashville numbers
 - [ ] Tab editor, basic notation, dynamics/repeats/jumps
 - [ ] Inline comments
 - [ ] Real-time collaborative editing
@@ -291,6 +294,21 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-05
+
+**Phase 1 finished + Phase 2 editor core ✅ (2026-06-05, session 2)**
+- ChordPro editor (`widgets/chordpro_editor.dart`): quick-insert chips for chord
+  brackets, comments and section labels (canonical English captions localized);
+  segmented Edit/Preview toggle renders a live `ChordProView`.
+- Library grid layout: list/grid toggle in the app bar + `SongGridCard`; grid
+  uses a responsive max-extent delegate. Layout held in `songLayoutProvider`.
+- Full-text search (`data/song_search.dart`): matches metadata + lyrics with
+  ChordPro markup stripped (so plain-lyric queries hit), multi-term AND. 6 tests.
+- Nashville Number System: `Chord.toNashville` + `ChordProDocument.toNashville`;
+  detail-view toggle (key-aware, hides transpose when active). Capo suggestion
+  helper picks the lowest open-shape fret for the sounding key, shown as a pill.
+- All `flutter analyze` clean; **24 unit tests passing**. Pushed to main.
+- Still open in Phase 1/2: smart collections; tab/notation editor; inline
+  comments; real-time collaborative editing.
 
 **Done — Phase 0 complete ✅**
 - Project scaffold created (all 6 platforms), git initialized, remote added.

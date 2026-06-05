@@ -1,0 +1,342 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
+
+import 'package:songsetcentral/core/music/chordpro.dart';
+import 'package:songsetcentral/core/styles/tokens.dart';
+import 'package:songsetcentral/core/theme.dart';
+import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/widgets/chordpro_view.dart';
+
+/// How the auto-scroll derives its speed.
+enum StageScrollMode {
+  /// A fixed pixels-per-second speed the user dials in.
+  manual,
+
+  /// Scrolls the whole sheet from top to bottom over a target duration.
+  timed,
+}
+
+/// Computes the effective pixels-per-second for the current frame.
+///
+/// In [StageScrollMode.timed] the speed is the remaining distance over the
+/// remaining time so the sheet reaches the bottom exactly on schedule; pure
+/// math kept out of the widget so it can be unit-tested.
+double stageScrollSpeed({
+  required StageScrollMode mode,
+  required double manualPxPerSec,
+  required double maxExtent,
+  required int durationSeconds,
+}) {
+  if (mode == StageScrollMode.manual) return manualPxPerSec;
+  if (durationSeconds <= 0 || maxExtent <= 0) return 0;
+  return maxExtent / durationSeconds;
+}
+
+/// Full-screen performance view: OLED-black, high-contrast, large type, with
+/// hands-free auto-scroll and a keep-awake lock. Reuses [ChordProView] in its
+/// stage palette so the on-stage sheet matches the editor's rendering.
+class StageScreen extends ConsumerStatefulWidget {
+  const StageScreen({super.key, required this.songId, this.transpose = 0});
+
+  final String songId;
+  final int transpose;
+
+  @override
+  ConsumerState<StageScreen> createState() => _StageScreenState();
+}
+
+class _StageScreenState extends ConsumerState<StageScreen>
+    with SingleTickerProviderStateMixin {
+  final _scroll = ScrollController();
+  late final Ticker _ticker;
+  Duration _lastTick = Duration.zero;
+
+  bool _controlsVisible = true;
+  bool _playing = false;
+  double _fontScale = 1.6;
+  double _manualPxPerSec = 24;
+  StageScrollMode _mode = StageScrollMode.manual;
+  int _timedSeconds = 180;
+
+  static const _minFont = 1.0;
+  static const _maxFont = 3.2;
+
+  @override
+  void initState() {
+    super.initState();
+    WakelockPlus.enable();
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    _ticker = createTicker(_onTick)..start();
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    _scroll.dispose();
+    WakelockPlus.disable();
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    super.dispose();
+  }
+
+  void _onTick(Duration elapsed) {
+    final dt = (elapsed - _lastTick).inMicroseconds / 1e6;
+    _lastTick = elapsed;
+    if (!_playing || !_scroll.hasClients) return;
+    final max = _scroll.position.maxScrollExtent;
+    final speed = stageScrollSpeed(
+      mode: _mode,
+      manualPxPerSec: _manualPxPerSec,
+      maxExtent: max,
+      durationSeconds: _timedSeconds,
+    );
+    final next = (_scroll.offset + speed * dt).clamp(0.0, max);
+    _scroll.jumpTo(next);
+    if (next >= max) setState(() => _playing = false);
+  }
+
+  void _togglePlay() => setState(() => _playing = !_playing);
+
+  void _adjustFont(double delta) {
+    setState(() => _fontScale = (_fontScale + delta).clamp(_minFont, _maxFont));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final songAsync = ref.watch(songProvider(widget.songId));
+
+    return Theme(
+      data: ThemeData.dark(useMaterial3: true).copyWith(
+        scaffoldBackgroundColor: AppColorsStage.background,
+      ),
+      child: Scaffold(
+        backgroundColor: AppColorsStage.background,
+        body: SafeArea(
+          child: songAsync.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (e, _) => Center(
+              child: Text('$e',
+                  style: const TextStyle(color: AppColorsStage.textStrong)),
+            ),
+            data: (song) {
+              if (song == null) {
+                return const Center(
+                  child: Text('Song not found',
+                      style: TextStyle(color: AppColorsStage.textStrong)),
+                );
+              }
+              final base = ChordProDocument.parse(song.bodyChordPro);
+              final doc = widget.transpose == 0
+                  ? base
+                  : base.transposed(widget.transpose);
+
+              return Stack(
+                children: [
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () =>
+                        setState(() => _controlsVisible = !_controlsVisible),
+                    child: SingleChildScrollView(
+                      controller: _scroll,
+                      padding: const EdgeInsets.fromLTRB(
+                        AppTokens.space20,
+                        AppTokens.space16,
+                        AppTokens.space20,
+                        220,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            song.title,
+                            style: TextStyle(
+                              color: AppColorsStage.textStrong,
+                              fontSize: 24 * _fontScale.clamp(1.0, 2.0),
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          if (song.artist != null && song.artist!.isNotEmpty)
+                            Text(
+                              song.artist!,
+                              style: const TextStyle(
+                                color: AppColorsStage.accent,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          const SizedBox(height: AppTokens.space20),
+                          ChordProView(
+                            document: doc,
+                            stageMode: true,
+                            fontScale: _fontScale,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (_controlsVisible) _topBar(context, song.title),
+                  if (_controlsVisible) _controls(),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _topBar(BuildContext context, String title) {
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      child: Container(
+        color: AppColorsStage.surface.withValues(alpha: 0.85),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppTokens.space8,
+          vertical: AppTokens.space4,
+        ),
+        child: Row(
+          children: [
+            IconButton(
+              icon: const Icon(LucideIcons.x, color: AppColorsStage.textStrong),
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
+            Expanded(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColorsStage.textStrong,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _controls() {
+    return Positioned(
+      left: 0,
+      right: 0,
+      bottom: 0,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(
+          AppTokens.space16,
+          AppTokens.space12,
+          AppTokens.space16,
+          AppTokens.space20,
+        ),
+        decoration: BoxDecoration(
+          color: AppColorsStage.surface.withValues(alpha: 0.92),
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(AppTokens.radiusL),
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                _roundButton(
+                  LucideIcons.minus,
+                  () => _adjustFont(-0.1),
+                ),
+                const SizedBox(width: AppTokens.space8),
+                Text(
+                  '${(_fontScale * 100).round()}%',
+                  style: const TextStyle(color: AppColorsStage.textStrong),
+                ),
+                const SizedBox(width: AppTokens.space8),
+                _roundButton(
+                  LucideIcons.plus,
+                  () => _adjustFont(0.1),
+                ),
+                const Spacer(),
+                FloatingActionButton(
+                  heroTag: 'stage-play',
+                  backgroundColor: AppColorsStage.accent,
+                  foregroundColor: Colors.black,
+                  onPressed: _togglePlay,
+                  child:
+                      Icon(_playing ? LucideIcons.pause : LucideIcons.play),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppTokens.space8),
+            Row(
+              children: [
+                SegmentedButton<StageScrollMode>(
+                  showSelectedIcon: false,
+                  style: ButtonStyle(
+                    visualDensity: VisualDensity.compact,
+                    foregroundColor: WidgetStateProperty.all(
+                        AppColorsStage.textStrong),
+                  ),
+                  segments: const [
+                    ButtonSegment(
+                      value: StageScrollMode.manual,
+                      label: Text('Speed'),
+                    ),
+                    ButtonSegment(
+                      value: StageScrollMode.timed,
+                      label: Text('Timed'),
+                    ),
+                  ],
+                  selected: {_mode},
+                  onSelectionChanged: (s) =>
+                      setState(() => _mode = s.first),
+                ),
+                const SizedBox(width: AppTokens.space12),
+                Expanded(child: _speedSlider()),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _speedSlider() {
+    if (_mode == StageScrollMode.manual) {
+      return Slider(
+        value: _manualPxPerSec,
+        min: 4,
+        max: 120,
+        activeColor: AppColorsStage.accent,
+        label: '${_manualPxPerSec.round()} px/s',
+        divisions: 29,
+        onChanged: (v) => setState(() => _manualPxPerSec = v),
+      );
+    }
+    return Slider(
+      value: _timedSeconds.toDouble(),
+      min: 30,
+      max: 600,
+      activeColor: AppColorsStage.accent,
+      label: _formatDuration(_timedSeconds),
+      divisions: 38,
+      onChanged: (v) => setState(() => _timedSeconds = v.round()),
+    );
+  }
+
+  Widget _roundButton(IconData icon, VoidCallback onTap) {
+    return IconButton.filledTonal(
+      visualDensity: VisualDensity.compact,
+      icon: Icon(icon, color: AppColorsStage.textStrong, size: 18),
+      onPressed: onTap,
+    );
+  }
+
+  static String _formatDuration(int seconds) {
+    final m = seconds ~/ 60;
+    final s = seconds % 60;
+    return '$m:${s.toString().padLeft(2, '0')}';
+  }
+}

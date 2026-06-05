@@ -54,6 +54,14 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
               title: Text(song.title, overflow: TextOverflow.ellipsis),
               actions: [
                 IconButton(
+                  tooltip: l10n.stageMode,
+                  icon: const Icon(LucideIcons.presentation),
+                  onPressed: () => context.push(
+                    '/songs/${song.id}/stage'
+                    '${_transpose == 0 ? '' : '?t=$_transpose'}',
+                  ),
+                ),
+                IconButton(
                   icon: Icon(
                     LucideIcons.heart,
                     color: song.isFavorite

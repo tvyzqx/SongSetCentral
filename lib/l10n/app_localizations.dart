@@ -859,6 +859,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AI scanning needs a proxy — set it up in Settings.'**
   String get importAiHint;
+
+  /// No description provided for @stageMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage mode'**
+  String get stageMode;
 }
 
 class _AppLocalizationsDelegate

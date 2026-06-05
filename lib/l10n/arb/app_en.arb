@@ -143,5 +143,7 @@
   "importPdf": "Import a PDF (AI)",
   "importAiRunning": "Transcribing with AI…",
   "importAiFailed": "AI import failed.",
-  "importAiHint": "AI scanning needs a proxy — set it up in Settings."
+  "importAiHint": "AI scanning needs a proxy — set it up in Settings.",
+
+  "stageMode": "Stage mode"
 }

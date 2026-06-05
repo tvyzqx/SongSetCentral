@@ -393,4 +393,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get importAiHint =>
       'AI scanning needs a proxy — set it up in Settings.';
+
+  @override
+  String get stageMode => 'Stage mode';
 }

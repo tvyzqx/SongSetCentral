@@ -143,5 +143,7 @@
   "importPdf": "PDF importieren (KI)",
   "importAiRunning": "Wird per KI transkribiert …",
   "importAiFailed": "KI-Import fehlgeschlagen.",
-  "importAiHint": "KI-Scan braucht einen Proxy – in den Einstellungen einrichten."
+  "importAiHint": "KI-Scan braucht einen Proxy – in den Einstellungen einrichten.",
+
+  "stageMode": "Bühnenmodus"
 }

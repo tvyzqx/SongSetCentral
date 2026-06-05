@@ -8,6 +8,7 @@ import 'package:songsetcentral/features/settings/profile_screen.dart';
 import 'package:songsetcentral/features/songs/song_detail_screen.dart';
 import 'package:songsetcentral/features/songs/song_editor_screen.dart';
 import 'package:songsetcentral/features/songs/songs_screen.dart';
+import 'package:songsetcentral/features/songs/stage_screen.dart';
 import 'package:songsetcentral/features/workspaces/workspaces_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
@@ -40,6 +41,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                         path: 'edit',
                         builder: (context, state) => SongEditorScreen(
                           songId: state.pathParameters['id']!,
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'stage',
+                        // Push above the shell so Stage Mode is truly
+                        // full-screen (no bottom nav).
+                        parentNavigatorKey: _rootKey,
+                        builder: (context, state) => StageScreen(
+                          songId: state.pathParameters['id']!,
+                          transpose: int.tryParse(
+                                  state.uri.queryParameters['t'] ?? '') ??
+                              0,
                         ),
                       ),
                     ],

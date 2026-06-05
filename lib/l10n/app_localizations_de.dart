@@ -395,4 +395,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get importAiHint =>
       'KI-Scan braucht einen Proxy – in den Einstellungen einrichten.';
+
+  @override
+  String get stageMode => 'Bühnenmodus';
 }

@@ -387,6 +387,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importPdf => 'PDF importieren (KI)';
 
   @override
+  String get importMusicXml => 'MusicXML importieren';
+
+  @override
   String get importAiRunning => 'Wird per KI transkribiert …';
 
   @override

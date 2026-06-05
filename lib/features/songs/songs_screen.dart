@@ -12,6 +12,7 @@ import 'package:path/path.dart' as p;
 import 'package:songsetcentral/core/ai/ai_client.dart';
 import 'package:songsetcentral/core/ai/ai_providers.dart';
 import 'package:songsetcentral/core/media/image_compression.dart';
+import 'package:songsetcentral/core/music/musicxml.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
@@ -232,6 +233,8 @@ class _ImportMenu extends ConsumerWidget {
         switch (value) {
           case 'file':
             _importFile(context, ref);
+          case 'musicxml':
+            _importMusicXml(context, ref);
           case 'photo':
             _importPhoto(context, ref);
           case 'pdf':
@@ -240,6 +243,7 @@ class _ImportMenu extends ConsumerWidget {
       },
       itemBuilder: (context) => [
         _item('file', LucideIcons.fileText, l10n.importFile),
+        _item('musicxml', LucideIcons.fileAudio, l10n.importMusicXml),
         if (ai.supports(AiCapability.imageImport))
           _item('photo', LucideIcons.camera, l10n.importPhoto),
         if (ai.supports(AiCapability.pdfImport))
@@ -286,6 +290,33 @@ class _ImportMenu extends ConsumerWidget {
     final id = await ref
         .read(songRepositoryProvider)
         .importChordPro(content: content, fallbackTitle: fallback);
+    if (context.mounted) context.push('/songs/$id');
+  }
+
+  /// Imports a MusicXML lead sheet (`.musicxml`/`.xml`, or zipped `.mxl`),
+  /// converting harmony + lyrics to ChordPro. Fully offline.
+  Future<void> _importMusicXml(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final result = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['musicxml', 'xml', 'mxl'],
+    );
+    final picked = result?.files.singleOrNull;
+    final path = picked?.path;
+    if (path == null) return;
+    final bytes = await File(path).readAsBytes();
+    final chordPro = MusicXmlImport.fromBytes(bytes);
+    if (chordPro == null) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.songImportFailed)));
+      }
+      return;
+    }
+    final fallback = p.basenameWithoutExtension(picked!.name);
+    final id = await ref
+        .read(songRepositoryProvider)
+        .importChordPro(content: chordPro, fallbackTitle: fallback);
     if (context.mounted) context.push('/songs/$id');
   }
 

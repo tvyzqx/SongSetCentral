@@ -385,6 +385,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importPdf => 'Import a PDF (AI)';
 
   @override
+  String get importMusicXml => 'Import MusicXML';
+
+  @override
   String get importAiRunning => 'Transcribing with AI…';
 
   @override

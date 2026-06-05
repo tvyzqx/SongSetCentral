@@ -842,6 +842,12 @@ abstract class AppLocalizations {
   /// **'Import a PDF (AI)'**
   String get importPdf;
 
+  /// No description provided for @importMusicXml.
+  ///
+  /// In en, this message translates to:
+  /// **'Import MusicXML'**
+  String get importMusicXml;
+
   /// No description provided for @importAiRunning.
   ///
   /// In en, this message translates to:

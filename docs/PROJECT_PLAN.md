@@ -209,8 +209,9 @@ Each table includes `SyncColumns`. Core entities:
 - [ ] Real-time collaborative editing (needs Supabase sync — Phase 8)
 
 ### Phase 3 — Import / Export  `[~]`
-- [~] Import: ChordPro ✅ + TXT ✅ (directive metadata extraction); PDF, image,
-  audio, MIDI, MusicXML, Guitar Pro still pending
+- [~] Import: ChordPro ✅ + TXT ✅ (directive metadata extraction) + MusicXML ✅
+  (.musicxml/.xml/.mxl → ChordPro) + MIDI ✅ (metadata); AI photo/PDF ✅;
+  Guitar Pro still pending
 - [~] AI import (audio/photo → chords/lyrics/structure/key/bpm) — server-proxied
   AiClient foundation + photo/PDF → ChordPro (OCR) shipped; audio pending
 - [~] Export: ChordPro ✅ (.cho share) + PDF ✅ (single-column monospace

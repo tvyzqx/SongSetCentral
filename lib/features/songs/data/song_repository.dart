@@ -1,0 +1,220 @@
+import 'package:drift/drift.dart';
+
+import 'package:songsetcentral/core/utils/ids.dart';
+import 'package:songsetcentral/db/app_database.dart';
+
+/// Offline-first data access for songs and their related rows (sections,
+/// versions, attachments, tags). All writes stamp the [SyncColumns] bookkeeping
+/// so the sync engine (Phase 8) can reconcile later.
+class SongRepository {
+  SongRepository(this._db);
+
+  final AppDatabase _db;
+
+  // ---- Songs ----
+
+  Stream<List<Song>> watchSongs({bool includeArchived = false}) {
+    final query = _db.select(_db.songs)
+      ..where((t) => t.deleted.equals(false));
+    if (!includeArchived) {
+      query.where((t) => t.isArchived.equals(false));
+    }
+    query.orderBy([(t) => OrderingTerm(expression: t.title)]);
+    return query.watch();
+  }
+
+  Stream<Song?> watchSong(String id) {
+    return (_db.select(_db.songs)..where((t) => t.id.equals(id)))
+        .watchSingleOrNull();
+  }
+
+  Future<Song?> getSong(String id) {
+    return (_db.select(_db.songs)..where((t) => t.id.equals(id)))
+        .getSingleOrNull();
+  }
+
+  /// Creates a new song from minimal data and returns its id.
+  Future<String> createSong({
+    required String title,
+    String? artist,
+    String? workspaceId,
+    String bodyChordPro = '',
+  }) async {
+    final id = newId();
+    final now = DateTime.now();
+    await _db.into(_db.songs).insert(
+          SongsCompanion.insert(
+            id: id,
+            title: title,
+            artist: Value(artist),
+            workspaceId: Value(workspaceId),
+            bodyChordPro: Value(bodyChordPro),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+            dirty: const Value(true),
+          ),
+        );
+    return id;
+  }
+
+  /// Applies a partial update to a song.
+  Future<void> updateSong(String id, SongsCompanion patch) async {
+    final stamped = patch.copyWith(
+      updatedAt: Value(DateTime.now()),
+      dirty: const Value(true),
+    );
+    await (_db.update(_db.songs)..where((t) => t.id.equals(id))).write(stamped);
+  }
+
+  Future<void> setFavorite(String id, bool value) =>
+      updateSong(id, SongsCompanion(isFavorite: Value(value)));
+
+  Future<void> setArchived(String id, bool value) =>
+      updateSong(id, SongsCompanion(isArchived: Value(value)));
+
+  Future<void> setMastery(String id, String level) =>
+      updateSong(id, SongsCompanion(masteryLevel: Value(level)));
+
+  /// Soft-deletes a song (tombstone synced before hard removal).
+  Future<void> deleteSong(String id) =>
+      updateSong(id, const SongsCompanion(deleted: Value(true)));
+
+  // ---- Sections ----
+
+  Stream<List<SongSection>> watchSections(String songId, {String? versionId}) {
+    final query = _db.select(_db.songSections)
+      ..where((t) => t.songId.equals(songId) & t.deleted.equals(false));
+    if (versionId != null) {
+      query.where((t) => t.versionId.equals(versionId));
+    }
+    query.orderBy([(t) => OrderingTerm(expression: t.position)]);
+    return query.watch();
+  }
+
+  Future<void> upsertSection(SongSectionsCompanion section) {
+    return _db.into(_db.songSections).insertOnConflictUpdate(
+          section.copyWith(
+            updatedAt: Value(DateTime.now()),
+            dirty: const Value(true),
+          ),
+        );
+  }
+
+  Future<void> deleteSection(String id) async {
+    await (_db.update(_db.songSections)..where((t) => t.id.equals(id)))
+        .write(SongSectionsCompanion(
+      deleted: const Value(true),
+      updatedAt: Value(DateTime.now()),
+      dirty: const Value(true),
+    ));
+  }
+
+  // ---- Versions ----
+
+  Stream<List<SongVersion>> watchVersions(String songId) {
+    return (_db.select(_db.songVersions)
+          ..where((t) => t.songId.equals(songId) & t.deleted.equals(false))
+          ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
+        .watch();
+  }
+
+  Future<String> createVersion({
+    required String songId,
+    required String name,
+    String? songKey,
+    int? bpm,
+    String bodyChordPro = '',
+  }) async {
+    final id = newId();
+    final now = DateTime.now();
+    await _db.into(_db.songVersions).insert(
+          SongVersionsCompanion.insert(
+            id: id,
+            songId: songId,
+            name: name,
+            songKey: Value(songKey),
+            bpm: Value(bpm),
+            bodyChordPro: Value(bodyChordPro),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+            dirty: const Value(true),
+          ),
+        );
+    return id;
+  }
+
+  /// Marks [versionId] active and copies its body into the parent song.
+  Future<void> activateVersion(String songId, String versionId) async {
+    await _db.transaction(() async {
+      await (_db.update(_db.songVersions)
+            ..where((t) => t.songId.equals(songId)))
+          .write(const SongVersionsCompanion(isActive: Value(false)));
+      final version = await (_db.select(_db.songVersions)
+            ..where((t) => t.id.equals(versionId)))
+          .getSingleOrNull();
+      if (version == null) return;
+      await (_db.update(_db.songVersions)..where((t) => t.id.equals(versionId)))
+          .write(const SongVersionsCompanion(isActive: Value(true)));
+      await updateSong(
+        songId,
+        SongsCompanion(
+          bodyChordPro: Value(version.bodyChordPro),
+          songKey: Value(version.songKey),
+          bpm: Value(version.bpm),
+        ),
+      );
+    });
+  }
+
+  Future<void> deleteVersion(String id) async {
+    await (_db.update(_db.songVersions)..where((t) => t.id.equals(id)))
+        .write(SongVersionsCompanion(
+      deleted: const Value(true),
+      updatedAt: Value(DateTime.now()),
+      dirty: const Value(true),
+    ));
+  }
+
+  // ---- Attachments ----
+
+  Stream<List<SongAttachment>> watchAttachments(String songId) {
+    return (_db.select(_db.songAttachments)
+          ..where((t) => t.songId.equals(songId) & t.deleted.equals(false))
+          ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
+        .watch();
+  }
+
+  Future<void> addAttachment({
+    required String songId,
+    required String kind,
+    String? title,
+    String? localPath,
+    String? remoteUrl,
+    int? sizeBytes,
+  }) async {
+    final now = DateTime.now();
+    await _db.into(_db.songAttachments).insert(
+          SongAttachmentsCompanion.insert(
+            id: newId(),
+            songId: songId,
+            kind: kind,
+            title: Value(title),
+            localPath: Value(localPath),
+            remoteUrl: Value(remoteUrl),
+            sizeBytes: Value(sizeBytes),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+            dirty: const Value(true),
+          ),
+        );
+  }
+
+  Future<void> deleteAttachment(String id) async {
+    await (_db.update(_db.songAttachments)..where((t) => t.id.equals(id)))
+        .write(SongAttachmentsCompanion(
+      deleted: const Value(true),
+      updatedAt: Value(DateTime.now()),
+      dirty: const Value(true),
+    ));
+  }
+}

@@ -180,14 +180,18 @@ Each table includes `SyncColumns`. Core entities:
 - [x] `main.dart` / `app.dart` wired (riverpod scope, theme, locale, router)
 - [x] `flutter analyze` clean (0 issues) + smoke test passing + first commit pushed
 
-### Phase 1 — Song Management  `[ ]`
-- [ ] Song list (search, filter, sort, tags, smart collections, grid/list)
-- [ ] Song detail view (per-instrument views: guitar/piano/voice/bass/drums)
-- [ ] Song CRUD + metadata editor
-- [ ] Song sections / structure editor
-- [ ] Versioning (create, switch, diff, restore)
-- [ ] Attachments (pdf/audio/midi/video/image/links) attach/view
-- [ ] Tags + full-text search
+### Phase 1 — Song Management  `[~]`
+- [x] Song list (search, filter by favorite, sort by title/artist/recent/difficulty)
+- [x] Song detail view (per-instrument views: all/guitar/piano/voice/bass/drums)
+- [x] Song CRUD + metadata editor (title, artist, composer, lyricist, key, bpm,
+  genre, language, duration, difficulty, copyright, ChordPro body)
+- [x] ChordPro engine (parser + chord transpose) with unit tests
+- [x] Live transpose in detail view (+/- semitones, per-instrument chord hiding)
+- [x] Versioning (create snapshot, switch/activate, delete)
+- [x] Attachments (pick file + add link, open, delete)
+- [ ] Tags UI + tag filtering (tables exist; UI pending)
+- [ ] Sections structure editor (parser derives sections; manual editor pending)
+- [ ] Smart collections + grid view + full-text (drift FTS)
 
 ### Phase 2 — Smart Song Editor  `[ ]`
 - [ ] ChordPro parser/renderer (canonical format)
@@ -305,10 +309,23 @@ Each table includes `SyncColumns`. Core entities:
 - go_router `StatefulShellRoute` with 4-tab bottom nav + 4 placeholder screens.
 - `flutter analyze` = 0 issues, smoke test passing.
 
-**Next up — Phase 1: Song Management**
-- Song list (search/filter/sort/tags/grid-list) backed by drift repository + Riverpod.
-- Song detail with per-instrument views.
-- Song CRUD + metadata editor; sections editor; versioning; attachments.
+**Phase 1: Song Management — core slice done ✅ (2026-06-05)**
+- `SongRepository` (drift) + Riverpod providers (list/search/sort/favorites, single
+  song, sections, versions, attachments streams).
+- ChordPro engine: `core/music/chord.dart` (parse + transpose) and
+  `core/music/chordpro.dart` (document parser: inline chords, directives, bare
+  section labels, blank-line splitting). 11 unit tests.
+- Song library list (search, favorite filter, sort) with `SongCard` + FAB create.
+- Song editor (full metadata + ChordPro body + difficulty stars).
+- Song detail: per-instrument view toggle, live transpose, mastery accent,
+  Sheet / Versions / Files tabs; versions create+activate+delete; attachments
+  pick-file/add-link/open/delete.
+- 14 tests passing, `flutter analyze` = 0 issues.
+
+**Next up — finish Phase 1 then Phase 2 (editor)**
+- Tags UI + filtering; manual sections editor; grid view; drift FTS search.
+- Then Phase 2: live chord-over-lyrics editing with preview, Nashville numbers,
+  real-time collaboration.
 
 **Open questions for the user**
 - Confirm brand/color direction ("Spotlight": violet→cyan, dark-first). Easy to change.

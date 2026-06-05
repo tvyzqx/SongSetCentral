@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:songsetcentral/features/home/home_shell.dart';
 import 'package:songsetcentral/features/practice/practice_screen.dart';
 import 'package:songsetcentral/features/settings/profile_screen.dart';
+import 'package:songsetcentral/features/songs/song_detail_screen.dart';
+import 'package:songsetcentral/features/songs/song_editor_screen.dart';
 import 'package:songsetcentral/features/songs/songs_screen.dart';
 import 'package:songsetcentral/features/workspaces/workspaces_screen.dart';
 
@@ -27,6 +29,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/songs',
                 builder: (context, state) => const SongsScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    builder: (context, state) => SongDetailScreen(
+                      songId: state.pathParameters['id']!,
+                    ),
+                    routes: [
+                      GoRoute(
+                        path: 'edit',
+                        builder: (context, state) => SongEditorScreen(
+                          songId: state.pathParameters['id']!,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),

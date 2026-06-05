@@ -1,0 +1,206 @@
+import 'chord.dart';
+
+/// A parsed ChordPro document: an ordered list of [ChordProSection]s.
+///
+/// Supported syntax:
+/// - Chords inline in square brackets: `[G]`, `[Am7]`, `[D/F#]`
+/// - Directives in braces: `{title: ...}`, `{key: ...}`, `{tempo: ...}`,
+///   `{comment: ...}` (`{c:}`), section starts `{start_of_chorus}` / `{soc}`
+///   etc. and their `{end_of_*}` counterparts.
+/// - Lines starting with `#` are comments.
+class ChordProDocument {
+  ChordProDocument({required this.sections, required this.directives});
+
+  final List<ChordProSection> sections;
+  final Map<String, String> directives;
+
+  String? get title => directives['title'] ?? directives['t'];
+  String? get key => directives['key'];
+
+  static const _sectionStart = {
+    'start_of_chorus': 'chorus',
+    'soc': 'chorus',
+    'start_of_verse': 'verse',
+    'sov': 'verse',
+    'start_of_bridge': 'bridge',
+    'sob': 'bridge',
+    'start_of_tab': 'tab',
+    'sot': 'tab',
+  };
+  static const _sectionEnd = {
+    'end_of_chorus', 'eoc', 'end_of_verse', 'eov',
+    'end_of_bridge', 'eob', 'end_of_tab', 'eot',
+  };
+
+  static final _directivePattern = RegExp(r'^\{([^:}]+)(?::\s*(.*))?\}$');
+  static final _tokenPattern = RegExp(r'\[([^\]]*)\]|([^\[]+)');
+
+  /// A bare section label on its own line, e.g. "Chorus:", "Verse 2", "Refrain".
+  static final _labelPattern = RegExp(
+    r'^(intro|verse|vers|strophe|pre-?chorus|chorus|refrain|bridge|solo|outro|interlude|coda)\s*\d*\s*:?\s*$',
+    caseSensitive: false,
+  );
+
+  static const _labelKinds = {
+    'chorus': 'chorus',
+    'refrain': 'chorus',
+    'bridge': 'bridge',
+    'solo': 'solo',
+  };
+
+  factory ChordProDocument.parse(String source) {
+    final directives = <String, String>{};
+    final sections = <ChordProSection>[];
+    var current = ChordProSection(kind: 'verse', label: null, lines: []);
+    var hasCurrentContent = false;
+
+    void flush() {
+      if (hasCurrentContent && current.lines.isNotEmpty) {
+        sections.add(current);
+      }
+    }
+
+    for (final rawLine in source.split('\n')) {
+      final line = rawLine.trimRight();
+      if (line.trim().startsWith('#')) continue;
+
+      final directive = _directivePattern.firstMatch(line.trim());
+      if (directive != null) {
+        final name = directive.group(1)!.trim().toLowerCase();
+        final value = directive.group(2)?.trim() ?? '';
+        if (_sectionStart.containsKey(name)) {
+          flush();
+          current = ChordProSection(
+            kind: _sectionStart[name]!,
+            label: value.isEmpty ? null : value,
+            lines: [],
+          );
+          hasCurrentContent = true;
+        } else if (_sectionEnd.contains(name)) {
+          flush();
+          current = ChordProSection(kind: 'verse', label: null, lines: []);
+          hasCurrentContent = false;
+        } else if (name == 'comment' || name == 'c') {
+          current.lines.add(ChordProLine.comment(value));
+          hasCurrentContent = true;
+        } else {
+          directives[name] = value;
+        }
+        continue;
+      }
+
+      if (line.trim().isEmpty) {
+        flush();
+        current = ChordProSection(kind: 'verse', label: null, lines: []);
+        hasCurrentContent = false;
+        continue;
+      }
+
+      final labelMatch = _labelPattern.firstMatch(line.trim());
+      if (labelMatch != null) {
+        flush();
+        final raw = labelMatch.group(1)!.toLowerCase();
+        current = ChordProSection(
+          kind: _labelKinds[raw] ?? 'verse',
+          label: line.trim().replaceAll(':', '').trim(),
+          lines: [],
+        );
+        hasCurrentContent = true;
+        continue;
+      }
+
+      current.lines.add(_parseLine(line));
+      hasCurrentContent = true;
+    }
+    flush();
+
+    return ChordProDocument(sections: sections, directives: directives);
+  }
+
+  static ChordProLine _parseLine(String line) {
+    final segments = <ChordProSegment>[];
+    String? pendingChord;
+    for (final m in _tokenPattern.allMatches(line)) {
+      final chordToken = m.group(1);
+      final text = m.group(2);
+      if (chordToken != null) {
+        if (pendingChord != null) {
+          segments.add(ChordProSegment(chord: pendingChord, text: ''));
+        }
+        pendingChord = chordToken;
+      } else if (text != null) {
+        segments.add(ChordProSegment(chord: pendingChord, text: text));
+        pendingChord = null;
+      }
+    }
+    if (pendingChord != null) {
+      segments.add(ChordProSegment(chord: pendingChord, text: ''));
+    }
+    if (segments.isEmpty) {
+      segments.add(const ChordProSegment(chord: null, text: ''));
+    }
+    return ChordProLine(segments: segments);
+  }
+
+  /// Returns a new document with every chord transposed by [semitones].
+  ChordProDocument transposed(int semitones, {bool preferFlats = false}) {
+    if (semitones % 12 == 0) return this;
+    String shift(String token) {
+      final chord = Chord.tryParse(token);
+      if (chord == null) return token;
+      return chord.transpose(semitones, preferFlats: preferFlats).toString();
+    }
+
+    return ChordProDocument(
+      directives: directives,
+      sections: [
+        for (final s in sections)
+          ChordProSection(
+            kind: s.kind,
+            label: s.label,
+            lines: [
+              for (final l in s.lines)
+                l.isComment
+                    ? l
+                    : ChordProLine(
+                        segments: [
+                          for (final seg in l.segments)
+                            ChordProSegment(
+                              chord: seg.chord == null ? null : shift(seg.chord!),
+                              text: seg.text,
+                            ),
+                        ],
+                      ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+class ChordProSection {
+  ChordProSection({required this.kind, required this.label, required this.lines});
+
+  final String kind; // verse|chorus|bridge|tab|...
+  final String? label;
+  final List<ChordProLine> lines;
+}
+
+class ChordProLine {
+  const ChordProLine({required this.segments, this.isComment = false, this.comment});
+
+  factory ChordProLine.comment(String text) =>
+      ChordProLine(segments: const [], isComment: true, comment: text);
+
+  final List<ChordProSegment> segments;
+  final bool isComment;
+  final String? comment;
+}
+
+/// A run of lyric [text] optionally preceded by a [chord] sitting above it.
+class ChordProSegment {
+  const ChordProSegment({required this.chord, required this.text});
+
+  final String? chord;
+  final String text;
+}

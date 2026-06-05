@@ -1,26 +1,170 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
+import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/widgets/song_card.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
-/// Phase 1 entry point: the song library. Currently a placeholder empty state.
 class SongsScreen extends ConsumerWidget {
   const SongsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final songsAsync = ref.watch(filteredSongsProvider);
+    final favoritesOnly = ref.watch(songFavoritesOnlyProvider);
+    final repo = ref.watch(songRepositoryProvider);
+
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.songsTitle)),
-      body: EmptyState(
-        icon: LucideIcons.music,
-        title: l10n.songsEmptyTitle,
-        message: l10n.songsEmptyMessage,
-        actionLabel: l10n.songsAdd,
-        onAction: () {},
+      appBar: AppBar(
+        title: Text(l10n.songsTitle),
+        actions: [
+          IconButton(
+            tooltip: favoritesOnly ? l10n.songsTitle : l10n.songsFavoritesOnly,
+            onPressed: () => ref
+                .read(songFavoritesOnlyProvider.notifier)
+                .update((v) => !v),
+            icon: Icon(
+              LucideIcons.heart,
+              color: favoritesOnly ? Theme.of(context).colorScheme.tertiary : null,
+            ),
+          ),
+          _SortMenu(),
+          const SizedBox(width: AppTokens.space4),
+        ],
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _createSong(context, ref),
+        icon: const Icon(LucideIcons.plus),
+        label: Text(l10n.songsAdd),
+      ),
+      body: Column(
+        children: [
+          const _SearchField(),
+          Expanded(
+            child: songsAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => Center(child: Text('$e')),
+              data: (songs) {
+                if (songs.isEmpty) {
+                  final searching =
+                      ref.read(songSearchProvider).trim().isNotEmpty ||
+                          favoritesOnly;
+                  return EmptyState(
+                    icon: LucideIcons.music,
+                    title: searching
+                        ? l10n.songsNoResults
+                        : l10n.songsEmptyTitle,
+                    message: searching ? null : l10n.songsEmptyMessage,
+                    actionLabel: searching ? null : l10n.songsAdd,
+                    onAction: searching ? null : () => _createSong(context, ref),
+                  );
+                }
+                return ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppTokens.space16,
+                    AppTokens.space8,
+                    AppTokens.space16,
+                    96,
+                  ),
+                  itemCount: songs.length,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: AppTokens.space12),
+                  itemBuilder: (context, i) {
+                    final song = songs[i];
+                    return SongCard(
+                      song: song,
+                      onTap: () => context.push('/songs/${song.id}'),
+                      onToggleFavorite: () =>
+                          repo.setFavorite(song.id, !song.isFavorite),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _createSong(BuildContext context, WidgetRef ref) async {
+    final id = await ref
+        .read(songRepositoryProvider)
+        .createSong(title: context.l10n.songUntitled);
+    if (context.mounted) context.push('/songs/$id/edit');
+  }
+}
+
+class _SearchField extends ConsumerStatefulWidget {
+  const _SearchField();
+
+  @override
+  ConsumerState<_SearchField> createState() => _SearchFieldState();
+}
+
+class _SearchFieldState extends ConsumerState<_SearchField> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppTokens.space16,
+        AppTokens.space8,
+        AppTokens.space16,
+        AppTokens.space8,
+      ),
+      child: TextField(
+        controller: _controller,
+        onChanged: (v) => ref.read(songSearchProvider.notifier).state = v,
+        decoration: InputDecoration(
+          hintText: context.l10n.songsSearchHint,
+          prefixIcon: const Icon(LucideIcons.search, size: 18),
+          suffixIcon: _controller.text.isEmpty
+              ? null
+              : IconButton(
+                  icon: const Icon(LucideIcons.x, size: 18),
+                  onPressed: () {
+                    _controller.clear();
+                    ref.read(songSearchProvider.notifier).state = '';
+                    setState(() {});
+                  },
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SortMenu extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    String label(SongSort s) => switch (s) {
+          SongSort.titleAsc => l10n.songsSortTitle,
+          SongSort.artistAsc => l10n.songsSortArtist,
+          SongSort.recent => l10n.songsSortRecent,
+          SongSort.difficulty => l10n.songsSortDifficulty,
+        };
+    return PopupMenuButton<SongSort>(
+      tooltip: l10n.songsSort,
+      icon: const Icon(LucideIcons.arrowDownUp),
+      onSelected: (s) => ref.read(songSortProvider.notifier).state = s,
+      itemBuilder: (context) => [
+        for (final s in SongSort.values)
+          PopupMenuItem(value: s, child: Text(label(s))),
+      ],
     );
   }
 }

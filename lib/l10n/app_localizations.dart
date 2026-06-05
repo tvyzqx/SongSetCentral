@@ -152,6 +152,372 @@ abstract class AppLocalizations {
   /// **'Add song'**
   String get songsAdd;
 
+  /// No description provided for @songsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search title, artist, genre…'**
+  String get songsSearchHint;
+
+  /// No description provided for @songsFavoritesOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get songsFavoritesOnly;
+
+  /// No description provided for @songsNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No songs match your search.'**
+  String get songsNoResults;
+
+  /// No description provided for @songsSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get songsSort;
+
+  /// No description provided for @songsSortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get songsSortTitle;
+
+  /// No description provided for @songsSortArtist.
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get songsSortArtist;
+
+  /// No description provided for @songsSortRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently updated'**
+  String get songsSortRecent;
+
+  /// No description provided for @songsSortDifficulty.
+  ///
+  /// In en, this message translates to:
+  /// **'Difficulty'**
+  String get songsSortDifficulty;
+
+  /// No description provided for @songNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New song'**
+  String get songNewTitle;
+
+  /// No description provided for @songEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit song'**
+  String get songEditTitle;
+
+  /// No description provided for @songSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get songSave;
+
+  /// No description provided for @songCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get songCancel;
+
+  /// No description provided for @songDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get songDelete;
+
+  /// No description provided for @songEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get songEdit;
+
+  /// No description provided for @songDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete song?'**
+  String get songDeleteConfirmTitle;
+
+  /// No description provided for @songDeleteConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This song will be removed. You can\'t undo this.'**
+  String get songDeleteConfirmMessage;
+
+  /// No description provided for @songUntitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled song'**
+  String get songUntitled;
+
+  /// No description provided for @fieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get fieldTitle;
+
+  /// No description provided for @fieldArtist.
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get fieldArtist;
+
+  /// No description provided for @fieldComposer.
+  ///
+  /// In en, this message translates to:
+  /// **'Composer'**
+  String get fieldComposer;
+
+  /// No description provided for @fieldLyricist.
+  ///
+  /// In en, this message translates to:
+  /// **'Lyricist'**
+  String get fieldLyricist;
+
+  /// No description provided for @fieldKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Key'**
+  String get fieldKey;
+
+  /// No description provided for @fieldBpm.
+  ///
+  /// In en, this message translates to:
+  /// **'BPM'**
+  String get fieldBpm;
+
+  /// No description provided for @fieldGenre.
+  ///
+  /// In en, this message translates to:
+  /// **'Genre'**
+  String get fieldGenre;
+
+  /// No description provided for @fieldLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get fieldLanguage;
+
+  /// No description provided for @fieldDifficulty.
+  ///
+  /// In en, this message translates to:
+  /// **'Difficulty'**
+  String get fieldDifficulty;
+
+  /// No description provided for @fieldDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration (min)'**
+  String get fieldDuration;
+
+  /// No description provided for @fieldCopyright.
+  ///
+  /// In en, this message translates to:
+  /// **'Copyright'**
+  String get fieldCopyright;
+
+  /// No description provided for @songBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics & chords (ChordPro)'**
+  String get songBody;
+
+  /// No description provided for @songBodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Put [G] chords in square brackets right before the syllable.\nSeparate sections with a blank line; label them like Chorus: or Verse:.'**
+  String get songBodyHint;
+
+  /// No description provided for @songMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get songMetadata;
+
+  /// No description provided for @songMastery.
+  ///
+  /// In en, this message translates to:
+  /// **'Mastery'**
+  String get songMastery;
+
+  /// No description provided for @masteryNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get masteryNew;
+
+  /// No description provided for @masteryLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning'**
+  String get masteryLearning;
+
+  /// No description provided for @masterySolid.
+  ///
+  /// In en, this message translates to:
+  /// **'Solid'**
+  String get masterySolid;
+
+  /// No description provided for @masteryStage.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage-ready'**
+  String get masteryStage;
+
+  /// No description provided for @songTabSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheet'**
+  String get songTabSheet;
+
+  /// No description provided for @songTabVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'Versions'**
+  String get songTabVersions;
+
+  /// No description provided for @songTabAttachments.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get songTabAttachments;
+
+  /// No description provided for @songTabComments.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get songTabComments;
+
+  /// No description provided for @instrumentView.
+  ///
+  /// In en, this message translates to:
+  /// **'View for'**
+  String get instrumentView;
+
+  /// No description provided for @instrumentAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get instrumentAll;
+
+  /// No description provided for @instrumentGuitar.
+  ///
+  /// In en, this message translates to:
+  /// **'Guitar'**
+  String get instrumentGuitar;
+
+  /// No description provided for @instrumentPiano.
+  ///
+  /// In en, this message translates to:
+  /// **'Piano'**
+  String get instrumentPiano;
+
+  /// No description provided for @instrumentVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get instrumentVoice;
+
+  /// No description provided for @instrumentBass.
+  ///
+  /// In en, this message translates to:
+  /// **'Bass'**
+  String get instrumentBass;
+
+  /// No description provided for @instrumentDrums.
+  ///
+  /// In en, this message translates to:
+  /// **'Drums'**
+  String get instrumentDrums;
+
+  /// No description provided for @songTranspose.
+  ///
+  /// In en, this message translates to:
+  /// **'Transpose'**
+  String get songTranspose;
+
+  /// No description provided for @songNoSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'No lyrics or chords yet.'**
+  String get songNoSheet;
+
+  /// No description provided for @versionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Versions'**
+  String get versionsTitle;
+
+  /// No description provided for @versionNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New version'**
+  String get versionNew;
+
+  /// No description provided for @versionName.
+  ///
+  /// In en, this message translates to:
+  /// **'Version name'**
+  String get versionName;
+
+  /// No description provided for @versionActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get versionActive;
+
+  /// No description provided for @versionMakeActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Make active'**
+  String get versionMakeActive;
+
+  /// No description provided for @versionsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the original version exists.'**
+  String get versionsEmpty;
+
+  /// No description provided for @versionExamples.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Acoustic, Choir, Christmas'**
+  String get versionExamples;
+
+  /// No description provided for @attachmentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get attachmentsTitle;
+
+  /// No description provided for @attachmentAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add file'**
+  String get attachmentAdd;
+
+  /// No description provided for @attachmentsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No files attached yet.'**
+  String get attachmentsEmpty;
+
+  /// No description provided for @attachmentAddLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Add link'**
+  String get attachmentAddLink;
+
+  /// No description provided for @attachmentLinkUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'URL'**
+  String get attachmentLinkUrl;
+
   /// No description provided for @practiceTitle.
   ///
   /// In en, this message translates to:

@@ -37,6 +37,191 @@ class AppLocalizationsDe extends AppLocalizations {
   String get songsAdd => 'Song hinzufügen';
 
   @override
+  String get songsSearchHint => 'Titel, Künstler, Genre suchen…';
+
+  @override
+  String get songsFavoritesOnly => 'Favoriten';
+
+  @override
+  String get songsNoResults => 'Keine Songs passen zur Suche.';
+
+  @override
+  String get songsSort => 'Sortieren';
+
+  @override
+  String get songsSortTitle => 'Titel';
+
+  @override
+  String get songsSortArtist => 'Künstler';
+
+  @override
+  String get songsSortRecent => 'Zuletzt bearbeitet';
+
+  @override
+  String get songsSortDifficulty => 'Schwierigkeit';
+
+  @override
+  String get songNewTitle => 'Neuer Song';
+
+  @override
+  String get songEditTitle => 'Song bearbeiten';
+
+  @override
+  String get songSave => 'Speichern';
+
+  @override
+  String get songCancel => 'Abbrechen';
+
+  @override
+  String get songDelete => 'Löschen';
+
+  @override
+  String get songEdit => 'Bearbeiten';
+
+  @override
+  String get songDeleteConfirmTitle => 'Song löschen?';
+
+  @override
+  String get songDeleteConfirmMessage =>
+      'Dieser Song wird entfernt. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get songUntitled => 'Song ohne Titel';
+
+  @override
+  String get fieldTitle => 'Titel';
+
+  @override
+  String get fieldArtist => 'Künstler';
+
+  @override
+  String get fieldComposer => 'Komponist';
+
+  @override
+  String get fieldLyricist => 'Texter';
+
+  @override
+  String get fieldKey => 'Tonart';
+
+  @override
+  String get fieldBpm => 'BPM';
+
+  @override
+  String get fieldGenre => 'Genre';
+
+  @override
+  String get fieldLanguage => 'Sprache';
+
+  @override
+  String get fieldDifficulty => 'Schwierigkeit';
+
+  @override
+  String get fieldDuration => 'Dauer (Min.)';
+
+  @override
+  String get fieldCopyright => 'Copyright';
+
+  @override
+  String get songBody => 'Text & Akkorde (ChordPro)';
+
+  @override
+  String get songBodyHint =>
+      'Setze [G]-Akkorde in eckige Klammern direkt vor die Silbe.\nTrenne Abschnitte mit einer Leerzeile; beschrifte sie z.B. mit Refrain: oder Strophe:.';
+
+  @override
+  String get songMetadata => 'Details';
+
+  @override
+  String get songMastery => 'Beherrschung';
+
+  @override
+  String get masteryNew => 'Neu';
+
+  @override
+  String get masteryLearning => 'In Arbeit';
+
+  @override
+  String get masterySolid => 'Sicher';
+
+  @override
+  String get masteryStage => 'Auftrittsreif';
+
+  @override
+  String get songTabSheet => 'Blatt';
+
+  @override
+  String get songTabVersions => 'Versionen';
+
+  @override
+  String get songTabAttachments => 'Dateien';
+
+  @override
+  String get songTabComments => 'Kommentare';
+
+  @override
+  String get instrumentView => 'Ansicht für';
+
+  @override
+  String get instrumentAll => 'Alle';
+
+  @override
+  String get instrumentGuitar => 'Gitarre';
+
+  @override
+  String get instrumentPiano => 'Klavier';
+
+  @override
+  String get instrumentVoice => 'Gesang';
+
+  @override
+  String get instrumentBass => 'Bass';
+
+  @override
+  String get instrumentDrums => 'Schlagzeug';
+
+  @override
+  String get songTranspose => 'Transponieren';
+
+  @override
+  String get songNoSheet => 'Noch kein Text und keine Akkorde.';
+
+  @override
+  String get versionsTitle => 'Versionen';
+
+  @override
+  String get versionNew => 'Neue Version';
+
+  @override
+  String get versionName => 'Versionsname';
+
+  @override
+  String get versionActive => 'Aktiv';
+
+  @override
+  String get versionMakeActive => 'Aktiv setzen';
+
+  @override
+  String get versionsEmpty => 'Es existiert nur die Originalversion.';
+
+  @override
+  String get versionExamples => 'z.B. Akustik, Chor, Weihnachten';
+
+  @override
+  String get attachmentsTitle => 'Dateien';
+
+  @override
+  String get attachmentAdd => 'Datei hinzufügen';
+
+  @override
+  String get attachmentsEmpty => 'Noch keine Dateien angehängt.';
+
+  @override
+  String get attachmentAddLink => 'Link hinzufügen';
+
+  @override
+  String get attachmentLinkUrl => 'URL';
+
+  @override
   String get practiceTitle => 'Üben';
 
   @override

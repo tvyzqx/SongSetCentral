@@ -37,6 +37,191 @@ class AppLocalizationsEn extends AppLocalizations {
   String get songsAdd => 'Add song';
 
   @override
+  String get songsSearchHint => 'Search title, artist, genre…';
+
+  @override
+  String get songsFavoritesOnly => 'Favorites';
+
+  @override
+  String get songsNoResults => 'No songs match your search.';
+
+  @override
+  String get songsSort => 'Sort';
+
+  @override
+  String get songsSortTitle => 'Title';
+
+  @override
+  String get songsSortArtist => 'Artist';
+
+  @override
+  String get songsSortRecent => 'Recently updated';
+
+  @override
+  String get songsSortDifficulty => 'Difficulty';
+
+  @override
+  String get songNewTitle => 'New song';
+
+  @override
+  String get songEditTitle => 'Edit song';
+
+  @override
+  String get songSave => 'Save';
+
+  @override
+  String get songCancel => 'Cancel';
+
+  @override
+  String get songDelete => 'Delete';
+
+  @override
+  String get songEdit => 'Edit';
+
+  @override
+  String get songDeleteConfirmTitle => 'Delete song?';
+
+  @override
+  String get songDeleteConfirmMessage =>
+      'This song will be removed. You can\'t undo this.';
+
+  @override
+  String get songUntitled => 'Untitled song';
+
+  @override
+  String get fieldTitle => 'Title';
+
+  @override
+  String get fieldArtist => 'Artist';
+
+  @override
+  String get fieldComposer => 'Composer';
+
+  @override
+  String get fieldLyricist => 'Lyricist';
+
+  @override
+  String get fieldKey => 'Key';
+
+  @override
+  String get fieldBpm => 'BPM';
+
+  @override
+  String get fieldGenre => 'Genre';
+
+  @override
+  String get fieldLanguage => 'Language';
+
+  @override
+  String get fieldDifficulty => 'Difficulty';
+
+  @override
+  String get fieldDuration => 'Duration (min)';
+
+  @override
+  String get fieldCopyright => 'Copyright';
+
+  @override
+  String get songBody => 'Lyrics & chords (ChordPro)';
+
+  @override
+  String get songBodyHint =>
+      'Put [G] chords in square brackets right before the syllable.\nSeparate sections with a blank line; label them like Chorus: or Verse:.';
+
+  @override
+  String get songMetadata => 'Details';
+
+  @override
+  String get songMastery => 'Mastery';
+
+  @override
+  String get masteryNew => 'New';
+
+  @override
+  String get masteryLearning => 'Learning';
+
+  @override
+  String get masterySolid => 'Solid';
+
+  @override
+  String get masteryStage => 'Stage-ready';
+
+  @override
+  String get songTabSheet => 'Sheet';
+
+  @override
+  String get songTabVersions => 'Versions';
+
+  @override
+  String get songTabAttachments => 'Files';
+
+  @override
+  String get songTabComments => 'Comments';
+
+  @override
+  String get instrumentView => 'View for';
+
+  @override
+  String get instrumentAll => 'All';
+
+  @override
+  String get instrumentGuitar => 'Guitar';
+
+  @override
+  String get instrumentPiano => 'Piano';
+
+  @override
+  String get instrumentVoice => 'Voice';
+
+  @override
+  String get instrumentBass => 'Bass';
+
+  @override
+  String get instrumentDrums => 'Drums';
+
+  @override
+  String get songTranspose => 'Transpose';
+
+  @override
+  String get songNoSheet => 'No lyrics or chords yet.';
+
+  @override
+  String get versionsTitle => 'Versions';
+
+  @override
+  String get versionNew => 'New version';
+
+  @override
+  String get versionName => 'Version name';
+
+  @override
+  String get versionActive => 'Active';
+
+  @override
+  String get versionMakeActive => 'Make active';
+
+  @override
+  String get versionsEmpty => 'Only the original version exists.';
+
+  @override
+  String get versionExamples => 'e.g. Acoustic, Choir, Christmas';
+
+  @override
+  String get attachmentsTitle => 'Files';
+
+  @override
+  String get attachmentAdd => 'Add file';
+
+  @override
+  String get attachmentsEmpty => 'No files attached yet.';
+
+  @override
+  String get attachmentAddLink => 'Add link';
+
+  @override
+  String get attachmentLinkUrl => 'URL';
+
+  @override
   String get practiceTitle => 'Practice';
 
   @override

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
+import 'package:songsetcentral/features/songs/data/song_search.dart';
 
 final songRepositoryProvider = Provider<SongRepository>((ref) {
   return SongRepository(ref.watch(appDatabaseProvider));
@@ -78,11 +79,7 @@ final filteredSongsProvider = Provider<AsyncValue<List<Song>>>((ref) {
       }).toList();
     }
     if (query.isNotEmpty) {
-      list = list.where((s) {
-        return s.title.toLowerCase().contains(query) ||
-            (s.artist?.toLowerCase().contains(query) ?? false) ||
-            (s.genre?.toLowerCase().contains(query) ?? false);
-      }).toList();
+      list = list.where((s) => matchesQuery(songHaystack(s), query)).toList();
     }
     final sorted = [...list];
     switch (sort) {

@@ -326,4 +326,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get songCapo => 'Capo';
+
+  @override
+  String get commentsEmpty => 'No comments yet.';
+
+  @override
+  String get commentAdd => 'Add comment';
+
+  @override
+  String get commentHint => 'Write a note or question…';
+
+  @override
+  String get commentResolve => 'Resolve';
+
+  @override
+  String get commentReopen => 'Reopen';
+
+  @override
+  String get commentResolved => 'Resolved';
 }

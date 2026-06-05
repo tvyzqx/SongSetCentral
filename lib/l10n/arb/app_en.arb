@@ -117,5 +117,12 @@
 
   "songNashville": "Nashville",
   "songNashvilleHint": "Set a key to show Nashville numbers.",
-  "songCapo": "Capo"
+  "songCapo": "Capo",
+
+  "commentsEmpty": "No comments yet.",
+  "commentAdd": "Add comment",
+  "commentHint": "Write a note or question…",
+  "commentResolve": "Resolve",
+  "commentReopen": "Reopen",
+  "commentResolved": "Resolved"
 }

@@ -117,3 +117,8 @@ final songAttachmentsProvider =
     StreamProvider.family<List<SongAttachment>, String>((ref, songId) {
   return ref.watch(songRepositoryProvider).watchAttachments(songId);
 });
+
+final songCommentsProvider =
+    StreamProvider.family<List<SongComment>, String>((ref, songId) {
+  return ref.watch(songRepositoryProvider).watchComments(songId);
+});

@@ -328,4 +328,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get songCapo => 'Kapo';
+
+  @override
+  String get commentsEmpty => 'Noch keine Kommentare.';
+
+  @override
+  String get commentAdd => 'Kommentar hinzufügen';
+
+  @override
+  String get commentHint => 'Notiz oder Frage schreiben…';
+
+  @override
+  String get commentResolve => 'Erledigt';
+
+  @override
+  String get commentReopen => 'Wieder öffnen';
+
+  @override
+  String get commentResolved => 'Erledigt';
 }

@@ -727,6 +727,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Capo'**
   String get songCapo;
+
+  /// No description provided for @commentsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No comments yet.'**
+  String get commentsEmpty;
+
+  /// No description provided for @commentAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add comment'**
+  String get commentAdd;
+
+  /// No description provided for @commentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a note or question…'**
+  String get commentHint;
+
+  /// No description provided for @commentResolve.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve'**
+  String get commentResolve;
+
+  /// No description provided for @commentReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen'**
+  String get commentReopen;
+
+  /// No description provided for @commentResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get commentResolved;
 }
 
 class _AppLocalizationsDelegate

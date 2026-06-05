@@ -12,6 +12,7 @@ import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/chordpro_view.dart';
 import 'package:songsetcentral/features/songs/widgets/song_attachments_tab.dart';
+import 'package:songsetcentral/features/songs/widgets/song_comments_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/song_versions_tab.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -46,7 +47,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
           return Scaffold(appBar: AppBar(), body: const SizedBox.shrink());
         }
         return DefaultTabController(
-          length: 3,
+          length: 4,
           child: Scaffold(
             appBar: AppBar(
               title: Text(song.title, overflow: TextOverflow.ellipsis),
@@ -69,10 +70,13 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                 _OverflowMenu(songId: song.id),
               ],
               bottom: TabBar(
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
                 tabs: [
                   Tab(text: l10n.songTabSheet),
                   Tab(text: l10n.songTabVersions),
                   Tab(text: l10n.songTabAttachments),
+                  Tab(text: l10n.songTabComments),
                 ],
               ),
             ),
@@ -92,6 +96,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                 ),
                 SongVersionsTab(songId: song.id),
                 SongAttachmentsTab(songId: song.id),
+                SongCommentsTab(songId: song.id),
               ],
             ),
           ),

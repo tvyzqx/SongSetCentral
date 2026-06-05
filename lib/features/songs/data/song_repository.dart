@@ -218,6 +218,54 @@ class SongRepository {
     ));
   }
 
+  // ---- Comments ----
+
+  Stream<List<SongComment>> watchComments(String songId) {
+    return (_db.select(_db.songComments)
+          ..where((t) => t.songId.equals(songId) & t.deleted.equals(false))
+          ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
+        .watch();
+  }
+
+  Future<void> addComment({
+    required String songId,
+    required String body,
+    String? anchorSectionId,
+    int? anchorLine,
+  }) async {
+    final now = DateTime.now();
+    await _db.into(_db.songComments).insert(
+          SongCommentsCompanion.insert(
+            id: newId(),
+            songId: songId,
+            body: body,
+            anchorSectionId: Value(anchorSectionId),
+            anchorLine: Value(anchorLine),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+            dirty: const Value(true),
+          ),
+        );
+  }
+
+  Future<void> setCommentResolved(String id, bool value) async {
+    await (_db.update(_db.songComments)..where((t) => t.id.equals(id)))
+        .write(SongCommentsCompanion(
+      resolved: Value(value),
+      updatedAt: Value(DateTime.now()),
+      dirty: const Value(true),
+    ));
+  }
+
+  Future<void> deleteComment(String id) async {
+    await (_db.update(_db.songComments)..where((t) => t.id.equals(id)))
+        .write(SongCommentsCompanion(
+      deleted: const Value(true),
+      updatedAt: Value(DateTime.now()),
+      dirty: const Value(true),
+    ));
+  }
+
   // ---- Tags ----
 
   Stream<List<Tag>> watchTags({String? workspaceId}) {

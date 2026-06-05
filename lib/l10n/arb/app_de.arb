@@ -117,5 +117,12 @@
 
   "songNashville": "Nashville",
   "songNashvilleHint": "Lege eine Tonart fest, um Nashville-Zahlen anzuzeigen.",
-  "songCapo": "Kapo"
+  "songCapo": "Kapo",
+
+  "commentsEmpty": "Noch keine Kommentare.",
+  "commentAdd": "Kommentar hinzufügen",
+  "commentHint": "Notiz oder Frage schreiben…",
+  "commentResolve": "Erledigt",
+  "commentReopen": "Wieder öffnen",
+  "commentResolved": "Erledigt"
 }

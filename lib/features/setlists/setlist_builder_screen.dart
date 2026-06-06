@@ -8,6 +8,8 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/practice/data/practice_stats.dart';
+import 'package:songsetcentral/features/setlists/data/run_sheet.dart';
+import 'package:songsetcentral/features/setlists/data/setlist_export.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/setlists/setlists_screen.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
@@ -34,6 +36,12 @@ class SetlistBuilderScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(setlist?.name ?? l10n.setlistsTitle),
         actions: [
+          if (setlist != null && (itemsAsync.value?.isNotEmpty ?? false))
+            IconButton(
+              icon: const Icon(LucideIcons.fileDown, size: 18),
+              tooltip: l10n.setlistExportRunSheet,
+              onPressed: () => _exportRunSheet(context, ref, setlist.name),
+            ),
           if (setlist != null)
             IconButton(
               icon: const Icon(LucideIcons.pencil, size: 18),
@@ -148,6 +156,28 @@ class SetlistBuilderScreen extends ConsumerWidget {
     for (final songId in selected) {
       await repo.addSong(setlistId, songId);
     }
+  }
+
+  Future<void> _exportRunSheet(
+      BuildContext context, WidgetRef ref, String name) async {
+    final l10n = context.l10n;
+    final items = ref.read(setlistItemsProvider(setlistId)).value ?? const [];
+    final songs = ref.read(songsStreamProvider).value ?? const <Song>[];
+    final byId = {for (final s in songs) s.id: s};
+    final entries = <RunSheetEntry>[
+      for (final i in items)
+        () {
+          final song = i.songId == null ? null : byId[i.songId];
+          return (
+            title: song?.title ?? l10n.setlistUnknownSong,
+            artist: song?.artist,
+            key: song?.songKey,
+            bpm: song?.bpm,
+            durationSeconds: song?.durationSeconds,
+          );
+        }(),
+    ];
+    await shareSetlistRunSheet(name: name, entries: entries);
   }
 }
 

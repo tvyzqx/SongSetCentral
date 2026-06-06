@@ -271,5 +271,6 @@
   "setlistKeyJumpWarning": "Distant key change ({distance}/6 on the circle of fifths)",
   "@setlistKeyJumpWarning": {
     "placeholders": { "distance": { "type": "int" } }
-  }
+  },
+  "setlistExportRunSheet": "Export run sheet (PDF)"
 }

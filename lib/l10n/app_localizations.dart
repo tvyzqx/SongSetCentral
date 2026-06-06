@@ -1447,6 +1447,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Distant key change ({distance}/6 on the circle of fifths)'**
   String setlistKeyJumpWarning(int distance);
+
+  /// No description provided for @setlistExportRunSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Export run sheet (PDF)'**
+  String get setlistExportRunSheet;
 }
 
 class _AppLocalizationsDelegate

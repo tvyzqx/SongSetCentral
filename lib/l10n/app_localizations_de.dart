@@ -722,4 +722,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String setlistKeyJumpWarning(int distance) {
     return 'Entfernter Tonartwechsel ($distance/6 im Quintenzirkel)';
   }
+
+  @override
+  String get setlistExportRunSheet => 'Ablaufplan exportieren (PDF)';
 }

@@ -271,5 +271,6 @@
   "setlistKeyJumpWarning": "Entfernter Tonartwechsel ({distance}/6 im Quintenzirkel)",
   "@setlistKeyJumpWarning": {
     "placeholders": { "distance": { "type": "int" } }
-  }
+  },
+  "setlistExportRunSheet": "Ablaufplan exportieren (PDF)"
 }

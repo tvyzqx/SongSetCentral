@@ -719,4 +719,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String setlistKeyJumpWarning(int distance) {
     return 'Distant key change ($distance/6 on the circle of fifths)';
   }
+
+  @override
+  String get setlistExportRunSheet => 'Export run sheet (PDF)';
 }

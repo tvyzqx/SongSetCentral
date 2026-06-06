@@ -273,7 +273,9 @@ Each table includes `SyncColumns`. Core entities:
   changeover buffers) is now surfaced by the builder UI (`features/setlists/`):
   list + create/rename/delete, multi-select song picker, drag-reorder running
   order, live analysis card (runtime, tempo-curve bar chart, awkward-jump flags).
-- [ ] Event documents (run sheets, stage plans, PDFs)
+- [~] Event documents (run sheets, stage plans, PDFs) — setlist run-sheet PDF
+  export shipped (`features/setlists/data/setlist_export.dart`); stage plans and
+  event-document attachments still pending
 - [ ] Rehearsal planning (agenda, song selection, goals)
 - [ ] Rehearsal follow-up (insights, tasks, open points)
 - [ ] Task management (assignable to-dos)
@@ -326,6 +328,17 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-06
+
+**Setlist run-sheet PDF export ✅ (2026-06-06, session 9)**
+- Pure `features/setlists/data/run_sheet.dart` (`buildRunSheet` → numbered
+  `RunSheetRow`s with a cumulative stage clock: prior song lengths + a
+  changeover buffer before each song; unknown durations count as 0). +5 tests.
+- `data/setlist_export.dart` (pdf/printing, built-in fonts = offline):
+  `buildRunSheetPdf`/`shareSetlistRunSheet` render a title block with totals
+  (song count, runtime, changeover) and a numbered table — cue time, title +
+  artist, key, BPM, length — with inline "distant key change" markers from
+  `analyzeSetlist`. Export icon in the builder app bar (only when non-empty).
+- l10n DE/EN (`setlistExportRunSheet`). analyze clean, **154 tests**.
 
 **Setlist Builder UI ✅ (2026-06-06, session 9)**
 - New `features/setlists/` feature surfaces the Smart-Setlist analysis engine

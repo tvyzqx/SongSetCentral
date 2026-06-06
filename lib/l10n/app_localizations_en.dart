@@ -490,6 +490,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventEdit => 'Edit event';
 
   @override
+  String get eventExportIcs => 'Add to calendar';
+
+  @override
+  String get eventsExportAll => 'Export calendar (.ics)';
+
+  @override
   String get eventDeleteTitle => 'Delete event?';
 
   @override

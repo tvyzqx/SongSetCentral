@@ -283,7 +283,10 @@ Each table includes `SyncColumns`. Core entities:
 - [ ] Rehearsal follow-up (insights, tasks, open points)
 - [ ] Task management (assignable to-dos)
 - [ ] Availability polls
-- [ ] Calendar integration (ICS / system / Google)
+- [~] Calendar integration (ICS / system / Google) — ICS (RFC 5545) export
+  shipped: per-event "Add to calendar" + "Export calendar (.ics)" for the whole
+  list, shared via the system sheet (imports into any calendar app). Live
+  Google two-way sync / ICS subscribe URL still pending.
 
 ### Phase 8 — Sync, Offline & Settings  `[ ]`
 - [ ] Supabase realtime sync + conflict resolution + outbox
@@ -331,6 +334,18 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-06
+
+**ICS calendar export ✅ (2026-06-06, session 10)**
+- Pure `core/calendar/ics.dart` (RFC 5545, no Flutter/drift deps): `IcsEvent`
+  value type, `buildIcsCalendar` (VCALENDAR/VEVENT, CRLF, UTC `DTSTART`/`DTEND`
+  with a 1h default block), `formatIcsUtc`, `escapeIcsText` (`,;\` + newlines),
+  `foldIcsLine` (75-octet folding on code-point boundaries — umlaut-safe) and
+  `joinDescriptionLines`. +13 tests.
+- `features/events/data/event_calendar_export.dart`: maps `Event` → `IcsEvent`
+  and writes a temp `.ics` shared via share_plus (`text/calendar`). Event detail
+  gains an "Add to calendar" action (LOCATION field + localized logistics
+  DESCRIPTION); the calendar screen gains "Export calendar (.ics)" for all
+  events. l10n DE/EN. analyze clean, **167 tests**.
 
 **Event detail + RSVP + setlist linking ✅ (2026-06-06, session 10)**
 - `features/events/event_detail_screen.dart`: opens from a calendar tile

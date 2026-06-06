@@ -4,11 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/calendar/ics.dart';
 import 'package:songsetcentral/core/notifications/notification_service.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/events/data/event_calendar_export.dart';
 import 'package:songsetcentral/features/events/data/events_repository.dart';
 import 'package:songsetcentral/features/events/event_edit_screen.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
@@ -31,6 +33,13 @@ class EventDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(eventAsync.value?.title ?? l10n.eventsTitle),
         actions: [
+          IconButton(
+            icon: const Icon(LucideIcons.calendarPlus),
+            tooltip: l10n.eventExportIcs,
+            onPressed: eventAsync.value == null
+                ? null
+                : () => _exportIcs(context, eventAsync.value!),
+          ),
           IconButton(
             icon: const Icon(LucideIcons.pencil),
             tooltip: l10n.eventEdit,
@@ -107,6 +116,35 @@ class EventDetailScreen extends ConsumerWidget {
     ref.read(notificationServiceProvider).cancelEventReminder(event.id);
     if (context.mounted) context.pop();
   }
+
+  Future<void> _exportIcs(BuildContext context, Event event) async {
+    final l10n = context.l10n;
+    final ics = eventToIcsEvent(
+      event,
+      description: buildEventDescription(l10n, event),
+    );
+    await shareIcsCalendar(
+      [ics],
+      filename: 'event-${event.id}',
+      subject: event.title,
+    );
+  }
+}
+
+/// Builds the localised multi-line DESCRIPTION for calendar export. `location`
+/// is omitted here — it goes into the dedicated iCalendar LOCATION field.
+String buildEventDescription(AppLocalizations l10n, Event event) {
+  return joinDescriptionLines([
+    (l10n.eventTypeLabel, eventTypeLabel(l10n, event.type)),
+    (l10n.eventFieldMeetingPoint, event.meetingPoint),
+    (l10n.eventFieldContact, event.contact),
+    (l10n.eventFieldClothing, event.clothing),
+    (l10n.eventFieldEquipment, event.equipment),
+    (l10n.eventFieldTravel, event.travel),
+    (l10n.eventFieldParking, event.parking),
+    (l10n.eventFieldCatering, event.catering),
+    (l10n.eventFieldNotes, event.notes),
+  ]);
 }
 
 /// Localized label for an event `type` code.

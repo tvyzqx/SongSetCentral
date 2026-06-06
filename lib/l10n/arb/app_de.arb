@@ -182,6 +182,8 @@
   "eventAdd": "Termin hinzufügen",
   "eventReminderBody": "Morgen ist es so weit",
   "eventEdit": "Termin bearbeiten",
+  "eventExportIcs": "Zum Kalender hinzufügen",
+  "eventsExportAll": "Kalender exportieren (.ics)",
   "eventDeleteTitle": "Termin löschen?",
   "eventDeleteBody": "„{name}“ wird aus dem Kalender entfernt.",
   "@eventDeleteBody": {

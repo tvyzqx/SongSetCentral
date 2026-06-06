@@ -12,7 +12,9 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/events/data/event_calendar_export.dart';
 import 'package:songsetcentral/features/events/data/events_repository.dart';
+import 'package:songsetcentral/features/events/event_detail_screen.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// Calendar of rehearsals and gigs (Phase 7 groundwork). Uses `table_calendar`
@@ -52,7 +54,17 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
     });
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.eventsTitle)),
+      appBar: AppBar(
+        title: Text(l10n.eventsTitle),
+        actions: [
+          if ((eventsAsync.value?.isNotEmpty ?? false))
+            IconButton(
+              icon: const Icon(LucideIcons.calendarPlus),
+              tooltip: l10n.eventsExportAll,
+              onPressed: () => _exportAll(context, eventsAsync.value!),
+            ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _addEvent(context),
         icon: const Icon(LucideIcons.calendarPlus),
@@ -142,6 +154,19 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
           );
         },
       ),
+    );
+  }
+
+  Future<void> _exportAll(BuildContext context, List<Event> events) async {
+    final l10n = context.l10n;
+    final ics = [
+      for (final e in events)
+        eventToIcsEvent(e, description: buildEventDescription(l10n, e)),
+    ];
+    await shareIcsCalendar(
+      ics,
+      filename: 'songsetcentral-calendar',
+      subject: l10n.eventsTitle,
     );
   }
 

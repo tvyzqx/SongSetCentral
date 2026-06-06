@@ -1046,6 +1046,18 @@ abstract class AppLocalizations {
   /// **'Edit event'**
   String get eventEdit;
 
+  /// No description provided for @eventExportIcs.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to calendar'**
+  String get eventExportIcs;
+
+  /// No description provided for @eventsExportAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Export calendar (.ics)'**
+  String get eventsExportAll;
+
   /// No description provided for @eventDeleteTitle.
   ///
   /// In en, this message translates to:

@@ -492,6 +492,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eventEdit => 'Termin bearbeiten';
 
   @override
+  String get eventExportIcs => 'Zum Kalender hinzufügen';
+
+  @override
+  String get eventsExportAll => 'Kalender exportieren (.ics)';
+
+  @override
   String get eventDeleteTitle => 'Termin löschen?';
 
   @override

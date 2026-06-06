@@ -496,6 +496,24 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tunerOpenSettings => 'Einstellungen öffnen';
 
   @override
+  String get tuningChromatic => 'Chromatisch';
+
+  @override
+  String get tuningGuitar => 'Gitarre';
+
+  @override
+  String get tuningGuitarDropD => 'Gitarre (Drop D)';
+
+  @override
+  String get tuningBass => 'Bass';
+
+  @override
+  String get tuningUkulele => 'Ukulele';
+
+  @override
+  String get tuningViolin => 'Violine';
+
+  @override
   String get cancel => 'Abbrechen';
 
   @override

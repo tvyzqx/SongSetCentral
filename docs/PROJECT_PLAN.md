@@ -236,7 +236,9 @@ Each table includes `SyncColumns`. Core entities:
 - [ ] Audio engine: time-stretch slow-down, count-in, EQ
 - [x] Built-in Metronome (SoLoud low-latency clicks, tap-tempo, beats/bar)
 - [x] Built-in Tuner (chromatic; YIN mic pitch detection + ±cents needle,
-  pure pitch math in core/music/pitch.dart). Instrument presets pending.
+  pure pitch math in core/music/pitch.dart). Instrument presets ✅
+  (guitar/drop-D/bass/ukulele/violin string-snapping in
+  core/music/instrument_tuning.dart, chip selector in the tuner).
 - [ ] Live feedback (pitch/intonation/rhythm via mic) — vocals + instruments
 - [ ] Stem separation ("mute/solo my part") via AI
 - [ ] Progress analysis (charts, success/error rate, mastery)
@@ -314,6 +316,14 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-06
+
+**Tuner instrument presets ✅ (2026-06-06, session 8)**
+- Pure `core/music/instrument_tuning.dart`: `InstrumentTuning`/`TuningString`
+  value types, built-in presets (chromatic, guitar, guitar Drop-D, bass,
+  ukulele, violin) and `nearestString` (snaps a detected pitch to the closest
+  target string + cents deviation). Tuner screen gains a horizontal chip
+  selector; in a string preset the big readout shows the string label and the
+  needle/cents are relative to that string. l10n DE/EN names added. +8 tests.
 
 **Gamification engine (XP / level / streak) ✅ (2026-06-06, session 8)**
 - Pure `data/gamification_logic.dart`: `sessionXp` (5 XP completion bonus + 1/min),

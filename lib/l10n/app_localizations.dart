@@ -1052,6 +1052,42 @@ abstract class AppLocalizations {
   /// **'Open settings'**
   String get tunerOpenSettings;
 
+  /// No description provided for @tuningChromatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Chromatic'**
+  String get tuningChromatic;
+
+  /// No description provided for @tuningGuitar.
+  ///
+  /// In en, this message translates to:
+  /// **'Guitar'**
+  String get tuningGuitar;
+
+  /// No description provided for @tuningGuitarDropD.
+  ///
+  /// In en, this message translates to:
+  /// **'Guitar (Drop D)'**
+  String get tuningGuitarDropD;
+
+  /// No description provided for @tuningBass.
+  ///
+  /// In en, this message translates to:
+  /// **'Bass'**
+  String get tuningBass;
+
+  /// No description provided for @tuningUkulele.
+  ///
+  /// In en, this message translates to:
+  /// **'Ukulele'**
+  String get tuningUkulele;
+
+  /// No description provided for @tuningViolin.
+  ///
+  /// In en, this message translates to:
+  /// **'Violin'**
+  String get tuningViolin;
+
   /// No description provided for @cancel.
   ///
   /// In en, this message translates to:

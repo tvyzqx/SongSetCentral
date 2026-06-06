@@ -184,6 +184,12 @@
   "tunerInTune": "Gestimmt",
   "tunerMicDenied": "Zum Stimmen wird Mikrofon-Zugriff benötigt.",
   "tunerOpenSettings": "Einstellungen öffnen",
+  "tuningChromatic": "Chromatisch",
+  "tuningGuitar": "Gitarre",
+  "tuningGuitarDropD": "Gitarre (Drop D)",
+  "tuningBass": "Bass",
+  "tuningUkulele": "Ukulele",
+  "tuningViolin": "Violine",
 
   "cancel": "Abbrechen",
   "save": "Speichern",

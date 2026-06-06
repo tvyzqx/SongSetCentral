@@ -7,10 +7,12 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:pitch_detector_dart/pitch_detector.dart';
 import 'package:record/record.dart';
 
+import 'package:songsetcentral/core/music/instrument_tuning.dart';
 import 'package:songsetcentral/core/music/pitch.dart';
 import 'package:songsetcentral/core/permissions/permission_service.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
+import 'package:songsetcentral/l10n/app_localizations.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// Chromatic microphone tuner. Streams PCM16 from the mic, runs the YIN pitch
@@ -39,6 +41,7 @@ class _TunerScreenState extends ConsumerState<TunerScreen> {
 
   PitchReading? _reading;
   double? _smoothHz; // EMA of frequency to steady the readout
+  InstrumentTuning _tuning = tuningChromatic;
   bool _micDenied = false;
   DateTime _lastPitchAt = DateTime.fromMillisecondsSinceEpoch(0);
 
@@ -110,11 +113,38 @@ class _TunerScreenState extends ConsumerState<TunerScreen> {
       appBar: AppBar(title: Text(l10n.tunerTitle)),
       body: Padding(
         padding: AppTokens.pagePadding,
-        child: Center(
-          child: _micDenied ? _denied(context) : _meter(context),
-        ),
+        child: _micDenied
+            ? Center(child: _denied(context))
+            : Column(
+                children: [
+                  _TuningSelector(
+                    selected: _tuning,
+                    nameOf: (t) => _tuningName(l10n, t),
+                    onSelected: (t) => setState(() => _tuning = t),
+                  ),
+                  Expanded(child: Center(child: _meter(context))),
+                ],
+              ),
       ),
     );
+  }
+
+  String _tuningName(AppLocalizations l10n, InstrumentTuning t) {
+    switch (t.id) {
+      case 'guitar':
+        return l10n.tuningGuitar;
+      case 'guitar_drop_d':
+        return l10n.tuningGuitarDropD;
+      case 'bass':
+        return l10n.tuningBass;
+      case 'ukulele':
+        return l10n.tuningUkulele;
+      case 'violin':
+        return l10n.tuningViolin;
+      case 'chromatic':
+      default:
+        return l10n.tuningChromatic;
+    }
   }
 
   Widget _denied(BuildContext context) {
@@ -139,14 +169,28 @@ class _TunerScreenState extends ConsumerState<TunerScreen> {
     final l10n = context.l10n;
     final reading = _reading;
     final theme = Theme.of(context);
-    final inTune = reading?.inTune() ?? false;
+
+    // In a string preset, snap to the nearest target string; otherwise show the
+    // nearest chromatic note.
+    final match = (reading != null && !_tuning.isChromatic)
+        ? nearestString(reading.frequency, _tuning)
+        : null;
+    final displayNote = match?.string.label ?? reading?.noteName ?? '–';
+    final cents = match?.cents ?? reading?.cents;
+    final inTune = cents != null && cents.abs() <= 5;
     final accent = inTune ? theme.colorScheme.tertiary : theme.colorScheme.primary;
+
+    final subtitle = reading == null
+        ? l10n.tunerListening
+        : (_tuning.isChromatic
+            ? 'Octave ${reading.octave}'
+            : _tuningName(l10n, _tuning));
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          reading?.noteName ?? '–',
+          displayNote,
           style: theme.textTheme.displayLarge?.copyWith(
             fontSize: 96,
             fontWeight: FontWeight.w800,
@@ -154,19 +198,19 @@ class _TunerScreenState extends ConsumerState<TunerScreen> {
           ),
         ),
         Text(
-          reading == null ? l10n.tunerListening : 'Octave ${reading.octave}',
+          subtitle,
           style: theme.textTheme.titleMedium?.copyWith(
             color: context.palette.muted,
           ),
         ),
         const SizedBox(height: AppTokens.space24),
-        _CentsGauge(cents: reading?.cents, inTune: inTune),
+        _CentsGauge(cents: cents, inTune: inTune),
         const SizedBox(height: AppTokens.space16),
         Text(
           reading == null
               ? l10n.tunerNoSignal
               : '${reading.frequency.toStringAsFixed(1)} Hz · '
-                  '${reading.cents >= 0 ? '+' : ''}${reading.cents.toStringAsFixed(0)}¢',
+                  '${cents! >= 0 ? '+' : ''}${cents.toStringAsFixed(0)}¢',
           style: theme.textTheme.bodyMedium?.copyWith(
             color: context.palette.muted,
           ),
@@ -189,6 +233,39 @@ class _TunerScreenState extends ConsumerState<TunerScreen> {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// A horizontal, scrollable chip selector for the instrument tuning presets.
+class _TuningSelector extends StatelessWidget {
+  const _TuningSelector({
+    required this.selected,
+    required this.nameOf,
+    required this.onSelected,
+  });
+
+  final InstrumentTuning selected;
+  final String Function(InstrumentTuning) nameOf;
+  final ValueChanged<InstrumentTuning> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 40,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: builtInTunings.length,
+        separatorBuilder: (_, _) => const SizedBox(width: AppTokens.space8),
+        itemBuilder: (context, i) {
+          final t = builtInTunings[i];
+          return ChoiceChip(
+            label: Text(nameOf(t)),
+            selected: t.id == selected.id,
+            onSelected: (_) => onSelected(t),
+          );
+        },
+      ),
     );
   }
 }

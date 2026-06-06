@@ -252,7 +252,9 @@ Each table includes `SyncColumns`. Core entities:
   pure pitch math in core/music/pitch.dart). Instrument presets ✅
   (guitar/drop-D/bass/ukulele/violin string-snapping in
   core/music/instrument_tuning.dart, chip selector in the tuner).
-- [ ] Live feedback (pitch/intonation/rhythm via mic) — vocals + instruments
+- [~] Live feedback (pitch/intonation/rhythm via mic) — intonation trainer
+  shipped (target note + live cents-to-target feedback + rolling hold score);
+  rhythm/onset feedback still pending
 - [ ] Stem separation ("mute/solo my part") via AI
 - [x] Progress analysis (charts, success/error rate, mastery) — pure
   `progress_analysis.dart` (zero-filled daily/weekly buckets, success-rate
@@ -348,6 +350,25 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-06
+
+**Live-feedback intonation trainer ✅ (2026-06-06, session 13)**
+- Phase 5 live-feedback slice on the existing YIN pitch detection — no schema
+  change. Pure `features/practice/data/intonation_trainer.dart` (no deps):
+  `IntonationGrade` + `gradeCents` (flat/slightly/in-tune bands, configurable
+  tolerance), `centsToTarget` (signed cents to a *chosen* target MIDI note, not
+  the nearest note), `isAttemptAtTarget` (±150¢ gate so stray notes don't tank
+  the score), `intonationScore` (0–100 from mean-abs cents over a run) and
+  `inTuneRatio`. +15 tests.
+- `intonation_trainer_screen.dart` (route `/practice/intonation`): mics via the
+  same `record` + `pitch_detector_dart` plumbing as the tuner. A ± semitone
+  target-note stepper (C2–C6), a big detected-note readout coloured by grade
+  (tertiary/primary/error), a higher/lower/spot-on hint with arrows, a ±50¢
+  needle gauge, and a rolling "Hold steady" card (live accuracy score +
+  in-tune % over the last ~48 samples, reset action in the app bar). Reached
+  from a new Target card in the practice studio.
+- l10n DE/EN (`intonation*`). `flutter analyze` clean, **233 tests**.
+- Next Phase 5 candidates: rhythm/onset live feedback, stem separation (AI),
+  AI practice-plan generator; true time-stretch/EQ + smart-loop hard-spot need DSP.
 
 **Metronome count-in ✅ (2026-06-06, session 12)**
 - Phase 5 audio-engine slice. Pure `core/audio/metronome_schedule.dart`

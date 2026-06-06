@@ -1514,6 +1514,78 @@ abstract class AppLocalizations {
   /// **'Target reached'**
   String get speedTrainerDone;
 
+  /// No description provided for @intonationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Intonation trainer'**
+  String get intonationTitle;
+
+  /// No description provided for @intonationTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target note'**
+  String get intonationTarget;
+
+  /// No description provided for @intonationListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Sing or play the target note…'**
+  String get intonationListening;
+
+  /// No description provided for @intonationInTune.
+  ///
+  /// In en, this message translates to:
+  /// **'Spot on'**
+  String get intonationInTune;
+
+  /// No description provided for @intonationSingHigher.
+  ///
+  /// In en, this message translates to:
+  /// **'A little higher'**
+  String get intonationSingHigher;
+
+  /// No description provided for @intonationSingLower.
+  ///
+  /// In en, this message translates to:
+  /// **'A little lower'**
+  String get intonationSingLower;
+
+  /// No description provided for @intonationHoldScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold steady'**
+  String get intonationHoldScore;
+
+  /// No description provided for @intonationHoldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the note near the target to build your score.'**
+  String get intonationHoldHint;
+
+  /// No description provided for @intonationAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy'**
+  String get intonationAccuracy;
+
+  /// No description provided for @intonationInTuneRatio.
+  ///
+  /// In en, this message translates to:
+  /// **'In tune'**
+  String get intonationInTuneRatio;
+
+  /// No description provided for @intonationReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset score'**
+  String get intonationReset;
+
+  /// No description provided for @intonationMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access is needed for live feedback.'**
+  String get intonationMicDenied;
+
   /// No description provided for @progressTitle.
   ///
   /// In en, this message translates to:

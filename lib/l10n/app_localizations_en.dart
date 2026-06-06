@@ -739,6 +739,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get speedTrainerDone => 'Target reached';
 
   @override
+  String get intonationTitle => 'Intonation trainer';
+
+  @override
+  String get intonationTarget => 'Target note';
+
+  @override
+  String get intonationListening => 'Sing or play the target note…';
+
+  @override
+  String get intonationInTune => 'Spot on';
+
+  @override
+  String get intonationSingHigher => 'A little higher';
+
+  @override
+  String get intonationSingLower => 'A little lower';
+
+  @override
+  String get intonationHoldScore => 'Hold steady';
+
+  @override
+  String get intonationHoldHint =>
+      'Hold the note near the target to build your score.';
+
+  @override
+  String get intonationAccuracy => 'Accuracy';
+
+  @override
+  String get intonationInTuneRatio => 'In tune';
+
+  @override
+  String get intonationReset => 'Reset score';
+
+  @override
+  String get intonationMicDenied =>
+      'Microphone access is needed for live feedback.';
+
+  @override
   String get progressTitle => 'Progress';
 
   @override

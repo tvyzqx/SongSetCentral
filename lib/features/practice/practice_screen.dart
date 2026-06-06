@@ -55,6 +55,12 @@ class PracticeScreen extends ConsumerWidget {
             title: l10n.speedTrainerTitle,
             onTap: () => context.push('/practice/speed'),
           ),
+          const SizedBox(height: AppTokens.space12),
+          _ToolCard(
+            icon: LucideIcons.target,
+            title: l10n.intonationTitle,
+            onTap: () => context.push('/practice/intonation'),
+          ),
           const SizedBox(height: AppTokens.space24),
           sessions.when(
             data: (list) => _History(sessions: list),

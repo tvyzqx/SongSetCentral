@@ -1,4 +1,43 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Network: Supabase sync + AI proxy. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- Microphone: tuner, recording, live pitch/rhythm feedback (record,
+         pitch_detector_dart, flutter_soloud). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+
+    <!-- Camera: sheet-photo import + QR workspace join (image_picker,
+         mobile_scanner). -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+
+    <!-- Notifications (Android 13+): rehearsal reminders, RSVPs.
+         RECEIVE_BOOT_COMPLETED lets flutter_local_notifications reschedule
+         pending reminders after a reboot. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+
+    <!-- Bluetooth: page-turn foot pedals + MIDI over BLE (flutter_blue_plus,
+         flutter_midi_command). Android 12+ uses the split scan/connect grants;
+         neverForLocation lets us skip location on 31+. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+    <!-- Legacy Bluetooth + location for BLE scanning on Android 11 and below. -->
+    <uses-permission android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN"
+        android:maxSdkVersion="30"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"
+        android:maxSdkVersion="30"/>
+
+    <!-- Optional hardware: don't exclude devices that lack it. -->
+    <uses-feature android:name="android.hardware.camera"
+        android:required="false"/>
+    <uses-feature android:name="android.hardware.bluetooth_le"
+        android:required="false"/>
+    <uses-feature android:name="android.hardware.microphone"
+        android:required="false"/>
+
     <application
         android:label="songsetcentral"
         android:name="${applicationName}"

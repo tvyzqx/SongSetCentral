@@ -174,5 +174,7 @@
   "eventsTitle": "Termine",
   "eventsEmptyTitle": "Noch keine Termine",
   "eventsEmptyMessage": "Plane eine Probe oder einen Auftritt – er erscheint im Kalender.",
-  "eventAdd": "Termin hinzufügen"
+  "eventAdd": "Termin hinzufügen",
+  "eventReminderBody": "Morgen ist es so weit",
+  "permissionCameraDenied": "Für den Foto-Scan wird die Kamera-Berechtigung benötigt."
 }

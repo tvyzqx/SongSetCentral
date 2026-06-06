@@ -12,6 +12,7 @@ import 'package:path/path.dart' as p;
 import 'package:songsetcentral/core/ai/ai_client.dart';
 import 'package:songsetcentral/core/ai/ai_providers.dart';
 import 'package:songsetcentral/core/media/image_compression.dart';
+import 'package:songsetcentral/core/permissions/permission_service.dart';
 import 'package:songsetcentral/core/music/musicxml.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/db/app_database.dart';
@@ -324,6 +325,18 @@ class _ImportMenu extends ConsumerWidget {
     final source = (Platform.isAndroid || Platform.isIOS)
         ? ImageSource.camera
         : ImageSource.gallery;
+    // Ask for the camera up-front so we can show a clear message on denial.
+    if (source == ImageSource.camera) {
+      final granted = await ref.read(permissionServiceProvider).ensureCamera();
+      if (!granted) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.l10n.permissionCameraDenied)),
+          );
+        }
+        return;
+      }
+    }
     final picked = await ImagePicker().pickImage(source: source);
     if (picked == null) return;
     final raw = await picked.readAsBytes();

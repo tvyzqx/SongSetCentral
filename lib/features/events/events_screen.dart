@@ -5,6 +5,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 import 'package:songsetcentral/core/home/home_widget_service.dart';
+import 'package:songsetcentral/core/notifications/notification_service.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
@@ -175,9 +176,16 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
       _selectedDay.day,
       20,
     );
-    await ref
+    final id = await ref
         .read(eventsRepositoryProvider)
         .createEvent(title: title, startsAt: start);
+    // Schedule a reminder 24h before (no-op for past dates / denied perms).
+    await ref.read(notificationServiceProvider).scheduleEventReminder(
+          eventId: id,
+          title: title,
+          body: l10n.eventReminderBody,
+          eventStart: start,
+        );
   }
 }
 
@@ -210,8 +218,10 @@ class _EventTile extends ConsumerWidget {
           ),
           IconButton(
             icon: const Icon(LucideIcons.trash2, size: 18),
-            onPressed: () =>
-                ref.read(eventsRepositoryProvider).deleteEvent(event.id),
+            onPressed: () {
+              ref.read(eventsRepositoryProvider).deleteEvent(event.id);
+              ref.read(notificationServiceProvider).cancelEventReminder(event.id);
+            },
           ),
         ],
       ),

@@ -467,4 +467,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventAdd => 'Add event';
+
+  @override
+  String get eventReminderBody => 'Coming up tomorrow';
+
+  @override
+  String get permissionCameraDenied =>
+      'Camera permission is needed to scan a photo.';
 }

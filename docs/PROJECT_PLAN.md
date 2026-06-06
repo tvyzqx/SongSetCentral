@@ -246,7 +246,9 @@ Each table includes `SyncColumns`. Core entities:
 - [ ] Choir voices (SATB+): per-voice notes/audio/exercises + mixes
   (own only / own loud / all / piano accompaniment)
 - [ ] Group chat, event chat, song discussions
-- [ ] Notifications (push + in-app)
+- [~] Notifications (push + in-app) — local notifications done
+  (`NotificationService`: scheduled event reminders, permission-aware); remote
+  push (FCM/OneSignal) still needs a backend project
 
 ### Phase 7 — Events & Rehearsals  `[ ]`
 - [ ] Event management (date/time/location/logistics/contacts)
@@ -306,6 +308,19 @@ Each table includes `SyncColumns`. Core entities:
 
 **Last updated:** 2026-06-05
 
+**Notifications + active permissions ✅ (2026-06-06, session 7)**
+Closed the gaps from session 6's audit (some pkgs were added but not yet called):
+- `flutter_local_notifications` + `timezone` → `core/notifications/
+  notification_service.dart`: self-init, permission-aware, schedules a 24h-before
+  reminder on event create and cancels it on delete (wired in events screen).
+  Scheduled via the absolute UTC instant (timezone-correct without a device-zone
+  package); inexact alarms (no exact-alarm permission needed).
+- `permission_handler` now actively used: camera grant gate before photo import,
+  notification grant inside `NotificationService` (was wrapper-only before).
+- Native permissions: AndroidManifest (mic/camera/BLE/notifications +
+  RECEIVE_BOOT_COMPLETED) and Info.plist NS*UsageDescription (incl. Face ID).
+- All `flutter analyze` clean; **73 tests passing**.
+
 **Capability packages integrated ✅ (2026-06-05, session 6)**
 Added & wired a curated set of packages across design/UX/perf/infra. All
 `flutter analyze` clean; **61 unit tests passing** (9 new).
@@ -333,8 +348,10 @@ Added & wired a curated set of packages across design/UX/perf/infra. All
   `freezed`+`json_serializable` (`SyncEnvelope` outbox model).
 - **Deferred (need external config/native work):** push (FCM/OneSignal — backend
   + native config); `riverpod_lint`/`custom_lint` (not yet Riverpod-3.3
-  compatible). Native TODO: Info.plist/AndroidManifest permission strings,
-  home-widget native extensions, mic entitlements.
+  compatible). Native permission strings DONE (AndroidManifest uses-permission
+  for mic/camera/BLE/notifications; Info.plist NS*UsageDescription incl.
+  Face ID). Remaining native TODO: home-widget native extensions (iOS widget
+  target + Android AppWidgetProvider) — Dart side already degrades gracefully.
 
 **AI import foundation + Stage Mode ✅ (2026-06-05, session 5)**
 - AI client foundation (`core/ai/`): server-proxied, key never on device.

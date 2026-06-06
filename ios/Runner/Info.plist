@@ -4,6 +4,19 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<!-- Permission usage descriptions (required or iOS terminates the app). -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>SongSetCentral uses the microphone for the tuner, recording practice takes and live pitch feedback.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>SongSetCentral uses the camera to scan sheet-music photos and QR codes for joining a workspace.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>SongSetCentral needs photo access to import sheet-music images.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>SongSetCentral connects to Bluetooth page-turn pedals and MIDI devices.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>SongSetCentral connects to Bluetooth page-turn pedals and MIDI devices.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>SongSetCentral can lock the app behind Face ID for privacy.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>

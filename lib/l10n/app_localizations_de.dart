@@ -469,4 +469,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get eventAdd => 'Termin hinzufügen';
+
+  @override
+  String get eventReminderBody => 'Morgen ist es so weit';
+
+  @override
+  String get permissionCameraDenied =>
+      'Für den Foto-Scan wird die Kamera-Berechtigung benötigt.';
 }

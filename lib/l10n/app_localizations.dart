@@ -1003,6 +1003,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add event'**
   String get eventAdd;
+
+  /// No description provided for @eventReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up tomorrow'**
+  String get eventReminderBody;
+
+  /// No description provided for @permissionCameraDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera permission is needed to scan a photo.'**
+  String get permissionCameraDenied;
 }
 
 class _AppLocalizationsDelegate

@@ -514,6 +514,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get practiceStreak => 'Tage-Serie';
 
   @override
+  String get practiceLevel => 'Level';
+
+  @override
   String get practiceRecentSessions => 'Letzte Sessions';
 
   @override

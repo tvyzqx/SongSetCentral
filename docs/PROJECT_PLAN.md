@@ -240,7 +240,10 @@ Each table includes `SyncColumns`. Core entities:
 - [ ] Live feedback (pitch/intonation/rhythm via mic) — vocals + instruments
 - [ ] Stem separation ("mute/solo my part") via AI
 - [ ] Progress analysis (charts, success/error rate, mastery)
-- [ ] Gamification (streaks, XP, badges, goals)
+- [~] Gamification (streaks, XP, badges, goals) — XP/level + day-streak engine
+  done (`gamification_logic.dart` + `GamificationRepository`, advances on every
+  saved session; level/progress + streak shown in the practice studio). Badges,
+  goals and leaderboards still pending.
 - [ ] AI practice plan generator
 
 ### Phase 6 — Workspaces, Roles & Collaboration  `[ ]`
@@ -311,6 +314,18 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-06
+
+**Gamification engine (XP / level / streak) ✅ (2026-06-06, session 8)**
+- Pure `data/gamification_logic.dart`: `sessionXp` (5 XP completion bonus + 1/min),
+  flat 100-XP/level curve (`levelForXp`/`xpIntoCurrentLevel`/`levelProgress`),
+  and `applySessionToState` (day-granular streak: same day = hold, next day = +1,
+  gap = reset to 1; tracks longest).
+- `GamificationRepository` (single local user row, upsert in a txn) advances the
+  `PracticeGamification` state on every saved session — wired into the session
+  runner's save flow. Practice studio shows a level card (XP progress bar) and
+  the streak now reads from the authoritative gamification row.
+- **115 unit tests** (+10), `flutter analyze` clean. Next gamification bits:
+  badges/achievements, weekly goals, optional leaderboards.
 
 **Practice session runner ✅ (2026-06-06, session 8)**
 - **Phase 5 session runner** (`features/practice`): a stopwatch-based session

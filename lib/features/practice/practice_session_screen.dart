@@ -6,6 +6,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
+import 'package:songsetcentral/features/practice/data/gamification_repository.dart';
 import 'package:songsetcentral/features/practice/data/practice_repository.dart';
 import 'package:songsetcentral/features/practice/data/practice_stats.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -92,6 +93,9 @@ class _PracticeSessionScreenState
           songId: widget.songId,
           notes: (note != null && note.trim().isNotEmpty) ? note.trim() : null,
         );
+    await ref
+        .read(gamificationRepositoryProvider)
+        .applySession(durationSeconds: seconds);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(

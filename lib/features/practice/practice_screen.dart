@@ -7,6 +7,8 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/practice/data/gamification_logic.dart';
+import 'package:songsetcentral/features/practice/data/gamification_repository.dart';
 import 'package:songsetcentral/features/practice/data/practice_repository.dart';
 import 'package:songsetcentral/features/practice/data/practice_stats.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -77,14 +79,16 @@ class _History extends ConsumerWidget {
       startOfWeek(now),
       sessions.map((s) => (at: s.startedAt, seconds: s.durationSeconds)),
     );
-    final streak = practiceStreakDays(
-      sessions.map((s) => s.startedAt),
-      today: now,
-    );
+    final game = ref.watch(gamificationProvider).value;
+    final streak = game?.currentStreak ??
+        practiceStreakDays(sessions.map((s) => s.startedAt), today: now);
+    final xp = game?.xp ?? 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        _LevelCard(xp: xp),
+        const SizedBox(height: AppTokens.space12),
         Row(
           children: [
             Expanded(
@@ -118,6 +122,70 @@ class _History extends ConsumerWidget {
                 ref.read(practiceRepositoryProvider).deleteSession(s.id),
           ),
       ],
+    );
+  }
+}
+
+class _LevelCard extends StatelessWidget {
+  const _LevelCard({required this.xp});
+
+  final int xp;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final level = levelForXp(xp);
+    final progress = levelProgress(xp);
+    final intoLevel = xpIntoCurrentLevel(xp);
+
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  gradient: AppTokens.brandGradient,
+                  borderRadius: BorderRadius.circular(AppTokens.radiusM),
+                ),
+                child: const Icon(LucideIcons.star, color: Colors.white),
+              ),
+              const SizedBox(width: AppTokens.space12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${l10n.practiceLevel} $level',
+                      style: theme.textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    Text(
+                      '$intoLevel / $xpPerLevel XP',
+                      style: theme.textTheme.bodySmall
+                          ?.copyWith(color: context.palette.muted),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppTokens.space12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 8,
+              backgroundColor: context.palette.border,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

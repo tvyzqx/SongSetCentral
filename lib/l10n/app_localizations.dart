@@ -1088,6 +1088,12 @@ abstract class AppLocalizations {
   /// **'Day streak'**
   String get practiceStreak;
 
+  /// No description provided for @practiceLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get practiceLevel;
+
   /// No description provided for @practiceRecentSessions.
   ///
   /// In en, this message translates to:

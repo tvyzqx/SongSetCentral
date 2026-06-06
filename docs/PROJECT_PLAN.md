@@ -251,9 +251,10 @@ Each table includes `SyncColumns`. Core entities:
   average, per-song totals) surfaced by `progress_screen.dart` (fl_chart bar
   charts + stat tiles + "most practised" breakdown)
 - [~] Gamification (streaks, XP, badges, goals) — XP/level + day-streak engine
-  done (`gamification_logic.dart` + `GamificationRepository`, advances on every
-  saved session; level/progress + streak shown in the practice studio). Badges,
-  goals and leaderboards still pending.
+  done (`gamification_logic.dart` + `GamificationRepository`); badges
+  (`achievements.dart`, 11-badge catalog, monotonic so computed live) + weekly
+  practice goal (prefs-backed target + progress) shown on a new Achievements
+  screen. Only optional leaderboards remain (need Phase-6 workspaces).
 - [ ] AI practice plan generator
 
 ### Phase 6 — Workspaces, Roles & Collaboration  `[ ]`
@@ -339,6 +340,28 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-06
+
+**Gamification badges + weekly goal ✅ (2026-06-06, session 12)**
+- Phase 5 gamification expansion — no schema change (reuses `practice_sessions`
+  aggregates + the persisted `practice_gamification` high-water marks). Pure
+  `features/practice/data/achievements.dart`: an 11-badge catalog across
+  sessions/streak/time/level/songs categories with `earnedBadgeIds`,
+  `badgeProgress`, `weeklyGoalProgress`/`weeklyGoalMet`. Every criterion is
+  monotonic (totals only grow; `longestStreak`/`level` are high-water marks) so
+  badges are recomputed live — no persistence/merge, no migration. +10 tests.
+- `PracticeRepository.watchAggregate` (SQL count/sum/distinct over sessions) +
+  `practiceAggregateProvider`. `gamification_providers.dart`: `badgeStatsProvider`
+  (combines aggregate + gamification row) and a prefs-backed `weeklyGoalProvider`
+  (default 120 min) + `setWeeklyGoalMinutes`.
+- `achievements_screen.dart` (route `/practice/achievements`): a weekly-goal
+  card (this-week minutes vs editable target, progress bar turns success-green
+  when met, remaining-minutes hint) and the badge wall (earned = brand-gradient
+  icon + check; locked = lock icon + progress bar). Reached by tapping the
+  level card in the practice studio (now shows an award affordance).
+- l10n DE/EN (badge names/descriptions, goal strings). `flutter analyze` clean,
+  **204 tests**.
+- Next Phase 5 candidates: Loop-Mode A/B (`loop_markers`), audio engine
+  (count-in/time-stretch/EQ). Leaderboards need Phase-6 workspaces.
 
 **Progress analysis / charts ✅ (2026-06-06, session 12)**
 - Phase 5 progress analysis on the existing `practice_sessions` — no schema

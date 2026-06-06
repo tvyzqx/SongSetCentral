@@ -16,6 +16,7 @@ import 'package:songsetcentral/features/polls/poll_detail_screen.dart';
 import 'package:songsetcentral/features/polls/polls_screen.dart';
 import 'package:songsetcentral/features/practice/speed_trainer_screen.dart';
 import 'package:songsetcentral/features/practice/progress_screen.dart';
+import 'package:songsetcentral/features/practice/achievements_screen.dart';
 import 'package:songsetcentral/features/rehearsals/rehearsal_detail_screen.dart';
 import 'package:songsetcentral/features/rehearsals/rehearsals_screen.dart';
 import 'package:songsetcentral/features/settings/profile_screen.dart';
@@ -105,6 +106,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'progress',
                     builder: (context, state) => const ProgressScreen(),
+                  ),
+                  GoRoute(
+                    path: 'achievements',
+                    builder: (context, state) => const AchievementsScreen(),
                   ),
                 ],
               ),

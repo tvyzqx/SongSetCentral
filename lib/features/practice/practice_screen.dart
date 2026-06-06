@@ -99,7 +99,10 @@ class _History extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _LevelCard(xp: xp),
+        _LevelCard(
+          xp: xp,
+          onTap: () => context.push('/practice/achievements'),
+        ),
         const SizedBox(height: AppTokens.space12),
         Row(
           children: [
@@ -139,9 +142,10 @@ class _History extends ConsumerWidget {
 }
 
 class _LevelCard extends StatelessWidget {
-  const _LevelCard({required this.xp});
+  const _LevelCard({required this.xp, this.onTap});
 
   final int xp;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -152,6 +156,7 @@ class _LevelCard extends StatelessWidget {
     final intoLevel = xpIntoCurrentLevel(xp);
 
     return GlassCard(
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -185,6 +190,8 @@ class _LevelCard extends StatelessWidget {
                   ],
                 ),
               ),
+              if (onTap != null)
+                Icon(LucideIcons.award, color: context.palette.muted),
             ],
           ),
           const SizedBox(height: AppTokens.space12),

@@ -770,6 +770,105 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get achievementsTitle => 'Achievements';
+
+  @override
+  String get achievementsSubtitle => 'Badges & weekly goal';
+
+  @override
+  String achievementsProgress(int earned, int total) {
+    return '$earned of $total earned';
+  }
+
+  @override
+  String get weeklyGoalTitle => 'Weekly goal';
+
+  @override
+  String get weeklyGoalReached => 'Goal reached this week';
+
+  @override
+  String weeklyGoalRemaining(int minutes) {
+    return '$minutes min to go this week';
+  }
+
+  @override
+  String get weeklyGoalEdit => 'Set weekly goal';
+
+  @override
+  String get weeklyGoalDialogLabel => 'Minutes per week';
+
+  @override
+  String weeklyGoalProgressLabel(int done, int goal) {
+    return '$done / $goal min';
+  }
+
+  @override
+  String get badgeFirstSessionName => 'First steps';
+
+  @override
+  String get badgeFirstSessionDesc => 'Log your first practice session';
+
+  @override
+  String get badgeSessions10Name => 'Getting serious';
+
+  @override
+  String get badgeSessions10Desc => 'Practise 10 sessions';
+
+  @override
+  String get badgeSessions50Name => 'Dedicated';
+
+  @override
+  String get badgeSessions50Desc => 'Practise 50 sessions';
+
+  @override
+  String get badgeStreak3Name => 'On a roll';
+
+  @override
+  String get badgeStreak3Desc => 'Practise 3 days in a row';
+
+  @override
+  String get badgeStreak7Name => 'Week warrior';
+
+  @override
+  String get badgeStreak7Desc => 'Practise 7 days in a row';
+
+  @override
+  String get badgeStreak30Name => 'Unstoppable';
+
+  @override
+  String get badgeStreak30Desc => 'Practise 30 days in a row';
+
+  @override
+  String get badgeMinutes60Name => 'First hour';
+
+  @override
+  String get badgeMinutes60Desc => 'Practise for 60 minutes total';
+
+  @override
+  String get badgeMinutes600Name => 'Ten hours in';
+
+  @override
+  String get badgeMinutes600Desc => 'Practise for 10 hours total';
+
+  @override
+  String get badgeLevel5Name => 'Rising star';
+
+  @override
+  String get badgeLevel5Desc => 'Reach level 5';
+
+  @override
+  String get badgeLevel10Name => 'Virtuoso';
+
+  @override
+  String get badgeLevel10Desc => 'Reach level 10';
+
+  @override
+  String get badgeSongs5Name => 'Explorer';
+
+  @override
+  String get badgeSongs5Desc => 'Practise 5 different songs';
+
+  @override
   String get setlistsTitle => 'Setlists';
 
   @override

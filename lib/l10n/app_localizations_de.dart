@@ -772,6 +772,105 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get achievementsTitle => 'Erfolge';
+
+  @override
+  String get achievementsSubtitle => 'Abzeichen & Wochenziel';
+
+  @override
+  String achievementsProgress(int earned, int total) {
+    return '$earned von $total erreicht';
+  }
+
+  @override
+  String get weeklyGoalTitle => 'Wochenziel';
+
+  @override
+  String get weeklyGoalReached => 'Ziel diese Woche erreicht';
+
+  @override
+  String weeklyGoalRemaining(int minutes) {
+    return 'Noch $minutes Min. diese Woche';
+  }
+
+  @override
+  String get weeklyGoalEdit => 'Wochenziel festlegen';
+
+  @override
+  String get weeklyGoalDialogLabel => 'Minuten pro Woche';
+
+  @override
+  String weeklyGoalProgressLabel(int done, int goal) {
+    return '$done / $goal Min.';
+  }
+
+  @override
+  String get badgeFirstSessionName => 'Erste Schritte';
+
+  @override
+  String get badgeFirstSessionDesc => 'Protokolliere deine erste Übungseinheit';
+
+  @override
+  String get badgeSessions10Name => 'Wird ernst';
+
+  @override
+  String get badgeSessions10Desc => 'Übe 10 Einheiten';
+
+  @override
+  String get badgeSessions50Name => 'Engagiert';
+
+  @override
+  String get badgeSessions50Desc => 'Übe 50 Einheiten';
+
+  @override
+  String get badgeStreak3Name => 'Im Flow';
+
+  @override
+  String get badgeStreak3Desc => 'Übe 3 Tage in Folge';
+
+  @override
+  String get badgeStreak7Name => 'Wochenheld';
+
+  @override
+  String get badgeStreak7Desc => 'Übe 7 Tage in Folge';
+
+  @override
+  String get badgeStreak30Name => 'Unaufhaltsam';
+
+  @override
+  String get badgeStreak30Desc => 'Übe 30 Tage in Folge';
+
+  @override
+  String get badgeMinutes60Name => 'Erste Stunde';
+
+  @override
+  String get badgeMinutes60Desc => 'Übe insgesamt 60 Minuten';
+
+  @override
+  String get badgeMinutes600Name => 'Zehn Stunden';
+
+  @override
+  String get badgeMinutes600Desc => 'Übe insgesamt 10 Stunden';
+
+  @override
+  String get badgeLevel5Name => 'Aufsteiger';
+
+  @override
+  String get badgeLevel5Desc => 'Erreiche Level 5';
+
+  @override
+  String get badgeLevel10Name => 'Virtuose';
+
+  @override
+  String get badgeLevel10Desc => 'Erreiche Level 10';
+
+  @override
+  String get badgeSongs5Name => 'Entdecker';
+
+  @override
+  String get badgeSongs5Desc => 'Übe 5 verschiedene Songs';
+
+  @override
   String get setlistsTitle => 'Setlists';
 
   @override

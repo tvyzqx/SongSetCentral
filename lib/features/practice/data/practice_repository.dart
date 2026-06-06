@@ -55,6 +55,24 @@ class PracticeRepository {
     return id;
   }
 
+  /// Lifetime aggregates over the (non-deleted) sessions, computed in SQL so it
+  /// stays cheap regardless of history size. Feeds the badge stats.
+  Stream<PracticeAggregate> watchAggregate() {
+    final count = _db.practiceSessions.id.count();
+    final totalSeconds = _db.practiceSessions.durationSeconds.sum();
+    final distinctSongs = _db.practiceSessions.songId.count(distinct: true);
+    final query = _db.selectOnly(_db.practiceSessions)
+      ..addColumns([count, totalSeconds, distinctSongs])
+      ..where(_db.practiceSessions.deleted.equals(false));
+    return query.watchSingle().map(
+          (row) => (
+            sessions: row.read(count) ?? 0,
+            totalSeconds: row.read(totalSeconds) ?? 0,
+            distinctSongs: row.read(distinctSongs) ?? 0,
+          ),
+        );
+  }
+
   Future<void> deleteSession(String id) async {
     await (_db.update(_db.practiceSessions)..where((t) => t.id.equals(id)))
         .write(
@@ -67,6 +85,9 @@ class PracticeRepository {
   }
 }
 
+/// Lifetime practice aggregates (session count, total seconds, distinct songs).
+typedef PracticeAggregate = ({int sessions, int totalSeconds, int distinctSongs});
+
 final practiceRepositoryProvider = Provider<PracticeRepository>(
   (ref) => PracticeRepository(ref.watch(appDatabaseProvider)),
 );
@@ -74,4 +95,8 @@ final practiceRepositoryProvider = Provider<PracticeRepository>(
 final recentPracticeSessionsProvider =
     StreamProvider<List<PracticeSession>>(
   (ref) => ref.watch(practiceRepositoryProvider).watchRecentSessions(),
+);
+
+final practiceAggregateProvider = StreamProvider<PracticeAggregate>(
+  (ref) => ref.watch(practiceRepositoryProvider).watchAggregate(),
 );

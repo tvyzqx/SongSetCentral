@@ -282,6 +282,53 @@
     "placeholders": { "count": { "type": "int" } }
   },
 
+  "achievementsTitle": "Erfolge",
+  "achievementsSubtitle": "Abzeichen & Wochenziel",
+  "achievementsProgress": "{earned} von {total} erreicht",
+  "@achievementsProgress": {
+    "placeholders": {
+      "earned": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "weeklyGoalTitle": "Wochenziel",
+  "weeklyGoalReached": "Ziel diese Woche erreicht",
+  "weeklyGoalRemaining": "Noch {minutes} Min. diese Woche",
+  "@weeklyGoalRemaining": {
+    "placeholders": { "minutes": { "type": "int" } }
+  },
+  "weeklyGoalEdit": "Wochenziel festlegen",
+  "weeklyGoalDialogLabel": "Minuten pro Woche",
+  "weeklyGoalProgressLabel": "{done} / {goal} Min.",
+  "@weeklyGoalProgressLabel": {
+    "placeholders": {
+      "done": { "type": "int" },
+      "goal": { "type": "int" }
+    }
+  },
+  "badgeFirstSessionName": "Erste Schritte",
+  "badgeFirstSessionDesc": "Protokolliere deine erste Übungseinheit",
+  "badgeSessions10Name": "Wird ernst",
+  "badgeSessions10Desc": "Übe 10 Einheiten",
+  "badgeSessions50Name": "Engagiert",
+  "badgeSessions50Desc": "Übe 50 Einheiten",
+  "badgeStreak3Name": "Im Flow",
+  "badgeStreak3Desc": "Übe 3 Tage in Folge",
+  "badgeStreak7Name": "Wochenheld",
+  "badgeStreak7Desc": "Übe 7 Tage in Folge",
+  "badgeStreak30Name": "Unaufhaltsam",
+  "badgeStreak30Desc": "Übe 30 Tage in Folge",
+  "badgeMinutes60Name": "Erste Stunde",
+  "badgeMinutes60Desc": "Übe insgesamt 60 Minuten",
+  "badgeMinutes600Name": "Zehn Stunden",
+  "badgeMinutes600Desc": "Übe insgesamt 10 Stunden",
+  "badgeLevel5Name": "Aufsteiger",
+  "badgeLevel5Desc": "Erreiche Level 5",
+  "badgeLevel10Name": "Virtuose",
+  "badgeLevel10Desc": "Erreiche Level 10",
+  "badgeSongs5Name": "Entdecker",
+  "badgeSongs5Desc": "Übe 5 verschiedene Songs",
+
   "setlistsTitle": "Setlists",
   "setlistCreate": "Neue Setlist",
   "setlistRename": "Setlist umbenennen",

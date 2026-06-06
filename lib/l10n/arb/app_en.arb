@@ -282,6 +282,53 @@
     "placeholders": { "count": { "type": "int" } }
   },
 
+  "achievementsTitle": "Achievements",
+  "achievementsSubtitle": "Badges & weekly goal",
+  "achievementsProgress": "{earned} of {total} earned",
+  "@achievementsProgress": {
+    "placeholders": {
+      "earned": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "weeklyGoalTitle": "Weekly goal",
+  "weeklyGoalReached": "Goal reached this week",
+  "weeklyGoalRemaining": "{minutes} min to go this week",
+  "@weeklyGoalRemaining": {
+    "placeholders": { "minutes": { "type": "int" } }
+  },
+  "weeklyGoalEdit": "Set weekly goal",
+  "weeklyGoalDialogLabel": "Minutes per week",
+  "weeklyGoalProgressLabel": "{done} / {goal} min",
+  "@weeklyGoalProgressLabel": {
+    "placeholders": {
+      "done": { "type": "int" },
+      "goal": { "type": "int" }
+    }
+  },
+  "badgeFirstSessionName": "First steps",
+  "badgeFirstSessionDesc": "Log your first practice session",
+  "badgeSessions10Name": "Getting serious",
+  "badgeSessions10Desc": "Practise 10 sessions",
+  "badgeSessions50Name": "Dedicated",
+  "badgeSessions50Desc": "Practise 50 sessions",
+  "badgeStreak3Name": "On a roll",
+  "badgeStreak3Desc": "Practise 3 days in a row",
+  "badgeStreak7Name": "Week warrior",
+  "badgeStreak7Desc": "Practise 7 days in a row",
+  "badgeStreak30Name": "Unstoppable",
+  "badgeStreak30Desc": "Practise 30 days in a row",
+  "badgeMinutes60Name": "First hour",
+  "badgeMinutes60Desc": "Practise for 60 minutes total",
+  "badgeMinutes600Name": "Ten hours in",
+  "badgeMinutes600Desc": "Practise for 10 hours total",
+  "badgeLevel5Name": "Rising star",
+  "badgeLevel5Desc": "Reach level 5",
+  "badgeLevel10Name": "Virtuoso",
+  "badgeLevel10Desc": "Reach level 10",
+  "badgeSongs5Name": "Explorer",
+  "badgeSongs5Desc": "Practise 5 different songs",
+
   "setlistsTitle": "Setlists",
   "setlistCreate": "New setlist",
   "setlistRename": "Rename setlist",

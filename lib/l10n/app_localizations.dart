@@ -1574,6 +1574,192 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 session} other{{count} sessions}}'**
   String progressSongSessions(int count);
 
+  /// No description provided for @achievementsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Achievements'**
+  String get achievementsTitle;
+
+  /// No description provided for @achievementsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Badges & weekly goal'**
+  String get achievementsSubtitle;
+
+  /// No description provided for @achievementsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{earned} of {total} earned'**
+  String achievementsProgress(int earned, int total);
+
+  /// No description provided for @weeklyGoalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly goal'**
+  String get weeklyGoalTitle;
+
+  /// No description provided for @weeklyGoalReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached this week'**
+  String get weeklyGoalReached;
+
+  /// No description provided for @weeklyGoalRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min to go this week'**
+  String weeklyGoalRemaining(int minutes);
+
+  /// No description provided for @weeklyGoalEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Set weekly goal'**
+  String get weeklyGoalEdit;
+
+  /// No description provided for @weeklyGoalDialogLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes per week'**
+  String get weeklyGoalDialogLabel;
+
+  /// No description provided for @weeklyGoalProgressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} / {goal} min'**
+  String weeklyGoalProgressLabel(int done, int goal);
+
+  /// No description provided for @badgeFirstSessionName.
+  ///
+  /// In en, this message translates to:
+  /// **'First steps'**
+  String get badgeFirstSessionName;
+
+  /// No description provided for @badgeFirstSessionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Log your first practice session'**
+  String get badgeFirstSessionDesc;
+
+  /// No description provided for @badgeSessions10Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting serious'**
+  String get badgeSessions10Name;
+
+  /// No description provided for @badgeSessions10Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise 10 sessions'**
+  String get badgeSessions10Desc;
+
+  /// No description provided for @badgeSessions50Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Dedicated'**
+  String get badgeSessions50Name;
+
+  /// No description provided for @badgeSessions50Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise 50 sessions'**
+  String get badgeSessions50Desc;
+
+  /// No description provided for @badgeStreak3Name.
+  ///
+  /// In en, this message translates to:
+  /// **'On a roll'**
+  String get badgeStreak3Name;
+
+  /// No description provided for @badgeStreak3Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise 3 days in a row'**
+  String get badgeStreak3Desc;
+
+  /// No description provided for @badgeStreak7Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Week warrior'**
+  String get badgeStreak7Name;
+
+  /// No description provided for @badgeStreak7Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise 7 days in a row'**
+  String get badgeStreak7Desc;
+
+  /// No description provided for @badgeStreak30Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Unstoppable'**
+  String get badgeStreak30Name;
+
+  /// No description provided for @badgeStreak30Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise 30 days in a row'**
+  String get badgeStreak30Desc;
+
+  /// No description provided for @badgeMinutes60Name.
+  ///
+  /// In en, this message translates to:
+  /// **'First hour'**
+  String get badgeMinutes60Name;
+
+  /// No description provided for @badgeMinutes60Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise for 60 minutes total'**
+  String get badgeMinutes60Desc;
+
+  /// No description provided for @badgeMinutes600Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Ten hours in'**
+  String get badgeMinutes600Name;
+
+  /// No description provided for @badgeMinutes600Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise for 10 hours total'**
+  String get badgeMinutes600Desc;
+
+  /// No description provided for @badgeLevel5Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Rising star'**
+  String get badgeLevel5Name;
+
+  /// No description provided for @badgeLevel5Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach level 5'**
+  String get badgeLevel5Desc;
+
+  /// No description provided for @badgeLevel10Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Virtuoso'**
+  String get badgeLevel10Name;
+
+  /// No description provided for @badgeLevel10Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach level 10'**
+  String get badgeLevel10Desc;
+
+  /// No description provided for @badgeSongs5Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Explorer'**
+  String get badgeSongs5Name;
+
+  /// No description provided for @badgeSongs5Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise 5 different songs'**
+  String get badgeSongs5Desc;
+
   /// No description provided for @setlistsTitle.
   ///
   /// In en, this message translates to:

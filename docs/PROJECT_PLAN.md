@@ -220,7 +220,7 @@ Each table includes `SyncColumns`. Core entities:
 
 ### Phase 4 — Performance / Stage Mode  `[~]`
 - [x] Stage view (large type, high contrast, OLED dark, configurable)
-- [~] Auto-scroll (manual / BPM / timed) — manual (px/sec) + timed done; BPM pending
+- [x] Auto-scroll (manual px/sec / timed whole-sheet / BPM tempo-locked)
 - [ ] Bluetooth foot pedal support
 - [ ] Performance helpers (announcements, changeover notes, capo/instrument reminders)
 - [ ] "Follow the Leader" real-time page sync

@@ -329,7 +329,10 @@ Each table includes `SyncColumns`. Core entities:
 - [ ] "Explain this progression" / coaching hints
 
 ### Phase 10 — Polish, QA & Release  `[ ]`
-- [ ] Accessibility pass (dyslexia font, large text, contrast, screen reader)
+- [~] Accessibility pass (dyslexia font, large text, contrast, screen reader)
+  — readable font (Lexend), app-wide text scale, high-contrast theme and
+  reduce-motion all shipped (persisted, applied app-wide); dedicated
+  screen-reader/semantics audit still pending
 - [ ] Empty/loading/error states everywhere
 - [ ] Animations & transitions polish
 - [ ] Tests (unit: parsers/engines; widget: key screens)
@@ -353,6 +356,22 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-06
+
+**Accessibility pass (font / text scale / contrast / motion) ✅ (2026-06-06, session 13)**
+- Phase 10 — no schema change. Pure `core/accessibility/accessibility_settings.dart`
+  (no Flutter deps): `AccessibilitySettings` value type (readableFont, textScale,
+  highContrast, reduceMotion) with `copyWith`/equality/`isDefault`, plus
+  `clampTextScale` (0.85–1.6, NaN-safe) and `textScaleLabel` (→ "115%"). +10 tests.
+- `accessibility_settings_provider.dart`: prefs-backed `AsyncNotifier` (mirrors
+  `ThemeSettings`) with per-field setters + `reset`.
+- Applied app-wide: `AppTheme.light/dark` gain `readableFont` (swaps Plus Jakarta
+  Sans → Lexend) and `highContrast` (pushes foregrounds to pure black/white,
+  strengthens muted text + borders, syncs `onSurface`). `app.dart` watches the
+  settings, parametrises both themes and wraps the builder in a `MediaQuery`
+  override (`textScaler` + `disableAnimations` for reduce-motion).
+- Profile screen: a new Accessibility card (text-size slider with % label,
+  readable-font / high-contrast / reduce-motion switches, Reset when non-default).
+  l10n DE/EN. analyze clean, **261 tests**.
 
 **Structured tab editor ✅ (2026-06-06, session 13)**
 - Phase 2 — completes the "Tab editor / dynamics / repeats / jumps" line; no

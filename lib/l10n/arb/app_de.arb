@@ -173,6 +173,14 @@
   "settingsDiagnostics": "Diagnose",
   "settingsViewLogs": "Logs anzeigen",
 
+  "settingsAccessibility": "Barrierefreiheit",
+  "settingsReset": "Zurücksetzen",
+  "settingsTextSize": "Textgröße",
+  "settingsReadableFont": "Lesefreundliche Schrift",
+  "settingsReadableFontHint": "Verwendet die gut lesbare Schriftart Lexend.",
+  "settingsHighContrast": "Hoher Kontrast",
+  "settingsReduceMotion": "Bewegung reduzieren",
+
   "stageBrightnessBoost": "Helligkeit erhöhen",
   "stageReminderTitle": "Als Nächstes",
   "stageReminderKey": "Tonart",

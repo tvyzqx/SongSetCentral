@@ -173,6 +173,14 @@
   "settingsDiagnostics": "Diagnostics",
   "settingsViewLogs": "View logs",
 
+  "settingsAccessibility": "Accessibility",
+  "settingsReset": "Reset",
+  "settingsTextSize": "Text size",
+  "settingsReadableFont": "Readable font",
+  "settingsReadableFontHint": "Use the high-readability Lexend typeface.",
+  "settingsHighContrast": "High contrast",
+  "settingsReduceMotion": "Reduce motion",
+
   "stageBrightnessBoost": "Brightness boost",
   "stageReminderTitle": "Up next",
   "stageReminderKey": "Key",

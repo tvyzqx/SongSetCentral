@@ -1010,6 +1010,48 @@ abstract class AppLocalizations {
   /// **'View logs'**
   String get settingsViewLogs;
 
+  /// No description provided for @settingsAccessibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessibility'**
+  String get settingsAccessibility;
+
+  /// No description provided for @settingsReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get settingsReset;
+
+  /// No description provided for @settingsTextSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get settingsTextSize;
+
+  /// No description provided for @settingsReadableFont.
+  ///
+  /// In en, this message translates to:
+  /// **'Readable font'**
+  String get settingsReadableFont;
+
+  /// No description provided for @settingsReadableFontHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the high-readability Lexend typeface.'**
+  String get settingsReadableFontHint;
+
+  /// No description provided for @settingsHighContrast.
+  ///
+  /// In en, this message translates to:
+  /// **'High contrast'**
+  String get settingsHighContrast;
+
+  /// No description provided for @settingsReduceMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce motion'**
+  String get settingsReduceMotion;
+
   /// No description provided for @stageBrightnessBoost.
   ///
   /// In en, this message translates to:

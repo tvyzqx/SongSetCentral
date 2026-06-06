@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
+import 'package:songsetcentral/core/accessibility/accessibility_settings.dart';
+import 'package:songsetcentral/core/accessibility/accessibility_settings_provider.dart';
 import 'package:songsetcentral/core/ai/ai_config.dart';
 import 'package:songsetcentral/core/ai/ai_providers.dart';
 import 'package:songsetcentral/core/locale/locale_settings.dart';
@@ -107,9 +109,98 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppTokens.space16),
+          const _AccessibilityCard(),
+          const SizedBox(height: AppTokens.space16),
           const _AiSettingsCard(),
           const SizedBox(height: AppTokens.space16),
           const _DiagnosticsCard(),
+        ],
+      ),
+    );
+  }
+}
+
+/// Accessibility controls (Phase 10): a high-readability font, app-wide text
+/// scale, high-contrast colors and reduced motion. All persist via
+/// [accessibilityProvider] and take effect immediately app-wide.
+class _AccessibilityCard extends ConsumerWidget {
+  const _AccessibilityCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final settings =
+        ref.watch(accessibilityProvider).value ?? const AccessibilitySettings();
+    final notifier = ref.read(accessibilityProvider.notifier);
+
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.settingsAccessibility,
+                  style: theme.textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+              if (!settings.isDefault)
+                TextButton(
+                  onPressed: notifier.reset,
+                  child: Text(l10n.settingsReset),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppTokens.space4),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.settingsTextSize,
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
+              Text(
+                textScaleLabel(settings.textScale),
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(color: context.palette.muted),
+              ),
+            ],
+          ),
+          Slider(
+            value: settings.textScale,
+            min: kTextScaleMin,
+            max: kTextScaleMax,
+            divisions: ((kTextScaleMax - kTextScaleMin) / 0.05).round(),
+            label: textScaleLabel(settings.textScale),
+            onChanged: (v) => notifier.setTextScale(v),
+          ),
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.settingsReadableFont),
+            subtitle: Text(
+              l10n.settingsReadableFontHint,
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: context.palette.muted),
+            ),
+            value: settings.readableFont,
+            onChanged: (v) => notifier.setReadableFont(v),
+          ),
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.settingsHighContrast),
+            value: settings.highContrast,
+            onChanged: (v) => notifier.setHighContrast(v),
+          ),
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.settingsReduceMotion),
+            value: settings.reduceMotion,
+            onChanged: (v) => notifier.setReduceMotion(v),
+          ),
         ],
       ),
     );

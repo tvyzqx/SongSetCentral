@@ -134,7 +134,8 @@ class AppGradientsDark {
 
 /// Builds the app [ThemeData] for both brightnesses.
 class AppTheme {
-  static ThemeData light() => _build(
+  static ThemeData light({bool readableFont = false, bool highContrast = false}) =>
+      _build(
         brightness: Brightness.light,
         scheme: const ColorScheme.light(
           primary: AppColors.primary,
@@ -151,9 +152,12 @@ class AppTheme {
         textStrong: AppColors.textStrong,
         muted: AppColors.muted,
         border: AppColors.border,
+        readableFont: readableFont,
+        highContrast: highContrast,
       );
 
-  static ThemeData dark() => _build(
+  static ThemeData dark({bool readableFont = false, bool highContrast = false}) =>
+      _build(
         brightness: Brightness.dark,
         scheme: const ColorScheme.dark(
           primary: AppColorsDark.primary,
@@ -170,6 +174,8 @@ class AppTheme {
         textStrong: AppColorsDark.textStrong,
         muted: AppColorsDark.muted,
         border: AppColorsDark.border,
+        readableFont: readableFont,
+        highContrast: highContrast,
       );
 
   static ThemeData _build({
@@ -180,12 +186,32 @@ class AppTheme {
     required Color textStrong,
     required Color muted,
     required Color border,
+    bool readableFont = false,
+    bool highContrast = false,
   }) {
+    // High-contrast overrides: push foregrounds to pure black/white and
+    // strengthen muted text and borders for low-vision / bright-stage use.
+    if (highContrast) {
+      if (brightness == Brightness.dark) {
+        textStrong = const Color(0xFFFFFFFF);
+        muted = const Color(0xFFCFCEE6);
+        border = const Color(0xFF50506A);
+      } else {
+        textStrong = const Color(0xFF000000);
+        muted = const Color(0xFF2F2D45);
+        border = const Color(0xFFAEA9CF);
+      }
+      scheme = scheme.copyWith(onSurface: textStrong);
+    }
+
     final base = brightness == Brightness.dark
         ? ThemeData.dark(useMaterial3: true)
         : ThemeData.light(useMaterial3: true);
+    final googleTextTheme = readableFont
+        ? GoogleFonts.lexendTextTheme(base.textTheme)
+        : GoogleFonts.plusJakartaSansTextTheme(base.textTheme);
     final textTheme = _withEmojiFallback(
-      GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(
+      googleTextTheme.apply(
         bodyColor: textStrong,
         displayColor: textStrong,
       ),

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:songsetcentral/core/accessibility/accessibility_settings.dart';
+import 'package:songsetcentral/core/accessibility/accessibility_settings_provider.dart';
 import 'package:songsetcentral/core/locale/locale_settings.dart';
 import 'package:songsetcentral/core/routing/app_router.dart';
 import 'package:songsetcentral/core/theme.dart';
@@ -18,12 +20,20 @@ class SongSetCentralApp extends ConsumerWidget {
     final router = ref.watch(appRouterProvider);
     final themeMode = ref.watch(themeSettingsProvider).value ?? ThemeMode.dark;
     final locale = ref.watch(localeSettingsProvider).value;
+    final a11y = ref.watch(accessibilityProvider).value ??
+        const AccessibilitySettings();
 
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
+      theme: AppTheme.light(
+        readableFont: a11y.readableFont,
+        highContrast: a11y.highContrast,
+      ),
+      darkTheme: AppTheme.dark(
+        readableFont: a11y.readableFont,
+        highContrast: a11y.highContrast,
+      ),
       themeMode: themeMode,
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -34,9 +44,20 @@ class SongSetCentralApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       routerConfig: router,
-      builder: (context, child) => GradientBackground(
-        child: child ?? const SizedBox.shrink(),
-      ),
+      builder: (context, child) {
+        final mq = MediaQuery.of(context);
+        return MediaQuery(
+          // App-level text scale and reduce-motion override the OS values so the
+          // in-app accessibility controls work even where the platform has none.
+          data: mq.copyWith(
+            textScaler: TextScaler.linear(a11y.textScale),
+            disableAnimations: mq.disableAnimations || a11y.reduceMotion,
+          ),
+          child: GradientBackground(
+            child: child ?? const SizedBox.shrink(),
+          ),
+        );
+      },
     );
   }
 }

@@ -471,6 +471,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsViewLogs => 'View logs';
 
   @override
+  String get settingsAccessibility => 'Accessibility';
+
+  @override
+  String get settingsReset => 'Reset';
+
+  @override
+  String get settingsTextSize => 'Text size';
+
+  @override
+  String get settingsReadableFont => 'Readable font';
+
+  @override
+  String get settingsReadableFontHint =>
+      'Use the high-readability Lexend typeface.';
+
+  @override
+  String get settingsHighContrast => 'High contrast';
+
+  @override
+  String get settingsReduceMotion => 'Reduce motion';
+
+  @override
   String get stageBrightnessBoost => 'Brightness boost';
 
   @override

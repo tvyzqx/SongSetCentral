@@ -474,6 +474,28 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsViewLogs => 'Logs anzeigen';
 
   @override
+  String get settingsAccessibility => 'Barrierefreiheit';
+
+  @override
+  String get settingsReset => 'Zurücksetzen';
+
+  @override
+  String get settingsTextSize => 'Textgröße';
+
+  @override
+  String get settingsReadableFont => 'Lesefreundliche Schrift';
+
+  @override
+  String get settingsReadableFontHint =>
+      'Verwendet die gut lesbare Schriftart Lexend.';
+
+  @override
+  String get settingsHighContrast => 'Hoher Kontrast';
+
+  @override
+  String get settingsReduceMotion => 'Bewegung reduzieren';
+
+  @override
   String get stageBrightnessBoost => 'Helligkeit erhöhen';
 
   @override

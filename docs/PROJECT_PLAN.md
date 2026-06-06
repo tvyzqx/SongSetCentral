@@ -221,7 +221,9 @@ Each table includes `SyncColumns`. Core entities:
 ### Phase 4 — Performance / Stage Mode  `[~]`
 - [x] Stage view (large type, high contrast, OLED dark, configurable)
 - [x] Auto-scroll (manual px/sec / timed whole-sheet / BPM tempo-locked)
-- [ ] Bluetooth foot pedal support
+- [x] Bluetooth foot pedal support — handled via HID key events (covers the
+  common AirTurn/PageFlip/Coda pedals that present as keyboards, + external
+  keyboards); custom-GATT-only pedals would need a device-specific profile
 - [ ] Performance helpers (announcements, changeover notes, capo/instrument reminders)
 - [ ] "Follow the Leader" real-time page sync
 - [ ] Setlist playback navigation

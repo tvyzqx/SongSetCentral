@@ -264,7 +264,10 @@ Each table includes `SyncColumns`. Core entities:
 ### Phase 7 — Events & Rehearsals  `[ ]`
 - [ ] Event management (date/time/location/logistics/contacts)
 - [ ] RSVP (yes/maybe/no)
-- [ ] Setlist builder + Smart Setlist (key/energy/duration analysis)
+- [~] Setlist builder + Smart Setlist (key/energy/duration analysis) — the
+  Smart-Setlist analysis *engine* is done (pure `core/music/setlist_analysis.dart`:
+  circle-of-fifths key flow, awkward-jump flags, tempo curve, total duration with
+  changeover buffers). The builder UI that surfaces it is still pending.
 - [ ] Event documents (run sheets, stage plans, PDFs)
 - [ ] Rehearsal planning (agenda, song selection, goals)
 - [ ] Rehearsal follow-up (insights, tasks, open points)
@@ -318,6 +321,14 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-06
+
+**Smart-Setlist analysis engine ✅ (2026-06-06, session 8)**
+- Pure `core/music/setlist_analysis.dart` (Phase 7 logic, no deps):
+  `circleOfFifthsPosition` (minor → relative major), `keyFifthsDistance` (0–6),
+  and `analyzeSetlist` → `SetlistAnalysis` (song count, play seconds, changeover
+  buffer + total, BPM/energy curve, per-transition `KeyJump`s with awkward
+  flags). Reuses `Chord.tryParse`. +16 tests. Awaits the setlist-builder UI to
+  surface it (Phase 7).
 
 **Speed trainer ✅ (2026-06-06, session 8)**
 - Pure `data/speed_ramp.dart` (`speedRampTotalSteps`/`speedRampBpm`/

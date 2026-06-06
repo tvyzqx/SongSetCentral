@@ -6,22 +6,30 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
+import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/practice/data/practice_repository.dart';
+import 'package:songsetcentral/features/practice/data/practice_stats.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
-/// Phase 5 entry point: the practice studio. The full session runner, loops,
-/// speed trainer and tuner arrive later; the always-available tools (metronome)
-/// are surfaced here already.
+/// Phase 5 entry point: the practice studio. Surfaces the session runner, the
+/// always-available tools (metronome, tuner) and recent practice history.
 class PracticeScreen extends ConsumerWidget {
   const PracticeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final sessions = ref.watch(recentPracticeSessionsProvider);
+
     return Scaffold(
       appBar: AppBar(title: Text(l10n.practiceTitle)),
       body: ListView(
         padding: AppTokens.pagePadding,
         children: [
+          _StartSessionCard(
+            onTap: () => context.push('/practice/session'),
+          ),
+          const SizedBox(height: AppTokens.space12),
           _ToolCard(
             icon: LucideIcons.timer,
             title: l10n.metronomeTitle,
@@ -33,6 +41,226 @@ class PracticeScreen extends ConsumerWidget {
             title: l10n.tunerTitle,
             onTap: () => context.push('/practice/tuner'),
           ),
+          const SizedBox(height: AppTokens.space24),
+          sessions.when(
+            data: (list) => _History(sessions: list),
+            loading: () => const SizedBox.shrink(),
+            error: (_, _) => const SizedBox.shrink(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _History extends ConsumerWidget {
+  const _History({required this.sessions});
+
+  final List<PracticeSession> sessions;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+
+    if (sessions.isEmpty) {
+      return Text(
+        l10n.practiceNoSessions,
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: context.palette.muted,
+        ),
+      );
+    }
+
+    final now = DateTime.now();
+    final weekSeconds = practiceSecondsSince(
+      startOfWeek(now),
+      sessions.map((s) => (at: s.startedAt, seconds: s.durationSeconds)),
+    );
+    final streak = practiceStreakDays(
+      sessions.map((s) => s.startedAt),
+      today: now,
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _StatTile(
+                label: l10n.practiceThisWeek,
+                value: formatPracticeDuration(weekSeconds),
+                icon: LucideIcons.clock,
+              ),
+            ),
+            const SizedBox(width: AppTokens.space12),
+            Expanded(
+              child: _StatTile(
+                label: l10n.practiceStreak,
+                value: '$streak',
+                icon: LucideIcons.flame,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppTokens.space24),
+        Text(
+          l10n.practiceRecentSessions,
+          style: theme.textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: AppTokens.space12),
+        for (final s in sessions)
+          _SessionTile(
+            session: s,
+            onDelete: () =>
+                ref.read(practiceRepositoryProvider).deleteSession(s.id),
+          ),
+      ],
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  const _StatTile({
+    required this.label,
+    required this.value,
+    required this.icon,
+  });
+
+  final String label;
+  final String value;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: theme.colorScheme.primary),
+          const SizedBox(height: AppTokens.space8),
+          Text(
+            value,
+            style: theme.textTheme.headlineSmall
+                ?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          Text(
+            label,
+            style: theme.textTheme.labelMedium
+                ?.copyWith(color: context.palette.muted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SessionTile extends StatelessWidget {
+  const _SessionTile({required this.session, required this.onDelete});
+
+  final PracticeSession session;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final date = session.startedAt;
+    final dateLabel = '${date.year}-${_two(date.month)}-${_two(date.day)} '
+        '${_two(date.hour)}:${_two(date.minute)}';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppTokens.space8),
+      child: GlassCard(
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: context.palette.border,
+                borderRadius: BorderRadius.circular(AppTokens.radiusM),
+              ),
+              child: Icon(LucideIcons.music2, color: context.palette.muted),
+            ),
+            const SizedBox(width: AppTokens.space12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    formatPracticeDuration(session.durationSeconds),
+                    style: theme.textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  Text(
+                    session.notes?.isNotEmpty == true
+                        ? session.notes!
+                        : dateLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall
+                        ?.copyWith(color: context.palette.muted),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              onPressed: onDelete,
+              icon: Icon(LucideIcons.trash2,
+                  size: 18, color: context.palette.muted),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _two(int v) => v.toString().padLeft(2, '0');
+}
+
+class _StartSessionCard extends StatelessWidget {
+  const _StartSessionCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return GlassCard(
+      onTap: onTap,
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              gradient: AppTokens.brandGradient,
+              borderRadius: BorderRadius.circular(AppTokens.radiusM),
+            ),
+            child: const Icon(LucideIcons.play, color: Colors.white),
+          ),
+          const SizedBox(width: AppTokens.space16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.practiceStartSession,
+                  style: theme.textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                Text(
+                  l10n.practiceStartSessionSubtitle,
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: context.palette.muted),
+                ),
+              ],
+            ),
+          ),
+          Icon(LucideIcons.chevronRight, color: context.palette.muted),
         ],
       ),
     );

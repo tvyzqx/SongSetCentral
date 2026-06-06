@@ -229,7 +229,8 @@ Each table includes `SyncColumns`. Core entities:
 - [ ] Setlist playback navigation
 
 ### Phase 5 — Practice Studio  `[~]`
-- [ ] Practice session runner + timer
+- [x] Practice session runner + timer (start/pause/resume, save/discard with
+  optional note → `practice_sessions`; history list + this-week & streak stats)
 - [ ] Loop mode (A/B), smart loop (hard-spot detection)
 - [ ] Speed trainer (gradual tempo ramp)
 - [ ] Audio engine: time-stretch slow-down, count-in, EQ
@@ -310,6 +311,26 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-06
+
+**Practice session runner ✅ (2026-06-06, session 8)**
+- **Phase 5 session runner** (`features/practice`): a stopwatch-based session
+  screen (`practice_session_screen.dart`, route `/practice/session`, accepts an
+  optional `?songId=`) — start/pause/resume, then finish (with an optional note)
+  or discard. Finishing writes a row to `practice_sessions` via the new
+  `PracticeRepository` (`data/practice_repository.dart`: `watchRecentSessions`,
+  `logSession`, `deleteSession` + providers).
+- **Practice studio rebuilt** (`practice_screen.dart`): a "Start a session" card
+  on top, the metronome/tuner tools, then a history block — this-week total +
+  day-streak stat tiles and a swipe-free recent-sessions list (per-row delete).
+- **Pure stats** in `data/practice_stats.dart` (no deps, fully tested):
+  `formatPracticeDuration`, `formatTimerClock`, `totalPracticeSeconds`,
+  `startOfDay`/`startOfWeek`, `practiceSecondsSince`, `practiceStreakDays`
+  (with a yesterday grace day). These also seed the upcoming gamification +
+  progress-analysis features.
+- **105 unit tests** (+18), `flutter analyze` clean. l10n DE/EN extended
+  (generic `cancel`/`save` + `practiceSession*` keys).
+- Not wired into song detail yet (cross-branch nav under `StatefulShellRoute`
+  needs care) — the `songId` route param is ready for that later.
 
 **Tuner + Phase 4 close-out ✅ (2026-06-06)**
 - Built-in chromatic **Tuner** (`features/tuner`): pure `core/music/pitch.dart`

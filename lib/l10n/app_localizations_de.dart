@@ -494,4 +494,63 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tunerOpenSettings => 'Einstellungen öffnen';
+
+  @override
+  String get cancel => 'Abbrechen';
+
+  @override
+  String get save => 'Speichern';
+
+  @override
+  String get practiceStartSession => 'Session starten';
+
+  @override
+  String get practiceStartSessionSubtitle => 'Übungszeit erfassen';
+
+  @override
+  String get practiceThisWeek => 'Diese Woche';
+
+  @override
+  String get practiceStreak => 'Tage-Serie';
+
+  @override
+  String get practiceRecentSessions => 'Letzte Sessions';
+
+  @override
+  String get practiceNoSessions =>
+      'Noch keine Übungs-Sessions. Starte eine, um deine Zeit zu erfassen.';
+
+  @override
+  String get practiceSessionTitle => 'Übungs-Session';
+
+  @override
+  String get practiceSessionReady => 'Bereit';
+
+  @override
+  String get practiceSessionRunning => 'Übung läuft';
+
+  @override
+  String get practiceSessionPaused => 'Pausiert';
+
+  @override
+  String get practiceSessionFinish => 'Beenden';
+
+  @override
+  String get practiceSessionDiscard => 'Verwerfen';
+
+  @override
+  String get practiceSessionDiscardTitle => 'Session verwerfen?';
+
+  @override
+  String get practiceSessionDiscardBody =>
+      'Diese Übungszeit wird nicht gespeichert.';
+
+  @override
+  String get practiceSessionSaveTitle => 'Session speichern';
+
+  @override
+  String get practiceSessionNoteHint => 'Notiz hinzufügen (optional)';
+
+  @override
+  String get practiceSessionSaved => 'Session gespeichert';
 }

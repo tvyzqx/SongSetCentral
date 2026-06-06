@@ -183,5 +183,26 @@
   "tunerNoSignal": "Warte auf einen klaren Ton.",
   "tunerInTune": "Gestimmt",
   "tunerMicDenied": "Zum Stimmen wird Mikrofon-Zugriff benötigt.",
-  "tunerOpenSettings": "Einstellungen öffnen"
+  "tunerOpenSettings": "Einstellungen öffnen",
+
+  "cancel": "Abbrechen",
+  "save": "Speichern",
+
+  "practiceStartSession": "Session starten",
+  "practiceStartSessionSubtitle": "Übungszeit erfassen",
+  "practiceThisWeek": "Diese Woche",
+  "practiceStreak": "Tage-Serie",
+  "practiceRecentSessions": "Letzte Sessions",
+  "practiceNoSessions": "Noch keine Übungs-Sessions. Starte eine, um deine Zeit zu erfassen.",
+  "practiceSessionTitle": "Übungs-Session",
+  "practiceSessionReady": "Bereit",
+  "practiceSessionRunning": "Übung läuft",
+  "practiceSessionPaused": "Pausiert",
+  "practiceSessionFinish": "Beenden",
+  "practiceSessionDiscard": "Verwerfen",
+  "practiceSessionDiscardTitle": "Session verwerfen?",
+  "practiceSessionDiscardBody": "Diese Übungszeit wird nicht gespeichert.",
+  "practiceSessionSaveTitle": "Session speichern",
+  "practiceSessionNoteHint": "Notiz hinzufügen (optional)",
+  "practiceSessionSaved": "Session gespeichert"
 }

@@ -183,5 +183,26 @@
   "tunerNoSignal": "Listening for a clear pitch.",
   "tunerInTune": "In tune",
   "tunerMicDenied": "Microphone access is needed to tune.",
-  "tunerOpenSettings": "Open settings"
+  "tunerOpenSettings": "Open settings",
+
+  "cancel": "Cancel",
+  "save": "Save",
+
+  "practiceStartSession": "Start a session",
+  "practiceStartSessionSubtitle": "Track your practice time",
+  "practiceThisWeek": "This week",
+  "practiceStreak": "Day streak",
+  "practiceRecentSessions": "Recent sessions",
+  "practiceNoSessions": "No practice sessions yet. Start one to track your time.",
+  "practiceSessionTitle": "Practice session",
+  "practiceSessionReady": "Ready",
+  "practiceSessionRunning": "Practising",
+  "practiceSessionPaused": "Paused",
+  "practiceSessionFinish": "Finish",
+  "practiceSessionDiscard": "Discard",
+  "practiceSessionDiscardTitle": "Discard session?",
+  "practiceSessionDiscardBody": "This practice time won't be saved.",
+  "practiceSessionSaveTitle": "Save session",
+  "practiceSessionNoteHint": "Add a note (optional)",
+  "practiceSessionSaved": "Session saved"
 }

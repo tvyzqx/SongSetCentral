@@ -492,4 +492,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tunerOpenSettings => 'Open settings';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get practiceStartSession => 'Start a session';
+
+  @override
+  String get practiceStartSessionSubtitle => 'Track your practice time';
+
+  @override
+  String get practiceThisWeek => 'This week';
+
+  @override
+  String get practiceStreak => 'Day streak';
+
+  @override
+  String get practiceRecentSessions => 'Recent sessions';
+
+  @override
+  String get practiceNoSessions =>
+      'No practice sessions yet. Start one to track your time.';
+
+  @override
+  String get practiceSessionTitle => 'Practice session';
+
+  @override
+  String get practiceSessionReady => 'Ready';
+
+  @override
+  String get practiceSessionRunning => 'Practising';
+
+  @override
+  String get practiceSessionPaused => 'Paused';
+
+  @override
+  String get practiceSessionFinish => 'Finish';
+
+  @override
+  String get practiceSessionDiscard => 'Discard';
+
+  @override
+  String get practiceSessionDiscardTitle => 'Discard session?';
+
+  @override
+  String get practiceSessionDiscardBody =>
+      'This practice time won\'t be saved.';
+
+  @override
+  String get practiceSessionSaveTitle => 'Save session';
+
+  @override
+  String get practiceSessionNoteHint => 'Add a note (optional)';
+
+  @override
+  String get practiceSessionSaved => 'Session saved';
 }

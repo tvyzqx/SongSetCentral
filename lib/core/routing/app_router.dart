@@ -9,6 +9,7 @@ import 'package:songsetcentral/features/home/home_shell.dart';
 import 'package:songsetcentral/features/metronome/metronome_screen.dart';
 import 'package:songsetcentral/features/tuner/tuner_screen.dart';
 import 'package:songsetcentral/features/practice/practice_screen.dart';
+import 'package:songsetcentral/features/practice/practice_session_screen.dart';
 import 'package:songsetcentral/features/settings/profile_screen.dart';
 import 'package:songsetcentral/features/songs/song_detail_screen.dart';
 import 'package:songsetcentral/features/songs/song_editor_screen.dart';
@@ -73,6 +74,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: '/practice',
                 builder: (context, state) => const PracticeScreen(),
                 routes: [
+                  GoRoute(
+                    path: 'session',
+                    builder: (context, state) => PracticeSessionScreen(
+                      songId: state.uri.queryParameters['songId'],
+                    ),
+                  ),
                   GoRoute(
                     path: 'metronome',
                     builder: (context, state) => const MetronomeScreen(),

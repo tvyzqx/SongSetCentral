@@ -1051,6 +1051,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open settings'**
   String get tunerOpenSettings;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @practiceStartSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a session'**
+  String get practiceStartSession;
+
+  /// No description provided for @practiceStartSessionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your practice time'**
+  String get practiceStartSessionSubtitle;
+
+  /// No description provided for @practiceThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get practiceThisWeek;
+
+  /// No description provided for @practiceStreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Day streak'**
+  String get practiceStreak;
+
+  /// No description provided for @practiceRecentSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent sessions'**
+  String get practiceRecentSessions;
+
+  /// No description provided for @practiceNoSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'No practice sessions yet. Start one to track your time.'**
+  String get practiceNoSessions;
+
+  /// No description provided for @practiceSessionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice session'**
+  String get practiceSessionTitle;
+
+  /// No description provided for @practiceSessionReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get practiceSessionReady;
+
+  /// No description provided for @practiceSessionRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Practising'**
+  String get practiceSessionRunning;
+
+  /// No description provided for @practiceSessionPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get practiceSessionPaused;
+
+  /// No description provided for @practiceSessionFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get practiceSessionFinish;
+
+  /// No description provided for @practiceSessionDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get practiceSessionDiscard;
+
+  /// No description provided for @practiceSessionDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard session?'**
+  String get practiceSessionDiscardTitle;
+
+  /// No description provided for @practiceSessionDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This practice time won\'t be saved.'**
+  String get practiceSessionDiscardBody;
+
+  /// No description provided for @practiceSessionSaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save session'**
+  String get practiceSessionSaveTitle;
+
+  /// No description provided for @practiceSessionNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note (optional)'**
+  String get practiceSessionNoteHint;
+
+  /// No description provided for @practiceSessionSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Session saved'**
+  String get practiceSessionSaved;
 }
 
 class _AppLocalizationsDelegate

@@ -610,4 +610,116 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get speedTrainerDone => 'Ziel erreicht';
+
+  @override
+  String get setlistsTitle => 'Setlists';
+
+  @override
+  String get setlistCreate => 'Neue Setlist';
+
+  @override
+  String get setlistRename => 'Setlist umbenennen';
+
+  @override
+  String get setlistNameLabel => 'Setlist-Name';
+
+  @override
+  String get setlistsEmptyTitle => 'Noch keine Setlists';
+
+  @override
+  String get setlistsEmptyMessage =>
+      'Stelle eine Reihenfolge zusammen und lass Smart Setlist Tonart-Fluss und Timing prüfen.';
+
+  @override
+  String get setlistDelete => 'Löschen';
+
+  @override
+  String get setlistDeleteTitle => 'Setlist löschen?';
+
+  @override
+  String setlistDeleteBody(String name) {
+    return '„$name“ und die Reihenfolge werden entfernt.';
+  }
+
+  @override
+  String setlistSongCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Songs',
+      one: '1 Song',
+      zero: 'Keine Songs',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get setlistAddSong => 'Songs hinzufügen';
+
+  @override
+  String setlistAddSelected(int count) {
+    return '$count hinzufügen';
+  }
+
+  @override
+  String get setlistRemoveSong => 'Aus Setlist entfernen';
+
+  @override
+  String get setlistUnknownSong => 'Unbekannter Song';
+
+  @override
+  String get setlistSongsHeading => 'REIHENFOLGE';
+
+  @override
+  String get setlistBuilderEmptyTitle => 'Leere Setlist';
+
+  @override
+  String get setlistBuilderEmptyMessage =>
+      'Füge Songs hinzu, um Laufzeit, Tempokurve und Tonart-Analyse zu sehen.';
+
+  @override
+  String setlistBpm(int bpm) {
+    return '$bpm BPM';
+  }
+
+  @override
+  String get setlistPickerSearch => 'Songs suchen';
+
+  @override
+  String get setlistPickerEmpty => 'Keine passenden Songs';
+
+  @override
+  String get setlistAnalysisTitle => 'Smart Setlist';
+
+  @override
+  String get setlistTotalRuntime => 'Laufzeit';
+
+  @override
+  String get setlistSongs => 'Songs';
+
+  @override
+  String get setlistChangeover => 'Umbau';
+
+  @override
+  String get setlistTempoCurve => 'Tempokurve';
+
+  @override
+  String get setlistKeyFlowSmooth =>
+      'Der Tonart-Fluss wirkt durchgehend stimmig.';
+
+  @override
+  String setlistAwkwardJumps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unschöne Tonartwechsel',
+      one: '1 unschöner Tonartwechsel',
+    );
+    return '$_temp0 zu prüfen.';
+  }
+
+  @override
+  String setlistKeyJumpWarning(int distance) {
+    return 'Entfernter Tonartwechsel ($distance/6 im Quintenzirkel)';
+  }
 }

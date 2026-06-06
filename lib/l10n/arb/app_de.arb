@@ -224,5 +224,52 @@
   "speedTrainerIncrement": "Schrittweite",
   "speedTrainerBarsPerStep": "Takte pro Schritt",
   "speedTrainerStep": "Schritt",
-  "speedTrainerDone": "Ziel erreicht"
+  "speedTrainerDone": "Ziel erreicht",
+
+  "setlistsTitle": "Setlists",
+  "setlistCreate": "Neue Setlist",
+  "setlistRename": "Setlist umbenennen",
+  "setlistNameLabel": "Setlist-Name",
+  "setlistsEmptyTitle": "Noch keine Setlists",
+  "setlistsEmptyMessage": "Stelle eine Reihenfolge zusammen und lass Smart Setlist Tonart-Fluss und Timing prüfen.",
+  "setlistDelete": "Löschen",
+  "setlistDeleteTitle": "Setlist löschen?",
+  "setlistDeleteBody": "„{name}“ und die Reihenfolge werden entfernt.",
+  "@setlistDeleteBody": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "setlistSongCount": "{count, plural, =0{Keine Songs} =1{1 Song} other{{count} Songs}}",
+  "@setlistSongCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "setlistAddSong": "Songs hinzufügen",
+  "setlistAddSelected": "{count} hinzufügen",
+  "@setlistAddSelected": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "setlistRemoveSong": "Aus Setlist entfernen",
+  "setlistUnknownSong": "Unbekannter Song",
+  "setlistSongsHeading": "REIHENFOLGE",
+  "setlistBuilderEmptyTitle": "Leere Setlist",
+  "setlistBuilderEmptyMessage": "Füge Songs hinzu, um Laufzeit, Tempokurve und Tonart-Analyse zu sehen.",
+  "setlistBpm": "{bpm} BPM",
+  "@setlistBpm": {
+    "placeholders": { "bpm": { "type": "int" } }
+  },
+  "setlistPickerSearch": "Songs suchen",
+  "setlistPickerEmpty": "Keine passenden Songs",
+  "setlistAnalysisTitle": "Smart Setlist",
+  "setlistTotalRuntime": "Laufzeit",
+  "setlistSongs": "Songs",
+  "setlistChangeover": "Umbau",
+  "setlistTempoCurve": "Tempokurve",
+  "setlistKeyFlowSmooth": "Der Tonart-Fluss wirkt durchgehend stimmig.",
+  "setlistAwkwardJumps": "{count, plural, =1{1 unschöner Tonartwechsel} other{{count} unschöne Tonartwechsel}} zu prüfen.",
+  "@setlistAwkwardJumps": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "setlistKeyJumpWarning": "Entfernter Tonartwechsel ({distance}/6 im Quintenzirkel)",
+  "@setlistKeyJumpWarning": {
+    "placeholders": { "distance": { "type": "int" } }
+  }
 }

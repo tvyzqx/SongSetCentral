@@ -267,10 +267,12 @@ Each table includes `SyncColumns`. Core entities:
 ### Phase 7 — Events & Rehearsals  `[ ]`
 - [ ] Event management (date/time/location/logistics/contacts)
 - [ ] RSVP (yes/maybe/no)
-- [~] Setlist builder + Smart Setlist (key/energy/duration analysis) — the
-  Smart-Setlist analysis *engine* is done (pure `core/music/setlist_analysis.dart`:
+- [x] Setlist builder + Smart Setlist (key/energy/duration analysis) — the
+  Smart-Setlist analysis *engine* (pure `core/music/setlist_analysis.dart`:
   circle-of-fifths key flow, awkward-jump flags, tempo curve, total duration with
-  changeover buffers). The builder UI that surfaces it is still pending.
+  changeover buffers) is now surfaced by the builder UI (`features/setlists/`):
+  list + create/rename/delete, multi-select song picker, drag-reorder running
+  order, live analysis card (runtime, tempo-curve bar chart, awkward-jump flags).
 - [ ] Event documents (run sheets, stage plans, PDFs)
 - [ ] Rehearsal planning (agenda, song selection, goals)
 - [ ] Rehearsal follow-up (insights, tasks, open points)
@@ -324,6 +326,27 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-06
+
+**Setlist Builder UI ✅ (2026-06-06, session 9)**
+- New `features/setlists/` feature surfaces the Smart-Setlist analysis engine
+  (Phase 7). `SetlistRepository` (offline-first, on `setlists`/`setlist_items`):
+  watch/create/rename/delete setlists, add songs, soft-remove items, drag
+  `reorderItems` (rewrites `position` in a txn) + family providers.
+- `setlists_screen.dart`: list of setlists (song-count subtitle), create FAB,
+  swipe-free delete with confirm. Reachable from the Collaborate app bar
+  (`/collaborate/setlists`) next to the events calendar.
+- `setlist_builder_screen.dart`: per-setlist builder. Multi-select song picker
+  (bottom sheet, searchable, numbered selection), `ReorderableListView` running
+  order with drag handles + per-row remove, and a live **analysis card**:
+  runtime (play + changeover), song count, changeover total, a dependency-free
+  inline tempo-curve bar chart, smooth-vs-awkward key-flow summary, and an
+  inline warning under any song whose following transition is an awkward jump.
+  All values come straight from `analyzeSetlist`; nothing hardcoded.
+- l10n DE/EN added (plural-aware song/jump counts, runtime labels). No schema
+  change. `flutter analyze` clean, **149 tests** still green (analysis engine
+  already covered; repository follows the untested `EventsRepository` pattern).
+- Next Phase 7 candidates: event detail + RSVP, attach a setlist to an event,
+  setlist run-sheet PDF export, rehearsal planning.
 
 **Stage pre-song performance helper ✅ (2026-06-06, session 8)**
 - `stage_screen.dart`: a dismissible "Up next" overlay shown on open with the

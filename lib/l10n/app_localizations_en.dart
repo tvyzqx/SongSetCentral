@@ -608,4 +608,115 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get speedTrainerDone => 'Target reached';
+
+  @override
+  String get setlistsTitle => 'Setlists';
+
+  @override
+  String get setlistCreate => 'New setlist';
+
+  @override
+  String get setlistRename => 'Rename setlist';
+
+  @override
+  String get setlistNameLabel => 'Setlist name';
+
+  @override
+  String get setlistsEmptyTitle => 'No setlists yet';
+
+  @override
+  String get setlistsEmptyMessage =>
+      'Build a running order, then let Smart Setlist check the key flow and timing.';
+
+  @override
+  String get setlistDelete => 'Delete';
+
+  @override
+  String get setlistDeleteTitle => 'Delete setlist?';
+
+  @override
+  String setlistDeleteBody(String name) {
+    return '“$name” and its running order will be removed.';
+  }
+
+  @override
+  String setlistSongCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: '1 song',
+      zero: 'No songs',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get setlistAddSong => 'Add songs';
+
+  @override
+  String setlistAddSelected(int count) {
+    return 'Add $count';
+  }
+
+  @override
+  String get setlistRemoveSong => 'Remove from setlist';
+
+  @override
+  String get setlistUnknownSong => 'Unknown song';
+
+  @override
+  String get setlistSongsHeading => 'RUNNING ORDER';
+
+  @override
+  String get setlistBuilderEmptyTitle => 'Empty setlist';
+
+  @override
+  String get setlistBuilderEmptyMessage =>
+      'Add songs to see the runtime, tempo curve and key-flow analysis.';
+
+  @override
+  String setlistBpm(int bpm) {
+    return '$bpm BPM';
+  }
+
+  @override
+  String get setlistPickerSearch => 'Search songs';
+
+  @override
+  String get setlistPickerEmpty => 'No matching songs';
+
+  @override
+  String get setlistAnalysisTitle => 'Smart Setlist';
+
+  @override
+  String get setlistTotalRuntime => 'Runtime';
+
+  @override
+  String get setlistSongs => 'Songs';
+
+  @override
+  String get setlistChangeover => 'Changeover';
+
+  @override
+  String get setlistTempoCurve => 'Tempo curve';
+
+  @override
+  String get setlistKeyFlowSmooth => 'Key flow looks smooth across the set.';
+
+  @override
+  String setlistAwkwardJumps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count awkward key jumps',
+      one: '1 awkward key jump',
+    );
+    return '$_temp0 to review.';
+  }
+
+  @override
+  String setlistKeyJumpWarning(int distance) {
+    return 'Distant key change ($distance/6 on the circle of fifths)';
+  }
 }

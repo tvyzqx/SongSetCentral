@@ -1279,6 +1279,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Target reached'**
   String get speedTrainerDone;
+
+  /// No description provided for @setlistsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Setlists'**
+  String get setlistsTitle;
+
+  /// No description provided for @setlistCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'New setlist'**
+  String get setlistCreate;
+
+  /// No description provided for @setlistRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename setlist'**
+  String get setlistRename;
+
+  /// No description provided for @setlistNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Setlist name'**
+  String get setlistNameLabel;
+
+  /// No description provided for @setlistsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No setlists yet'**
+  String get setlistsEmptyTitle;
+
+  /// No description provided for @setlistsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Build a running order, then let Smart Setlist check the key flow and timing.'**
+  String get setlistsEmptyMessage;
+
+  /// No description provided for @setlistDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get setlistDelete;
+
+  /// No description provided for @setlistDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete setlist?'**
+  String get setlistDeleteTitle;
+
+  /// No description provided for @setlistDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” and its running order will be removed.'**
+  String setlistDeleteBody(String name);
+
+  /// No description provided for @setlistSongCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No songs} =1{1 song} other{{count} songs}}'**
+  String setlistSongCount(int count);
+
+  /// No description provided for @setlistAddSong.
+  ///
+  /// In en, this message translates to:
+  /// **'Add songs'**
+  String get setlistAddSong;
+
+  /// No description provided for @setlistAddSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {count}'**
+  String setlistAddSelected(int count);
+
+  /// No description provided for @setlistRemoveSong.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from setlist'**
+  String get setlistRemoveSong;
+
+  /// No description provided for @setlistUnknownSong.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown song'**
+  String get setlistUnknownSong;
+
+  /// No description provided for @setlistSongsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'RUNNING ORDER'**
+  String get setlistSongsHeading;
+
+  /// No description provided for @setlistBuilderEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty setlist'**
+  String get setlistBuilderEmptyTitle;
+
+  /// No description provided for @setlistBuilderEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add songs to see the runtime, tempo curve and key-flow analysis.'**
+  String get setlistBuilderEmptyMessage;
+
+  /// No description provided for @setlistBpm.
+  ///
+  /// In en, this message translates to:
+  /// **'{bpm} BPM'**
+  String setlistBpm(int bpm);
+
+  /// No description provided for @setlistPickerSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search songs'**
+  String get setlistPickerSearch;
+
+  /// No description provided for @setlistPickerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching songs'**
+  String get setlistPickerEmpty;
+
+  /// No description provided for @setlistAnalysisTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Setlist'**
+  String get setlistAnalysisTitle;
+
+  /// No description provided for @setlistTotalRuntime.
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime'**
+  String get setlistTotalRuntime;
+
+  /// No description provided for @setlistSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs'**
+  String get setlistSongs;
+
+  /// No description provided for @setlistChangeover.
+  ///
+  /// In en, this message translates to:
+  /// **'Changeover'**
+  String get setlistChangeover;
+
+  /// No description provided for @setlistTempoCurve.
+  ///
+  /// In en, this message translates to:
+  /// **'Tempo curve'**
+  String get setlistTempoCurve;
+
+  /// No description provided for @setlistKeyFlowSmooth.
+  ///
+  /// In en, this message translates to:
+  /// **'Key flow looks smooth across the set.'**
+  String get setlistKeyFlowSmooth;
+
+  /// No description provided for @setlistAwkwardJumps.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 awkward key jump} other{{count} awkward key jumps}} to review.'**
+  String setlistAwkwardJumps(int count);
+
+  /// No description provided for @setlistKeyJumpWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Distant key change ({distance}/6 on the circle of fifths)'**
+  String setlistKeyJumpWarning(int distance);
 }
 
 class _AppLocalizationsDelegate

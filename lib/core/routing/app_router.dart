@@ -12,6 +12,8 @@ import 'package:songsetcentral/features/practice/practice_screen.dart';
 import 'package:songsetcentral/features/practice/practice_session_screen.dart';
 import 'package:songsetcentral/features/practice/speed_trainer_screen.dart';
 import 'package:songsetcentral/features/settings/profile_screen.dart';
+import 'package:songsetcentral/features/setlists/setlist_builder_screen.dart';
+import 'package:songsetcentral/features/setlists/setlists_screen.dart';
 import 'package:songsetcentral/features/songs/song_detail_screen.dart';
 import 'package:songsetcentral/features/songs/song_editor_screen.dart';
 import 'package:songsetcentral/features/songs/songs_screen.dart';
@@ -106,6 +108,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'events',
                     builder: (context, state) => const EventsScreen(),
+                  ),
+                  GoRoute(
+                    path: 'setlists',
+                    builder: (context, state) => const SetlistsScreen(),
+                    routes: [
+                      GoRoute(
+                        path: ':id',
+                        builder: (context, state) => SetlistBuilderScreen(
+                          setlistId: state.pathParameters['id']!,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

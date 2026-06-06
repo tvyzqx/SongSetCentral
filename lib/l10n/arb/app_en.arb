@@ -224,5 +224,52 @@
   "speedTrainerIncrement": "Increment",
   "speedTrainerBarsPerStep": "Bars per step",
   "speedTrainerStep": "Step",
-  "speedTrainerDone": "Target reached"
+  "speedTrainerDone": "Target reached",
+
+  "setlistsTitle": "Setlists",
+  "setlistCreate": "New setlist",
+  "setlistRename": "Rename setlist",
+  "setlistNameLabel": "Setlist name",
+  "setlistsEmptyTitle": "No setlists yet",
+  "setlistsEmptyMessage": "Build a running order, then let Smart Setlist check the key flow and timing.",
+  "setlistDelete": "Delete",
+  "setlistDeleteTitle": "Delete setlist?",
+  "setlistDeleteBody": "“{name}” and its running order will be removed.",
+  "@setlistDeleteBody": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "setlistSongCount": "{count, plural, =0{No songs} =1{1 song} other{{count} songs}}",
+  "@setlistSongCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "setlistAddSong": "Add songs",
+  "setlistAddSelected": "Add {count}",
+  "@setlistAddSelected": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "setlistRemoveSong": "Remove from setlist",
+  "setlistUnknownSong": "Unknown song",
+  "setlistSongsHeading": "RUNNING ORDER",
+  "setlistBuilderEmptyTitle": "Empty setlist",
+  "setlistBuilderEmptyMessage": "Add songs to see the runtime, tempo curve and key-flow analysis.",
+  "setlistBpm": "{bpm} BPM",
+  "@setlistBpm": {
+    "placeholders": { "bpm": { "type": "int" } }
+  },
+  "setlistPickerSearch": "Search songs",
+  "setlistPickerEmpty": "No matching songs",
+  "setlistAnalysisTitle": "Smart Setlist",
+  "setlistTotalRuntime": "Runtime",
+  "setlistSongs": "Songs",
+  "setlistChangeover": "Changeover",
+  "setlistTempoCurve": "Tempo curve",
+  "setlistKeyFlowSmooth": "Key flow looks smooth across the set.",
+  "setlistAwkwardJumps": "{count, plural, =1{1 awkward key jump} other{{count} awkward key jumps}} to review.",
+  "@setlistAwkwardJumps": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "setlistKeyJumpWarning": "Distant key change ({distance}/6 on the circle of fifths)",
+  "@setlistKeyJumpWarning": {
+    "placeholders": { "distance": { "type": "int" } }
+  }
 }

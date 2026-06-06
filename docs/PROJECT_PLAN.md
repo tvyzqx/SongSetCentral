@@ -264,9 +264,12 @@ Each table includes `SyncColumns`. Core entities:
   (`NotificationService`: scheduled event reminders, permission-aware); remote
   push (FCM/OneSignal) still needs a backend project
 
-### Phase 7 — Events & Rehearsals  `[ ]`
-- [ ] Event management (date/time/location/logistics/contacts)
-- [ ] RSVP (yes/maybe/no)
+### Phase 7 — Events & Rehearsals  `[~]`
+- [x] Event management (date/time/location/logistics/contacts) — event detail
+  screen (header, logistics, linked setlists) + full edit form (title, type,
+  start/end pickers, all logistics fields); reminder reschedules on save.
+- [x] RSVP (yes/maybe/no) — local-user RSVP segmented control on the event
+  detail (multi-user tallies arrive with workspaces in Phase 6).
 - [x] Setlist builder + Smart Setlist (key/energy/duration analysis) — the
   Smart-Setlist analysis *engine* (pure `core/music/setlist_analysis.dart`:
   circle-of-fifths key flow, awkward-jump flags, tempo curve, total duration with
@@ -328,6 +331,27 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-06
+
+**Event detail + RSVP + setlist linking ✅ (2026-06-06, session 10)**
+- `features/events/event_detail_screen.dart`: opens from a calendar tile
+  (`/collaborate/events/:id`). Header card (type badge, title, date + optional
+  end time), **RSVP** segmented control (yes/maybe/no) for the local user, a
+  **logistics** card that lists only the filled fields (location, meeting point,
+  contact, dress code, equipment, travel, parking, catering, notes — each with
+  an icon) and a **setlists** card listing the event's setlists with attach /
+  create-new / detach actions. Delete (with confirm) cancels the reminder.
+- `event_edit_screen.dart`: full-screen edit form (title, type dropdown,
+  start/end date+time pickers, all logistics text fields). Save writes through
+  `EventsRepository.updateEvent` (empty → null) and reschedules the 24h-before
+  reminder for the (possibly moved) start.
+- Repos: `EventsRepository` gains `watchEvent`, `updateEvent`, `watchMyRsvp`,
+  `setRsvp` (upsert, single `localUser` until Phase 6 auth) + `eventProvider`/
+  `myRsvpProvider`. `SetlistRepository` gains `watchSetlistsForEvent`/`setEvent`
+  (uses the existing `setlists.eventId`) + `setlistsForEventProvider`. No schema
+  change. l10n DE/EN added. `flutter analyze` clean, **154 tests** still green
+  (repos follow the untested events/setlist pattern).
+- Next Phase 7 candidates: rehearsal planning, task management, availability
+  polls, calendar (ICS) integration.
 
 **Setlist run-sheet PDF export ✅ (2026-06-06, session 9)**
 - Pure `features/setlists/data/run_sheet.dart` (`buildRunSheet` → numbered

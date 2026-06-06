@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 import 'package:songsetcentral/core/logging/app_logger.dart';
+import 'package:songsetcentral/features/events/event_detail_screen.dart';
 import 'package:songsetcentral/features/events/events_screen.dart';
 import 'package:songsetcentral/features/home/home_shell.dart';
 import 'package:songsetcentral/features/metronome/metronome_screen.dart';
@@ -108,6 +109,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'events',
                     builder: (context, state) => const EventsScreen(),
+                    routes: [
+                      GoRoute(
+                        path: ':id',
+                        builder: (context, state) => EventDetailScreen(
+                          eventId: state.pathParameters['id']!,
+                        ),
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: 'setlists',

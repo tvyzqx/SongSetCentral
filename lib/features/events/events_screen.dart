@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:table_calendar/table_calendar.dart';
@@ -199,6 +200,7 @@ class _EventTile extends ConsumerWidget {
     final theme = Theme.of(context);
     final time = DateFormat.Hm().format(event.startsAt);
     return GlassCard(
+      onTap: () => context.push('/collaborate/events/${event.id}'),
       child: Row(
         children: [
           Icon(LucideIcons.calendar, color: theme.colorScheme.primary),

@@ -489,6 +489,112 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eventReminderBody => 'Morgen ist es so weit';
 
   @override
+  String get eventEdit => 'Termin bearbeiten';
+
+  @override
+  String get eventDeleteTitle => 'Termin löschen?';
+
+  @override
+  String eventDeleteBody(Object name) {
+    return '„$name“ wird aus dem Kalender entfernt.';
+  }
+
+  @override
+  String get eventTypeGig => 'Auftritt';
+
+  @override
+  String get eventTypeService => 'Gottesdienst';
+
+  @override
+  String get eventTypeRehearsal => 'Probe';
+
+  @override
+  String get eventTypeOther => 'Sonstiges';
+
+  @override
+  String get eventTypeLabel => 'Art';
+
+  @override
+  String get eventStartLabel => 'Beginn';
+
+  @override
+  String get eventEndLabel => 'Ende';
+
+  @override
+  String get eventNoEnd => 'Kein Ende';
+
+  @override
+  String get eventRsvpHeading => 'Deine Zusage';
+
+  @override
+  String get eventRsvpYes => 'Dabei';
+
+  @override
+  String get eventRsvpMaybe => 'Vielleicht';
+
+  @override
+  String get eventRsvpNo => 'Nicht dabei';
+
+  @override
+  String get eventRsvpNone => 'Zum Antworten tippen';
+
+  @override
+  String get eventLogisticsHeading => 'LOGISTIK';
+
+  @override
+  String get eventFieldLocation => 'Ort';
+
+  @override
+  String get eventFieldMeetingPoint => 'Treffpunkt';
+
+  @override
+  String get eventFieldContact => 'Kontakt';
+
+  @override
+  String get eventFieldClothing => 'Kleiderordnung';
+
+  @override
+  String get eventFieldEquipment => 'Ausrüstung';
+
+  @override
+  String get eventFieldTravel => 'Anfahrt';
+
+  @override
+  String get eventFieldParking => 'Parken';
+
+  @override
+  String get eventFieldCatering => 'Verpflegung';
+
+  @override
+  String get eventFieldNotes => 'Notizen';
+
+  @override
+  String get eventLogisticsEmpty =>
+      'Noch keine Angaben – tippe auf Bearbeiten für Ort, Kontakte und Logistik.';
+
+  @override
+  String get eventSetlistsHeading => 'SETLISTEN';
+
+  @override
+  String get eventSetlistsEmpty => 'Noch keine Setliste verknüpft.';
+
+  @override
+  String get eventAttachSetlist => 'Setliste verknüpfen';
+
+  @override
+  String get eventCreateSetlist => 'Neue Setliste für diesen Termin';
+
+  @override
+  String get eventDetachSetlist => 'Vom Termin lösen';
+
+  @override
+  String get eventAttachPickTitle => 'Setliste verknüpfen';
+
+  @override
+  String get eventAttachNoneAvailable =>
+      'Alle Setlisten sind bereits einem Termin zugeordnet.';
+
+  @override
   String get permissionCameraDenied =>
       'Für den Foto-Scan wird die Kamera-Berechtigung benötigt.';
 

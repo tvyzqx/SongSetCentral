@@ -1040,6 +1040,210 @@ abstract class AppLocalizations {
   /// **'Coming up tomorrow'**
   String get eventReminderBody;
 
+  /// No description provided for @eventEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit event'**
+  String get eventEdit;
+
+  /// No description provided for @eventDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete event?'**
+  String get eventDeleteTitle;
+
+  /// No description provided for @eventDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” will be removed from the calendar.'**
+  String eventDeleteBody(Object name);
+
+  /// No description provided for @eventTypeGig.
+  ///
+  /// In en, this message translates to:
+  /// **'Gig'**
+  String get eventTypeGig;
+
+  /// No description provided for @eventTypeService.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get eventTypeService;
+
+  /// No description provided for @eventTypeRehearsal.
+  ///
+  /// In en, this message translates to:
+  /// **'Rehearsal'**
+  String get eventTypeRehearsal;
+
+  /// No description provided for @eventTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get eventTypeOther;
+
+  /// No description provided for @eventTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get eventTypeLabel;
+
+  /// No description provided for @eventStartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get eventStartLabel;
+
+  /// No description provided for @eventEndLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get eventEndLabel;
+
+  /// No description provided for @eventNoEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'No end time'**
+  String get eventNoEnd;
+
+  /// No description provided for @eventRsvpHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Your RSVP'**
+  String get eventRsvpHeading;
+
+  /// No description provided for @eventRsvpYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Going'**
+  String get eventRsvpYes;
+
+  /// No description provided for @eventRsvpMaybe.
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe'**
+  String get eventRsvpMaybe;
+
+  /// No description provided for @eventRsvpNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t'**
+  String get eventRsvpNo;
+
+  /// No description provided for @eventRsvpNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to respond'**
+  String get eventRsvpNone;
+
+  /// No description provided for @eventLogisticsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'LOGISTICS'**
+  String get eventLogisticsHeading;
+
+  /// No description provided for @eventFieldLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get eventFieldLocation;
+
+  /// No description provided for @eventFieldMeetingPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting point'**
+  String get eventFieldMeetingPoint;
+
+  /// No description provided for @eventFieldContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get eventFieldContact;
+
+  /// No description provided for @eventFieldClothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Dress code'**
+  String get eventFieldClothing;
+
+  /// No description provided for @eventFieldEquipment.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment'**
+  String get eventFieldEquipment;
+
+  /// No description provided for @eventFieldTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel'**
+  String get eventFieldTravel;
+
+  /// No description provided for @eventFieldParking.
+  ///
+  /// In en, this message translates to:
+  /// **'Parking'**
+  String get eventFieldParking;
+
+  /// No description provided for @eventFieldCatering.
+  ///
+  /// In en, this message translates to:
+  /// **'Catering'**
+  String get eventFieldCatering;
+
+  /// No description provided for @eventFieldNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get eventFieldNotes;
+
+  /// No description provided for @eventLogisticsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No details yet — tap edit to add location, contacts and logistics.'**
+  String get eventLogisticsEmpty;
+
+  /// No description provided for @eventSetlistsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'SETLISTS'**
+  String get eventSetlistsHeading;
+
+  /// No description provided for @eventSetlistsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No setlist attached yet.'**
+  String get eventSetlistsEmpty;
+
+  /// No description provided for @eventAttachSetlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach setlist'**
+  String get eventAttachSetlist;
+
+  /// No description provided for @eventCreateSetlist.
+  ///
+  /// In en, this message translates to:
+  /// **'New setlist for this event'**
+  String get eventCreateSetlist;
+
+  /// No description provided for @eventDetachSetlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Detach from event'**
+  String get eventDetachSetlist;
+
+  /// No description provided for @eventAttachPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach a setlist'**
+  String get eventAttachPickTitle;
+
+  /// No description provided for @eventAttachNoneAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'All setlists are already attached to an event.'**
+  String get eventAttachNoneAvailable;
+
   /// No description provided for @permissionCameraDenied.
   ///
   /// In en, this message translates to:

@@ -487,6 +487,112 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventReminderBody => 'Coming up tomorrow';
 
   @override
+  String get eventEdit => 'Edit event';
+
+  @override
+  String get eventDeleteTitle => 'Delete event?';
+
+  @override
+  String eventDeleteBody(Object name) {
+    return '“$name” will be removed from the calendar.';
+  }
+
+  @override
+  String get eventTypeGig => 'Gig';
+
+  @override
+  String get eventTypeService => 'Service';
+
+  @override
+  String get eventTypeRehearsal => 'Rehearsal';
+
+  @override
+  String get eventTypeOther => 'Other';
+
+  @override
+  String get eventTypeLabel => 'Type';
+
+  @override
+  String get eventStartLabel => 'Starts';
+
+  @override
+  String get eventEndLabel => 'Ends';
+
+  @override
+  String get eventNoEnd => 'No end time';
+
+  @override
+  String get eventRsvpHeading => 'Your RSVP';
+
+  @override
+  String get eventRsvpYes => 'Going';
+
+  @override
+  String get eventRsvpMaybe => 'Maybe';
+
+  @override
+  String get eventRsvpNo => 'Can\'t';
+
+  @override
+  String get eventRsvpNone => 'Tap to respond';
+
+  @override
+  String get eventLogisticsHeading => 'LOGISTICS';
+
+  @override
+  String get eventFieldLocation => 'Location';
+
+  @override
+  String get eventFieldMeetingPoint => 'Meeting point';
+
+  @override
+  String get eventFieldContact => 'Contact';
+
+  @override
+  String get eventFieldClothing => 'Dress code';
+
+  @override
+  String get eventFieldEquipment => 'Equipment';
+
+  @override
+  String get eventFieldTravel => 'Travel';
+
+  @override
+  String get eventFieldParking => 'Parking';
+
+  @override
+  String get eventFieldCatering => 'Catering';
+
+  @override
+  String get eventFieldNotes => 'Notes';
+
+  @override
+  String get eventLogisticsEmpty =>
+      'No details yet — tap edit to add location, contacts and logistics.';
+
+  @override
+  String get eventSetlistsHeading => 'SETLISTS';
+
+  @override
+  String get eventSetlistsEmpty => 'No setlist attached yet.';
+
+  @override
+  String get eventAttachSetlist => 'Attach setlist';
+
+  @override
+  String get eventCreateSetlist => 'New setlist for this event';
+
+  @override
+  String get eventDetachSetlist => 'Detach from event';
+
+  @override
+  String get eventAttachPickTitle => 'Attach a setlist';
+
+  @override
+  String get eventAttachNoneAvailable =>
+      'All setlists are already attached to an event.';
+
+  @override
   String get permissionCameraDenied =>
       'Camera permission is needed to scan a photo.';
 

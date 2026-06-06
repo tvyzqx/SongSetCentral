@@ -52,6 +52,25 @@ class SetlistRepository {
     return id;
   }
 
+  /// Setlists attached to [eventId] (the event's running orders).
+  Stream<List<Setlist>> watchSetlistsForEvent(String eventId) {
+    final query = _db.select(_db.setlists)
+      ..where((t) => t.eventId.equals(eventId) & t.deleted.equals(false))
+      ..orderBy([(t) => OrderingTerm(expression: t.name)]);
+    return query.watch();
+  }
+
+  /// Links a setlist to an event (or unlinks when [eventId] is null).
+  Future<void> setEvent(String setlistId, String? eventId) async {
+    await (_db.update(_db.setlists)..where((t) => t.id.equals(setlistId))).write(
+      SetlistsCompanion(
+        eventId: Value(eventId),
+        dirty: const Value(true),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
   Future<void> renameSetlist(String id, String name) async {
     await (_db.update(_db.setlists)..where((t) => t.id.equals(id))).write(
       SetlistsCompanion(
@@ -169,4 +188,9 @@ final setlistProvider =
 final setlistItemsProvider =
     StreamProvider.family<List<SetlistItem>, String>((ref, setlistId) {
   return ref.watch(setlistRepositoryProvider).watchItems(setlistId);
+});
+
+final setlistsForEventProvider =
+    StreamProvider.family<List<Setlist>, String>((ref, eventId) {
+  return ref.watch(setlistRepositoryProvider).watchSetlistsForEvent(eventId);
 });

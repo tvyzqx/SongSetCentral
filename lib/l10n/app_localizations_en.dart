@@ -474,4 +474,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get permissionCameraDenied =>
       'Camera permission is needed to scan a photo.';
+
+  @override
+  String get tunerTitle => 'Tuner';
+
+  @override
+  String get tunerListening => 'Play a note…';
+
+  @override
+  String get tunerNoSignal => 'Listening for a clear pitch.';
+
+  @override
+  String get tunerInTune => 'In tune';
+
+  @override
+  String get tunerMicDenied => 'Microphone access is needed to tune.';
+
+  @override
+  String get tunerOpenSettings => 'Open settings';
 }

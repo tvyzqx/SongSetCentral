@@ -1015,6 +1015,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Camera permission is needed to scan a photo.'**
   String get permissionCameraDenied;
+
+  /// No description provided for @tunerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tuner'**
+  String get tunerTitle;
+
+  /// No description provided for @tunerListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Play a note…'**
+  String get tunerListening;
+
+  /// No description provided for @tunerNoSignal.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening for a clear pitch.'**
+  String get tunerNoSignal;
+
+  /// No description provided for @tunerInTune.
+  ///
+  /// In en, this message translates to:
+  /// **'In tune'**
+  String get tunerInTune;
+
+  /// No description provided for @tunerMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access is needed to tune.'**
+  String get tunerMicDenied;
+
+  /// No description provided for @tunerOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get tunerOpenSettings;
 }
 
 class _AppLocalizationsDelegate

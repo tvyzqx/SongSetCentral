@@ -25,7 +25,13 @@ class PracticeScreen extends ConsumerWidget {
           _ToolCard(
             icon: LucideIcons.timer,
             title: l10n.metronomeTitle,
-            onTap: () => context.push('/metronome'),
+            onTap: () => context.push('/practice/metronome'),
+          ),
+          const SizedBox(height: AppTokens.space12),
+          _ToolCard(
+            icon: LucideIcons.activity,
+            title: l10n.tunerTitle,
+            onTap: () => context.push('/practice/tuner'),
           ),
         ],
       ),

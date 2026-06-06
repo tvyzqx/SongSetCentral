@@ -476,4 +476,22 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get permissionCameraDenied =>
       'Für den Foto-Scan wird die Kamera-Berechtigung benötigt.';
+
+  @override
+  String get tunerTitle => 'Stimmgerät';
+
+  @override
+  String get tunerListening => 'Spiel einen Ton …';
+
+  @override
+  String get tunerNoSignal => 'Warte auf einen klaren Ton.';
+
+  @override
+  String get tunerInTune => 'Gestimmt';
+
+  @override
+  String get tunerMicDenied => 'Zum Stimmen wird Mikrofon-Zugriff benötigt.';
+
+  @override
+  String get tunerOpenSettings => 'Einstellungen öffnen';
 }

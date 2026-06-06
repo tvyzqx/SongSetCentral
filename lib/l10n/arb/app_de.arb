@@ -176,5 +176,12 @@
   "eventsEmptyMessage": "Plane eine Probe oder einen Auftritt – er erscheint im Kalender.",
   "eventAdd": "Termin hinzufügen",
   "eventReminderBody": "Morgen ist es so weit",
-  "permissionCameraDenied": "Für den Foto-Scan wird die Kamera-Berechtigung benötigt."
+  "permissionCameraDenied": "Für den Foto-Scan wird die Kamera-Berechtigung benötigt.",
+
+  "tunerTitle": "Stimmgerät",
+  "tunerListening": "Spiel einen Ton …",
+  "tunerNoSignal": "Warte auf einen klaren Ton.",
+  "tunerInTune": "Gestimmt",
+  "tunerMicDenied": "Zum Stimmen wird Mikrofon-Zugriff benötigt.",
+  "tunerOpenSettings": "Einstellungen öffnen"
 }

@@ -7,6 +7,7 @@ import 'package:songsetcentral/core/logging/app_logger.dart';
 import 'package:songsetcentral/features/events/events_screen.dart';
 import 'package:songsetcentral/features/home/home_shell.dart';
 import 'package:songsetcentral/features/metronome/metronome_screen.dart';
+import 'package:songsetcentral/features/tuner/tuner_screen.dart';
 import 'package:songsetcentral/features/practice/practice_screen.dart';
 import 'package:songsetcentral/features/settings/profile_screen.dart';
 import 'package:songsetcentral/features/songs/song_detail_screen.dart';
@@ -75,6 +76,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'metronome',
                     builder: (context, state) => const MetronomeScreen(),
+                  ),
+                  GoRoute(
+                    path: 'tuner',
+                    builder: (context, state) => const TunerScreen(),
                   ),
                 ],
               ),

@@ -176,5 +176,12 @@
   "eventsEmptyMessage": "Plan a rehearsal or gig to see it on the calendar.",
   "eventAdd": "Add event",
   "eventReminderBody": "Coming up tomorrow",
-  "permissionCameraDenied": "Camera permission is needed to scan a photo."
+  "permissionCameraDenied": "Camera permission is needed to scan a photo.",
+
+  "tunerTitle": "Tuner",
+  "tunerListening": "Play a note…",
+  "tunerNoSignal": "Listening for a clear pitch.",
+  "tunerInTune": "In tune",
+  "tunerMicDenied": "Microphone access is needed to tune.",
+  "tunerOpenSettings": "Open settings"
 }

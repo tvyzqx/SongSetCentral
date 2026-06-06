@@ -201,10 +201,12 @@ Each table includes `SyncColumns`. Core entities:
 - [x] Chord-over-lyrics editor with live preview (quick-insert toolbar +
   segmented edit/preview toggle)
 - [x] Transpose/capo engine + Nashville numbers
-- [~] Tab editor, basic notation, dynamics/repeats/jumps — dynamics/repeats/
-  jumps markup ✅ (directive-based performance markers render as styled badges,
-  round-trip on export, quick-insert chips); tab/notation sections render
-  verbatim in monospace; structured tab *editing* still pending
+- [x] Tab editor, basic notation, dynamics/repeats/jumps — structured tab
+  editing ✅ (string×column fret-grid builder → aligned ASCII tab in a
+  `{sot}/{eot}` block) + dynamics/repeats/jumps markup ✅ (directive-based
+  performance markers render as styled badges, round-trip on export, quick-insert
+  chips). Tab sections render verbatim in monospace. (Full staff notation is a
+  separate engine, out of scope here.)
 - [x] Inline comments (song-scoped discussion tab; per-section/line anchoring
   arrives with the collaborative editor)
 - [ ] Real-time collaborative editing (needs Supabase sync — Phase 8)
@@ -351,6 +353,22 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-06
+
+**Structured tab editor ✅ (2026-06-06, session 13)**
+- Phase 2 — completes the "Tab editor / dynamics / repeats / jumps" line; no
+  schema change. Pure `core/music/tab.dart` (no deps): `renderTab` (a
+  string×column fret grid → width-aligned ASCII so multi-digit frets stay
+  vertically lined up) + `wrapTabChordPro` (wraps in `{start_of_tab}…
+  {end_of_tab}`, optional label). +7 tests, incl. a round-trip back through the
+  ChordPro parser into a verbatim tab section.
+- `features/songs/widgets/tab_builder_screen.dart`: a tuning chip selector
+  (guitar/drop-D/bass/ukulele/violin, chromatic excluded), an optional label
+  field, a horizontally scrollable fret grid (tap a cell to select; bottom
+  keypad 0–9 with two-digit entry, ±1 steppers up to fret 24, eraser),
+  add/remove column, and a live ASCII preview. Returns the ChordPro block via
+  `Navigator.pop`; the editor splices it in as its own block.
+- Wired into the ChordPro editor quick-insert toolbar (a "Tab" chip opens the
+  builder). l10n DE/EN. analyze clean, **251 tests**.
 
 **Dynamics / repeats / jumps markup ✅ (2026-06-06, session 13)**
 - Phase 2 performance markup — no schema change. Pure

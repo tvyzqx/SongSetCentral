@@ -301,6 +301,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editorInsertJump => 'Jump';
 
   @override
+  String get editorInsertTab => 'Tab';
+
+  @override
+  String get tabBuilderTitle => 'Tab editor';
+
+  @override
+  String get tabBuilderInsert => 'Insert';
+
+  @override
+  String get tabBuilderLabel => 'Label (optional)';
+
+  @override
+  String get tabBuilderAddColumn => 'Add column';
+
+  @override
+  String get tabBuilderRemoveColumn => 'Remove column';
+
+  @override
+  String get tabBuilderPreview => 'Preview';
+
+  @override
+  String get tabBuilderSelectHint => 'Tap a cell, then enter a fret.';
+
+  @override
   String get secVerse => 'Verse';
 
   @override

@@ -5,6 +5,7 @@ import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/features/songs/widgets/chordpro_view.dart';
+import 'package:songsetcentral/features/songs/widgets/tab_builder_screen.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// ChordPro body editor with a quick-insert toolbar (section labels, chord
@@ -77,6 +78,16 @@ class _ChordProEditorState extends State<ChordProEditor> {
     setState(() {});
   }
 
+  /// Opens the structured tab builder and splices the returned
+  /// `{start_of_tab}…{end_of_tab}` block in as its own block.
+  Future<void> _insertTab() async {
+    final result = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const TabBuilderScreen()),
+    );
+    if (result == null || !mounted) return;
+    _insert('$result\n', blockBefore: true);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -126,6 +137,7 @@ class _ChordProEditorState extends State<ChordProEditor> {
             onDynamics: () => _insertOwnLine('{dynamic: mf}'),
             onRepeat: () => _insertOwnLine('{repeat: 2}'),
             onJump: () => _insertOwnLine('{jump: D.S. al Coda}'),
+            onTab: _insertTab,
           ),
           const SizedBox(height: AppTokens.space8),
           TextField(
@@ -154,6 +166,7 @@ class _QuickInsertBar extends StatelessWidget {
     required this.onDynamics,
     required this.onRepeat,
     required this.onJump,
+    required this.onTab,
   });
 
   /// Called with the canonical (English) section label to insert.
@@ -163,6 +176,7 @@ class _QuickInsertBar extends StatelessWidget {
   final VoidCallback onDynamics;
   final VoidCallback onRepeat;
   final VoidCallback onJump;
+  final VoidCallback onTab;
 
   @override
   Widget build(BuildContext context) {
@@ -211,6 +225,12 @@ class _QuickInsertBar extends StatelessWidget {
             icon: LucideIcons.cornerUpRight,
             label: l10n.editorInsertJump,
             onPressed: onJump,
+            tonal: true,
+          ),
+          _InsertChip(
+            icon: LucideIcons.grid,
+            label: l10n.editorInsertTab,
+            onPressed: onTab,
             tonal: true,
           ),
           const SizedBox(width: AppTokens.space4),

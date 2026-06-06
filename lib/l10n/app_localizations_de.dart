@@ -302,6 +302,31 @@ class AppLocalizationsDe extends AppLocalizations {
   String get editorInsertJump => 'Sprung';
 
   @override
+  String get editorInsertTab => 'Tab';
+
+  @override
+  String get tabBuilderTitle => 'Tab-Editor';
+
+  @override
+  String get tabBuilderInsert => 'Einfügen';
+
+  @override
+  String get tabBuilderLabel => 'Bezeichnung (optional)';
+
+  @override
+  String get tabBuilderAddColumn => 'Spalte hinzufügen';
+
+  @override
+  String get tabBuilderRemoveColumn => 'Spalte entfernen';
+
+  @override
+  String get tabBuilderPreview => 'Vorschau';
+
+  @override
+  String get tabBuilderSelectHint =>
+      'Zelle antippen, dann einen Bund eingeben.';
+
+  @override
   String get secVerse => 'Strophe';
 
   @override

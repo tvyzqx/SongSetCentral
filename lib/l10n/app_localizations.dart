@@ -674,6 +674,54 @@ abstract class AppLocalizations {
   /// **'Jump'**
   String get editorInsertJump;
 
+  /// No description provided for @editorInsertTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Tab'**
+  String get editorInsertTab;
+
+  /// No description provided for @tabBuilderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tab editor'**
+  String get tabBuilderTitle;
+
+  /// No description provided for @tabBuilderInsert.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert'**
+  String get tabBuilderInsert;
+
+  /// No description provided for @tabBuilderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Label (optional)'**
+  String get tabBuilderLabel;
+
+  /// No description provided for @tabBuilderAddColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Add column'**
+  String get tabBuilderAddColumn;
+
+  /// No description provided for @tabBuilderRemoveColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove column'**
+  String get tabBuilderRemoveColumn;
+
+  /// No description provided for @tabBuilderPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get tabBuilderPreview;
+
+  /// No description provided for @tabBuilderSelectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a cell, then enter a fret.'**
+  String get tabBuilderSelectHint;
+
   /// No description provided for @secVerse.
   ///
   /// In en, this message translates to:

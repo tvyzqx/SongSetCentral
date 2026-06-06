@@ -329,6 +329,18 @@
   "badgeSongs5Name": "Explorer",
   "badgeSongs5Desc": "Practise 5 different songs",
 
+  "loopTitle": "A/B loop",
+  "loopOpenAction": "A/B loop practice",
+  "loopSetA": "Set A",
+  "loopSetB": "Set B",
+  "loopEnabled": "Loop",
+  "loopSave": "Save loop",
+  "loopSavedTitle": "Saved loops",
+  "loopNoSaved": "No saved loops yet.",
+  "loopSpeed": "Speed",
+  "loopHint": "Set A and B at the current position; drag the waveform to seek.",
+  "loopPrepareFailed": "Couldn't load this audio file.",
+
   "setlistsTitle": "Setlists",
   "setlistCreate": "New setlist",
   "setlistRename": "Rename setlist",

@@ -234,7 +234,11 @@ Each table includes `SyncColumns`. Core entities:
 ### Phase 5 — Practice Studio  `[~]`
 - [x] Practice session runner + timer (start/pause/resume, save/discard with
   optional note → `practice_sessions`; history list + this-week & streak stats)
-- [ ] Loop mode (A/B), smart loop (hard-spot detection)
+- [~] Loop mode (A/B), smart loop (hard-spot detection) — A/B loop player
+  done (`loop_logic.dart` + `LoopRepository` on `loop_markers`,
+  `loop_player_screen.dart`: waveform, A/B markers, hands-free looping,
+  slow-down, saved loops). Auto hard-spot detection still pending (needs audio
+  analysis).
 - [x] Speed trainer (gradual tempo ramp) — pure `speed_ramp.dart` ramp maths +
   a screen that drives the metronome engine and steps the tempo every N bars
   (start/target/increment/bars configurable, ramps up or down)
@@ -340,6 +344,24 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-06
+
+**A/B loop player ✅ (2026-06-06, session 12)**
+- Phase 5 loop mode on the existing `loop_markers` table — no schema change.
+  Pure `features/practice/data/loop_logic.dart` (no deps): `LoopRegion`,
+  `clampMs`, `normalizeRegion` (orders A<B, clamps to track, enforces a 200ms
+  min), `loopSeekTarget` (seek-back decision at the loop end) and
+  `formatLoopClock` (m:ss.t). +9 tests.
+- `LoopRepository` (offline-first on `loop_markers`): `watchForSong`,
+  `addMarker`, soft `deleteMarker` + `songLoopsProvider` family.
+- `loop_player_screen.dart` (route `/songs/:id/loop`, pushed above the shell,
+  audio path via `extra`): wraps audio_waveforms' `PlayerController` — scrubbable
+  waveform, play/pause, A/B markers set at the play head, hands-free looping
+  (position stream → `loopSeekTarget` → `seekTo`), a slow-down speed selector
+  (50–100%, `setRate`) and a saved-loops list (tap to load, delete). Opened from
+  a repeat icon on each local audio attachment in the song detail.
+- l10n DE/EN (`loop*`). `flutter analyze` clean, **213 tests**.
+- Next Phase 5: smart-loop hard-spot detection (needs audio analysis), audio
+  engine (count-in / true time-stretch / EQ).
 
 **Gamification badges + weekly goal ✅ (2026-06-06, session 12)**
 - Phase 5 gamification expansion — no schema change (reuses `practice_sessions`

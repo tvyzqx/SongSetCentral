@@ -1760,6 +1760,72 @@ abstract class AppLocalizations {
   /// **'Practise 5 different songs'**
   String get badgeSongs5Desc;
 
+  /// No description provided for @loopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A/B loop'**
+  String get loopTitle;
+
+  /// No description provided for @loopOpenAction.
+  ///
+  /// In en, this message translates to:
+  /// **'A/B loop practice'**
+  String get loopOpenAction;
+
+  /// No description provided for @loopSetA.
+  ///
+  /// In en, this message translates to:
+  /// **'Set A'**
+  String get loopSetA;
+
+  /// No description provided for @loopSetB.
+  ///
+  /// In en, this message translates to:
+  /// **'Set B'**
+  String get loopSetB;
+
+  /// No description provided for @loopEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Loop'**
+  String get loopEnabled;
+
+  /// No description provided for @loopSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save loop'**
+  String get loopSave;
+
+  /// No description provided for @loopSavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved loops'**
+  String get loopSavedTitle;
+
+  /// No description provided for @loopNoSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved loops yet.'**
+  String get loopNoSaved;
+
+  /// No description provided for @loopSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get loopSpeed;
+
+  /// No description provided for @loopHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Set A and B at the current position; drag the waveform to seek.'**
+  String get loopHint;
+
+  /// No description provided for @loopPrepareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this audio file.'**
+  String get loopPrepareFailed;
+
   /// No description provided for @setlistsTitle.
   ///
   /// In en, this message translates to:

@@ -869,6 +869,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get badgeSongs5Desc => 'Practise 5 different songs';
 
   @override
+  String get loopTitle => 'A/B loop';
+
+  @override
+  String get loopOpenAction => 'A/B loop practice';
+
+  @override
+  String get loopSetA => 'Set A';
+
+  @override
+  String get loopSetB => 'Set B';
+
+  @override
+  String get loopEnabled => 'Loop';
+
+  @override
+  String get loopSave => 'Save loop';
+
+  @override
+  String get loopSavedTitle => 'Saved loops';
+
+  @override
+  String get loopNoSaved => 'No saved loops yet.';
+
+  @override
+  String get loopSpeed => 'Speed';
+
+  @override
+  String get loopHint =>
+      'Set A and B at the current position; drag the waveform to seek.';
+
+  @override
+  String get loopPrepareFailed => 'Couldn\'t load this audio file.';
+
+  @override
   String get setlistsTitle => 'Setlists';
 
   @override

@@ -329,6 +329,18 @@
   "badgeSongs5Name": "Entdecker",
   "badgeSongs5Desc": "Übe 5 verschiedene Songs",
 
+  "loopTitle": "A/B-Schleife",
+  "loopOpenAction": "A/B-Schleife üben",
+  "loopSetA": "A setzen",
+  "loopSetB": "B setzen",
+  "loopEnabled": "Schleife",
+  "loopSave": "Schleife speichern",
+  "loopSavedTitle": "Gespeicherte Schleifen",
+  "loopNoSaved": "Noch keine gespeicherten Schleifen.",
+  "loopSpeed": "Tempo",
+  "loopHint": "A und B an der aktuellen Position setzen; zum Spulen die Wellenform ziehen.",
+  "loopPrepareFailed": "Audiodatei konnte nicht geladen werden.",
+
   "setlistsTitle": "Setlists",
   "setlistCreate": "Neue Setlist",
   "setlistRename": "Setlist umbenennen",

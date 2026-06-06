@@ -871,6 +871,40 @@ class AppLocalizationsDe extends AppLocalizations {
   String get badgeSongs5Desc => 'Übe 5 verschiedene Songs';
 
   @override
+  String get loopTitle => 'A/B-Schleife';
+
+  @override
+  String get loopOpenAction => 'A/B-Schleife üben';
+
+  @override
+  String get loopSetA => 'A setzen';
+
+  @override
+  String get loopSetB => 'B setzen';
+
+  @override
+  String get loopEnabled => 'Schleife';
+
+  @override
+  String get loopSave => 'Schleife speichern';
+
+  @override
+  String get loopSavedTitle => 'Gespeicherte Schleifen';
+
+  @override
+  String get loopNoSaved => 'Noch keine gespeicherten Schleifen.';
+
+  @override
+  String get loopSpeed => 'Tempo';
+
+  @override
+  String get loopHint =>
+      'A und B an der aktuellen Position setzen; zum Spulen die Wellenform ziehen.';
+
+  @override
+  String get loopPrepareFailed => 'Audiodatei konnte nicht geladen werden.';
+
+  @override
   String get setlistsTitle => 'Setlists';
 
   @override

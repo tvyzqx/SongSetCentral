@@ -99,6 +99,7 @@ String songToChordPro(Song song) => serializeChordPro(
 /// (monospace) output, with each chord aligned above the start of its lyric
 /// segment. The chord row is empty when the line carries no chords.
 List<String> renderLineMonospace(ChordProLine line) {
+  if (line.isMarker) return ['', line.marker!.label];
   if (line.isComment) return ['', line.comment ?? ''];
   final chords = StringBuffer();
   final lyrics = StringBuffer();

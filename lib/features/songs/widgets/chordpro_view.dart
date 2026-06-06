@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:songsetcentral/core/music/chordpro.dart';
+import 'package:songsetcentral/core/music/performance_markup.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 
@@ -63,6 +64,8 @@ class ChordProView extends StatelessWidget {
                 chordStyle: chordStyle,
                 showChords: showChords,
                 mutedColor: context.palette.muted,
+                fontScale: fontScale,
+                stageMode: stageMode,
               ),
           const SizedBox(height: AppTokens.space16),
         ],
@@ -138,6 +141,49 @@ class _TabSection extends StatelessWidget {
   }
 }
 
+/// A pill badge for a performance marker (dynamics / repeat / jump), coloured
+/// by kind so it reads at a glance during practice or on stage.
+class _MarkerBadge extends StatelessWidget {
+  const _MarkerBadge({
+    required this.marker,
+    required this.fontScale,
+    required this.stageMode,
+  });
+
+  final PerformanceMarker marker;
+  final double fontScale;
+  final bool stageMode;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final color = stageMode
+        ? AppColorsStage.accent
+        : switch (marker.kind) {
+            PerformanceMarkerKind.dynamics => scheme.secondary,
+            PerformanceMarkerKind.repeat => scheme.tertiary,
+            PerformanceMarkerKind.jump => scheme.primary,
+          };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: stageMode ? 0.22 : 0.14),
+        borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+        border: Border.all(color: color.withValues(alpha: 0.55)),
+      ),
+      child: Text(
+        marker.label,
+        style: TextStyle(
+          color: color,
+          fontSize: 13 * fontScale,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.3,
+        ),
+      ),
+    );
+  }
+}
+
 class _Line extends StatelessWidget {
   const _Line({
     required this.line,
@@ -145,6 +191,8 @@ class _Line extends StatelessWidget {
     required this.chordStyle,
     required this.showChords,
     required this.mutedColor,
+    required this.fontScale,
+    required this.stageMode,
   });
 
   final ChordProLine line;
@@ -152,9 +200,22 @@ class _Line extends StatelessWidget {
   final TextStyle chordStyle;
   final bool showChords;
   final Color mutedColor;
+  final double fontScale;
+  final bool stageMode;
 
   @override
   Widget build(BuildContext context) {
+    if (line.isMarker) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: _MarkerBadge(
+          marker: line.marker!,
+          fontScale: fontScale,
+          stageMode: stageMode,
+        ),
+      );
+    }
+
     if (line.isComment) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 2),

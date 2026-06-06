@@ -656,6 +656,24 @@ abstract class AppLocalizations {
   /// **'Comment'**
   String get editorInsertComment;
 
+  /// No description provided for @editorInsertDynamics.
+  ///
+  /// In en, this message translates to:
+  /// **'Dynamics'**
+  String get editorInsertDynamics;
+
+  /// No description provided for @editorInsertRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get editorInsertRepeat;
+
+  /// No description provided for @editorInsertJump.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump'**
+  String get editorInsertJump;
+
   /// No description provided for @secVerse.
   ///
   /// In en, this message translates to:

@@ -58,6 +58,25 @@ class _ChordProEditorState extends State<ChordProEditor> {
     setState(() {});
   }
 
+  /// Inserts [snippet] on its own line (a line-level directive such as a
+  /// performance marker must stand alone), leaving the caret after it.
+  void _insertOwnLine(String snippet) {
+    final ctrl = widget.controller;
+    final text = ctrl.text;
+    var sel = ctrl.selection;
+    if (!sel.isValid) sel = TextSelection.collapsed(offset: text.length);
+    final before = text.substring(0, sel.start);
+    final lead = before.isNotEmpty && !before.endsWith('\n') ? '\n' : '';
+    final piece = '$lead$snippet\n';
+    final newText = text.replaceRange(sel.start, sel.end, piece);
+    ctrl.value = TextEditingValue(
+      text: newText,
+      selection: TextSelection.collapsed(offset: sel.start + piece.length),
+    );
+    _focus.requestFocus();
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -104,6 +123,9 @@ class _ChordProEditorState extends State<ChordProEditor> {
                 _insert('$label:\n', blockBefore: true),
             onChord: () => _insert('[]', caretBack: 1),
             onComment: () => _insert('{comment: }', caretBack: 1),
+            onDynamics: () => _insertOwnLine('{dynamic: mf}'),
+            onRepeat: () => _insertOwnLine('{repeat: 2}'),
+            onJump: () => _insertOwnLine('{jump: D.S. al Coda}'),
           ),
           const SizedBox(height: AppTokens.space8),
           TextField(
@@ -129,12 +151,18 @@ class _QuickInsertBar extends StatelessWidget {
     required this.onSection,
     required this.onChord,
     required this.onComment,
+    required this.onDynamics,
+    required this.onRepeat,
+    required this.onJump,
   });
 
   /// Called with the canonical (English) section label to insert.
   final void Function(String label) onSection;
   final VoidCallback onChord;
   final VoidCallback onComment;
+  final VoidCallback onDynamics;
+  final VoidCallback onRepeat;
+  final VoidCallback onJump;
 
   @override
   Widget build(BuildContext context) {
@@ -165,6 +193,24 @@ class _QuickInsertBar extends StatelessWidget {
             icon: LucideIcons.messageSquare,
             label: l10n.editorInsertComment,
             onPressed: onComment,
+            tonal: true,
+          ),
+          _InsertChip(
+            icon: LucideIcons.volume2,
+            label: l10n.editorInsertDynamics,
+            onPressed: onDynamics,
+            tonal: true,
+          ),
+          _InsertChip(
+            icon: LucideIcons.repeat,
+            label: l10n.editorInsertRepeat,
+            onPressed: onRepeat,
+            tonal: true,
+          ),
+          _InsertChip(
+            icon: LucideIcons.cornerUpRight,
+            label: l10n.editorInsertJump,
+            onPressed: onJump,
             tonal: true,
           ),
           const SizedBox(width: AppTokens.space4),

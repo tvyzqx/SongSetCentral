@@ -292,6 +292,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editorInsertComment => 'Comment';
 
   @override
+  String get editorInsertDynamics => 'Dynamics';
+
+  @override
+  String get editorInsertRepeat => 'Repeat';
+
+  @override
+  String get editorInsertJump => 'Jump';
+
+  @override
   String get secVerse => 'Verse';
 
   @override

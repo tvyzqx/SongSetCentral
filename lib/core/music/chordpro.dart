@@ -1,4 +1,5 @@
 import 'chord.dart';
+import 'performance_markup.dart';
 
 /// A parsed ChordPro document: an ordered list of [ChordProSection]s.
 ///
@@ -106,6 +107,10 @@ class ChordProDocument {
         } else if (name == 'comment' || name == 'c') {
           current.lines.add(ChordProLine.comment(value));
           hasCurrentContent = true;
+        } else if (performanceMarkerFromDirective(name, value)
+            case final marker?) {
+          current.lines.add(ChordProLine.marker(marker));
+          hasCurrentContent = true;
         } else {
           directives[name] = value;
         }
@@ -201,7 +206,7 @@ class ChordProDocument {
             label: s.label,
             lines: [
               for (final l in s.lines)
-                l.isComment
+                l.isComment || l.isMarker
                     ? l
                     : ChordProLine(
                         segments: [
@@ -229,22 +234,38 @@ class ChordProSection {
 }
 
 class ChordProLine {
-  const ChordProLine({required this.segments, this.isComment = false, this.comment});
+  const ChordProLine({
+    required this.segments,
+    this.isComment = false,
+    this.comment,
+    this.marker,
+  });
 
   factory ChordProLine.comment(String text) =>
       ChordProLine(segments: const [], isComment: true, comment: text);
 
+  /// A performance-markup line (dynamics / repeat / jump), carried as a typed
+  /// [PerformanceMarker] so the renderer can badge it.
+  factory ChordProLine.marker(PerformanceMarker marker) =>
+      ChordProLine(segments: const [], marker: marker);
+
   final List<ChordProSegment> segments;
   final bool isComment;
   final String? comment;
+  final PerformanceMarker? marker;
 
-  /// Reconstructs the line's source text (chords back in brackets). Used for
-  /// verbatim monospace rendering of tab/notation lines.
-  String get rawText => isComment
-      ? (comment ?? '')
-      : segments
-          .map((s) => (s.chord != null ? '[${s.chord}]' : '') + s.text)
-          .join();
+  /// Whether this line is a performance marker rather than lyrics/comment.
+  bool get isMarker => marker != null;
+
+  /// Reconstructs the line's source text (chords back in brackets, markers back
+  /// to their directive). Used for verbatim monospace rendering and export.
+  String get rawText => isMarker
+      ? marker!.directive
+      : isComment
+          ? (comment ?? '')
+          : segments
+              .map((s) => (s.chord != null ? '[${s.chord}]' : '') + s.text)
+              .join();
 }
 
 /// A run of lyric [text] optionally preceded by a [chord] sitting above it.

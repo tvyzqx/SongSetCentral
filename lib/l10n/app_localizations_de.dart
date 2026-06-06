@@ -293,6 +293,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get editorInsertComment => 'Kommentar';
 
   @override
+  String get editorInsertDynamics => 'Dynamik';
+
+  @override
+  String get editorInsertRepeat => 'Wiederholung';
+
+  @override
+  String get editorInsertJump => 'Sprung';
+
+  @override
   String get secVerse => 'Strophe';
 
   @override

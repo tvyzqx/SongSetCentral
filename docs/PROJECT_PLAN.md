@@ -201,9 +201,10 @@ Each table includes `SyncColumns`. Core entities:
 - [x] Chord-over-lyrics editor with live preview (quick-insert toolbar +
   segmented edit/preview toggle)
 - [x] Transpose/capo engine + Nashville numbers
-- [~] Tab editor, basic notation, dynamics/repeats/jumps — tab/notation
-  sections render verbatim in monospace; structured tab *editing* + dynamics
-  markup still pending
+- [~] Tab editor, basic notation, dynamics/repeats/jumps — dynamics/repeats/
+  jumps markup ✅ (directive-based performance markers render as styled badges,
+  round-trip on export, quick-insert chips); tab/notation sections render
+  verbatim in monospace; structured tab *editing* still pending
 - [x] Inline comments (song-scoped discussion tab; per-section/line anchoring
   arrives with the collaborative editor)
 - [ ] Real-time collaborative editing (needs Supabase sync — Phase 8)
@@ -350,6 +351,25 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-06
+
+**Dynamics / repeats / jumps markup ✅ (2026-06-06, session 13)**
+- Phase 2 performance markup — no schema change. Pure
+  `core/music/performance_markup.dart` (no deps): `PerformanceMarkerKind`
+  (dynamics/repeat/jump) + `PerformanceMarker` value type +
+  `performanceMarkerFromDirective` mapping directive-based markers to typed,
+  styled badges: `{dynamic: mf}`, `{repeat: 2}` (normalizes `2`/`x2`/`2x` →
+  "× 2"), `{jump: …}` and shorthands `{coda}`/`{segno}`/`{fine}`/`{tocoda}`/
+  `{dc}`/`{ds}` (with optional "al Fine"/"al Coda"). +11 tests.
+- ChordPro engine: `ChordProLine` gains a typed `marker` (+`isMarker`,
+  `ChordProLine.marker`); the parser intercepts these directives *before* the
+  document-directive fallback so a real `{capo: 2}` still lands in `directives`;
+  `rawText` round-trips a marker to its directive; `_mapChords` (transpose /
+  Nashville) passes markers through untouched.
+- Rendering: `ChordProView` shows markers as pill badges coloured by kind
+  (dynamics=secondary, repeat=tertiary, jump=primary; stage-accent in Stage
+  Mode), font-scaled. Monospace/PDF export prints the marker label
+  (`renderLineMonospace`). Editor quick-insert toolbar gains Dynamics/Repeat/
+  Jump chips (insert on their own line). l10n DE/EN. analyze clean, **244 tests**.
 
 **Live-feedback intonation trainer ✅ (2026-06-06, session 13)**
 - Phase 5 live-feedback slice on the existing YIN pitch detection — no schema

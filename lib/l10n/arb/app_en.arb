@@ -265,6 +265,23 @@
   "speedTrainerStep": "Step",
   "speedTrainerDone": "Target reached",
 
+  "progressTitle": "Progress",
+  "progressSubtitle": "Charts, success rate & mastery",
+  "progressEmpty": "No practice data yet. Log a few sessions to see your progress.",
+  "progressTotalTime": "Total time",
+  "progressSessions": "Sessions",
+  "progressActiveDays": "Active days",
+  "progressSuccessRate": "Success rate",
+  "progressDailyTitle": "Last 14 days",
+  "progressWeeklyTitle": "Weekly minutes",
+  "progressTopSongs": "Most practised",
+  "progressMinutes": "min",
+  "progressNoData": "—",
+  "progressSongSessions": "{count, plural, =1{1 session} other{{count} sessions}}",
+  "@progressSongSessions": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+
   "setlistsTitle": "Setlists",
   "setlistCreate": "New setlist",
   "setlistRename": "Rename setlist",

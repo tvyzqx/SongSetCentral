@@ -1496,6 +1496,84 @@ abstract class AppLocalizations {
   /// **'Target reached'**
   String get speedTrainerDone;
 
+  /// No description provided for @progressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get progressTitle;
+
+  /// No description provided for @progressSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Charts, success rate & mastery'**
+  String get progressSubtitle;
+
+  /// No description provided for @progressEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No practice data yet. Log a few sessions to see your progress.'**
+  String get progressEmpty;
+
+  /// No description provided for @progressTotalTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Total time'**
+  String get progressTotalTime;
+
+  /// No description provided for @progressSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions'**
+  String get progressSessions;
+
+  /// No description provided for @progressActiveDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Active days'**
+  String get progressActiveDays;
+
+  /// No description provided for @progressSuccessRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Success rate'**
+  String get progressSuccessRate;
+
+  /// No description provided for @progressDailyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 14 days'**
+  String get progressDailyTitle;
+
+  /// No description provided for @progressWeeklyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly minutes'**
+  String get progressWeeklyTitle;
+
+  /// No description provided for @progressTopSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'Most practised'**
+  String get progressTopSongs;
+
+  /// No description provided for @progressMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get progressMinutes;
+
+  /// No description provided for @progressNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get progressNoData;
+
+  /// No description provided for @progressSongSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 session} other{{count} sessions}}'**
+  String progressSongSessions(int count);
+
   /// No description provided for @setlistsTitle.
   ///
   /// In en, this message translates to:

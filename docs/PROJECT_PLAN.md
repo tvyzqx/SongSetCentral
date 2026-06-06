@@ -246,7 +246,10 @@ Each table includes `SyncColumns`. Core entities:
   core/music/instrument_tuning.dart, chip selector in the tuner).
 - [ ] Live feedback (pitch/intonation/rhythm via mic) — vocals + instruments
 - [ ] Stem separation ("mute/solo my part") via AI
-- [ ] Progress analysis (charts, success/error rate, mastery)
+- [x] Progress analysis (charts, success/error rate, mastery) — pure
+  `progress_analysis.dart` (zero-filled daily/weekly buckets, success-rate
+  average, per-song totals) surfaced by `progress_screen.dart` (fl_chart bar
+  charts + stat tiles + "most practised" breakdown)
 - [~] Gamification (streaks, XP, badges, goals) — XP/level + day-streak engine
   done (`gamification_logic.dart` + `GamificationRepository`, advances on every
   saved session; level/progress + streak shown in the practice studio). Badges,
@@ -336,6 +339,27 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-06
+
+**Progress analysis / charts ✅ (2026-06-06, session 12)**
+- Phase 5 progress analysis on the existing `practice_sessions` — no schema
+  change. Pure `features/practice/data/progress_analysis.dart` (no deps):
+  `dailyTotals`/`weeklyTotals` (zero-filled, gap-free, oldest-first buckets so
+  the charts keep a stable x-axis), `averageScore` (clamped success-rate mean,
+  null when no scored sessions), `songTotals` (per-song practice time +
+  session count, highest first, skips unattributed/free sessions) and
+  `activePracticeDays`. Builds on the pure `practice_stats` helpers. +12 tests.
+- `progress_screen.dart` (route `/practice/progress`, ConsumerWidget on
+  `recentPracticeSessionsProvider`): a 2×2 stat grid (total time, sessions,
+  active days, success rate), two fl_chart bar charts (last-14-days +
+  weekly-minutes, brand-gradient bars, sparse axis labels, tap tooltips), and a
+  "Most practised" card (top-5 songs by time with proportion bars + session
+  counts, titles resolved via `songsStreamProvider`). Empty state when no
+  sessions. Reachable from a new card in the practice studio.
+- All values come from the pure helpers; nothing hardcoded (AppTokens/palette,
+  brand gradient). l10n DE/EN added (`progress*`, plural-aware session counts).
+  `flutter analyze` clean, **194 tests**.
+- Next Phase 5 candidates: Loop-Mode A/B (`loop_markers`), gamification
+  badges/weekly goals, audio engine (count-in/time-stretch/EQ).
 
 **Availability polls ✅ (2026-06-06, session 11)**
 - New `features/polls/` (Phase 7, Doodle-style) on the existing

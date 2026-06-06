@@ -722,6 +722,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get speedTrainerDone => 'Target reached';
 
   @override
+  String get progressTitle => 'Progress';
+
+  @override
+  String get progressSubtitle => 'Charts, success rate & mastery';
+
+  @override
+  String get progressEmpty =>
+      'No practice data yet. Log a few sessions to see your progress.';
+
+  @override
+  String get progressTotalTime => 'Total time';
+
+  @override
+  String get progressSessions => 'Sessions';
+
+  @override
+  String get progressActiveDays => 'Active days';
+
+  @override
+  String get progressSuccessRate => 'Success rate';
+
+  @override
+  String get progressDailyTitle => 'Last 14 days';
+
+  @override
+  String get progressWeeklyTitle => 'Weekly minutes';
+
+  @override
+  String get progressTopSongs => 'Most practised';
+
+  @override
+  String get progressMinutes => 'min';
+
+  @override
+  String get progressNoData => '—';
+
+  @override
+  String progressSongSessions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions',
+      one: '1 session',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get setlistsTitle => 'Setlists';
 
   @override

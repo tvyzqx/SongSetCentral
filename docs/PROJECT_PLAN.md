@@ -284,7 +284,7 @@ Each table includes `SyncColumns`. Core entities:
   + checkable to-dos shipped; richer post-rehearsal insights still open
 - [~] Task management (assignable to-dos) — rehearsal-scoped to-dos done
   (`workspace_tasks`); assignee picker arrives with Phase-6 workspaces
-- [ ] Availability polls
+- [x] Availability polls
 - [~] Calendar integration (ICS / system / Google) — ICS (RFC 5545) export
   shipped: per-event "Add to calendar" + "Export calendar (.ics)" for the whole
   list, shared via the system sheet (imports into any calendar app). Live
@@ -336,6 +336,29 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-06
+
+**Availability polls ✅ (2026-06-06, session 11)**
+- New `features/polls/` (Phase 7, Doodle-style) on the existing
+  `availability_polls` + `availability_responses` tables — no schema change.
+- Pure `data/availability_poll.dart`: `PollOption` (stable id + datetime),
+  `encode/decodePollOptions` (`optionsJson` array), `encode/decodeAnswers`
+  (`answersJson` optionId→vote map, malformed-safe), `OptionTally` (yes/maybe/no
+  + `score` = 2·yes+maybe), `tallyPoll` (keeps empty options, ignores votes for
+  removed ones) and `bestOptionIds` (all dates tied for the top). +9 tests.
+- `PollRepository` (offline-first): watch/create/delete polls; `watchResponses`
+  (tally) + `watchMyResponse`; `setMyVote` upserts the local user's single
+  answers row and merges the option→vote map. Single `localUser` until Phase 6.
+- Screens: `polls_screen.dart` (list with date/response counts, delete-confirm,
+  FAB), `poll_create_screen.dart` (title + add/sort/remove candidate dates,
+  save needs a title + ≥1 date, then `pushReplacement` to the detail),
+  `poll_detail_screen.dart` (per-date yes/maybe/no `SegmentedButton`, live tally
+  line, ⭐ "best" highlight from `bestOptionIds`). Routes under
+  `/collaborate/polls` (+`/new`, `/:id`); Collaborate app-bar icon added.
+- l10n DE/EN (plural-aware date/response counts). `flutter analyze` clean,
+  **182 tests**.
+- Next Phase 7 candidates: richer rehearsal follow-up, task assignees (need
+  Phase-6 workspaces). Phase-7 feature set is otherwise complete bar the
+  backend-dependent bits (Google two-way sync / ICS subscribe URL).
 
 **Rehearsal planning ✅ (2026-06-06, session 11)**
 - New `features/rehearsals/` feature (Phase 7), built on the existing

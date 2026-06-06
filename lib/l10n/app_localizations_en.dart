@@ -912,4 +912,81 @@ class AppLocalizationsEn extends AppLocalizations {
   String rehearsalProgress(int done, int total) {
     return '$done/$total done';
   }
+
+  @override
+  String get pollsTitle => 'Availability polls';
+
+  @override
+  String get pollCreate => 'New poll';
+
+  @override
+  String get pollsEmptyTitle => 'No polls yet';
+
+  @override
+  String get pollsEmptyMessage =>
+      'Propose a few dates and let everyone mark when they can make it.';
+
+  @override
+  String get pollDelete => 'Delete';
+
+  @override
+  String get pollDeleteTitle => 'Delete poll?';
+
+  @override
+  String pollDeleteBody(String name) {
+    return '“$name” and its responses will be removed.';
+  }
+
+  @override
+  String get pollTitleLabel => 'What are we scheduling?';
+
+  @override
+  String get pollOptionsHeading => 'CANDIDATE DATES';
+
+  @override
+  String get pollNoOptions => 'No dates yet. Add at least one to save.';
+
+  @override
+  String get pollAddOption => 'Add a date';
+
+  @override
+  String pollOptionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dates',
+      one: '1 date',
+      zero: 'No dates',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pollResponseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count responses',
+      one: '1 response',
+      zero: 'No responses yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pollVoteYes => 'Yes';
+
+  @override
+  String get pollVoteMaybe => 'Maybe';
+
+  @override
+  String get pollVoteNo => 'No';
+
+  @override
+  String get pollBestOption => 'Best';
+
+  @override
+  String pollTally(int yes, int maybe, int no) {
+    return '$yes yes · $maybe maybe · $no no';
+  }
 }

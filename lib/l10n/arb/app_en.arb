@@ -344,5 +344,39 @@
       "done": { "type": "int" },
       "total": { "type": "int" }
     }
+  },
+  "pollsTitle": "Availability polls",
+  "pollCreate": "New poll",
+  "pollsEmptyTitle": "No polls yet",
+  "pollsEmptyMessage": "Propose a few dates and let everyone mark when they can make it.",
+  "pollDelete": "Delete",
+  "pollDeleteTitle": "Delete poll?",
+  "pollDeleteBody": "“{name}” and its responses will be removed.",
+  "@pollDeleteBody": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "pollTitleLabel": "What are we scheduling?",
+  "pollOptionsHeading": "CANDIDATE DATES",
+  "pollNoOptions": "No dates yet. Add at least one to save.",
+  "pollAddOption": "Add a date",
+  "pollOptionCount": "{count, plural, =0{No dates} =1{1 date} other{{count} dates}}",
+  "@pollOptionCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "pollResponseCount": "{count, plural, =0{No responses yet} =1{1 response} other{{count} responses}}",
+  "@pollResponseCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "pollVoteYes": "Yes",
+  "pollVoteMaybe": "Maybe",
+  "pollVoteNo": "No",
+  "pollBestOption": "Best",
+  "pollTally": "{yes} yes · {maybe} maybe · {no} no",
+  "@pollTally": {
+    "placeholders": {
+      "yes": { "type": "int" },
+      "maybe": { "type": "int" },
+      "no": { "type": "int" }
+    }
   }
 }

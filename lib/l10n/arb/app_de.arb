@@ -344,5 +344,39 @@
       "done": { "type": "int" },
       "total": { "type": "int" }
     }
+  },
+  "pollsTitle": "Verfügbarkeits-Umfragen",
+  "pollCreate": "Neue Umfrage",
+  "pollsEmptyTitle": "Noch keine Umfragen",
+  "pollsEmptyMessage": "Schlage ein paar Termine vor und lass alle markieren, wann sie können.",
+  "pollDelete": "Löschen",
+  "pollDeleteTitle": "Umfrage löschen?",
+  "pollDeleteBody": "„{name}“ und ihre Antworten werden entfernt.",
+  "@pollDeleteBody": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "pollTitleLabel": "Worum geht es?",
+  "pollOptionsHeading": "TERMINVORSCHLÄGE",
+  "pollNoOptions": "Noch keine Termine. Füge mindestens einen hinzu, um zu speichern.",
+  "pollAddOption": "Termin hinzufügen",
+  "pollOptionCount": "{count, plural, =0{Keine Termine} =1{1 Termin} other{{count} Termine}}",
+  "@pollOptionCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "pollResponseCount": "{count, plural, =0{Noch keine Antworten} =1{1 Antwort} other{{count} Antworten}}",
+  "@pollResponseCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "pollVoteYes": "Ja",
+  "pollVoteMaybe": "Vielleicht",
+  "pollVoteNo": "Nein",
+  "pollBestOption": "Bester",
+  "pollTally": "{yes} Ja · {maybe} Vielleicht · {no} Nein",
+  "@pollTally": {
+    "placeholders": {
+      "yes": { "type": "int" },
+      "maybe": { "type": "int" },
+      "no": { "type": "int" }
+    }
   }
 }

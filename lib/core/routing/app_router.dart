@@ -11,6 +11,9 @@ import 'package:songsetcentral/features/metronome/metronome_screen.dart';
 import 'package:songsetcentral/features/tuner/tuner_screen.dart';
 import 'package:songsetcentral/features/practice/practice_screen.dart';
 import 'package:songsetcentral/features/practice/practice_session_screen.dart';
+import 'package:songsetcentral/features/polls/poll_create_screen.dart';
+import 'package:songsetcentral/features/polls/poll_detail_screen.dart';
+import 'package:songsetcentral/features/polls/polls_screen.dart';
 import 'package:songsetcentral/features/practice/speed_trainer_screen.dart';
 import 'package:songsetcentral/features/rehearsals/rehearsal_detail_screen.dart';
 import 'package:songsetcentral/features/rehearsals/rehearsals_screen.dart';
@@ -140,6 +143,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                         path: ':id',
                         builder: (context, state) => RehearsalDetailScreen(
                           rehearsalId: state.pathParameters['id']!,
+                        ),
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'polls',
+                    builder: (context, state) => const PollsScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'new',
+                        builder: (context, state) => const PollCreateScreen(),
+                      ),
+                      GoRoute(
+                        path: ':id',
+                        builder: (context, state) => PollDetailScreen(
+                          pollId: state.pathParameters['id']!,
                         ),
                       ),
                     ],

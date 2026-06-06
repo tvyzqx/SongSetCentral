@@ -1813,6 +1813,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{done}/{total} done'**
   String rehearsalProgress(int done, int total);
+
+  /// No description provided for @pollsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Availability polls'**
+  String get pollsTitle;
+
+  /// No description provided for @pollCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'New poll'**
+  String get pollCreate;
+
+  /// No description provided for @pollsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No polls yet'**
+  String get pollsEmptyTitle;
+
+  /// No description provided for @pollsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Propose a few dates and let everyone mark when they can make it.'**
+  String get pollsEmptyMessage;
+
+  /// No description provided for @pollDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get pollDelete;
+
+  /// No description provided for @pollDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete poll?'**
+  String get pollDeleteTitle;
+
+  /// No description provided for @pollDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” and its responses will be removed.'**
+  String pollDeleteBody(String name);
+
+  /// No description provided for @pollTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What are we scheduling?'**
+  String get pollTitleLabel;
+
+  /// No description provided for @pollOptionsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'CANDIDATE DATES'**
+  String get pollOptionsHeading;
+
+  /// No description provided for @pollNoOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'No dates yet. Add at least one to save.'**
+  String get pollNoOptions;
+
+  /// No description provided for @pollAddOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a date'**
+  String get pollAddOption;
+
+  /// No description provided for @pollOptionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No dates} =1{1 date} other{{count} dates}}'**
+  String pollOptionCount(int count);
+
+  /// No description provided for @pollResponseCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No responses yet} =1{1 response} other{{count} responses}}'**
+  String pollResponseCount(int count);
+
+  /// No description provided for @pollVoteYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get pollVoteYes;
+
+  /// No description provided for @pollVoteMaybe.
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe'**
+  String get pollVoteMaybe;
+
+  /// No description provided for @pollVoteNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get pollVoteNo;
+
+  /// No description provided for @pollBestOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Best'**
+  String get pollBestOption;
+
+  /// No description provided for @pollTally.
+  ///
+  /// In en, this message translates to:
+  /// **'{yes} yes · {maybe} maybe · {no} no'**
+  String pollTally(int yes, int maybe, int no);
 }
 
 class _AppLocalizationsDelegate

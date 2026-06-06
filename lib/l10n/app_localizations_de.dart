@@ -915,4 +915,82 @@ class AppLocalizationsDe extends AppLocalizations {
   String rehearsalProgress(int done, int total) {
     return '$done/$total erledigt';
   }
+
+  @override
+  String get pollsTitle => 'Verfügbarkeits-Umfragen';
+
+  @override
+  String get pollCreate => 'Neue Umfrage';
+
+  @override
+  String get pollsEmptyTitle => 'Noch keine Umfragen';
+
+  @override
+  String get pollsEmptyMessage =>
+      'Schlage ein paar Termine vor und lass alle markieren, wann sie können.';
+
+  @override
+  String get pollDelete => 'Löschen';
+
+  @override
+  String get pollDeleteTitle => 'Umfrage löschen?';
+
+  @override
+  String pollDeleteBody(String name) {
+    return '„$name“ und ihre Antworten werden entfernt.';
+  }
+
+  @override
+  String get pollTitleLabel => 'Worum geht es?';
+
+  @override
+  String get pollOptionsHeading => 'TERMINVORSCHLÄGE';
+
+  @override
+  String get pollNoOptions =>
+      'Noch keine Termine. Füge mindestens einen hinzu, um zu speichern.';
+
+  @override
+  String get pollAddOption => 'Termin hinzufügen';
+
+  @override
+  String pollOptionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Termine',
+      one: '1 Termin',
+      zero: 'Keine Termine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pollResponseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Antworten',
+      one: '1 Antwort',
+      zero: 'Noch keine Antworten',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pollVoteYes => 'Ja';
+
+  @override
+  String get pollVoteMaybe => 'Vielleicht';
+
+  @override
+  String get pollVoteNo => 'Nein';
+
+  @override
+  String get pollBestOption => 'Bester';
+
+  @override
+  String pollTally(int yes, int maybe, int no) {
+    return '$yes Ja · $maybe Vielleicht · $no Nein';
+  }
 }

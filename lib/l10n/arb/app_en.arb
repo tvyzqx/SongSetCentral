@@ -211,5 +211,13 @@
   "practiceSessionDiscardBody": "This practice time won't be saved.",
   "practiceSessionSaveTitle": "Save session",
   "practiceSessionNoteHint": "Add a note (optional)",
-  "practiceSessionSaved": "Session saved"
+  "practiceSessionSaved": "Session saved",
+
+  "speedTrainerTitle": "Speed trainer",
+  "speedTrainerStartBpm": "Start BPM",
+  "speedTrainerTargetBpm": "Target BPM",
+  "speedTrainerIncrement": "Increment",
+  "speedTrainerBarsPerStep": "Bars per step",
+  "speedTrainerStep": "Step",
+  "speedTrainerDone": "Target reached"
 }

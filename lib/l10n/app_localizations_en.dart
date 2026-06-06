@@ -572,4 +572,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get practiceSessionSaved => 'Session saved';
+
+  @override
+  String get speedTrainerTitle => 'Speed trainer';
+
+  @override
+  String get speedTrainerStartBpm => 'Start BPM';
+
+  @override
+  String get speedTrainerTargetBpm => 'Target BPM';
+
+  @override
+  String get speedTrainerIncrement => 'Increment';
+
+  @override
+  String get speedTrainerBarsPerStep => 'Bars per step';
+
+  @override
+  String get speedTrainerStep => 'Step';
+
+  @override
+  String get speedTrainerDone => 'Target reached';
 }

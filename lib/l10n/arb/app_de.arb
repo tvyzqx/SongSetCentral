@@ -211,5 +211,13 @@
   "practiceSessionDiscardBody": "Diese Übungszeit wird nicht gespeichert.",
   "practiceSessionSaveTitle": "Session speichern",
   "practiceSessionNoteHint": "Notiz hinzufügen (optional)",
-  "practiceSessionSaved": "Session gespeichert"
+  "practiceSessionSaved": "Session gespeichert",
+
+  "speedTrainerTitle": "Speed-Trainer",
+  "speedTrainerStartBpm": "Start-BPM",
+  "speedTrainerTargetBpm": "Ziel-BPM",
+  "speedTrainerIncrement": "Schrittweite",
+  "speedTrainerBarsPerStep": "Takte pro Schritt",
+  "speedTrainerStep": "Schritt",
+  "speedTrainerDone": "Ziel erreicht"
 }

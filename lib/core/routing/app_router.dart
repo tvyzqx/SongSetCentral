@@ -10,6 +10,7 @@ import 'package:songsetcentral/features/metronome/metronome_screen.dart';
 import 'package:songsetcentral/features/tuner/tuner_screen.dart';
 import 'package:songsetcentral/features/practice/practice_screen.dart';
 import 'package:songsetcentral/features/practice/practice_session_screen.dart';
+import 'package:songsetcentral/features/practice/speed_trainer_screen.dart';
 import 'package:songsetcentral/features/settings/profile_screen.dart';
 import 'package:songsetcentral/features/songs/song_detail_screen.dart';
 import 'package:songsetcentral/features/songs/song_editor_screen.dart';
@@ -87,6 +88,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'tuner',
                     builder: (context, state) => const TunerScreen(),
+                  ),
+                  GoRoute(
+                    path: 'speed',
+                    builder: (context, state) => const SpeedTrainerScreen(),
                   ),
                 ],
               ),

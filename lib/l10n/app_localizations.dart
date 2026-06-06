@@ -1207,6 +1207,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Session saved'**
   String get practiceSessionSaved;
+
+  /// No description provided for @speedTrainerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed trainer'**
+  String get speedTrainerTitle;
+
+  /// No description provided for @speedTrainerStartBpm.
+  ///
+  /// In en, this message translates to:
+  /// **'Start BPM'**
+  String get speedTrainerStartBpm;
+
+  /// No description provided for @speedTrainerTargetBpm.
+  ///
+  /// In en, this message translates to:
+  /// **'Target BPM'**
+  String get speedTrainerTargetBpm;
+
+  /// No description provided for @speedTrainerIncrement.
+  ///
+  /// In en, this message translates to:
+  /// **'Increment'**
+  String get speedTrainerIncrement;
+
+  /// No description provided for @speedTrainerBarsPerStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Bars per step'**
+  String get speedTrainerBarsPerStep;
+
+  /// No description provided for @speedTrainerStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step'**
+  String get speedTrainerStep;
+
+  /// No description provided for @speedTrainerDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Target reached'**
+  String get speedTrainerDone;
 }
 
 class _AppLocalizationsDelegate

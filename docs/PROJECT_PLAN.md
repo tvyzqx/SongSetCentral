@@ -232,7 +232,9 @@ Each table includes `SyncColumns`. Core entities:
 - [x] Practice session runner + timer (start/pause/resume, save/discard with
   optional note → `practice_sessions`; history list + this-week & streak stats)
 - [ ] Loop mode (A/B), smart loop (hard-spot detection)
-- [ ] Speed trainer (gradual tempo ramp)
+- [x] Speed trainer (gradual tempo ramp) — pure `speed_ramp.dart` ramp maths +
+  a screen that drives the metronome engine and steps the tempo every N bars
+  (start/target/increment/bars configurable, ramps up or down)
 - [ ] Audio engine: time-stretch slow-down, count-in, EQ
 - [x] Built-in Metronome (SoLoud low-latency clicks, tap-tempo, beats/bar)
 - [x] Built-in Tuner (chromatic; YIN mic pitch detection + ±cents needle,
@@ -316,6 +318,13 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-06
+
+**Speed trainer ✅ (2026-06-06, session 8)**
+- Pure `data/speed_ramp.dart` (`speedRampTotalSteps`/`speedRampBpm`/
+  `speedRampComplete`, up or down, target-clamped). `speed_trainer_screen.dart`
+  (route `/practice/speed`, card in the studio) drives the existing
+  `MetronomeEngine`, counting bars off its beat callbacks and bumping the tempo
+  every N bars until the target is reached. +10 tests.
 
 **Tuner instrument presets ✅ (2026-06-06, session 8)**
 - Pure `core/music/instrument_tuning.dart`: `InstrumentTuning`/`TuningString`

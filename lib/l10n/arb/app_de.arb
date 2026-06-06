@@ -163,6 +163,11 @@
   "settingsViewLogs": "Logs anzeigen",
 
   "stageBrightnessBoost": "Helligkeit erhöhen",
+  "stageReminderTitle": "Als Nächstes",
+  "stageReminderKey": "Tonart",
+  "stageReminderCapo": "Capo",
+  "stageReminderTempo": "Tempo",
+  "stageReminderStart": "Los",
 
   "chordDiagramsTitle": "Akkord-Diagramme",
   "chordDiagramsShow": "Akkord-Diagramme anzeigen",

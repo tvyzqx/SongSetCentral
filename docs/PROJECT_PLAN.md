@@ -224,7 +224,10 @@ Each table includes `SyncColumns`. Core entities:
 - [x] Bluetooth foot pedal support — handled via HID key events (covers the
   common AirTurn/PageFlip/Coda pedals that present as keyboards, + external
   keyboards); custom-GATT-only pedals would need a device-specific profile
-- [ ] Performance helpers (announcements, changeover notes, capo/instrument reminders)
+- [~] Performance helpers (announcements, changeover notes, capo/instrument
+  reminders) — pre-song reminder overlay done (sounding key incl. transpose,
+  capo suggestion, tempo; dismiss to start). Changeover notes need a new
+  song/setlist field (schema change) — still pending.
 - [ ] "Follow the Leader" real-time page sync
 - [ ] Setlist playback navigation
 
@@ -321,6 +324,13 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-06
+
+**Stage pre-song performance helper ✅ (2026-06-06, session 8)**
+- `stage_screen.dart`: a dismissible "Up next" overlay shown on open with the
+  sounding key (transpose-aware via `Chord.transpose`), a capo suggestion
+  (`capoSuggestion`) and the tempo — all from existing song metadata, no schema
+  change. Renders nothing when a song has neither key nor BPM. l10n DE/EN added.
+  Changeover notes (which need a new field) remain for a later schema bump.
 
 **Smart-Setlist analysis engine ✅ (2026-06-06, session 8)**
 - Pure `core/music/setlist_analysis.dart` (Phase 7 logic, no deps):

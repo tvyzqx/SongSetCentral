@@ -7,9 +7,11 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'package:songsetcentral/core/device/stage_brightness.dart';
+import 'package:songsetcentral/core/music/chord.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
+import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/chordpro_view.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -115,6 +117,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
   bool _controlsVisible = true;
   bool _playing = false;
   bool _bright = false;
+  bool _showReminder = true; // pre-song key/capo/BPM helper
   double _fontScale = 1.6;
   double _manualPxPerSec = 24;
   StageScrollMode _mode = StageScrollMode.manual;
@@ -290,12 +293,143 @@ class _StageScreenState extends ConsumerState<StageScreen>
                   ),
                   if (_controlsVisible) _topBar(context, song.title),
                   if (_controlsVisible) _controls(),
+                  if (_showReminder) _reminderOverlay(context, song),
                 ],
                 ),
               );
             },
           ),
         ),
+      ),
+    );
+  }
+
+  /// Pre-song performance helper: a centered card with the sounding key, a
+  /// capo suggestion and the tempo, dismissed before the song starts. Uses only
+  /// existing song metadata (no schema change). Renders nothing when there's no
+  /// key or tempo to show.
+  Widget _reminderOverlay(BuildContext context, Song song) {
+    final l10n = context.l10n;
+
+    // Apply the active transpose so the displayed key is what's actually played.
+    String? soundingKey;
+    if (song.songKey != null && song.songKey!.isNotEmpty) {
+      final k = Chord.tryParse(song.songKey!);
+      soundingKey = (k == null || widget.transpose == 0)
+          ? song.songKey
+          : k.transpose(widget.transpose).toString();
+    }
+    final capo = soundingKey == null ? null : capoSuggestion(soundingKey);
+
+    if (soundingKey == null && song.bpm == null) {
+      return const SizedBox.shrink();
+    }
+
+    return Positioned.fill(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => setState(() => _showReminder = false),
+        child: ColoredBox(
+          color: Colors.black.withValues(alpha: 0.82),
+          child: Center(
+            child: Container(
+              margin: const EdgeInsets.all(AppTokens.space24),
+              padding: const EdgeInsets.all(AppTokens.space24),
+              decoration: BoxDecoration(
+                color: AppColorsStage.surface,
+                borderRadius: BorderRadius.circular(AppTokens.radiusL),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l10n.stageReminderTitle,
+                    style: const TextStyle(
+                      color: AppColorsStage.accent,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 2,
+                    ),
+                  ),
+                  const SizedBox(height: AppTokens.space8),
+                  Text(
+                    song.title,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: AppColorsStage.textStrong,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: AppTokens.space20),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: AppTokens.space12,
+                    runSpacing: AppTokens.space12,
+                    children: [
+                      if (soundingKey != null)
+                        _reminderChip(l10n.stageReminderKey, soundingKey),
+                      if (capo != null)
+                        _reminderChip(
+                          l10n.stageReminderCapo,
+                          '${capo.fret} · ${capo.shape}',
+                        ),
+                      if (song.bpm != null)
+                        _reminderChip(
+                          l10n.stageReminderTempo,
+                          '${song.bpm} BPM',
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: AppTokens.space24),
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColorsStage.accent,
+                      foregroundColor: Colors.black,
+                    ),
+                    onPressed: () => setState(() => _showReminder = false),
+                    child: Text(l10n.stageReminderStart),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _reminderChip(String label, String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTokens.space16,
+        vertical: AppTokens.space12,
+      ),
+      decoration: BoxDecoration(
+        color: AppColorsStage.background,
+        borderRadius: BorderRadius.circular(AppTokens.radiusM),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label.toUpperCase(),
+            style: const TextStyle(
+              color: AppColorsStage.accent,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: const TextStyle(
+              color: AppColorsStage.textStrong,
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
       ),
     );
   }

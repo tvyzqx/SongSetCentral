@@ -443,6 +443,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get stageBrightnessBoost => 'Helligkeit erhöhen';
 
   @override
+  String get stageReminderTitle => 'Als Nächstes';
+
+  @override
+  String get stageReminderKey => 'Tonart';
+
+  @override
+  String get stageReminderCapo => 'Capo';
+
+  @override
+  String get stageReminderTempo => 'Tempo';
+
+  @override
+  String get stageReminderStart => 'Los';
+
+  @override
   String get chordDiagramsTitle => 'Akkord-Diagramme';
 
   @override

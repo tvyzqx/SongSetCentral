@@ -950,6 +950,36 @@ abstract class AppLocalizations {
   /// **'Brightness boost'**
   String get stageBrightnessBoost;
 
+  /// No description provided for @stageReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get stageReminderTitle;
+
+  /// No description provided for @stageReminderKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Key'**
+  String get stageReminderKey;
+
+  /// No description provided for @stageReminderCapo.
+  ///
+  /// In en, this message translates to:
+  /// **'Capo'**
+  String get stageReminderCapo;
+
+  /// No description provided for @stageReminderTempo.
+  ///
+  /// In en, this message translates to:
+  /// **'Tempo'**
+  String get stageReminderTempo;
+
+  /// No description provided for @stageReminderStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get stageReminderStart;
+
   /// No description provided for @chordDiagramsTitle.
   ///
   /// In en, this message translates to:

@@ -163,6 +163,11 @@
   "settingsViewLogs": "View logs",
 
   "stageBrightnessBoost": "Brightness boost",
+  "stageReminderTitle": "Up next",
+  "stageReminderKey": "Key",
+  "stageReminderCapo": "Capo",
+  "stageReminderTempo": "Tempo",
+  "stageReminderStart": "Start",
 
   "chordDiagramsTitle": "Chord diagrams",
   "chordDiagramsShow": "Show chord diagrams",

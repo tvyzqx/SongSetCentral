@@ -441,6 +441,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stageBrightnessBoost => 'Brightness boost';
 
   @override
+  String get stageReminderTitle => 'Up next';
+
+  @override
+  String get stageReminderKey => 'Key';
+
+  @override
+  String get stageReminderCapo => 'Capo';
+
+  @override
+  String get stageReminderTempo => 'Tempo';
+
+  @override
+  String get stageReminderStart => 'Start';
+
+  @override
   String get chordDiagramsTitle => 'Chord diagrams';
 
   @override

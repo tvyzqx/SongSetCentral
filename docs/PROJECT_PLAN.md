@@ -279,9 +279,11 @@ Each table includes `SyncColumns`. Core entities:
 - [~] Event documents (run sheets, stage plans, PDFs) — setlist run-sheet PDF
   export shipped (`features/setlists/data/setlist_export.dart`); stage plans and
   event-document attachments still pending
-- [ ] Rehearsal planning (agenda, song selection, goals)
-- [ ] Rehearsal follow-up (insights, tasks, open points)
-- [ ] Task management (assignable to-dos)
+- [x] Rehearsal planning (agenda, song selection, goals)
+- [~] Rehearsal follow-up (insights, tasks, open points) — follow-up note field
+  + checkable to-dos shipped; richer post-rehearsal insights still open
+- [~] Task management (assignable to-dos) — rehearsal-scoped to-dos done
+  (`workspace_tasks`); assignee picker arrives with Phase-6 workspaces
 - [ ] Availability polls
 - [~] Calendar integration (ICS / system / Google) — ICS (RFC 5545) export
   shipped: per-event "Add to calendar" + "Export calendar (.ics)" for the whole
@@ -334,6 +336,31 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-06
+
+**Rehearsal planning ✅ (2026-06-06, session 11)**
+- New `features/rehearsals/` feature (Phase 7), built on the existing
+  `rehearsals` + `workspace_tasks` tables — no schema change.
+- Pure `data/rehearsal_plan.dart` (`RehearsalProgress`, `rehearsalProgress`,
+  `isTaskDone`, `toggledTaskStatus`) — dependency-free completion maths. +6 tests.
+- `RehearsalRepository` (offline-first): watch/create/update/delete rehearsals
+  (title, schedule, agenda, goals, follow-up) plus the song selection and
+  to-dos stored as `workspace_tasks` scoped by `rehearsalId` — a task carrying a
+  `songId` is a repertoire item, one without is a plain to-do. `addSong`,
+  `addTask`, `setTaskStatus`, `removeTask`; delete also tidies the rehearsal's
+  tasks. Family providers for rehearsal + tasks.
+- `rehearsals_screen.dart`: list (schedule subtitle + done/total chip), create
+  FAB, delete-with-confirm. Reachable from the Collaborate app bar
+  (`/collaborate/rehearsals`) next to setlists/events.
+- `rehearsal_detail_screen.dart`: header (title + full date), a PLAN card
+  (agenda/goals/follow-up display with empty hint), and a combined tasks card —
+  REPERTOIRE (multi-select song picker, check-off, swipe/× remove) + TO-DOS
+  (inline add field, check-off, remove) with a live progress bar from the pure
+  helper. `rehearsal_edit_screen.dart`: full-screen form (title, date+time
+  picker, agenda/goals/follow-up multiline).
+- l10n DE/EN. `flutter analyze` clean, **173 tests** (repos follow the untested
+  events/setlists pattern; pure plan logic covered).
+- Next Phase 7 candidates: availability polls, richer rehearsal follow-up,
+  task assignees (needs Phase-6 workspaces).
 
 **ICS calendar export ✅ (2026-06-06, session 10)**
 - Pure `core/calendar/ics.dart` (RFC 5545, no Flutter/drift deps): `IcsEvent`

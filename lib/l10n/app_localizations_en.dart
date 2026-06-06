@@ -834,4 +834,82 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setlistExportRunSheet => 'Export run sheet (PDF)';
+
+  @override
+  String get rehearsalsTitle => 'Rehearsals';
+
+  @override
+  String get rehearsalCreate => 'New rehearsal';
+
+  @override
+  String get rehearsalsEmptyTitle => 'No rehearsals yet';
+
+  @override
+  String get rehearsalsEmptyMessage =>
+      'Plan a rehearsal with an agenda, goals, a song selection and to-dos.';
+
+  @override
+  String get rehearsalDelete => 'Delete';
+
+  @override
+  String get rehearsalDeleteTitle => 'Delete rehearsal?';
+
+  @override
+  String rehearsalDeleteBody(String name) {
+    return '“$name” and its tasks will be removed.';
+  }
+
+  @override
+  String get rehearsalTitleLabel => 'Title';
+
+  @override
+  String get rehearsalNoSchedule => 'No date set';
+
+  @override
+  String get rehearsalEdit => 'Edit rehearsal';
+
+  @override
+  String get rehearsalScheduleLabel => 'Date & time';
+
+  @override
+  String get rehearsalAgendaLabel => 'Agenda';
+
+  @override
+  String get rehearsalGoalsLabel => 'Goals';
+
+  @override
+  String get rehearsalFollowUpLabel => 'Follow-up';
+
+  @override
+  String get rehearsalPlanHeading => 'PLAN';
+
+  @override
+  String get rehearsalPlanEmpty =>
+      'No agenda, goals or follow-up yet. Tap edit to add them.';
+
+  @override
+  String get rehearsalRepertoireHeading => 'REPERTOIRE';
+
+  @override
+  String get rehearsalAddSongs => 'Add songs';
+
+  @override
+  String get rehearsalRepertoireEmpty => 'No songs selected yet.';
+
+  @override
+  String get rehearsalTasksHeading => 'TO-DOS';
+
+  @override
+  String get rehearsalTasksEmpty => 'No to-dos yet.';
+
+  @override
+  String get rehearsalRemoveTask => 'Remove';
+
+  @override
+  String get rehearsalAddTaskHint => 'Add a to-do';
+
+  @override
+  String rehearsalProgress(int done, int total) {
+    return '$done/$total done';
+  }
 }

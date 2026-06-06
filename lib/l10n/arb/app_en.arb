@@ -311,5 +311,38 @@
   "@setlistKeyJumpWarning": {
     "placeholders": { "distance": { "type": "int" } }
   },
-  "setlistExportRunSheet": "Export run sheet (PDF)"
+  "setlistExportRunSheet": "Export run sheet (PDF)",
+  "rehearsalsTitle": "Rehearsals",
+  "rehearsalCreate": "New rehearsal",
+  "rehearsalsEmptyTitle": "No rehearsals yet",
+  "rehearsalsEmptyMessage": "Plan a rehearsal with an agenda, goals, a song selection and to-dos.",
+  "rehearsalDelete": "Delete",
+  "rehearsalDeleteTitle": "Delete rehearsal?",
+  "rehearsalDeleteBody": "“{name}” and its tasks will be removed.",
+  "@rehearsalDeleteBody": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "rehearsalTitleLabel": "Title",
+  "rehearsalNoSchedule": "No date set",
+  "rehearsalEdit": "Edit rehearsal",
+  "rehearsalScheduleLabel": "Date & time",
+  "rehearsalAgendaLabel": "Agenda",
+  "rehearsalGoalsLabel": "Goals",
+  "rehearsalFollowUpLabel": "Follow-up",
+  "rehearsalPlanHeading": "PLAN",
+  "rehearsalPlanEmpty": "No agenda, goals or follow-up yet. Tap edit to add them.",
+  "rehearsalRepertoireHeading": "REPERTOIRE",
+  "rehearsalAddSongs": "Add songs",
+  "rehearsalRepertoireEmpty": "No songs selected yet.",
+  "rehearsalTasksHeading": "TO-DOS",
+  "rehearsalTasksEmpty": "No to-dos yet.",
+  "rehearsalRemoveTask": "Remove",
+  "rehearsalAddTaskHint": "Add a to-do",
+  "rehearsalProgress": "{done}/{total} done",
+  "@rehearsalProgress": {
+    "placeholders": {
+      "done": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  }
 }

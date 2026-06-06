@@ -18,6 +18,11 @@ class WorkspacesScreen extends ConsumerWidget {
         title: Text(l10n.collaborateTitle),
         actions: [
           IconButton(
+            tooltip: l10n.rehearsalsTitle,
+            icon: const Icon(LucideIcons.clipboardList),
+            onPressed: () => context.push('/collaborate/rehearsals'),
+          ),
+          IconButton(
             tooltip: l10n.setlistsTitle,
             icon: const Icon(LucideIcons.listMusic),
             onPressed: () => context.push('/collaborate/setlists'),

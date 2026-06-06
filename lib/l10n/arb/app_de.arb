@@ -311,5 +311,38 @@
   "@setlistKeyJumpWarning": {
     "placeholders": { "distance": { "type": "int" } }
   },
-  "setlistExportRunSheet": "Ablaufplan exportieren (PDF)"
+  "setlistExportRunSheet": "Ablaufplan exportieren (PDF)",
+  "rehearsalsTitle": "Proben",
+  "rehearsalCreate": "Neue Probe",
+  "rehearsalsEmptyTitle": "Noch keine Proben",
+  "rehearsalsEmptyMessage": "Plane eine Probe mit Agenda, Zielen, Songauswahl und To-dos.",
+  "rehearsalDelete": "Löschen",
+  "rehearsalDeleteTitle": "Probe löschen?",
+  "rehearsalDeleteBody": "„{name}“ und ihre Aufgaben werden entfernt.",
+  "@rehearsalDeleteBody": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "rehearsalTitleLabel": "Titel",
+  "rehearsalNoSchedule": "Kein Termin festgelegt",
+  "rehearsalEdit": "Probe bearbeiten",
+  "rehearsalScheduleLabel": "Datum & Uhrzeit",
+  "rehearsalAgendaLabel": "Agenda",
+  "rehearsalGoalsLabel": "Ziele",
+  "rehearsalFollowUpLabel": "Nachbereitung",
+  "rehearsalPlanHeading": "PLAN",
+  "rehearsalPlanEmpty": "Noch keine Agenda, Ziele oder Nachbereitung. Zum Hinzufügen auf Bearbeiten tippen.",
+  "rehearsalRepertoireHeading": "REPERTOIRE",
+  "rehearsalAddSongs": "Songs hinzufügen",
+  "rehearsalRepertoireEmpty": "Noch keine Songs ausgewählt.",
+  "rehearsalTasksHeading": "TO-DOS",
+  "rehearsalTasksEmpty": "Noch keine To-dos.",
+  "rehearsalRemoveTask": "Entfernen",
+  "rehearsalAddTaskHint": "To-do hinzufügen",
+  "rehearsalProgress": "{done}/{total} erledigt",
+  "@rehearsalProgress": {
+    "placeholders": {
+      "done": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  }
 }

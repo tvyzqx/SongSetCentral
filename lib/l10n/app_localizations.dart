@@ -1669,6 +1669,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Export run sheet (PDF)'**
   String get setlistExportRunSheet;
+
+  /// No description provided for @rehearsalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rehearsals'**
+  String get rehearsalsTitle;
+
+  /// No description provided for @rehearsalCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'New rehearsal'**
+  String get rehearsalCreate;
+
+  /// No description provided for @rehearsalsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No rehearsals yet'**
+  String get rehearsalsEmptyTitle;
+
+  /// No description provided for @rehearsalsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a rehearsal with an agenda, goals, a song selection and to-dos.'**
+  String get rehearsalsEmptyMessage;
+
+  /// No description provided for @rehearsalDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get rehearsalDelete;
+
+  /// No description provided for @rehearsalDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete rehearsal?'**
+  String get rehearsalDeleteTitle;
+
+  /// No description provided for @rehearsalDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” and its tasks will be removed.'**
+  String rehearsalDeleteBody(String name);
+
+  /// No description provided for @rehearsalTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get rehearsalTitleLabel;
+
+  /// No description provided for @rehearsalNoSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'No date set'**
+  String get rehearsalNoSchedule;
+
+  /// No description provided for @rehearsalEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit rehearsal'**
+  String get rehearsalEdit;
+
+  /// No description provided for @rehearsalScheduleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date & time'**
+  String get rehearsalScheduleLabel;
+
+  /// No description provided for @rehearsalAgendaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Agenda'**
+  String get rehearsalAgendaLabel;
+
+  /// No description provided for @rehearsalGoalsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get rehearsalGoalsLabel;
+
+  /// No description provided for @rehearsalFollowUpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up'**
+  String get rehearsalFollowUpLabel;
+
+  /// No description provided for @rehearsalPlanHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'PLAN'**
+  String get rehearsalPlanHeading;
+
+  /// No description provided for @rehearsalPlanEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No agenda, goals or follow-up yet. Tap edit to add them.'**
+  String get rehearsalPlanEmpty;
+
+  /// No description provided for @rehearsalRepertoireHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'REPERTOIRE'**
+  String get rehearsalRepertoireHeading;
+
+  /// No description provided for @rehearsalAddSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'Add songs'**
+  String get rehearsalAddSongs;
+
+  /// No description provided for @rehearsalRepertoireEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No songs selected yet.'**
+  String get rehearsalRepertoireEmpty;
+
+  /// No description provided for @rehearsalTasksHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'TO-DOS'**
+  String get rehearsalTasksHeading;
+
+  /// No description provided for @rehearsalTasksEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No to-dos yet.'**
+  String get rehearsalTasksEmpty;
+
+  /// No description provided for @rehearsalRemoveTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get rehearsalRemoveTask;
+
+  /// No description provided for @rehearsalAddTaskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a to-do'**
+  String get rehearsalAddTaskHint;
+
+  /// No description provided for @rehearsalProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{total} done'**
+  String rehearsalProgress(int done, int total);
 }
 
 class _AppLocalizationsDelegate

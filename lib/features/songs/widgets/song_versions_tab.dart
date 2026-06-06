@@ -30,8 +30,8 @@ class SongVersionsTab extends ConsumerWidget {
         label: Text(l10n.versionNew),
       ),
       body: versionsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('$e')),
+        loading: () => const LoadingState(),
+        error: (_, _) => const ErrorState(),
         data: (versions) {
           if (versions.isEmpty) {
             return EmptyState(
@@ -93,6 +93,7 @@ class SongVersionsTab extends ConsumerWidget {
                         child: Text(l10n.versionMakeActive),
                       ),
                     IconButton(
+                      tooltip: context.l10n.a11yDelete,
                       icon: const Icon(LucideIcons.trash2, size: 18),
                       onPressed: () =>
                           ref.read(songRepositoryProvider).deleteVersion(v.id),

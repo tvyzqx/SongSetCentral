@@ -29,8 +29,8 @@ class SetlistsScreen extends ConsumerWidget {
         label: Text(l10n.setlistCreate),
       ),
       body: setlistsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('$e')),
+        loading: () => const LoadingState(),
+        error: (_, _) => const ErrorState(),
         data: (setlists) {
           if (setlists.isEmpty) {
             return EmptyState(

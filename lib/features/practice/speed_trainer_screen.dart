@@ -212,6 +212,7 @@ class _StepperRow extends StatelessWidget {
           children: [
             Expanded(child: Text(label)),
             IconButton(
+              tooltip: context.l10n.a11yDecrease,
               onPressed: enabled ? () => onChanged(value - step) : null,
               icon: const Icon(LucideIcons.minus, size: 18),
             ),
@@ -225,6 +226,7 @@ class _StepperRow extends StatelessWidget {
               ),
             ),
             IconButton(
+              tooltip: context.l10n.a11yIncrease,
               onPressed: enabled ? () => onChanged(value + step) : null,
               icon: const Icon(LucideIcons.plus, size: 18),
             ),

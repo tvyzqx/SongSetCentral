@@ -38,8 +38,8 @@ class SongAttachmentsTab extends ConsumerWidget {
         label: Text(l10n.attachmentAdd),
       ),
       body: attachmentsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('$e')),
+        loading: () => const LoadingState(),
+        error: (_, _) => const ErrorState(),
         data: (items) {
           if (items.isEmpty) {
             return EmptyState(
@@ -103,6 +103,7 @@ class SongAttachmentsTab extends ConsumerWidget {
                             ),
                           ),
                         IconButton(
+                          tooltip: context.l10n.a11yDelete,
                           icon: const Icon(LucideIcons.trash2, size: 18),
                           onPressed: () => ref
                               .read(songRepositoryProvider)

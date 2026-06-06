@@ -106,6 +106,7 @@ class _TempoDisplay extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             IconButton.filledTonal(
+              tooltip: context.l10n.a11yDecrease,
               onPressed: () => engine.bpm = engine.bpm - 1,
               icon: const Icon(LucideIcons.minus),
             ),
@@ -118,6 +119,7 @@ class _TempoDisplay extends StatelessWidget {
             ),
             const SizedBox(width: AppTokens.space16),
             IconButton.filledTonal(
+              tooltip: context.l10n.a11yIncrease,
               onPressed: () => engine.bpm = engine.bpm + 1,
               icon: const Icon(LucideIcons.plus),
             ),
@@ -236,6 +238,7 @@ class _BeatsPerBarSelector extends StatelessWidget {
         children: [
           Expanded(child: Text(l10n.metronomeBeatsPerBar)),
           IconButton(
+            tooltip: l10n.a11yDecrease,
             onPressed: () => engine.beatsPerBar = engine.beatsPerBar - 1,
             icon: const Icon(LucideIcons.minus, size: 18),
           ),
@@ -245,6 +248,7 @@ class _BeatsPerBarSelector extends StatelessWidget {
                   .titleMedium
                   ?.copyWith(fontWeight: FontWeight.w700)),
           IconButton(
+            tooltip: l10n.a11yIncrease,
             onPressed: () => engine.beatsPerBar = engine.beatsPerBar + 1,
             icon: const Icon(LucideIcons.plus, size: 18),
           ),

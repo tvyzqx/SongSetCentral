@@ -78,8 +78,8 @@ class SongsScreen extends ConsumerWidget {
           const TagFilterBar(),
           Expanded(
             child: songsAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('$e')),
+              loading: () => const LoadingState(),
+              error: (_, _) => const ErrorState(),
               data: (songs) {
                 if (songs.isEmpty) {
                   final searching =
@@ -471,6 +471,7 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
           suffixIcon: _controller.text.isEmpty
               ? null
               : IconButton(
+                  tooltip: context.l10n.a11yClearSearch,
                   icon: const Icon(LucideIcons.x, size: 18),
                   onPressed: () {
                     _controller.clear();

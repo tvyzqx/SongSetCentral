@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/calendar/ics.dart';
 import 'package:songsetcentral/core/notifications/notification_service.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
@@ -63,8 +64,8 @@ class EventDetailScreen extends ConsumerWidget {
         ],
       ),
       body: eventAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('$e')),
+        loading: () => const LoadingState(),
+        error: (_, _) => const ErrorState(),
         data: (event) {
           if (event == null) {
             return Center(child: Text(l10n.eventsEmptyTitle));
@@ -367,9 +368,9 @@ class _SetlistsCard extends ConsumerWidget {
           setlistsAsync.when(
             loading: () => const Padding(
               padding: EdgeInsets.all(AppTokens.space8),
-              child: Center(child: CircularProgressIndicator()),
+              child: LoadingState(),
             ),
-            error: (e, _) => Text('$e'),
+            error: (_, _) => const ErrorState(),
             data: (setlists) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

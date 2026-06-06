@@ -720,6 +720,63 @@ class AppLocalizationsDe extends AppLocalizations {
   String get save => 'Speichern';
 
   @override
+  String get commonLoading => 'Wird geladen…';
+
+  @override
+  String get commonErrorTitle => 'Etwas ist schiefgelaufen';
+
+  @override
+  String get commonErrorMessage => 'Bitte versuche es erneut.';
+
+  @override
+  String get commonRetry => 'Erneut versuchen';
+
+  @override
+  String get a11yClose => 'Schließen';
+
+  @override
+  String get a11yClearSearch => 'Suche löschen';
+
+  @override
+  String get a11yClear => 'Löschen';
+
+  @override
+  String get a11yRemove => 'Entfernen';
+
+  @override
+  String get a11yDelete => 'Löschen';
+
+  @override
+  String get a11yEdit => 'Bearbeiten';
+
+  @override
+  String get a11yAdd => 'Hinzufügen';
+
+  @override
+  String get a11yIncrease => 'Erhöhen';
+
+  @override
+  String get a11yDecrease => 'Verringern';
+
+  @override
+  String get a11yTransposeUp => 'Höher transponieren';
+
+  @override
+  String get a11yTransposeDown => 'Tiefer transponieren';
+
+  @override
+  String get a11yToggleFavorite => 'Favorit umschalten';
+
+  @override
+  String get a11yPlay => 'Abspielen';
+
+  @override
+  String get a11yPause => 'Pause';
+
+  @override
+  String get a11yDifficulty => 'Schwierigkeit festlegen';
+
+  @override
   String get practiceStartSession => 'Session starten';
 
   @override

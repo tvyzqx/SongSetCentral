@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
@@ -29,8 +30,8 @@ class PollDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(pollAsync.value?.title ?? l10n.pollsTitle)),
       body: pollAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('$e')),
+        loading: () => const LoadingState(),
+        error: (_, _) => const ErrorState(),
         data: (poll) {
           if (poll == null) {
             return Center(child: Text(l10n.pollsEmptyTitle));

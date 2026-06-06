@@ -300,6 +300,7 @@ class _SessionTile extends StatelessWidget {
               ),
             ),
             IconButton(
+              tooltip: context.l10n.a11yDelete,
               onPressed: onDelete,
               icon: Icon(LucideIcons.trash2,
                   size: 18, color: context.palette.muted),

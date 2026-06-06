@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/music/setlist_analysis.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
@@ -64,8 +65,8 @@ class SetlistBuilderScreen extends ConsumerWidget {
         label: Text(l10n.setlistAddSong),
       ),
       body: itemsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('$e')),
+        loading: () => const LoadingState(),
+        error: (_, _) => const ErrorState(),
         data: (items) {
           final songs = songsAsync.value ?? const <Song>[];
           final byId = {for (final s in songs) s.id: s};
@@ -511,9 +512,8 @@ class _SongPickerSheetState extends ConsumerState<_SongPickerSheet> {
             ),
             Expanded(
               child: songsAsync.when(
-                loading: () =>
-                    const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(child: Text('$e')),
+                loading: () => const LoadingState(),
+                error: (_, _) => const ErrorState(),
                 data: (songs) {
                   final filtered = _query.isEmpty
                       ? songs

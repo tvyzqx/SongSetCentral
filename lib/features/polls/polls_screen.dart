@@ -30,8 +30,8 @@ class PollsScreen extends ConsumerWidget {
         label: Text(l10n.pollCreate),
       ),
       body: pollsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('$e')),
+        loading: () => const LoadingState(),
+        error: (_, _) => const ErrorState(),
         data: (polls) {
           if (polls.isEmpty) {
             return EmptyState(

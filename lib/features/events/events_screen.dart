@@ -71,8 +71,8 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
         label: Text(l10n.eventAdd),
       ),
       body: eventsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('$e')),
+        loading: () => const LoadingState(),
+        error: (_, _) => const ErrorState(),
         data: (events) {
           final dayEvents =
               events.where((e) => isSameDay(e.startsAt, _selectedDay)).toList();
@@ -244,6 +244,7 @@ class _EventTile extends ConsumerWidget {
             ),
           ),
           IconButton(
+            tooltip: context.l10n.a11yDelete,
             icon: const Icon(LucideIcons.trash2, size: 18),
             onPressed: () {
               ref.read(eventsRepositoryProvider).deleteEvent(event.id);

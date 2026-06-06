@@ -331,9 +331,11 @@ Each table includes `SyncColumns`. Core entities:
 ### Phase 10 — Polish, QA & Release  `[ ]`
 - [~] Accessibility pass (dyslexia font, large text, contrast, screen reader)
   — readable font (Lexend), app-wide text scale, high-contrast theme and
-  reduce-motion all shipped (persisted, applied app-wide); dedicated
-  screen-reader/semantics audit still pending
-- [ ] Empty/loading/error states everywhere
+  reduce-motion all shipped (persisted, applied app-wide); screen-reader pass
+  begun: tooltip/semantics labels added to every icon-only button
+- [x] Empty/loading/error states everywhere — shared `LoadingState` (with a
+  screen-reader label) + `ErrorState` (friendly, never leaks exception text)
+  now back every `AsyncValue.when`; list empty states already via `EmptyState`
 - [ ] Animations & transitions polish
 - [ ] Tests (unit: parsers/engines; widget: key screens)
 - [ ] App icons + splash (`flutter_launcher_icons`, `flutter_native_splash`)
@@ -356,6 +358,21 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-06
+
+**Loading/error states + icon-button semantics ✅ (2026-06-06, session 13)**
+- Phase 10 polish — no schema change. Two shared widgets in
+  `core/widgets/empty_state.dart`: `LoadingState` (centred spinner with an
+  optional message + a `Semantics` live-region label so screen readers announce
+  loading) and `ErrorState` (warning icon + localized title/message, optional
+  retry — never surfaces raw `'$e'` exception text). Both now back **every**
+  `AsyncValue.when` across songs/practice/events/setlists/rehearsals/polls
+  (~21 call sites, incl. Scaffold/Padding-wrapped variants + the loop player's
+  ready gate). Generic l10n `common*` keys (DE/EN).
+- Screen-reader semantics: swept all icon-only buttons (25 sites) and added
+  `tooltip:` labels (Flutter surfaces tooltips as semantics labels) via a new
+  reusable `a11y*` l10n set (close/clear/remove/delete/edit/add/increase/
+  decrease/transpose/favorite/play/pause/difficulty). Stage's `_roundButton`
+  gained a required tooltip param. analyze clean, **261 tests**.
 
 **Accessibility pass (font / text scale / contrast / motion) ✅ (2026-06-06, session 13)**
 - Phase 10 — no schema change. Pure `core/accessibility/accessibility_settings.dart`

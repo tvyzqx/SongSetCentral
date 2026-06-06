@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/music/chord.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
@@ -43,8 +44,8 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
     final songAsync = ref.watch(songProvider(widget.songId));
 
     return songAsync.when(
-      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (e, _) => Scaffold(appBar: AppBar(), body: Center(child: Text('$e'))),
+      loading: () => const Scaffold(body: LoadingState()),
+      error: (_, _) => Scaffold(appBar: AppBar(), body: const ErrorState()),
       data: (song) {
         if (song == null) {
           return Scaffold(appBar: AppBar(), body: const SizedBox.shrink());
@@ -75,6 +76,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                       .setFavorite(song.id, !song.isFavorite),
                 ),
                 IconButton(
+                  tooltip: context.l10n.a11yEdit,
                   icon: const Icon(LucideIcons.pencil),
                   onPressed: () => context.push('/songs/${song.id}/edit'),
                 ),
@@ -333,6 +335,7 @@ class _Toolbar extends StatelessWidget {
                 Text(l10n.songTranspose,
                     style: theme.textTheme.bodySmall),
                 IconButton.filledTonal(
+                  tooltip: context.l10n.a11yTransposeDown,
                   visualDensity: VisualDensity.compact,
                   onPressed: () => onTranspose(-1),
                   icon: const Icon(LucideIcons.minus, size: 16),
@@ -344,6 +347,7 @@ class _Toolbar extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
                 IconButton.filledTonal(
+                  tooltip: context.l10n.a11yTransposeUp,
                   visualDensity: VisualDensity.compact,
                   onPressed: () => onTranspose(1),
                   icon: const Icon(LucideIcons.plus, size: 16),

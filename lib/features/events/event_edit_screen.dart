@@ -258,6 +258,7 @@ class _DateTimeTile extends StatelessWidget {
       trailing: onClear == null
           ? const Icon(LucideIcons.chevronRight, size: 18)
           : IconButton(
+              tooltip: context.l10n.a11yClear,
               icon: const Icon(LucideIcons.x, size: 18),
               onPressed: onClear,
             ),

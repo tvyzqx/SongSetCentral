@@ -717,6 +717,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String get save => 'Save';
 
   @override
+  String get commonLoading => 'Loading…';
+
+  @override
+  String get commonErrorTitle => 'Something went wrong';
+
+  @override
+  String get commonErrorMessage => 'Please try again.';
+
+  @override
+  String get commonRetry => 'Retry';
+
+  @override
+  String get a11yClose => 'Close';
+
+  @override
+  String get a11yClearSearch => 'Clear search';
+
+  @override
+  String get a11yClear => 'Clear';
+
+  @override
+  String get a11yRemove => 'Remove';
+
+  @override
+  String get a11yDelete => 'Delete';
+
+  @override
+  String get a11yEdit => 'Edit';
+
+  @override
+  String get a11yAdd => 'Add';
+
+  @override
+  String get a11yIncrease => 'Increase';
+
+  @override
+  String get a11yDecrease => 'Decrease';
+
+  @override
+  String get a11yTransposeUp => 'Transpose up';
+
+  @override
+  String get a11yTransposeDown => 'Transpose down';
+
+  @override
+  String get a11yToggleFavorite => 'Toggle favourite';
+
+  @override
+  String get a11yPlay => 'Play';
+
+  @override
+  String get a11yPause => 'Pause';
+
+  @override
+  String get a11yDifficulty => 'Set difficulty';
+
+  @override
   String get practiceStartSession => 'Start a session';
 
   @override

@@ -190,6 +190,7 @@ class _IntonationTrainerScreenState
       child: Row(
         children: [
           IconButton.filledTonal(
+            tooltip: context.l10n.a11yDecrease,
             onPressed:
                 _targetMidi > _minMidi ? () => _stepTarget(-1) : null,
             icon: const Icon(LucideIcons.minus),
@@ -211,6 +212,7 @@ class _IntonationTrainerScreenState
             ),
           ),
           IconButton.filledTonal(
+            tooltip: context.l10n.a11yIncrease,
             onPressed:
                 _targetMidi < _maxMidi ? () => _stepTarget(1) : null,
             icon: const Icon(LucideIcons.plus),

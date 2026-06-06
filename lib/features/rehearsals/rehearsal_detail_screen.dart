@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
@@ -48,8 +49,8 @@ class RehearsalDetailScreen extends ConsumerWidget {
         ],
       ),
       body: rehearsalAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('$e')),
+        loading: () => const LoadingState(),
+        error: (_, _) => const ErrorState(),
         data: (rehearsal) {
           if (rehearsal == null) {
             return Center(child: Text(l10n.rehearsalsEmptyTitle));
@@ -191,9 +192,9 @@ class _TasksCard extends ConsumerWidget {
       child: tasksAsync.when(
         loading: () => const Padding(
           padding: EdgeInsets.all(AppTokens.space16),
-          child: Center(child: CircularProgressIndicator()),
+          child: LoadingState(),
         ),
-        error: (e, _) => Text('$e'),
+        error: (_, _) => const ErrorState(),
         data: (tasks) {
           final songs = tasks.where((t) => t.songId != null).toList();
           final todos = tasks.where((t) => t.songId == null).toList();
@@ -420,6 +421,7 @@ class _AddTaskFieldState extends ConsumerState<_AddTaskField> {
             ),
           ),
           IconButton(
+            tooltip: context.l10n.a11yAdd,
             icon: const Icon(LucideIcons.plus, size: 18),
             onPressed: _submit,
           ),
@@ -476,9 +478,8 @@ class _SongPickerSheetState extends ConsumerState<_SongPickerSheet> {
             ),
             Expanded(
               child: songsAsync.when(
-                loading: () =>
-                    const Center(child: CircularProgressIndicator()),
-                error: (e, _) => Center(child: Text('$e')),
+                loading: () => const LoadingState(),
+                error: (_, _) => const ErrorState(),
                 data: (songs) {
                   final filtered = _query.isEmpty
                       ? songs

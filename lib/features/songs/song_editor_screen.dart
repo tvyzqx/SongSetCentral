@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/app_database.dart';
@@ -100,10 +101,8 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     final songAsync = ref.watch(songProvider(widget.songId));
 
     return songAsync.when(
-      loading: () => const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      ),
-      error: (e, _) => Scaffold(body: Center(child: Text('$e'))),
+      loading: () => const Scaffold(body: LoadingState()),
+      error: (_, _) => const Scaffold(body: ErrorState()),
       data: (song) {
         if (song == null) {
           return Scaffold(
@@ -328,6 +327,7 @@ class _DifficultyPicker extends StatelessWidget {
         const Spacer(),
         for (var i = 1; i <= 5; i++)
           IconButton(
+            tooltip: context.l10n.a11yDifficulty,
             visualDensity: VisualDensity.compact,
             onPressed: () => onChanged(i == value ? 0 : i),
             icon: Icon(

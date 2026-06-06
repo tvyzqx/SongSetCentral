@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/l10n/l10n.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
@@ -83,6 +84,7 @@ class SongCard extends StatelessWidget {
             ),
           ),
           IconButton(
+            tooltip: context.l10n.a11yToggleFavorite,
             onPressed: onToggleFavorite,
             icon: Icon(
               LucideIcons.heart,

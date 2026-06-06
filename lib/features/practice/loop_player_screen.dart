@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/logging/app_logger.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
@@ -143,7 +144,7 @@ class _LoopPlayerScreenState extends ConsumerState<LoopPlayerScreen> {
               ),
             )
           : !_ready
-              ? const Center(child: CircularProgressIndicator())
+              ? const LoadingState()
               : ListView(
                   padding: AppTokens.pagePadding,
                   children: [
@@ -178,6 +179,9 @@ class _LoopPlayerScreenState extends ConsumerState<LoopPlayerScreen> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               IconButton.filled(
+                                tooltip: playing
+                                    ? context.l10n.a11yPause
+                                    : context.l10n.a11yPlay,
                                 iconSize: 28,
                                 onPressed: _toggle,
                                 icon: Icon(playing
@@ -390,6 +394,7 @@ class _SavedLoops extends ConsumerWidget {
                 ),
                 onTap: () => onLoad(m),
                 trailing: IconButton(
+                  tooltip: context.l10n.a11yDelete,
                   icon: Icon(LucideIcons.trash2,
                       size: 18, color: context.palette.muted),
                   onPressed: () =>

@@ -31,8 +31,8 @@ class SongCommentsTab extends ConsumerWidget {
         label: Text(l10n.commentAdd),
       ),
       body: commentsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('$e')),
+        loading: () => const LoadingState(),
+        error: (_, _) => const ErrorState(),
         data: (comments) {
           if (comments.isEmpty) {
             return EmptyState(
@@ -127,6 +127,7 @@ class _CommentCard extends ConsumerWidget {
                 ),
               ),
               IconButton(
+                tooltip: context.l10n.a11yDelete,
                 visualDensity: VisualDensity.compact,
                 icon: const Icon(LucideIcons.trash2, size: 18),
                 onPressed: () => repo.deleteComment(comment.id),

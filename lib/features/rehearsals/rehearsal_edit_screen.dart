@@ -115,6 +115,7 @@ class _RehearsalEditScreenState extends ConsumerState<RehearsalEditScreen> {
             trailing: _startsAt == null
                 ? const Icon(LucideIcons.chevronRight, size: 18)
                 : IconButton(
+                    tooltip: context.l10n.a11yClear,
                     icon: const Icon(LucideIcons.x, size: 18),
                     onPressed: () => setState(() => _startsAt = null),
                   ),

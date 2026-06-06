@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/device/stage_brightness.dart';
 import 'package:songsetcentral/core/music/chord.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
@@ -224,7 +225,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
         backgroundColor: AppColorsStage.background,
         body: SafeArea(
           child: songAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const LoadingState(),
             error: (e, _) => Center(
               child: Text('$e',
                   style: const TextStyle(color: AppColorsStage.textStrong)),
@@ -448,6 +449,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
         child: Row(
           children: [
             IconButton(
+              tooltip: context.l10n.a11yClose,
               icon: const Icon(LucideIcons.x, color: AppColorsStage.textStrong),
               onPressed: () => Navigator.of(context).maybePop(),
             ),
@@ -504,6 +506,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
                 _roundButton(
                   LucideIcons.minus,
                   () => _adjustFont(-0.1),
+                  context.l10n.a11yDecrease,
                 ),
                 const SizedBox(width: AppTokens.space8),
                 Text(
@@ -514,6 +517,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
                 _roundButton(
                   LucideIcons.plus,
                   () => _adjustFont(0.1),
+                  context.l10n.a11yIncrease,
                 ),
                 const Spacer(),
                 FloatingActionButton(
@@ -599,8 +603,9 @@ class _StageScreenState extends ConsumerState<StageScreen>
     }
   }
 
-  Widget _roundButton(IconData icon, VoidCallback onTap) {
+  Widget _roundButton(IconData icon, VoidCallback onTap, String tooltip) {
     return IconButton.filledTonal(
+      tooltip: tooltip,
       visualDensity: VisualDensity.compact,
       icon: Icon(icon, color: AppColorsStage.textStrong, size: 18),
       onPressed: onTap,

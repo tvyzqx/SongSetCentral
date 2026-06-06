@@ -31,8 +31,8 @@ class RehearsalsScreen extends ConsumerWidget {
         label: Text(l10n.rehearsalCreate),
       ),
       body: rehearsalsAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('$e')),
+        loading: () => const LoadingState(),
+        error: (_, _) => const ErrorState(),
         data: (rehearsals) {
           if (rehearsals.isEmpty) {
             return EmptyState(

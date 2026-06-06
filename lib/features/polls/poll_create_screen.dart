@@ -120,6 +120,7 @@ class _PollCreateScreenState extends ConsumerState<PollCreateScreen> {
                     const Icon(LucideIcons.calendarClock, size: 18),
                 title: Text(DateFormat.yMMMEd().add_Hm().format(o.at)),
                 trailing: IconButton(
+                  tooltip: context.l10n.a11yRemove,
                   icon: const Icon(LucideIcons.x, size: 18),
                   onPressed: () => setState(() => _options.remove(o)),
                 ),

@@ -1472,6 +1472,120 @@ abstract class AppLocalizations {
   /// **'Save'**
   String get save;
 
+  /// No description provided for @commonLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get commonLoading;
+
+  /// No description provided for @commonErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get commonErrorTitle;
+
+  /// No description provided for @commonErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please try again.'**
+  String get commonErrorMessage;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get commonRetry;
+
+  /// No description provided for @a11yClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get a11yClose;
+
+  /// No description provided for @a11yClearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get a11yClearSearch;
+
+  /// No description provided for @a11yClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get a11yClear;
+
+  /// No description provided for @a11yRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get a11yRemove;
+
+  /// No description provided for @a11yDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get a11yDelete;
+
+  /// No description provided for @a11yEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get a11yEdit;
+
+  /// No description provided for @a11yAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get a11yAdd;
+
+  /// No description provided for @a11yIncrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase'**
+  String get a11yIncrease;
+
+  /// No description provided for @a11yDecrease.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrease'**
+  String get a11yDecrease;
+
+  /// No description provided for @a11yTransposeUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Transpose up'**
+  String get a11yTransposeUp;
+
+  /// No description provided for @a11yTransposeDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Transpose down'**
+  String get a11yTransposeDown;
+
+  /// No description provided for @a11yToggleFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle favourite'**
+  String get a11yToggleFavorite;
+
+  /// No description provided for @a11yPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get a11yPlay;
+
+  /// No description provided for @a11yPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get a11yPause;
+
+  /// No description provided for @a11yDifficulty.
+  ///
+  /// In en, this message translates to:
+  /// **'Set difficulty'**
+  String get a11yDifficulty;
+
   /// No description provided for @practiceStartSession.
   ///
   /// In en, this message translates to:

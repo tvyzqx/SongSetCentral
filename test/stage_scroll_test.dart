@@ -1,8 +1,43 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:songsetcentral/features/songs/stage_screen.dart';
 
 void main() {
+  group('pedalActionForKey', () {
+    test('forward keys (pedal / keyboard) turn the page down', () {
+      for (final k in [
+        LogicalKeyboardKey.arrowDown,
+        LogicalKeyboardKey.pageDown,
+        LogicalKeyboardKey.space,
+        LogicalKeyboardKey.audioVolumeUp,
+      ]) {
+        expect(pedalActionForKey(k), StagePedalAction.forward);
+      }
+    });
+
+    test('back keys turn the page up', () {
+      for (final k in [
+        LogicalKeyboardKey.arrowUp,
+        LogicalKeyboardKey.pageUp,
+        LogicalKeyboardKey.audioVolumeDown,
+      ]) {
+        expect(pedalActionForKey(k), StagePedalAction.back);
+      }
+    });
+
+    test('play keys toggle auto-scroll', () {
+      expect(pedalActionForKey(LogicalKeyboardKey.enter),
+          StagePedalAction.togglePlay);
+      expect(pedalActionForKey(LogicalKeyboardKey.keyP),
+          StagePedalAction.togglePlay);
+    });
+
+    test('unmapped keys do nothing', () {
+      expect(pedalActionForKey(LogicalKeyboardKey.keyZ), StagePedalAction.none);
+    });
+  });
+
   group('stageScrollSpeed', () {
     test('manual mode returns the dialed-in speed verbatim', () {
       final s = stageScrollSpeed(

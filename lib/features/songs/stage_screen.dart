@@ -58,6 +58,41 @@ double stageScrollSpeed({
   }
 }
 
+/// A page-turn intent from a Bluetooth foot-pedal or external keyboard.
+enum StagePedalAction { forward, back, togglePlay, none }
+
+final Set<LogicalKeyboardKey> _pedalForwardKeys = {
+  LogicalKeyboardKey.arrowDown,
+  LogicalKeyboardKey.arrowRight,
+  LogicalKeyboardKey.pageDown,
+  LogicalKeyboardKey.space,
+  LogicalKeyboardKey.audioVolumeUp,
+  LogicalKeyboardKey.mediaTrackNext,
+};
+final Set<LogicalKeyboardKey> _pedalBackKeys = {
+  LogicalKeyboardKey.arrowUp,
+  LogicalKeyboardKey.arrowLeft,
+  LogicalKeyboardKey.pageUp,
+  LogicalKeyboardKey.audioVolumeDown,
+  LogicalKeyboardKey.mediaTrackPrevious,
+};
+final Set<LogicalKeyboardKey> _pedalToggleKeys = {
+  LogicalKeyboardKey.enter,
+  LogicalKeyboardKey.mediaPlayPause,
+  LogicalKeyboardKey.keyP,
+};
+
+/// Maps a key to a stage action. Most BLE page-turn pedals (AirTurn, PageFlip,
+/// Coda) present to the OS as an HID keyboard, so handling key events covers
+/// both pedals and plain keyboards without guessing device-specific GATT
+/// profiles. Pure so the mapping is unit-testable.
+StagePedalAction pedalActionForKey(LogicalKeyboardKey key) {
+  if (_pedalForwardKeys.contains(key)) return StagePedalAction.forward;
+  if (_pedalBackKeys.contains(key)) return StagePedalAction.back;
+  if (_pedalToggleKeys.contains(key)) return StagePedalAction.togglePlay;
+  return StagePedalAction.none;
+}
+
 /// Full-screen performance view: OLED-black, high-contrast, large type, with
 /// hands-free auto-scroll and a keep-awake lock. Reuses [ChordProView] in its
 /// stage palette so the on-stage sheet matches the editor's rendering.
@@ -144,6 +179,36 @@ class _StageScreenState extends ConsumerState<StageScreen>
     setState(() => _fontScale = (_fontScale + delta).clamp(_minFont, _maxFont));
   }
 
+  /// Animates the sheet by [fraction] of the viewport (foot-pedal page turn).
+  void _pageBy(double fraction) {
+    if (!_scroll.hasClients) return;
+    final pos = _scroll.position;
+    final target =
+        (_scroll.offset + pos.viewportDimension * fraction).clamp(0.0, pos.maxScrollExtent);
+    _scroll.animateTo(
+      target,
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOut,
+    );
+  }
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    switch (pedalActionForKey(event.logicalKey)) {
+      case StagePedalAction.forward:
+        _pageBy(0.85);
+        return KeyEventResult.handled;
+      case StagePedalAction.back:
+        _pageBy(-0.85);
+        return KeyEventResult.handled;
+      case StagePedalAction.togglePlay:
+        _togglePlay();
+        return KeyEventResult.handled;
+      case StagePedalAction.none:
+        return KeyEventResult.ignored;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final songAsync = ref.watch(songProvider(widget.songId));
@@ -174,7 +239,10 @@ class _StageScreenState extends ConsumerState<StageScreen>
                   ? base
                   : base.transposed(widget.transpose);
 
-              return Stack(
+              return Focus(
+                autofocus: true,
+                onKeyEvent: _onKey,
+                child: Stack(
                 children: [
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
@@ -223,6 +291,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
                   if (_controlsVisible) _topBar(context, song.title),
                   if (_controlsVisible) _controls(),
                 ],
+                ),
               );
             },
           ),

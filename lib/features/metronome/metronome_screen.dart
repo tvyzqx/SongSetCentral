@@ -1,16 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/audio/metronome_engine.dart';
+import 'package:songsetcentral/core/audio/metronome_schedule.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
+/// Selected count-in length in bars (0 = off). Lives outside the engine so the
+/// choice persists across start/stop within a session.
+final metronomeCountInBarsProvider = StateProvider<int>((ref) => 0);
+
 /// Built-in metronome (Phase 5). Low-latency clicks via the SoLoud
-/// [MetronomeEngine]; tap-tempo, adjustable beats-per-bar and an animated beat
-/// indicator. Tempos can later be linked to a song/setlist.
+/// [MetronomeEngine]; tap-tempo, adjustable beats-per-bar, an optional count-in
+/// and an animated beat indicator. Tempos can later be linked to a song/setlist.
 class MetronomeScreen extends ConsumerWidget {
   const MetronomeScreen({super.key});
 
@@ -18,6 +24,7 @@ class MetronomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final engine = ref.watch(metronomeEngineProvider);
+    final countInBars = ref.watch(metronomeCountInBarsProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.metronomeTitle)),
@@ -28,7 +35,9 @@ class MetronomeScreen extends ConsumerWidget {
             padding: AppTokens.pagePadding,
             child: Column(
               children: [
-                _BeatRow(engine: engine),
+                engine.isCountingIn
+                    ? _CountInDisplay(remaining: engine.countInRemaining)
+                    : _BeatRow(engine: engine),
                 const SizedBox(height: AppTokens.space24),
                 _TempoDisplay(engine: engine),
                 const SizedBox(height: AppTokens.space12),
@@ -41,6 +50,12 @@ class MetronomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppTokens.space8),
                 _BeatsPerBarSelector(engine: engine),
+                const SizedBox(height: AppTokens.space8),
+                _CountInSelector(
+                  bars: countInBars,
+                  onChanged: (v) =>
+                      ref.read(metronomeCountInBarsProvider.notifier).state = v,
+                ),
                 const SizedBox(height: AppTokens.space24),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -52,7 +67,16 @@ class MetronomeScreen extends ConsumerWidget {
                     ),
                     const SizedBox(width: AppTokens.space16),
                     FloatingActionButton.large(
-                      onPressed: engine.toggle,
+                      onPressed: () {
+                        if (engine.isRunning) {
+                          engine.stop();
+                        } else {
+                          engine.start(
+                            countInBeats: countInBeats(
+                                countInBars, engine.beatsPerBar),
+                          );
+                        }
+                      },
                       child: Icon(
                         engine.isRunning ? LucideIcons.pause : LucideIcons.play,
                       ),
@@ -141,6 +165,60 @@ class _BeatRow extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Big lead-in countdown shown in place of the beat dots while counting in.
+class _CountInDisplay extends StatelessWidget {
+  const _CountInDisplay({required this.remaining});
+
+  final int remaining;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SizedBox(
+      height: 18,
+      child: Center(
+        child: Text(
+          '$remaining',
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+            color: theme.colorScheme.tertiary,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CountInSelector extends StatelessWidget {
+  const _CountInSelector({required this.bars, required this.onChanged});
+
+  final int bars;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return GlassCard(
+      child: Row(
+        children: [
+          Expanded(child: Text(l10n.metronomeCountIn)),
+          for (final option in const [0, 1, 2])
+            Padding(
+              padding: const EdgeInsets.only(left: AppTokens.space8),
+              child: ChoiceChip(
+                label: Text(option == 0
+                    ? l10n.metronomeCountInOff
+                    : l10n.metronomeCountInBars(option)),
+                selected: bars == option,
+                onSelected: (_) => onChanged(option),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

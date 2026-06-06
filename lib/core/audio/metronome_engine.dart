@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
 
 import 'package:songsetcentral/core/audio/audio_engine.dart';
+import 'package:songsetcentral/core/audio/metronome_schedule.dart';
 
 /// A precise, low-latency metronome built on the [AudioEngine] (SoLoud).
 ///
@@ -28,6 +29,9 @@ class MetronomeEngine extends ChangeNotifier {
   int _beatsPerBar = 4;
   int _beatInBar = 0;
   int _scheduledBeats = 0;
+  int _countInTotal = 0;
+  bool _inCountIn = false;
+  int _countInRemaining = 0;
 
   // Tap-tempo state.
   final List<int> _taps = [];
@@ -38,6 +42,12 @@ class MetronomeEngine extends ChangeNotifier {
 
   /// The beat currently sounding, 0-based within the bar (for UI highlight).
   int get currentBeat => _beatInBar;
+
+  /// Whether the engine is playing lead-in clicks before the music starts.
+  bool get isCountingIn => _inCountIn;
+
+  /// Count-in clicks left (including the one sounding); 0 once music started.
+  int get countInRemaining => _countInRemaining;
 
   set bpm(int value) {
     _bpm = value.clamp(20, 300);
@@ -61,12 +71,18 @@ class MetronomeEngine extends ChangeNotifier {
     );
   }
 
-  Future<void> start() async {
+  /// Starts the metronome. [countInBeats] lead-in clicks (use
+  /// [countInBeats] helper from the schedule module) play before the music
+  /// begins; the bar then restarts cleanly at beat 1.
+  Future<void> start({int countInBeats = 0}) async {
     if (_running) return;
     await _ensureSounds();
     _running = true;
     _beatInBar = 0;
     _scheduledBeats = 0;
+    _countInTotal = countInBeats < 0 ? 0 : countInBeats;
+    _inCountIn = _countInTotal > 0;
+    _countInRemaining = _countInTotal;
     _clock
       ..reset()
       ..start();
@@ -80,6 +96,9 @@ class MetronomeEngine extends ChangeNotifier {
     _timer = null;
     _clock.stop();
     _beatInBar = 0;
+    _inCountIn = false;
+    _countInRemaining = 0;
+    _countInTotal = 0;
     notifyListeners();
   }
 
@@ -110,7 +129,7 @@ class MetronomeEngine extends ChangeNotifier {
     final beatMs = 60000 / _bpm;
     var elapsed = _clock.elapsedMilliseconds;
     while (_scheduledBeats * beatMs <= elapsed) {
-      _playBeat(_scheduledBeats % _beatsPerBar);
+      _playScheduled(_scheduledBeats);
       _scheduledBeats++;
     }
     elapsed = _clock.elapsedMilliseconds;
@@ -119,9 +138,16 @@ class MetronomeEngine extends ChangeNotifier {
     _timer = Timer(Duration(milliseconds: wait), _tickLoop);
   }
 
-  void _playBeat(int indexInBar) {
-    _beatInBar = indexInBar;
-    final source = indexInBar == 0 ? _accent : _tick;
+  void _playScheduled(int scheduled) {
+    final plan = planBeat(
+      scheduled,
+      countInBeats: _countInTotal,
+      beatsPerBar: _beatsPerBar,
+    );
+    _beatInBar = plan.beatInBar;
+    _inCountIn = plan.isCountIn;
+    _countInRemaining = plan.countInRemaining;
+    final source = plan.accent ? _accent : _tick;
     if (source != null && _engine.isInitialized) {
       _engine.soloud.play(source);
     }

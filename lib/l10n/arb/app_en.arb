@@ -175,6 +175,12 @@
   "metronomeTitle": "Metronome",
   "metronomeTapTempo": "Tap tempo",
   "metronomeBeatsPerBar": "Beats per bar",
+  "metronomeCountIn": "Count-in",
+  "metronomeCountInOff": "Off",
+  "metronomeCountInBars": "{count, plural, =1{1 bar} other{{count} bars}}",
+  "@metronomeCountInBars": {
+    "placeholders": { "count": { "type": "int" } }
+  },
 
   "eventsTitle": "Events",
   "eventsEmptyTitle": "No events yet",

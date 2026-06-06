@@ -175,6 +175,12 @@
   "metronomeTitle": "Metronom",
   "metronomeTapTempo": "Tempo tippen",
   "metronomeBeatsPerBar": "Schläge pro Takt",
+  "metronomeCountIn": "Einzähler",
+  "metronomeCountInOff": "Aus",
+  "metronomeCountInBars": "{count, plural, =1{1 Takt} other{{count} Takte}}",
+  "@metronomeCountInBars": {
+    "placeholders": { "count": { "type": "int" } }
+  },
 
   "eventsTitle": "Termine",
   "eventsEmptyTitle": "Noch keine Termine",

@@ -473,6 +473,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get metronomeBeatsPerBar => 'Schläge pro Takt';
 
   @override
+  String get metronomeCountIn => 'Einzähler';
+
+  @override
+  String get metronomeCountInOff => 'Aus';
+
+  @override
+  String metronomeCountInBars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Takte',
+      one: '1 Takt',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get eventsTitle => 'Termine';
 
   @override

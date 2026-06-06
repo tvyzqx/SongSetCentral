@@ -242,7 +242,11 @@ Each table includes `SyncColumns`. Core entities:
 - [x] Speed trainer (gradual tempo ramp) — pure `speed_ramp.dart` ramp maths +
   a screen that drives the metronome engine and steps the tempo every N bars
   (start/target/increment/bars configurable, ramps up or down)
-- [ ] Audio engine: time-stretch slow-down, count-in, EQ
+- [~] Audio engine: time-stretch slow-down, count-in, EQ — count-in done
+  (pure `core/audio/metronome_schedule.dart` + `MetronomeEngine.start(countInBeats:)`,
+  off/1/2-bar selector + countdown in the metronome); a rate-based slow-down
+  ships in the A/B loop player. True (pitch-preserving) time-stretch and EQ
+  still pending.
 - [x] Built-in Metronome (SoLoud low-latency clicks, tap-tempo, beats/bar)
 - [x] Built-in Tuner (chromatic; YIN mic pitch detection + ±cents needle,
   pure pitch math in core/music/pitch.dart). Instrument presets ✅
@@ -344,6 +348,17 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-06
+
+**Metronome count-in ✅ (2026-06-06, session 12)**
+- Phase 5 audio-engine slice. Pure `core/audio/metronome_schedule.dart`
+  (`countInBeats`, `planBeat` → classifies each scheduled beat as count-in vs
+  musical, with accent + countdown), +5 tests. `MetronomeEngine` refactored to
+  plan every beat through it and gained `start({int countInBeats})` plus
+  `isCountingIn`/`countInRemaining`; the bar restarts cleanly after the lead-in.
+- Metronome screen: an off/1-bar/2-bar count-in selector (`metronomeCountInBarsProvider`)
+  and a big lead-in countdown shown in place of the beat dots. Count-in is
+  opt-in (default 0) so the speed trainer is unaffected. l10n DE/EN. analyze
+  clean, **218 tests**.
 
 **A/B loop player ✅ (2026-06-06, session 12)**
 - Phase 5 loop mode on the existing `loop_markers` table — no schema change.

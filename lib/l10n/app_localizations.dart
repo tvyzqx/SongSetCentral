@@ -1010,6 +1010,24 @@ abstract class AppLocalizations {
   /// **'Beats per bar'**
   String get metronomeBeatsPerBar;
 
+  /// No description provided for @metronomeCountIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Count-in'**
+  String get metronomeCountIn;
+
+  /// No description provided for @metronomeCountInOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get metronomeCountInOff;
+
+  /// No description provided for @metronomeCountInBars.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 bar} other{{count} bars}}'**
+  String metronomeCountInBars(int count);
+
   /// No description provided for @eventsTitle.
   ///
   /// In en, this message translates to:

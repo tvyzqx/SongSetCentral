@@ -24,6 +24,31 @@ void main() {
       expect(s, 20); // 1200px / 60s
     });
 
+    test('bpm mode locks speed to tempo × pixels-per-beat', () {
+      final s = stageScrollSpeed(
+        mode: StageScrollMode.bpm,
+        manualPxPerSec: 0,
+        maxExtent: 1000,
+        durationSeconds: 0,
+        bpm: 120,
+        pixelsPerBeat: 6,
+      );
+      expect(s, 12); // (120/60) * 6
+    });
+
+    test('bpm mode is a no-op without a tempo', () {
+      expect(
+        stageScrollSpeed(
+          mode: StageScrollMode.bpm,
+          manualPxPerSec: 0,
+          maxExtent: 1000,
+          durationSeconds: 0,
+          bpm: 0,
+        ),
+        0,
+      );
+    });
+
     test('timed mode is a no-op for a non-scrollable / zero-duration sheet', () {
       expect(
         stageScrollSpeed(

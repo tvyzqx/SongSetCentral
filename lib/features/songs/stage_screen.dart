@@ -21,22 +21,41 @@ enum StageScrollMode {
 
   /// Scrolls the whole sheet from top to bottom over a target duration.
   timed,
+
+  /// Advances at a musical tempo: `(bpm / 60) × pixelsPerBeat`.
+  bpm,
 }
+
+/// Default scroll travel per beat (points). A calm reading pace — at 120 BPM
+/// this is 12 px/s; the performer adjusts feel via the BPM itself.
+const double stagePixelsPerBeat = 6.0;
 
 /// Computes the effective pixels-per-second for the current frame.
 ///
-/// In [StageScrollMode.timed] the speed is the remaining distance over the
-/// remaining time so the sheet reaches the bottom exactly on schedule; pure
-/// math kept out of the widget so it can be unit-tested.
+/// - [StageScrollMode.manual]: the dialled-in speed verbatim.
+/// - [StageScrollMode.timed]: distance over time so the sheet reaches the
+///   bottom on schedule.
+/// - [StageScrollMode.bpm]: tempo-locked at `(bpm / 60) × pixelsPerBeat`.
+///
+/// Pure math kept out of the widget so it can be unit-tested.
 double stageScrollSpeed({
   required StageScrollMode mode,
   required double manualPxPerSec,
   required double maxExtent,
   required int durationSeconds,
+  int bpm = 0,
+  double pixelsPerBeat = stagePixelsPerBeat,
 }) {
-  if (mode == StageScrollMode.manual) return manualPxPerSec;
-  if (durationSeconds <= 0 || maxExtent <= 0) return 0;
-  return maxExtent / durationSeconds;
+  switch (mode) {
+    case StageScrollMode.manual:
+      return manualPxPerSec;
+    case StageScrollMode.timed:
+      if (durationSeconds <= 0 || maxExtent <= 0) return 0;
+      return maxExtent / durationSeconds;
+    case StageScrollMode.bpm:
+      if (bpm <= 0) return 0;
+      return (bpm / 60) * pixelsPerBeat;
+  }
 }
 
 /// Full-screen performance view: OLED-black, high-contrast, large type, with
@@ -65,6 +84,8 @@ class _StageScreenState extends ConsumerState<StageScreen>
   double _manualPxPerSec = 24;
   StageScrollMode _mode = StageScrollMode.manual;
   int _timedSeconds = 180;
+  int? _bpm; // user override; falls back to the song's tempo
+  int? _songBpm; // cached from the loaded song for the ticker
 
   static const _minFont = 1.0;
   static const _maxFont = 3.2;
@@ -106,6 +127,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
       manualPxPerSec: _manualPxPerSec,
       maxExtent: max,
       durationSeconds: _timedSeconds,
+      bpm: _effectiveBpm,
     );
     final next = (_scroll.offset + speed * dt).clamp(0.0, max);
     _scroll.jumpTo(next);
@@ -113,6 +135,10 @@ class _StageScreenState extends ConsumerState<StageScreen>
   }
 
   void _togglePlay() => setState(() => _playing = !_playing);
+
+  /// Tempo used by the BPM scroll mode: user override, else the song's tempo,
+  /// else a neutral 100.
+  int get _effectiveBpm => _bpm ?? _songBpm ?? 100;
 
   void _adjustFont(double delta) {
     setState(() => _fontScale = (_fontScale + delta).clamp(_minFont, _maxFont));
@@ -142,6 +168,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
                       style: TextStyle(color: AppColorsStage.textStrong)),
                 );
               }
+              _songBpm = song.bpm; // cache for the auto-scroll ticker
               final base = ChordProDocument.parse(song.bodyChordPro);
               final doc = widget.transpose == 0
                   ? base
@@ -315,6 +342,10 @@ class _StageScreenState extends ConsumerState<StageScreen>
                       value: StageScrollMode.timed,
                       label: Text('Timed'),
                     ),
+                    ButtonSegment(
+                      value: StageScrollMode.bpm,
+                      label: Text('BPM'),
+                    ),
                   ],
                   selected: {_mode},
                   onSelectionChanged: (s) =>
@@ -331,26 +362,38 @@ class _StageScreenState extends ConsumerState<StageScreen>
   }
 
   Widget _speedSlider() {
-    if (_mode == StageScrollMode.manual) {
-      return Slider(
-        value: _manualPxPerSec,
-        min: 4,
-        max: 120,
-        activeColor: AppColorsStage.accent,
-        label: '${_manualPxPerSec.round()} px/s',
-        divisions: 29,
-        onChanged: (v) => setState(() => _manualPxPerSec = v),
-      );
+    switch (_mode) {
+      case StageScrollMode.manual:
+        return Slider(
+          value: _manualPxPerSec,
+          min: 4,
+          max: 120,
+          activeColor: AppColorsStage.accent,
+          label: '${_manualPxPerSec.round()} px/s',
+          divisions: 29,
+          onChanged: (v) => setState(() => _manualPxPerSec = v),
+        );
+      case StageScrollMode.timed:
+        return Slider(
+          value: _timedSeconds.toDouble(),
+          min: 30,
+          max: 600,
+          activeColor: AppColorsStage.accent,
+          label: _formatDuration(_timedSeconds),
+          divisions: 38,
+          onChanged: (v) => setState(() => _timedSeconds = v.round()),
+        );
+      case StageScrollMode.bpm:
+        return Slider(
+          value: _effectiveBpm.toDouble().clamp(40, 240),
+          min: 40,
+          max: 240,
+          activeColor: AppColorsStage.accent,
+          label: '$_effectiveBpm BPM',
+          divisions: 200,
+          onChanged: (v) => setState(() => _bpm = v.round()),
+        );
     }
-    return Slider(
-      value: _timedSeconds.toDouble(),
-      min: 30,
-      max: 600,
-      activeColor: AppColorsStage.accent,
-      label: _formatDuration(_timedSeconds),
-      divisions: 38,
-      onChanged: (v) => setState(() => _timedSeconds = v.round()),
-    );
   }
 
   Widget _roundButton(IconData icon, VoidCallback onTap) {

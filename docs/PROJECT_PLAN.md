@@ -226,13 +226,14 @@ Each table includes `SyncColumns`. Core entities:
 - [ ] "Follow the Leader" real-time page sync
 - [ ] Setlist playback navigation
 
-### Phase 5 — Practice Studio  `[ ]`
+### Phase 5 — Practice Studio  `[~]`
 - [ ] Practice session runner + timer
 - [ ] Loop mode (A/B), smart loop (hard-spot detection)
 - [ ] Speed trainer (gradual tempo ramp)
 - [ ] Audio engine: time-stretch slow-down, count-in, EQ
 - [x] Built-in Metronome (SoLoud low-latency clicks, tap-tempo, beats/bar)
-- [ ] Built-in Tuner
+- [x] Built-in Tuner (chromatic; YIN mic pitch detection + ±cents needle,
+  pure pitch math in core/music/pitch.dart). Instrument presets pending.
 - [ ] Live feedback (pitch/intonation/rhythm via mic) — vocals + instruments
 - [ ] Stem separation ("mute/solo my part") via AI
 - [ ] Progress analysis (charts, success/error rate, mastery)

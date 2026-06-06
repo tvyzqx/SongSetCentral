@@ -309,7 +309,25 @@ Each table includes `SyncColumns`. Core entities:
 
 ## 8. Current Status
 
-**Last updated:** 2026-06-05
+**Last updated:** 2026-06-06
+
+**Tuner + Phase 4 close-out ✅ (2026-06-06)**
+- Built-in chromatic **Tuner** (`features/tuner`): pure `core/music/pitch.dart`
+  (freq → note/octave/±cents, configurable A4) + mic/YIN screen with a ±50¢
+  needle, wired into the practice studio. Fixed a metronome route bug
+  (`/metronome` → `/practice/metronome`).
+- **BPM-synced auto-scroll** in Stage Mode — completes the manual/timed/BPM
+  trio; tempo pre-seeded from `song.bpm`. Pure `stageScrollSpeed` covers it.
+- **Foot-pedal page-turn** in Stage Mode via HID key events (covers the common
+  AirTurn/PageFlip/Coda pedals that present as keyboards, + external keyboards).
+  Pure `pedalActionForKey`.
+- **87 unit tests**, `flutter analyze` clean.
+- **Remaining Phase 3/4 are blocked or heavy** (not deprioritised arbitrarily):
+  Follow-the-Leader needs a configured Supabase realtime backend; AI audio
+  import needs the task-oriented proxy server (Messages API can't take audio);
+  setlist playback navigation needs the Phase 7 setlist runner; Guitar Pro is a
+  proprietary binary format (high effort / low value). These can't be finished
+  on-device without that infra.
 
 **Notifications + active permissions ✅ (2026-06-06, session 7)**
 Closed the gaps from session 6's audit (some pkgs were added but not yet called):

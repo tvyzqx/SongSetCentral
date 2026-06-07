@@ -4,6 +4,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 import 'package:songsetcentral/core/accessibility/accessibility_settings.dart';
@@ -16,7 +19,9 @@ import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/theme/theme_settings.dart';
+import 'package:songsetcentral/core/backup/db_backup_codec.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
+import 'package:songsetcentral/db/db_backup.dart';
 import 'package:songsetcentral/features/songs/data/library_backup.dart';
 import 'package:songsetcentral/features/songs/data/library_backup_io.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
@@ -287,8 +292,96 @@ class _BackupCard extends ConsumerWidget {
             ),
             onTap: () => _restore(context, ref),
           ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(LucideIcons.databaseBackup),
+            title: Text(l10n.settingsFullBackup),
+            subtitle: Text(
+              l10n.settingsFullBackupHint,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: context.palette.muted),
+            ),
+            onTap: () => _fullBackup(ref),
+          ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(LucideIcons.database),
+            title: Text(l10n.settingsFullRestore),
+            subtitle: Text(
+              l10n.settingsFullRestoreHint,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: context.palette.warning),
+            ),
+            onTap: () => _fullRestore(context, ref),
+          ),
         ],
       ),
+    );
+  }
+
+  Future<void> _fullBackup(WidgetRef ref) async {
+    final jsonStr = await ref.read(databaseBackupProvider).exportToJson();
+    final dir = await getTemporaryDirectory();
+    final file = File(p.join(dir.path, 'songsetcentral-full-backup.json'));
+    await file.writeAsString(jsonStr);
+    await SharePlus.instance.share(
+      ShareParams(files: [XFile(file.path)], subject: 'SongSetCentral backup'),
+    );
+  }
+
+  Future<void> _fullRestore(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['json'],
+    );
+    final path = result?.files.singleOrNull?.path;
+    if (path == null) return;
+
+    final DbBackup backup;
+    try {
+      backup = decodeDbBackup(await File(path).readAsString());
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.settingsBackupInvalid)));
+      return;
+    }
+
+    final service = ref.read(databaseBackupProvider);
+    if (!service.isCompatible(backup)) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.settingsFullRestoreMismatch)),
+      );
+      return;
+    }
+
+    if (!context.mounted) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.settingsFullRestoreConfirmTitle),
+        content: Text(l10n.settingsFullRestoreConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.songCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.settingsFullRestoreConfirm),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+
+    final restored = await service.restore(backup);
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.settingsFullRestored(restored))),
     );
   }
 

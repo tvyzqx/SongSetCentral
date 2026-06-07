@@ -1058,6 +1058,60 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{No songs restored} =1{1 song restored} other{{count} songs restored}}'**
   String settingsBackupRestored(int count);
 
+  /// No description provided for @settingsFullBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Full backup (all data)'**
+  String get settingsFullBackup;
+
+  /// No description provided for @settingsFullBackupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Export every song, setlist, event and more'**
+  String get settingsFullBackupHint;
+
+  /// No description provided for @settingsFullRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore full backup'**
+  String get settingsFullRestore;
+
+  /// No description provided for @settingsFullRestoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaces ALL current data with the backup'**
+  String get settingsFullRestoreHint;
+
+  /// No description provided for @settingsFullRestoreMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup is from a different app version.'**
+  String get settingsFullRestoreMismatch;
+
+  /// No description provided for @settingsFullRestoreConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace all data?'**
+  String get settingsFullRestoreConfirmTitle;
+
+  /// No description provided for @settingsFullRestoreConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring will erase everything currently in the app and load the backup instead. This can’t be undone.'**
+  String get settingsFullRestoreConfirmBody;
+
+  /// No description provided for @settingsFullRestoreConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace everything'**
+  String get settingsFullRestoreConfirm;
+
+  /// No description provided for @settingsFullRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Backup restored} =1{Restored 1 row} other{Restored {count} rows}}'**
+  String settingsFullRestored(int count);
+
   /// No description provided for @settingsAccessibility.
   ///
   /// In en, this message translates to:

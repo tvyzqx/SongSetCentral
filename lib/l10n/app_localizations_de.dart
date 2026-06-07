@@ -510,6 +510,46 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get settingsFullBackup => 'Vollsicherung (alle Daten)';
+
+  @override
+  String get settingsFullBackupHint =>
+      'Alle Songs, Setlists, Termine und mehr exportieren';
+
+  @override
+  String get settingsFullRestore => 'Vollsicherung wiederherstellen';
+
+  @override
+  String get settingsFullRestoreHint =>
+      'Ersetzt ALLE aktuellen Daten durch die Sicherung';
+
+  @override
+  String get settingsFullRestoreMismatch =>
+      'Diese Sicherung stammt aus einer anderen App-Version.';
+
+  @override
+  String get settingsFullRestoreConfirmTitle => 'Alle Daten ersetzen?';
+
+  @override
+  String get settingsFullRestoreConfirmBody =>
+      'Beim Wiederherstellen wird alles in der App gelöscht und stattdessen die Sicherung geladen. Das kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get settingsFullRestoreConfirm => 'Alles ersetzen';
+
+  @override
+  String settingsFullRestored(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Zeilen wiederhergestellt',
+      one: '1 Zeile wiederhergestellt',
+      zero: 'Sicherung wiederhergestellt',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settingsAccessibility => 'Barrierefreiheit';
 
   @override

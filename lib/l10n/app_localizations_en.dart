@@ -504,6 +504,46 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsFullBackup => 'Full backup (all data)';
+
+  @override
+  String get settingsFullBackupHint =>
+      'Export every song, setlist, event and more';
+
+  @override
+  String get settingsFullRestore => 'Restore full backup';
+
+  @override
+  String get settingsFullRestoreHint =>
+      'Replaces ALL current data with the backup';
+
+  @override
+  String get settingsFullRestoreMismatch =>
+      'This backup is from a different app version.';
+
+  @override
+  String get settingsFullRestoreConfirmTitle => 'Replace all data?';
+
+  @override
+  String get settingsFullRestoreConfirmBody =>
+      'Restoring will erase everything currently in the app and load the backup instead. This can’t be undone.';
+
+  @override
+  String get settingsFullRestoreConfirm => 'Replace everything';
+
+  @override
+  String settingsFullRestored(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Restored $count rows',
+      one: 'Restored 1 row',
+      zero: 'Backup restored',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settingsAccessibility => 'Accessibility';
 
   @override

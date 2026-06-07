@@ -183,6 +183,18 @@
   "@settingsBackupRestored": {
     "placeholders": { "count": { "type": "int" } }
   },
+  "settingsFullBackup": "Full backup (all data)",
+  "settingsFullBackupHint": "Export every song, setlist, event and more",
+  "settingsFullRestore": "Restore full backup",
+  "settingsFullRestoreHint": "Replaces ALL current data with the backup",
+  "settingsFullRestoreMismatch": "This backup is from a different app version.",
+  "settingsFullRestoreConfirmTitle": "Replace all data?",
+  "settingsFullRestoreConfirmBody": "Restoring will erase everything currently in the app and load the backup instead. This can’t be undone.",
+  "settingsFullRestoreConfirm": "Replace everything",
+  "settingsFullRestored": "{count, plural, =0{Backup restored} =1{Restored 1 row} other{Restored {count} rows}}",
+  "@settingsFullRestored": {
+    "placeholders": { "count": { "type": "int" } }
+  },
 
   "settingsAccessibility": "Accessibility",
   "settingsReset": "Reset",

@@ -318,9 +318,11 @@ Each table includes `SyncColumns`. Core entities:
 - [ ] Offline package management + attachment caching
 - [ ] Sync status UI
 - [ ] Settings (theme, locale, sync backend, account, security/biometric lock)
-- [~] Backup / restore — library backup ✅ (export all songs to a JSON file +
-  restore from one, additive merge; `features/songs/data/library_backup.dart`).
-  Full-DB backup (events/setlists/practice/…) still pending.
+- [x] Backup / restore — library backup ✅ (export all songs to a JSON file +
+  additive restore; `features/songs/data/library_backup.dart`) **and** full-DB
+  backup ✅ (every table dumped/reloaded generically via raw SQL over
+  `allTables`; `db/db_backup.dart` + pure `core/backup/db_backup_codec.dart`,
+  destructive restore with schema-version guard + confirm).
 - [ ] Home-screen widgets
 - [ ] Onboarding + profile setup
 
@@ -376,6 +378,23 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-07
+
+**Full-database backup & restore ✅ (2026-06-07, session 14)**
+- Phase 8 — completes the Backup/restore line; no schema change. Pure
+  `core/backup/db_backup_codec.dart`: `encodeDbBackup`/`decodeDbBackup` over a
+  `{table → rows}` map (typed envelope with `formatVersion` + `schemaVersion`;
+  rejects foreign files; byte-blobs future-proofed via base64). +4 tests.
+- `db/db_backup.dart` `DatabaseBackup`: dumps **every** table generically with
+  `SELECT *` over `AppDatabase.allTables` (no per-table mapping — stays correct
+  as tables are added), and `restore` clears + re-inserts each row via
+  `INSERT OR REPLACE` in one transaction (all-or-nothing). `isCompatible` guards
+  the schema version. +3 integration tests on an in-memory drift DB
+  (export → wipe → restore round-trips real rows; restore replaces, not merges).
+- Profile "Backup & restore" card gained "Full backup (all data)" (shares a
+  `…-full-backup.json`) and "Restore full backup" (file pick → decode →
+  version guard → destructive confirm → restore, with snackbars). Coexists with
+  the song-only library backup. l10n DE/EN (plural-aware). `flutter analyze`
+  clean, **298 tests**.
 
 **Semantics audit (charts / sliders / list items) ✅ (2026-06-07, session 14)**
 - Phase 10 screen-reader pass — no schema change. Pure

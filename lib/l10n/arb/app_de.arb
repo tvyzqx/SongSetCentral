@@ -183,6 +183,18 @@
   "@settingsBackupRestored": {
     "placeholders": { "count": { "type": "int" } }
   },
+  "settingsFullBackup": "Vollsicherung (alle Daten)",
+  "settingsFullBackupHint": "Alle Songs, Setlists, Termine und mehr exportieren",
+  "settingsFullRestore": "Vollsicherung wiederherstellen",
+  "settingsFullRestoreHint": "Ersetzt ALLE aktuellen Daten durch die Sicherung",
+  "settingsFullRestoreMismatch": "Diese Sicherung stammt aus einer anderen App-Version.",
+  "settingsFullRestoreConfirmTitle": "Alle Daten ersetzen?",
+  "settingsFullRestoreConfirmBody": "Beim Wiederherstellen wird alles in der App gelöscht und stattdessen die Sicherung geladen. Das kann nicht rückgängig gemacht werden.",
+  "settingsFullRestoreConfirm": "Alles ersetzen",
+  "settingsFullRestored": "{count, plural, =0{Sicherung wiederhergestellt} =1{1 Zeile wiederhergestellt} other{{count} Zeilen wiederhergestellt}}",
+  "@settingsFullRestored": {
+    "placeholders": { "count": { "type": "int" } }
+  },
 
   "settingsAccessibility": "Barrierefreiheit",
   "settingsReset": "Zurücksetzen",

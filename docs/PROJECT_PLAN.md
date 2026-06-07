@@ -307,9 +307,10 @@ Each table includes `SyncColumns`. Core entities:
   changeover buffers) is now surfaced by the builder UI (`features/setlists/`):
   list + create/rename/delete, multi-select song picker, drag-reorder running
   order, live analysis card (runtime, tempo-curve bar chart, awkward-jump flags).
-- [~] Event documents (run sheets, stage plans, PDFs) — setlist run-sheet PDF
-  export shipped (`features/setlists/data/setlist_export.dart`); stage plans and
-  event-document attachments still pending
+- [x] Event documents (run sheets, stage plans, PDFs) — setlist run-sheet PDF
+  export (`features/setlists/data/setlist_export.dart`) **and** per-event
+  document attachments (run sheet / stage plan / document file picks + links) on
+  the existing `event_documents` table; Documents card on the event detail.
 - [x] Rehearsal planning (agenda, song selection, goals)
 - [~] Rehearsal follow-up (insights, tasks, open points) — follow-up note field
   + checkable to-dos shipped; richer post-rehearsal insights still open
@@ -323,15 +324,21 @@ Each table includes `SyncColumns`. Core entities:
 
 ### Phase 8 — Sync, Offline & Settings  `[ ]`
 - [ ] Supabase realtime sync + conflict resolution + outbox
-- [ ] WebDAV single-user sync (Nextcloud/ownCloud/Synology/NAS)
+- [x] WebDAV single-user sync (Nextcloud/ownCloud/Synology/NAS) — user-supplied
+  endpoint (infra-free): push/pull the whole-DB backup JSON. Pure
+  `core/sync/webdav_config.dart` (URL/dir/path normalization) + `WebDavSyncService`
+  over `webdav_client` and the existing `DatabaseBackup`; config in prefs,
+  password in `flutter_secure_storage`. Settings card (Save/Test/Upload/Download,
+  download confirms before the destructive restore). (Realtime/merge conflict
+  resolution is the separate Supabase line.)
 - [~] Offline package management + attachment caching — attachment caching ✅
   (download a remote attachment to a local cache dir → its `localPath`, so it's
   offline-ready; per-attachment download/evict in the song attachments tab +
-  an Offline-cache card in settings showing size & clear-all). No schema change
-  (reuses `song_attachments.localPath`/`remoteUrl`). Pure
-  `core/cache/attachment_cache.dart`; IO in
-  `features/songs/data/attachment_cache_service.dart`. Bundled offline
-  "packages" (whole-setlist/event prefetch) still pending.
+  an Offline-cache card in settings showing size & clear-all). **Bundle prefetch ✅**
+  (whole-setlist offline download: pure `core/cache/bundle_prefetch.dart` +
+  `AttachmentCacheService.prefetch` with a progress dialog in the setlist
+  builder). No schema change (reuses `song_attachments.localPath`/`remoteUrl`).
+  Event-bundle prefetch could follow the same pattern.
 - [ ] Sync status UI
 - [~] Settings (theme, locale, sync backend, account, security/biometric lock)
   — theme/locale/accessibility/AI/backup settings shipped; **security/biometric
@@ -380,13 +387,21 @@ Each table includes `SyncColumns`. Core entities:
   studio cards (staggered), the setlist analysis card and the library FAB; plus
   consistent reduce-motion-aware page transitions on every pushed route
   (`core/routing/app_transitions.dart`).
-- [ ] Tests (unit: parsers/engines; widget: key screens)
+- [~] Tests (unit: parsers/engines; widget: key screens) — extensive unit tests
+  for parsers/engines/pure logic throughout; **widget tests for key screens** now
+  added (songs library + setlists list) via a reusable in-memory-drift + mock-prefs
+  + reduce-motion harness (`test/songs_screen_test.dart`, `setlists_screen_test.dart`).
+  More screens (metronome, profile, setlist builder) can reuse the harness.
 - [x] App icons + splash — brand-mark PNGs generated from the SVG via
   `tool/generate_icons.dart` (no external graphics tool needed), then
   `flutter_launcher_icons` (Android legacy + adaptive, iOS) and
   `flutter_native_splash` (dark splash + centred logo) run across platforms.
 - [ ] Store assets (descriptions, screenshots) — Apple + Android
-- [ ] CI (codemagic) + signing
+- [~] CI (codemagic) + signing — `codemagic.yaml` with a `quality` workflow
+  (pub get → gen-l10n + build_runner → analyze → test on every push/PR) and a
+  `release` workflow (unsigned APK out of the box, with commented android/iOS
+  signing + Play/App-Store publishing blocks ready to enable once creds are added
+  in the Codemagic UI). Actual signing keys/certs still to be provisioned.
 - [ ] Performance profiling
 
 ---
@@ -404,6 +419,30 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-07
+
+**Batch: 5 unblocked features ✅ (2026-06-07, session 16)**
+- **Event documents (Phase 7) ✅** — `EventsRepository` watch/add/delete over the
+  existing `event_documents` table + `eventDocumentsProvider`; a Documents card on
+  the event detail (run sheet / stage plan / document file picks + links, open,
+  delete). No schema change.
+- **Offline bundle prefetch (Phase 8) ✅** — pure `core/cache/bundle_prefetch.dart`
+  (`prefetchTargets` + `BundlePrefetchResult`, +6 tests); `SongRepository.
+  attachmentsForSongs`; `AttachmentCacheService.prefetch` (reports done/total). A
+  "download for offline" action in the setlist builder with a live progress dialog.
+- **CI (Phase 10) ✅** — `codemagic.yaml`: `quality` (analyze + test on push/PR) and
+  `release` (unsigned APK now; signing/publishing blocks commented, ready to enable).
+- **Widget tests for key screens (Phase 10) ✅** — reusable harness (in-memory drift +
+  mock prefs + reduce-motion + app l10n). `songs_screen_test.dart` (empty / lists /
+  search) and `setlists_screen_test.dart` (empty / lists), +5 tests. A `settle()`
+  helper flushes drift's stream-cancel cleanup timer.
+- **WebDAV single-user sync (Phase 8) ✅** — pure `core/sync/webdav_config.dart`
+  (URL/dir/path normalization, +11 tests); `WebDavSyncService` over `webdav_client`
+  + the existing `DatabaseBackup` (test/push/pull); config in prefs, password in
+  `flutter_secure_storage`; settings card (Save/Test/Upload/Download, destructive
+  download confirmed). Infra-free (user supplies their own endpoint).
+- `flutter analyze` clean, **381 tests**. Still deferred (env-bound, not code-bound):
+  Home-screen widgets (need native per-platform widget layouts + device verify) and
+  Guitar-Pro import (large GP3-5/GPX binary parser, needs sample files to verify).
 
 **Choir-voices management — local part ✅ (2026-06-07, session 16)**
 - Phase 6 first local slice on the existing `song_voices` table +

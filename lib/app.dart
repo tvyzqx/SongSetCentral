@@ -7,6 +7,7 @@ import 'package:songsetcentral/core/accessibility/accessibility_settings_provide
 import 'package:songsetcentral/core/locale/locale_settings.dart';
 import 'package:songsetcentral/core/profile/profile_settings_provider.dart';
 import 'package:songsetcentral/core/routing/app_router.dart';
+import 'package:songsetcentral/core/security/app_lock_gate.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/theme/theme_settings.dart';
 import 'package:songsetcentral/core/widgets/gradient_background.dart';
@@ -57,7 +58,7 @@ class SongSetCentralApp extends ConsumerWidget {
         } else if (!profile.onboardingComplete) {
           content = const OnboardingScreen();
         } else {
-          content = child ?? const SizedBox.shrink();
+          content = AppLockGate(child: child ?? const SizedBox.shrink());
         }
         return MediaQuery(
           // App-level text scale and reduce-motion override the OS values so the

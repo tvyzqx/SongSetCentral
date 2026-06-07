@@ -22,6 +22,10 @@ import 'package:songsetcentral/core/theme/theme_settings.dart';
 import 'package:songsetcentral/core/backup/db_backup_codec.dart';
 import 'package:songsetcentral/core/profile/profile_settings.dart';
 import 'package:songsetcentral/core/profile/profile_settings_provider.dart';
+import 'package:songsetcentral/core/security/app_lock_provider.dart';
+import 'package:songsetcentral/core/security/app_lock_settings.dart';
+import 'package:songsetcentral/core/security/biometric_auth.dart';
+import 'package:songsetcentral/core/security/lock_controller.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/db_backup.dart';
 import 'package:songsetcentral/features/songs/data/library_backup.dart';
@@ -126,6 +130,8 @@ class ProfileScreen extends ConsumerWidget {
           const SizedBox(height: AppTokens.space16),
           const _AccessibilityCard(),
           const SizedBox(height: AppTokens.space16),
+          const _SecurityCard(),
+          const SizedBox(height: AppTokens.space16),
           const _AiSettingsCard(),
           const SizedBox(height: AppTokens.space16),
           const _BackupCard(),
@@ -219,6 +225,91 @@ class _AccessibilityCard extends ConsumerWidget {
             value: settings.reduceMotion,
             onChanged: (v) => notifier.setReduceMotion(v),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Security (Phase 8): a biometric / device-credential app lock. Enabling first
+/// prompts for authentication (so the user can't lock themselves out) and, when
+/// on, exposes how long the app may stay backgrounded before it re-locks.
+class _SecurityCard extends ConsumerWidget {
+  const _SecurityCard();
+
+  String _graceLabel(BuildContext context, int seconds) {
+    final l10n = context.l10n;
+    if (seconds <= 0) return l10n.securityLockGraceImmediate;
+    return l10n.securityLockGraceMinutes((seconds / 60).round());
+  }
+
+  Future<void> _toggle(BuildContext context, WidgetRef ref, bool value) async {
+    final notifier = ref.read(appLockProvider.notifier);
+    if (!value) {
+      await notifier.setEnabled(false);
+      ref.read(lockControllerProvider.notifier).unlock();
+      return;
+    }
+    // Prove identity before turning the lock on.
+    final ok =
+        await ref.read(biometricAuthProvider).authenticate(context.l10n.securityLockReason);
+    if (ok) await notifier.setEnabled(true);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final settings = ref.watch(appLockProvider).value ?? const AppLockSettings();
+    final available = ref.watch(biometricAvailableProvider).value ?? true;
+
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.settingsSecurity,
+            style:
+                theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.settingsAppLock),
+            subtitle: Text(
+              available
+                  ? l10n.settingsAppLockHint
+                  : l10n.settingsAppLockUnavailable,
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: context.palette.muted),
+            ),
+            value: settings.enabled,
+            onChanged:
+                available ? (v) => _toggle(context, ref, v) : null,
+          ),
+          if (settings.enabled) ...[
+            const SizedBox(height: AppTokens.space8),
+            Text(
+              l10n.securityLockTimeout,
+              style: theme.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: AppTokens.space8),
+            Wrap(
+              spacing: AppTokens.space8,
+              children: [
+                for (final option in kLockGraceOptions)
+                  ChoiceChip(
+                    label: Text(_graceLabel(context, option)),
+                    selected: settings.graceSeconds == option,
+                    onSelected: (_) => ref
+                        .read(appLockProvider.notifier)
+                        .setGraceSeconds(option),
+                    selectedColor:
+                        theme.colorScheme.primary.withValues(alpha: 0.2),
+                    side: BorderSide(color: context.palette.border),
+                  ),
+              ],
+            ),
+          ],
         ],
       ),
     );

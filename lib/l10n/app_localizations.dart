@@ -1244,6 +1244,72 @@ abstract class AppLocalizations {
   /// **'Reduce motion'**
   String get settingsReduceMotion;
 
+  /// No description provided for @settingsSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get settingsSecurity;
+
+  /// No description provided for @settingsAppLock.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get settingsAppLock;
+
+  /// No description provided for @settingsAppLockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Require biometrics or your device passcode to open the app.'**
+  String get settingsAppLockHint;
+
+  /// No description provided for @settingsAppLockUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No biometrics or device passcode set up on this device.'**
+  String get settingsAppLockUnavailable;
+
+  /// No description provided for @securityLockTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock when away for'**
+  String get securityLockTimeout;
+
+  /// No description provided for @securityLockGraceImmediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Immediately'**
+  String get securityLockGraceImmediate;
+
+  /// No description provided for @securityLockGraceMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String securityLockGraceMinutes(int count);
+
+  /// No description provided for @securityLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get securityLockTitle;
+
+  /// No description provided for @securityLockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to continue.'**
+  String get securityLockSubtitle;
+
+  /// No description provided for @securityLockUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get securityLockUnlock;
+
+  /// No description provided for @securityLockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock SongSetCentral'**
+  String get securityLockReason;
+
   /// No description provided for @stageBrightnessBoost.
   ///
   /// In en, this message translates to:

@@ -621,6 +621,49 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsReduceMotion => 'Bewegung reduzieren';
 
   @override
+  String get settingsSecurity => 'Sicherheit';
+
+  @override
+  String get settingsAppLock => 'App-Sperre';
+
+  @override
+  String get settingsAppLockHint =>
+      'Beim Öffnen der App Biometrie oder Gerätecode verlangen.';
+
+  @override
+  String get settingsAppLockUnavailable =>
+      'Auf diesem Gerät ist keine Biometrie oder kein Gerätecode eingerichtet.';
+
+  @override
+  String get securityLockTimeout => 'Sperren nach Abwesenheit von';
+
+  @override
+  String get securityLockGraceImmediate => 'Sofort';
+
+  @override
+  String securityLockGraceMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Minuten',
+      one: '1 Minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get securityLockTitle => 'Gesperrt';
+
+  @override
+  String get securityLockSubtitle => 'Zum Fortfahren authentifizieren.';
+
+  @override
+  String get securityLockUnlock => 'Entsperren';
+
+  @override
+  String get securityLockReason => 'SongSetCentral entsperren';
+
+  @override
   String get stageBrightnessBoost => 'Helligkeit erhöhen';
 
   @override

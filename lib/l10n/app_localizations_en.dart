@@ -615,6 +615,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsReduceMotion => 'Reduce motion';
 
   @override
+  String get settingsSecurity => 'Security';
+
+  @override
+  String get settingsAppLock => 'App lock';
+
+  @override
+  String get settingsAppLockHint =>
+      'Require biometrics or your device passcode to open the app.';
+
+  @override
+  String get settingsAppLockUnavailable =>
+      'No biometrics or device passcode set up on this device.';
+
+  @override
+  String get securityLockTimeout => 'Lock when away for';
+
+  @override
+  String get securityLockGraceImmediate => 'Immediately';
+
+  @override
+  String securityLockGraceMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get securityLockTitle => 'Locked';
+
+  @override
+  String get securityLockSubtitle => 'Authenticate to continue.';
+
+  @override
+  String get securityLockUnlock => 'Unlock';
+
+  @override
+  String get securityLockReason => 'Unlock SongSetCentral';
+
+  @override
   String get stageBrightnessBoost => 'Brightness boost';
 
   @override

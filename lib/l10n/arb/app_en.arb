@@ -221,6 +221,21 @@
   "settingsHighContrast": "High contrast",
   "settingsReduceMotion": "Reduce motion",
 
+  "settingsSecurity": "Security",
+  "settingsAppLock": "App lock",
+  "settingsAppLockHint": "Require biometrics or your device passcode to open the app.",
+  "settingsAppLockUnavailable": "No biometrics or device passcode set up on this device.",
+  "securityLockTimeout": "Lock when away for",
+  "securityLockGraceImmediate": "Immediately",
+  "securityLockGraceMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@securityLockGraceMinutes": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "securityLockTitle": "Locked",
+  "securityLockSubtitle": "Authenticate to continue.",
+  "securityLockUnlock": "Unlock",
+  "securityLockReason": "Unlock SongSetCentral",
+
   "stageBrightnessBoost": "Brightness boost",
   "stageReminderTitle": "Up next",
   "stageReminderKey": "Key",

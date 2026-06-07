@@ -317,7 +317,11 @@ Each table includes `SyncColumns`. Core entities:
 - [ ] WebDAV single-user sync (Nextcloud/ownCloud/Synology/NAS)
 - [ ] Offline package management + attachment caching
 - [ ] Sync status UI
-- [ ] Settings (theme, locale, sync backend, account, security/biometric lock)
+- [~] Settings (theme, locale, sync backend, account, security/biometric lock)
+  — theme/locale/accessibility/AI/backup settings shipped; **security/biometric
+  app lock ✅** (pure `core/security/app_lock_settings.dart` + lifecycle gate,
+  `local_auth` biometric/device-credential prompt); sync-backend/account still
+  pending (need Phase-8 sync infra)
 - [x] Backup / restore — library backup ✅ (export all songs to a JSON file +
   additive restore; `features/songs/data/library_backup.dart`) **and** full-DB
   backup ✅ (every table dumped/reloaded generically via raw SQL over
@@ -381,6 +385,30 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-07
+
+**Security / biometric app lock ✅ (2026-06-07, session 15)**
+- Phase 8 settings slice — no schema change; `local_auth` was already a
+  dependency. Pure `core/security/app_lock_settings.dart`: `AppLockSettings`
+  (enabled + graceSeconds, copyWith/equality/isDefault), `clampLockGrace`
+  (snaps a stored value to the nearest offered option), and the grace maths —
+  `shouldLockOnResume` (lock only when on *and* away time ≥ grace; negative
+  clock-skew durations ignored) + `shouldLockOnLaunch`. +13 tests.
+- `app_lock_provider.dart`: prefs-backed `AsyncNotifier` (setEnabled /
+  setGraceSeconds) mirroring the accessibility pattern. `lock_controller.dart`:
+  a tiny runtime `Notifier<bool>` (locked?) the gate drives. `biometric_auth.dart`:
+  thin `LocalAuthentication` wrapper (device-credential fallback, not
+  biometric-only; swallows plugin exceptions to `false`) + `biometricAuthProvider`
+  and a `biometricAvailableProvider` (`isDeviceSupported`) that gates the toggle.
+- `app_lock_gate.dart` (`AppLockGate`, wraps the content in `app.dart`'s builder
+  after the onboarding gate): a `WidgetsBindingObserver` that records the
+  backgrounded time on paused/hidden and re-locks on resume via
+  `shouldLockOnResume`; locks on cold launch; auto-prompts once when the lock
+  appears (no loop after a cancel — the lock screen's Unlock button retries),
+  and suppresses lifecycle churn while the system prompt is up.
+- Profile `_SecurityCard`: an App-lock switch (disabled with a hint when the
+  device has no biometrics/passcode; enabling first authenticates) and a
+  grace-period chip row (Immediately / 1 / 5 / 15 min). l10n DE/EN
+  (plural-aware minutes). `flutter analyze` clean, **320 tests**.
 
 **Onboarding + profile setup ✅ (2026-06-07, session 14)**
 - Phase 8 — no schema change. Pure `core/profile/profile_settings.dart`:

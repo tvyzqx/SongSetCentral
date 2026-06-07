@@ -221,6 +221,21 @@
   "settingsHighContrast": "Hoher Kontrast",
   "settingsReduceMotion": "Bewegung reduzieren",
 
+  "settingsSecurity": "Sicherheit",
+  "settingsAppLock": "App-Sperre",
+  "settingsAppLockHint": "Beim Öffnen der App Biometrie oder Gerätecode verlangen.",
+  "settingsAppLockUnavailable": "Auf diesem Gerät ist keine Biometrie oder kein Gerätecode eingerichtet.",
+  "securityLockTimeout": "Sperren nach Abwesenheit von",
+  "securityLockGraceImmediate": "Sofort",
+  "securityLockGraceMinutes": "{count, plural, =1{1 Minute} other{{count} Minuten}}",
+  "@securityLockGraceMinutes": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "securityLockTitle": "Gesperrt",
+  "securityLockSubtitle": "Zum Fortfahren authentifizieren.",
+  "securityLockUnlock": "Entsperren",
+  "securityLockReason": "SongSetCentral entsperren",
+
   "stageBrightnessBoost": "Helligkeit erhöhen",
   "stageReminderTitle": "Als Nächstes",
   "stageReminderKey": "Tonart",

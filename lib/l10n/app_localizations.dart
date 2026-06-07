@@ -1652,6 +1652,18 @@ abstract class AppLocalizations {
   /// **'Set difficulty'**
   String get a11yDifficulty;
 
+  /// No description provided for @a11yChartSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}. {total} minutes total across {days} active periods, peak {peak} minutes.'**
+  String a11yChartSummary(String title, int total, int days, int peak);
+
+  /// No description provided for @a11yChartEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}. No data yet.'**
+  String a11yChartEmpty(String title);
+
   /// No description provided for @practiceStartSession.
   ///
   /// In en, this message translates to:

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/l10n/l10n.dart';
+import 'package:songsetcentral/core/accessibility/semantic_labels.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
@@ -41,46 +42,64 @@ class SongCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppTokens.space12),
+          // One coherent announcement instead of the title/artist/pills read as
+          // separate nodes; the favorite button keeps its own label.
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  song.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                if (song.artist != null && song.artist!.isNotEmpty)
-                  Text(
-                    song.artist!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: context.palette.muted),
-                  ),
-                const SizedBox(height: AppTokens.space8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
+            child: Semantics(
+              label: joinSemantics([
+                song.title,
+                song.artist,
+                song.songKey,
+                if (song.bpm != null) '${song.bpm} BPM',
+                song.genre,
+              ]),
+              child: ExcludeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (song.songKey != null && song.songKey!.isNotEmpty)
-                      InfoPill(label: song.songKey!, icon: LucideIcons.music2),
-                    if (song.bpm != null)
-                      InfoPill(
-                        label: '${song.bpm} BPM',
-                        icon: LucideIcons.activity,
-                        color: theme.colorScheme.secondary,
+                    Text(
+                      song.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
                       ),
-                    if (song.genre != null && song.genre!.isNotEmpty)
-                      InfoPill(
-                        label: song.genre!,
-                        color: context.palette.muted,
+                    ),
+                    if (song.artist != null && song.artist!.isNotEmpty)
+                      Text(
+                        song.artist!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: context.palette.muted,
+                        ),
                       ),
+                    const SizedBox(height: AppTokens.space8),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        if (song.songKey != null && song.songKey!.isNotEmpty)
+                          InfoPill(
+                            label: song.songKey!,
+                            icon: LucideIcons.music2,
+                          ),
+                        if (song.bpm != null)
+                          InfoPill(
+                            label: '${song.bpm} BPM',
+                            icon: LucideIcons.activity,
+                            color: theme.colorScheme.secondary,
+                          ),
+                        if (song.genre != null && song.genre!.isNotEmpty)
+                          InfoPill(
+                            label: song.genre!,
+                            color: context.palette.muted,
+                          ),
+                      ],
+                    ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
           IconButton(

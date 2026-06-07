@@ -184,6 +184,7 @@ class _AccessibilityCard extends ConsumerWidget {
             max: kTextScaleMax,
             divisions: ((kTextScaleMax - kTextScaleMin) / 0.05).round(),
             label: textScaleLabel(settings.textScale),
+            semanticFormatterCallback: (v) => textScaleLabel(v),
             onChanged: (v) => notifier.setTextScale(v),
           ),
           SwitchListTile.adaptive(

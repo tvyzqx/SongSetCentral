@@ -295,6 +295,19 @@
   "a11yPlay": "Play",
   "a11yPause": "Pause",
   "a11yDifficulty": "Set difficulty",
+  "a11yChartSummary": "{title}. {total} minutes total across {days} active periods, peak {peak} minutes.",
+  "@a11yChartSummary": {
+    "placeholders": {
+      "title": { "type": "String" },
+      "total": { "type": "int" },
+      "days": { "type": "int" },
+      "peak": { "type": "int" }
+    }
+  },
+  "a11yChartEmpty": "{title}. No data yet.",
+  "@a11yChartEmpty": {
+    "placeholders": { "title": { "type": "String" } }
+  },
 
   "practiceStartSession": "Start a session",
   "practiceStartSessionSubtitle": "Track your practice time",

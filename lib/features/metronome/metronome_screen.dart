@@ -46,6 +46,7 @@ class MetronomeScreen extends ConsumerWidget {
                   min: 20,
                   max: 300,
                   label: '${engine.bpm}',
+                  semanticFormatterCallback: (v) => '${v.round()} BPM',
                   onChanged: (v) => engine.bpm = v.round(),
                 ),
                 const SizedBox(height: AppTokens.space8),

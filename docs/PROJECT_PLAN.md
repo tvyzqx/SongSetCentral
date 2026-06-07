@@ -338,8 +338,11 @@ Each table includes `SyncColumns`. Core entities:
 ### Phase 10 — Polish, QA & Release  `[ ]`
 - [~] Accessibility pass (dyslexia font, large text, contrast, screen reader)
   — readable font (Lexend), app-wide text scale, high-contrast theme and
-  reduce-motion all shipped (persisted, applied app-wide); screen-reader pass
-  begun: tooltip/semantics labels added to every icon-only button
+  reduce-motion all shipped (persisted, applied app-wide); screen-reader pass:
+  tooltip/semantics labels on every icon-only button, composite labels on song
+  list/grid cards, spoken summaries on the (canvas-only) progress charts and
+  value formatters on sliders (`core/accessibility/semantic_labels.dart`).
+  Remaining: composite labels on the other feature lists (events/setlists/etc.)
 - [x] Empty/loading/error states everywhere — shared `LoadingState` (with a
   screen-reader label) + `ErrorState` (friendly, never leaks exception text)
   now back every `AsyncValue.when`; list empty states already via `EmptyState`
@@ -373,6 +376,24 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-07
+
+**Semantics audit (charts / sliders / list items) ✅ (2026-06-07, session 14)**
+- Phase 10 screen-reader pass — no schema change. Pure
+  `core/accessibility/semantic_labels.dart`: `joinSemantics` (comma-joins
+  non-empty fragments) + `barChartSummary` (total/peak/active-bar count,
+  ignoring empty bars). +5 tests.
+- Song list & grid cards: title/artist/key/BPM/genre now announce as one
+  `joinSemantics` phrase (the visual pieces wrapped in `ExcludeSemantics`); the
+  grid card's favorite button — previously an unlabeled `InkWell` — got a
+  proper `Semantics(button, label)`.
+- Progress charts: each fl_chart bar chart (canvas-only, invisible to a screen
+  reader) is wrapped in `Semantics(excludeSemantics)` with a spoken summary
+  built from `barChartSummary` (new `a11yChartSummary`/`a11yChartEmpty` l10n,
+  DE/EN, placeholder-typed).
+- Sliders: `semanticFormatterCallback` added to the stage auto-scroll sliders
+  (px/s · timer · BPM), the metronome tempo and the accessibility text-size
+  slider, so TalkBack/VoiceOver speak the value, not a bare number.
+- `flutter analyze` clean, **291 tests**.
 
 **Route transitions ✅ (2026-06-07, session 14)**
 - Phase 10 — completes the Animations line; no schema change. New

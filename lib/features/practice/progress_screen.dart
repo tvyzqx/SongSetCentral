@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/accessibility/semantic_labels.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
@@ -12,7 +13,17 @@ import 'package:songsetcentral/features/practice/data/practice_repository.dart';
 import 'package:songsetcentral/features/practice/data/practice_stats.dart';
 import 'package:songsetcentral/features/practice/data/progress_analysis.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/l10n/app_localizations.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
+
+/// A spoken summary for a (canvas-only) bar chart, so screen readers convey the
+/// data they otherwise can't see.
+String _chartLabel(AppLocalizations l10n, String title, List<double> minutes) {
+  final s = barChartSummary(minutes);
+  if (s.activeBars == 0) return l10n.a11yChartEmpty(title);
+  return l10n.a11yChartSummary(
+      title, s.total.round(), s.activeBars, s.peak.round());
+}
 
 /// Phase 5 progress analysis: charts (daily/weekly practice minutes),
 /// success rate and per-song "most practised" breakdown — all derived from the
@@ -77,6 +88,8 @@ class _ProgressBody extends ConsumerWidget {
     ];
     final daily = dailyTotals(entries, today: now);
     final weekly = weeklyTotals(entries, today: now);
+    final dailyMinutes = [for (final d in daily) d.seconds / 60.0];
+    final weeklyMinutes = [for (final w in weekly) w.seconds / 60.0];
     final totalSeconds = totalPracticeSeconds(entries.map((e) => e.seconds));
     final activeDays = activePracticeDays(sessions.map((s) => s.startedAt));
     final avgScore = averageScore(
@@ -96,8 +109,9 @@ class _ProgressBody extends ConsumerWidget {
         _ChartCard(
           title: l10n.progressDailyTitle,
           icon: LucideIcons.barChart3,
+          semanticsLabel: _chartLabel(l10n, l10n.progressDailyTitle, dailyMinutes),
           child: _MinutesBarChart(
-            values: [for (final d in daily) d.seconds / 60.0],
+            values: dailyMinutes,
             labelFor: (i) =>
                 i == daily.length - 1 || i % 3 == 0 ? '${daily[i].day.day}' : '',
           ),
@@ -106,8 +120,10 @@ class _ProgressBody extends ConsumerWidget {
         _ChartCard(
           title: l10n.progressWeeklyTitle,
           icon: LucideIcons.trendingUp,
+          semanticsLabel:
+              _chartLabel(l10n, l10n.progressWeeklyTitle, weeklyMinutes),
           child: _MinutesBarChart(
-            values: [for (final w in weekly) w.seconds / 60.0],
+            values: weeklyMinutes,
             labelFor: (i) => '${weekly[i].weekStart.day}/${weekly[i].weekStart.month}',
           ),
         ),
@@ -224,11 +240,15 @@ class _ChartCard extends StatelessWidget {
     required this.title,
     required this.icon,
     required this.child,
+    required this.semanticsLabel,
   });
 
   final String title;
   final IconData icon;
   final Widget child;
+
+  /// Spoken description of the chart's data for screen readers.
+  final String semanticsLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -249,7 +269,11 @@ class _ChartCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppTokens.space16),
-          SizedBox(height: 160, child: child),
+          Semantics(
+            label: semanticsLabel,
+            excludeSemantics: true,
+            child: SizedBox(height: 160, child: child),
+          ),
         ],
       ),
     );

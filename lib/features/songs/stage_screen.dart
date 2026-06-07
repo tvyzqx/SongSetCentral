@@ -614,6 +614,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
           max: 120,
           activeColor: AppColorsStage.accent,
           label: '${_manualPxPerSec.round()} px/s',
+          semanticFormatterCallback: (v) => '${v.round()} px/s',
           divisions: 29,
           onChanged: (v) => setState(() => _manualPxPerSec = v),
         );
@@ -624,6 +625,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
           max: 600,
           activeColor: AppColorsStage.accent,
           label: _formatDuration(_timedSeconds),
+          semanticFormatterCallback: (v) => _formatDuration(v.round()),
           divisions: 38,
           onChanged: (v) => setState(() => _timedSeconds = v.round()),
         );
@@ -634,6 +636,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
           max: 240,
           activeColor: AppColorsStage.accent,
           label: '$_effectiveBpm BPM',
+          semanticFormatterCallback: (v) => '${v.round()} BPM',
           divisions: 200,
           onChanged: (v) => setState(() => _bpm = v.round()),
         );

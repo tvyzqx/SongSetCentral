@@ -816,6 +816,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get a11yDifficulty => 'Set difficulty';
 
   @override
+  String a11yChartSummary(String title, int total, int days, int peak) {
+    return '$title. $total minutes total across $days active periods, peak $peak minutes.';
+  }
+
+  @override
+  String a11yChartEmpty(String title) {
+    return '$title. No data yet.';
+  }
+
+  @override
   String get practiceStartSession => 'Start a session';
 
   @override

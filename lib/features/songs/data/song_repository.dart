@@ -256,6 +256,7 @@ class SongRepository {
     String? title,
     String? localPath,
     String? remoteUrl,
+    String? voiceId,
     int? sizeBytes,
   }) async {
     final now = DateTime.now();
@@ -267,12 +268,24 @@ class SongRepository {
             title: Value(title),
             localPath: Value(localPath),
             remoteUrl: Value(remoteUrl),
+            voiceId: Value(voiceId),
             sizeBytes: Value(sizeBytes),
             createdAt: Value(now),
             updatedAt: Value(now),
             dirty: const Value(true),
           ),
         );
+  }
+
+  /// Assigns an attachment to a choir voice (or clears it with null). A content
+  /// edit, so it marks the row dirty for sync.
+  Future<void> setAttachmentVoice(String id, String? voiceId) async {
+    await (_db.update(_db.songAttachments)..where((t) => t.id.equals(id)))
+        .write(SongAttachmentsCompanion(
+      voiceId: Value(voiceId),
+      updatedAt: Value(DateTime.now()),
+      dirty: const Value(true),
+    ));
   }
 
   Future<void> deleteAttachment(String id) async {
@@ -309,6 +322,85 @@ class SongRepository {
               t.remoteUrl.isNotNull() &
               t.localPath.like('$pathPrefix%')))
         .get();
+  }
+
+  // ---- Voices (choir SATB+) ----
+
+  Stream<List<SongVoice>> watchVoices(String songId) {
+    return (_db.select(_db.songVoices)
+          ..where((t) => t.songId.equals(songId) & t.deleted.equals(false))
+          ..orderBy([
+            (t) => OrderingTerm(expression: t.position),
+            (t) => OrderingTerm(expression: t.name),
+          ]))
+        .watch();
+  }
+
+  Future<String> addVoice({
+    required String songId,
+    required String name,
+    required int position,
+  }) async {
+    final id = newId();
+    final now = DateTime.now();
+    await _db.into(_db.songVoices).insert(
+          SongVoicesCompanion.insert(
+            id: id,
+            songId: songId,
+            name: name,
+            position: Value(position),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+            dirty: const Value(true),
+          ),
+        );
+    return id;
+  }
+
+  Future<void> renameVoice(String id, String name) async {
+    await (_db.update(_db.songVoices)..where((t) => t.id.equals(id)))
+        .write(SongVoicesCompanion(
+      name: Value(name),
+      updatedAt: Value(DateTime.now()),
+      dirty: const Value(true),
+    ));
+  }
+
+  /// Rewrites the [position] of each voice to match the order of [orderedIds].
+  Future<void> setVoicePositions(List<String> orderedIds) async {
+    await _db.transaction(() async {
+      final now = DateTime.now();
+      for (var i = 0; i < orderedIds.length; i++) {
+        await (_db.update(_db.songVoices)
+              ..where((t) => t.id.equals(orderedIds[i])))
+            .write(SongVoicesCompanion(
+          position: Value(i),
+          updatedAt: Value(now),
+          dirty: const Value(true),
+        ));
+      }
+    });
+  }
+
+  /// Soft-deletes a voice and un-assigns any attachments scoped to it (they fall
+  /// back to "all voices") in one transaction.
+  Future<void> deleteVoice(String id) async {
+    await _db.transaction(() async {
+      final now = DateTime.now();
+      await (_db.update(_db.songVoices)..where((t) => t.id.equals(id)))
+          .write(SongVoicesCompanion(
+        deleted: const Value(true),
+        updatedAt: Value(now),
+        dirty: const Value(true),
+      ));
+      await (_db.update(_db.songAttachments)
+            ..where((t) => t.voiceId.equals(id)))
+          .write(SongAttachmentsCompanion(
+        voiceId: const Value(null),
+        updatedAt: Value(now),
+        dirty: const Value(true),
+      ));
+    });
   }
 
   // ---- Comments ----

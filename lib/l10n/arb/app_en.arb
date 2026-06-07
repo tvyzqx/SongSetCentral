@@ -87,6 +87,28 @@
   "attachmentRemoveDownload": "Remove download",
   "attachmentCacheFailed": "Couldn't download this attachment.",
 
+  "songTabVoices": "Voices",
+  "voicesEmpty": "No voices yet.",
+  "voicesEmptyHint": "Add choir voices (SATB and beyond) to organise files per voice.",
+  "voiceAdd": "Add voice",
+  "voiceAddCustom": "Custom voice…",
+  "voiceName": "Voice name",
+  "voiceRename": "Rename voice",
+  "voiceDelete": "Delete voice",
+  "voiceDeleteConfirm": "Delete this voice? Its files are kept but become available to all voices.",
+  "voiceAll": "All voices",
+  "voiceAssign": "Assign to voice",
+  "voiceFileCount": "{count, plural, =0{No files} =1{1 file} other{{count} files}}",
+  "@voiceFileCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "voicePresetSoprano": "Soprano",
+  "voicePresetMezzoSoprano": "Mezzo-soprano",
+  "voicePresetAlto": "Alto",
+  "voicePresetTenor": "Tenor",
+  "voicePresetBaritone": "Baritone",
+  "voicePresetBass": "Bass",
+
   "practiceTitle": "Practice",
   "practiceEmptyTitle": "Time to practice",
   "practiceEmptyMessage": "Pick a song to start a practice session.",

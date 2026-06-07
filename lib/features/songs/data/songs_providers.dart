@@ -152,3 +152,8 @@ final songCommentsProvider =
     StreamProvider.family<List<SongComment>, String>((ref, songId) {
   return ref.watch(songRepositoryProvider).watchComments(songId);
 });
+
+final songVoicesProvider =
+    StreamProvider.family<List<SongVoice>, String>((ref, songId) {
+  return ref.watch(songRepositoryProvider).watchVoices(songId);
+});

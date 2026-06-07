@@ -279,8 +279,13 @@ Each table includes `SyncColumns`. Core entities:
 - [ ] Workspace CRUD (band/choir/ensemble/school/project)
 - [ ] Membership + roles & permissions enforcement
 - [ ] Invite via QR / link / email
-- [ ] Choir voices (SATB+): per-voice notes/audio/exercises + mixes
-  (own only / own loud / all / piano accompaniment)
+- [~] Choir voices (SATB+): per-voice notes/audio/exercises + mixes
+  (own only / own loud / all / piano accompaniment) — local part shipped:
+  voices CRUD (SATB+ presets + custom, rename, reorder, delete) on the existing
+  `song_voices` table + per-voice **file** scoping via `song_attachments.voiceId`
+  (assign menu + grouped-by-voice file list). No schema change. Per-voice
+  *notes/exercises* (need a notes column → migration) and *mixes* (need
+  multi-user/audio) still pending.
 - [ ] Group chat, event chat, song discussions
 - [~] Notifications (push + in-app) — local notifications done
   (`NotificationService`: scheduled event reminders, permission-aware); remote
@@ -395,6 +400,29 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-07
+
+**Choir-voices management — local part ✅ (2026-06-07, session 16)**
+- Phase 6 first local slice on the existing `song_voices` table +
+  `song_attachments.voiceId` — **no schema change**. Pure
+  `features/songs/data/song_voices.dart` (no Flutter/drift deps): `VoicePreset`
+  (SATB+ in conventional score order: soprano/mezzo/alto/tenor/baritone/bass,
+  stable `key`), `normalizeVoiceName` (trim/collapse/cap 40, null when blank),
+  `nextVoicePosition`, `reorderIds` (ReorderableListView index convention) and a
+  generic `groupAttachmentsByVoice` → ordered `VoiceBucket`s (one per voice,
+  kept even when empty, + a trailing unassigned bucket that also catches
+  orphans whose voice was deleted). +15 tests.
+- `SongRepository`: `watchVoices`/`addVoice`/`renameVoice`/`setVoicePositions`/
+  `deleteVoice` (soft-delete **and** un-assigns its files in one txn) +
+  `setAttachmentVoice` (assign/clear, marks dirty); `addAttachment` gained an
+  optional `voiceId`. `songVoicesProvider` family.
+- UI: new **Voices** tab in the song detail (tab count 4→5) — `song_voices_tab.dart`:
+  add via a preset sheet (SATB+) or custom name, rename, delete-with-confirm,
+  drag-reorder (`ReorderableListView` + drag handle), per-voice file count.
+  The **Files** tab now groups attachments under per-voice headers (+ "All
+  voices" for unassigned) when the song has voices, and each file row gets a
+  voice-assignment popup (checked current voice / All voices). Composite
+  `joinSemantics` labels on the voice cards/headers. l10n DE/EN (plural-aware
+  file counts). `flutter analyze` clean, **349 tests**.
 
 **Offline attachment caching ✅ (2026-06-07, session 15)**
 - Phase 8 — no schema change; reuses `song_attachments.localPath`/`remoteUrl`

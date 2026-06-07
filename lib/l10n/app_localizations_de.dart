@@ -244,6 +244,71 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dieser Anhang konnte nicht heruntergeladen werden.';
 
   @override
+  String get songTabVoices => 'Stimmen';
+
+  @override
+  String get voicesEmpty => 'Noch keine Stimmen.';
+
+  @override
+  String get voicesEmptyHint =>
+      'Füge Chorstimmen (SATB und mehr) hinzu, um Dateien je Stimme zu ordnen.';
+
+  @override
+  String get voiceAdd => 'Stimme hinzufügen';
+
+  @override
+  String get voiceAddCustom => 'Eigene Stimme…';
+
+  @override
+  String get voiceName => 'Stimmenname';
+
+  @override
+  String get voiceRename => 'Stimme umbenennen';
+
+  @override
+  String get voiceDelete => 'Stimme löschen';
+
+  @override
+  String get voiceDeleteConfirm =>
+      'Diese Stimme löschen? Ihre Dateien bleiben erhalten und stehen dann allen Stimmen zur Verfügung.';
+
+  @override
+  String get voiceAll => 'Alle Stimmen';
+
+  @override
+  String get voiceAssign => 'Stimme zuordnen';
+
+  @override
+  String voiceFileCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien',
+      one: '1 Datei',
+      zero: 'Keine Dateien',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voicePresetSoprano => 'Sopran';
+
+  @override
+  String get voicePresetMezzoSoprano => 'Mezzosopran';
+
+  @override
+  String get voicePresetAlto => 'Alt';
+
+  @override
+  String get voicePresetTenor => 'Tenor';
+
+  @override
+  String get voicePresetBaritone => 'Bariton';
+
+  @override
+  String get voicePresetBass => 'Bass';
+
+  @override
   String get practiceTitle => 'Üben';
 
   @override

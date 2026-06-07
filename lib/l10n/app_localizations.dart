@@ -560,6 +560,114 @@ abstract class AppLocalizations {
   /// **'Couldn\'t download this attachment.'**
   String get attachmentCacheFailed;
 
+  /// No description provided for @songTabVoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Voices'**
+  String get songTabVoices;
+
+  /// No description provided for @voicesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No voices yet.'**
+  String get voicesEmpty;
+
+  /// No description provided for @voicesEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add choir voices (SATB and beyond) to organise files per voice.'**
+  String get voicesEmptyHint;
+
+  /// No description provided for @voiceAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add voice'**
+  String get voiceAdd;
+
+  /// No description provided for @voiceAddCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom voice…'**
+  String get voiceAddCustom;
+
+  /// No description provided for @voiceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice name'**
+  String get voiceName;
+
+  /// No description provided for @voiceRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename voice'**
+  String get voiceRename;
+
+  /// No description provided for @voiceDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete voice'**
+  String get voiceDelete;
+
+  /// No description provided for @voiceDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this voice? Its files are kept but become available to all voices.'**
+  String get voiceDeleteConfirm;
+
+  /// No description provided for @voiceAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All voices'**
+  String get voiceAll;
+
+  /// No description provided for @voiceAssign.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign to voice'**
+  String get voiceAssign;
+
+  /// No description provided for @voiceFileCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No files} =1{1 file} other{{count} files}}'**
+  String voiceFileCount(int count);
+
+  /// No description provided for @voicePresetSoprano.
+  ///
+  /// In en, this message translates to:
+  /// **'Soprano'**
+  String get voicePresetSoprano;
+
+  /// No description provided for @voicePresetMezzoSoprano.
+  ///
+  /// In en, this message translates to:
+  /// **'Mezzo-soprano'**
+  String get voicePresetMezzoSoprano;
+
+  /// No description provided for @voicePresetAlto.
+  ///
+  /// In en, this message translates to:
+  /// **'Alto'**
+  String get voicePresetAlto;
+
+  /// No description provided for @voicePresetTenor.
+  ///
+  /// In en, this message translates to:
+  /// **'Tenor'**
+  String get voicePresetTenor;
+
+  /// No description provided for @voicePresetBaritone.
+  ///
+  /// In en, this message translates to:
+  /// **'Baritone'**
+  String get voicePresetBaritone;
+
+  /// No description provided for @voicePresetBass.
+  ///
+  /// In en, this message translates to:
+  /// **'Bass'**
+  String get voicePresetBass;
+
   /// No description provided for @practiceTitle.
   ///
   /// In en, this message translates to:

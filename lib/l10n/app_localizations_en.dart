@@ -243,6 +243,71 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attachmentCacheFailed => 'Couldn\'t download this attachment.';
 
   @override
+  String get songTabVoices => 'Voices';
+
+  @override
+  String get voicesEmpty => 'No voices yet.';
+
+  @override
+  String get voicesEmptyHint =>
+      'Add choir voices (SATB and beyond) to organise files per voice.';
+
+  @override
+  String get voiceAdd => 'Add voice';
+
+  @override
+  String get voiceAddCustom => 'Custom voice…';
+
+  @override
+  String get voiceName => 'Voice name';
+
+  @override
+  String get voiceRename => 'Rename voice';
+
+  @override
+  String get voiceDelete => 'Delete voice';
+
+  @override
+  String get voiceDeleteConfirm =>
+      'Delete this voice? Its files are kept but become available to all voices.';
+
+  @override
+  String get voiceAll => 'All voices';
+
+  @override
+  String get voiceAssign => 'Assign to voice';
+
+  @override
+  String voiceFileCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+      zero: 'No files',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voicePresetSoprano => 'Soprano';
+
+  @override
+  String get voicePresetMezzoSoprano => 'Mezzo-soprano';
+
+  @override
+  String get voicePresetAlto => 'Alto';
+
+  @override
+  String get voicePresetTenor => 'Tenor';
+
+  @override
+  String get voicePresetBaritone => 'Baritone';
+
+  @override
+  String get voicePresetBass => 'Bass';
+
+  @override
   String get practiceTitle => 'Practice';
 
   @override

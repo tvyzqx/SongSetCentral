@@ -17,6 +17,7 @@ import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
+import 'package:songsetcentral/features/songs/data/song_voices.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -31,6 +32,7 @@ class SongAttachmentsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final attachmentsAsync = ref.watch(songAttachmentsProvider(songId));
+    final voices = ref.watch(songVoicesProvider(songId)).value ?? const [];
 
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
@@ -51,83 +53,49 @@ class SongAttachmentsTab extends ConsumerWidget {
               onAction: () => _showAddSheet(context, ref),
             );
           }
-          return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(
-                AppTokens.space16, AppTokens.space12, AppTokens.space16, 96),
-            itemCount: items.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppTokens.space12),
-            itemBuilder: (context, i) {
-              final a = items[i];
-              final localAudio =
-                  a.kind == 'audio' && (a.localPath?.isNotEmpty ?? false);
-              final localMidi =
-                  a.kind == 'midi' && (a.localPath?.isNotEmpty ?? false);
-              return GlassCard(
-                onTap: () => _open(a),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(_iconFor(a.kind),
-                            color: Theme.of(context).colorScheme.primary),
-                        const SizedBox(width: AppTokens.space12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                  a.title ??
-                                      a.remoteUrl ??
-                                      a.localPath ??
-                                      a.kind,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleSmall
-                                      ?.copyWith(fontWeight: FontWeight.w700)),
-                              Text(a.kind,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodySmall
-                                      ?.copyWith(color: context.palette.muted)),
-                            ],
-                          ),
-                        ),
-                        if (localAudio)
-                          IconButton(
-                            tooltip: l10n.loopOpenAction,
-                            icon: const Icon(LucideIcons.repeat, size: 18),
-                            onPressed: () => context.push(
-                              '/songs/$songId/loop',
-                              extra: a.localPath,
-                            ),
-                          ),
-                        _AttachmentCacheControl(attachment: a),
-                        IconButton(
-                          tooltip: context.l10n.a11yDelete,
-                          icon: const Icon(LucideIcons.trash2, size: 18),
-                          onPressed: () => ref
-                              .read(songRepositoryProvider)
-                              .deleteAttachment(a.id),
-                        ),
-                      ],
-                    ),
-                    // Inline waveform player for local audio attachments.
-                    if (localAudio) ...[
-                      const SizedBox(height: AppTokens.space8),
-                      WaveformPlayerView(path: a.localPath!),
-                    ],
-                    // Parsed metadata for local MIDI attachments.
-                    if (localMidi) ...[
-                      const SizedBox(height: AppTokens.space4),
-                      _MidiInfoLine(path: a.localPath!),
-                    ],
-                  ],
+          const padding = EdgeInsets.fromLTRB(
+              AppTokens.space16, AppTokens.space12, AppTokens.space16, 96);
+
+          // Without voices, keep a plain flat list.
+          if (voices.isEmpty) {
+            return ListView.separated(
+              padding: padding,
+              itemCount: items.length,
+              separatorBuilder: (_, _) =>
+                  const SizedBox(height: AppTokens.space12),
+              itemBuilder: (context, i) => _AttachmentCard(
+                songId: songId,
+                attachment: items[i],
+                voices: voices,
+              ),
+            );
+          }
+
+          // With voices, group files under per-voice headers (+ "All voices"
+          // for unassigned). Empty buckets are skipped to keep the list tight.
+          final buckets = groupAttachmentsByVoice<SongVoice, SongAttachment>(
+            voices: voices,
+            attachments: items,
+            voiceId: (v) => v.id,
+            attachmentVoiceId: (a) => a.voiceId,
+          ).where((b) => b.attachments.isNotEmpty).toList();
+
+          return ListView(
+            padding: padding,
+            children: [
+              for (final bucket in buckets) ...[
+                _VoiceHeader(
+                  label: bucket.voice?.name ?? l10n.voiceAll,
+                  count: bucket.attachments.length,
                 ),
-              );
-            },
+                const SizedBox(height: AppTokens.space8),
+                for (final a in bucket.attachments) ...[
+                  _AttachmentCard(songId: songId, attachment: a, voices: voices),
+                  const SizedBox(height: AppTokens.space12),
+                ],
+                const SizedBox(height: AppTokens.space8),
+              ],
+            ],
           );
         },
       ),
@@ -143,14 +111,6 @@ class SongAttachmentsTab extends ConsumerWidget {
         'link' => LucideIcons.link,
         _ => LucideIcons.file,
       };
-
-  Future<void> _open(SongAttachment a) async {
-    final url = a.remoteUrl;
-    if (url != null && url.isNotEmpty) {
-      final uri = Uri.tryParse(url);
-      if (uri != null) await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
-  }
 
   Future<void> _showAddSheet(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
@@ -264,6 +224,180 @@ class SongAttachmentsTab extends ConsumerWidget {
     if (['mp4', 'mov', 'avi', 'mkv'].contains(e)) return 'video';
     if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'heic'].contains(e)) return 'image';
     return 'pdf';
+  }
+}
+
+/// Section header above a voice's files in the grouped attachments list.
+class _VoiceHeader extends StatelessWidget {
+  const _VoiceHeader({required this.label, required this.count});
+
+  final String label;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      label: context.l10n.voiceFileCount(count) == label
+          ? label
+          : '$label, ${context.l10n.voiceFileCount(count)}',
+      child: ExcludeSemantics(
+        child: Row(
+          children: [
+            Icon(LucideIcons.users, size: 16, color: theme.colorScheme.primary),
+            const SizedBox(width: AppTokens.space8),
+            Text(
+              label,
+              style: theme.textTheme.titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(width: AppTokens.space8),
+            Text(
+              context.l10n.voiceFileCount(count),
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: context.palette.muted),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A single attachment row: type icon, title, loop/cache actions, a voice
+/// assignment menu (when the song has voices), delete, and the inline media
+/// (waveform / MIDI metadata) for local files.
+class _AttachmentCard extends ConsumerWidget {
+  const _AttachmentCard({
+    required this.songId,
+    required this.attachment,
+    required this.voices,
+  });
+
+  final String songId;
+  final SongAttachment attachment;
+  final List<SongVoice> voices;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final a = attachment;
+    final localAudio = a.kind == 'audio' && (a.localPath?.isNotEmpty ?? false);
+    final localMidi = a.kind == 'midi' && (a.localPath?.isNotEmpty ?? false);
+    return GlassCard(
+      onTap: () => _open(a),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(SongAttachmentsTab._iconFor(a.kind),
+                  color: Theme.of(context).colorScheme.primary),
+              const SizedBox(width: AppTokens.space12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(a.title ?? a.remoteUrl ?? a.localPath ?? a.kind,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w700)),
+                    Text(a.kind,
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodySmall
+                            ?.copyWith(color: context.palette.muted)),
+                  ],
+                ),
+              ),
+              if (voices.isNotEmpty)
+                _VoiceAssignButton(attachment: a, voices: voices),
+              if (localAudio)
+                IconButton(
+                  tooltip: l10n.loopOpenAction,
+                  icon: const Icon(LucideIcons.repeat, size: 18),
+                  onPressed: () => context.push(
+                    '/songs/$songId/loop',
+                    extra: a.localPath,
+                  ),
+                ),
+              _AttachmentCacheControl(attachment: a),
+              IconButton(
+                tooltip: l10n.a11yDelete,
+                icon: const Icon(LucideIcons.trash2, size: 18),
+                onPressed: () =>
+                    ref.read(songRepositoryProvider).deleteAttachment(a.id),
+              ),
+            ],
+          ),
+          if (localAudio) ...[
+            const SizedBox(height: AppTokens.space8),
+            WaveformPlayerView(path: a.localPath!),
+          ],
+          if (localMidi) ...[
+            const SizedBox(height: AppTokens.space4),
+            _MidiInfoLine(path: a.localPath!),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Future<void> _open(SongAttachment a) async {
+    final url = a.remoteUrl;
+    if (url != null && url.isNotEmpty) {
+      final uri = Uri.tryParse(url);
+      if (uri != null) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+    }
+  }
+}
+
+/// Popup that assigns an attachment to one of the song's voices (or "All
+/// voices" = unassigned). Shows a check beside the current assignment.
+class _VoiceAssignButton extends ConsumerWidget {
+  const _VoiceAssignButton({required this.attachment, required this.voices});
+
+  final SongAttachment attachment;
+  final List<SongVoice> voices;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final current = attachment.voiceId;
+    return PopupMenuButton<String>(
+      tooltip: l10n.voiceAssign,
+      icon: Icon(
+        current == null ? LucideIcons.user : LucideIcons.userCheck,
+        size: 18,
+        color: current == null
+            ? context.palette.muted
+            : Theme.of(context).colorScheme.primary,
+      ),
+      onSelected: (value) {
+        final voiceId = value.isEmpty ? null : value;
+        ref
+            .read(songRepositoryProvider)
+            .setAttachmentVoice(attachment.id, voiceId);
+      },
+      itemBuilder: (context) => [
+        CheckedPopupMenuItem(
+          value: '',
+          checked: current == null,
+          child: Text(l10n.voiceAll),
+        ),
+        for (final v in voices)
+          CheckedPopupMenuItem(
+            value: v.id,
+            checked: current == v.id,
+            child: Text(v.name),
+          ),
+      ],
+    );
   }
 }
 

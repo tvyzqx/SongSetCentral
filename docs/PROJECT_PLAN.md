@@ -232,7 +232,11 @@ Each table includes `SyncColumns`. Core entities:
   capo suggestion, tempo; dismiss to start). Changeover notes need a new
   song/setlist field (schema change) — still pending.
 - [ ] "Follow the Leader" real-time page sync
-- [ ] Setlist playback navigation
+- [x] Setlist playback navigation — Stage-Mode setlist runner
+  (`features/setlists/setlist_runner_screen.dart`, route
+  `/collaborate/setlists/:id/run`) chains the running order through Stage Mode;
+  pure `SetlistRunner` (`data/setlist_runner.dart`) drives prev/next + position,
+  StageScreen gained setlist hooks. Launched from a play action in the builder.
 
 ### Phase 5 — Practice Studio  `[~]`
 - [x] Practice session runner + timer (start/pause/resume, save/discard with
@@ -357,7 +361,24 @@ Each table includes `SyncColumns`. Core entities:
 
 ## 8. Current Status
 
-**Last updated:** 2026-06-06
+**Last updated:** 2026-06-07
+
+**Setlist playback navigation ✅ (2026-06-07, session 14)**
+- Phase 4 — no schema change. Pure `features/setlists/data/setlist_runner.dart`
+  (no deps): `SetlistRunner` value type over the ordered song ids + current
+  index — `SetlistRunner.from` (clamped start), `position` (1-based)/`total`,
+  `currentSongId`, `hasNext`/`hasPrev`, immutable `next`/`prev`/`jumpTo`. +6 tests.
+- `StageScreen` gained optional setlist hooks (`onPrevSong`/`onNextSong`,
+  `setlistPosition`/`setlistTotal`): when running a setlist the top bar shows
+  skip-back/skip-forward buttons (disabled at the edges) and a "pos / total"
+  indicator. Single-song stage use is unchanged (hooks default null).
+- `setlist_runner_screen.dart` (route `/collaborate/setlists/:id/run`, pushed
+  above the shell via `_rootKey`): resolves the ordered song ids from
+  `setlistItemsProvider`, holds the index, and renders a fresh `StageScreen`
+  (keyed by song id, so scroll + pre-song key/capo/tempo reminder reset on each
+  song). Launched from a new play action in the setlist builder app bar.
+- l10n DE/EN (`stagePrevSong`/`stageNextSong`/`stageSetlistEmpty`/`setlistRun`).
+  `flutter analyze` clean, **267 tests**.
 
 **Loading/error states + icon-button semantics ✅ (2026-06-06, session 13)**
 - Phase 10 polish — no schema change. Two shared widgets in

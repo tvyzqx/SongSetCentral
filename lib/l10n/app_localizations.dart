@@ -1088,6 +1088,24 @@ abstract class AppLocalizations {
   /// **'Start'**
   String get stageReminderStart;
 
+  /// No description provided for @stagePrevSong.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous song'**
+  String get stagePrevSong;
+
+  /// No description provided for @stageNextSong.
+  ///
+  /// In en, this message translates to:
+  /// **'Next song'**
+  String get stageNextSong;
+
+  /// No description provided for @stageSetlistEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No songs in this setlist'**
+  String get stageSetlistEmpty;
+
   /// No description provided for @chordDiagramsTitle.
   ///
   /// In en, this message translates to:
@@ -2311,6 +2329,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Export run sheet (PDF)'**
   String get setlistExportRunSheet;
+
+  /// No description provided for @setlistRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Play setlist'**
+  String get setlistRun;
 
   /// No description provided for @rehearsalsTitle.
   ///

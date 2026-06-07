@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/widgets/empty_state.dart';
@@ -37,6 +38,13 @@ class SetlistBuilderScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(setlist?.name ?? l10n.setlistsTitle),
         actions: [
+          if (setlist != null && (itemsAsync.value?.isNotEmpty ?? false))
+            IconButton(
+              icon: const Icon(LucideIcons.play, size: 18),
+              tooltip: l10n.setlistRun,
+              onPressed: () =>
+                  context.push('/collaborate/setlists/$setlistId/run'),
+            ),
           if (setlist != null && (itemsAsync.value?.isNotEmpty ?? false))
             IconButton(
               icon: const Icon(LucideIcons.fileDown, size: 18),

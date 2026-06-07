@@ -22,6 +22,7 @@ import 'package:songsetcentral/features/rehearsals/rehearsal_detail_screen.dart'
 import 'package:songsetcentral/features/rehearsals/rehearsals_screen.dart';
 import 'package:songsetcentral/features/settings/profile_screen.dart';
 import 'package:songsetcentral/features/setlists/setlist_builder_screen.dart';
+import 'package:songsetcentral/features/setlists/setlist_runner_screen.dart';
 import 'package:songsetcentral/features/setlists/setlists_screen.dart';
 import 'package:songsetcentral/features/songs/song_detail_screen.dart';
 import 'package:songsetcentral/features/songs/song_editor_screen.dart';
@@ -158,6 +159,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                         builder: (context, state) => SetlistBuilderScreen(
                           setlistId: state.pathParameters['id']!,
                         ),
+                        routes: [
+                          GoRoute(
+                            path: 'run',
+                            // Above the shell for a true full-screen runner.
+                            parentNavigatorKey: _rootKey,
+                            builder: (context, state) => SetlistRunnerScreen(
+                              setlistId: state.pathParameters['id']!,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),

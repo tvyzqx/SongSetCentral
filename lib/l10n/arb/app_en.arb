@@ -187,6 +187,9 @@
   "stageReminderCapo": "Capo",
   "stageReminderTempo": "Tempo",
   "stageReminderStart": "Start",
+  "stagePrevSong": "Previous song",
+  "stageNextSong": "Next song",
+  "stageSetlistEmpty": "No songs in this setlist",
 
   "chordDiagramsTitle": "Chord diagrams",
   "chordDiagramsShow": "Show chord diagrams",
@@ -445,6 +448,7 @@
     "placeholders": { "distance": { "type": "int" } }
   },
   "setlistExportRunSheet": "Export run sheet (PDF)",
+  "setlistRun": "Play setlist",
   "rehearsalsTitle": "Rehearsals",
   "rehearsalCreate": "New rehearsal",
   "rehearsalsEmptyTitle": "No rehearsals yet",

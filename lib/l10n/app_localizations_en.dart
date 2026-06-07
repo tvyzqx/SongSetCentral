@@ -511,6 +511,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stageReminderStart => 'Start';
 
   @override
+  String get stagePrevSong => 'Previous song';
+
+  @override
+  String get stageNextSong => 'Next song';
+
+  @override
+  String get stageSetlistEmpty => 'No songs in this setlist';
+
+  @override
   String get chordDiagramsTitle => 'Chord diagrams';
 
   @override
@@ -1182,6 +1191,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setlistExportRunSheet => 'Export run sheet (PDF)';
+
+  @override
+  String get setlistRun => 'Play setlist';
 
   @override
   String get rehearsalsTitle => 'Rehearsals';

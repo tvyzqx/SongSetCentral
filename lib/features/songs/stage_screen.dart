@@ -100,10 +100,26 @@ StagePedalAction pedalActionForKey(LogicalKeyboardKey key) {
 /// hands-free auto-scroll and a keep-awake lock. Reuses [ChordProView] in its
 /// stage palette so the on-stage sheet matches the editor's rendering.
 class StageScreen extends ConsumerStatefulWidget {
-  const StageScreen({super.key, required this.songId, this.transpose = 0});
+  const StageScreen({
+    super.key,
+    required this.songId,
+    this.transpose = 0,
+    this.onPrevSong,
+    this.onNextSong,
+    this.setlistPosition,
+    this.setlistTotal,
+  });
 
   final String songId;
   final int transpose;
+
+  /// Setlist-runner hooks. When [setlistTotal] is non-null the top bar shows a
+  /// "position / total" indicator and prev/next song buttons; a null
+  /// [onPrevSong]/[onNextSong] disables the corresponding edge.
+  final VoidCallback? onPrevSong;
+  final VoidCallback? onNextSong;
+  final int? setlistPosition; // 1-based
+  final int? setlistTotal;
 
   @override
   ConsumerState<StageScreen> createState() => _StageScreenState();
@@ -453,6 +469,27 @@ class _StageScreenState extends ConsumerState<StageScreen>
               icon: const Icon(LucideIcons.x, color: AppColorsStage.textStrong),
               onPressed: () => Navigator.of(context).maybePop(),
             ),
+            if (widget.setlistTotal != null) ...[
+              IconButton(
+                tooltip: context.l10n.stagePrevSong,
+                icon: const Icon(LucideIcons.skipBack,
+                    color: AppColorsStage.textStrong),
+                onPressed: widget.onPrevSong,
+              ),
+              Text(
+                '${widget.setlistPosition} / ${widget.setlistTotal}',
+                style: const TextStyle(
+                  color: AppColorsStage.accent,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              IconButton(
+                tooltip: context.l10n.stageNextSong,
+                icon: const Icon(LucideIcons.skipForward,
+                    color: AppColorsStage.textStrong),
+                onPressed: widget.onNextSong,
+              ),
+            ],
             Expanded(
               child: Text(
                 title,

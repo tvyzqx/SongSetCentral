@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
 import 'package:songsetcentral/core/logging/app_logger.dart';
+import 'package:songsetcentral/core/routing/app_transitions.dart';
 import 'package:songsetcentral/features/events/event_detail_screen.dart';
 import 'package:songsetcentral/features/events/events_screen.dart';
 import 'package:songsetcentral/features/home/home_shell.dart';
@@ -33,9 +34,30 @@ import 'package:songsetcentral/features/workspaces/workspaces_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
 
+/// A reduce-motion-aware page for pushed routes. Honors
+/// `MediaQuery.disableAnimations` — which `app.dart` feeds from both the OS and
+/// the in-app reduce-motion setting — so the page appears instantly when motion
+/// is off. Otherwise a gentle fade, plus a slight upward slide for in-place
+/// pushes (skipped for [fullscreen] routes like Stage Mode, where a clean
+/// cross-fade reads better).
+CustomTransitionPage<void> _appPage(
+  BuildContext context,
+  GoRouterState state,
+  Widget child, {
+  bool fullscreen = false,
+}) =>
+    appTransitionPage(
+      key: state.pageKey,
+      reduceMotion: MediaQuery.of(context).disableAnimations,
+      child: child,
+      fullscreen: fullscreen,
+    );
+
 /// Top-level router. Uses a [StatefulShellRoute] so each tab keeps its own
 /// navigation stack. Feature routes are nested under their branch as the app
-/// grows (see PROJECT_PLAN.md phases).
+/// grows (see PROJECT_PLAN.md phases). The four tab-root routes keep the default
+/// page (tab switches are an indexed-stack, not a push); every pushed route
+/// uses [_appPage] for a consistent, reduce-motion-aware transition.
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     navigatorKey: _rootKey,
@@ -54,14 +76,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: ':id',
-                    builder: (context, state) => SongDetailScreen(
-                      songId: state.pathParameters['id']!,
+                    pageBuilder: (context, state) => _appPage(
+                      context,
+                      state,
+                      SongDetailScreen(songId: state.pathParameters['id']!),
                     ),
                     routes: [
                       GoRoute(
                         path: 'edit',
-                        builder: (context, state) => SongEditorScreen(
-                          songId: state.pathParameters['id']!,
+                        pageBuilder: (context, state) => _appPage(
+                          context,
+                          state,
+                          SongEditorScreen(songId: state.pathParameters['id']!),
                         ),
                       ),
                       GoRoute(
@@ -69,20 +95,30 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                         // Push above the shell so Stage Mode is truly
                         // full-screen (no bottom nav).
                         parentNavigatorKey: _rootKey,
-                        builder: (context, state) => StageScreen(
-                          songId: state.pathParameters['id']!,
-                          transpose: int.tryParse(
-                                  state.uri.queryParameters['t'] ?? '') ??
-                              0,
+                        pageBuilder: (context, state) => _appPage(
+                          context,
+                          state,
+                          StageScreen(
+                            songId: state.pathParameters['id']!,
+                            transpose: int.tryParse(
+                                    state.uri.queryParameters['t'] ?? '') ??
+                                0,
+                          ),
+                          fullscreen: true,
                         ),
                       ),
                       GoRoute(
                         path: 'loop',
                         // Above the shell; receives the audio path via `extra`.
                         parentNavigatorKey: _rootKey,
-                        builder: (context, state) => LoopPlayerScreen(
-                          songId: state.pathParameters['id']!,
-                          path: state.extra as String? ?? '',
+                        pageBuilder: (context, state) => _appPage(
+                          context,
+                          state,
+                          LoopPlayerScreen(
+                            songId: state.pathParameters['id']!,
+                            path: state.extra as String? ?? '',
+                          ),
+                          fullscreen: true,
                         ),
                       ),
                     ],
@@ -99,34 +135,43 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: 'session',
-                    builder: (context, state) => PracticeSessionScreen(
-                      songId: state.uri.queryParameters['songId'],
+                    pageBuilder: (context, state) => _appPage(
+                      context,
+                      state,
+                      PracticeSessionScreen(
+                        songId: state.uri.queryParameters['songId'],
+                      ),
                     ),
                   ),
                   GoRoute(
                     path: 'metronome',
-                    builder: (context, state) => const MetronomeScreen(),
+                    pageBuilder: (context, state) =>
+                        _appPage(context, state, const MetronomeScreen()),
                   ),
                   GoRoute(
                     path: 'tuner',
-                    builder: (context, state) => const TunerScreen(),
+                    pageBuilder: (context, state) =>
+                        _appPage(context, state, const TunerScreen()),
                   ),
                   GoRoute(
                     path: 'speed',
-                    builder: (context, state) => const SpeedTrainerScreen(),
+                    pageBuilder: (context, state) =>
+                        _appPage(context, state, const SpeedTrainerScreen()),
                   ),
                   GoRoute(
                     path: 'intonation',
-                    builder: (context, state) =>
-                        const IntonationTrainerScreen(),
+                    pageBuilder: (context, state) => _appPage(
+                        context, state, const IntonationTrainerScreen()),
                   ),
                   GoRoute(
                     path: 'progress',
-                    builder: (context, state) => const ProgressScreen(),
+                    pageBuilder: (context, state) =>
+                        _appPage(context, state, const ProgressScreen()),
                   ),
                   GoRoute(
                     path: 'achievements',
-                    builder: (context, state) => const AchievementsScreen(),
+                    pageBuilder: (context, state) =>
+                        _appPage(context, state, const AchievementsScreen()),
                   ),
                 ],
               ),
@@ -140,32 +185,44 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: 'events',
-                    builder: (context, state) => const EventsScreen(),
+                    pageBuilder: (context, state) =>
+                        _appPage(context, state, const EventsScreen()),
                     routes: [
                       GoRoute(
                         path: ':id',
-                        builder: (context, state) => EventDetailScreen(
-                          eventId: state.pathParameters['id']!,
+                        pageBuilder: (context, state) => _appPage(
+                          context,
+                          state,
+                          EventDetailScreen(
+                              eventId: state.pathParameters['id']!),
                         ),
                       ),
                     ],
                   ),
                   GoRoute(
                     path: 'setlists',
-                    builder: (context, state) => const SetlistsScreen(),
+                    pageBuilder: (context, state) =>
+                        _appPage(context, state, const SetlistsScreen()),
                     routes: [
                       GoRoute(
                         path: ':id',
-                        builder: (context, state) => SetlistBuilderScreen(
-                          setlistId: state.pathParameters['id']!,
+                        pageBuilder: (context, state) => _appPage(
+                          context,
+                          state,
+                          SetlistBuilderScreen(
+                              setlistId: state.pathParameters['id']!),
                         ),
                         routes: [
                           GoRoute(
                             path: 'run',
                             // Above the shell for a true full-screen runner.
                             parentNavigatorKey: _rootKey,
-                            builder: (context, state) => SetlistRunnerScreen(
-                              setlistId: state.pathParameters['id']!,
+                            pageBuilder: (context, state) => _appPage(
+                              context,
+                              state,
+                              SetlistRunnerScreen(
+                                  setlistId: state.pathParameters['id']!),
+                              fullscreen: true,
                             ),
                           ),
                         ],
@@ -174,28 +231,36 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   ),
                   GoRoute(
                     path: 'rehearsals',
-                    builder: (context, state) => const RehearsalsScreen(),
+                    pageBuilder: (context, state) =>
+                        _appPage(context, state, const RehearsalsScreen()),
                     routes: [
                       GoRoute(
                         path: ':id',
-                        builder: (context, state) => RehearsalDetailScreen(
-                          rehearsalId: state.pathParameters['id']!,
+                        pageBuilder: (context, state) => _appPage(
+                          context,
+                          state,
+                          RehearsalDetailScreen(
+                              rehearsalId: state.pathParameters['id']!),
                         ),
                       ),
                     ],
                   ),
                   GoRoute(
                     path: 'polls',
-                    builder: (context, state) => const PollsScreen(),
+                    pageBuilder: (context, state) =>
+                        _appPage(context, state, const PollsScreen()),
                     routes: [
                       GoRoute(
                         path: 'new',
-                        builder: (context, state) => const PollCreateScreen(),
+                        pageBuilder: (context, state) =>
+                            _appPage(context, state, const PollCreateScreen()),
                       ),
                       GoRoute(
                         path: ':id',
-                        builder: (context, state) => PollDetailScreen(
-                          pollId: state.pathParameters['id']!,
+                        pageBuilder: (context, state) => _appPage(
+                          context,
+                          state,
+                          PollDetailScreen(pollId: state.pathParameters['id']!),
                         ),
                       ),
                     ],

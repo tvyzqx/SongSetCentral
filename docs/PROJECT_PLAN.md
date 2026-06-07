@@ -343,11 +343,12 @@ Each table includes `SyncColumns`. Core entities:
 - [x] Empty/loading/error states everywhere — shared `LoadingState` (with a
   screen-reader label) + `ErrorState` (friendly, never leaks exception text)
   now back every `AsyncValue.when`; list empty states already via `EmptyState`
-- [~] Animations & transitions polish — reduce-motion-aware entrance helper
+- [x] Animations & transitions polish — reduce-motion-aware entrance helper
   (`core/widgets/motion.dart`: `motionEnabled` + `.entrance`/`.popIn`, no-ops
   when `MediaQuery.disableAnimations`) applied to EmptyState, the practice
-  studio cards (staggered), the setlist analysis card and the library FAB.
-  Broader route-transition polish still open.
+  studio cards (staggered), the setlist analysis card and the library FAB; plus
+  consistent reduce-motion-aware page transitions on every pushed route
+  (`core/routing/app_transitions.dart`).
 - [ ] Tests (unit: parsers/engines; widget: key screens)
 - [x] App icons + splash — brand-mark PNGs generated from the SVG via
   `tool/generate_icons.dart` (no external graphics tool needed), then
@@ -372,6 +373,19 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-07
+
+**Route transitions ✅ (2026-06-07, session 14)**
+- Phase 10 — completes the Animations line; no schema change. New
+  `core/routing/app_transitions.dart`: pure `appTransitionPage` (takes
+  `reduceMotion` + a `LocalKey`, no `BuildContext`/`GoRouterState`, so it's
+  unit-testable) → a `CustomTransitionPage` that's instant under reduce motion,
+  otherwise a 240ms fade + slight upward slide (a plain cross-fade for
+  `fullscreen` routes). +3 tests.
+- `app_router.dart`: every **pushed** route now goes through a thin `_appPage`
+  wrapper (reads `MediaQuery.disableAnimations` + `state.pageKey`, delegates to
+  the helper); the four tab-root routes keep the default page since tab switches
+  are an indexed-stack, not a push. Stage Mode / loop player / setlist runner
+  use the fullscreen cross-fade. `flutter analyze` clean, **286 tests**.
 
 **Library backup & restore ✅ (2026-06-07, session 14)**
 - Phase 8 (first slice) — no schema change. Pure

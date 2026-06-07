@@ -1506,6 +1506,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setlistExportRunSheet => 'Export run sheet (PDF)';
 
   @override
+  String get offlineDownload => 'Download for offline';
+
+  @override
+  String get offlineDownloadTitle => 'Downloading for offline';
+
+  @override
+  String offlineDownloadProgress(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String offlineDownloadDone(int succeeded, int requested) {
+    String _temp0 = intl.Intl.pluralLogic(
+      succeeded,
+      locale: localeName,
+      other: '$succeeded files downloaded',
+      one: '1 file downloaded',
+    );
+    return '$_temp0 of $requested';
+  }
+
+  @override
+  String get offlineDownloadNothing =>
+      'Everything is already available offline.';
+
+  @override
   String get setlistRun => 'Play setlist';
 
   @override

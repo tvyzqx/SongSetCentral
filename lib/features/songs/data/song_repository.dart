@@ -313,6 +313,14 @@ class SongRepository {
     ));
   }
 
+  /// All non-deleted attachments across [songIds] (for bundle offline prefetch).
+  Future<List<SongAttachment>> attachmentsForSongs(List<String> songIds) {
+    if (songIds.isEmpty) return Future.value(const []);
+    return (_db.select(_db.songAttachments)
+          ..where((t) => t.songId.isIn(songIds) & t.deleted.equals(false)))
+        .get();
+  }
+
   /// All cached remote attachments whose local copy lives under [pathPrefix]
   /// (the cache directory) — used when clearing the whole offline cache.
   Future<List<SongAttachment>> cachedAttachmentsUnder(String pathPrefix) {

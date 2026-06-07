@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'package:songsetcentral/core/cache/attachment_cache.dart';
+import 'package:songsetcentral/core/cache/bundle_prefetch.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
@@ -50,6 +51,37 @@ class AttachmentCacheService {
     } catch (_) {
       return false;
     }
+  }
+
+  /// Caches every remote, not-yet-cached attachment in [attachments] (a setlist
+  /// or event "bundle") for offline use, reporting `(done, total)` after each.
+  Future<BundlePrefetchResult> prefetch(
+    List<SongAttachment> attachments, {
+    void Function(int done, int total)? onProgress,
+  }) async {
+    final targets = <SongAttachment>[];
+    for (final a in attachments) {
+      final url = a.remoteUrl;
+      if (url == null || !isCacheableUrl(url)) continue;
+      final path = a.localPath;
+      final exists = path != null &&
+          path.trim().isNotEmpty &&
+          await File(path).exists();
+      if (!exists) targets.add(a);
+    }
+    var done = 0;
+    var ok = 0;
+    onProgress?.call(0, targets.length);
+    for (final a in targets) {
+      if (await cache(a)) ok++;
+      done++;
+      onProgress?.call(done, targets.length);
+    }
+    return BundlePrefetchResult(
+      requested: targets.length,
+      succeeded: ok,
+      failed: done - ok,
+    );
   }
 
   /// Deletes the cached file and clears the DB pointer, keeping the remote URL

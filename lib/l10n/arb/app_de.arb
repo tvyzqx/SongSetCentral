@@ -565,6 +565,17 @@
     "placeholders": { "distance": { "type": "int" } }
   },
   "setlistExportRunSheet": "Ablaufplan exportieren (PDF)",
+  "offlineDownload": "Für offline herunterladen",
+  "offlineDownloadTitle": "Wird für offline geladen",
+  "offlineDownloadProgress": "{done} / {total}",
+  "@offlineDownloadProgress": {
+    "placeholders": { "done": { "type": "int" }, "total": { "type": "int" } }
+  },
+  "offlineDownloadDone": "{succeeded, plural, =1{1 Datei geladen} other{{succeeded} Dateien geladen}} von {requested}",
+  "@offlineDownloadDone": {
+    "placeholders": { "succeeded": { "type": "int" }, "requested": { "type": "int" } }
+  },
+  "offlineDownloadNothing": "Alles ist bereits offline verfügbar.",
   "setlistRun": "Setlist abspielen",
   "rehearsalsTitle": "Proben",
   "rehearsalCreate": "Neue Probe",

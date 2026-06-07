@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,6 +17,7 @@ import 'package:songsetcentral/features/setlists/data/run_sheet.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_export.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/setlists/setlists_screen.dart';
+import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -45,6 +48,13 @@ class SetlistBuilderScreen extends ConsumerWidget {
               tooltip: l10n.setlistRun,
               onPressed: () =>
                   context.push('/collaborate/setlists/$setlistId/run'),
+            ),
+          if (setlist != null && (itemsAsync.value?.isNotEmpty ?? false))
+            IconButton(
+              icon: const Icon(LucideIcons.downloadCloud, size: 18),
+              tooltip: l10n.offlineDownload,
+              onPressed: () =>
+                  _downloadOffline(context, ref, itemsAsync.value!),
             ),
           if (setlist != null && (itemsAsync.value?.isNotEmpty ?? false))
             IconButton(
@@ -188,6 +198,58 @@ class SetlistBuilderScreen extends ConsumerWidget {
         }(),
     ];
     await shareSetlistRunSheet(name: name, entries: entries);
+  }
+
+  /// Downloads every remote attachment of the setlist's songs for offline use,
+  /// showing a live progress dialog and a result snackbar.
+  Future<void> _downloadOffline(
+      BuildContext context, WidgetRef ref, List<SetlistItem> items) async {
+    final l10n = context.l10n;
+    final songIds = [
+      for (final i in items)
+        if (i.songId != null) i.songId!,
+    ];
+    final attachments =
+        await ref.read(songRepositoryProvider).attachmentsForSongs(songIds);
+    if (!context.mounted) return;
+
+    final progress = ValueNotifier<(int, int)>((0, 0));
+    final future = ref.read(attachmentCacheServiceProvider).prefetch(
+          attachments,
+          onProgress: (done, total) => progress.value = (done, total),
+        );
+
+    unawaited(showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.offlineDownloadTitle),
+        content: ValueListenableBuilder<(int, int)>(
+          valueListenable: progress,
+          builder: (context, value, _) {
+            final (done, total) = value;
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                LinearProgressIndicator(
+                    value: total == 0 ? null : done / total),
+                const SizedBox(height: AppTokens.space12),
+                Text(l10n.offlineDownloadProgress(done, total)),
+              ],
+            );
+          },
+        ),
+      ),
+    ));
+
+    final result = await future;
+    progress.dispose();
+    if (!context.mounted) return;
+    Navigator.of(context).pop(); // close the progress dialog
+    final msg = result.isEmpty
+        ? l10n.offlineDownloadNothing
+        : l10n.offlineDownloadDone(result.succeeded, result.requested);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 }
 

@@ -2828,6 +2828,36 @@ abstract class AppLocalizations {
   /// **'Export run sheet (PDF)'**
   String get setlistExportRunSheet;
 
+  /// No description provided for @offlineDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download for offline'**
+  String get offlineDownload;
+
+  /// No description provided for @offlineDownloadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading for offline'**
+  String get offlineDownloadTitle;
+
+  /// No description provided for @offlineDownloadProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} / {total}'**
+  String offlineDownloadProgress(int done, int total);
+
+  /// No description provided for @offlineDownloadDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{succeeded, plural, =1{1 file downloaded} other{{succeeded} files downloaded}} of {requested}'**
+  String offlineDownloadDone(int succeeded, int requested);
+
+  /// No description provided for @offlineDownloadNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is already available offline.'**
+  String get offlineDownloadNothing;
+
   /// No description provided for @setlistRun.
   ///
   /// In en, this message translates to:

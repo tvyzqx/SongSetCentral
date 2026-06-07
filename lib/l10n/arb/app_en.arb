@@ -565,6 +565,17 @@
     "placeholders": { "distance": { "type": "int" } }
   },
   "setlistExportRunSheet": "Export run sheet (PDF)",
+  "offlineDownload": "Download for offline",
+  "offlineDownloadTitle": "Downloading for offline",
+  "offlineDownloadProgress": "{done} / {total}",
+  "@offlineDownloadProgress": {
+    "placeholders": { "done": { "type": "int" }, "total": { "type": "int" } }
+  },
+  "offlineDownloadDone": "{succeeded, plural, =1{1 file downloaded} other{{succeeded} files downloaded}} of {requested}",
+  "@offlineDownloadDone": {
+    "placeholders": { "succeeded": { "type": "int" }, "requested": { "type": "int" } }
+  },
+  "offlineDownloadNothing": "Everything is already available offline.",
   "setlistRun": "Play setlist",
   "rehearsalsTitle": "Rehearsals",
   "rehearsalCreate": "New rehearsal",

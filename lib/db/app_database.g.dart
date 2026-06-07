@@ -4182,6 +4182,17 @@ class $SongVoicesTable extends SongVoices
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _parentIdMeta = const VerificationMeta(
+    'parentId',
+  );
+  @override
+  late final GeneratedColumn<String> parentId = GeneratedColumn<String>(
+    'parent_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _nameMeta = const VerificationMeta('name');
   @override
   late final GeneratedColumn<String> name = GeneratedColumn<String>(
@@ -4215,6 +4226,7 @@ class $SongVoicesTable extends SongVoices
     deleted,
     id,
     songId,
+    parentId,
     name,
     position,
   ];
@@ -4297,6 +4309,12 @@ class $SongVoicesTable extends SongVoices
     } else if (isInserting) {
       context.missing(_songIdMeta);
     }
+    if (data.containsKey('parent_id')) {
+      context.handle(
+        _parentIdMeta,
+        parentId.isAcceptableOrUnknown(data['parent_id']!, _parentIdMeta),
+      );
+    }
     if (data.containsKey('name')) {
       context.handle(
         _nameMeta,
@@ -4360,6 +4378,10 @@ class $SongVoicesTable extends SongVoices
         DriftSqlType.string,
         data['${effectivePrefix}song_id'],
       )!,
+      parentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}parent_id'],
+      ),
       name: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}name'],
@@ -4388,6 +4410,7 @@ class SongVoice extends DataClass implements Insertable<SongVoice> {
   final bool deleted;
   final String id;
   final String songId;
+  final String? parentId;
   final String name;
   final int position;
   const SongVoice({
@@ -4401,6 +4424,7 @@ class SongVoice extends DataClass implements Insertable<SongVoice> {
     required this.deleted,
     required this.id,
     required this.songId,
+    this.parentId,
     required this.name,
     required this.position,
   });
@@ -4429,6 +4453,9 @@ class SongVoice extends DataClass implements Insertable<SongVoice> {
     map['deleted'] = Variable<bool>(deleted);
     map['id'] = Variable<String>(id);
     map['song_id'] = Variable<String>(songId);
+    if (!nullToAbsent || parentId != null) {
+      map['parent_id'] = Variable<String>(parentId);
+    }
     map['name'] = Variable<String>(name);
     map['position'] = Variable<int>(position);
     return map;
@@ -4458,6 +4485,9 @@ class SongVoice extends DataClass implements Insertable<SongVoice> {
       deleted: Value(deleted),
       id: Value(id),
       songId: Value(songId),
+      parentId: parentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentId),
       name: Value(name),
       position: Value(position),
     );
@@ -4479,6 +4509,7 @@ class SongVoice extends DataClass implements Insertable<SongVoice> {
       deleted: serializer.fromJson<bool>(json['deleted']),
       id: serializer.fromJson<String>(json['id']),
       songId: serializer.fromJson<String>(json['songId']),
+      parentId: serializer.fromJson<String?>(json['parentId']),
       name: serializer.fromJson<String>(json['name']),
       position: serializer.fromJson<int>(json['position']),
     );
@@ -4497,6 +4528,7 @@ class SongVoice extends DataClass implements Insertable<SongVoice> {
       'deleted': serializer.toJson<bool>(deleted),
       'id': serializer.toJson<String>(id),
       'songId': serializer.toJson<String>(songId),
+      'parentId': serializer.toJson<String?>(parentId),
       'name': serializer.toJson<String>(name),
       'position': serializer.toJson<int>(position),
     };
@@ -4513,6 +4545,7 @@ class SongVoice extends DataClass implements Insertable<SongVoice> {
     bool? deleted,
     String? id,
     String? songId,
+    Value<String?> parentId = const Value.absent(),
     String? name,
     int? position,
   }) => SongVoice(
@@ -4528,6 +4561,7 @@ class SongVoice extends DataClass implements Insertable<SongVoice> {
     deleted: deleted ?? this.deleted,
     id: id ?? this.id,
     songId: songId ?? this.songId,
+    parentId: parentId.present ? parentId.value : this.parentId,
     name: name ?? this.name,
     position: position ?? this.position,
   );
@@ -4547,6 +4581,7 @@ class SongVoice extends DataClass implements Insertable<SongVoice> {
       deleted: data.deleted.present ? data.deleted.value : this.deleted,
       id: data.id.present ? data.id.value : this.id,
       songId: data.songId.present ? data.songId.value : this.songId,
+      parentId: data.parentId.present ? data.parentId.value : this.parentId,
       name: data.name.present ? data.name.value : this.name,
       position: data.position.present ? data.position.value : this.position,
     );
@@ -4565,6 +4600,7 @@ class SongVoice extends DataClass implements Insertable<SongVoice> {
           ..write('deleted: $deleted, ')
           ..write('id: $id, ')
           ..write('songId: $songId, ')
+          ..write('parentId: $parentId, ')
           ..write('name: $name, ')
           ..write('position: $position')
           ..write(')'))
@@ -4583,6 +4619,7 @@ class SongVoice extends DataClass implements Insertable<SongVoice> {
     deleted,
     id,
     songId,
+    parentId,
     name,
     position,
   );
@@ -4600,6 +4637,7 @@ class SongVoice extends DataClass implements Insertable<SongVoice> {
           other.deleted == this.deleted &&
           other.id == this.id &&
           other.songId == this.songId &&
+          other.parentId == this.parentId &&
           other.name == this.name &&
           other.position == this.position);
 }
@@ -4615,6 +4653,7 @@ class SongVoicesCompanion extends UpdateCompanion<SongVoice> {
   final Value<bool> deleted;
   final Value<String> id;
   final Value<String> songId;
+  final Value<String?> parentId;
   final Value<String> name;
   final Value<int> position;
   final Value<int> rowid;
@@ -4629,6 +4668,7 @@ class SongVoicesCompanion extends UpdateCompanion<SongVoice> {
     this.deleted = const Value.absent(),
     this.id = const Value.absent(),
     this.songId = const Value.absent(),
+    this.parentId = const Value.absent(),
     this.name = const Value.absent(),
     this.position = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -4644,6 +4684,7 @@ class SongVoicesCompanion extends UpdateCompanion<SongVoice> {
     this.deleted = const Value.absent(),
     required String id,
     required String songId,
+    this.parentId = const Value.absent(),
     required String name,
     this.position = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -4661,6 +4702,7 @@ class SongVoicesCompanion extends UpdateCompanion<SongVoice> {
     Expression<bool>? deleted,
     Expression<String>? id,
     Expression<String>? songId,
+    Expression<String>? parentId,
     Expression<String>? name,
     Expression<int>? position,
     Expression<int>? rowid,
@@ -4676,6 +4718,7 @@ class SongVoicesCompanion extends UpdateCompanion<SongVoice> {
       if (deleted != null) 'deleted': deleted,
       if (id != null) 'id': id,
       if (songId != null) 'song_id': songId,
+      if (parentId != null) 'parent_id': parentId,
       if (name != null) 'name': name,
       if (position != null) 'position': position,
       if (rowid != null) 'rowid': rowid,
@@ -4693,6 +4736,7 @@ class SongVoicesCompanion extends UpdateCompanion<SongVoice> {
     Value<bool>? deleted,
     Value<String>? id,
     Value<String>? songId,
+    Value<String?>? parentId,
     Value<String>? name,
     Value<int>? position,
     Value<int>? rowid,
@@ -4708,6 +4752,7 @@ class SongVoicesCompanion extends UpdateCompanion<SongVoice> {
       deleted: deleted ?? this.deleted,
       id: id ?? this.id,
       songId: songId ?? this.songId,
+      parentId: parentId ?? this.parentId,
       name: name ?? this.name,
       position: position ?? this.position,
       rowid: rowid ?? this.rowid,
@@ -4747,6 +4792,9 @@ class SongVoicesCompanion extends UpdateCompanion<SongVoice> {
     if (songId.present) {
       map['song_id'] = Variable<String>(songId.value);
     }
+    if (parentId.present) {
+      map['parent_id'] = Variable<String>(parentId.value);
+    }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
     }
@@ -4772,6 +4820,7 @@ class SongVoicesCompanion extends UpdateCompanion<SongVoice> {
           ..write('deleted: $deleted, ')
           ..write('id: $id, ')
           ..write('songId: $songId, ')
+          ..write('parentId: $parentId, ')
           ..write('name: $name, ')
           ..write('position: $position, ')
           ..write('rowid: $rowid')
@@ -25020,6 +25069,7 @@ typedef $$SongVoicesTableCreateCompanionBuilder =
       Value<bool> deleted,
       required String id,
       required String songId,
+      Value<String?> parentId,
       required String name,
       Value<int> position,
       Value<int> rowid,
@@ -25036,6 +25086,7 @@ typedef $$SongVoicesTableUpdateCompanionBuilder =
       Value<bool> deleted,
       Value<String> id,
       Value<String> songId,
+      Value<String?> parentId,
       Value<String> name,
       Value<int> position,
       Value<int> rowid,
@@ -25097,6 +25148,11 @@ class $$SongVoicesTableFilterComposer
 
   ColumnFilters<String> get songId => $composableBuilder(
     column: $table.songId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get parentId => $composableBuilder(
+    column: $table.parentId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -25170,6 +25226,11 @@ class $$SongVoicesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get parentId => $composableBuilder(
+    column: $table.parentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get name => $composableBuilder(
     column: $table.name,
     builder: (column) => ColumnOrderings(column),
@@ -25224,6 +25285,9 @@ class $$SongVoicesTableAnnotationComposer
   GeneratedColumn<String> get songId =>
       $composableBuilder(column: $table.songId, builder: (column) => column);
 
+  GeneratedColumn<String> get parentId =>
+      $composableBuilder(column: $table.parentId, builder: (column) => column);
+
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
 
@@ -25272,6 +25336,7 @@ class $$SongVoicesTableTableManager
                 Value<bool> deleted = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> songId = const Value.absent(),
+                Value<String?> parentId = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<int> position = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -25286,6 +25351,7 @@ class $$SongVoicesTableTableManager
                 deleted: deleted,
                 id: id,
                 songId: songId,
+                parentId: parentId,
                 name: name,
                 position: position,
                 rowid: rowid,
@@ -25302,6 +25368,7 @@ class $$SongVoicesTableTableManager
                 Value<bool> deleted = const Value.absent(),
                 required String id,
                 required String songId,
+                Value<String?> parentId = const Value.absent(),
                 required String name,
                 Value<int> position = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -25316,6 +25383,7 @@ class $$SongVoicesTableTableManager
                 deleted: deleted,
                 id: id,
                 songId: songId,
+                parentId: parentId,
                 name: name,
                 position: position,
                 rowid: rowid,

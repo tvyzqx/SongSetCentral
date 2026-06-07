@@ -54,7 +54,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -62,8 +62,15 @@ class AppDatabase extends _$AppDatabase {
           await m.createAll();
         },
         onUpgrade: (m, from, to) async {
-          // Pre-release: no production data yet, so a full reset is acceptable
-          // until v1.0 ships. Replace with incremental migrations after launch.
+          // v2: choir voices gained `parentId` (divisi: Bass 1 / Bass 2 grouped
+          // under a "Bass" section). Add the column in place so tester data
+          // survives.
+          if (from == 1 && to == 2) {
+            await m.addColumn(songVoices, songVoices.parentId);
+            return;
+          }
+          // Pre-release fallback: no production data yet, so a full reset is
+          // acceptable for any other jump until v1.0 ships.
           await _resetSchema(m);
         },
       );

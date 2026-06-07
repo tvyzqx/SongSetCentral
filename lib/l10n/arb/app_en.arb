@@ -91,16 +91,22 @@
   "voicesEmpty": "No voices yet.",
   "voicesEmptyHint": "Add choir voices (SATB and beyond) to organise files per voice.",
   "voiceAdd": "Add voice",
-  "voiceAddCustom": "Custom voice…",
-  "voiceDivisiHint": "Tap to add, or split into 1 / 2",
+  "voiceAddCustom": "Custom section…",
+  "voiceSplitInTwo": "Split into two parts",
+  "voiceAddPart": "Add a part",
   "voiceName": "Voice name",
-  "voiceRename": "Rename voice",
-  "voiceDelete": "Delete voice",
-  "voiceDeleteConfirm": "Delete this voice? Its files are kept but become available to all voices.",
+  "voiceRename": "Rename",
+  "voiceDelete": "Delete",
+  "voiceDeleteConfirm": "Delete this part? Its files are kept but become available to all voices.",
+  "voiceDeleteSectionConfirm": "Delete this section and its parts? Their files are kept but become available to all voices.",
   "voiceAll": "All voices",
   "voiceAssign": "Assign to voice",
   "voiceFileCount": "{count, plural, =0{No files} =1{1 file} other{{count} files}}",
   "@voiceFileCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "voiceSharedFiles": "{count, plural, =0{No shared files} =1{1 shared file} other{{count} shared files}}",
+  "@voiceSharedFiles": {
     "placeholders": { "count": { "type": "int" } }
   },
   "voicePresetSoprano": "Soprano",

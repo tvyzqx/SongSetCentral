@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:songsetcentral/core/accessibility/semantic_labels.dart';
 import 'package:songsetcentral/core/audio/waveform_player_view.dart';
 import 'package:songsetcentral/core/cache/attachment_cache.dart';
 import 'package:songsetcentral/core/media/image_compression.dart';
@@ -71,29 +72,51 @@ class SongAttachmentsTab extends ConsumerWidget {
             );
           }
 
-          // With voices, group files under per-voice headers (+ "All voices"
-          // for unassigned). Empty buckets are skipped to keep the list tight.
-          final buckets = groupAttachmentsByVoice<SongVoice, SongAttachment>(
+          // With voices, group files by section → shared section files, then
+          // each divisi part's own files; a trailing "All voices" bucket holds
+          // unassigned files. Empty rows/sections are skipped to stay tight.
+          final knownIds = {for (final v in voices) v.id};
+          final byVoice = <String, List<SongAttachment>>{};
+          final unassigned = <SongAttachment>[];
+          for (final a in items) {
+            final vid = a.voiceId;
+            if (vid != null && knownIds.contains(vid)) {
+              byVoice.putIfAbsent(vid, () => []).add(a);
+            } else {
+              unassigned.add(a);
+            }
+          }
+          final groups = buildVoiceGroups<SongVoice>(
             voices: voices,
-            attachments: items,
-            voiceId: (v) => v.id,
-            attachmentVoiceId: (a) => a.voiceId,
-          ).where((b) => b.attachments.isNotEmpty).toList();
+            id: (v) => v.id,
+            parentId: (v) => v.parentId,
+          );
+
+          List<Widget> filesFor(List<SongAttachment> files) => [
+                for (final a in files) ...[
+                  _AttachmentCard(
+                      songId: songId, attachment: a, voices: voices),
+                  const SizedBox(height: AppTokens.space12),
+                ],
+              ];
 
           return ListView(
             padding: padding,
             children: [
-              for (final bucket in buckets) ...[
+              for (final group in groups)
+                ..._sectionWidgets(
+                  context: context,
+                  group: group,
+                  byVoice: byVoice,
+                  filesFor: filesFor,
+                ),
+              if (unassigned.isNotEmpty) ...[
                 _VoiceHeader(
-                  label: bucket.voice?.name ?? l10n.voiceAll,
-                  count: bucket.attachments.length,
+                  label: l10n.voiceAll,
+                  countLabel: l10n.voiceFileCount(unassigned.length),
                 ),
                 const SizedBox(height: AppTokens.space8),
-                for (final a in bucket.attachments) ...[
-                  _AttachmentCard(songId: songId, attachment: a, voices: voices),
-                  const SizedBox(height: AppTokens.space12),
-                ],
-                const SizedBox(height: AppTokens.space8),
+                ...filesFor(unassigned),
               ],
             ],
           );
@@ -227,41 +250,96 @@ class SongAttachmentsTab extends ConsumerWidget {
   }
 }
 
-/// Section header above a voice's files in the grouped attachments list.
+/// Section/part header above a voice's files in the grouped attachments list.
+/// Indented (with a corner glyph) for divisi parts.
 class _VoiceHeader extends StatelessWidget {
-  const _VoiceHeader({required this.label, required this.count});
+  const _VoiceHeader({
+    required this.label,
+    required this.countLabel,
+    this.indent = false,
+  });
 
   final String label;
-  final int count;
+  final String countLabel;
+  final bool indent;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Semantics(
-      label: context.l10n.voiceFileCount(count) == label
-          ? label
-          : '$label, ${context.l10n.voiceFileCount(count)}',
-      child: ExcludeSemantics(
-        child: Row(
-          children: [
-            Icon(LucideIcons.users, size: 16, color: theme.colorScheme.primary),
-            const SizedBox(width: AppTokens.space8),
-            Text(
-              label,
-              style: theme.textTheme.titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(width: AppTokens.space8),
-            Text(
-              context.l10n.voiceFileCount(count),
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: context.palette.muted),
-            ),
-          ],
+    return Padding(
+      padding: EdgeInsets.only(left: indent ? AppTokens.space16 : 0),
+      child: Semantics(
+        label: joinSemantics([label, countLabel]),
+        child: ExcludeSemantics(
+          child: Row(
+            children: [
+              Icon(
+                indent ? LucideIcons.cornerDownRight : LucideIcons.users,
+                size: 16,
+                color: indent
+                    ? context.palette.muted
+                    : theme.colorScheme.primary,
+              ),
+              const SizedBox(width: AppTokens.space8),
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: indent ? FontWeight.w700 : FontWeight.w800),
+                ),
+              ),
+              const SizedBox(width: AppTokens.space8),
+              Text(
+                countLabel,
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: context.palette.muted),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
+}
+
+/// Builds the widgets for one section group in the grouped files list: the
+/// section header + its shared files, then each divisi part that has files.
+/// Returns an empty list when the whole section has no files to show.
+List<Widget> _sectionWidgets({
+  required BuildContext context,
+  required VoiceGroup<SongVoice> group,
+  required Map<String, List<SongAttachment>> byVoice,
+  required List<Widget> Function(List<SongAttachment>) filesFor,
+}) {
+  final l10n = context.l10n;
+  final section = group.section;
+  final sectionFiles = byVoice[section.id] ?? const <SongAttachment>[];
+  final partsWithFiles = [
+    for (final p in group.parts)
+      if ((byVoice[p.id] ?? const []).isNotEmpty) p,
+  ];
+  if (sectionFiles.isEmpty && partsWithFiles.isEmpty) return const [];
+  return [
+    _VoiceHeader(
+      label: section.name,
+      countLabel: group.isDivided
+          ? l10n.voiceSharedFiles(sectionFiles.length)
+          : l10n.voiceFileCount(sectionFiles.length),
+    ),
+    const SizedBox(height: AppTokens.space8),
+    ...filesFor(sectionFiles),
+    for (final p in partsWithFiles) ...[
+      _VoiceHeader(
+        label: p.name,
+        countLabel: l10n.voiceFileCount((byVoice[p.id] ?? const []).length),
+        indent: true,
+      ),
+      const SizedBox(height: AppTokens.space8),
+      ...filesFor(byVoice[p.id]!),
+    ],
+    const SizedBox(height: AppTokens.space8),
+  ];
 }
 
 /// A single attachment row: type icon, title, loop/cache actions, a voice
@@ -384,19 +462,38 @@ class _VoiceAssignButton extends ConsumerWidget {
             .read(songRepositoryProvider)
             .setAttachmentVoice(attachment.id, voiceId);
       },
-      itemBuilder: (context) => [
-        CheckedPopupMenuItem(
-          value: '',
-          checked: current == null,
-          child: Text(l10n.voiceAll),
-        ),
-        for (final v in voices)
+      itemBuilder: (context) {
+        // Order sections then their parts so the menu mirrors the grouped list,
+        // and indent parts so the section relationship is clear.
+        final groups = buildVoiceGroups<SongVoice>(
+          voices: voices,
+          id: (v) => v.id,
+          parentId: (v) => v.parentId,
+        );
+        return [
           CheckedPopupMenuItem(
-            value: v.id,
-            checked: current == v.id,
-            child: Text(v.name),
+            value: '',
+            checked: current == null,
+            child: Text(l10n.voiceAll),
           ),
-      ],
+          for (final g in groups) ...[
+            CheckedPopupMenuItem(
+              value: g.section.id,
+              checked: current == g.section.id,
+              child: Text(g.section.name),
+            ),
+            for (final p in g.parts)
+              CheckedPopupMenuItem(
+                value: p.id,
+                checked: current == p.id,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: AppTokens.space16),
+                  child: Text(p.name),
+                ),
+              ),
+          ],
+        ];
+      },
     );
   }
 }

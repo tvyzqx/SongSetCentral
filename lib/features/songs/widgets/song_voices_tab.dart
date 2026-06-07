@@ -13,8 +13,11 @@ import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
-/// Manages a song's choir voices (SATB and beyond): add (presets or custom),
-/// rename, reorder and delete. Per-voice file assignment lives in the Files tab.
+/// Manages a song's choir voices: sections (SATB and beyond) and their divisi
+/// parts (Bass 1 / Bass 2 — equal members of a section, distinguished by range,
+/// not rank). A section holds the material shared by all its parts; each part
+/// adds the notes it is responsible for. Per-voice file assignment is in the
+/// Files tab.
 class SongVoicesTab extends ConsumerWidget {
   const SongVoicesTab({super.key, required this.songId});
 
@@ -47,34 +50,38 @@ class SongVoicesTab extends ConsumerWidget {
               onAction: () => _showAddSheet(context, ref),
             );
           }
-          // Count files per voice from the (unfiltered) attachment list.
+          // Direct (per-voice) file counts.
           final counts = <String, int>{};
           for (final a in attachments) {
             final vid = a.voiceId;
             if (vid != null) counts[vid] = (counts[vid] ?? 0) + 1;
           }
+          final groups = buildVoiceGroups<SongVoice>(
+            voices: voices,
+            id: (v) => v.id,
+            parentId: (v) => v.parentId,
+          );
           return ReorderableListView.builder(
             padding: const EdgeInsets.fromLTRB(
                 AppTokens.space16, AppTokens.space12, AppTokens.space16, 96),
-            itemCount: voices.length,
+            itemCount: groups.length,
             onReorder: (oldIndex, newIndex) {
               final ids = reorderIds(
-                voices.map((v) => v.id).toList(),
+                groups.map((g) => g.section.id).toList(),
                 oldIndex,
                 newIndex,
               );
               ref.read(songRepositoryProvider).setVoicePositions(ids);
             },
             itemBuilder: (context, i) {
-              final v = voices[i];
-              final count = counts[v.id] ?? 0;
+              final group = groups[i];
               return Padding(
-                key: ValueKey(v.id),
+                key: ValueKey(group.section.id),
                 padding: const EdgeInsets.only(bottom: AppTokens.space12),
-                child: _VoiceCard(
+                child: _SectionCard(
                   songId: songId,
-                  voice: v,
-                  fileCount: count,
+                  group: group,
+                  counts: counts,
                   reorderIndex: i,
                 ),
               );
@@ -96,35 +103,12 @@ class SongVoicesTab extends ConsumerWidget {
           children: [
             for (final preset in VoicePreset.values)
               ListTile(
-                leading: const Icon(LucideIcons.user),
+                leading: const Icon(LucideIcons.users),
                 title: Text(voicePresetLabel(l10n, preset)),
-                subtitle: Text(l10n.voiceDivisiHint),
                 onTap: () {
                   Navigator.pop(context);
-                  _addVoice(ref, voicePresetLabel(l10n, preset));
+                  _addSection(ref, voicePresetLabel(l10n, preset));
                 },
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (var part = 1; part <= kDivisiParts; part++)
-                      Padding(
-                        padding: const EdgeInsets.only(left: 4),
-                        child: ActionChip(
-                          tooltip: divisiVoiceName(
-                              voicePresetLabel(l10n, preset), part),
-                          label: Text('$part'),
-                          onPressed: () {
-                            Navigator.pop(context);
-                            _addVoice(
-                              ref,
-                              divisiVoiceName(
-                                  voicePresetLabel(l10n, preset), part),
-                            );
-                          },
-                        ),
-                      ),
-                  ],
-                ),
               ),
             const Divider(height: 1),
             ListTile(
@@ -132,8 +116,8 @@ class SongVoicesTab extends ConsumerWidget {
               title: Text(l10n.voiceAddCustom),
               onTap: () async {
                 Navigator.pop(context);
-                final name = await _promptName(context);
-                if (name != null) _addVoice(ref, name);
+                final name = await promptVoiceName(context);
+                if (name != null) _addSection(ref, name);
               },
             ),
           ],
@@ -142,7 +126,7 @@ class SongVoicesTab extends ConsumerWidget {
     );
   }
 
-  Future<void> _addVoice(WidgetRef ref, String rawName) async {
+  Future<void> _addSection(WidgetRef ref, String rawName) async {
     final name = normalizeVoiceName(rawName);
     if (name == null) return;
     final repo = ref.read(songRepositoryProvider);
@@ -166,42 +150,108 @@ String voicePresetLabel(AppLocalizations l10n, VoicePreset preset) =>
       VoicePreset.bass => l10n.voicePresetBass,
     };
 
-class _VoiceCard extends ConsumerWidget {
-  const _VoiceCard({
+/// One section (e.g. "Bass") with its divisi parts listed underneath.
+class _SectionCard extends ConsumerWidget {
+  const _SectionCard({
     required this.songId,
-    required this.voice,
-    required this.fileCount,
+    required this.group,
+    required this.counts,
     required this.reorderIndex,
   });
 
   final String songId;
-  final SongVoice voice;
-  final int fileCount;
+  final VoiceGroup<SongVoice> group;
+  final Map<String, int> counts;
   final int reorderIndex;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final section = group.section;
+    final sectionCount = counts[section.id] ?? 0;
+    final sharedLabel = group.isDivided
+        ? l10n.voiceSharedFiles(sectionCount)
+        : l10n.voiceFileCount(sectionCount);
+
     return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              ReorderableDragStartListener(
+                index: reorderIndex,
+                child: Icon(LucideIcons.gripVertical,
+                    size: 18, color: context.palette.muted),
+              ),
+              const SizedBox(width: AppTokens.space12),
+              Expanded(
+                child: Semantics(
+                  label: joinSemantics([section.name, sharedLabel]),
+                  child: ExcludeSemantics(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(section.name,
+                            style: theme.textTheme.titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w800)),
+                        Text(sharedLabel,
+                            style: theme.textTheme.bodySmall
+                                ?.copyWith(color: context.palette.muted)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              _SectionMenu(songId: songId, group: group),
+            ],
+          ),
+          if (group.isDivided) ...[
+            const SizedBox(height: AppTokens.space8),
+            for (final part in group.parts)
+              _PartRow(
+                part: part,
+                fileCount: counts[part.id] ?? 0,
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A divisi part row (indented under its section) with rename / delete.
+class _PartRow extends ConsumerWidget {
+  const _PartRow({required this.part, required this.fileCount});
+
+  final SongVoice part;
+  final int fileCount;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(left: AppTokens.space24, top: 2),
       child: Row(
         children: [
-          ReorderableDragStartListener(
-            index: reorderIndex,
-            child: Icon(LucideIcons.gripVertical,
-                size: 18, color: context.palette.muted),
-          ),
-          const SizedBox(width: AppTokens.space12),
+          Icon(LucideIcons.cornerDownRight,
+              size: 14, color: context.palette.muted),
+          const SizedBox(width: AppTokens.space8),
           Expanded(
             child: Semantics(
-              label: joinSemantics([voice.name, l10n.voiceFileCount(fileCount)]),
+              label: joinSemantics([part.name, l10n.voiceFileCount(fileCount)]),
               child: ExcludeSemantics(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    Text(voice.name,
-                        style: theme.textTheme.titleSmall
-                            ?.copyWith(fontWeight: FontWeight.w700)),
+                    Flexible(
+                      child: Text(part.name,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium
+                              ?.copyWith(fontWeight: FontWeight.w600)),
+                    ),
+                    const SizedBox(width: AppTokens.space8),
                     Text(l10n.voiceFileCount(fileCount),
                         style: theme.textTheme.bodySmall
                             ?.copyWith(color: context.palette.muted)),
@@ -212,43 +262,16 @@ class _VoiceCard extends ConsumerWidget {
           ),
           IconButton(
             tooltip: l10n.voiceRename,
-            icon: const Icon(LucideIcons.pencil, size: 18),
-            onPressed: () async {
-              final name = await _promptName(context, initial: voice.name);
-              if (name == null) return;
-              final normalized = normalizeVoiceName(name);
-              if (normalized != null) {
-                await ref
-                    .read(songRepositoryProvider)
-                    .renameVoice(voice.id, normalized);
-              }
-            },
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(LucideIcons.pencil, size: 16),
+            onPressed: () => _rename(context, ref, part),
           ),
           IconButton(
             tooltip: l10n.voiceDelete,
-            icon: const Icon(LucideIcons.trash2, size: 18),
-            onPressed: () async {
-              final ok = await showDialog<bool>(
-                context: context,
-                builder: (context) => AlertDialog(
-                  title: Text(l10n.voiceDelete),
-                  content: Text(l10n.voiceDeleteConfirm),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context, false),
-                      child: Text(l10n.songCancel),
-                    ),
-                    FilledButton(
-                      onPressed: () => Navigator.pop(context, true),
-                      child: Text(l10n.voiceDelete),
-                    ),
-                  ],
-                ),
-              );
-              if (ok == true) {
-                await ref.read(songRepositoryProvider).deleteVoice(voice.id);
-              }
-            },
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(LucideIcons.x, size: 16),
+            onPressed: () =>
+                ref.read(songRepositoryProvider).deleteVoice(part.id),
           ),
         ],
       ),
@@ -256,8 +279,123 @@ class _VoiceCard extends ConsumerWidget {
   }
 }
 
-/// Shared name prompt for adding a custom voice or renaming one.
-Future<String?> _promptName(BuildContext context, {String? initial}) async {
+/// Overflow menu for a section: split / add part / rename / delete.
+class _SectionMenu extends ConsumerWidget {
+  const _SectionMenu({required this.songId, required this.group});
+
+  final String songId;
+  final VoiceGroup<SongVoice> group;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final section = group.section;
+    return PopupMenuButton<String>(
+      icon: const Icon(LucideIcons.moreVertical, size: 18),
+      onSelected: (value) async {
+        switch (value) {
+          case 'split':
+            await _addParts(ref, [1, 2]);
+          case 'addPart':
+            await _addParts(ref, [group.parts.length + 1]);
+          case 'rename':
+            final name = await promptVoiceName(context, initial: section.name);
+            if (name == null) return;
+            final normalized = normalizeVoiceName(name);
+            if (normalized != null) {
+              await ref
+                  .read(songRepositoryProvider)
+                  .renameVoice(section.id, normalized);
+            }
+          case 'delete':
+            if (context.mounted) await _confirmDelete(context, ref);
+        }
+      },
+      itemBuilder: (context) => [
+        if (!group.isDivided)
+          PopupMenuItem(
+            value: 'split',
+            child: _menuRow(LucideIcons.split, l10n.voiceSplitInTwo),
+          ),
+        PopupMenuItem(
+          value: 'addPart',
+          child: _menuRow(LucideIcons.plus, l10n.voiceAddPart),
+        ),
+        PopupMenuItem(
+          value: 'rename',
+          child: _menuRow(LucideIcons.pencil, l10n.voiceRename),
+        ),
+        PopupMenuItem(
+          value: 'delete',
+          child: _menuRow(LucideIcons.trash2, l10n.voiceDelete),
+        ),
+      ],
+    );
+  }
+
+  Widget _menuRow(IconData icon, String label) => Row(
+        children: [
+          Icon(icon, size: 18),
+          const SizedBox(width: 8),
+          Text(label),
+        ],
+      );
+
+  /// Adds divisi parts for [partNumbers] (e.g. `[1, 2]` to split, or `[3]` to
+  /// add one more), each named like `Bass 1` (section name + part number).
+  Future<void> _addParts(WidgetRef ref, List<int> partNumbers) async {
+    final repo = ref.read(songRepositoryProvider);
+    final all = ref.read(songVoicesProvider(songId)).value ?? const [];
+    var pos = nextVoicePosition(all.map((v) => v.position));
+    for (final n in partNumbers) {
+      await repo.addVoice(
+        songId: songId,
+        name: divisiVoiceName(group.section.name, n),
+        position: pos++,
+        parentId: group.section.id,
+      );
+    }
+  }
+
+  Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.voiceDelete),
+        content: Text(
+          group.isDivided ? l10n.voiceDeleteSectionConfirm : l10n.voiceDeleteConfirm,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.songCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.voiceDelete),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      await ref.read(songRepositoryProvider).deleteVoice(group.section.id);
+    }
+  }
+}
+
+Future<void> _rename(
+    BuildContext context, WidgetRef ref, SongVoice voice) async {
+  final name = await promptVoiceName(context, initial: voice.name);
+  if (name == null) return;
+  final normalized = normalizeVoiceName(name);
+  if (normalized != null) {
+    await ref.read(songRepositoryProvider).renameVoice(voice.id, normalized);
+  }
+}
+
+/// Shared name prompt for adding a custom section or renaming a voice/part.
+Future<String?> promptVoiceName(BuildContext context, {String? initial}) async {
   final l10n = context.l10n;
   final ctrl = TextEditingController(text: initial);
   final result = await showDialog<String>(

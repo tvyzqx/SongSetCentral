@@ -256,23 +256,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voiceAdd => 'Add voice';
 
   @override
-  String get voiceAddCustom => 'Custom voice…';
+  String get voiceAddCustom => 'Custom section…';
 
   @override
-  String get voiceDivisiHint => 'Tap to add, or split into 1 / 2';
+  String get voiceSplitInTwo => 'Split into two parts';
+
+  @override
+  String get voiceAddPart => 'Add a part';
 
   @override
   String get voiceName => 'Voice name';
 
   @override
-  String get voiceRename => 'Rename voice';
+  String get voiceRename => 'Rename';
 
   @override
-  String get voiceDelete => 'Delete voice';
+  String get voiceDelete => 'Delete';
 
   @override
   String get voiceDeleteConfirm =>
-      'Delete this voice? Its files are kept but become available to all voices.';
+      'Delete this part? Its files are kept but become available to all voices.';
+
+  @override
+  String get voiceDeleteSectionConfirm =>
+      'Delete this section and its parts? Their files are kept but become available to all voices.';
 
   @override
   String get voiceAll => 'All voices';
@@ -288,6 +295,18 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count files',
       one: '1 file',
       zero: 'No files',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceSharedFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count shared files',
+      one: '1 shared file',
+      zero: 'No shared files',
     );
     return '$_temp0';
   }

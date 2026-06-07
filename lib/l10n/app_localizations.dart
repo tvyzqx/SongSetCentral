@@ -587,14 +587,20 @@ abstract class AppLocalizations {
   /// No description provided for @voiceAddCustom.
   ///
   /// In en, this message translates to:
-  /// **'Custom voice…'**
+  /// **'Custom section…'**
   String get voiceAddCustom;
 
-  /// No description provided for @voiceDivisiHint.
+  /// No description provided for @voiceSplitInTwo.
   ///
   /// In en, this message translates to:
-  /// **'Tap to add, or split into 1 / 2'**
-  String get voiceDivisiHint;
+  /// **'Split into two parts'**
+  String get voiceSplitInTwo;
+
+  /// No description provided for @voiceAddPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a part'**
+  String get voiceAddPart;
 
   /// No description provided for @voiceName.
   ///
@@ -605,20 +611,26 @@ abstract class AppLocalizations {
   /// No description provided for @voiceRename.
   ///
   /// In en, this message translates to:
-  /// **'Rename voice'**
+  /// **'Rename'**
   String get voiceRename;
 
   /// No description provided for @voiceDelete.
   ///
   /// In en, this message translates to:
-  /// **'Delete voice'**
+  /// **'Delete'**
   String get voiceDelete;
 
   /// No description provided for @voiceDeleteConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Delete this voice? Its files are kept but become available to all voices.'**
+  /// **'Delete this part? Its files are kept but become available to all voices.'**
   String get voiceDeleteConfirm;
+
+  /// No description provided for @voiceDeleteSectionConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this section and its parts? Their files are kept but become available to all voices.'**
+  String get voiceDeleteSectionConfirm;
 
   /// No description provided for @voiceAll.
   ///
@@ -637,6 +649,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{No files} =1{1 file} other{{count} files}}'**
   String voiceFileCount(int count);
+
+  /// No description provided for @voiceSharedFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No shared files} =1{1 shared file} other{{count} shared files}}'**
+  String voiceSharedFiles(int count);
 
   /// No description provided for @voicePresetSoprano.
   ///

@@ -91,16 +91,22 @@
   "voicesEmpty": "Noch keine Stimmen.",
   "voicesEmptyHint": "Füge Chorstimmen (SATB und mehr) hinzu, um Dateien je Stimme zu ordnen.",
   "voiceAdd": "Stimme hinzufügen",
-  "voiceAddCustom": "Eigene Stimme…",
-  "voiceDivisiHint": "Tippen zum Hinzufügen, oder in 1 / 2 teilen",
+  "voiceAddCustom": "Eigene Gruppe…",
+  "voiceSplitInTwo": "In zwei Teilstimmen teilen",
+  "voiceAddPart": "Teilstimme hinzufügen",
   "voiceName": "Stimmenname",
-  "voiceRename": "Stimme umbenennen",
-  "voiceDelete": "Stimme löschen",
-  "voiceDeleteConfirm": "Diese Stimme löschen? Ihre Dateien bleiben erhalten und stehen dann allen Stimmen zur Verfügung.",
+  "voiceRename": "Umbenennen",
+  "voiceDelete": "Löschen",
+  "voiceDeleteConfirm": "Diese Teilstimme löschen? Ihre Dateien bleiben erhalten und stehen dann allen Stimmen zur Verfügung.",
+  "voiceDeleteSectionConfirm": "Diese Gruppe und ihre Teilstimmen löschen? Die Dateien bleiben erhalten und stehen dann allen Stimmen zur Verfügung.",
   "voiceAll": "Alle Stimmen",
   "voiceAssign": "Stimme zuordnen",
   "voiceFileCount": "{count, plural, =0{Keine Dateien} =1{1 Datei} other{{count} Dateien}}",
   "@voiceFileCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "voiceSharedFiles": "{count, plural, =0{Keine gemeinsamen Dateien} =1{1 gemeinsame Datei} other{{count} gemeinsame Dateien}}",
+  "@voiceSharedFiles": {
     "placeholders": { "count": { "type": "int" } }
   },
   "voicePresetSoprano": "Sopran",

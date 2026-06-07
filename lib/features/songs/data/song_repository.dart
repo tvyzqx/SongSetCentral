@@ -340,6 +340,7 @@ class SongRepository {
     required String songId,
     required String name,
     required int position,
+    String? parentId,
   }) async {
     final id = newId();
     final now = DateTime.now();
@@ -348,6 +349,7 @@ class SongRepository {
             id: id,
             songId: songId,
             name: name,
+            parentId: Value(parentId),
             position: Value(position),
             createdAt: Value(now),
             updatedAt: Value(now),
@@ -382,19 +384,24 @@ class SongRepository {
     });
   }
 
-  /// Soft-deletes a voice and un-assigns any attachments scoped to it (they fall
-  /// back to "all voices") in one transaction.
+  /// Soft-deletes a voice — and, when it's a section, its divisi parts too — and
+  /// un-assigns any attachments scoped to the removed voices (they fall back to
+  /// "all voices") in one transaction.
   Future<void> deleteVoice(String id) async {
     await _db.transaction(() async {
       final now = DateTime.now();
-      await (_db.update(_db.songVoices)..where((t) => t.id.equals(id)))
-          .write(SongVoicesCompanion(
-        deleted: const Value(true),
-        updatedAt: Value(now),
-        dirty: const Value(true),
-      ));
-      await (_db.update(_db.songAttachments)
-            ..where((t) => t.voiceId.equals(id)))
+      final parts = await (_db.select(_db.songVoices)
+            ..where((t) => t.parentId.equals(id) & t.deleted.equals(false)))
+          .get();
+      final ids = [id, ...parts.map((p) => p.id)];
+      await (_db.update(_db.songVoices)..where((t) => t.id.isIn(ids))).write(
+        SongVoicesCompanion(
+          deleted: const Value(true),
+          updatedAt: Value(now),
+          dirty: const Value(true),
+        ),
+      );
+      await (_db.update(_db.songAttachments)..where((t) => t.voiceId.isIn(ids)))
           .write(SongAttachmentsCompanion(
         voiceId: const Value(null),
         updatedAt: Value(now),

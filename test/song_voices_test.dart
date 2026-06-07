@@ -3,8 +3,9 @@ import 'package:songsetcentral/features/songs/data/song_voices.dart';
 
 /// Lightweight stand-ins so the grouping tests don't need drift rows.
 class _Voice {
-  const _Voice(this.id);
+  const _Voice(this.id, [this.parentId]);
   final String id;
+  final String? parentId;
 }
 
 class _Attachment {
@@ -87,6 +88,55 @@ void main() {
       final out = reorderIds(src, 5, 0);
       expect(out, src);
       expect(identical(out, src), isFalse);
+    });
+  });
+
+  group('buildVoiceGroups', () {
+    List<VoiceGroup<_Voice>> groups(List<_Voice> voices) =>
+        buildVoiceGroups<_Voice>(
+          voices: voices,
+          id: (v) => v.id,
+          parentId: (v) => v.parentId,
+        );
+
+    test('a section with no parts is undivided', () {
+      final g = groups([const _Voice('bass')]);
+      expect(g.length, 1);
+      expect(g.first.section.id, 'bass');
+      expect(g.first.parts, isEmpty);
+      expect(g.first.isDivided, isFalse);
+    });
+
+    test('parts attach to their section in order, sections kept in order', () {
+      final g = groups([
+        const _Voice('sop'),
+        const _Voice('bass'),
+        const _Voice('bass1', 'bass'),
+        const _Voice('bass2', 'bass'),
+      ]);
+      expect(g.map((x) => x.section.id), ['sop', 'bass']);
+      expect(g[0].parts, isEmpty);
+      expect(g[1].isDivided, isTrue);
+      expect(g[1].parts.map((p) => p.id), ['bass1', 'bass2']);
+    });
+
+    test('an orphan part (section gone) becomes its own section', () {
+      final g = groups([const _Voice('bass1', 'gone')]);
+      expect(g.length, 1);
+      expect(g.first.section.id, 'bass1');
+      expect(g.first.parts, isEmpty);
+    });
+
+    test('a part of a part (not a section) is treated as a section', () {
+      // bass2's parent is bass1, which itself has a parent → bass1 is not a
+      // valid section, so bass2 falls back to being its own section.
+      final g = groups([
+        const _Voice('bass'),
+        const _Voice('bass1', 'bass'),
+        const _Voice('bass2', 'bass1'),
+      ]);
+      expect(g.map((x) => x.section.id), ['bass', 'bass2']);
+      expect(g[0].parts.map((p) => p.id), ['bass1']);
     });
   });
 

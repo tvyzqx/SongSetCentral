@@ -257,23 +257,30 @@ class AppLocalizationsDe extends AppLocalizations {
   String get voiceAdd => 'Stimme hinzufügen';
 
   @override
-  String get voiceAddCustom => 'Eigene Stimme…';
+  String get voiceAddCustom => 'Eigene Gruppe…';
 
   @override
-  String get voiceDivisiHint => 'Tippen zum Hinzufügen, oder in 1 / 2 teilen';
+  String get voiceSplitInTwo => 'In zwei Teilstimmen teilen';
+
+  @override
+  String get voiceAddPart => 'Teilstimme hinzufügen';
 
   @override
   String get voiceName => 'Stimmenname';
 
   @override
-  String get voiceRename => 'Stimme umbenennen';
+  String get voiceRename => 'Umbenennen';
 
   @override
-  String get voiceDelete => 'Stimme löschen';
+  String get voiceDelete => 'Löschen';
 
   @override
   String get voiceDeleteConfirm =>
-      'Diese Stimme löschen? Ihre Dateien bleiben erhalten und stehen dann allen Stimmen zur Verfügung.';
+      'Diese Teilstimme löschen? Ihre Dateien bleiben erhalten und stehen dann allen Stimmen zur Verfügung.';
+
+  @override
+  String get voiceDeleteSectionConfirm =>
+      'Diese Gruppe und ihre Teilstimmen löschen? Die Dateien bleiben erhalten und stehen dann allen Stimmen zur Verfügung.';
 
   @override
   String get voiceAll => 'Alle Stimmen';
@@ -289,6 +296,18 @@ class AppLocalizationsDe extends AppLocalizations {
       other: '$count Dateien',
       one: '1 Datei',
       zero: 'Keine Dateien',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceSharedFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gemeinsame Dateien',
+      one: '1 gemeinsame Datei',
+      zero: 'Keine gemeinsamen Dateien',
     );
     return '$_temp0';
   }

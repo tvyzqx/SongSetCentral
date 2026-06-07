@@ -77,10 +77,14 @@ class SongAttachments extends Table with SyncColumns {
   Set<Column> get primaryKey => {id};
 }
 
-/// Choir voices (SATB and beyond) attached to a song.
+/// Choir voices (SATB and beyond) attached to a song. A voice with a null
+/// [parentId] is a top-level section (e.g. "Bass"); a voice carrying a parent is
+/// a divisi sub-voice of it (e.g. "Bass 1"), which shares the parent section's
+/// material. Arbitrary part counts are supported (orchestral 1st/2nd/3rd …).
 class SongVoices extends Table with SyncColumns {
   TextColumn get id => text()();
   TextColumn get songId => text()();
+  TextColumn get parentId => text().nullable()(); // null = top-level section
   TextColumn get name => text()(); // Soprano|Alto|Tenor|Bass|custom
   IntColumn get position => integer().withDefault(const Constant(0))();
 

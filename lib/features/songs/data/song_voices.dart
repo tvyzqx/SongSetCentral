@@ -64,6 +64,54 @@ List<String> reorderIds(List<String> ids, int oldIndex, int newIndex) {
   return next;
 }
 
+/// A section voice together with its divisi parts. The [parts] are *equal*
+/// members of the section (e.g. Bass 1 sings the higher line, Bass 2 the lower)
+/// — not a rank order; they share the section's material and add their own.
+class VoiceGroup<V> {
+  const VoiceGroup(this.section, this.parts);
+
+  /// The top-level section voice (e.g. "Bass"). Holds the shared material and,
+  /// when undivided, is the voice everyone in the section sings.
+  final V section;
+
+  /// Equal divisi parts of the section (e.g. "Bass 1", "Bass 2"), in order.
+  /// Empty when the section isn't divided.
+  final List<V> parts;
+
+  bool get isDivided => parts.isNotEmpty;
+}
+
+/// Groups a flat, position-ordered [voices] list into sections with their divisi
+/// parts. A voice with a null parent — or one whose parent is missing/another
+/// part (orphan) — is treated as a section; a voice whose parent is a section
+/// becomes one of its parts. Input order is preserved within each level.
+List<VoiceGroup<V>> buildVoiceGroups<V>({
+  required List<V> voices,
+  required String Function(V voice) id,
+  required String? Function(V voice) parentId,
+}) {
+  // A valid section is any voice that itself has no parent.
+  final sectionIds = <String>{
+    for (final v in voices)
+      if (parentId(v) == null) id(v),
+  };
+  final partsBySection = <String, List<V>>{};
+  final sections = <V>[];
+  for (final v in voices) {
+    final pid = parentId(v);
+    if (pid != null && sectionIds.contains(pid)) {
+      partsBySection.putIfAbsent(pid, () => []).add(v);
+    } else {
+      // Section, or an orphan (parent gone / parent is itself a part).
+      sections.add(v);
+    }
+  }
+  return [
+    for (final s in sections)
+      VoiceGroup<V>(s, partsBySection[id(s)] ?? const []),
+  ];
+}
+
 /// A voice together with the attachments assigned to it. A null [voice] is the
 /// "unassigned / all voices" bucket.
 class VoiceBucket<V, A> {

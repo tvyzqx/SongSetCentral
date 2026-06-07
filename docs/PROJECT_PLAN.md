@@ -280,10 +280,14 @@ Each table includes `SyncColumns`. Core entities:
 - [ ] Membership + roles & permissions enforcement
 - [ ] Invite via QR / link / email
 - [~] Choir voices (SATB+): per-voice notes/audio/exercises + mixes
-  (own only / own loud / all / piano accompaniment) — local part shipped:
-  voices CRUD (SATB+ presets + custom, rename, reorder, delete) on the existing
-  `song_voices` table + per-voice **file** scoping via `song_attachments.voiceId`
-  (assign menu + grouped-by-voice file list). No schema change. Per-voice
+  (own only / own loud / all / piano accompaniment) — local part shipped with
+  **divisi**: sections (Bass) with equal divisi parts (Bass 1/Bass 2, range not
+  rank; arbitrary count for orchestral 1st/2nd/3rd) via a new
+  `song_voices.parentId` (schemaVersion 2, incremental `addColumn` migration).
+  Voices CRUD (presets + custom, split-in-2 / add-part, rename, reorder
+  sections, cascade delete) + per-voice **file** scoping via
+  `song_attachments.voiceId`: assign menu (sections + indented parts) and a
+  files list grouped by section → shared files then each part's files. Per-voice
   *notes/exercises* (need a notes column → migration) and *mixes* (need
   multi-user/audio) still pending.
 - [ ] Group chat, event chat, song discussions
@@ -428,6 +432,31 @@ Each table includes `SyncColumns`. Core entities:
   voices in the flat model (no schema change), so each sub-voice scopes its own
   files. A true indented parent→child hierarchy would need a `parentId` column
   (migration) and is deferred. **351 tests**.
+
+**Choir-voices divisi as section→parts (schema v2) ✅ (2026-06-07, session 16)**
+- Reworked divisi into a real **section → equal parts** model per user feedback:
+  Bass 1 / Bass 2 are equal members of the Bass *section* (distinguished by
+  range, not rank), they share the section's material and each adds the notes
+  they're responsible for; the choir director gets a grouped overview. Schema
+  bumped to **v2**: `song_voices.parentId` (null = section, else divisi part of
+  that section) via an incremental `addColumn` migration (tester data survives;
+  full-reset kept only as a fallback for other version jumps). build_runner ran.
+- Pure `song_voices.dart`: added `buildVoiceGroups` (flat position-ordered
+  voices → ordered `VoiceGroup`s = section + its parts; orphans whose section
+  was deleted / a part-of-a-part fall back to being their own section). `addVoice`
+  gained `parentId`; `deleteVoice` now **cascades** (deleting a section soft-
+  deletes its parts too) and frees the files of every removed voice.
+- Voices tab rebuilt: section cards (drag-reorder) each with a "split into two"
+  / "add a part" (arbitrary count) / rename / cascade-delete menu, parts listed
+  indented underneath with their own rename/delete and file count; section shows
+  a "shared files" count when divided.
+- Files tab grouping is now hierarchical (section header + shared files, then
+  each part indented with its own files, then "All voices"); the per-file assign
+  popup lists sections with indented parts.
+- +`buildVoiceGroups`/divisi pure tests and a new in-memory drift repo test
+  (`song_voices_repository_test.dart`: add section+parts, cascade delete frees
+  files, single-part delete, reorder). l10n DE/EN (section/part/split/add-part,
+  plural shared-file counts). `flutter analyze` clean, **359 tests**.
 
 **Offline attachment caching ✅ (2026-06-07, session 15)**
 - Phase 8 — no schema change; reuses `song_attachments.localPath`/`remoteUrl`

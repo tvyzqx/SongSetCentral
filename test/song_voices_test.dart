@@ -34,6 +34,18 @@ void main() {
     });
   });
 
+  group('divisiVoiceName', () {
+    test('appends the part number to the base name', () {
+      expect(divisiVoiceName('Bass', 1), 'Bass 1');
+      expect(divisiVoiceName('Bass', 2), 'Bass 2');
+      expect(divisiVoiceName('Sopran', 2), 'Sopran 2');
+    });
+
+    test('offers two parts by default', () {
+      expect(kDivisiParts, 2);
+    });
+  });
+
   group('normalizeVoiceName', () {
     test('trims and collapses inner whitespace', () {
       expect(normalizeVoiceName('  Tenor   1  '), 'Tenor 1');

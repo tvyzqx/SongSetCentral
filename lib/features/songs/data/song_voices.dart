@@ -25,6 +25,15 @@ extension VoicePresetX on VoicePreset {
       };
 }
 
+/// Number of divisi parts offered per section (Bass 1 / Bass 2). Pieces that
+/// don't split a section simply add the undivided voice.
+const int kDivisiParts = 2;
+
+/// Names a divisi sub-voice, e.g. `divisiVoiceName('Bass', 2) == 'Bass 2'`.
+/// Divisi are independent voices in the flat model — this just standardises the
+/// numbered name.
+String divisiVoiceName(String baseName, int part) => '$baseName $part';
+
 /// Trims, collapses inner whitespace and caps the length of a voice name.
 /// Returns null when nothing meaningful is left (callers should reject those).
 String? normalizeVoiceName(String raw) {

@@ -92,6 +92,7 @@
   "voicesEmptyHint": "Add choir voices (SATB and beyond) to organise files per voice.",
   "voiceAdd": "Add voice",
   "voiceAddCustom": "Custom voice…",
+  "voiceDivisiHint": "Tap to add, or split into 1 / 2",
   "voiceName": "Voice name",
   "voiceRename": "Rename voice",
   "voiceDelete": "Delete voice",

@@ -260,6 +260,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get voiceAddCustom => 'Eigene Stimme…';
 
   @override
+  String get voiceDivisiHint => 'Tippen zum Hinzufügen, oder in 1 / 2 teilen';
+
+  @override
   String get voiceName => 'Stimmenname';
 
   @override

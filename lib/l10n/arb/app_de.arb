@@ -92,6 +92,7 @@
   "voicesEmptyHint": "Füge Chorstimmen (SATB und mehr) hinzu, um Dateien je Stimme zu ordnen.",
   "voiceAdd": "Stimme hinzufügen",
   "voiceAddCustom": "Eigene Stimme…",
+  "voiceDivisiHint": "Tippen zum Hinzufügen, oder in 1 / 2 teilen",
   "voiceName": "Stimmenname",
   "voiceRename": "Stimme umbenennen",
   "voiceDelete": "Stimme löschen",

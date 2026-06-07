@@ -423,6 +423,11 @@ Each table includes `SyncColumns`. Core entities:
   voice-assignment popup (checked current voice / All voices). Composite
   `joinSemantics` labels on the voice cards/headers. l10n DE/EN (plural-aware
   file counts). `flutter analyze` clean, **349 tests**.
+- Divisi follow-up: the preset sheet now offers quick "1 / 2" split buttons per
+  section (`divisiVoiceName` → "Bass 1"/"Bass 2"); divisi are independent
+  voices in the flat model (no schema change), so each sub-voice scopes its own
+  files. A true indented parent→child hierarchy would need a `parentId` column
+  (migration) and is deferred. **351 tests**.
 
 **Offline attachment caching ✅ (2026-06-07, session 15)**
 - Phase 8 — no schema change; reuses `song_attachments.localPath`/`remoteUrl`

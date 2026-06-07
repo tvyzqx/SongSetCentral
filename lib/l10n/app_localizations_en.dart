@@ -259,6 +259,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voiceAddCustom => 'Custom voice…';
 
   @override
+  String get voiceDivisiHint => 'Tap to add, or split into 1 / 2';
+
+  @override
   String get voiceName => 'Voice name';
 
   @override

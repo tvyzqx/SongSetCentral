@@ -98,10 +98,33 @@ class SongVoicesTab extends ConsumerWidget {
               ListTile(
                 leading: const Icon(LucideIcons.user),
                 title: Text(voicePresetLabel(l10n, preset)),
+                subtitle: Text(l10n.voiceDivisiHint),
                 onTap: () {
                   Navigator.pop(context);
                   _addVoice(ref, voicePresetLabel(l10n, preset));
                 },
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var part = 1; part <= kDivisiParts; part++)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4),
+                        child: ActionChip(
+                          tooltip: divisiVoiceName(
+                              voicePresetLabel(l10n, preset), part),
+                          label: Text('$part'),
+                          onPressed: () {
+                            Navigator.pop(context);
+                            _addVoice(
+                              ref,
+                              divisiVoiceName(
+                                  voicePresetLabel(l10n, preset), part),
+                            );
+                          },
+                        ),
+                      ),
+                  ],
+                ),
               ),
             const Divider(height: 1),
             ListTile(

@@ -590,6 +590,12 @@ abstract class AppLocalizations {
   /// **'Custom voice…'**
   String get voiceAddCustom;
 
+  /// No description provided for @voiceDivisiHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to add, or split into 1 / 2'**
+  String get voiceDivisiHint;
+
   /// No description provided for @voiceName.
   ///
   /// In en, this message translates to:

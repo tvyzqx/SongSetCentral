@@ -962,6 +962,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'All setlists are already attached to an event.';
 
   @override
+  String get eventDocumentsHeading => 'DOCUMENTS';
+
+  @override
+  String get eventDocumentsEmpty => 'No documents yet.';
+
+  @override
+  String get eventDocumentAdd => 'Add document';
+
+  @override
+  String get eventDocKindRunsheet => 'Run sheet';
+
+  @override
+  String get eventDocKindStageplan => 'Stage plan';
+
+  @override
+  String get eventDocKindDocument => 'Document';
+
+  @override
+  String get eventDocKindLink => 'Link';
+
+  @override
   String get permissionCameraDenied =>
       'Camera permission is needed to scan a photo.';
 

@@ -1844,6 +1844,48 @@ abstract class AppLocalizations {
   /// **'All setlists are already attached to an event.'**
   String get eventAttachNoneAvailable;
 
+  /// No description provided for @eventDocumentsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'DOCUMENTS'**
+  String get eventDocumentsHeading;
+
+  /// No description provided for @eventDocumentsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No documents yet.'**
+  String get eventDocumentsEmpty;
+
+  /// No description provided for @eventDocumentAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add document'**
+  String get eventDocumentAdd;
+
+  /// No description provided for @eventDocKindRunsheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Run sheet'**
+  String get eventDocKindRunsheet;
+
+  /// No description provided for @eventDocKindStageplan.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage plan'**
+  String get eventDocKindStageplan;
+
+  /// No description provided for @eventDocKindDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Document'**
+  String get eventDocKindDocument;
+
+  /// No description provided for @eventDocKindLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get eventDocKindLink;
+
   /// No description provided for @permissionCameraDenied.
   ///
   /// In en, this message translates to:

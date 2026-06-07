@@ -146,6 +146,48 @@ class EventsRepository {
       );
     }
   }
+
+  // ---- Documents (run sheets, stage plans, PDFs, links) ----
+
+  Stream<List<EventDocument>> watchDocuments(String eventId) {
+    return (_db.select(_db.eventDocuments)
+          ..where((t) => t.eventId.equals(eventId) & t.deleted.equals(false))
+          ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
+        .watch();
+  }
+
+  Future<void> addDocument({
+    required String eventId,
+    required String title,
+    String kind = 'pdf',
+    String? localPath,
+    String? remoteUrl,
+  }) async {
+    final now = DateTime.now();
+    await _db.into(_db.eventDocuments).insert(
+          EventDocumentsCompanion.insert(
+            id: newId(),
+            eventId: eventId,
+            title: title,
+            kind: Value(kind),
+            localPath: Value(localPath),
+            remoteUrl: Value(remoteUrl),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+            dirty: const Value(true),
+          ),
+        );
+  }
+
+  Future<void> deleteDocument(String id) async {
+    await (_db.update(_db.eventDocuments)..where((t) => t.id.equals(id))).write(
+      EventDocumentsCompanion(
+        deleted: const Value(true),
+        dirty: const Value(true),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
 }
 
 final eventsRepositoryProvider = Provider<EventsRepository>(
@@ -162,4 +204,9 @@ final eventProvider = StreamProvider.family<Event?, String>(
 
 final myRsvpProvider = StreamProvider.family<EventRsvp?, String>(
   (ref, eventId) => ref.watch(eventsRepositoryProvider).watchMyRsvp(eventId),
+);
+
+final eventDocumentsProvider =
+    StreamProvider.family<List<EventDocument>, String>(
+  (ref, eventId) => ref.watch(eventsRepositoryProvider).watchDocuments(eventId),
 );

@@ -345,6 +345,13 @@
   "eventDetachSetlist": "Detach from event",
   "eventAttachPickTitle": "Attach a setlist",
   "eventAttachNoneAvailable": "All setlists are already attached to an event.",
+  "eventDocumentsHeading": "DOCUMENTS",
+  "eventDocumentsEmpty": "No documents yet.",
+  "eventDocumentAdd": "Add document",
+  "eventDocKindRunsheet": "Run sheet",
+  "eventDocKindStageplan": "Stage plan",
+  "eventDocKindDocument": "Document",
+  "eventDocKindLink": "Link",
   "permissionCameraDenied": "Camera permission is needed to scan a photo.",
 
   "tunerTitle": "Tuner",

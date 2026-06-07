@@ -1,8 +1,10 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/calendar/ics.dart';
@@ -85,6 +87,8 @@ class EventDetailScreen extends ConsumerWidget {
               _LogisticsCard(event: event),
               const SizedBox(height: AppTokens.space12),
               _SetlistsCard(eventId: eventId),
+              const SizedBox(height: AppTokens.space12),
+              _DocumentsCard(eventId: eventId),
             ],
           );
         },
@@ -491,6 +495,206 @@ class _SetlistsCard extends ConsumerWidget {
     );
     if (chosen == null) return;
     await ref.read(setlistRepositoryProvider).setEvent(chosen.id, eventId);
+  }
+}
+
+/// Files attached to an event: run sheets, stage plans, PDFs and links.
+class _DocumentsCard extends ConsumerWidget {
+  const _DocumentsCard({required this.eventId});
+
+  final String eventId;
+
+  static IconData _iconFor(String kind) => switch (kind) {
+        'runsheet' => LucideIcons.listChecks,
+        'stageplan' => LucideIcons.layoutGrid,
+        'info' => LucideIcons.info,
+        _ => LucideIcons.fileText,
+      };
+
+  static String _kindLabel(AppLocalizations l10n, String kind) => switch (kind) {
+        'runsheet' => l10n.eventDocKindRunsheet,
+        'stageplan' => l10n.eventDocKindStageplan,
+        'info' => l10n.eventDocKindLink,
+        _ => l10n.eventDocKindDocument,
+      };
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final docsAsync = ref.watch(eventDocumentsProvider(eventId));
+
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.eventDocumentsHeading,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: context.palette.muted,
+                letterSpacing: 1.2,
+              )),
+          const SizedBox(height: AppTokens.space8),
+          docsAsync.when(
+            loading: () => const Padding(
+              padding: EdgeInsets.all(AppTokens.space8),
+              child: LoadingState(),
+            ),
+            error: (_, _) => const ErrorState(),
+            data: (docs) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (docs.isEmpty)
+                  Padding(
+                    padding:
+                        const EdgeInsets.symmetric(vertical: AppTokens.space8),
+                    child: Text(l10n.eventDocumentsEmpty,
+                        style: theme.textTheme.bodyMedium
+                            ?.copyWith(color: context.palette.muted)),
+                  )
+                else
+                  for (final d in docs)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(_iconFor(d.kind),
+                          color: theme.colorScheme.primary),
+                      title: Text(d.title),
+                      subtitle: Text(_kindLabel(l10n, d.kind)),
+                      trailing: IconButton(
+                        icon: const Icon(LucideIcons.trash2, size: 18),
+                        tooltip: l10n.a11yDelete,
+                        onPressed: () => ref
+                            .read(eventsRepositoryProvider)
+                            .deleteDocument(d.id),
+                      ),
+                      onTap: () => _open(d),
+                    ),
+                const SizedBox(height: AppTokens.space8),
+                TextButton.icon(
+                  onPressed: () => _showAddSheet(context, ref),
+                  icon: const Icon(LucideIcons.filePlus, size: 18),
+                  label: Text(l10n.eventDocumentAdd),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _open(EventDocument d) async {
+    if (d.remoteUrl != null && d.remoteUrl!.isNotEmpty) {
+      final uri = Uri.tryParse(d.remoteUrl!);
+      if (uri != null) {
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+    }
+  }
+
+  Future<void> _showAddSheet(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(LucideIcons.listChecks),
+              title: Text(l10n.eventDocKindRunsheet),
+              onTap: () {
+                Navigator.pop(context);
+                _pickFile(ref, 'runsheet');
+              },
+            ),
+            ListTile(
+              leading: const Icon(LucideIcons.layoutGrid),
+              title: Text(l10n.eventDocKindStageplan),
+              onTap: () {
+                Navigator.pop(context);
+                _pickFile(ref, 'stageplan');
+              },
+            ),
+            ListTile(
+              leading: const Icon(LucideIcons.fileText),
+              title: Text(l10n.eventDocKindDocument),
+              onTap: () {
+                Navigator.pop(context);
+                _pickFile(ref, 'pdf');
+              },
+            ),
+            ListTile(
+              leading: const Icon(LucideIcons.link),
+              title: Text(l10n.eventDocKindLink),
+              onTap: () async {
+                Navigator.pop(context);
+                await _addLink(context, ref);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickFile(WidgetRef ref, String kind) async {
+    final result = await FilePicker.pickFiles();
+    final file = result?.files.singleOrNull;
+    if (file == null || file.path == null) return;
+    await ref.read(eventsRepositoryProvider).addDocument(
+          eventId: eventId,
+          title: file.name,
+          kind: kind,
+          localPath: file.path,
+        );
+  }
+
+  Future<void> _addLink(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final urlCtrl = TextEditingController();
+    final titleCtrl = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.eventDocKindLink),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: titleCtrl,
+              decoration: InputDecoration(labelText: l10n.fieldTitle),
+            ),
+            const SizedBox(height: AppTokens.space8),
+            TextField(
+              controller: urlCtrl,
+              autofocus: true,
+              keyboardType: TextInputType.url,
+              decoration: InputDecoration(labelText: l10n.attachmentLinkUrl),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.songCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.songSave),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final url = urlCtrl.text.trim();
+    if (url.isEmpty) return;
+    await ref.read(eventsRepositoryProvider).addDocument(
+          eventId: eventId,
+          title: titleCtrl.text.trim().isEmpty ? url : titleCtrl.text.trim(),
+          kind: 'info',
+          remoteUrl: url,
+        );
   }
 }
 

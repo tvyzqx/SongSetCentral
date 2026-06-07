@@ -969,6 +969,27 @@ class AppLocalizationsDe extends AppLocalizations {
       'Alle Setlisten sind bereits einem Termin zugeordnet.';
 
   @override
+  String get eventDocumentsHeading => 'DOKUMENTE';
+
+  @override
+  String get eventDocumentsEmpty => 'Noch keine Dokumente.';
+
+  @override
+  String get eventDocumentAdd => 'Dokument hinzufügen';
+
+  @override
+  String get eventDocKindRunsheet => 'Ablaufplan';
+
+  @override
+  String get eventDocKindStageplan => 'Bühnenplan';
+
+  @override
+  String get eventDocKindDocument => 'Dokument';
+
+  @override
+  String get eventDocKindLink => 'Link';
+
+  @override
   String get permissionCameraDenied =>
       'Für den Foto-Scan wird die Kamera-Berechtigung benötigt.';
 

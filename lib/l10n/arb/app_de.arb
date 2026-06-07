@@ -345,6 +345,13 @@
   "eventDetachSetlist": "Vom Termin lösen",
   "eventAttachPickTitle": "Setliste verknüpfen",
   "eventAttachNoneAvailable": "Alle Setlisten sind bereits einem Termin zugeordnet.",
+  "eventDocumentsHeading": "DOKUMENTE",
+  "eventDocumentsEmpty": "Noch keine Dokumente.",
+  "eventDocumentAdd": "Dokument hinzufügen",
+  "eventDocKindRunsheet": "Ablaufplan",
+  "eventDocKindStageplan": "Bühnenplan",
+  "eventDocKindDocument": "Dokument",
+  "eventDocKindLink": "Link",
   "permissionCameraDenied": "Für den Foto-Scan wird die Kamera-Berechtigung benötigt.",
 
   "tunerTitle": "Stimmgerät",

@@ -17,6 +17,7 @@ import 'package:songsetcentral/core/music/musicxml.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
+import 'package:songsetcentral/core/widgets/motion.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/collection_bar.dart';
 import 'package:songsetcentral/features/songs/widgets/song_card.dart';
@@ -70,7 +71,7 @@ class SongsScreen extends ConsumerWidget {
         onPressed: () => _createSong(context, ref),
         icon: const Icon(LucideIcons.plus),
         label: Text(l10n.songsAdd),
-      ),
+      ).popIn(context),
       body: Column(
         children: [
           const _SearchField(),

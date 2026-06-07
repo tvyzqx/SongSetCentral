@@ -341,7 +341,11 @@ Each table includes `SyncColumns`. Core entities:
 - [x] Empty/loading/error states everywhere — shared `LoadingState` (with a
   screen-reader label) + `ErrorState` (friendly, never leaks exception text)
   now back every `AsyncValue.when`; list empty states already via `EmptyState`
-- [ ] Animations & transitions polish
+- [~] Animations & transitions polish — reduce-motion-aware entrance helper
+  (`core/widgets/motion.dart`: `motionEnabled` + `.entrance`/`.popIn`, no-ops
+  when `MediaQuery.disableAnimations`) applied to EmptyState, the practice
+  studio cards (staggered), the setlist analysis card and the library FAB.
+  Broader route-transition polish still open.
 - [ ] Tests (unit: parsers/engines; widget: key screens)
 - [ ] App icons + splash (`flutter_launcher_icons`, `flutter_native_splash`)
 - [ ] Store assets (descriptions, screenshots) — Apple + Android
@@ -363,6 +367,23 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-07
+
+**Animations & transitions polish ✅ (2026-06-07, session 14)**
+- Phase 10 — no schema change. New `core/widgets/motion.dart`: `motionEnabled`
+  (a single check on `MediaQuery.disableAnimations`, which `app.dart` already
+  feeds from both the OS *and* the in-app reduce-motion setting) plus a
+  `MotionX` widget extension — `.entrance(context, {index})` (fade + slight
+  upward slide, short capped stagger for small lists) and `.popIn(context)`
+  (scale + fade for a FAB). Both return the widget untouched under reduce
+  motion, so callers apply them unconditionally.
+- Applied tastefully to non-recycled UI: the shared `EmptyState`, the practice
+  studio cards (staggered), the setlist builder analysis card and the library
+  FAB. (Recycled list items deliberately skipped to avoid re-animation on
+  scroll; broader route-transition polish left for later.)
+- +2 widget tests pin the reduce-motion contract (`.entrance`/`.popIn` are
+  no-ops when animations are disabled, active otherwise). The core-widget
+  `widget_test` wrapper now reduces motion so content assertions stay
+  timer-free. `flutter analyze` clean, **278 tests**.
 
 **MIDI export ✅ (2026-06-07, session 14)**
 - Phase 3 export slice — no schema change. Pure `core/music/midi_export.dart`

@@ -5,6 +5,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/app_button.dart';
+import 'package:songsetcentral/core/widgets/motion.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// Friendly placeholder shown when a list/section has no content yet.
@@ -84,7 +85,7 @@ class EmptyState extends StatelessWidget {
               ),
             ],
           ],
-        ),
+        ).entrance(context),
       ),
     );
   }

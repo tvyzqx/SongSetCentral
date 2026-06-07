@@ -11,8 +11,13 @@ import 'package:songsetcentral/core/widgets/info_pill.dart';
 // settle cleanly under the widget-test harness. Here we cover the self-contained
 // core widgets instead.
 
+// Reduce-motion so entrance animations (flutter_animate) are no-ops — keeps
+// these content assertions free of pending animation timers.
 Widget _wrap(Widget child) => MaterialApp(
-      home: Scaffold(body: child),
+      home: MediaQuery(
+        data: const MediaQueryData(disableAnimations: true),
+        child: Scaffold(body: child),
+      ),
     );
 
 void main() {

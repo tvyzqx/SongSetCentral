@@ -8,6 +8,7 @@ import 'package:songsetcentral/core/music/setlist_analysis.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
+import 'package:songsetcentral/core/widgets/motion.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/practice/data/practice_stats.dart';
 import 'package:songsetcentral/features/setlists/data/run_sheet.dart';
@@ -105,7 +106,7 @@ class SetlistBuilderScreen extends ConsumerWidget {
               96,
             ),
             children: [
-              _AnalysisCard(analysis: analysis),
+              _AnalysisCard(analysis: analysis).entrance(context),
               const SizedBox(height: AppTokens.space16),
               Text(
                 l10n.setlistSongsHeading,

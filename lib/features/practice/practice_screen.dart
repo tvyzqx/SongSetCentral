@@ -6,6 +6,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
+import 'package:songsetcentral/core/widgets/motion.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/practice/data/gamification_logic.dart';
 import 'package:songsetcentral/features/practice/data/gamification_repository.dart';
@@ -30,37 +31,37 @@ class PracticeScreen extends ConsumerWidget {
         children: [
           _StartSessionCard(
             onTap: () => context.push('/practice/session'),
-          ),
+          ).entrance(context, index: 0),
           const SizedBox(height: AppTokens.space12),
           _ToolCard(
             icon: LucideIcons.barChart3,
             title: l10n.progressTitle,
             onTap: () => context.push('/practice/progress'),
-          ),
+          ).entrance(context, index: 1),
           const SizedBox(height: AppTokens.space12),
           _ToolCard(
             icon: LucideIcons.timer,
             title: l10n.metronomeTitle,
             onTap: () => context.push('/practice/metronome'),
-          ),
+          ).entrance(context, index: 2),
           const SizedBox(height: AppTokens.space12),
           _ToolCard(
             icon: LucideIcons.activity,
             title: l10n.tunerTitle,
             onTap: () => context.push('/practice/tuner'),
-          ),
+          ).entrance(context, index: 3),
           const SizedBox(height: AppTokens.space12),
           _ToolCard(
             icon: LucideIcons.gauge,
             title: l10n.speedTrainerTitle,
             onTap: () => context.push('/practice/speed'),
-          ),
+          ).entrance(context, index: 4),
           const SizedBox(height: AppTokens.space12),
           _ToolCard(
             icon: LucideIcons.target,
             title: l10n.intonationTitle,
             onTap: () => context.push('/practice/intonation'),
-          ),
+          ).entrance(context, index: 5),
           const SizedBox(height: AppTokens.space24),
           sessions.when(
             data: (list) => _History(sessions: list),

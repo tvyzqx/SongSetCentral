@@ -148,6 +148,8 @@
   "songExportChordPro": "ChordPro exportieren",
   "songExportPdf": "PDF exportieren",
   "songExportPdf2": "PDF exportieren (2-spaltig)",
+  "songExportMidi": "MIDI exportieren (Akkorde)",
+  "songExportMidiNoChords": "Keine Akkorde für den MIDI-Export.",
   "songExported": "Exportiert.",
 
   "importFile": "Datei importieren (ChordPro / TXT)",

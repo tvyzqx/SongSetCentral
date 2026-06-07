@@ -890,6 +890,18 @@ abstract class AppLocalizations {
   /// **'Export PDF (2 columns)'**
   String get songExportPdf2;
 
+  /// No description provided for @songExportMidi.
+  ///
+  /// In en, this message translates to:
+  /// **'Export MIDI (chords)'**
+  String get songExportMidi;
+
+  /// No description provided for @songExportMidiNoChords.
+  ///
+  /// In en, this message translates to:
+  /// **'No chords to export to MIDI.'**
+  String get songExportMidiNoChords;
+
   /// No description provided for @songExported.
   ///
   /// In en, this message translates to:

@@ -11,6 +11,7 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/info_pill.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/song_export.dart';
+import 'package:songsetcentral/features/songs/data/song_midi_export.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/chord_diagrams_bar.dart';
 import 'package:songsetcentral/features/songs/widgets/sectioned_sheet_view.dart';
@@ -407,7 +408,8 @@ class _OverflowMenu extends ConsumerWidget {
       onSelected: (value) async {
         if (value == 'export_cho' ||
             value == 'export_pdf' ||
-            value == 'export_pdf2') {
+            value == 'export_pdf2' ||
+            value == 'export_midi') {
           final song = await ref.read(songRepositoryProvider).getSong(songId);
           if (song == null) return;
           switch (value) {
@@ -417,6 +419,13 @@ class _OverflowMenu extends ConsumerWidget {
               await shareSongPdf(song);
             case 'export_pdf2':
               await shareSongPdf(song, columns: 2);
+            case 'export_midi':
+              final ok = await shareSongMidi(song);
+              if (!ok && context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(l10n.songExportMidiNoChords)),
+                );
+              }
           }
           return;
         }
@@ -472,6 +481,16 @@ class _OverflowMenu extends ConsumerWidget {
               const Icon(LucideIcons.columns, size: 18),
               const SizedBox(width: 8),
               Text(l10n.songExportPdf2),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 'export_midi',
+          child: Row(
+            children: [
+              const Icon(LucideIcons.music4, size: 18),
+              const SizedBox(width: 8),
+              Text(l10n.songExportMidi),
             ],
           ),
         ),

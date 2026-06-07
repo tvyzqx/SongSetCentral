@@ -218,8 +218,9 @@ Each table includes `SyncColumns`. Core entities:
 - [~] AI import (audio/photo → chords/lyrics/structure/key/bpm) — server-proxied
   AiClient foundation + photo/PDF → ChordPro (OCR) shipped; audio pending
 - [~] Export: ChordPro ✅ (.cho share) + PDF ✅ (single-column + balanced
-  two-column "2-up" with safe single-column fallback, offline built-in fonts);
-  MIDI, setlist run sheets, offline packages still pending
+  two-column "2-up" with safe single-column fallback, offline built-in fonts) +
+  MIDI ✅ (chord-block SMF, `core/music/midi_export.dart`) + setlist run sheets
+  ✅; offline packages still pending
 
 ### Phase 4 — Performance / Stage Mode  `[~]`
 - [x] Stage view (large type, high contrast, OLED dark, configurable)
@@ -362,6 +363,23 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-07
+
+**MIDI export ✅ (2026-06-07, session 14)**
+- Phase 3 export slice — no schema change. Pure `core/music/midi_export.dart`
+  (no deps): a Standard MIDI File *writer* (counterpart to the read-only
+  `midi_file.dart`). `pitchClassOf`, `chordIntervals` (triads + 6/7/maj7/9,
+  case-aware so `M7`/`maj7` stay major vs `m7` minor), `chordToMidiNotes`
+  (root-position triad + octave-down slash bass, de-duped, clamped 0–127),
+  `buildChordMidi` (format-0 single track: tempo + optional name meta, each
+  chord a sustained block for N beats, VLQ delta-times) and
+  `songChordProToMidi` (walks the parsed ChordPro, skips comments/markers,
+  null when no chords). +9 tests incl. a round-trip back through
+  `MidiFileInfo.parse`.
+- `features/songs/data/song_midi_export.dart`: `shareSongMidi` writes a temp
+  `.mid` (BPM from the song, name = title) and opens the share sheet; returns
+  false when there are no chords so the detail view shows a snackbar. New
+  "Export MIDI (chords)" entry in the song detail overflow menu. l10n DE/EN.
+  `flutter analyze` clean, **276 tests**.
 
 **Setlist playback navigation ✅ (2026-06-07, session 14)**
 - Phase 4 — no schema change. Pure `features/setlists/data/setlist_runner.dart`

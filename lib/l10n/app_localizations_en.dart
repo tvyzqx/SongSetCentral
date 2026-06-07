@@ -409,6 +409,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get songExportPdf2 => 'Export PDF (2 columns)';
 
   @override
+  String get songExportMidi => 'Export MIDI (chords)';
+
+  @override
+  String get songExportMidiNoChords => 'No chords to export to MIDI.';
+
+  @override
   String get songExported => 'Exported.';
 
   @override

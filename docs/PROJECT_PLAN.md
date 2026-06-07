@@ -331,7 +331,8 @@ Each table includes `SyncColumns`. Core entities:
 - [x] Onboarding + profile setup — first-run welcome flow (intro slides + name
   step) gated in `app.dart` via a prefs-backed `profileSettingsProvider`; the
   display name shows on a new profile header card and is editable. Pure
-  `core/profile/profile_settings.dart`.
+  `core/profile/profile_settings.dart`. A "Replay intro" entry in settings
+  re-runs the flow via `resetOnboarding()`.
 
 ### Phase 9 — AI Suite (Claude)  `[~]`
 - [~] Server proxy for Anthropic API (key never on device) — on-device
@@ -387,6 +388,12 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-07
+
+**"Replay intro" settings entry ✅ (2026-06-07, session 15)**
+- Phase 8 — no schema change, no new logic. A Help card on the profile/settings
+  screen with a "Replay intro" tile that calls the existing
+  `resetOnboarding()`; `app.dart`'s gate then shows the onboarding flow again.
+  l10n DE/EN. `flutter analyze` clean, **320 tests**.
 
 **Semantics labels on the remaining lists ✅ (2026-06-07, session 15)**
 - Phase 10 screen-reader pass — no schema change, no new logic (reuses the

@@ -136,6 +136,8 @@ class ProfileScreen extends ConsumerWidget {
           const SizedBox(height: AppTokens.space16),
           const _BackupCard(),
           const SizedBox(height: AppTokens.space16),
+          const _HelpCard(),
+          const SizedBox(height: AppTokens.space16),
           const _DiagnosticsCard(),
         ],
       ),
@@ -311,6 +313,34 @@ class _SecurityCard extends ConsumerWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Help / general (Phase 8): replays the first-run onboarding by clearing the
+/// completion flag — `app.dart`'s gate then shows the intro flow again.
+class _HelpCard extends ConsumerWidget {
+  const _HelpCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    return GlassCard(
+      padding: EdgeInsets.zero,
+      child: ListTile(
+        leading: const Icon(LucideIcons.sparkles),
+        title: Text(l10n.settingsReplayIntro),
+        subtitle: Text(
+          l10n.settingsReplayIntroHint,
+          style: Theme.of(context)
+              .textTheme
+              .bodySmall
+              ?.copyWith(color: context.palette.muted),
+        ),
+        trailing: const Icon(LucideIcons.chevronRight, size: 18),
+        onTap: () =>
+            ref.read(profileSettingsProvider.notifier).resetOnboarding(),
       ),
     );
   }

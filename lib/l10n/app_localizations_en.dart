@@ -477,6 +477,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsViewLogs => 'View logs';
 
   @override
+  String get settingsReplayIntro => 'Replay intro';
+
+  @override
+  String get settingsReplayIntroHint =>
+      'Show the first-run welcome tour again.';
+
+  @override
   String get settingsBackupExport => 'Back up library';
 
   @override

@@ -480,6 +480,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsViewLogs => 'Logs anzeigen';
 
   @override
+  String get settingsReplayIntro => 'Intro erneut ansehen';
+
+  @override
+  String get settingsReplayIntroHint =>
+      'Die Willkommens-Tour beim ersten Start erneut zeigen.';
+
+  @override
   String get settingsBackupExport => 'Bibliothek sichern';
 
   @override

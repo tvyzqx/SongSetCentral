@@ -1022,6 +1022,18 @@ abstract class AppLocalizations {
   /// **'View logs'**
   String get settingsViewLogs;
 
+  /// No description provided for @settingsReplayIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay intro'**
+  String get settingsReplayIntro;
+
+  /// No description provided for @settingsReplayIntroHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the first-run welcome tour again.'**
+  String get settingsReplayIntroHint;
+
   /// No description provided for @settingsBackupExport.
   ///
   /// In en, this message translates to:

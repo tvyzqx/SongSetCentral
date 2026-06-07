@@ -83,6 +83,9 @@
   "attachmentsEmpty": "Noch keine Dateien angehängt.",
   "attachmentAddLink": "Link hinzufügen",
   "attachmentLinkUrl": "URL",
+  "attachmentDownload": "Für offline herunterladen",
+  "attachmentRemoveDownload": "Download entfernen",
+  "attachmentCacheFailed": "Dieser Anhang konnte nicht heruntergeladen werden.",
 
   "practiceTitle": "Üben",
   "practiceEmptyTitle": "Zeit zum Üben",
@@ -197,6 +200,14 @@
   "@settingsFullRestored": {
     "placeholders": { "count": { "type": "int" } }
   },
+
+  "settingsOfflineCache": "Offline-Cache",
+  "settingsOfflineCacheHint": "Heruntergeladene Anhänge belegen {size}.",
+  "@settingsOfflineCacheHint": {
+    "placeholders": { "size": { "type": "String" } }
+  },
+  "settingsClearCache": "Leeren",
+  "settingsCacheCleared": "Offline-Cache geleert",
 
   "onboardingSkip": "Überspringen",
   "onboardingNext": "Weiter",

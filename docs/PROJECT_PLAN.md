@@ -315,7 +315,14 @@ Each table includes `SyncColumns`. Core entities:
 ### Phase 8 — Sync, Offline & Settings  `[ ]`
 - [ ] Supabase realtime sync + conflict resolution + outbox
 - [ ] WebDAV single-user sync (Nextcloud/ownCloud/Synology/NAS)
-- [ ] Offline package management + attachment caching
+- [~] Offline package management + attachment caching — attachment caching ✅
+  (download a remote attachment to a local cache dir → its `localPath`, so it's
+  offline-ready; per-attachment download/evict in the song attachments tab +
+  an Offline-cache card in settings showing size & clear-all). No schema change
+  (reuses `song_attachments.localPath`/`remoteUrl`). Pure
+  `core/cache/attachment_cache.dart`; IO in
+  `features/songs/data/attachment_cache_service.dart`. Bundled offline
+  "packages" (whole-setlist/event prefetch) still pending.
 - [ ] Sync status UI
 - [~] Settings (theme, locale, sync backend, account, security/biometric lock)
   — theme/locale/accessibility/AI/backup settings shipped; **security/biometric
@@ -388,6 +395,26 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-07
+
+**Offline attachment caching ✅ (2026-06-07, session 15)**
+- Phase 8 — no schema change; reuses `song_attachments.localPath`/`remoteUrl`
+  (a remote attachment with an existing local copy = "cached"). Pure
+  `core/cache/attachment_cache.dart`: `attachmentCacheState`
+  (localFile/cached/downloadable/unavailable from localPath + remoteUrl +
+  whether the file still exists), `isCacheableUrl` (http/https only),
+  `cacheFileName` (sanitized id + URL extension, drops query strings/bad exts)
+  and `formatCacheSize`. +14 tests.
+- `features/songs/data/attachment_cache_service.dart` (`AttachmentCacheService`,
+  injectable `http.Client`): `cache` (GET the URL → write under
+  `documents/attachment_cache/` → record `localPath`+size; swallows
+  network/IO errors to `false`), `evict` (delete file, clear the pointer, keep
+  the URL), `totalSize` and `clearAll`. Repo gained `setAttachmentCache`
+  (localPath/size, not a content edit so not marked dirty) and
+  `cachedAttachmentsUnder(prefix)`.
+- UI: a per-attachment `_AttachmentCacheControl` in the attachments tab
+  (download button for remote-uncached, evict for cached, busy spinner; nothing
+  for picked local files) and an Offline-cache card in settings (current size +
+  Clear). l10n DE/EN. `flutter analyze` clean, **334 tests**.
 
 **"Replay intro" settings entry ✅ (2026-06-07, session 15)**
 - Phase 8 — no schema change, no new logic. A Help card on the profile/settings

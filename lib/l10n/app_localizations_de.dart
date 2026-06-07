@@ -234,6 +234,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get attachmentLinkUrl => 'URL';
 
   @override
+  String get attachmentDownload => 'Für offline herunterladen';
+
+  @override
+  String get attachmentRemoveDownload => 'Download entfernen';
+
+  @override
+  String get attachmentCacheFailed =>
+      'Dieser Anhang konnte nicht heruntergeladen werden.';
+
+  @override
   String get practiceTitle => 'Üben';
 
   @override
@@ -555,6 +565,20 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get settingsOfflineCache => 'Offline-Cache';
+
+  @override
+  String settingsOfflineCacheHint(String size) {
+    return 'Heruntergeladene Anhänge belegen $size.';
+  }
+
+  @override
+  String get settingsClearCache => 'Leeren';
+
+  @override
+  String get settingsCacheCleared => 'Offline-Cache geleert';
 
   @override
   String get onboardingSkip => 'Überspringen';

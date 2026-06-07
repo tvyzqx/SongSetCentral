@@ -20,6 +20,7 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/theme/theme_settings.dart';
 import 'package:songsetcentral/core/backup/db_backup_codec.dart';
+import 'package:songsetcentral/core/cache/attachment_cache.dart';
 import 'package:songsetcentral/core/profile/profile_settings.dart';
 import 'package:songsetcentral/core/profile/profile_settings_provider.dart';
 import 'package:songsetcentral/core/security/app_lock_provider.dart';
@@ -28,6 +29,7 @@ import 'package:songsetcentral/core/security/biometric_auth.dart';
 import 'package:songsetcentral/core/security/lock_controller.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/db_backup.dart';
+import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
 import 'package:songsetcentral/features/songs/data/library_backup.dart';
 import 'package:songsetcentral/features/songs/data/library_backup_io.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
@@ -135,6 +137,8 @@ class ProfileScreen extends ConsumerWidget {
           const _AiSettingsCard(),
           const SizedBox(height: AppTokens.space16),
           const _BackupCard(),
+          const SizedBox(height: AppTokens.space16),
+          const _OfflineCacheCard(),
           const SizedBox(height: AppTokens.space16),
           const _HelpCard(),
           const SizedBox(height: AppTokens.space16),
@@ -313,6 +317,67 @@ class _SecurityCard extends ConsumerWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Offline cache (Phase 8): shows how much disk the downloaded remote
+/// attachments occupy and lets the user clear it. Individual downloads/evictions
+/// happen per-attachment in the song attachments tab.
+class _OfflineCacheCard extends ConsumerStatefulWidget {
+  const _OfflineCacheCard();
+
+  @override
+  ConsumerState<_OfflineCacheCard> createState() => _OfflineCacheCardState();
+}
+
+class _OfflineCacheCardState extends ConsumerState<_OfflineCacheCard> {
+  late Future<int> _size;
+
+  @override
+  void initState() {
+    super.initState();
+    _size = ref.read(attachmentCacheServiceProvider).totalSize();
+  }
+
+  void _refresh() => setState(() {
+        _size = ref.read(attachmentCacheServiceProvider).totalSize();
+      });
+
+  Future<void> _clear() async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    await ref.read(attachmentCacheServiceProvider).clearAll();
+    _refresh();
+    messenger.showSnackBar(SnackBar(content: Text(l10n.settingsCacheCleared)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return GlassCard(
+      padding: EdgeInsets.zero,
+      child: FutureBuilder<int>(
+        future: _size,
+        builder: (context, snap) {
+          final bytes = snap.data ?? 0;
+          return ListTile(
+            leading: const Icon(LucideIcons.hardDrive),
+            title: Text(l10n.settingsOfflineCache),
+            subtitle: Text(
+              l10n.settingsOfflineCacheHint(formatCacheSize(bytes)),
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: context.palette.muted),
+            ),
+            trailing: TextButton(
+              onPressed: bytes > 0 ? _clear : null,
+              child: Text(l10n.settingsClearCache),
+            ),
+          );
+        },
       ),
     );
   }

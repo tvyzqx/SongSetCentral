@@ -8,6 +8,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:songsetcentral/core/audio/waveform_player_view.dart';
+import 'package:songsetcentral/core/cache/attachment_cache.dart';
 import 'package:songsetcentral/core/media/image_compression.dart';
 import 'package:songsetcentral/core/music/midi_file.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
@@ -15,6 +16,7 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -102,6 +104,7 @@ class SongAttachmentsTab extends ConsumerWidget {
                               extra: a.localPath,
                             ),
                           ),
+                        _AttachmentCacheControl(attachment: a),
                         IconButton(
                           tooltip: context.l10n.a11yDelete,
                           icon: const Icon(LucideIcons.trash2, size: 18),
@@ -261,6 +264,94 @@ class SongAttachmentsTab extends ConsumerWidget {
     if (['mp4', 'mov', 'avi', 'mkv'].contains(e)) return 'video';
     if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'heic'].contains(e)) return 'image';
     return 'pdf';
+  }
+}
+
+/// Per-attachment offline-cache control (Phase 8). For a remote attachment it
+/// offers a download button (→ caches the bytes locally) or, once cached, an
+/// evict button. Local-only files and plain links with nothing to fetch show
+/// nothing.
+class _AttachmentCacheControl extends ConsumerStatefulWidget {
+  const _AttachmentCacheControl({required this.attachment});
+
+  final SongAttachment attachment;
+
+  @override
+  ConsumerState<_AttachmentCacheControl> createState() =>
+      _AttachmentCacheControlState();
+}
+
+class _AttachmentCacheControlState
+    extends ConsumerState<_AttachmentCacheControl> {
+  bool _busy = false;
+
+  Future<bool> _exists(String? path) async {
+    if (path == null || path.trim().isEmpty) return false;
+    return File(path).exists();
+  }
+
+  Future<void> _download() async {
+    setState(() => _busy = true);
+    final ok =
+        await ref.read(attachmentCacheServiceProvider).cache(widget.attachment);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (!ok) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.attachmentCacheFailed)),
+      );
+    }
+  }
+
+  Future<void> _evict() async {
+    setState(() => _busy = true);
+    await ref.read(attachmentCacheServiceProvider).evict(widget.attachment);
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = widget.attachment;
+    final url = a.remoteUrl;
+    // Only remote attachments are cacheable.
+    if (url == null || !isCacheableUrl(url)) return const SizedBox.shrink();
+
+    if (_busy) {
+      return const Padding(
+        padding: EdgeInsets.all(AppTokens.space12),
+        child: SizedBox(
+          width: 18,
+          height: 18,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      );
+    }
+
+    final l10n = context.l10n;
+    return FutureBuilder<bool>(
+      future: _exists(a.localPath),
+      builder: (context, snap) {
+        final state = attachmentCacheState(
+          localPath: a.localPath,
+          remoteUrl: url,
+          localExists: snap.data ?? false,
+        );
+        return switch (state) {
+          AttachmentCacheState.cached => IconButton(
+              tooltip: l10n.attachmentRemoveDownload,
+              icon: Icon(LucideIcons.cloudOff,
+                  size: 18, color: context.palette.muted),
+              onPressed: _evict,
+            ),
+          AttachmentCacheState.downloadable => IconButton(
+              tooltip: l10n.attachmentDownload,
+              icon: const Icon(LucideIcons.download, size: 18),
+              onPressed: _download,
+            ),
+          _ => const SizedBox.shrink(),
+        };
+      },
+    );
   }
 }
 

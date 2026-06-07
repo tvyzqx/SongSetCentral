@@ -284,6 +284,33 @@ class SongRepository {
     ));
   }
 
+  /// Records (or clears) the locally cached copy of a remote attachment. Setting
+  /// [localPath] to null marks it evicted; the remote URL is left intact so it
+  /// can be re-downloaded. Not a content edit, so it doesn't mark the row dirty.
+  Future<void> setAttachmentCache(
+    String id, {
+    String? localPath,
+    int? sizeBytes,
+  }) async {
+    await (_db.update(_db.songAttachments)..where((t) => t.id.equals(id)))
+        .write(SongAttachmentsCompanion(
+      localPath: Value(localPath),
+      sizeBytes: Value(sizeBytes),
+      updatedAt: Value(DateTime.now()),
+    ));
+  }
+
+  /// All cached remote attachments whose local copy lives under [pathPrefix]
+  /// (the cache directory) — used when clearing the whole offline cache.
+  Future<List<SongAttachment>> cachedAttachmentsUnder(String pathPrefix) {
+    return (_db.select(_db.songAttachments)
+          ..where((t) =>
+              t.deleted.equals(false) &
+              t.remoteUrl.isNotNull() &
+              t.localPath.like('$pathPrefix%')))
+        .get();
+  }
+
   // ---- Comments ----
 
   Stream<List<SongComment>> watchComments(String songId) {

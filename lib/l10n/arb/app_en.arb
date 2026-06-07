@@ -83,6 +83,9 @@
   "attachmentsEmpty": "No files attached yet.",
   "attachmentAddLink": "Add link",
   "attachmentLinkUrl": "URL",
+  "attachmentDownload": "Download for offline",
+  "attachmentRemoveDownload": "Remove download",
+  "attachmentCacheFailed": "Couldn't download this attachment.",
 
   "practiceTitle": "Practice",
   "practiceEmptyTitle": "Time to practice",
@@ -197,6 +200,14 @@
   "@settingsFullRestored": {
     "placeholders": { "count": { "type": "int" } }
   },
+
+  "settingsOfflineCache": "Offline cache",
+  "settingsOfflineCacheHint": "Downloaded attachments use {size}.",
+  "@settingsOfflineCacheHint": {
+    "placeholders": { "size": { "type": "String" } }
+  },
+  "settingsClearCache": "Clear",
+  "settingsCacheCleared": "Offline cache cleared",
 
   "onboardingSkip": "Skip",
   "onboardingNext": "Next",

@@ -542,6 +542,24 @@ abstract class AppLocalizations {
   /// **'URL'**
   String get attachmentLinkUrl;
 
+  /// No description provided for @attachmentDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download for offline'**
+  String get attachmentDownload;
+
+  /// No description provided for @attachmentRemoveDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove download'**
+  String get attachmentRemoveDownload;
+
+  /// No description provided for @attachmentCacheFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t download this attachment.'**
+  String get attachmentCacheFailed;
+
   /// No description provided for @practiceTitle.
   ///
   /// In en, this message translates to:
@@ -1123,6 +1141,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =0{Backup restored} =1{Restored 1 row} other{Restored {count} rows}}'**
   String settingsFullRestored(int count);
+
+  /// No description provided for @settingsOfflineCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline cache'**
+  String get settingsOfflineCache;
+
+  /// No description provided for @settingsOfflineCacheHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded attachments use {size}.'**
+  String settingsOfflineCacheHint(String size);
+
+  /// No description provided for @settingsClearCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get settingsClearCache;
+
+  /// No description provided for @settingsCacheCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline cache cleared'**
+  String get settingsCacheCleared;
 
   /// No description provided for @onboardingSkip.
   ///

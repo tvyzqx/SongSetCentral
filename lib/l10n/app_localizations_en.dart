@@ -544,6 +544,55 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingStart => 'Get started';
+
+  @override
+  String get onboardingSlide1Title => 'Your whole songbook';
+
+  @override
+  String get onboardingSlide1Body =>
+      'Chords, lyrics and tabs in one place — transpose, capo and Nashville on tap.';
+
+  @override
+  String get onboardingSlide2Title => 'Practice smarter';
+
+  @override
+  String get onboardingSlide2Body =>
+      'Tuner, metronome, A/B loops, speed trainer and progress tracking.';
+
+  @override
+  String get onboardingSlide3Title => 'Run every gig';
+
+  @override
+  String get onboardingSlide3Body =>
+      'Setlists, stage mode, events and rehearsals — for you and your band.';
+
+  @override
+  String get onboardingNameTitle => 'Welcome!';
+
+  @override
+  String get onboardingNameBody =>
+      'What should we call you? You can change this any time.';
+
+  @override
+  String get onboardingNameLabel => 'Your name';
+
+  @override
+  String get profileNoName => 'Add your name';
+
+  @override
+  String get profileLocalAccount => 'On this device';
+
+  @override
+  String get profileEditName => 'Edit name';
+
+  @override
   String get settingsAccessibility => 'Accessibility';
 
   @override

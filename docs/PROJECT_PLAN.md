@@ -324,7 +324,10 @@ Each table includes `SyncColumns`. Core entities:
   `allTables`; `db/db_backup.dart` + pure `core/backup/db_backup_codec.dart`,
   destructive restore with schema-version guard + confirm).
 - [ ] Home-screen widgets
-- [ ] Onboarding + profile setup
+- [x] Onboarding + profile setup — first-run welcome flow (intro slides + name
+  step) gated in `app.dart` via a prefs-backed `profileSettingsProvider`; the
+  display name shows on a new profile header card and is editable. Pure
+  `core/profile/profile_settings.dart`.
 
 ### Phase 9 — AI Suite (Claude)  `[~]`
 - [~] Server proxy for Anthropic API (key never on device) — on-device
@@ -378,6 +381,23 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-07
+
+**Onboarding + profile setup ✅ (2026-06-07, session 14)**
+- Phase 8 — no schema change. Pure `core/profile/profile_settings.dart`:
+  `ProfileSettings` (displayName + onboardingComplete, copyWith/equality) +
+  `normalizeDisplayName` (trim, collapse whitespace, cap 40). +6 tests.
+  `profile_settings_provider.dart`: prefs-backed `AsyncNotifier` mirroring the
+  ThemeSettings pattern (`setDisplayName`, `completeOnboarding`,
+  `resetOnboarding`). +3 provider tests (persist + reload + blank-clears).
+- `features/onboarding/onboarding_screen.dart`: a PageView of three intro
+  slides (gradient badge + GradientText + body, reduce-motion-aware paging)
+  then an optional name step; Skip and Next/Get-started. Finishing flips
+  `onboardingComplete`.
+- Gate in `app.dart`'s `MaterialApp.router` builder (no router-redirect
+  surgery): while prefs load it shows the bare gradient (brief splash), then
+  the onboarding flow until complete, then the app. Profile screen gained a
+  header card (gradient avatar with initial, name, inline edit dialog). l10n
+  DE/EN. `flutter analyze` clean, **307 tests**.
 
 **Full-database backup & restore ✅ (2026-06-07, session 14)**
 - Phase 8 — completes the Backup/restore line; no schema change. Pure

@@ -1112,6 +1112,96 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{Backup restored} =1{Restored 1 row} other{Restored {count} rows}}'**
   String settingsFullRestored(int count);
 
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get onboardingStart;
+
+  /// No description provided for @onboardingSlide1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your whole songbook'**
+  String get onboardingSlide1Title;
+
+  /// No description provided for @onboardingSlide1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Chords, lyrics and tabs in one place — transpose, capo and Nashville on tap.'**
+  String get onboardingSlide1Body;
+
+  /// No description provided for @onboardingSlide2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice smarter'**
+  String get onboardingSlide2Title;
+
+  /// No description provided for @onboardingSlide2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Tuner, metronome, A/B loops, speed trainer and progress tracking.'**
+  String get onboardingSlide2Body;
+
+  /// No description provided for @onboardingSlide3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Run every gig'**
+  String get onboardingSlide3Title;
+
+  /// No description provided for @onboardingSlide3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Setlists, stage mode, events and rehearsals — for you and your band.'**
+  String get onboardingSlide3Body;
+
+  /// No description provided for @onboardingNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome!'**
+  String get onboardingNameTitle;
+
+  /// No description provided for @onboardingNameBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What should we call you? You can change this any time.'**
+  String get onboardingNameBody;
+
+  /// No description provided for @onboardingNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get onboardingNameLabel;
+
+  /// No description provided for @profileNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your name'**
+  String get profileNoName;
+
+  /// No description provided for @profileLocalAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device'**
+  String get profileLocalAccount;
+
+  /// No description provided for @profileEditName.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit name'**
+  String get profileEditName;
+
   /// No description provided for @settingsAccessibility.
   ///
   /// In en, this message translates to:

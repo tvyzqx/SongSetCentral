@@ -550,6 +550,55 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get onboardingSkip => 'Überspringen';
+
+  @override
+  String get onboardingNext => 'Weiter';
+
+  @override
+  String get onboardingStart => 'Los geht’s';
+
+  @override
+  String get onboardingSlide1Title => 'Dein ganzes Liederbuch';
+
+  @override
+  String get onboardingSlide1Body =>
+      'Akkorde, Texte und Tabs an einem Ort — Transponieren, Capo und Nashville mit einem Tipp.';
+
+  @override
+  String get onboardingSlide2Title => 'Cleverer üben';
+
+  @override
+  String get onboardingSlide2Body =>
+      'Stimmgerät, Metronom, A/B-Loops, Speed-Trainer und Fortschritt.';
+
+  @override
+  String get onboardingSlide3Title => 'Jeden Gig im Griff';
+
+  @override
+  String get onboardingSlide3Body =>
+      'Setlists, Bühnenmodus, Termine und Proben — für dich und deine Band.';
+
+  @override
+  String get onboardingNameTitle => 'Willkommen!';
+
+  @override
+  String get onboardingNameBody =>
+      'Wie sollen wir dich nennen? Du kannst das jederzeit ändern.';
+
+  @override
+  String get onboardingNameLabel => 'Dein Name';
+
+  @override
+  String get profileNoName => 'Namen hinzufügen';
+
+  @override
+  String get profileLocalAccount => 'Auf diesem Gerät';
+
+  @override
+  String get profileEditName => 'Namen bearbeiten';
+
+  @override
   String get settingsAccessibility => 'Barrierefreiheit';
 
   @override

@@ -196,6 +196,23 @@
     "placeholders": { "count": { "type": "int" } }
   },
 
+  "onboardingSkip": "Überspringen",
+  "onboardingNext": "Weiter",
+  "onboardingStart": "Los geht’s",
+  "onboardingSlide1Title": "Dein ganzes Liederbuch",
+  "onboardingSlide1Body": "Akkorde, Texte und Tabs an einem Ort — Transponieren, Capo und Nashville mit einem Tipp.",
+  "onboardingSlide2Title": "Cleverer üben",
+  "onboardingSlide2Body": "Stimmgerät, Metronom, A/B-Loops, Speed-Trainer und Fortschritt.",
+  "onboardingSlide3Title": "Jeden Gig im Griff",
+  "onboardingSlide3Body": "Setlists, Bühnenmodus, Termine und Proben — für dich und deine Band.",
+  "onboardingNameTitle": "Willkommen!",
+  "onboardingNameBody": "Wie sollen wir dich nennen? Du kannst das jederzeit ändern.",
+  "onboardingNameLabel": "Dein Name",
+
+  "profileNoName": "Namen hinzufügen",
+  "profileLocalAccount": "Auf diesem Gerät",
+  "profileEditName": "Namen bearbeiten",
+
   "settingsAccessibility": "Barrierefreiheit",
   "settingsReset": "Zurücksetzen",
   "settingsTextSize": "Textgröße",

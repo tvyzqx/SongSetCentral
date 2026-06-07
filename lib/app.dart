@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:songsetcentral/core/accessibility/accessibility_settings.dart';
 import 'package:songsetcentral/core/accessibility/accessibility_settings_provider.dart';
 import 'package:songsetcentral/core/locale/locale_settings.dart';
+import 'package:songsetcentral/core/profile/profile_settings_provider.dart';
 import 'package:songsetcentral/core/routing/app_router.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/theme/theme_settings.dart';
 import 'package:songsetcentral/core/widgets/gradient_background.dart';
+import 'package:songsetcentral/features/onboarding/onboarding_screen.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -22,6 +24,7 @@ class SongSetCentralApp extends ConsumerWidget {
     final locale = ref.watch(localeSettingsProvider).value;
     final a11y = ref.watch(accessibilityProvider).value ??
         const AccessibilitySettings();
+    final profile = ref.watch(profileSettingsProvider).value;
 
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appTitle,
@@ -46,6 +49,16 @@ class SongSetCentralApp extends ConsumerWidget {
       routerConfig: router,
       builder: (context, child) {
         final mq = MediaQuery.of(context);
+        // First-run gate: until prefs load show nothing over the gradient (acts
+        // as a brief splash); then either the onboarding flow or the app.
+        final Widget content;
+        if (profile == null) {
+          content = const SizedBox.shrink();
+        } else if (!profile.onboardingComplete) {
+          content = const OnboardingScreen();
+        } else {
+          content = child ?? const SizedBox.shrink();
+        }
         return MediaQuery(
           // App-level text scale and reduce-motion override the OS values so the
           // in-app accessibility controls work even where the platform has none.
@@ -53,9 +66,7 @@ class SongSetCentralApp extends ConsumerWidget {
             textScaler: TextScaler.linear(a11y.textScale),
             disableAnimations: mq.disableAnimations || a11y.reduceMotion,
           ),
-          child: GradientBackground(
-            child: child ?? const SizedBox.shrink(),
-          ),
+          child: GradientBackground(child: content),
         );
       },
     );

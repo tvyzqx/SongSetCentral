@@ -196,6 +196,23 @@
     "placeholders": { "count": { "type": "int" } }
   },
 
+  "onboardingSkip": "Skip",
+  "onboardingNext": "Next",
+  "onboardingStart": "Get started",
+  "onboardingSlide1Title": "Your whole songbook",
+  "onboardingSlide1Body": "Chords, lyrics and tabs in one place — transpose, capo and Nashville on tap.",
+  "onboardingSlide2Title": "Practice smarter",
+  "onboardingSlide2Body": "Tuner, metronome, A/B loops, speed trainer and progress tracking.",
+  "onboardingSlide3Title": "Run every gig",
+  "onboardingSlide3Body": "Setlists, stage mode, events and rehearsals — for you and your band.",
+  "onboardingNameTitle": "Welcome!",
+  "onboardingNameBody": "What should we call you? You can change this any time.",
+  "onboardingNameLabel": "Your name",
+
+  "profileNoName": "Add your name",
+  "profileLocalAccount": "On this device",
+  "profileEditName": "Edit name",
+
   "settingsAccessibility": "Accessibility",
   "settingsReset": "Reset",
   "settingsTextSize": "Text size",

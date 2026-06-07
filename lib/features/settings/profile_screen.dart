@@ -20,6 +20,8 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/theme/theme_settings.dart';
 import 'package:songsetcentral/core/backup/db_backup_codec.dart';
+import 'package:songsetcentral/core/profile/profile_settings.dart';
+import 'package:songsetcentral/core/profile/profile_settings_provider.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/db_backup.dart';
 import 'package:songsetcentral/features/songs/data/library_backup.dart';
@@ -42,6 +44,8 @@ class ProfileScreen extends ConsumerWidget {
       body: ListView(
         padding: AppTokens.pagePadding,
         children: [
+          const _ProfileHeaderCard(),
+          const SizedBox(height: AppTokens.space16),
           GlassCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,6 +253,106 @@ class _DiagnosticsCard extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// Profile header (Phase 8): the user's display name with an inline editor.
+class _ProfileHeaderCard extends ConsumerWidget {
+  const _ProfileHeaderCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final profile = ref.watch(profileSettingsProvider).value;
+    final name = profile?.displayName;
+    final initial = (name != null && name.isNotEmpty)
+        ? name.substring(0, 1).toUpperCase()
+        : null;
+
+    return GlassCard(
+      child: Row(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              gradient: AppTokens.brandGradient,
+              shape: BoxShape.circle,
+            ),
+            child: initial != null
+                ? Text(
+                    initial,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  )
+                : const Icon(LucideIcons.userCircle, color: Colors.white),
+          ),
+          const SizedBox(width: AppTokens.space16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name ?? l10n.profileNoName,
+                  style: theme.textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                Text(
+                  l10n.profileLocalAccount,
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: context.palette.muted),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            icon: const Icon(LucideIcons.pencil, size: 18),
+            tooltip: l10n.profileEditName,
+            onPressed: () => _editName(context, ref, name),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _editName(
+      BuildContext context, WidgetRef ref, String? current) async {
+    final l10n = context.l10n;
+    final controller = TextEditingController(text: current);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.profileEditName),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
+          maxLength: kDisplayNameMaxLength,
+          decoration: InputDecoration(
+            labelText: l10n.onboardingNameLabel,
+            counterText: '',
+          ),
+          onSubmitted: (v) => Navigator.pop(ctx, v),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(l10n.songCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, controller.text),
+            child: Text(l10n.songSave),
+          ),
+        ],
+      ),
+    );
+    if (name != null) {
+      await ref.read(profileSettingsProvider.notifier).setDisplayName(name);
+    }
   }
 }
 

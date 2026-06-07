@@ -661,6 +661,74 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsCacheCleared => 'Offline cache cleared';
 
   @override
+  String get settingsWebDavTitle => 'WebDAV sync';
+
+  @override
+  String get settingsWebDavHint =>
+      'Sync your whole library to your own Nextcloud, ownCloud, Synology or NAS. Your credentials stay on this device.';
+
+  @override
+  String get settingsWebDavUrl => 'WebDAV URL';
+
+  @override
+  String get settingsWebDavUser => 'Username';
+
+  @override
+  String get settingsWebDavPassword => 'Password';
+
+  @override
+  String get settingsWebDavFolder => 'Folder (optional)';
+
+  @override
+  String get settingsWebDavSave => 'Save';
+
+  @override
+  String get settingsWebDavTest => 'Test';
+
+  @override
+  String get settingsWebDavPush => 'Upload';
+
+  @override
+  String get settingsWebDavPull => 'Download';
+
+  @override
+  String get settingsWebDavSaved => 'WebDAV settings saved';
+
+  @override
+  String get settingsWebDavTestOk => 'Connection successful';
+
+  @override
+  String get settingsWebDavTestFail =>
+      'Could not connect. Check the URL and credentials.';
+
+  @override
+  String get settingsWebDavPushOk => 'Library uploaded';
+
+  @override
+  String get settingsWebDavPushFail => 'Upload failed. Check your connection.';
+
+  @override
+  String get settingsWebDavPullOk => 'Library restored from WebDAV';
+
+  @override
+  String get settingsWebDavPullIncompatible =>
+      'That backup is from a different app version.';
+
+  @override
+  String get settingsWebDavPullNotFound => 'No backup found on the server yet.';
+
+  @override
+  String get settingsWebDavPullFail =>
+      'Download failed. Check your connection.';
+
+  @override
+  String get settingsWebDavPullConfirmTitle => 'Replace local data?';
+
+  @override
+  String get settingsWebDavPullConfirmBody =>
+      'Downloading replaces everything on this device with the copy from WebDAV. This cannot be undone.';
+
+  @override
   String get onboardingSkip => 'Skip';
 
   @override

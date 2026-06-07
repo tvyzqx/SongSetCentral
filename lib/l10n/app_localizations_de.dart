@@ -668,6 +668,76 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsCacheCleared => 'Offline-Cache geleert';
 
   @override
+  String get settingsWebDavTitle => 'WebDAV-Sync';
+
+  @override
+  String get settingsWebDavHint =>
+      'Synchronisiere deine ganze Bibliothek mit deiner eigenen Nextcloud, ownCloud, Synology oder NAS. Deine Zugangsdaten bleiben auf diesem Gerät.';
+
+  @override
+  String get settingsWebDavUrl => 'WebDAV-URL';
+
+  @override
+  String get settingsWebDavUser => 'Benutzername';
+
+  @override
+  String get settingsWebDavPassword => 'Passwort';
+
+  @override
+  String get settingsWebDavFolder => 'Ordner (optional)';
+
+  @override
+  String get settingsWebDavSave => 'Speichern';
+
+  @override
+  String get settingsWebDavTest => 'Testen';
+
+  @override
+  String get settingsWebDavPush => 'Hochladen';
+
+  @override
+  String get settingsWebDavPull => 'Herunterladen';
+
+  @override
+  String get settingsWebDavSaved => 'WebDAV-Einstellungen gespeichert';
+
+  @override
+  String get settingsWebDavTestOk => 'Verbindung erfolgreich';
+
+  @override
+  String get settingsWebDavTestFail =>
+      'Verbindung fehlgeschlagen. Prüfe URL und Zugangsdaten.';
+
+  @override
+  String get settingsWebDavPushOk => 'Bibliothek hochgeladen';
+
+  @override
+  String get settingsWebDavPushFail =>
+      'Hochladen fehlgeschlagen. Prüfe deine Verbindung.';
+
+  @override
+  String get settingsWebDavPullOk => 'Bibliothek von WebDAV wiederhergestellt';
+
+  @override
+  String get settingsWebDavPullIncompatible =>
+      'Dieses Backup stammt aus einer anderen App-Version.';
+
+  @override
+  String get settingsWebDavPullNotFound =>
+      'Auf dem Server wurde noch kein Backup gefunden.';
+
+  @override
+  String get settingsWebDavPullFail =>
+      'Herunterladen fehlgeschlagen. Prüfe deine Verbindung.';
+
+  @override
+  String get settingsWebDavPullConfirmTitle => 'Lokale Daten ersetzen?';
+
+  @override
+  String get settingsWebDavPullConfirmBody =>
+      'Beim Herunterladen wird alles auf diesem Gerät durch die Kopie von WebDAV ersetzt. Das kann nicht rückgängig gemacht werden.';
+
+  @override
   String get onboardingSkip => 'Überspringen';
 
   @override

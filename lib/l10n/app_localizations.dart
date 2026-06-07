@@ -1298,6 +1298,132 @@ abstract class AppLocalizations {
   /// **'Offline cache cleared'**
   String get settingsCacheCleared;
 
+  /// No description provided for @settingsWebDavTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WebDAV sync'**
+  String get settingsWebDavTitle;
+
+  /// No description provided for @settingsWebDavHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync your whole library to your own Nextcloud, ownCloud, Synology or NAS. Your credentials stay on this device.'**
+  String get settingsWebDavHint;
+
+  /// No description provided for @settingsWebDavUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'WebDAV URL'**
+  String get settingsWebDavUrl;
+
+  /// No description provided for @settingsWebDavUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get settingsWebDavUser;
+
+  /// No description provided for @settingsWebDavPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get settingsWebDavPassword;
+
+  /// No description provided for @settingsWebDavFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder (optional)'**
+  String get settingsWebDavFolder;
+
+  /// No description provided for @settingsWebDavSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get settingsWebDavSave;
+
+  /// No description provided for @settingsWebDavTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get settingsWebDavTest;
+
+  /// No description provided for @settingsWebDavPush.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get settingsWebDavPush;
+
+  /// No description provided for @settingsWebDavPull.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get settingsWebDavPull;
+
+  /// No description provided for @settingsWebDavSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'WebDAV settings saved'**
+  String get settingsWebDavSaved;
+
+  /// No description provided for @settingsWebDavTestOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection successful'**
+  String get settingsWebDavTestOk;
+
+  /// No description provided for @settingsWebDavTestFail.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect. Check the URL and credentials.'**
+  String get settingsWebDavTestFail;
+
+  /// No description provided for @settingsWebDavPushOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Library uploaded'**
+  String get settingsWebDavPushOk;
+
+  /// No description provided for @settingsWebDavPushFail.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed. Check your connection.'**
+  String get settingsWebDavPushFail;
+
+  /// No description provided for @settingsWebDavPullOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Library restored from WebDAV'**
+  String get settingsWebDavPullOk;
+
+  /// No description provided for @settingsWebDavPullIncompatible.
+  ///
+  /// In en, this message translates to:
+  /// **'That backup is from a different app version.'**
+  String get settingsWebDavPullIncompatible;
+
+  /// No description provided for @settingsWebDavPullNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup found on the server yet.'**
+  String get settingsWebDavPullNotFound;
+
+  /// No description provided for @settingsWebDavPullFail.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed. Check your connection.'**
+  String get settingsWebDavPullFail;
+
+  /// No description provided for @settingsWebDavPullConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace local data?'**
+  String get settingsWebDavPullConfirmTitle;
+
+  /// No description provided for @settingsWebDavPullConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading replaces everything on this device with the copy from WebDAV. This cannot be undone.'**
+  String get settingsWebDavPullConfirmBody;
+
   /// No description provided for @onboardingSkip.
   ///
   /// In en, this message translates to:

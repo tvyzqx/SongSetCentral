@@ -27,6 +27,8 @@ import 'package:songsetcentral/core/security/app_lock_provider.dart';
 import 'package:songsetcentral/core/security/app_lock_settings.dart';
 import 'package:songsetcentral/core/security/biometric_auth.dart';
 import 'package:songsetcentral/core/security/lock_controller.dart';
+import 'package:songsetcentral/core/sync/webdav_config.dart';
+import 'package:songsetcentral/core/sync/webdav_sync_provider.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/db_backup.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
@@ -137,6 +139,8 @@ class ProfileScreen extends ConsumerWidget {
           const _AiSettingsCard(),
           const SizedBox(height: AppTokens.space16),
           const _BackupCard(),
+          const SizedBox(height: AppTokens.space16),
+          const _WebDavCard(),
           const SizedBox(height: AppTokens.space16),
           const _OfflineCacheCard(),
           const SizedBox(height: AppTokens.space16),
@@ -325,6 +329,222 @@ class _SecurityCard extends ConsumerWidget {
 /// Offline cache (Phase 8): shows how much disk the downloaded remote
 /// attachments occupy and lets the user clear it. Individual downloads/evictions
 /// happen per-attachment in the song attachments tab.
+/// WebDAV single-user sync (Phase 8): the user supplies their own Nextcloud /
+/// ownCloud / Synology / NAS endpoint; the whole-database backup is pushed to /
+/// pulled from it. Password is held in secure storage.
+class _WebDavCard extends ConsumerStatefulWidget {
+  const _WebDavCard();
+
+  @override
+  ConsumerState<_WebDavCard> createState() => _WebDavCardState();
+}
+
+class _WebDavCardState extends ConsumerState<_WebDavCard> {
+  final _url = TextEditingController();
+  final _user = TextEditingController();
+  final _pass = TextEditingController();
+  final _dir = TextEditingController();
+  bool _populated = false;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPassword();
+  }
+
+  Future<void> _loadPassword() async {
+    final pw = await ref.read(webDavPasswordProvider).read();
+    if (mounted && pw != null && _pass.text.isEmpty) _pass.text = pw;
+  }
+
+  @override
+  void dispose() {
+    _url.dispose();
+    _user.dispose();
+    _pass.dispose();
+    _dir.dispose();
+    super.dispose();
+  }
+
+  WebDavConfig _configFromFields() => WebDavConfig(
+        url: normalizeWebDavUrl(_url.text),
+        username: _user.text.trim(),
+        remoteDir: normalizeRemoteDir(_dir.text),
+      );
+
+  Future<void> _withBusy(Future<void> Function() body) async {
+    setState(() => _busy = true);
+    try {
+      await body();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _save() async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    await ref.read(webDavConfigProvider.notifier).save(
+          url: _url.text,
+          username: _user.text,
+          remoteDir: _dir.text,
+        );
+    await ref.read(webDavPasswordProvider).write(_pass.text);
+    messenger.showSnackBar(SnackBar(content: Text(l10n.settingsWebDavSaved)));
+  }
+
+  Future<void> _test() => _withBusy(() async {
+        final l10n = context.l10n;
+        final messenger = ScaffoldMessenger.of(context);
+        final ok = await ref
+            .read(webDavSyncServiceProvider)
+            .testConnection(_configFromFields(), _pass.text);
+        messenger.showSnackBar(SnackBar(
+            content: Text(
+                ok ? l10n.settingsWebDavTestOk : l10n.settingsWebDavTestFail)));
+      });
+
+  Future<void> _push() => _withBusy(() async {
+        final l10n = context.l10n;
+        final messenger = ScaffoldMessenger.of(context);
+        await _save();
+        final ok = await ref
+            .read(webDavSyncServiceProvider)
+            .push(_configFromFields(), _pass.text);
+        messenger.showSnackBar(SnackBar(
+            content: Text(
+                ok ? l10n.settingsWebDavPushOk : l10n.settingsWebDavPushFail)));
+      });
+
+  Future<void> _pull() async {
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.settingsWebDavPullConfirmTitle),
+        content: Text(l10n.settingsWebDavPullConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.songCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.settingsWebDavPull),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await _withBusy(() async {
+      final messenger = ScaffoldMessenger.of(context);
+      await _save();
+      final result = await ref
+          .read(webDavSyncServiceProvider)
+          .pull(_configFromFields(), _pass.text);
+      final msg = switch (result) {
+        WebDavPullResult.restored => l10n.settingsWebDavPullOk,
+        WebDavPullResult.incompatible => l10n.settingsWebDavPullIncompatible,
+        WebDavPullResult.notFound => l10n.settingsWebDavPullNotFound,
+        WebDavPullResult.failed => l10n.settingsWebDavPullFail,
+      };
+      messenger.showSnackBar(SnackBar(content: Text(msg)));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final configAsync = ref.watch(webDavConfigProvider);
+    // Populate the fields once from the saved config.
+    final config = configAsync.value;
+    if (!_populated && config != null) {
+      _url.text = config.url;
+      _user.text = config.username;
+      _dir.text = config.remoteDir;
+      _populated = true;
+    }
+
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(LucideIcons.cloud, size: 18, color: theme.colorScheme.primary),
+              const SizedBox(width: AppTokens.space8),
+              Text(l10n.settingsWebDavTitle,
+                  style: theme.textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700)),
+            ],
+          ),
+          const SizedBox(height: AppTokens.space4),
+          Text(l10n.settingsWebDavHint,
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: context.palette.muted)),
+          const SizedBox(height: AppTokens.space12),
+          TextField(
+            controller: _url,
+            keyboardType: TextInputType.url,
+            decoration: InputDecoration(labelText: l10n.settingsWebDavUrl),
+          ),
+          const SizedBox(height: AppTokens.space8),
+          TextField(
+            controller: _user,
+            decoration: InputDecoration(labelText: l10n.settingsWebDavUser),
+          ),
+          const SizedBox(height: AppTokens.space8),
+          TextField(
+            controller: _pass,
+            obscureText: true,
+            decoration: InputDecoration(labelText: l10n.settingsWebDavPassword),
+          ),
+          const SizedBox(height: AppTokens.space8),
+          TextField(
+            controller: _dir,
+            decoration: InputDecoration(labelText: l10n.settingsWebDavFolder),
+          ),
+          const SizedBox(height: AppTokens.space12),
+          if (_busy)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: AppTokens.space8),
+              child: LinearProgressIndicator(),
+            )
+          else
+            Wrap(
+              spacing: AppTokens.space8,
+              runSpacing: AppTokens.space8,
+              children: [
+                FilledButton.tonalIcon(
+                  onPressed: _save,
+                  icon: const Icon(LucideIcons.save, size: 16),
+                  label: Text(l10n.settingsWebDavSave),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _test,
+                  icon: const Icon(LucideIcons.plug, size: 16),
+                  label: Text(l10n.settingsWebDavTest),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _push,
+                  icon: const Icon(LucideIcons.upload, size: 16),
+                  label: Text(l10n.settingsWebDavPush),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _pull,
+                  icon: const Icon(LucideIcons.download, size: 16),
+                  label: Text(l10n.settingsWebDavPull),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _OfflineCacheCard extends ConsumerStatefulWidget {
   const _OfflineCacheCard();
 

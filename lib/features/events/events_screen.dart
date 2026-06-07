@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:table_calendar/table_calendar.dart';
 
+import 'package:songsetcentral/core/accessibility/semantic_labels.dart';
 import 'package:songsetcentral/core/home/home_widget_service.dart';
 import 'package:songsetcentral/core/notifications/notification_service.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
@@ -231,16 +232,21 @@ class _EventTile extends ConsumerWidget {
           Icon(LucideIcons.calendar, color: theme.colorScheme.primary),
           const SizedBox(width: AppTokens.space12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(event.title,
-                    style: theme.textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w700)),
-                Text('$time · ${event.type}',
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: context.palette.muted)),
-              ],
+            child: Semantics(
+              label: joinSemantics([event.title, time, event.type]),
+              child: ExcludeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(event.title,
+                        style: theme.textTheme.titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w700)),
+                    Text('$time · ${event.type}',
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(color: context.palette.muted)),
+                  ],
+                ),
+              ),
             ),
           ),
           IconButton(

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/accessibility/semantic_labels.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
@@ -80,19 +81,28 @@ class _PollTile extends ConsumerWidget {
           Icon(LucideIcons.calendarCheck, color: theme.colorScheme.primary),
           const SizedBox(width: AppTokens.space12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(poll.title,
-                    style: theme.textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w700)),
-                Text(
-                  '${l10n.pollOptionCount(optionCount)} · '
-                  '${l10n.pollResponseCount(responseCount)}',
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: context.palette.muted),
+            child: Semantics(
+              label: joinSemantics([
+                poll.title,
+                l10n.pollOptionCount(optionCount),
+                l10n.pollResponseCount(responseCount),
+              ]),
+              child: ExcludeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(poll.title,
+                        style: theme.textTheme.titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w700)),
+                    Text(
+                      '${l10n.pollOptionCount(optionCount)} · '
+                      '${l10n.pollResponseCount(responseCount)}',
+                      style: theme.textTheme.bodySmall
+                          ?.copyWith(color: context.palette.muted),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
           IconButton(

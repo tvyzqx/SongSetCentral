@@ -351,7 +351,9 @@ Each table includes `SyncColumns`. Core entities:
   tooltip/semantics labels on every icon-only button, composite labels on song
   list/grid cards, spoken summaries on the (canvas-only) progress charts and
   value formatters on sliders (`core/accessibility/semantic_labels.dart`).
-  Remaining: composite labels on the other feature lists (events/setlists/etc.)
+  Composite `joinSemantics` labels now also cover the events / setlists /
+  rehearsals / polls list tiles. Remaining: dyslexia-font + contrast already
+  shipped; this line is effectively complete bar future per-screen sweeps.
 - [x] Empty/loading/error states everywhere — shared `LoadingState` (with a
   screen-reader label) + `ErrorState` (friendly, never leaks exception text)
   now back every `AsyncValue.when`; list empty states already via `EmptyState`
@@ -385,6 +387,16 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-07
+
+**Semantics labels on the remaining lists ✅ (2026-06-07, session 15)**
+- Phase 10 screen-reader pass — no schema change, no new logic (reuses the
+  already-tested `joinSemantics`). The events, setlists, rehearsals and polls
+  list tiles now wrap their title/subtitle/count text in
+  `Semantics(label: joinSemantics([...]))` + `ExcludeSemantics`, so each card
+  announces as one coherent phrase instead of several nodes; the per-tile
+  delete `IconButton`s keep their own tooltips (= labels). The rehearsal tile's
+  done/total badge is folded into the label and excluded from the visual node.
+  `flutter analyze` clean, **320 tests**.
 
 **Security / biometric app lock ✅ (2026-06-07, session 15)**
 - Phase 8 settings slice — no schema change; `local_auth` was already a

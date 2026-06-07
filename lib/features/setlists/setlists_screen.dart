@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/accessibility/semantic_labels.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
@@ -86,16 +87,21 @@ class _SetlistTile extends ConsumerWidget {
           Icon(LucideIcons.listMusic, color: theme.colorScheme.primary),
           const SizedBox(width: AppTokens.space12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(setlist.name,
-                    style: theme.textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w700)),
-                Text(l10n.setlistSongCount(count),
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: context.palette.muted)),
-              ],
+            child: Semantics(
+              label: joinSemantics([setlist.name, l10n.setlistSongCount(count)]),
+              child: ExcludeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(setlist.name,
+                        style: theme.textTheme.titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w700)),
+                    Text(l10n.setlistSongCount(count),
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(color: context.palette.muted)),
+                  ],
+                ),
+              ),
             ),
           ),
           IconButton(

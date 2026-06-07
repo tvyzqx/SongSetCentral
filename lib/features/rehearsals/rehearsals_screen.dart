@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/accessibility/semantic_labels.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
@@ -92,24 +93,35 @@ class _RehearsalTile extends ConsumerWidget {
           Icon(LucideIcons.clipboardList, color: theme.colorScheme.primary),
           const SizedBox(width: AppTokens.space12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(rehearsal.title,
-                    style: theme.textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w700)),
-                Text(subtitle,
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: context.palette.muted)),
-              ],
+            child: Semantics(
+              label: joinSemantics([
+                rehearsal.title,
+                subtitle,
+                if (!progress.isEmpty) '${progress.done}/${progress.total}',
+              ]),
+              child: ExcludeSemantics(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(rehearsal.title,
+                        style: theme.textTheme.titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w700)),
+                    Text(subtitle,
+                        style: theme.textTheme.bodySmall
+                            ?.copyWith(color: context.palette.muted)),
+                  ],
+                ),
+              ),
             ),
           ),
           if (!progress.isEmpty)
             Padding(
               padding: const EdgeInsets.only(right: AppTokens.space4),
-              child: Text('${progress.done}/${progress.total}',
-                  style: theme.textTheme.labelMedium
-                      ?.copyWith(color: context.palette.muted)),
+              child: ExcludeSemantics(
+                child: Text('${progress.done}/${progress.total}',
+                    style: theme.textTheme.labelMedium
+                        ?.copyWith(color: context.palette.muted)),
+              ),
             ),
           IconButton(
             icon: const Icon(LucideIcons.trash2, size: 18),

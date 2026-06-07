@@ -58,7 +58,11 @@ lib/
 **Principles**
 - Offline-first: every read/write hits local drift first; sync reconciles in background.
 - Each table carries `SyncColumns` (origin, userId, timestamps, dirty, deleted).
-- ChordPro is the **canonical internal song format** (industry standard, lossless import/export).
+- **Canonical music model is evolving** from ChordPro-only to **`SongScore`** — a
+  note-level superset of MusicXML + Guitar Pro that preserves real notation so a
+  song can be shown as chords *and* as sheet music. ChordPro/tab/MIDI become
+  *derived projections*. See §5A. (ChordPro stays the lightweight path for
+  chord-only songs and remains a lossless chord-sheet projection.)
 - Repositories wrap drift; Riverpod providers expose state; screens stay thin.
 - Design system first: never hardcode colors/spacing — use `AppColors`/`AppTokens`.
 
@@ -162,6 +166,287 @@ Each table includes `SyncColumns`. Core entities:
 
 ---
 
+## 5A. Canonical Music Model — `SongScore` (design, not yet built)
+
+> **Status:** approved concept (2026-06-07). Plan only — no code yet.
+> **Why:** ChordPro is lossless for *chords-over-lyrics* but cannot represent real
+> notation (pitches, rhythms, staves). Flute players, choirs and ensembles need to
+> *read notes*. The existing MusicXML import flattens scores to chord symbols +
+> lyrics (engraving discarded) and MIDI/Guitar-Pro import keep almost nothing — so
+> a true notation view is impossible on the current store. Decision: introduce one
+> rich canonical model and make every other format a projection of it.
+
+### Goal
+One internal model that is a **superset of MusicXML *and* Guitar Pro**, so we can:
+- show a song as **notation** *and* as a **chord sheet** *and* as **tab** (all
+  derived from the same source — pick the view, not the file);
+- **toggle instruments / voices** on and off (one part = one instrument or voice);
+- **round-trip export** back to both MusicXML and Guitar Pro **without musical
+  data loss**;
+- **enter & edit notation in-app** (not just import) — see "In-app editor" below.
+
+### Flexibility principle — one song, many lenses
+The same song serves different people and contexts simultaneously: a flutist reads
+**notation** in a recital but only needs **chord symbols** in a band; a guitarist
+plays **tab** and also sings a **choir voice**. So:
+- the **view is chosen per part, per user, at runtime** (notation / tab / chord
+  symbols / lyrics-only) and can be remembered as a per-user/per-part preference —
+  it is *not* a property baked into the song;
+- rendering is **lazy / on demand** — only the selected part(s) and view render;
+  the whole multi-part score never has to be engraved at once;
+- contexts (band / choir / solo) are just saved part-visibility + view sets over
+  the one `SongScore`.
+
+### Lossless round-trip strategy
+True byte-perfect round-trip across *both* formats is impossible (each carries
+idiosyncratic, version-specific data the other lacks). We instead guarantee:
+- **Musically lossless** — every note, rhythm, lyric, technique, dynamic, tuning,
+  chord symbol and structural marker is modelled, so nothing musical is lost in
+  either direction.
+- **Byte-faithful for the originating format** via a per-element **`nativeExt`**
+  passthrough bag (opaque attrs keyed by source format). On export back to the
+  *same* format we replay it → effectively lossless; cross-format export simply
+  drops the foreign `nativeExt` (expected, still musically complete).
+
+### Model (in-memory; serialized as one JSON `scoreDoc` per arrangement)
+```
+SongScore
+  schemaVersion, work{ title, composer, lyricist, copyright }
+  global            # shared timeline: ordered changes of
+    tempoMap[], timeSignatures[], keySignatures[],
+    sections[]      # rehearsal marks / verse / chorus …
+    repeats[]       # barlines, voltas, segno/coda/D.C./D.S.
+  parts[]           # ← the toggle axis
+  nativeExt
+
+Part
+  id, name, abbreviation
+  kind: instrument | voice                 # voice ⇒ choir (SATB+)
+  instrument{ midiProgram, soundId }
+  transposeSemitones, clefs[], staffCount
+  fretted?{ tuning[], stringCount, capo }  # present ⇒ tab is renderable
+  parentId?                                # divisi (Bass 1/2) — carries over
+  defaultVisible, color, position, nativeExt
+
+Measure (per part, index-aligned to global timeline)
+  index, attributes{ clef?, key?, time?, tempo? }   # only on change
+  voices[]          # polyphony (MusicXML voices / GP voices)
+  directions[]      # dynamics, tempo text, markers
+  nativeExt
+
+Voice → events[]
+Event
+  type: note | rest | chord
+  duration{ base: whole…1/1024, dots, tuplet{n,m} }
+  pitches[]?{ step, alter, octave }        # MusicXML side
+  fretting[]?{ string, fret, ghost, dead } # Guitar Pro side
+  tie{start,stop}?, slur?, grace?
+  lyrics[]?{ verse, syllable, syllabic }
+  techniques[]?  # bend{points}, slide, hammerOn, pullOff, palmMute,
+                 # vibrato, tap, harmonic, …  (mostly GP)
+  articulations[]?, dynamics?
+  nativeExt
+
+Harmony{ measureIndex, beat, root, kind, bass, degrees }  # chord symbols
+```
+Both formats share the **measure / voice / duration** backbone; MusicXML
+contributes `pitches`/`lyrics`/`directions`, Guitar Pro contributes
+`fretted`/`fretting`/`techniques`/`tuning`. `Harmony` exists in both and powers
+the chord view.
+
+### View profiles (the UI's "lenses" — nothing extra stored)
+All render from the one `SongScore`; the user picks a profile per part/context.
+An instrument part can carry **both** `pitches` and `fretting` on its events
+(Guitar Pro tracks do), so the *same* part renders as staff, tab, or both —
+the view is a choice, not a separate copy.
+- **Chords (ChordPro)** — `Harmony` + `lyrics` + `sections`, reusing the existing
+  ChordPro renderer. **Must support inline tab passages**: where a section/part
+  carries `fretting` (e.g. a guitar solo), the chord sheet renders that passage as
+  a **tab block at the right spot** (the engine already round-trips `{sot}…{eot}`
+  tab blocks — the projection emits one wherever fret data exists). So a player
+  reads chords for the song and real tab exactly for the solo.
+- **Guitar / Guitar-Pro style** — combined **standard notation *over* tab** for one
+  fretted part (the familiar GP layout), engraved by Verovio from `pitches` +
+  `fretting`. Tab-only is the same profile with the staff hidden.
+- **Classical staff** — pure standard notation for singers / classical players
+  (clefs, multiple voices, lyrics), engraved by Verovio from `pitches`.
+- **MIDI** — from `pitches` + `tempoMap` (reuses `core/music/midi_export.dart`);
+  also powers **per-part playback** ("hear/solo/mute my part" — feeds the Phase-6
+  choir mixes).
+- **Audio / PDF** — stay as opaque `song_attachments`. PDF export honours the
+  selected part(s) + profile, so a singer can print just their part.
+
+### Visibility & part isolation
+- `Part.defaultVisible` + **runtime per-part show/hide**; choir voices are
+  `kind: voice` parts, divisi via `parentId` (existing logic carries over).
+- Isolation flows through **practice *and* Stage/performance modes**, not just the
+  library/editor: a tenor hides every other part to **practise and perform from
+  only his line**, optionally with per-part playback to hear it.
+- A saved set of "visible parts + view profile" = a **context preset**
+  (band / choir / solo / "my part"), switchable in one tap.
+
+### Storage impact (when built — schema change + migration)
+- `songs` — keep; `bodyChordPro` retained as the lightweight chord-only path.
+- `song_arrangements` (evolve `song_versions`) — add `scoreDoc` (serialized
+  `SongScore`), `format`, `scoreSchemaVersion`; keep key/bpm/active.
+- `song_parts` (new) — denormalized per-part rows mirroring `parts[]` for fast
+  listing/toggling without parsing the whole doc; **`song_voices` is absorbed
+  into this** (`kind: voice`, `parentId` divisi unchanged).
+- **Migration** — every existing song becomes a degenerate `SongScore`: one
+  "Chords" part with `Harmony` + `lyrics` parsed from its `bodyChordPro` (lossless
+  for what those songs actually are).
+
+### In-app notation editor (not just import) — staged
+Verovio is a **renderer, not an editor**: you don't draw on the engraved SVG.
+The proven pattern (e.g. MEI-Friend) is **edit the `SongScore` model → Verovio
+re-renders** (fast enough for live editing), with **selection/hit-testing via the
+stable element IDs Verovio writes into the SVG** (clicked SVG element → model
+event). So the same canonical model that powers import/export also backs editing —
+no separate notation app needed.
+
+**Staged delivery (decided):**
+- **Stage 1 — structured entry (MVP).** Palette-driven, like today's tab builder
+  but for notes: pick a duration, set pitch by click / on-screen keyboard / step
+  buttons, manage measures & voices; click an existing note (via SVG id) to select
+  and edit. Verovio re-renders after each model mutation. Covers all input kinds
+  below.
+- **Stage 2 — WYSIWYG (later).** Drag-on-staff placement, direct manipulation.
+  Built on the *same* model/architecture, so Stage 1 is not throwaway.
+
+**Editor input scope (all required, not all at once):** single voice /
+melody (voice & flute, with lyrics), multi-voice / choir (SATB + divisi via
+`song_parts`), tablature (string/fret + techniques), and chord symbols over
+notation (also feeds the chord view). Which surface a user edits/sees follows the
+*one song, many lenses* principle above — render only the part(s)/view in use.
+
+### Main engineering risk
+**Verovio in Flutter**, now doubly load-bearing (display **and** the editor's
+render-on-edit loop + SVG-id hit-testing). Verovio is C++→WASM. Web: JS interop
+with `verovio.js`. Native (iOS/Android/desktop): a WASM runtime, a platform
+channel to the C++ toolkit, or pre-render to SVG and display via `flutter_svg`.
+The prototype must prove **both** a re-render-fast-enough edit loop **and** that
+SVG element IDs round-trip to model elements for click selection — before the
+schema is frozen.
+
+### Implementation phasing (future sessions)
+- [x] `SongScore` Dart model + JSON codec (pure, fully unit-tested) —
+      `core/music/song_score.dart` (+`song_score_test.dart`, 14 tests)
+- [ ] Importers → `SongScore`: extend MusicXML (stop flattening); add Guitar Pro
+      (GP3/4/5 binary + GPX/GP zip)
+- [ ] Exporters `SongScore →` MusicXML and `→` Guitar Pro (with `nativeExt` replay)
+- [ ] Storage: `scoreDoc` on arrangements + `song_parts` table + migration from
+      `bodyChordPro` (`song_voices` → `song_parts`)
+- [ ] Derived projections: ChordPro (**with inline tab passages for solos**) /
+      tab / MIDI from `SongScore` (reuse renderers)
+- [ ] View profiles: Chords · Guitar-Pro (staff+tab) · Classical staff — selectable
+      per part/context
+- [ ] Verovio WASM integration: lazy per-part render surface **+ SVG-id hit-testing**
+- [ ] Per-user/per-part view preference + context presets (band/choir/solo/"my part")
+- [ ] Part isolation wired into **practice + Stage/performance** + per-part playback;
+      part/profile-aware PDF export
+- [ ] **Stage-1 structured notation editor** (melody / SATB+divisi / tab / chords)
+- [ ] Stage-2 WYSIWYG editing (later, same model)
+
+### Open risks & later decisions
+1. **Real-time collaboration on a `scoreDoc` blob.** The planned collaborative
+   editing (Phase 2/8) is hard on one big JSON document (conflict resolution).
+   Plan: start with **last-write-wins per arrangement** (whole-doc), move to a
+   structured/CRDT merge later. Don't promise live co-editing of notation until
+   that exists.
+2. **Notation paging / auto-scroll in Stage Mode.** Today's auto-scroll is
+   px/BPM over ChordPro *text*. Rendered notation SVGs need their own line-break /
+   page-turn / foot-pedal logic (a separate render+scroll surface from the text
+   view).
+3. **Verovio license = LGPLv3** (see legal note below) — drives *how* we link it
+   (runtime-loaded WASM, unmodified) so the app itself stays unaffected. Decide
+   before integrating.
+4. **Accessibility of the notation view.** Engraved SVG is invisible to screen
+   readers (like our fl_chart canvases). Provide a spoken summary / note-name
+   read-out mode, consistent with the existing a11y track.
+
+### Legal / licensing assessment (not legal advice — engineering view)
+Overall: **the direction is viable; no blocker found.** Notes per component:
+- **Verovio — LGPLv3.** Usable in a closed-source app *if* we use it **unmodified**
+  and **dynamically** (here: a runtime-loaded **WASM** module). That keeps our own
+  code unaffected and sidesteps the classic LGPL-on-iOS static-linking problem
+  (the WASM blob is replaceable). Any *fix to Verovio itself* must be published
+  under LGPLv3. We must ship its license text + attribution. Verovio's bundled
+  music fonts (Leipzig/Bravura, SIL OFL) are fine to redistribute.
+- **MusicXML — open (W3C Community Final Specification Agreement).** Free to
+  implement import/export; no licensing restriction.
+- **ChordPro — open format.** No issue.
+- **Guitar Pro (.gp3/4/5/.gpx/.gp) — proprietary, no official spec.** The format
+  itself isn't copyrightable, and reverse-engineering **for interoperability** is
+  generally permitted (EU Software Directive 2009/24 Art. 6; US has interop
+  exceptions) — TuxGuitar (LGPL) is the long-standing precedent for exactly this.
+  **Constraints:** (a) **don't copy TuxGuitar/other GPL code** into our (closed)
+  app — implement from format knowledge or use a license-compatible lib; (b)
+  **"Guitar Pro" is a trademark of Arobas Music** — use it only nominatively
+  ("imports Guitar Pro files"), never as our feature/brand name or in a way
+  implying endorsement; (c) we read/write the *container*, we don't bundle any
+  Arobas software/assets.
+- **User-supplied song content (the biggest real-world exposure).** Songs, sheet
+  music, recordings users import are usually **third-party copyrighted works**.
+  The app is a neutral tool (like a DAW/notation editor), so private use is the
+  user's responsibility — but **sharing/sync/workspace distribution** of
+  copyrighted material is a user-side infringement risk. Mitigate with **Terms /
+  AUP** putting content responsibility on the user, and keep sharing scoped to
+  the user's own bands/workspaces, not public.
+  **Make it explicit in-app that the user is responsible for the licence/rights
+  to everything they import** (see "Import sources" below).
+- **AI features (audio→chords, sheet-photo OCR).** These send user content to
+  Anthropic — disclose in a privacy policy; the OCR/transcription output may
+  itself derive from copyrighted source (same user-responsibility framing).
+- **Fonts/icons already in the app** (Google Fonts OFL, Lucide ISC) — permissive,
+  fine; keep the attributions/licenses bundle.
+
+**To-dos this implies:** ship a third-party-licenses screen (Flutter's
+`showLicensePage` + Verovio/font notices), add Terms/AUP + privacy policy before
+any sharing/AI ships, and prefer a permissively-licensed or clean-room GP parser.
+
+### Import sources & user responsibility (Ultimate Guitar / MusicXML providers)
+The user wants easier import "from Ultimate Guitar (guitar) and other providers
+(MusicXML)". The legal risk lives **not** in our parser but in *how content is
+obtained*. Two very different paths:
+- **Safe — user-driven import of content the user already has.** File pick, share
+  sheet, **paste text**, or open a file the user exported from MuseScore / Flat /
+  Noteflight / Soundslice / Finale / Sibelius / Dorico (all can export MusicXML).
+  Here the app is a neutral tool and the user is the actor → fine, *provided* the
+  user attests rights.
+- **Risky — the app fetches/scrapes a third-party service** (e.g. crawling
+  Ultimate Guitar, MuseScore.com). Two problems stack: **(a)** it breaches those
+  sites' **Terms of Service** (anti-automation/anti-scraping; UG's ToS governs
+  its site/apps/**APIs** and there is **no open third-party API**) → contract /
+  possibly CFAA-type exposure, **and (b)** guitar tabs/chords are treated as
+  **derivative works** of the underlying composition (NMPA/MPA takedowns; UG only
+  shows tabs under its **Harry Fox** licence) → fetching+storing+redistributing
+  them is copyright exposure we'd be **inducing**.
+  → **Decision: do NOT build a scraper / auto-fetcher for Ultimate Guitar or
+  similar.** No bundled credentials, no crawling behind login/paywall. If a
+  provider offers an **official, licensed API/partnership**, integrate *that*
+  only, on its terms.
+- **"Import from URL"** is a grey middle: even just fetching+parsing a page the
+  user pastes can implicate that site's ToS. If offered, the *user* supplies the
+  link, we show a clear notice that they must have the right to use it and comply
+  with the source's terms, and we don't persist the source HTML — but prefer
+  paste/file over server-side fetch.
+
+**What the user must confirm in-app (to keep us clean):**
+1. **At onboarding:** accept **Terms/AUP + privacy policy** (one-time), stating the
+   user is solely responsible for the rights to any content they import, store or
+   share, and will respect third-party sites' terms.
+2. **At import time:** a short **rights attestation** before the first import (and
+   for any URL/paste import): *"I own this content, created it, or have the right
+   to use it, and I'm importing it for permitted/personal use."* — a checkbox/
+   confirm, remembered per session for file picks, always shown for URL/paste.
+3. **For any sharing/sync:** a reminder that distribution beyond their own
+   band/workspace may require the rights-holder's permission.
+Plus DMCA hygiene once any sharing exists: a designated agent + takedown +
+repeat-infringer policy (safe-harbour), and **nominative use only** of provider
+names/trademarks (no "powered by Ultimate Guitar" / implied partnership).
+
+---
+
 ## 6. Phased Implementation Plan
 
 ### Phase 0 — Foundation & Structure  `[x]`
@@ -214,7 +499,9 @@ Each table includes `SyncColumns`. Core entities:
 ### Phase 3 — Import / Export  `[~]`
 - [~] Import: ChordPro ✅ + TXT ✅ (directive metadata extraction) + MusicXML ✅
   (.musicxml/.xml/.mxl → ChordPro) + MIDI ✅ (metadata); AI photo/PDF ✅;
-  Guitar Pro still pending
+  Guitar Pro still pending. **NB:** these are *flattening* importers; the
+  lossless note-level pipeline (MusicXML/GP ↔ `SongScore`) is designed in §5A
+  and supersedes them for the notation view.
 - [~] AI import (audio/photo → chords/lyrics/structure/key/bpm) — server-proxied
   AiClient foundation + photo/PDF → ChordPro (OCR) shipped; audio pending
 - [~] Export: ChordPro ✅ (.cho share) + PDF ✅ (single-column + balanced
@@ -419,6 +706,65 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-07
+
+**`SongScore` model + JSON codec ✅ (2026-06-07, session 17)**
+- First §5A phasing item built: pure `core/music/song_score.dart` (no Flutter/drift
+  deps). `SongScore` (work + global timeline + parts + per-element `nativeExt`
+  passthrough) down to measures/voices/events; a `MusicEvent` carries **both**
+  `pitches` (MusicXML) **and** `fretting`+`techniques` (Guitar Pro), so one part
+  renders as staff/tab/both. Full hand-written `toJson`/`fromJson` (omits
+  nulls/defaults → compact, round-trip-stable; tolerant of stringly-typed input)
+  + a versioned String envelope (`encodeSongScore`/`decodeSongScore`). Choir
+  voices/divisi modelled via `Part.kind=voice` + `parentId`.
+- `song_score_test.dart` (+14, total **395**): rich-score round-trip (object +
+  string envelope), compact-encoding/defaults, tolerant parsing, helpers
+  (`partById`, `topLevelParts`, `isDivisi`/`isFretted`, `Pitch.midiNote`, copyWith).
+  `flutter analyze` clean.
+- Next §5A item: importers → `SongScore` (extend MusicXML to stop flattening; add
+  Guitar Pro).
+
+**Canonical `SongScore` model — design approved (2026-06-07, session 17)**
+- Decided to evolve the canonical format from ChordPro-only to **`SongScore`**, a
+  note-level **superset of MusicXML + Guitar Pro** so a song can be shown as
+  chords *and* real notation, instruments/voices can be toggled, and we can
+  round-trip export to both formats without musical data loss (per-element
+  `nativeExt` passthrough for byte-faithful same-format export). Full design,
+  storage impact, migration and implementation phasing written up in **§5A**.
+- Renderer decision for the notation view: **Verovio (WASM)** — main engineering
+  risk, prototype before freezing the schema.
+- **In-app notation editor required** (not just import), delivered **staged**:
+  Stage-1 structured/palette entry (MVP) → Stage-2 WYSIWYG (later), both on the
+  same `SongScore` model. Verovio is renderer-only, so editing = edit model →
+  re-render + SVG-id hit-testing for click selection (the prototype must prove this
+  loop). Editor must cover melody, SATB+divisi, tab and chord symbols.
+- **Flexibility principle:** one song, many lenses — view (notation/tab/chords) is
+  chosen *per part, per user, at runtime* and rendered lazily; band/choir/solo are
+  saved visibility+view presets, not separate songs.
+- **View profiles** (UI): **Chords** (ChordPro **with inline tab passages** so a
+  guitar solo shows as real tab at the right spot), **Guitar-Pro style** (standard
+  notation over tab), **Classical staff** (singers/classical). One instrument part
+  carries both `pitches`+`fretting`, so the same part renders as staff/tab/both.
+- **Part isolation** must flow into **practice *and* Stage/performance** (a tenor
+  hides other parts to rehearse & perform only his line, with per-part playback);
+  PDF export is part/profile-aware.
+- **Open risks logged** (§5A): real-time collab on a `scoreDoc` blob (start
+  last-write-wins), notation paging/auto-scroll in Stage Mode, Verovio LGPL
+  linking, a11y of the notation view.
+- **Legal/licensing check** (§5A, not legal advice): direction is viable, no
+  blocker. Verovio = LGPLv3 (use unmodified, runtime-loaded WASM, ship licenses);
+  MusicXML/ChordPro open; Guitar Pro is proprietary but interop-reverse-engineering
+  is generally allowed — **don't lift GPL code (TuxGuitar)**, use the trademark
+  only nominatively. Biggest real exposure = **user-imported copyrighted content**
+  → needs Terms/AUP + privacy policy (esp. before sharing/AI), plus a third-party
+  licenses screen.
+- **Import sources decision** (§5A): **no scraper/auto-fetch for Ultimate Guitar or
+  similar** (breaches their ToS + tabs are licensed derivative works). Import stays
+  **user-driven** (file/paste/share, or the user's own MusicXML export from
+  MuseScore/Flat/Noteflight/Finale/Sibelius/Dorico); official licensed APIs only if
+  offered. **User must confirm responsibility for rights:** Terms/AUP at onboarding
+  + a rights attestation at import time (always for URL/paste).
+- **Plan only this session** — no code; existing flattening importers (§Phase 3)
+  remain until the lossless pipeline is built.
 
 **Batch: 5 unblocked features ✅ (2026-06-07, session 16)**
 - **Event documents (Phase 7) ✅** — `EventsRepository` watch/add/delete over the

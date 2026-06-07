@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import 'package:songsetcentral/core/utils/ids.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/songs/data/library_backup.dart';
 import 'package:songsetcentral/features/songs/data/song_io.dart';
 
 /// Offline-first data access for songs and their related rows (sections,
@@ -85,6 +86,41 @@ class SongRepository {
           ),
         );
     return id;
+  }
+
+  /// Restores songs from a library backup as **new** rows (additive merge — it
+  /// never overwrites or deletes existing songs, so it is safe to run twice).
+  /// Returns how many songs were inserted.
+  Future<int> restoreSongs(List<SongBackup> songs) async {
+    if (songs.isEmpty) return 0;
+    await _db.transaction(() async {
+      final now = DateTime.now();
+      for (final b in songs) {
+        await _db.into(_db.songs).insert(
+              SongsCompanion.insert(
+                id: newId(),
+                title: b.title,
+                artist: Value(b.artist),
+                composer: Value(b.composer),
+                lyricist: Value(b.lyricist),
+                copyright: Value(b.copyright),
+                language: Value(b.language),
+                songKey: Value(b.songKey),
+                bpm: Value(b.bpm),
+                genre: Value(b.genre),
+                difficulty: Value(b.difficulty),
+                durationSeconds: Value(b.durationSeconds),
+                bodyChordPro: Value(b.bodyChordPro),
+                masteryLevel: Value(b.masteryLevel),
+                isFavorite: Value(b.isFavorite),
+                createdAt: Value(now),
+                updatedAt: Value(now),
+                dirty: const Value(true),
+              ),
+            );
+      }
+    });
+    return songs.length;
   }
 
   /// Applies a partial update to a song.

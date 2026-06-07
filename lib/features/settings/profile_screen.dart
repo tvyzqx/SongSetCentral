@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
@@ -14,6 +17,9 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/theme/theme_settings.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
+import 'package:songsetcentral/features/songs/data/library_backup.dart';
+import 'package:songsetcentral/features/songs/data/library_backup_io.dart';
+import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// Profile + settings hub. Demonstrates theme/locale wiring (Phase 8 expands it).
@@ -112,6 +118,8 @@ class ProfileScreen extends ConsumerWidget {
           const _AccessibilityCard(),
           const SizedBox(height: AppTokens.space16),
           const _AiSettingsCard(),
+          const SizedBox(height: AppTokens.space16),
+          const _BackupCard(),
           const SizedBox(height: AppTokens.space16),
           const _DiagnosticsCard(),
         ],
@@ -234,6 +242,83 @@ class _DiagnosticsCard extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Backup & restore of the song library (Phase 8). Export writes every song to
+/// a JSON file via the share sheet; restore reads a backup file and adds its
+/// songs as new rows (additive — never overwrites existing songs).
+class _BackupCard extends ConsumerWidget {
+  const _BackupCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final songs = ref.watch(songsStreamProvider).value ?? const [];
+    return GlassCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          ListTile(
+            leading: const Icon(LucideIcons.download),
+            title: Text(l10n.settingsBackupExport),
+            subtitle: Text(
+              l10n.settingsBackupExportHint,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: context.palette.muted),
+            ),
+            enabled: songs.isNotEmpty,
+            onTap: songs.isEmpty ? null : () => shareLibraryBackup(songs),
+          ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(LucideIcons.upload),
+            title: Text(l10n.settingsBackupRestore),
+            subtitle: Text(
+              l10n.settingsBackupRestoreHint,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: context.palette.muted),
+            ),
+            onTap: () => _restore(context, ref),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _restore(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['json'],
+    );
+    final path = result?.files.singleOrNull?.path;
+    if (path == null) return;
+
+    int restored;
+    try {
+      final text = await File(path).readAsString();
+      final backup = decodeLibraryBackup(text);
+      restored = await ref.read(songRepositoryProvider).restoreSongs(backup.songs);
+    } on FormatException {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.settingsBackupInvalid)),
+      );
+      return;
+    } catch (_) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.settingsBackupInvalid)),
+      );
+      return;
+    }
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.settingsBackupRestored(restored))),
     );
   }
 }

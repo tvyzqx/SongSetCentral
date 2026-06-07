@@ -174,6 +174,15 @@
 
   "settingsDiagnostics": "Diagnose",
   "settingsViewLogs": "Logs anzeigen",
+  "settingsBackupExport": "Bibliothek sichern",
+  "settingsBackupExportHint": "Alle Songs in eine JSON-Datei exportieren",
+  "settingsBackupRestore": "Aus Sicherung wiederherstellen",
+  "settingsBackupRestoreHint": "Songs aus einer Sicherungsdatei importieren",
+  "settingsBackupInvalid": "Diese Datei ist keine gültige Bibliotheks-Sicherung.",
+  "settingsBackupRestored": "{count, plural, =0{Keine Songs wiederhergestellt} =1{1 Song wiederhergestellt} other{{count} Songs wiederhergestellt}}",
+  "@settingsBackupRestored": {
+    "placeholders": { "count": { "type": "int" } }
+  },
 
   "settingsAccessibility": "Barrierefreiheit",
   "settingsReset": "Zurücksetzen",

@@ -1022,6 +1022,42 @@ abstract class AppLocalizations {
   /// **'View logs'**
   String get settingsViewLogs;
 
+  /// No description provided for @settingsBackupExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up library'**
+  String get settingsBackupExport;
+
+  /// No description provided for @settingsBackupExportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Export all songs to a JSON file'**
+  String get settingsBackupExportHint;
+
+  /// No description provided for @settingsBackupRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from backup'**
+  String get settingsBackupRestore;
+
+  /// No description provided for @settingsBackupRestoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Import songs from a backup file'**
+  String get settingsBackupRestoreHint;
+
+  /// No description provided for @settingsBackupInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That file isn’t a valid library backup.'**
+  String get settingsBackupInvalid;
+
+  /// No description provided for @settingsBackupRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No songs restored} =1{1 song restored} other{{count} songs restored}}'**
+  String settingsBackupRestored(int count);
+
   /// No description provided for @settingsAccessibility.
   ///
   /// In en, this message translates to:

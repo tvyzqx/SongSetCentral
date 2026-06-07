@@ -477,6 +477,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsViewLogs => 'View logs';
 
   @override
+  String get settingsBackupExport => 'Back up library';
+
+  @override
+  String get settingsBackupExportHint => 'Export all songs to a JSON file';
+
+  @override
+  String get settingsBackupRestore => 'Restore from backup';
+
+  @override
+  String get settingsBackupRestoreHint => 'Import songs from a backup file';
+
+  @override
+  String get settingsBackupInvalid => 'That file isn’t a valid library backup.';
+
+  @override
+  String settingsBackupRestored(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs restored',
+      one: '1 song restored',
+      zero: 'No songs restored',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settingsAccessibility => 'Accessibility';
 
   @override

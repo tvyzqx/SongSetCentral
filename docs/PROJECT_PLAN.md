@@ -318,7 +318,9 @@ Each table includes `SyncColumns`. Core entities:
 - [ ] Offline package management + attachment caching
 - [ ] Sync status UI
 - [ ] Settings (theme, locale, sync backend, account, security/biometric lock)
-- [ ] Backup / restore
+- [~] Backup / restore — library backup ✅ (export all songs to a JSON file +
+  restore from one, additive merge; `features/songs/data/library_backup.dart`).
+  Full-DB backup (events/setlists/practice/…) still pending.
 - [ ] Home-screen widgets
 - [ ] Onboarding + profile setup
 
@@ -370,6 +372,22 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-07
+
+**Library backup & restore ✅ (2026-06-07, session 14)**
+- Phase 8 (first slice) — no schema change. Pure
+  `features/songs/data/library_backup.dart` (no deps): `SongBackup` (the
+  user-content columns of `songs`, dropping sync/workspace bookkeeping),
+  `encodeLibraryBackup` (pretty JSON with `type`/`version`/`exportedAt`/`songs`)
+  and `decodeLibraryBackup` (rejects non-backup files via `FormatException`;
+  tolerantly skips untitled/garbage entries; coerces stringy numbers). +5 tests.
+- `library_backup_io.dart`: `songToBackup` + `shareLibraryBackup` (writes
+  `songsetcentral-backup.json` to temp, shares it). `SongRepository.restoreSongs`
+  inserts each backup song as a **new** row in a txn (additive — never
+  overwrites/deletes, safe to run twice), returns the count.
+- New "Backup & restore" card on the Profile screen: export (disabled when the
+  library is empty) + restore (file picker → decode → restore, with
+  invalid-file and "{n} songs restored" snackbars). l10n DE/EN (plural-aware).
+  `flutter analyze` clean, **283 tests**.
 
 **App icons + splash ✅ (2026-06-07, session 14)**
 - Phase 10 release prep. No graphics tool was available (no ImageMagick / rsvg /

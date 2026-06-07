@@ -347,7 +347,10 @@ Each table includes `SyncColumns`. Core entities:
   studio cards (staggered), the setlist analysis card and the library FAB.
   Broader route-transition polish still open.
 - [ ] Tests (unit: parsers/engines; widget: key screens)
-- [ ] App icons + splash (`flutter_launcher_icons`, `flutter_native_splash`)
+- [x] App icons + splash — brand-mark PNGs generated from the SVG via
+  `tool/generate_icons.dart` (no external graphics tool needed), then
+  `flutter_launcher_icons` (Android legacy + adaptive, iOS) and
+  `flutter_native_splash` (dark splash + centred logo) run across platforms.
 - [ ] Store assets (descriptions, screenshots) — Apple + Android
 - [ ] CI (codemagic) + signing
 - [ ] Performance profiling
@@ -367,6 +370,24 @@ Each table includes `SyncColumns`. Core entities:
 ## 8. Current Status
 
 **Last updated:** 2026-06-07
+
+**App icons + splash ✅ (2026-06-07, session 14)**
+- Phase 10 release prep. No graphics tool was available (no ImageMagick / rsvg /
+  Inkscape / Pillow), so `tool/generate_icons.dart` (uses the `image` dev dep)
+  draws the "Spotlight" brand mark (beamed note heads — see
+  `assets/images/brand_mark.svg`) in a 24-unit space and renders three source
+  PNGs: `app_icon.png` (1024², white mark on a diagonal violet→cyan gradient),
+  `app_icon_foreground.png` (1024², transparent, mark inside the adaptive safe
+  zone) and `splash_logo.png` (512², white mark on transparent). Strokes are
+  stamped as dense filled circles so the beam stays solid + round-capped (no
+  thick-line moiré).
+- Ran `flutter_launcher_icons` (Android legacy + adaptive mipmaps over the
+  `#0B0B16` background, iOS appiconset, alpha removed for iOS) and
+  `flutter_native_splash:create` (dark `#0B0B16` splash with the centred logo,
+  incl. Android-12 + dark variants). Regenerate any time via the three commands
+  documented atop `tool/generate_icons.dart`.
+- `flutter analyze` clean, **278 tests** (icons/splash are assets — no Dart
+  logic change in `lib/`).
 
 **Animations & transitions polish ✅ (2026-06-07, session 14)**
 - Phase 10 — no schema change. New `core/widgets/motion.dart`: `motionEnabled`

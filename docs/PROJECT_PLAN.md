@@ -774,6 +774,21 @@ names/trademarks (no "powered by Ultimate Guitar" / implied partnership).
 
 **Last updated:** 2026-06-08
 
+**Vocal warm-ups (range-oriented singing exercises) ✅ (2026-06-08, session 20 cont.)**
+- New Practice tool built directly on the session-20 engine (generates exercises
+  as `SongScore`s → Verovio render + per-part synth playback). Pure
+  `features/practice/vocal/`: `VocalRange` model, an exercise catalog (scales,
+  arpeggio, agility, sustain, octave leaps + **range-builders**), and
+  `generateVocalExercise()` — tiles the pattern chromatically across the singer's
+  range (up then down); normal exercises stay inside the range, range-builders
+  push past the top/bottom by a stretch margin. **+13 tests.**
+- `VocalRange` persisted (shared_preferences). `VocalWarmupScreen`: range steppers
+  + **"sing your range"** (mic + `pitch_detector_dart` captures lowest/highest),
+  exercise list (Normal vs Extend-your-range), live Verovio preview, Play/Stop +
+  tempo via the synth, optional **save as song**. Route `/practice/vocal` +
+  Practice-tab entry. l10n DE/EN. `flutter analyze` clean, **511 tests**, macOS
+  build green.
+
 **Verovio id-passthrough PROVEN + per-part playback ✅ (2026-06-08, session 20)**
 - **De-risked the §5A "main engineering risk" deterministically.** Rendered the
   exact app feed (`songScoreToMusicXml`, incl. a chord + rest) through the bundled

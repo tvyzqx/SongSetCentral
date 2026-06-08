@@ -527,7 +527,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importPdf => 'PDF importieren (KI)';
 
   @override
-  String get importMusicXml => 'MusicXML importieren';
+  String get importMusicXml => 'MusicXML / Guitar Pro importieren';
+
+  @override
+  String get songImportUnsupportedGuitarPro =>
+      'Dieses Guitar-Pro-Format wird noch nicht unterstützt – exportiere es als .gp (Guitar Pro 7+) oder MusicXML.';
 
   @override
   String get importAiRunning => 'Wird per KI transkribiert …';

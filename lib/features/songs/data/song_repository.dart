@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import 'package:songsetcentral/core/music/song_score.dart';
+import 'package:songsetcentral/core/music/song_score_projection.dart';
 import 'package:songsetcentral/core/utils/ids.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/library_backup.dart';
@@ -421,6 +422,27 @@ class SongRepository {
   }
 
   // ---- SongScore (§5A canonical model) ----
+
+  /// Imports a parsed [score] as a new song: stores the canonical `scoreDoc`
+  /// (+ parts mirror) *and* a derived ChordPro body so the existing UI renders it
+  /// immediately. [fallbackTitle] (e.g. the file name) is used when the score
+  /// carries no title. Returns the new song id.
+  Future<String> importSongScore(
+    SongScore score, {
+    required String fallbackTitle,
+  }) async {
+    final title = (score.work.title?.trim().isNotEmpty ?? false)
+        ? score.work.title!.trim()
+        : fallbackTitle;
+    final id = await createSong(
+      title: title,
+      artist: score.work.composer,
+      bodyChordPro: songScoreToChordPro(score),
+    );
+    await saveSongScore(id, score);
+    return id;
+  }
+
 
   /// Decodes the stored `scoreDoc` for [songId], or null if the song is
   /// chord-only (no score) or unreadable.

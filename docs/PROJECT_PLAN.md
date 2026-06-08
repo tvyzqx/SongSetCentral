@@ -522,7 +522,9 @@ names/trademarks (no "powered by Ultimate Guitar" / implied partnership).
   (.musicxml/.xml/.mxl → ChordPro) + MIDI ✅ (metadata); AI photo/PDF ✅;
   Guitar Pro still pending. **NB:** these are *flattening* importers; the
   lossless note-level pipeline (MusicXML/GP ↔ `SongScore`) is designed in §5A
-  and supersedes them for the notation view.
+  and supersedes them for the notation view. **Wired ✅** — the library "Import
+  MusicXML / Guitar Pro" action now parses to a `SongScore` first (notes kept,
+  stored as `scoreDoc` + a derived ChordPro body), falling back to flattening.
 - [~] AI import (audio/photo → chords/lyrics/structure/key/bpm) — server-proxied
   AiClient foundation + photo/PDF → ChordPro (OCR) shipped; audio pending
 - [~] Export: ChordPro ✅ (.cho share) + PDF ✅ (single-column + balanced
@@ -727,6 +729,22 @@ names/trademarks (no "powered by Ultimate Guitar" / implied partnership).
 ## 8. Current Status
 
 **Last updated:** 2026-06-07
+
+**Wire SongScore import into the library UI ✅ (2026-06-08, session 18)**
+- Connects the whole pipeline end-to-end: pick a file → parse to `SongScore` →
+  store `scoreDoc` + parts mirror + a derived ChordPro body → song opens and
+  renders in the existing UI.
+- Pure dispatcher `features/songs/data/score_import.dart`: `parseMusicScoreFile`
+  (routes by extension then content-sniffs — MusicXML vs Guitar Pro `.gp`),
+  `isUnsupportedGuitarPro` (precise message for legacy `.gp3/4/5`/`.gpx`),
+  `kScoreImportExtensions`. `SongRepository.importSongScore` (creates the song
+  with the projected ChordPro body + composer, then `saveSongScore`).
+- `songs_screen.dart` "Import MusicXML / Guitar Pro" now: SongScore path first →
+  fallback to MusicXML flatten → precise error (incl. deferred-GP hint). Picker
+  accepts `.musicxml/.xml/.mxl/.gp/.gpx/.gp5/.gp4/.gp3`. l10n DE/EN.
+- +7 tests (dispatch + in-memory import round-trip). `flutter analyze` clean,
+  **455 tests**. The note-level views (Verovio render surface, editor) remain the
+  env-bound UI work.
 
 **Verovio prototype: MusicXML render feed + SVG-id hit-testing ✅ (2026-06-08, session 18)**
 - De-risks the two things §5A said the Verovio prototype must prove, in pure,

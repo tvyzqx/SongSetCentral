@@ -1079,8 +1079,14 @@ abstract class AppLocalizations {
   /// No description provided for @importMusicXml.
   ///
   /// In en, this message translates to:
-  /// **'Import MusicXML'**
+  /// **'Import MusicXML / Guitar Pro'**
   String get importMusicXml;
+
+  /// No description provided for @songImportUnsupportedGuitarPro.
+  ///
+  /// In en, this message translates to:
+  /// **'That Guitar Pro format isn\'t supported yet — export it as .gp (Guitar Pro 7+) or MusicXML.'**
+  String get songImportUnsupportedGuitarPro;
 
   /// No description provided for @importAiRunning.
   ///

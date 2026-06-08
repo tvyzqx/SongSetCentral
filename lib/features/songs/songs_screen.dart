@@ -18,6 +18,7 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/motion.dart';
+import 'package:songsetcentral/features/songs/data/score_import.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/collection_bar.dart';
 import 'package:songsetcentral/features/songs/widgets/song_card.dart';
@@ -295,31 +296,47 @@ class _ImportMenu extends ConsumerWidget {
     if (context.mounted) context.push('/songs/$id');
   }
 
-  /// Imports a MusicXML lead sheet (`.musicxml`/`.xml`, or zipped `.mxl`),
-  /// converting harmony + lyrics to ChordPro. Fully offline.
+  /// Imports a notation file — MusicXML (`.musicxml`/`.xml`/`.mxl`) or Guitar Pro
+  /// (`.gp`) — into the canonical `SongScore` (notes preserved), storing the
+  /// score doc plus a derived ChordPro body. Falls back to the lead-sheet
+  /// flattening path for MusicXML the score importer can't handle. Fully offline.
   Future<void> _importMusicXml(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
     final result = await FilePicker.pickFiles(
       type: FileType.custom,
-      allowedExtensions: const ['musicxml', 'xml', 'mxl'],
+      allowedExtensions: kScoreImportExtensions,
     );
     final picked = result?.files.singleOrNull;
     final path = picked?.path;
     if (path == null) return;
     final bytes = await File(path).readAsBytes();
-    final chordPro = MusicXmlImport.fromBytes(bytes);
-    if (chordPro == null) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.songImportFailed)));
-      }
+    final fallback = p.basenameWithoutExtension(picked!.name);
+    final repo = ref.read(songRepositoryProvider);
+
+    // Preferred: lossless SongScore import.
+    final score = parseMusicScoreFile(bytes, picked.name);
+    if (score != null) {
+      final id = await repo.importSongScore(score, fallbackTitle: fallback);
+      if (context.mounted) context.push('/songs/$id');
       return;
     }
-    final fallback = p.basenameWithoutExtension(picked!.name);
-    final id = await ref
-        .read(songRepositoryProvider)
-        .importChordPro(content: chordPro, fallbackTitle: fallback);
-    if (context.mounted) context.push('/songs/$id');
+
+    // Fallback: flatten a MusicXML lead sheet to ChordPro (harmony + lyrics).
+    final chordPro = MusicXmlImport.fromBytes(bytes);
+    if (chordPro != null) {
+      final id =
+          await repo.importChordPro(content: chordPro, fallbackTitle: fallback);
+      if (context.mounted) context.push('/songs/$id');
+      return;
+    }
+
+    if (context.mounted) {
+      final message = isUnsupportedGuitarPro(bytes, picked.name)
+          ? l10n.songImportUnsupportedGuitarPro
+          : l10n.songImportFailed;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    }
   }
 
   Future<void> _importPhoto(BuildContext context, WidgetRef ref) async {

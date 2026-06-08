@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Verovio</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: #ffffff; }
+    #out { padding: 8px 8px 24px; }
+    #out svg { width: 100%; height: auto; display: block; }
+    /* selection highlight (matches AppColors brand violet) */
+    .scc-sel, .scc-sel * { fill: #6C4DFF !important; stroke: #6C4DFF !important; }
+    .note, .rest { cursor: pointer; }
+  </style>
+  <!-- Verovio LGPLv3, bundled unmodified, loaded at runtime -->
+  <script src="verovio-toolkit-wasm.js"></script>
+</head>
+<body>
+  <div id="out"></div>
+  <script>
+    (function () {
+      var tk = null;
+      var pending = null;
+      var selId = '';
+
+      function post(name, data) {
+        if (window.flutter_inappwebview) {
+          window.flutter_inappwebview.callHandler(name, data);
+        }
+      }
+
+      function attachHandlers() {
+        var nodes = document.querySelectorAll('#out .note, #out .rest');
+        for (var i = 0; i < nodes.length; i++) {
+          (function (el) {
+            el.addEventListener('click', function (ev) {
+              ev.stopPropagation();
+              if (el.id) post('onElementTap', el.id);
+            });
+          })(nodes[i]);
+        }
+      }
+
+      function clearSel() {
+        var sel = document.querySelectorAll('.scc-sel');
+        for (var i = 0; i < sel.length; i++) sel[i].classList.remove('scc-sel');
+      }
+
+      window.scc = {
+        render: function (xml) {
+          if (!tk) { pending = xml; return; }
+          try {
+            tk.loadData(xml);
+            document.getElementById('out').innerHTML = tk.renderToSVG(1);
+            attachHandlers();
+            if (selId) window.scc.highlight(selId);
+          } catch (e) {
+            post('onError', '' + e);
+          }
+        },
+        highlight: function (id) {
+          selId = id || '';
+          clearSel();
+          if (!selId) return;
+          var el = document.getElementById(selId) ||
+                   document.querySelector('[id^="' + selId + '"]');
+          if (el) el.classList.add('scc-sel');
+        }
+      };
+
+      verovio.module.onRuntimeInitialized = function () {
+        tk = new verovio.toolkit();
+        tk.setOptions({
+          scale: 40,
+          adjustPageHeight: true,
+          breaks: 'auto',
+          header: 'none',
+          footer: 'none',
+          pageMarginLeft: 20,
+          pageMarginRight: 20,
+          pageMarginTop: 20,
+          pageMarginBottom: 20
+        });
+        post('onReady', true);
+        if (pending !== null) { window.scc.render(pending); pending = null; }
+      };
+    })();
+  </script>
+</body>
+</html>

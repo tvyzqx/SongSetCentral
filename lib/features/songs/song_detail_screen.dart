@@ -14,6 +14,7 @@ import 'package:songsetcentral/features/songs/data/song_export.dart';
 import 'package:songsetcentral/features/songs/data/song_midi_export.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/chord_diagrams_bar.dart';
+import 'package:songsetcentral/features/songs/widgets/notation_view.dart';
 import 'package:songsetcentral/features/songs/widgets/sectioned_sheet_view.dart';
 import 'package:songsetcentral/features/songs/widgets/song_attachments_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/song_comments_tab.dart';
@@ -53,7 +54,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
           return Scaffold(appBar: AppBar(), body: const SizedBox.shrink());
         }
         return DefaultTabController(
-          length: 5,
+          length: 6,
           child: Scaffold(
             appBar: AppBar(
               title: Text(song.title, overflow: TextOverflow.ellipsis),
@@ -89,6 +90,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                 tabAlignment: TabAlignment.start,
                 tabs: [
                   Tab(text: l10n.songTabSheet),
+                  Tab(text: l10n.songTabScore),
                   Tab(text: l10n.songTabVersions),
                   Tab(text: l10n.songTabAttachments),
                   Tab(text: l10n.songTabVoices),
@@ -113,6 +115,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                   onToggleDiagrams: () =>
                       setState(() => _diagrams = !_diagrams),
                 ),
+                NotationView(songId: song.id),
                 SongVersionsTab(songId: song.id),
                 SongAttachmentsTab(songId: song.id),
                 SongVoicesTab(songId: song.id),

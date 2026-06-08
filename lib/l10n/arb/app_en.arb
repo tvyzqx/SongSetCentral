@@ -56,9 +56,23 @@
   "masteryStage": "Stage-ready",
 
   "songTabSheet": "Sheet",
+  "songTabScore": "Score",
   "songTabVersions": "Versions",
   "songTabAttachments": "Files",
   "songTabComments": "Comments",
+
+  "notationLensStaff": "Staff",
+  "notationLensTab": "Tab",
+  "notationLensChords": "Chords",
+  "notationEmptyTitle": "No notation yet",
+  "notationEmptyBody": "Import a MusicXML or Guitar Pro file to read this song as sheet music, tab and chords.",
+  "notationUnsupported": "The notation view isn't available on this platform.",
+  "notationNoTab": "No tab for the visible parts — tablature needs a fretted instrument.",
+  "notationRest": "Rest",
+  "notationSelected": "Selected: {note}",
+  "@notationSelected": {
+    "placeholders": { "note": { "type": "String" } }
+  },
 
   "instrumentView": "View for",
   "instrumentAll": "All",
@@ -209,6 +223,8 @@
   "settingsViewLogs": "View logs",
   "settingsReplayIntro": "Replay intro",
   "settingsReplayIntroHint": "Show the first-run welcome tour again.",
+  "settingsOpenSourceLicenses": "Open-source licences",
+  "settingsOpenSourceLicensesHint": "Licences for Verovio and other open-source components.",
   "settingsBackupExport": "Back up library",
   "settingsBackupExportHint": "Export all songs to a JSON file",
   "settingsBackupRestore": "Restore from backup",

@@ -398,6 +398,12 @@ abstract class AppLocalizations {
   /// **'Sheet'**
   String get songTabSheet;
 
+  /// No description provided for @songTabScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Score'**
+  String get songTabScore;
+
   /// No description provided for @songTabVersions.
   ///
   /// In en, this message translates to:
@@ -415,6 +421,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Comments'**
   String get songTabComments;
+
+  /// No description provided for @notationLensStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get notationLensStaff;
+
+  /// No description provided for @notationLensTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Tab'**
+  String get notationLensTab;
+
+  /// No description provided for @notationLensChords.
+  ///
+  /// In en, this message translates to:
+  /// **'Chords'**
+  String get notationLensChords;
+
+  /// No description provided for @notationEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No notation yet'**
+  String get notationEmptyTitle;
+
+  /// No description provided for @notationEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a MusicXML or Guitar Pro file to read this song as sheet music, tab and chords.'**
+  String get notationEmptyBody;
+
+  /// No description provided for @notationUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'The notation view isn\'t available on this platform.'**
+  String get notationUnsupported;
+
+  /// No description provided for @notationNoTab.
+  ///
+  /// In en, this message translates to:
+  /// **'No tab for the visible parts — tablature needs a fretted instrument.'**
+  String get notationNoTab;
+
+  /// No description provided for @notationRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest'**
+  String get notationRest;
+
+  /// No description provided for @notationSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected: {note}'**
+  String notationSelected(String note);
 
   /// No description provided for @instrumentView.
   ///
@@ -1189,6 +1249,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show the first-run welcome tour again.'**
   String get settingsReplayIntroHint;
+
+  /// No description provided for @settingsOpenSourceLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licences'**
+  String get settingsOpenSourceLicenses;
+
+  /// No description provided for @settingsOpenSourceLicensesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Licences for Verovio and other open-source components.'**
+  String get settingsOpenSourceLicensesHint;
 
   /// No description provided for @settingsBackupExport.
   ///

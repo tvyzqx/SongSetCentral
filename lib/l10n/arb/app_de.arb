@@ -56,9 +56,23 @@
   "masteryStage": "Auftrittsreif",
 
   "songTabSheet": "Blatt",
+  "songTabScore": "Noten",
   "songTabVersions": "Versionen",
   "songTabAttachments": "Dateien",
   "songTabComments": "Kommentare",
+
+  "notationLensStaff": "Noten",
+  "notationLensTab": "Tab",
+  "notationLensChords": "Akkorde",
+  "notationEmptyTitle": "Noch keine Noten",
+  "notationEmptyBody": "Importiere eine MusicXML- oder Guitar-Pro-Datei, um diesen Song als Notensatz, Tabulatur und Akkorde zu lesen.",
+  "notationUnsupported": "Die Noten-Ansicht ist auf dieser Plattform nicht verfügbar.",
+  "notationNoTab": "Keine Tabulatur für die sichtbaren Stimmen – Tabulatur braucht ein Bund-Instrument.",
+  "notationRest": "Pause",
+  "notationSelected": "Ausgewählt: {note}",
+  "@notationSelected": {
+    "placeholders": { "note": { "type": "String" } }
+  },
 
   "instrumentView": "Ansicht für",
   "instrumentAll": "Alle",
@@ -209,6 +223,8 @@
   "settingsViewLogs": "Logs anzeigen",
   "settingsReplayIntro": "Intro erneut ansehen",
   "settingsReplayIntroHint": "Die Willkommens-Tour beim ersten Start erneut zeigen.",
+  "settingsOpenSourceLicenses": "Open-Source-Lizenzen",
+  "settingsOpenSourceLicensesHint": "Lizenzen für Verovio und weitere Open-Source-Komponenten.",
   "settingsBackupExport": "Bibliothek sichern",
   "settingsBackupExportHint": "Alle Songs in eine JSON-Datei exportieren",
   "settingsBackupRestore": "Aus Sicherung wiederherstellen",

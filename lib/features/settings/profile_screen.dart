@@ -146,6 +146,8 @@ class ProfileScreen extends ConsumerWidget {
           const SizedBox(height: AppTokens.space16),
           const _HelpCard(),
           const SizedBox(height: AppTokens.space16),
+          const _LicensesCard(),
+          const SizedBox(height: AppTokens.space16),
           const _DiagnosticsCard(),
         ],
       ),
@@ -626,6 +628,37 @@ class _HelpCard extends ConsumerWidget {
         trailing: const Icon(LucideIcons.chevronRight, size: 18),
         onTap: () =>
             ref.read(profileSettingsProvider.notifier).resetOnboarding(),
+      ),
+    );
+  }
+}
+
+/// Open-source licences (Flutter's `showLicensePage` + the Verovio/font notices
+/// registered with [LicenseRegistry] at startup). Required by the LGPLv3 Verovio
+/// toolkit's attribution clause (§5A).
+class _LicensesCard extends StatelessWidget {
+  const _LicensesCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return GlassCard(
+      padding: EdgeInsets.zero,
+      child: ListTile(
+        leading: const Icon(LucideIcons.scale),
+        title: Text(l10n.settingsOpenSourceLicenses),
+        subtitle: Text(
+          l10n.settingsOpenSourceLicensesHint,
+          style: Theme.of(context)
+              .textTheme
+              .bodySmall
+              ?.copyWith(color: context.palette.muted),
+        ),
+        trailing: const Icon(LucideIcons.chevronRight, size: 18),
+        onTap: () => showLicensePage(
+          context: context,
+          applicationName: l10n.appTitle,
+        ),
       ),
     );
   }

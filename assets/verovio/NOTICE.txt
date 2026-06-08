@@ -1,0 +1,27 @@
+Third-party notices for the bundled notation renderer
+=====================================================
+
+Verovio
+-------
+SongSetCentral renders standard music notation with Verovio
+(https://www.verovio.org), developed by the RISM Digital Center.
+
+  Copyright (c) the Verovio authors.
+  Licensed under the GNU Lesser General Public License v3.0 (LGPL-3.0).
+  Full text: see COPYING.txt (GPL v3) + LGPL-3.0.txt (the LGPL additional
+  permissions that, together with COPYING.txt, form the LGPL v3.0).
+
+Verovio is included **unmodified** and **loaded at runtime** as a WebAssembly
+module (assets/verovio/verovio-toolkit-wasm.js). It is not statically linked into
+the application's own code; the bundled blob can be replaced with another build of
+the same Verovio version. Any modification we make to Verovio itself would be
+published under the LGPL-3.0.
+
+Music fonts
+-----------
+The Verovio toolkit embeds SMuFL music fonts (e.g. Leipzig, Bravura) which are
+distributed under the SIL Open Font License 1.1 (OFL). They are redistributable
+under the OFL and are used solely to engrave notation.
+
+This notice and the licence files are surfaced in the app under
+Settings → Open-source licences.

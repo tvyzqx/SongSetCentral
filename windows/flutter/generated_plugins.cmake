@@ -8,6 +8,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   device_manager
   file_selector_windows
   flutter_blue_plus_winrt
+  flutter_inappwebview_windows
   flutter_secure_storage_windows
   local_auth_windows
   permission_handler_windows

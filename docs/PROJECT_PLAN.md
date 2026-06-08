@@ -181,8 +181,10 @@ One internal model that is a **superset of MusicXML *and* Guitar Pro**, so we ca
 - show a song as **notation** *and* as a **chord sheet** *and* as **tab** (all
   derived from the same source — pick the view, not the file);
 - **toggle instruments / voices** on and off (one part = one instrument or voice);
-- **round-trip export** back to both MusicXML and Guitar Pro **without musical
-  data loss**;
+- **export** back to **MusicXML without musical data loss** (open W3C format).
+  **Guitar Pro export was dropped** (2026-06-08) — writing Arobas' proprietary
+  container is legally too sensitive for the project owner. Guitar Pro **import**
+  for interoperability stays; we just never *write* `.gp`.
 - **enter & edit notation in-app** (not just import) — see "In-app editor" below.
 
 ### Flexibility principle — one song, many lenses
@@ -198,15 +200,15 @@ plays **tab** and also sings a **choir voice**. So:
   the one `SongScore`.
 
 ### Lossless round-trip strategy
-True byte-perfect round-trip across *both* formats is impossible (each carries
-idiosyncratic, version-specific data the other lacks). We instead guarantee:
+Import is from *both* formats; **export is MusicXML-only** (GP export dropped, see
+Goal). For the export we still keep the same model, so nothing musical is lost:
 - **Musically lossless** — every note, rhythm, lyric, technique, dynamic, tuning,
-  chord symbol and structural marker is modelled, so nothing musical is lost in
-  either direction.
-- **Byte-faithful for the originating format** via a per-element **`nativeExt`**
-  passthrough bag (opaque attrs keyed by source format). On export back to the
-  *same* format we replay it → effectively lossless; cross-format export simply
-  drops the foreign `nativeExt` (expected, still musically complete).
+  chord symbol and structural marker is modelled, so nothing musical is lost on
+  MusicXML export (and is preserved for the GP files we *read*).
+- **Byte-faithful for MusicXML** via a per-element **`nativeExt`** passthrough bag
+  (opaque attrs keyed by source format). On MusicXML export we replay the MusicXML
+  `nativeExt` → effectively lossless. (GP `nativeExt` is still captured on import
+  for fidelity in the in-app views, just never written back out.)
 
 ### Model (in-memory; serialized as one JSON `scoreDoc` per arrangement)
 ```
@@ -338,7 +340,9 @@ schema is frozen.
       notes with fret + tuning-derived pitch, rhythms/ties, master time/key/tempo;
       12 tests). Legacy `.gp3/4/5` binary + GP6 `.gpx` (BCFZ) detected but **deferred**
       (need real sample files / binary readers).
-- [ ] Exporters `SongScore →` MusicXML and `→` Guitar Pro (with `nativeExt` replay)
+- [ ] Exporter `SongScore →` MusicXML (with `nativeExt` replay). **GP export
+      dropped 2026-06-08** (proprietary-container write is legally too sensitive;
+      GP import stays).
 - [~] Storage: **`scoreDoc` on songs + versions ✅** + **`song_parts` mirror table
       ✅** (schema v3, incremental `addColumn`/`createTable` migration; build_runner
       ran). `SongRepository.saveSongScore`/`loadSongScore`/`watchSongParts` + a pure
@@ -353,15 +357,18 @@ schema is frozen.
       tests). **MIDI ✅** (`core/music/song_score_midi.dart`: `songScoreToMidi` —
       real pitches + durations, format-1 SMF, conductor track + one track per
       visible part, per-part transpose, percussion→ch9; 6 tests).
-- [ ] View profiles: Chords · Guitar-Pro (staff+tab) · Classical staff — selectable
-      per part/context
-- [~] Verovio WASM integration: lazy per-part render surface **+ SVG-id hit-testing**
-      — **render feed + id mapping ✅** (`core/music/song_score_musicxml.dart`:
-      `songScoreToMusicXml` with stable per-note `xml:id`s, round-trips back through
-      the importer; `scoreElementId`/`parseScoreElementId`/`ScoreAddress.resolve`
-      decode a clicked SVG id back to the model event; 12 tests). The actual WASM
-      toolkit wiring + on-screen render/edit loop is **env-bound** (browser/device,
-      not CI-verifiable) — remaining.
+- [~] View profiles: Chords · Tab · Staff — selectable lens **✅** + per-part
+      visibility toggle **✅** in the new Score tab (`features/songs/widgets/
+      notation_view.dart`). Per-part *simultaneous* lenses + saved presets remain.
+- [x] Verovio WASM integration: lazy per-part render surface **+ SVG-id hit-testing**
+      — **render feed + id mapping ✅** (`core/music/song_score_musicxml.dart`) **plus
+      the on-screen render surface ✅** (`core/notation/verovio_view.dart` + io/web
+      impls + `assets/verovio/`): native (iOS/Android/macOS/Windows) hosts the
+      Verovio WASM toolkit in `flutter_inappwebview` served from a loopback origin;
+      web uses direct JS-interop. Tap→SVG-id→`parseScoreElementId`→model event is
+      wired through the bridge into the Score tab. **Device verification (real
+      `.musicxml`/`.gp` render + tap-select + screenshots) is env-bound and is the
+      user's `/run`/`/verify` step.**
 - [ ] Per-user/per-part view preference + context presets (band/choir/solo/"my part")
 - [ ] Part isolation wired into **practice + Stage/performance** + per-part playback;
       part/profile-aware PDF export
@@ -404,8 +411,9 @@ Overall: **the direction is viable; no blocker found.** Notes per component:
   app — implement from format knowledge or use a license-compatible lib; (b)
   **"Guitar Pro" is a trademark of Arobas Music** — use it only nominatively
   ("imports Guitar Pro files"), never as our feature/brand name or in a way
-  implying endorsement; (c) we read/write the *container*, we don't bundle any
-  Arobas software/assets.
+  implying endorsement; (c) we only **read** the *container* (GP **export was
+  dropped 2026-06-08** as too sensitive — we never *write* `.gp`), and we don't
+  bundle any Arobas software/assets.
 - **User-supplied song content (the biggest real-world exposure).** Songs, sheet
   music, recordings users import are usually **third-party copyrighted works**.
   The app is a neutral tool (like a DAW/notation editor), so private use is the
@@ -728,7 +736,36 @@ names/trademarks (no "powered by Ultimate Guitar" / implied partnership).
 
 ## 8. Current Status
 
-**Last updated:** 2026-06-07
+**Last updated:** 2026-06-08
+
+**Verovio render surface + view-profile lenses + licences ✅ (2026-06-08, session 19)**
+- **Guitar Pro export dropped** (user: legally too sensitive to *write* Arobas'
+  proprietary container). GP **import** for interop stays; the deferred exporter
+  work is now **MusicXML-only**. Plan §5A Goal / round-trip / phasing / legal notes
+  updated accordingly. *(No export code existed yet — this was a goal/plan change.)*
+- **On-screen Verovio notation view** (the §5A "main engineering risk", now wired):
+  `core/notation/verovio_view.dart` (conditional-export barrel) + `verovio_view_io.dart`
+  (native: `flutter_inappwebview` hosting the WASM toolkit, served over an
+  `InAppLocalhostServer` loopback origin so WASM can instantiate) + `verovio_view_web.dart`
+  (direct `dart:js_interop`, no webview) + `assets/verovio/index.html` driver page.
+  Feed = `songScoreToMusicXml`; **not** re-serialized. Tap on a note → SVG element id
+  → JS↔Dart bridge → `parseScoreElementId` → `ScoreAddress.resolve` → live event.
+- **Score tab** in song detail (`features/songs/widgets/notation_view.dart`): a
+  switchable **lens** (Staff = Verovio · Tab = `songScorePartToTab` · Chords =
+  `songScoreToChordPro`) + **per-part visibility chips** ("one song, many lenses";
+  tenor can isolate his line). New providers `songScoreProvider`/`songPartsProvider`.
+  A selection banner shows the tapped note's pitch names (visible hit-testing proof).
+- **Verovio bundled** (`assets/verovio/verovio-toolkit-wasm.js`, LGPLv3, unmodified,
+  runtime-loaded) + COPYING/LGPL/NOTICE. **Third-party-licences screen**: licences
+  registered with `LicenseRegistry` at startup (`core/licenses/third_party_licenses.dart`)
+  + a "Open-source licences" entry (`showLicensePage`) in Settings.
+- macOS entitlements: added `network.client` (+ `network.server` on Release) for the
+  loopback webview. `flutter_inappwebview` + `web` added to pubspec; l10n DE/EN.
+- `flutter analyze` clean, **456 tests** (+1 NotationView empty-state widget test;
+  the WASM render itself is device-only). **Remaining/env-bound:** real-device render
+  of `.musicxml`/`.gp` + tap-select + part-toggle + per-voice MIDI playback +
+  screenshots (user `/run`/`/verify`); the Stage-1 notation editor; saved
+  view-presets + part isolation in practice/Stage; MusicXML exporter.
 
 **Wire SongScore import into the library UI ✅ (2026-06-08, session 18)**
 - Connects the whole pipeline end-to-end: pick a file → parse to `SongScore` →

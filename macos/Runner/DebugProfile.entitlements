@@ -8,5 +8,8 @@
 	<true/>
 	<key>com.apple.security.network.server</key>
 	<true/>
+	<!-- Verovio notation webview connects to the bundled loopback asset server. -->
+	<key>com.apple.security.network.client</key>
+	<true/>
 </dict>
 </plist>

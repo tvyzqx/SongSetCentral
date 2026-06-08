@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:songsetcentral/app.dart';
 import 'package:songsetcentral/core/device/display_settings.dart';
+import 'package:songsetcentral/core/licenses/third_party_licenses.dart';
 import 'package:songsetcentral/core/logging/app_logger.dart';
 import 'package:songsetcentral/core/observability/crash_reporting.dart';
 import 'package:songsetcentral/core/providers.dart';
@@ -14,6 +15,9 @@ Future<void> main() async {
   // are captured too; otherwise this just runs the app directly.
   await CrashReporting.runGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
+
+    // Attribution for the bundled Verovio notation toolkit (LGPLv3) + fonts.
+    registerThirdPartyLicenses();
 
     // Smooth auto-scroll / animations on high-refresh Android panels (no-op
     // elsewhere).

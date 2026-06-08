@@ -162,6 +162,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get songTabSheet => 'Blatt';
 
   @override
+  String get songTabScore => 'Noten';
+
+  @override
   String get songTabVersions => 'Versionen';
 
   @override
@@ -169,6 +172,38 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get songTabComments => 'Kommentare';
+
+  @override
+  String get notationLensStaff => 'Noten';
+
+  @override
+  String get notationLensTab => 'Tab';
+
+  @override
+  String get notationLensChords => 'Akkorde';
+
+  @override
+  String get notationEmptyTitle => 'Noch keine Noten';
+
+  @override
+  String get notationEmptyBody =>
+      'Importiere eine MusicXML- oder Guitar-Pro-Datei, um diesen Song als Notensatz, Tabulatur und Akkorde zu lesen.';
+
+  @override
+  String get notationUnsupported =>
+      'Die Noten-Ansicht ist auf dieser Plattform nicht verfügbar.';
+
+  @override
+  String get notationNoTab =>
+      'Keine Tabulatur für die sichtbaren Stimmen – Tabulatur braucht ein Bund-Instrument.';
+
+  @override
+  String get notationRest => 'Pause';
+
+  @override
+  String notationSelected(String note) {
+    return 'Ausgewählt: $note';
+  }
 
   @override
   String get instrumentView => 'Ansicht für';
@@ -586,6 +621,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsReplayIntroHint =>
       'Die Willkommens-Tour beim ersten Start erneut zeigen.';
+
+  @override
+  String get settingsOpenSourceLicenses => 'Open-Source-Lizenzen';
+
+  @override
+  String get settingsOpenSourceLicensesHint =>
+      'Lizenzen für Verovio und weitere Open-Source-Komponenten.';
 
   @override
   String get settingsBackupExport => 'Bibliothek sichern';

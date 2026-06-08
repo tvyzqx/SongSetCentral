@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
+import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
@@ -156,4 +157,17 @@ final songCommentsProvider =
 final songVoicesProvider =
     StreamProvider.family<List<SongVoice>, String>((ref, songId) {
   return ref.watch(songRepositoryProvider).watchVoices(songId);
+});
+
+/// The canonical [SongScore] for a song (§5A), or null when it's chord-only.
+/// Backs the Verovio notation view, tab and chord lenses.
+final songScoreProvider =
+    FutureProvider.family<SongScore?, String>((ref, songId) {
+  return ref.watch(songRepositoryProvider).loadSongScore(songId);
+});
+
+/// Denormalized per-part rows for the toggle/lens UI ("one song, many lenses").
+final songPartsProvider =
+    StreamProvider.family<List<SongPart>, String>((ref, songId) {
+  return ref.watch(songRepositoryProvider).watchSongParts(songId);
 });

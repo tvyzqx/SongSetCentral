@@ -162,6 +162,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get songTabSheet => 'Sheet';
 
   @override
+  String get songTabScore => 'Score';
+
+  @override
   String get songTabVersions => 'Versions';
 
   @override
@@ -169,6 +172,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get songTabComments => 'Comments';
+
+  @override
+  String get notationLensStaff => 'Staff';
+
+  @override
+  String get notationLensTab => 'Tab';
+
+  @override
+  String get notationLensChords => 'Chords';
+
+  @override
+  String get notationEmptyTitle => 'No notation yet';
+
+  @override
+  String get notationEmptyBody =>
+      'Import a MusicXML or Guitar Pro file to read this song as sheet music, tab and chords.';
+
+  @override
+  String get notationUnsupported =>
+      'The notation view isn\'t available on this platform.';
+
+  @override
+  String get notationNoTab =>
+      'No tab for the visible parts — tablature needs a fretted instrument.';
+
+  @override
+  String get notationRest => 'Rest';
+
+  @override
+  String notationSelected(String note) {
+    return 'Selected: $note';
+  }
 
   @override
   String get instrumentView => 'View for';
@@ -582,6 +617,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsReplayIntroHint =>
       'Show the first-run welcome tour again.';
+
+  @override
+  String get settingsOpenSourceLicenses => 'Open-source licences';
+
+  @override
+  String get settingsOpenSourceLicensesHint =>
+      'Licences for Verovio and other open-source components.';
 
   @override
   String get settingsBackupExport => 'Back up library';

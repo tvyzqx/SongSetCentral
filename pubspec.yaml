@@ -78,6 +78,9 @@ dependencies:
   # AI
   http: ^1.2.0
 
+  # Web DOM/JS-interop (Verovio notation renderer on Flutter web)
+  web: ^1.1.0
+
   # Utilities
   crypto: ^3.0.6
   uuid: ^4.4.2
@@ -96,6 +99,10 @@ dependencies:
   flutter_slidable: ^4.0.3            # swipe actions on list items
   flutter_svg: ^2.3.0                 # vector illustrations / icons
   table_calendar: ^3.2.0              # events / rehearsals calendar UI
+  flutter_inappwebview: ^6.1.5        # native (iOS/Android/macOS) host for the
+                                      # Verovio WASM notation renderer (JS↔Dart
+                                      # bridge for SVG-id hit-testing; web uses
+                                      # direct JS-interop, no webview)
 
   # Performance / device (added)
   flutter_displaymode: ^0.7.0         # high-refresh (120 Hz) on Android
@@ -147,6 +154,7 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+    - assets/verovio/       # Verovio WASM toolkit (LGPLv3, unmodified, runtime-loaded)
 
 flutter_launcher_icons:
   android: "ic_launcher"

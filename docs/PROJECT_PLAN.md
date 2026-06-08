@@ -341,8 +341,12 @@ schema is frozen.
 - [ ] Exporters `SongScore →` MusicXML and `→` Guitar Pro (with `nativeExt` replay)
 - [ ] Storage: `scoreDoc` on arrangements + `song_parts` table + migration from
       `bodyChordPro` (`song_voices` → `song_parts`)
-- [ ] Derived projections: ChordPro (**with inline tab passages for solos**) /
-      tab / MIDI from `SongScore` (reuse renderers)
+- [~] Derived projections: **ChordPro ✅ (with inline tab passages for solos)** +
+      **per-part tab ✅** from `SongScore` (`core/music/song_score_projection.dart`:
+      `songScoreToChordPro` — header + chords-over-lyrics by beat + section labels,
+      instrumental/solo sections of a fretted part render as `{sot}` tab blocks;
+      `songScorePartToTab`; reuses `tab.dart` + `NoteDuration.quarterLength`; 12
+      tests). MIDI-from-`SongScore` still to do (the chord-block exporter exists).
 - [ ] View profiles: Chords · Guitar-Pro (staff+tab) · Classical staff — selectable
       per part/context
 - [ ] Verovio WASM integration: lazy per-part render surface **+ SVG-id hit-testing**
@@ -711,6 +715,25 @@ names/trademarks (no "powered by Ultimate Guitar" / implied partnership).
 ## 8. Current Status
 
 **Last updated:** 2026-06-07
+
+**Derived projections: `SongScore` → ChordPro + tab ✅ (2026-06-08, session 18)**
+- Skipped exporters per user; built the §5A "derived projections" item instead so
+  an imported score is immediately renderable through the existing ChordPro UI.
+  Pure `core/music/song_score_projection.dart` (no Flutter/drift):
+  - `songScoreToChordPro(score, {visibleParts, includeTab})` — header directives
+    (title/composer/lyricist + key from fifths + tempo), chords placed over lyric
+    syllables **by beat** (using the new `NoteDuration.quarterLength`), global
+    sections become `{comment:}`-labelled blocks, and an **instrumental/solo
+    section of a fretted part renders as a real `{start_of_tab}` block** (the §5A
+    "inline tab for solos" goal) via `tab.dart`. `visibleParts` honours the
+    one-song-many-lenses visibility model.
+  - `songScorePartToTab(score, partId)` — a fretted part → labelled tab block
+    (basis of the dedicated tab/Guitar view).
+- Added `NoteDuration.quarterLength` to the model (base/dots/tuplet → quarters).
+- +12 tests (quarterLength, header, chord-over-lyric beat alignment, section
+  slicing, solo→tab, visibility filter, part-tab). `flutter analyze` clean,
+  **428 tests**. Next §5A: storage (`scoreDoc` on arrangements + `song_parts`
+  + migration), then Verovio.
 
 **MusicXML + Guitar-Pro → `SongScore` importers ✅ (2026-06-08, session 18)**
 - Second §5A phasing item (importers, partial). Both are pure (`xml`/`archive`

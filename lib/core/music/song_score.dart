@@ -728,6 +728,22 @@ class NoteDuration {
   final int dots;
   final Tuplet? tuplet;
 
+  static const _baseQuarters = {
+    'long': 16.0, 'breve': 8.0, 'whole': 4.0, 'half': 2.0, 'quarter': 1.0,
+    'eighth': 0.5, '16th': 0.25, '32nd': 0.125, '64th': 0.0625,
+    '128th': 0.03125, '256th': 0.015625, '512th': 0.0078125,
+    '1024th': 0.00390625,
+  };
+
+  /// Length in quarter notes, accounting for dots and tuplet ratio. Unknown
+  /// bases fall back to one quarter.
+  double get quarterLength {
+    final base = _baseQuarters[this.base] ?? 1.0;
+    final dotMult = 2 - 1 / (1 << dots); // 1 → 1.5, 2 → 1.75 …
+    final tupletMult = tuplet == null ? 1.0 : tuplet!.normal / tuplet!.actual;
+    return base * dotMult * tupletMult;
+  }
+
   Map<String, Object?> toJson() => {
         'base': base,
         if (dots != 0) 'dots': dots,

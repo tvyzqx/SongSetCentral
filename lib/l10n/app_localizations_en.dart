@@ -286,6 +286,133 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playbackError => 'Couldn\'t start playback.';
 
   @override
+  String get vocalTitle => 'Vocal warm-ups';
+
+  @override
+  String get vocalSubtitle => 'Scales and runs that follow your voice';
+
+  @override
+  String get vocalRangeLabel => 'Your range';
+
+  @override
+  String get vocalRangeLow => 'Lowest';
+
+  @override
+  String get vocalRangeHigh => 'Highest';
+
+  @override
+  String get vocalSingRange => 'Sing your range';
+
+  @override
+  String get vocalSectionNormal => 'Warm-ups & agility';
+
+  @override
+  String get vocalSectionRange => 'Extend your range';
+
+  @override
+  String get vocalSectionRangeHint =>
+      'These push just past your range to grow it — ease in.';
+
+  @override
+  String vocalReaches(String low, String high) {
+    return 'Reaches $low–$high';
+  }
+
+  @override
+  String get vocalSaveAsSong => 'Save as song';
+
+  @override
+  String get vocalSaved => 'Saved to your library.';
+
+  @override
+  String get vocalPickExercise => 'Pick an exercise to preview and play.';
+
+  @override
+  String get vocalSingHint =>
+      'Sing your lowest comfortable note, then your highest.';
+
+  @override
+  String get vocalSingListening => 'Listening…';
+
+  @override
+  String vocalSingCaptured(String low, String high) {
+    return 'Captured $low–$high';
+  }
+
+  @override
+  String get vocalSingUse => 'Use this range';
+
+  @override
+  String get vocalSingNothing => 'No clear pitch yet — sing a steady note.';
+
+  @override
+  String get vocalMicDenied =>
+      'Microphone access is needed to detect your range.';
+
+  @override
+  String get vocalExFiveNoteName => 'Five-note scale';
+
+  @override
+  String get vocalExFiveNoteDesc =>
+      'Do-re-mi-fa-sol up and back — the classic warm-up.';
+
+  @override
+  String get vocalExMajorArpeggioName => 'Major arpeggio';
+
+  @override
+  String get vocalExMajorArpeggioDesc =>
+      '1-3-5-8 and down — opens up the voice.';
+
+  @override
+  String get vocalExOctaveScaleName => 'Full octave scale';
+
+  @override
+  String get vocalExOctaveScaleDesc =>
+      'A complete scale up and down across an octave.';
+
+  @override
+  String get vocalExAgilityRunName => 'Agility run';
+
+  @override
+  String get vocalExAgilityRunDesc =>
+      'Fast five-note runs for flexibility and clarity.';
+
+  @override
+  String get vocalExSustainName => 'Sustained tone';
+
+  @override
+  String get vocalExSustainDesc =>
+      'Hold one note for breath control and steady tone.';
+
+  @override
+  String get vocalExOctaveLeapName => 'Octave leaps';
+
+  @override
+  String get vocalExOctaveLeapDesc =>
+      'Jump an octave and back to train clean intervals.';
+
+  @override
+  String get vocalExStretchTopName => 'Reach higher';
+
+  @override
+  String get vocalExStretchTopDesc =>
+      'Arpeggios that nudge above your top note.';
+
+  @override
+  String get vocalExStretchBottomName => 'Reach lower';
+
+  @override
+  String get vocalExStretchBottomDesc =>
+      'Gentle figures that dip below your bottom note.';
+
+  @override
+  String get vocalExSirenOctaveName => 'Octave sirens';
+
+  @override
+  String get vocalExSirenOctaveDesc =>
+      'Slide an octave, stretching both ends of your range.';
+
+  @override
   String get instrumentView => 'View for';
 
   @override

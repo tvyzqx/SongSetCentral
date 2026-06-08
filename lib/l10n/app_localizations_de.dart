@@ -287,6 +287,136 @@ class AppLocalizationsDe extends AppLocalizations {
   String get playbackError => 'Wiedergabe konnte nicht gestartet werden.';
 
   @override
+  String get vocalTitle => 'Stimmtraining';
+
+  @override
+  String get vocalSubtitle =>
+      'Tonleitern und Läufe, die sich an deiner Stimme orientieren';
+
+  @override
+  String get vocalRangeLabel => 'Deine Range';
+
+  @override
+  String get vocalRangeLow => 'Tiefster';
+
+  @override
+  String get vocalRangeHigh => 'Höchster';
+
+  @override
+  String get vocalSingRange => 'Range einsingen';
+
+  @override
+  String get vocalSectionNormal => 'Aufwärmen & Beweglichkeit';
+
+  @override
+  String get vocalSectionRange => 'Range erweitern';
+
+  @override
+  String get vocalSectionRangeHint =>
+      'Diese gehen bewusst etwas über deine Range hinaus — taste dich heran.';
+
+  @override
+  String vocalReaches(String low, String high) {
+    return 'Reicht $low–$high';
+  }
+
+  @override
+  String get vocalSaveAsSong => 'Als Song speichern';
+
+  @override
+  String get vocalSaved => 'In der Bibliothek gespeichert.';
+
+  @override
+  String get vocalPickExercise =>
+      'Wähle eine Übung zum Vorhören und Abspielen.';
+
+  @override
+  String get vocalSingHint =>
+      'Singe deinen tiefsten angenehmen Ton, dann deinen höchsten.';
+
+  @override
+  String get vocalSingListening => 'Höre zu…';
+
+  @override
+  String vocalSingCaptured(String low, String high) {
+    return 'Erfasst $low–$high';
+  }
+
+  @override
+  String get vocalSingUse => 'Range übernehmen';
+
+  @override
+  String get vocalSingNothing =>
+      'Noch kein klarer Ton — singe einen ruhigen Ton.';
+
+  @override
+  String get vocalMicDenied =>
+      'Für die Range-Erkennung wird Mikrofonzugriff benötigt.';
+
+  @override
+  String get vocalExFiveNoteName => 'Fünfton-Tonleiter';
+
+  @override
+  String get vocalExFiveNoteDesc =>
+      'Do-re-mi-fa-sol hoch und zurück — der Klassiker.';
+
+  @override
+  String get vocalExMajorArpeggioName => 'Dur-Arpeggio';
+
+  @override
+  String get vocalExMajorArpeggioDesc =>
+      '1-3-5-8 und zurück — öffnet die Stimme.';
+
+  @override
+  String get vocalExOctaveScaleName => 'Ganze Oktav-Tonleiter';
+
+  @override
+  String get vocalExOctaveScaleDesc =>
+      'Komplette Tonleiter hoch und runter über eine Oktave.';
+
+  @override
+  String get vocalExAgilityRunName => 'Beweglichkeits-Lauf';
+
+  @override
+  String get vocalExAgilityRunDesc =>
+      'Schnelle Fünfton-Läufe für Flexibilität und Klarheit.';
+
+  @override
+  String get vocalExSustainName => 'Gehaltener Ton';
+
+  @override
+  String get vocalExSustainDesc =>
+      'Einen Ton halten — für Atemkontrolle und Tonstabilität.';
+
+  @override
+  String get vocalExOctaveLeapName => 'Oktavsprünge';
+
+  @override
+  String get vocalExOctaveLeapDesc =>
+      'Eine Oktave hoch und zurück für saubere Intervalle.';
+
+  @override
+  String get vocalExStretchTopName => 'Höher kommen';
+
+  @override
+  String get vocalExStretchTopDesc =>
+      'Arpeggien, die etwas über deinen höchsten Ton gehen.';
+
+  @override
+  String get vocalExStretchBottomName => 'Tiefer kommen';
+
+  @override
+  String get vocalExStretchBottomDesc =>
+      'Sanfte Figuren, die unter deinen tiefsten Ton tauchen.';
+
+  @override
+  String get vocalExSirenOctaveName => 'Oktav-Sirenen';
+
+  @override
+  String get vocalExSirenOctaveDesc =>
+      'Eine Oktave gleiten — dehnt beide Enden deiner Range.';
+
+  @override
   String get instrumentView => 'Ansicht für';
 
   @override

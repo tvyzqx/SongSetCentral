@@ -62,6 +62,12 @@ class PracticeScreen extends ConsumerWidget {
             title: l10n.intonationTitle,
             onTap: () => context.push('/practice/intonation'),
           ).entrance(context, index: 5),
+          const SizedBox(height: AppTokens.space12),
+          _ToolCard(
+            icon: LucideIcons.mic2,
+            title: l10n.vocalTitle,
+            onTap: () => context.push('/practice/vocal'),
+          ).entrance(context, index: 6),
           const SizedBox(height: AppTokens.space24),
           sessions.when(
             data: (list) => _History(sessions: list),

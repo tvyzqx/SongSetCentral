@@ -626,6 +626,228 @@ abstract class AppLocalizations {
   /// **'Couldn\'t start playback.'**
   String get playbackError;
 
+  /// No description provided for @vocalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vocal warm-ups'**
+  String get vocalTitle;
+
+  /// No description provided for @vocalSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scales and runs that follow your voice'**
+  String get vocalSubtitle;
+
+  /// No description provided for @vocalRangeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your range'**
+  String get vocalRangeLabel;
+
+  /// No description provided for @vocalRangeLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest'**
+  String get vocalRangeLow;
+
+  /// No description provided for @vocalRangeHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest'**
+  String get vocalRangeHigh;
+
+  /// No description provided for @vocalSingRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Sing your range'**
+  String get vocalSingRange;
+
+  /// No description provided for @vocalSectionNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm-ups & agility'**
+  String get vocalSectionNormal;
+
+  /// No description provided for @vocalSectionRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Extend your range'**
+  String get vocalSectionRange;
+
+  /// No description provided for @vocalSectionRangeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These push just past your range to grow it — ease in.'**
+  String get vocalSectionRangeHint;
+
+  /// No description provided for @vocalReaches.
+  ///
+  /// In en, this message translates to:
+  /// **'Reaches {low}–{high}'**
+  String vocalReaches(String low, String high);
+
+  /// No description provided for @vocalSaveAsSong.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as song'**
+  String get vocalSaveAsSong;
+
+  /// No description provided for @vocalSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your library.'**
+  String get vocalSaved;
+
+  /// No description provided for @vocalPickExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an exercise to preview and play.'**
+  String get vocalPickExercise;
+
+  /// No description provided for @vocalSingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sing your lowest comfortable note, then your highest.'**
+  String get vocalSingHint;
+
+  /// No description provided for @vocalSingListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get vocalSingListening;
+
+  /// No description provided for @vocalSingCaptured.
+  ///
+  /// In en, this message translates to:
+  /// **'Captured {low}–{high}'**
+  String vocalSingCaptured(String low, String high);
+
+  /// No description provided for @vocalSingUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this range'**
+  String get vocalSingUse;
+
+  /// No description provided for @vocalSingNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No clear pitch yet — sing a steady note.'**
+  String get vocalSingNothing;
+
+  /// No description provided for @vocalMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access is needed to detect your range.'**
+  String get vocalMicDenied;
+
+  /// No description provided for @vocalExFiveNoteName.
+  ///
+  /// In en, this message translates to:
+  /// **'Five-note scale'**
+  String get vocalExFiveNoteName;
+
+  /// No description provided for @vocalExFiveNoteDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Do-re-mi-fa-sol up and back — the classic warm-up.'**
+  String get vocalExFiveNoteDesc;
+
+  /// No description provided for @vocalExMajorArpeggioName.
+  ///
+  /// In en, this message translates to:
+  /// **'Major arpeggio'**
+  String get vocalExMajorArpeggioName;
+
+  /// No description provided for @vocalExMajorArpeggioDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'1-3-5-8 and down — opens up the voice.'**
+  String get vocalExMajorArpeggioDesc;
+
+  /// No description provided for @vocalExOctaveScaleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full octave scale'**
+  String get vocalExOctaveScaleName;
+
+  /// No description provided for @vocalExOctaveScaleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A complete scale up and down across an octave.'**
+  String get vocalExOctaveScaleDesc;
+
+  /// No description provided for @vocalExAgilityRunName.
+  ///
+  /// In en, this message translates to:
+  /// **'Agility run'**
+  String get vocalExAgilityRunName;
+
+  /// No description provided for @vocalExAgilityRunDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast five-note runs for flexibility and clarity.'**
+  String get vocalExAgilityRunDesc;
+
+  /// No description provided for @vocalExSustainName.
+  ///
+  /// In en, this message translates to:
+  /// **'Sustained tone'**
+  String get vocalExSustainName;
+
+  /// No description provided for @vocalExSustainDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold one note for breath control and steady tone.'**
+  String get vocalExSustainDesc;
+
+  /// No description provided for @vocalExOctaveLeapName.
+  ///
+  /// In en, this message translates to:
+  /// **'Octave leaps'**
+  String get vocalExOctaveLeapName;
+
+  /// No description provided for @vocalExOctaveLeapDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump an octave and back to train clean intervals.'**
+  String get vocalExOctaveLeapDesc;
+
+  /// No description provided for @vocalExStretchTopName.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach higher'**
+  String get vocalExStretchTopName;
+
+  /// No description provided for @vocalExStretchTopDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Arpeggios that nudge above your top note.'**
+  String get vocalExStretchTopDesc;
+
+  /// No description provided for @vocalExStretchBottomName.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach lower'**
+  String get vocalExStretchBottomName;
+
+  /// No description provided for @vocalExStretchBottomDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle figures that dip below your bottom note.'**
+  String get vocalExStretchBottomDesc;
+
+  /// No description provided for @vocalExSirenOctaveName.
+  ///
+  /// In en, this message translates to:
+  /// **'Octave sirens'**
+  String get vocalExSirenOctaveName;
+
+  /// No description provided for @vocalExSirenOctaveDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide an octave, stretching both ends of your range.'**
+  String get vocalExSirenOctaveDesc;
+
   /// No description provided for @instrumentView.
   ///
   /// In en, this message translates to:

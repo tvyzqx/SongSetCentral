@@ -19,6 +19,7 @@ import 'package:songsetcentral/features/practice/intonation_trainer_screen.dart'
 import 'package:songsetcentral/features/practice/speed_trainer_screen.dart';
 import 'package:songsetcentral/features/practice/progress_screen.dart';
 import 'package:songsetcentral/features/practice/achievements_screen.dart';
+import 'package:songsetcentral/features/practice/vocal/vocal_warmup_screen.dart';
 import 'package:songsetcentral/features/rehearsals/rehearsal_detail_screen.dart';
 import 'package:songsetcentral/features/rehearsals/rehearsals_screen.dart';
 import 'package:songsetcentral/features/settings/profile_screen.dart';
@@ -172,6 +173,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: 'intonation',
                     pageBuilder: (context, state) => _appPage(
                         context, state, const IntonationTrainerScreen()),
+                  ),
+                  GoRoute(
+                    path: 'vocal',
+                    pageBuilder: (context, state) =>
+                        _appPage(context, state, const VocalWarmupScreen()),
                   ),
                   GoRoute(
                     path: 'progress',

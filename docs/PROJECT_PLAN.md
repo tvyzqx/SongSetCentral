@@ -340,9 +340,14 @@ schema is frozen.
       notes with fret + tuning-derived pitch, rhythms/ties, master time/key/tempo;
       12 tests). Legacy `.gp3/4/5` binary + GP6 `.gpx` (BCFZ) detected but **deferred**
       (need real sample files / binary readers).
-- [ ] Exporter `SongScore →` MusicXML (with `nativeExt` replay). **GP export
-      dropped 2026-06-08** (proprietary-container write is legally too sensitive;
-      GP import stays).
+- [x] Exporter `SongScore →` MusicXML (with `nativeExt` replay) **✅**
+      (`core/music/song_score_export_musicxml.dart`: identification/encoding, MIDI
+      instruments, `<transpose>`, `<harmony>` chord symbols, directions/tempo,
+      per-note articulations/techniques/dynamics, tab `<technical>` string/fret,
+      repeat barlines, `nativeExt['musicxml']` raw-fragment replay; round-trips
+      through the importer; 7 tests). UI: "Export MusicXML" in the song overflow
+      menu (`song_score_export.dart`). **GP export dropped 2026-06-08** (proprietary-
+      container write is legally too sensitive; GP import stays).
 - [~] Storage: **`scoreDoc` on songs + versions ✅** + **`song_parts` mirror table
       ✅** (schema v3, incremental `addColumn`/`createTable` migration; build_runner
       ran). `SongRepository.saveSongScore`/`loadSongScore`/`watchSongParts` + a pure

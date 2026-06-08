@@ -1112,6 +1112,18 @@ abstract class AppLocalizations {
   /// **'No chords to export to MIDI.'**
   String get songExportMidiNoChords;
 
+  /// No description provided for @songExportMusicXml.
+  ///
+  /// In en, this message translates to:
+  /// **'Export MusicXML'**
+  String get songExportMusicXml;
+
+  /// No description provided for @songExportMusicXmlNoScore.
+  ///
+  /// In en, this message translates to:
+  /// **'No notation to export — import a MusicXML or Guitar Pro file first.'**
+  String get songExportMusicXmlNoScore;
+
   /// No description provided for @songExported.
   ///
   /// In en, this message translates to:

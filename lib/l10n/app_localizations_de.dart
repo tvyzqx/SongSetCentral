@@ -550,6 +550,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get songExportMidiNoChords => 'Keine Akkorde für den MIDI-Export.';
 
   @override
+  String get songExportMusicXml => 'MusicXML exportieren';
+
+  @override
+  String get songExportMusicXmlNoScore =>
+      'Keine Noten zum Exportieren – importiere zuerst eine MusicXML- oder Guitar-Pro-Datei.';
+
+  @override
   String get songExported => 'Exportiert.';
 
   @override

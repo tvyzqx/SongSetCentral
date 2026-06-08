@@ -196,6 +196,8 @@
   "songExportPdf2": "PDF exportieren (2-spaltig)",
   "songExportMidi": "MIDI exportieren (Akkorde)",
   "songExportMidiNoChords": "Keine Akkorde für den MIDI-Export.",
+  "songExportMusicXml": "MusicXML exportieren",
+  "songExportMusicXmlNoScore": "Keine Noten zum Exportieren – importiere zuerst eine MusicXML- oder Guitar-Pro-Datei.",
   "songExported": "Exportiert.",
 
   "importFile": "Datei importieren (ChordPro / TXT)",

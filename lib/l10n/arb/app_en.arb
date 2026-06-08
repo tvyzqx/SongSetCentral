@@ -196,6 +196,8 @@
   "songExportPdf2": "Export PDF (2 columns)",
   "songExportMidi": "Export MIDI (chords)",
   "songExportMidiNoChords": "No chords to export to MIDI.",
+  "songExportMusicXml": "Export MusicXML",
+  "songExportMusicXmlNoScore": "No notation to export — import a MusicXML or Guitar Pro file first.",
   "songExported": "Exported.",
 
   "importFile": "Import file (ChordPro / TXT)",

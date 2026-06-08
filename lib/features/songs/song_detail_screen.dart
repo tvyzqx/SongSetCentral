@@ -12,6 +12,7 @@ import 'package:songsetcentral/core/widgets/info_pill.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/song_export.dart';
 import 'package:songsetcentral/features/songs/data/song_midi_export.dart';
+import 'package:songsetcentral/features/songs/data/song_score_export.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/chord_diagrams_bar.dart';
 import 'package:songsetcentral/features/songs/widgets/notation_view.dart';
@@ -415,8 +416,10 @@ class _OverflowMenu extends ConsumerWidget {
         if (value == 'export_cho' ||
             value == 'export_pdf' ||
             value == 'export_pdf2' ||
-            value == 'export_midi') {
-          final song = await ref.read(songRepositoryProvider).getSong(songId);
+            value == 'export_midi' ||
+            value == 'export_musicxml') {
+          final repo = ref.read(songRepositoryProvider);
+          final song = await repo.getSong(songId);
           if (song == null) return;
           switch (value) {
             case 'export_cho':
@@ -431,6 +434,17 @@ class _OverflowMenu extends ConsumerWidget {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(l10n.songExportMidiNoChords)),
                 );
+              }
+            case 'export_musicxml':
+              final score = await repo.loadSongScore(songId);
+              if (score == null) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(l10n.songExportMusicXmlNoScore)),
+                  );
+                }
+              } else {
+                await shareSongScoreMusicXml(score, title: song.title);
               }
           }
           return;
@@ -497,6 +511,16 @@ class _OverflowMenu extends ConsumerWidget {
               const Icon(LucideIcons.music4, size: 18),
               const SizedBox(width: 8),
               Text(l10n.songExportMidi),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 'export_musicxml',
+          child: Row(
+            children: [
+              const Icon(LucideIcons.fileAudio, size: 18),
+              const SizedBox(width: 8),
+              Text(l10n.songExportMusicXml),
             ],
           ),
         ),

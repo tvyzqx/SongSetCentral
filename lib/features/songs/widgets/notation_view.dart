@@ -1,8 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/audio/playback_schedule.dart';
+import 'package:songsetcentral/core/audio/song_player.dart';
+import 'package:songsetcentral/core/audio/song_player_provider.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/music/song_score_musicxml.dart';
@@ -34,6 +38,45 @@ class NotationView extends ConsumerStatefulWidget {
 class _NotationViewState extends ConsumerState<NotationView> {
   String? _selectedId;
   MusicEvent? _selectedEvent;
+  double _tempoFactor = 1.0;
+
+  /// Plays (or stops) the currently visible parts at the chosen tempo — the
+  /// "hear/solo my part" feature. Schedule is built from the live SongView
+  /// visibility, so soloing a voice both shows and sounds only that line.
+  Future<void> _togglePlay(
+      SongPlayer player, SongScore score, Set<String> visible) async {
+    final status = player.status.value;
+    if (status == PlaybackStatus.playing || status == PlaybackStatus.loading) {
+      await player.stop();
+      return;
+    }
+    final l10n = context.l10n;
+    final bpm =
+        ref.read(songProvider(widget.songId)).value?.bpm?.toDouble() ?? 100.0;
+    final schedule = buildPlaybackSchedule(
+      score,
+      visibleParts: visible,
+      tempoFactor: _tempoFactor,
+      defaultBpm: bpm,
+    );
+    if (schedule.isEmpty) {
+      _snack(l10n.playbackNoNotes);
+      return;
+    }
+    try {
+      await player.play(schedule);
+    } on PlaybackException catch (e) {
+      _snack(e.reason == PlaybackException.noSoundfont
+          ? l10n.playbackNoSoundfont
+          : l10n.playbackError);
+    }
+  }
+
+  void _snack(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
 
   void _onTapElement(SongScore score, String svgId) {
     final address = parseScoreElementId(svgId);
@@ -75,6 +118,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
         };
         final visible = view.effectiveVisible(allIds, defaults);
         final controller = ref.read(songViewProvider(widget.songId).notifier);
+        final player = ref.watch(songPlayerProvider);
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -92,6 +136,10 @@ class _NotationViewState extends ConsumerState<NotationView> {
               onShowAll: () => controller.setVisible(allIds.toSet()),
               onEdit: () =>
                   context.push('/songs/${widget.songId}/notation-edit'),
+              playStatus: player.status,
+              onPlayStop: () => _togglePlay(player, score, visible),
+              tempoFactor: _tempoFactor,
+              onTempo: (v) => setState(() => _tempoFactor = v),
             ),
             const Divider(height: 1),
             Expanded(child: _buildLens(score, view.lens, visible)),
@@ -175,6 +223,10 @@ class _Controls extends StatelessWidget {
     required this.onSavePreset,
     required this.onShowAll,
     required this.onEdit,
+    required this.playStatus,
+    required this.onPlayStop,
+    required this.tempoFactor,
+    required this.onTempo,
   });
 
   final NotationLens lens;
@@ -188,6 +240,12 @@ class _Controls extends StatelessWidget {
   final ValueChanged<String> onSavePreset;
   final VoidCallback onShowAll;
   final VoidCallback onEdit;
+  final ValueListenable<PlaybackStatus> playStatus;
+  final VoidCallback onPlayStop;
+  final double tempoFactor;
+  final ValueChanged<double> onTempo;
+
+  static const List<double> _tempoSteps = [0.5, 0.75, 1.0, 1.25, 1.5];
 
   Future<void> _saveDialog(BuildContext context) async {
     final l10n = context.l10n;
@@ -260,6 +318,51 @@ class _Controls extends StatelessWidget {
                 tooltip: l10n.notationEdit,
                 icon: const Icon(LucideIcons.pencil),
                 onPressed: onEdit,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppTokens.space8),
+          Row(
+            children: [
+              ValueListenableBuilder<PlaybackStatus>(
+                valueListenable: playStatus,
+                builder: (context, status, _) {
+                  final playing = status == PlaybackStatus.playing;
+                  final loading = status == PlaybackStatus.loading;
+                  return FilledButton.tonalIcon(
+                    onPressed: onPlayStop,
+                    icon: loading
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Icon(playing
+                            ? Icons.stop_rounded
+                            : Icons.play_arrow_rounded),
+                    label: Text(playing || loading
+                        ? l10n.playbackStop
+                        : l10n.playbackPlay),
+                  );
+                },
+              ),
+              const SizedBox(width: AppTokens.space8),
+              PopupMenuButton<double>(
+                tooltip: l10n.playbackTempo,
+                initialValue: tempoFactor,
+                onSelected: onTempo,
+                itemBuilder: (context) => [
+                  for (final f in _tempoSteps)
+                    PopupMenuItem<double>(
+                      value: f,
+                      child: Text(l10n.playbackTempoValue((f * 100).round())),
+                    ),
+                ],
+                child: Chip(
+                  avatar: const Icon(Icons.speed_outlined, size: 16),
+                  label:
+                      Text(l10n.playbackTempoValue((tempoFactor * 100).round())),
+                ),
               ),
             ],
           ),

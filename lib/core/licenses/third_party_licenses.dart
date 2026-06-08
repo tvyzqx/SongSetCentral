@@ -28,6 +28,15 @@ void registerThirdPartyLicenses() {
       paragraphs.join('\n\n${'─' * 40}\n\n'),
     );
   });
+
+  // Bundled SoundFont for per-part playback — only present once an .sf2 +
+  // LICENSE.txt are dropped into assets/soundfonts (see its README).
+  LicenseRegistry.addLicense(() async* {
+    final license = await _load('assets/soundfonts/LICENSE.txt');
+    if (license != null) {
+      yield LicenseEntryWithLineBreaks(const ['SoundFont'], license);
+    }
+  });
 }
 
 Future<String?> _load(String asset) async {

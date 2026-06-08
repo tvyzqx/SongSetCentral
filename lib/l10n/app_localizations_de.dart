@@ -259,6 +259,34 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get playbackPlay => 'Abspielen';
+
+  @override
+  String get playbackStop => 'Stopp';
+
+  @override
+  String get playbackTooltip => 'Sichtbare Stimmen abspielen';
+
+  @override
+  String get playbackTempo => 'Tempo';
+
+  @override
+  String playbackTempoValue(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get playbackNoNotes =>
+      'Keine abspielbaren Noten in den sichtbaren Stimmen.';
+
+  @override
+  String get playbackNoSoundfont =>
+      'Wiedergabe braucht eine Soundbank — lege eine .sf2 in assets/soundfonts ab (siehe README).';
+
+  @override
+  String get playbackError => 'Wiedergabe konnte nicht gestartet werden.';
+
+  @override
   String get instrumentView => 'Ansicht für';
 
   @override

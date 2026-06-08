@@ -259,6 +259,33 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get playbackPlay => 'Play';
+
+  @override
+  String get playbackStop => 'Stop';
+
+  @override
+  String get playbackTooltip => 'Play the visible parts';
+
+  @override
+  String get playbackTempo => 'Tempo';
+
+  @override
+  String playbackTempoValue(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get playbackNoNotes => 'No playable notes in the visible parts.';
+
+  @override
+  String get playbackNoSoundfont =>
+      'Playback needs a sound bank — add an .sf2 to assets/soundfonts (see its README).';
+
+  @override
+  String get playbackError => 'Couldn\'t start playback.';
+
+  @override
   String get instrumentView => 'View for';
 
   @override

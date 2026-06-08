@@ -91,6 +91,18 @@
     "placeholders": { "note": { "type": "String" } }
   },
 
+  "playbackPlay": "Abspielen",
+  "playbackStop": "Stopp",
+  "playbackTooltip": "Sichtbare Stimmen abspielen",
+  "playbackTempo": "Tempo",
+  "playbackTempoValue": "{percent}%",
+  "@playbackTempoValue": {
+    "placeholders": { "percent": { "type": "int" } }
+  },
+  "playbackNoNotes": "Keine abspielbaren Noten in den sichtbaren Stimmen.",
+  "playbackNoSoundfont": "Wiedergabe braucht eine Soundbank — lege eine .sf2 in assets/soundfonts ab (siehe README).",
+  "playbackError": "Wiedergabe konnte nicht gestartet werden.",
+
   "instrumentView": "Ansicht für",
   "instrumentAll": "Alle",
   "instrumentGuitar": "Gitarre",

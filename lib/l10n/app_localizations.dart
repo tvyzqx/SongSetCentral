@@ -578,6 +578,54 @@ abstract class AppLocalizations {
   /// **'Selected: {note}'**
   String notationSelected(String note);
 
+  /// No description provided for @playbackPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get playbackPlay;
+
+  /// No description provided for @playbackStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get playbackStop;
+
+  /// No description provided for @playbackTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the visible parts'**
+  String get playbackTooltip;
+
+  /// No description provided for @playbackTempo.
+  ///
+  /// In en, this message translates to:
+  /// **'Tempo'**
+  String get playbackTempo;
+
+  /// No description provided for @playbackTempoValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String playbackTempoValue(int percent);
+
+  /// No description provided for @playbackNoNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No playable notes in the visible parts.'**
+  String get playbackNoNotes;
+
+  /// No description provided for @playbackNoSoundfont.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback needs a sound bank — add an .sf2 to assets/soundfonts (see its README).'**
+  String get playbackNoSoundfont;
+
+  /// No description provided for @playbackError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t start playback.'**
+  String get playbackError;
+
   /// No description provided for @instrumentView.
   ///
   /// In en, this message translates to:

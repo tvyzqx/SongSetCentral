@@ -204,6 +204,46 @@ class AppLocalizationsDe extends AppLocalizations {
   String get notationAllParts => 'Alle Stimmen';
 
   @override
+  String get notationEdit => 'Noten bearbeiten';
+
+  @override
+  String get notationEditTitle => 'Noten-Editor';
+
+  @override
+  String get notationEditSaved => 'Noten gespeichert.';
+
+  @override
+  String get notationEditAddMeasure => 'Takt hinzufügen';
+
+  @override
+  String get notationEditAddNote => 'Note hinzufügen';
+
+  @override
+  String get notationEditAddRest => 'Pause hinzufügen';
+
+  @override
+  String get notationEditDelete => 'Löschen';
+
+  @override
+  String get notationEditToggleRest => 'Note / Pause';
+
+  @override
+  String get notationEditPitchUp => 'Halbton höher';
+
+  @override
+  String get notationEditPitchDown => 'Halbton tiefer';
+
+  @override
+  String get notationEditOctaveUp => 'Oktave höher';
+
+  @override
+  String get notationEditOctaveDown => 'Oktave tiefer';
+
+  @override
+  String get notationEditHint =>
+      'Tippe eine Note an, um sie auszuwählen, dann mit der Palette bearbeiten.';
+
+  @override
   String get notationSavePreset => 'Preset speichern';
 
   @override

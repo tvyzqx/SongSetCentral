@@ -476,6 +476,84 @@ abstract class AppLocalizations {
   /// **'All parts'**
   String get notationAllParts;
 
+  /// No description provided for @notationEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit notation'**
+  String get notationEdit;
+
+  /// No description provided for @notationEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notation editor'**
+  String get notationEditTitle;
+
+  /// No description provided for @notationEditSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Notation saved.'**
+  String get notationEditSaved;
+
+  /// No description provided for @notationEditAddMeasure.
+  ///
+  /// In en, this message translates to:
+  /// **'Add measure'**
+  String get notationEditAddMeasure;
+
+  /// No description provided for @notationEditAddNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add note'**
+  String get notationEditAddNote;
+
+  /// No description provided for @notationEditAddRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Add rest'**
+  String get notationEditAddRest;
+
+  /// No description provided for @notationEditDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get notationEditDelete;
+
+  /// No description provided for @notationEditToggleRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Note / rest'**
+  String get notationEditToggleRest;
+
+  /// No description provided for @notationEditPitchUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Up a semitone'**
+  String get notationEditPitchUp;
+
+  /// No description provided for @notationEditPitchDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Down a semitone'**
+  String get notationEditPitchDown;
+
+  /// No description provided for @notationEditOctaveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Octave up'**
+  String get notationEditOctaveUp;
+
+  /// No description provided for @notationEditOctaveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Octave down'**
+  String get notationEditOctaveDown;
+
+  /// No description provided for @notationEditHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a note to select it, then edit with the palette.'**
+  String get notationEditHint;
+
   /// No description provided for @notationSavePreset.
   ///
   /// In en, this message translates to:

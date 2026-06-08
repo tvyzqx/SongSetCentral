@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
@@ -88,6 +90,8 @@ class _NotationViewState extends ConsumerState<NotationView> {
               onDeletePreset: controller.deletePreset,
               onSavePreset: (name) => controller.savePreset(name, visible),
               onShowAll: () => controller.setVisible(allIds.toSet()),
+              onEdit: () =>
+                  context.push('/songs/${widget.songId}/notation-edit'),
             ),
             const Divider(height: 1),
             Expanded(child: _buildLens(score, view.lens, visible)),
@@ -170,6 +174,7 @@ class _Controls extends StatelessWidget {
     required this.onDeletePreset,
     required this.onSavePreset,
     required this.onShowAll,
+    required this.onEdit,
   });
 
   final NotationLens lens;
@@ -182,6 +187,7 @@ class _Controls extends StatelessWidget {
   final ValueChanged<String> onDeletePreset;
   final ValueChanged<String> onSavePreset;
   final VoidCallback onShowAll;
+  final VoidCallback onEdit;
 
   Future<void> _saveDialog(BuildContext context) async {
     final l10n = context.l10n;
@@ -224,26 +230,38 @@ class _Controls extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SegmentedButton<NotationLens>(
-            segments: [
-              ButtonSegment(
-                value: NotationLens.staff,
-                icon: const Icon(Icons.music_note_outlined),
-                label: Text(l10n.notationLensStaff),
+          Row(
+            children: [
+              Expanded(
+                child: SegmentedButton<NotationLens>(
+                  segments: [
+                    ButtonSegment(
+                      value: NotationLens.staff,
+                      icon: const Icon(Icons.music_note_outlined),
+                      label: Text(l10n.notationLensStaff),
+                    ),
+                    ButtonSegment(
+                      value: NotationLens.tab,
+                      icon: const Icon(Icons.grid_4x4_outlined),
+                      label: Text(l10n.notationLensTab),
+                    ),
+                    ButtonSegment(
+                      value: NotationLens.chords,
+                      icon: const Icon(Icons.tag_outlined),
+                      label: Text(l10n.notationLensChords),
+                    ),
+                  ],
+                  selected: {lens},
+                  onSelectionChanged: (s) => onLens(s.first),
+                ),
               ),
-              ButtonSegment(
-                value: NotationLens.tab,
-                icon: const Icon(Icons.grid_4x4_outlined),
-                label: Text(l10n.notationLensTab),
-              ),
-              ButtonSegment(
-                value: NotationLens.chords,
-                icon: const Icon(Icons.tag_outlined),
-                label: Text(l10n.notationLensChords),
+              const SizedBox(width: AppTokens.space8),
+              IconButton.filledTonal(
+                tooltip: l10n.notationEdit,
+                icon: const Icon(LucideIcons.pencil),
+                onPressed: onEdit,
               ),
             ],
-            selected: {lens},
-            onSelectionChanged: (s) => onLens(s.first),
           ),
           if (parts.length > 1) ...[
             const SizedBox(height: AppTokens.space8),

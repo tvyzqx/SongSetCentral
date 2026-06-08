@@ -25,6 +25,7 @@ import 'package:songsetcentral/features/settings/profile_screen.dart';
 import 'package:songsetcentral/features/setlists/setlist_builder_screen.dart';
 import 'package:songsetcentral/features/setlists/setlist_runner_screen.dart';
 import 'package:songsetcentral/features/setlists/setlists_screen.dart';
+import 'package:songsetcentral/features/songs/notation_editor_screen.dart';
 import 'package:songsetcentral/features/songs/song_detail_screen.dart';
 import 'package:songsetcentral/features/songs/song_editor_screen.dart';
 import 'package:songsetcentral/features/songs/songs_screen.dart';
@@ -88,6 +89,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                           context,
                           state,
                           SongEditorScreen(songId: state.pathParameters['id']!),
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'notation-edit',
+                        pageBuilder: (context, state) => _appPage(
+                          context,
+                          state,
+                          NotationEditorScreen(
+                              songId: state.pathParameters['id']!),
                         ),
                       ),
                       GoRoute(

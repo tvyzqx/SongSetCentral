@@ -204,6 +204,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notationAllParts => 'All parts';
 
   @override
+  String get notationEdit => 'Edit notation';
+
+  @override
+  String get notationEditTitle => 'Notation editor';
+
+  @override
+  String get notationEditSaved => 'Notation saved.';
+
+  @override
+  String get notationEditAddMeasure => 'Add measure';
+
+  @override
+  String get notationEditAddNote => 'Add note';
+
+  @override
+  String get notationEditAddRest => 'Add rest';
+
+  @override
+  String get notationEditDelete => 'Delete';
+
+  @override
+  String get notationEditToggleRest => 'Note / rest';
+
+  @override
+  String get notationEditPitchUp => 'Up a semitone';
+
+  @override
+  String get notationEditPitchDown => 'Down a semitone';
+
+  @override
+  String get notationEditOctaveUp => 'Octave up';
+
+  @override
+  String get notationEditOctaveDown => 'Octave down';
+
+  @override
+  String get notationEditHint =>
+      'Tap a note to select it, then edit with the palette.';
+
+  @override
   String get notationSavePreset => 'Save preset';
 
   @override

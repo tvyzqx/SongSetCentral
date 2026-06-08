@@ -384,7 +384,15 @@ schema is frozen.
       selection exist; the practice-session screen has no notation surface). Remaining:
       per-part playback ("hear my part" — `songScoreToMidi` already takes
       `visibleParts`, needs an in-app player) + part/profile-aware PDF export.
-- [ ] **Stage-1 structured notation editor** (melody / SATB+divisi / tab / chords)
+- [~] **Stage-1 structured notation editor** **✅ (melody MVP)** — pure immutable
+      edit ops (`core/music/song_score_edit.dart`: transpose/setPitches/
+      setDuration/toggleRest/delete/insert/append/appendMeasure/blankScore +
+      `pitchFromMidi`; addressed by the same `ScoreAddress` the SVG-id hit-testing
+      decodes; 14 tests) + a palette editor screen (`notation_editor_screen.dart`,
+      route `/songs/:id/notation-edit`, entry from the Score tab): tap a note →
+      select → edit duration/pitch/octave/rest/delete, add notes/rests/measures,
+      Verovio re-renders, Save → `saveSongScore`. Remaining: multi-voice/SATB &
+      tab/chord-symbol entry on the same model.
 - [ ] Stage-2 WYSIWYG editing (later, same model)
 
 ### Open risks & later decisions
@@ -749,6 +757,29 @@ names/trademarks (no "powered by Ultimate Guitar" / implied partnership).
 ## 8. Current Status
 
 **Last updated:** 2026-06-08
+
+**MusicXML exporter + persisted presets + Stage-1 editor ✅ (2026-06-08, session 19 cont.)**
+- Worked the remaining §5A open points after the render surface:
+- **MusicXML exporter** `core/music/song_score_export_musicxml.dart` (interchange,
+  distinct from the render feed): identification/encoding, MIDI instruments,
+  `<transpose>`, `<harmony>`, directions/tempo, per-note articulations/techniques/
+  dynamics, tab `<technical>` string/fret, repeat barlines, `nativeExt['musicxml']`
+  replay; importer round-trip. UI "Export MusicXML" in the song overflow menu.
+- **Persisted view presets + isolation**: pure `features/songs/data/song_view.dart`
+  (`SongView`/`SongViewPreset`/`NotationLens`, `effectiveVisible`, JSON) +
+  `song_view_provider.dart` (`AsyncNotifierProvider.family` over shared_preferences).
+  Score tab drives visibility/lens from it + a preset bar (All/save/apply/delete).
+  **Stage mode performs only the visible parts** when a `SongScore` + hiding
+  selection exist (tenor performs his line).
+- **Stage-1 notation editor**: pure `core/music/song_score_edit.dart` (immutable
+  edit ops + `pitchFromMidi`, addressed by `ScoreAddress`) + `notation_editor_
+  screen.dart` (palette: select-by-tap, duration/pitch/octave/rest/delete, add
+  notes/rests/measures, Verovio re-render, Save). Route `/songs/:id/notation-edit`,
+  entered from the Score tab. Added `copyWith` to `MusicEvent`/`Voice`/`Measure`/
+  `NoteDuration`.
+- `flutter analyze` clean, **484 tests** (+28: 7 exporter, 7 SongView, 14 edit).
+  Remaining/env-bound: device render/tap-select + screenshots; per-part playback;
+  SATB/tab/chord-symbol editor input; profile-aware PDF.
 
 **Verovio render surface + view-profile lenses + licences ✅ (2026-06-08, session 19)**
 - **Guitar Pro export dropped** (user: legally too sensitive to *write* Arobas'

@@ -562,6 +562,24 @@ class Measure {
   final List<Harmony> harmonies;
   final Map<String, Object?> nativeExt;
 
+  Measure copyWith({
+    int? index,
+    MeasureAttributes? attributes,
+    List<Voice>? voices,
+    List<Direction>? directions,
+    List<Harmony>? harmonies,
+    Map<String, Object?>? nativeExt,
+  }) {
+    return Measure(
+      index: index ?? this.index,
+      attributes: attributes ?? this.attributes,
+      voices: voices ?? this.voices,
+      directions: directions ?? this.directions,
+      harmonies: harmonies ?? this.harmonies,
+      nativeExt: nativeExt ?? this.nativeExt,
+    );
+  }
+
   Map<String, Object?> toJson() => {
         'index': index,
         if (attributes != null && !attributes!.isEmpty)
@@ -642,6 +660,9 @@ class Voice {
   final String id;
   final List<MusicEvent> events;
 
+  Voice copyWith({String? id, List<MusicEvent>? events}) =>
+      Voice(id: id ?? this.id, events: events ?? this.events);
+
   Map<String, Object?> toJson() => {
         'id': id,
         if (events.isNotEmpty) 'events': [for (final e in events) e.toJson()],
@@ -686,6 +707,36 @@ class MusicEvent {
 
   bool get isRest => type == EventType.rest;
 
+  MusicEvent copyWith({
+    EventType? type,
+    NoteDuration? duration,
+    List<Pitch>? pitches,
+    List<FretPosition>? fretting,
+    bool? tieStart,
+    bool? tieStop,
+    bool? grace,
+    String? dynamics,
+    List<String>? articulations,
+    List<Technique>? techniques,
+    List<Lyric>? lyrics,
+    Map<String, Object?>? nativeExt,
+  }) {
+    return MusicEvent(
+      type: type ?? this.type,
+      duration: duration ?? this.duration,
+      pitches: pitches ?? this.pitches,
+      fretting: fretting ?? this.fretting,
+      tieStart: tieStart ?? this.tieStart,
+      tieStop: tieStop ?? this.tieStop,
+      grace: grace ?? this.grace,
+      dynamics: dynamics ?? this.dynamics,
+      articulations: articulations ?? this.articulations,
+      techniques: techniques ?? this.techniques,
+      lyrics: lyrics ?? this.lyrics,
+      nativeExt: nativeExt ?? this.nativeExt,
+    );
+  }
+
   Map<String, Object?> toJson() => {
         if (type != EventType.note) 'type': type.token,
         'duration': duration.toJson(),
@@ -727,6 +778,13 @@ class NoteDuration {
   final String base;
   final int dots;
   final Tuplet? tuplet;
+
+  NoteDuration copyWith({String? base, int? dots, Tuplet? tuplet}) =>
+      NoteDuration(
+        base: base ?? this.base,
+        dots: dots ?? this.dots,
+        tuplet: tuplet ?? this.tuplet,
+      );
 
   static const _baseQuarters = {
     'long': 16.0, 'breve': 8.0, 'whole': 4.0, 'half': 2.0, 'quarter': 1.0,

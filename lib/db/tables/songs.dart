@@ -25,6 +25,12 @@ class Songs extends Table with SyncColumns {
   /// Canonical ChordPro source for the active version.
   TextColumn get bodyChordPro => text().withDefault(const Constant(''))();
 
+  /// Serialized canonical `SongScore` (§5A) for the active version — the
+  /// note-level model from which notation/tab/chord views derive. Null for
+  /// chord-only songs that only carry [bodyChordPro].
+  TextColumn get scoreDoc => text().nullable()();
+  IntColumn get scoreFormatVersion => integer().nullable()();
+
   TextColumn get masteryLevel =>
       text().withDefault(const Constant('new'))(); // new|learning|solid|stage
   BoolColumn get isFavorite => boolean().withDefault(const Constant(false))();
@@ -42,7 +48,37 @@ class SongVersions extends Table with SyncColumns {
   TextColumn get songKey => text().nullable()();
   IntColumn get bpm => integer().nullable()();
   TextColumn get bodyChordPro => text().withDefault(const Constant(''))();
+  TextColumn get scoreDoc => text().nullable()();
+  IntColumn get scoreFormatVersion => integer().nullable()();
   BoolColumn get isActive => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Denormalized mirror of a [SongScore]'s parts (§5A), one row per instrument or
+/// voice, kept alongside the serialized `scoreDoc` so the UI can list and toggle
+/// parts without parsing the whole document. A row with a non-null [parentId] is
+/// a divisi sub-part of that section. Supersedes [SongVoices] for score-backed
+/// songs (choir voices become rows with `kind = 'voice'`).
+class SongParts extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get songId => text()();
+  TextColumn get versionId => text().nullable()(); // null = active/song-level
+  TextColumn get parentId => text().nullable()(); // null = top-level section
+  TextColumn get name => text()();
+  TextColumn get abbreviation => text().nullable()();
+  TextColumn get kind => text().withDefault(const Constant('instrument'))();
+  TextColumn get clef => text().nullable()(); // e.g. "G2", "F4", "TAB"
+  IntColumn get transposeSemitones => integer().withDefault(const Constant(0))();
+  IntColumn get staffCount => integer().withDefault(const Constant(1))();
+  TextColumn get tuning => text().nullable()(); // CSV of MIDI notes, high→low
+  IntColumn get capo => integer().nullable()();
+  IntColumn get midiProgram => integer().nullable()();
+  BoolColumn get defaultVisible =>
+      boolean().withDefault(const Constant(true))();
+  TextColumn get color => text().nullable()();
+  IntColumn get position => integer().withDefault(const Constant(0))();
 
   @override
   Set<Column> get primaryKey => {id};

@@ -256,6 +256,27 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _scoreDocMeta = const VerificationMeta(
+    'scoreDoc',
+  );
+  @override
+  late final GeneratedColumn<String> scoreDoc = GeneratedColumn<String>(
+    'score_doc',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _scoreFormatVersionMeta =
+      const VerificationMeta('scoreFormatVersion');
+  @override
+  late final GeneratedColumn<int> scoreFormatVersion = GeneratedColumn<int>(
+    'score_format_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _masteryLevelMeta = const VerificationMeta(
     'masteryLevel',
   );
@@ -323,6 +344,8 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
     difficulty,
     durationSeconds,
     bodyChordPro,
+    scoreDoc,
+    scoreFormatVersion,
     masteryLevel,
     isFavorite,
     isArchived,
@@ -496,6 +519,21 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
         ),
       );
     }
+    if (data.containsKey('score_doc')) {
+      context.handle(
+        _scoreDocMeta,
+        scoreDoc.isAcceptableOrUnknown(data['score_doc']!, _scoreDocMeta),
+      );
+    }
+    if (data.containsKey('score_format_version')) {
+      context.handle(
+        _scoreFormatVersionMeta,
+        scoreFormatVersion.isAcceptableOrUnknown(
+          data['score_format_version']!,
+          _scoreFormatVersionMeta,
+        ),
+      );
+    }
     if (data.containsKey('mastery_level')) {
       context.handle(
         _masteryLevelMeta,
@@ -618,6 +656,14 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
         DriftSqlType.string,
         data['${effectivePrefix}body_chord_pro'],
       )!,
+      scoreDoc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}score_doc'],
+      ),
+      scoreFormatVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}score_format_version'],
+      ),
       masteryLevel: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}mastery_level'],
@@ -665,6 +711,12 @@ class Song extends DataClass implements Insertable<Song> {
 
   /// Canonical ChordPro source for the active version.
   final String bodyChordPro;
+
+  /// Serialized canonical `SongScore` (§5A) for the active version — the
+  /// note-level model from which notation/tab/chord views derive. Null for
+  /// chord-only songs that only carry [bodyChordPro].
+  final String? scoreDoc;
+  final int? scoreFormatVersion;
   final String masteryLevel;
   final bool isFavorite;
   final bool isArchived;
@@ -692,6 +744,8 @@ class Song extends DataClass implements Insertable<Song> {
     this.difficulty,
     this.durationSeconds,
     required this.bodyChordPro,
+    this.scoreDoc,
+    this.scoreFormatVersion,
     required this.masteryLevel,
     required this.isFavorite,
     required this.isArchived,
@@ -758,6 +812,12 @@ class Song extends DataClass implements Insertable<Song> {
       map['duration_seconds'] = Variable<int>(durationSeconds);
     }
     map['body_chord_pro'] = Variable<String>(bodyChordPro);
+    if (!nullToAbsent || scoreDoc != null) {
+      map['score_doc'] = Variable<String>(scoreDoc);
+    }
+    if (!nullToAbsent || scoreFormatVersion != null) {
+      map['score_format_version'] = Variable<int>(scoreFormatVersion);
+    }
     map['mastery_level'] = Variable<String>(masteryLevel);
     map['is_favorite'] = Variable<bool>(isFavorite);
     map['is_archived'] = Variable<bool>(isArchived);
@@ -823,6 +883,12 @@ class Song extends DataClass implements Insertable<Song> {
           ? const Value.absent()
           : Value(durationSeconds),
       bodyChordPro: Value(bodyChordPro),
+      scoreDoc: scoreDoc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(scoreDoc),
+      scoreFormatVersion: scoreFormatVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(scoreFormatVersion),
       masteryLevel: Value(masteryLevel),
       isFavorite: Value(isFavorite),
       isArchived: Value(isArchived),
@@ -858,6 +924,8 @@ class Song extends DataClass implements Insertable<Song> {
       difficulty: serializer.fromJson<int?>(json['difficulty']),
       durationSeconds: serializer.fromJson<int?>(json['durationSeconds']),
       bodyChordPro: serializer.fromJson<String>(json['bodyChordPro']),
+      scoreDoc: serializer.fromJson<String?>(json['scoreDoc']),
+      scoreFormatVersion: serializer.fromJson<int?>(json['scoreFormatVersion']),
       masteryLevel: serializer.fromJson<String>(json['masteryLevel']),
       isFavorite: serializer.fromJson<bool>(json['isFavorite']),
       isArchived: serializer.fromJson<bool>(json['isArchived']),
@@ -890,6 +958,8 @@ class Song extends DataClass implements Insertable<Song> {
       'difficulty': serializer.toJson<int?>(difficulty),
       'durationSeconds': serializer.toJson<int?>(durationSeconds),
       'bodyChordPro': serializer.toJson<String>(bodyChordPro),
+      'scoreDoc': serializer.toJson<String?>(scoreDoc),
+      'scoreFormatVersion': serializer.toJson<int?>(scoreFormatVersion),
       'masteryLevel': serializer.toJson<String>(masteryLevel),
       'isFavorite': serializer.toJson<bool>(isFavorite),
       'isArchived': serializer.toJson<bool>(isArchived),
@@ -920,6 +990,8 @@ class Song extends DataClass implements Insertable<Song> {
     Value<int?> difficulty = const Value.absent(),
     Value<int?> durationSeconds = const Value.absent(),
     String? bodyChordPro,
+    Value<String?> scoreDoc = const Value.absent(),
+    Value<int?> scoreFormatVersion = const Value.absent(),
     String? masteryLevel,
     bool? isFavorite,
     bool? isArchived,
@@ -951,6 +1023,10 @@ class Song extends DataClass implements Insertable<Song> {
         ? durationSeconds.value
         : this.durationSeconds,
     bodyChordPro: bodyChordPro ?? this.bodyChordPro,
+    scoreDoc: scoreDoc.present ? scoreDoc.value : this.scoreDoc,
+    scoreFormatVersion: scoreFormatVersion.present
+        ? scoreFormatVersion.value
+        : this.scoreFormatVersion,
     masteryLevel: masteryLevel ?? this.masteryLevel,
     isFavorite: isFavorite ?? this.isFavorite,
     isArchived: isArchived ?? this.isArchived,
@@ -994,6 +1070,10 @@ class Song extends DataClass implements Insertable<Song> {
       bodyChordPro: data.bodyChordPro.present
           ? data.bodyChordPro.value
           : this.bodyChordPro,
+      scoreDoc: data.scoreDoc.present ? data.scoreDoc.value : this.scoreDoc,
+      scoreFormatVersion: data.scoreFormatVersion.present
+          ? data.scoreFormatVersion.value
+          : this.scoreFormatVersion,
       masteryLevel: data.masteryLevel.present
           ? data.masteryLevel.value
           : this.masteryLevel,
@@ -1032,6 +1112,8 @@ class Song extends DataClass implements Insertable<Song> {
           ..write('difficulty: $difficulty, ')
           ..write('durationSeconds: $durationSeconds, ')
           ..write('bodyChordPro: $bodyChordPro, ')
+          ..write('scoreDoc: $scoreDoc, ')
+          ..write('scoreFormatVersion: $scoreFormatVersion, ')
           ..write('masteryLevel: $masteryLevel, ')
           ..write('isFavorite: $isFavorite, ')
           ..write('isArchived: $isArchived')
@@ -1064,6 +1146,8 @@ class Song extends DataClass implements Insertable<Song> {
     difficulty,
     durationSeconds,
     bodyChordPro,
+    scoreDoc,
+    scoreFormatVersion,
     masteryLevel,
     isFavorite,
     isArchived,
@@ -1095,6 +1179,8 @@ class Song extends DataClass implements Insertable<Song> {
           other.difficulty == this.difficulty &&
           other.durationSeconds == this.durationSeconds &&
           other.bodyChordPro == this.bodyChordPro &&
+          other.scoreDoc == this.scoreDoc &&
+          other.scoreFormatVersion == this.scoreFormatVersion &&
           other.masteryLevel == this.masteryLevel &&
           other.isFavorite == this.isFavorite &&
           other.isArchived == this.isArchived);
@@ -1124,6 +1210,8 @@ class SongsCompanion extends UpdateCompanion<Song> {
   final Value<int?> difficulty;
   final Value<int?> durationSeconds;
   final Value<String> bodyChordPro;
+  final Value<String?> scoreDoc;
+  final Value<int?> scoreFormatVersion;
   final Value<String> masteryLevel;
   final Value<bool> isFavorite;
   final Value<bool> isArchived;
@@ -1152,6 +1240,8 @@ class SongsCompanion extends UpdateCompanion<Song> {
     this.difficulty = const Value.absent(),
     this.durationSeconds = const Value.absent(),
     this.bodyChordPro = const Value.absent(),
+    this.scoreDoc = const Value.absent(),
+    this.scoreFormatVersion = const Value.absent(),
     this.masteryLevel = const Value.absent(),
     this.isFavorite = const Value.absent(),
     this.isArchived = const Value.absent(),
@@ -1181,6 +1271,8 @@ class SongsCompanion extends UpdateCompanion<Song> {
     this.difficulty = const Value.absent(),
     this.durationSeconds = const Value.absent(),
     this.bodyChordPro = const Value.absent(),
+    this.scoreDoc = const Value.absent(),
+    this.scoreFormatVersion = const Value.absent(),
     this.masteryLevel = const Value.absent(),
     this.isFavorite = const Value.absent(),
     this.isArchived = const Value.absent(),
@@ -1211,6 +1303,8 @@ class SongsCompanion extends UpdateCompanion<Song> {
     Expression<int>? difficulty,
     Expression<int>? durationSeconds,
     Expression<String>? bodyChordPro,
+    Expression<String>? scoreDoc,
+    Expression<int>? scoreFormatVersion,
     Expression<String>? masteryLevel,
     Expression<bool>? isFavorite,
     Expression<bool>? isArchived,
@@ -1240,6 +1334,9 @@ class SongsCompanion extends UpdateCompanion<Song> {
       if (difficulty != null) 'difficulty': difficulty,
       if (durationSeconds != null) 'duration_seconds': durationSeconds,
       if (bodyChordPro != null) 'body_chord_pro': bodyChordPro,
+      if (scoreDoc != null) 'score_doc': scoreDoc,
+      if (scoreFormatVersion != null)
+        'score_format_version': scoreFormatVersion,
       if (masteryLevel != null) 'mastery_level': masteryLevel,
       if (isFavorite != null) 'is_favorite': isFavorite,
       if (isArchived != null) 'is_archived': isArchived,
@@ -1271,6 +1368,8 @@ class SongsCompanion extends UpdateCompanion<Song> {
     Value<int?>? difficulty,
     Value<int?>? durationSeconds,
     Value<String>? bodyChordPro,
+    Value<String?>? scoreDoc,
+    Value<int?>? scoreFormatVersion,
     Value<String>? masteryLevel,
     Value<bool>? isFavorite,
     Value<bool>? isArchived,
@@ -1300,6 +1399,8 @@ class SongsCompanion extends UpdateCompanion<Song> {
       difficulty: difficulty ?? this.difficulty,
       durationSeconds: durationSeconds ?? this.durationSeconds,
       bodyChordPro: bodyChordPro ?? this.bodyChordPro,
+      scoreDoc: scoreDoc ?? this.scoreDoc,
+      scoreFormatVersion: scoreFormatVersion ?? this.scoreFormatVersion,
       masteryLevel: masteryLevel ?? this.masteryLevel,
       isFavorite: isFavorite ?? this.isFavorite,
       isArchived: isArchived ?? this.isArchived,
@@ -1379,6 +1480,12 @@ class SongsCompanion extends UpdateCompanion<Song> {
     if (bodyChordPro.present) {
       map['body_chord_pro'] = Variable<String>(bodyChordPro.value);
     }
+    if (scoreDoc.present) {
+      map['score_doc'] = Variable<String>(scoreDoc.value);
+    }
+    if (scoreFormatVersion.present) {
+      map['score_format_version'] = Variable<int>(scoreFormatVersion.value);
+    }
     if (masteryLevel.present) {
       map['mastery_level'] = Variable<String>(masteryLevel.value);
     }
@@ -1420,6 +1527,8 @@ class SongsCompanion extends UpdateCompanion<Song> {
           ..write('difficulty: $difficulty, ')
           ..write('durationSeconds: $durationSeconds, ')
           ..write('bodyChordPro: $bodyChordPro, ')
+          ..write('scoreDoc: $scoreDoc, ')
+          ..write('scoreFormatVersion: $scoreFormatVersion, ')
           ..write('masteryLevel: $masteryLevel, ')
           ..write('isFavorite: $isFavorite, ')
           ..write('isArchived: $isArchived, ')
@@ -1586,6 +1695,27 @@ class $SongVersionsTable extends SongVersions
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _scoreDocMeta = const VerificationMeta(
+    'scoreDoc',
+  );
+  @override
+  late final GeneratedColumn<String> scoreDoc = GeneratedColumn<String>(
+    'score_doc',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _scoreFormatVersionMeta =
+      const VerificationMeta('scoreFormatVersion');
+  @override
+  late final GeneratedColumn<int> scoreFormatVersion = GeneratedColumn<int>(
+    'score_format_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _isActiveMeta = const VerificationMeta(
     'isActive',
   );
@@ -1617,6 +1747,8 @@ class $SongVersionsTable extends SongVersions
     songKey,
     bpm,
     bodyChordPro,
+    scoreDoc,
+    scoreFormatVersion,
     isActive,
   ];
   @override
@@ -1727,6 +1859,21 @@ class $SongVersionsTable extends SongVersions
         ),
       );
     }
+    if (data.containsKey('score_doc')) {
+      context.handle(
+        _scoreDocMeta,
+        scoreDoc.isAcceptableOrUnknown(data['score_doc']!, _scoreDocMeta),
+      );
+    }
+    if (data.containsKey('score_format_version')) {
+      context.handle(
+        _scoreFormatVersionMeta,
+        scoreFormatVersion.isAcceptableOrUnknown(
+          data['score_format_version']!,
+          _scoreFormatVersionMeta,
+        ),
+      );
+    }
     if (data.containsKey('is_active')) {
       context.handle(
         _isActiveMeta,
@@ -1798,6 +1945,14 @@ class $SongVersionsTable extends SongVersions
         DriftSqlType.string,
         data['${effectivePrefix}body_chord_pro'],
       )!,
+      scoreDoc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}score_doc'],
+      ),
+      scoreFormatVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}score_format_version'],
+      ),
       isActive: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_active'],
@@ -1826,6 +1981,8 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
   final String? songKey;
   final int? bpm;
   final String bodyChordPro;
+  final String? scoreDoc;
+  final int? scoreFormatVersion;
   final bool isActive;
   const SongVersion({
     this.originInstance,
@@ -1842,6 +1999,8 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
     this.songKey,
     this.bpm,
     required this.bodyChordPro,
+    this.scoreDoc,
+    this.scoreFormatVersion,
     required this.isActive,
   });
   @override
@@ -1877,6 +2036,12 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
       map['bpm'] = Variable<int>(bpm);
     }
     map['body_chord_pro'] = Variable<String>(bodyChordPro);
+    if (!nullToAbsent || scoreDoc != null) {
+      map['score_doc'] = Variable<String>(scoreDoc);
+    }
+    if (!nullToAbsent || scoreFormatVersion != null) {
+      map['score_format_version'] = Variable<int>(scoreFormatVersion);
+    }
     map['is_active'] = Variable<bool>(isActive);
     return map;
   }
@@ -1911,6 +2076,12 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
           : Value(songKey),
       bpm: bpm == null && nullToAbsent ? const Value.absent() : Value(bpm),
       bodyChordPro: Value(bodyChordPro),
+      scoreDoc: scoreDoc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(scoreDoc),
+      scoreFormatVersion: scoreFormatVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(scoreFormatVersion),
       isActive: Value(isActive),
     );
   }
@@ -1935,6 +2106,8 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
       songKey: serializer.fromJson<String?>(json['songKey']),
       bpm: serializer.fromJson<int?>(json['bpm']),
       bodyChordPro: serializer.fromJson<String>(json['bodyChordPro']),
+      scoreDoc: serializer.fromJson<String?>(json['scoreDoc']),
+      scoreFormatVersion: serializer.fromJson<int?>(json['scoreFormatVersion']),
       isActive: serializer.fromJson<bool>(json['isActive']),
     );
   }
@@ -1956,6 +2129,8 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
       'songKey': serializer.toJson<String?>(songKey),
       'bpm': serializer.toJson<int?>(bpm),
       'bodyChordPro': serializer.toJson<String>(bodyChordPro),
+      'scoreDoc': serializer.toJson<String?>(scoreDoc),
+      'scoreFormatVersion': serializer.toJson<int?>(scoreFormatVersion),
       'isActive': serializer.toJson<bool>(isActive),
     };
   }
@@ -1975,6 +2150,8 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
     Value<String?> songKey = const Value.absent(),
     Value<int?> bpm = const Value.absent(),
     String? bodyChordPro,
+    Value<String?> scoreDoc = const Value.absent(),
+    Value<int?> scoreFormatVersion = const Value.absent(),
     bool? isActive,
   }) => SongVersion(
     originInstance: originInstance.present
@@ -1993,6 +2170,10 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
     songKey: songKey.present ? songKey.value : this.songKey,
     bpm: bpm.present ? bpm.value : this.bpm,
     bodyChordPro: bodyChordPro ?? this.bodyChordPro,
+    scoreDoc: scoreDoc.present ? scoreDoc.value : this.scoreDoc,
+    scoreFormatVersion: scoreFormatVersion.present
+        ? scoreFormatVersion.value
+        : this.scoreFormatVersion,
     isActive: isActive ?? this.isActive,
   );
   SongVersion copyWithCompanion(SongVersionsCompanion data) {
@@ -2017,6 +2198,10 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
       bodyChordPro: data.bodyChordPro.present
           ? data.bodyChordPro.value
           : this.bodyChordPro,
+      scoreDoc: data.scoreDoc.present ? data.scoreDoc.value : this.scoreDoc,
+      scoreFormatVersion: data.scoreFormatVersion.present
+          ? data.scoreFormatVersion.value
+          : this.scoreFormatVersion,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
     );
   }
@@ -2038,6 +2223,8 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
           ..write('songKey: $songKey, ')
           ..write('bpm: $bpm, ')
           ..write('bodyChordPro: $bodyChordPro, ')
+          ..write('scoreDoc: $scoreDoc, ')
+          ..write('scoreFormatVersion: $scoreFormatVersion, ')
           ..write('isActive: $isActive')
           ..write(')'))
         .toString();
@@ -2059,6 +2246,8 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
     songKey,
     bpm,
     bodyChordPro,
+    scoreDoc,
+    scoreFormatVersion,
     isActive,
   );
   @override
@@ -2079,6 +2268,8 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
           other.songKey == this.songKey &&
           other.bpm == this.bpm &&
           other.bodyChordPro == this.bodyChordPro &&
+          other.scoreDoc == this.scoreDoc &&
+          other.scoreFormatVersion == this.scoreFormatVersion &&
           other.isActive == this.isActive);
 }
 
@@ -2097,6 +2288,8 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
   final Value<String?> songKey;
   final Value<int?> bpm;
   final Value<String> bodyChordPro;
+  final Value<String?> scoreDoc;
+  final Value<int?> scoreFormatVersion;
   final Value<bool> isActive;
   final Value<int> rowid;
   const SongVersionsCompanion({
@@ -2114,6 +2307,8 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
     this.songKey = const Value.absent(),
     this.bpm = const Value.absent(),
     this.bodyChordPro = const Value.absent(),
+    this.scoreDoc = const Value.absent(),
+    this.scoreFormatVersion = const Value.absent(),
     this.isActive = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -2132,6 +2327,8 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
     this.songKey = const Value.absent(),
     this.bpm = const Value.absent(),
     this.bodyChordPro = const Value.absent(),
+    this.scoreDoc = const Value.absent(),
+    this.scoreFormatVersion = const Value.absent(),
     this.isActive = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -2152,6 +2349,8 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
     Expression<String>? songKey,
     Expression<int>? bpm,
     Expression<String>? bodyChordPro,
+    Expression<String>? scoreDoc,
+    Expression<int>? scoreFormatVersion,
     Expression<bool>? isActive,
     Expression<int>? rowid,
   }) {
@@ -2170,6 +2369,9 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
       if (songKey != null) 'song_key': songKey,
       if (bpm != null) 'bpm': bpm,
       if (bodyChordPro != null) 'body_chord_pro': bodyChordPro,
+      if (scoreDoc != null) 'score_doc': scoreDoc,
+      if (scoreFormatVersion != null)
+        'score_format_version': scoreFormatVersion,
       if (isActive != null) 'is_active': isActive,
       if (rowid != null) 'rowid': rowid,
     });
@@ -2190,6 +2392,8 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
     Value<String?>? songKey,
     Value<int?>? bpm,
     Value<String>? bodyChordPro,
+    Value<String?>? scoreDoc,
+    Value<int?>? scoreFormatVersion,
     Value<bool>? isActive,
     Value<int>? rowid,
   }) {
@@ -2208,6 +2412,8 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
       songKey: songKey ?? this.songKey,
       bpm: bpm ?? this.bpm,
       bodyChordPro: bodyChordPro ?? this.bodyChordPro,
+      scoreDoc: scoreDoc ?? this.scoreDoc,
+      scoreFormatVersion: scoreFormatVersion ?? this.scoreFormatVersion,
       isActive: isActive ?? this.isActive,
       rowid: rowid ?? this.rowid,
     );
@@ -2258,6 +2464,12 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
     if (bodyChordPro.present) {
       map['body_chord_pro'] = Variable<String>(bodyChordPro.value);
     }
+    if (scoreDoc.present) {
+      map['score_doc'] = Variable<String>(scoreDoc.value);
+    }
+    if (scoreFormatVersion.present) {
+      map['score_format_version'] = Variable<int>(scoreFormatVersion.value);
+    }
     if (isActive.present) {
       map['is_active'] = Variable<bool>(isActive.value);
     }
@@ -2284,6 +2496,8 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
           ..write('songKey: $songKey, ')
           ..write('bpm: $bpm, ')
           ..write('bodyChordPro: $bodyChordPro, ')
+          ..write('scoreDoc: $scoreDoc, ')
+          ..write('scoreFormatVersion: $scoreFormatVersion, ')
           ..write('isActive: $isActive, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -4822,6 +5036,1306 @@ class SongVoicesCompanion extends UpdateCompanion<SongVoice> {
           ..write('songId: $songId, ')
           ..write('parentId: $parentId, ')
           ..write('name: $name, ')
+          ..write('position: $position, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SongPartsTable extends SongParts
+    with TableInfo<$SongPartsTable, SongPart> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SongPartsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _originInstanceMeta = const VerificationMeta(
+    'originInstance',
+  );
+  @override
+  late final GeneratedColumn<String> originInstance = GeneratedColumn<String>(
+    'origin_instance',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncedAtMeta = const VerificationMeta(
+    'syncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> syncedAt = GeneratedColumn<DateTime>(
+    'synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
+  @override
+  late final GeneratedColumn<bool> dirty = GeneratedColumn<bool>(
+    'dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _dirtyFieldsMeta = const VerificationMeta(
+    'dirtyFields',
+  );
+  @override
+  late final GeneratedColumn<String> dirtyFields = GeneratedColumn<String>(
+    'dirty_fields',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _songIdMeta = const VerificationMeta('songId');
+  @override
+  late final GeneratedColumn<String> songId = GeneratedColumn<String>(
+    'song_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionIdMeta = const VerificationMeta(
+    'versionId',
+  );
+  @override
+  late final GeneratedColumn<String> versionId = GeneratedColumn<String>(
+    'version_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _parentIdMeta = const VerificationMeta(
+    'parentId',
+  );
+  @override
+  late final GeneratedColumn<String> parentId = GeneratedColumn<String>(
+    'parent_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _abbreviationMeta = const VerificationMeta(
+    'abbreviation',
+  );
+  @override
+  late final GeneratedColumn<String> abbreviation = GeneratedColumn<String>(
+    'abbreviation',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('instrument'),
+  );
+  static const VerificationMeta _clefMeta = const VerificationMeta('clef');
+  @override
+  late final GeneratedColumn<String> clef = GeneratedColumn<String>(
+    'clef',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _transposeSemitonesMeta =
+      const VerificationMeta('transposeSemitones');
+  @override
+  late final GeneratedColumn<int> transposeSemitones = GeneratedColumn<int>(
+    'transpose_semitones',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _staffCountMeta = const VerificationMeta(
+    'staffCount',
+  );
+  @override
+  late final GeneratedColumn<int> staffCount = GeneratedColumn<int>(
+    'staff_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _tuningMeta = const VerificationMeta('tuning');
+  @override
+  late final GeneratedColumn<String> tuning = GeneratedColumn<String>(
+    'tuning',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _capoMeta = const VerificationMeta('capo');
+  @override
+  late final GeneratedColumn<int> capo = GeneratedColumn<int>(
+    'capo',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _midiProgramMeta = const VerificationMeta(
+    'midiProgram',
+  );
+  @override
+  late final GeneratedColumn<int> midiProgram = GeneratedColumn<int>(
+    'midi_program',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _defaultVisibleMeta = const VerificationMeta(
+    'defaultVisible',
+  );
+  @override
+  late final GeneratedColumn<bool> defaultVisible = GeneratedColumn<bool>(
+    'default_visible',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("default_visible" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _colorMeta = const VerificationMeta('color');
+  @override
+  late final GeneratedColumn<String> color = GeneratedColumn<String>(
+    'color',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    originInstance,
+    userId,
+    createdAt,
+    updatedAt,
+    syncedAt,
+    dirty,
+    dirtyFields,
+    deleted,
+    id,
+    songId,
+    versionId,
+    parentId,
+    name,
+    abbreviation,
+    kind,
+    clef,
+    transposeSemitones,
+    staffCount,
+    tuning,
+    capo,
+    midiProgram,
+    defaultVisible,
+    color,
+    position,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'song_parts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SongPart> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('origin_instance')) {
+      context.handle(
+        _originInstanceMeta,
+        originInstance.isAcceptableOrUnknown(
+          data['origin_instance']!,
+          _originInstanceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('synced_at')) {
+      context.handle(
+        _syncedAtMeta,
+        syncedAt.isAcceptableOrUnknown(data['synced_at']!, _syncedAtMeta),
+      );
+    }
+    if (data.containsKey('dirty')) {
+      context.handle(
+        _dirtyMeta,
+        dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
+      );
+    }
+    if (data.containsKey('dirty_fields')) {
+      context.handle(
+        _dirtyFieldsMeta,
+        dirtyFields.isAcceptableOrUnknown(
+          data['dirty_fields']!,
+          _dirtyFieldsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('song_id')) {
+      context.handle(
+        _songIdMeta,
+        songId.isAcceptableOrUnknown(data['song_id']!, _songIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_songIdMeta);
+    }
+    if (data.containsKey('version_id')) {
+      context.handle(
+        _versionIdMeta,
+        versionId.isAcceptableOrUnknown(data['version_id']!, _versionIdMeta),
+      );
+    }
+    if (data.containsKey('parent_id')) {
+      context.handle(
+        _parentIdMeta,
+        parentId.isAcceptableOrUnknown(data['parent_id']!, _parentIdMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('abbreviation')) {
+      context.handle(
+        _abbreviationMeta,
+        abbreviation.isAcceptableOrUnknown(
+          data['abbreviation']!,
+          _abbreviationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    }
+    if (data.containsKey('clef')) {
+      context.handle(
+        _clefMeta,
+        clef.isAcceptableOrUnknown(data['clef']!, _clefMeta),
+      );
+    }
+    if (data.containsKey('transpose_semitones')) {
+      context.handle(
+        _transposeSemitonesMeta,
+        transposeSemitones.isAcceptableOrUnknown(
+          data['transpose_semitones']!,
+          _transposeSemitonesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('staff_count')) {
+      context.handle(
+        _staffCountMeta,
+        staffCount.isAcceptableOrUnknown(data['staff_count']!, _staffCountMeta),
+      );
+    }
+    if (data.containsKey('tuning')) {
+      context.handle(
+        _tuningMeta,
+        tuning.isAcceptableOrUnknown(data['tuning']!, _tuningMeta),
+      );
+    }
+    if (data.containsKey('capo')) {
+      context.handle(
+        _capoMeta,
+        capo.isAcceptableOrUnknown(data['capo']!, _capoMeta),
+      );
+    }
+    if (data.containsKey('midi_program')) {
+      context.handle(
+        _midiProgramMeta,
+        midiProgram.isAcceptableOrUnknown(
+          data['midi_program']!,
+          _midiProgramMeta,
+        ),
+      );
+    }
+    if (data.containsKey('default_visible')) {
+      context.handle(
+        _defaultVisibleMeta,
+        defaultVisible.isAcceptableOrUnknown(
+          data['default_visible']!,
+          _defaultVisibleMeta,
+        ),
+      );
+    }
+    if (data.containsKey('color')) {
+      context.handle(
+        _colorMeta,
+        color.isAcceptableOrUnknown(data['color']!, _colorMeta),
+      );
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SongPart map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SongPart(
+      originInstance: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origin_instance'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+      syncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}synced_at'],
+      ),
+      dirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dirty'],
+      )!,
+      dirtyFields: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dirty_fields'],
+      ),
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      songId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}song_id'],
+      )!,
+      versionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}version_id'],
+      ),
+      parentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}parent_id'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      abbreviation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}abbreviation'],
+      ),
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      clef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}clef'],
+      ),
+      transposeSemitones: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}transpose_semitones'],
+      )!,
+      staffCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}staff_count'],
+      )!,
+      tuning: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tuning'],
+      ),
+      capo: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}capo'],
+      ),
+      midiProgram: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}midi_program'],
+      ),
+      defaultVisible: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}default_visible'],
+      )!,
+      color: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color'],
+      ),
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+    );
+  }
+
+  @override
+  $SongPartsTable createAlias(String alias) {
+    return $SongPartsTable(attachedDatabase, alias);
+  }
+}
+
+class SongPart extends DataClass implements Insertable<SongPart> {
+  final String? originInstance;
+  final String? userId;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+  final DateTime? syncedAt;
+  final bool dirty;
+  final String? dirtyFields;
+  final bool deleted;
+  final String id;
+  final String songId;
+  final String? versionId;
+  final String? parentId;
+  final String name;
+  final String? abbreviation;
+  final String kind;
+  final String? clef;
+  final int transposeSemitones;
+  final int staffCount;
+  final String? tuning;
+  final int? capo;
+  final int? midiProgram;
+  final bool defaultVisible;
+  final String? color;
+  final int position;
+  const SongPart({
+    this.originInstance,
+    this.userId,
+    this.createdAt,
+    this.updatedAt,
+    this.syncedAt,
+    required this.dirty,
+    this.dirtyFields,
+    required this.deleted,
+    required this.id,
+    required this.songId,
+    this.versionId,
+    this.parentId,
+    required this.name,
+    this.abbreviation,
+    required this.kind,
+    this.clef,
+    required this.transposeSemitones,
+    required this.staffCount,
+    this.tuning,
+    this.capo,
+    this.midiProgram,
+    required this.defaultVisible,
+    this.color,
+    required this.position,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (!nullToAbsent || originInstance != null) {
+      map['origin_instance'] = Variable<String>(originInstance);
+    }
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
+    if (!nullToAbsent || createdAt != null) {
+      map['created_at'] = Variable<DateTime>(createdAt);
+    }
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    if (!nullToAbsent || syncedAt != null) {
+      map['synced_at'] = Variable<DateTime>(syncedAt);
+    }
+    map['dirty'] = Variable<bool>(dirty);
+    if (!nullToAbsent || dirtyFields != null) {
+      map['dirty_fields'] = Variable<String>(dirtyFields);
+    }
+    map['deleted'] = Variable<bool>(deleted);
+    map['id'] = Variable<String>(id);
+    map['song_id'] = Variable<String>(songId);
+    if (!nullToAbsent || versionId != null) {
+      map['version_id'] = Variable<String>(versionId);
+    }
+    if (!nullToAbsent || parentId != null) {
+      map['parent_id'] = Variable<String>(parentId);
+    }
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || abbreviation != null) {
+      map['abbreviation'] = Variable<String>(abbreviation);
+    }
+    map['kind'] = Variable<String>(kind);
+    if (!nullToAbsent || clef != null) {
+      map['clef'] = Variable<String>(clef);
+    }
+    map['transpose_semitones'] = Variable<int>(transposeSemitones);
+    map['staff_count'] = Variable<int>(staffCount);
+    if (!nullToAbsent || tuning != null) {
+      map['tuning'] = Variable<String>(tuning);
+    }
+    if (!nullToAbsent || capo != null) {
+      map['capo'] = Variable<int>(capo);
+    }
+    if (!nullToAbsent || midiProgram != null) {
+      map['midi_program'] = Variable<int>(midiProgram);
+    }
+    map['default_visible'] = Variable<bool>(defaultVisible);
+    if (!nullToAbsent || color != null) {
+      map['color'] = Variable<String>(color);
+    }
+    map['position'] = Variable<int>(position);
+    return map;
+  }
+
+  SongPartsCompanion toCompanion(bool nullToAbsent) {
+    return SongPartsCompanion(
+      originInstance: originInstance == null && nullToAbsent
+          ? const Value.absent()
+          : Value(originInstance),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      createdAt: createdAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdAt),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      syncedAt: syncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncedAt),
+      dirty: Value(dirty),
+      dirtyFields: dirtyFields == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dirtyFields),
+      deleted: Value(deleted),
+      id: Value(id),
+      songId: Value(songId),
+      versionId: versionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(versionId),
+      parentId: parentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentId),
+      name: Value(name),
+      abbreviation: abbreviation == null && nullToAbsent
+          ? const Value.absent()
+          : Value(abbreviation),
+      kind: Value(kind),
+      clef: clef == null && nullToAbsent ? const Value.absent() : Value(clef),
+      transposeSemitones: Value(transposeSemitones),
+      staffCount: Value(staffCount),
+      tuning: tuning == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tuning),
+      capo: capo == null && nullToAbsent ? const Value.absent() : Value(capo),
+      midiProgram: midiProgram == null && nullToAbsent
+          ? const Value.absent()
+          : Value(midiProgram),
+      defaultVisible: Value(defaultVisible),
+      color: color == null && nullToAbsent
+          ? const Value.absent()
+          : Value(color),
+      position: Value(position),
+    );
+  }
+
+  factory SongPart.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SongPart(
+      originInstance: serializer.fromJson<String?>(json['originInstance']),
+      userId: serializer.fromJson<String?>(json['userId']),
+      createdAt: serializer.fromJson<DateTime?>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      syncedAt: serializer.fromJson<DateTime?>(json['syncedAt']),
+      dirty: serializer.fromJson<bool>(json['dirty']),
+      dirtyFields: serializer.fromJson<String?>(json['dirtyFields']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      id: serializer.fromJson<String>(json['id']),
+      songId: serializer.fromJson<String>(json['songId']),
+      versionId: serializer.fromJson<String?>(json['versionId']),
+      parentId: serializer.fromJson<String?>(json['parentId']),
+      name: serializer.fromJson<String>(json['name']),
+      abbreviation: serializer.fromJson<String?>(json['abbreviation']),
+      kind: serializer.fromJson<String>(json['kind']),
+      clef: serializer.fromJson<String?>(json['clef']),
+      transposeSemitones: serializer.fromJson<int>(json['transposeSemitones']),
+      staffCount: serializer.fromJson<int>(json['staffCount']),
+      tuning: serializer.fromJson<String?>(json['tuning']),
+      capo: serializer.fromJson<int?>(json['capo']),
+      midiProgram: serializer.fromJson<int?>(json['midiProgram']),
+      defaultVisible: serializer.fromJson<bool>(json['defaultVisible']),
+      color: serializer.fromJson<String?>(json['color']),
+      position: serializer.fromJson<int>(json['position']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'originInstance': serializer.toJson<String?>(originInstance),
+      'userId': serializer.toJson<String?>(userId),
+      'createdAt': serializer.toJson<DateTime?>(createdAt),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'syncedAt': serializer.toJson<DateTime?>(syncedAt),
+      'dirty': serializer.toJson<bool>(dirty),
+      'dirtyFields': serializer.toJson<String?>(dirtyFields),
+      'deleted': serializer.toJson<bool>(deleted),
+      'id': serializer.toJson<String>(id),
+      'songId': serializer.toJson<String>(songId),
+      'versionId': serializer.toJson<String?>(versionId),
+      'parentId': serializer.toJson<String?>(parentId),
+      'name': serializer.toJson<String>(name),
+      'abbreviation': serializer.toJson<String?>(abbreviation),
+      'kind': serializer.toJson<String>(kind),
+      'clef': serializer.toJson<String?>(clef),
+      'transposeSemitones': serializer.toJson<int>(transposeSemitones),
+      'staffCount': serializer.toJson<int>(staffCount),
+      'tuning': serializer.toJson<String?>(tuning),
+      'capo': serializer.toJson<int?>(capo),
+      'midiProgram': serializer.toJson<int?>(midiProgram),
+      'defaultVisible': serializer.toJson<bool>(defaultVisible),
+      'color': serializer.toJson<String?>(color),
+      'position': serializer.toJson<int>(position),
+    };
+  }
+
+  SongPart copyWith({
+    Value<String?> originInstance = const Value.absent(),
+    Value<String?> userId = const Value.absent(),
+    Value<DateTime?> createdAt = const Value.absent(),
+    Value<DateTime?> updatedAt = const Value.absent(),
+    Value<DateTime?> syncedAt = const Value.absent(),
+    bool? dirty,
+    Value<String?> dirtyFields = const Value.absent(),
+    bool? deleted,
+    String? id,
+    String? songId,
+    Value<String?> versionId = const Value.absent(),
+    Value<String?> parentId = const Value.absent(),
+    String? name,
+    Value<String?> abbreviation = const Value.absent(),
+    String? kind,
+    Value<String?> clef = const Value.absent(),
+    int? transposeSemitones,
+    int? staffCount,
+    Value<String?> tuning = const Value.absent(),
+    Value<int?> capo = const Value.absent(),
+    Value<int?> midiProgram = const Value.absent(),
+    bool? defaultVisible,
+    Value<String?> color = const Value.absent(),
+    int? position,
+  }) => SongPart(
+    originInstance: originInstance.present
+        ? originInstance.value
+        : this.originInstance,
+    userId: userId.present ? userId.value : this.userId,
+    createdAt: createdAt.present ? createdAt.value : this.createdAt,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    syncedAt: syncedAt.present ? syncedAt.value : this.syncedAt,
+    dirty: dirty ?? this.dirty,
+    dirtyFields: dirtyFields.present ? dirtyFields.value : this.dirtyFields,
+    deleted: deleted ?? this.deleted,
+    id: id ?? this.id,
+    songId: songId ?? this.songId,
+    versionId: versionId.present ? versionId.value : this.versionId,
+    parentId: parentId.present ? parentId.value : this.parentId,
+    name: name ?? this.name,
+    abbreviation: abbreviation.present ? abbreviation.value : this.abbreviation,
+    kind: kind ?? this.kind,
+    clef: clef.present ? clef.value : this.clef,
+    transposeSemitones: transposeSemitones ?? this.transposeSemitones,
+    staffCount: staffCount ?? this.staffCount,
+    tuning: tuning.present ? tuning.value : this.tuning,
+    capo: capo.present ? capo.value : this.capo,
+    midiProgram: midiProgram.present ? midiProgram.value : this.midiProgram,
+    defaultVisible: defaultVisible ?? this.defaultVisible,
+    color: color.present ? color.value : this.color,
+    position: position ?? this.position,
+  );
+  SongPart copyWithCompanion(SongPartsCompanion data) {
+    return SongPart(
+      originInstance: data.originInstance.present
+          ? data.originInstance.value
+          : this.originInstance,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      syncedAt: data.syncedAt.present ? data.syncedAt.value : this.syncedAt,
+      dirty: data.dirty.present ? data.dirty.value : this.dirty,
+      dirtyFields: data.dirtyFields.present
+          ? data.dirtyFields.value
+          : this.dirtyFields,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      id: data.id.present ? data.id.value : this.id,
+      songId: data.songId.present ? data.songId.value : this.songId,
+      versionId: data.versionId.present ? data.versionId.value : this.versionId,
+      parentId: data.parentId.present ? data.parentId.value : this.parentId,
+      name: data.name.present ? data.name.value : this.name,
+      abbreviation: data.abbreviation.present
+          ? data.abbreviation.value
+          : this.abbreviation,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      clef: data.clef.present ? data.clef.value : this.clef,
+      transposeSemitones: data.transposeSemitones.present
+          ? data.transposeSemitones.value
+          : this.transposeSemitones,
+      staffCount: data.staffCount.present
+          ? data.staffCount.value
+          : this.staffCount,
+      tuning: data.tuning.present ? data.tuning.value : this.tuning,
+      capo: data.capo.present ? data.capo.value : this.capo,
+      midiProgram: data.midiProgram.present
+          ? data.midiProgram.value
+          : this.midiProgram,
+      defaultVisible: data.defaultVisible.present
+          ? data.defaultVisible.value
+          : this.defaultVisible,
+      color: data.color.present ? data.color.value : this.color,
+      position: data.position.present ? data.position.value : this.position,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SongPart(')
+          ..write('originInstance: $originInstance, ')
+          ..write('userId: $userId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncedAt: $syncedAt, ')
+          ..write('dirty: $dirty, ')
+          ..write('dirtyFields: $dirtyFields, ')
+          ..write('deleted: $deleted, ')
+          ..write('id: $id, ')
+          ..write('songId: $songId, ')
+          ..write('versionId: $versionId, ')
+          ..write('parentId: $parentId, ')
+          ..write('name: $name, ')
+          ..write('abbreviation: $abbreviation, ')
+          ..write('kind: $kind, ')
+          ..write('clef: $clef, ')
+          ..write('transposeSemitones: $transposeSemitones, ')
+          ..write('staffCount: $staffCount, ')
+          ..write('tuning: $tuning, ')
+          ..write('capo: $capo, ')
+          ..write('midiProgram: $midiProgram, ')
+          ..write('defaultVisible: $defaultVisible, ')
+          ..write('color: $color, ')
+          ..write('position: $position')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    originInstance,
+    userId,
+    createdAt,
+    updatedAt,
+    syncedAt,
+    dirty,
+    dirtyFields,
+    deleted,
+    id,
+    songId,
+    versionId,
+    parentId,
+    name,
+    abbreviation,
+    kind,
+    clef,
+    transposeSemitones,
+    staffCount,
+    tuning,
+    capo,
+    midiProgram,
+    defaultVisible,
+    color,
+    position,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SongPart &&
+          other.originInstance == this.originInstance &&
+          other.userId == this.userId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.syncedAt == this.syncedAt &&
+          other.dirty == this.dirty &&
+          other.dirtyFields == this.dirtyFields &&
+          other.deleted == this.deleted &&
+          other.id == this.id &&
+          other.songId == this.songId &&
+          other.versionId == this.versionId &&
+          other.parentId == this.parentId &&
+          other.name == this.name &&
+          other.abbreviation == this.abbreviation &&
+          other.kind == this.kind &&
+          other.clef == this.clef &&
+          other.transposeSemitones == this.transposeSemitones &&
+          other.staffCount == this.staffCount &&
+          other.tuning == this.tuning &&
+          other.capo == this.capo &&
+          other.midiProgram == this.midiProgram &&
+          other.defaultVisible == this.defaultVisible &&
+          other.color == this.color &&
+          other.position == this.position);
+}
+
+class SongPartsCompanion extends UpdateCompanion<SongPart> {
+  final Value<String?> originInstance;
+  final Value<String?> userId;
+  final Value<DateTime?> createdAt;
+  final Value<DateTime?> updatedAt;
+  final Value<DateTime?> syncedAt;
+  final Value<bool> dirty;
+  final Value<String?> dirtyFields;
+  final Value<bool> deleted;
+  final Value<String> id;
+  final Value<String> songId;
+  final Value<String?> versionId;
+  final Value<String?> parentId;
+  final Value<String> name;
+  final Value<String?> abbreviation;
+  final Value<String> kind;
+  final Value<String?> clef;
+  final Value<int> transposeSemitones;
+  final Value<int> staffCount;
+  final Value<String?> tuning;
+  final Value<int?> capo;
+  final Value<int?> midiProgram;
+  final Value<bool> defaultVisible;
+  final Value<String?> color;
+  final Value<int> position;
+  final Value<int> rowid;
+  const SongPartsCompanion({
+    this.originInstance = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.syncedAt = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.dirtyFields = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.id = const Value.absent(),
+    this.songId = const Value.absent(),
+    this.versionId = const Value.absent(),
+    this.parentId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.abbreviation = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.clef = const Value.absent(),
+    this.transposeSemitones = const Value.absent(),
+    this.staffCount = const Value.absent(),
+    this.tuning = const Value.absent(),
+    this.capo = const Value.absent(),
+    this.midiProgram = const Value.absent(),
+    this.defaultVisible = const Value.absent(),
+    this.color = const Value.absent(),
+    this.position = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SongPartsCompanion.insert({
+    this.originInstance = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.syncedAt = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.dirtyFields = const Value.absent(),
+    this.deleted = const Value.absent(),
+    required String id,
+    required String songId,
+    this.versionId = const Value.absent(),
+    this.parentId = const Value.absent(),
+    required String name,
+    this.abbreviation = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.clef = const Value.absent(),
+    this.transposeSemitones = const Value.absent(),
+    this.staffCount = const Value.absent(),
+    this.tuning = const Value.absent(),
+    this.capo = const Value.absent(),
+    this.midiProgram = const Value.absent(),
+    this.defaultVisible = const Value.absent(),
+    this.color = const Value.absent(),
+    this.position = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       songId = Value(songId),
+       name = Value(name);
+  static Insertable<SongPart> custom({
+    Expression<String>? originInstance,
+    Expression<String>? userId,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? syncedAt,
+    Expression<bool>? dirty,
+    Expression<String>? dirtyFields,
+    Expression<bool>? deleted,
+    Expression<String>? id,
+    Expression<String>? songId,
+    Expression<String>? versionId,
+    Expression<String>? parentId,
+    Expression<String>? name,
+    Expression<String>? abbreviation,
+    Expression<String>? kind,
+    Expression<String>? clef,
+    Expression<int>? transposeSemitones,
+    Expression<int>? staffCount,
+    Expression<String>? tuning,
+    Expression<int>? capo,
+    Expression<int>? midiProgram,
+    Expression<bool>? defaultVisible,
+    Expression<String>? color,
+    Expression<int>? position,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (originInstance != null) 'origin_instance': originInstance,
+      if (userId != null) 'user_id': userId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (syncedAt != null) 'synced_at': syncedAt,
+      if (dirty != null) 'dirty': dirty,
+      if (dirtyFields != null) 'dirty_fields': dirtyFields,
+      if (deleted != null) 'deleted': deleted,
+      if (id != null) 'id': id,
+      if (songId != null) 'song_id': songId,
+      if (versionId != null) 'version_id': versionId,
+      if (parentId != null) 'parent_id': parentId,
+      if (name != null) 'name': name,
+      if (abbreviation != null) 'abbreviation': abbreviation,
+      if (kind != null) 'kind': kind,
+      if (clef != null) 'clef': clef,
+      if (transposeSemitones != null) 'transpose_semitones': transposeSemitones,
+      if (staffCount != null) 'staff_count': staffCount,
+      if (tuning != null) 'tuning': tuning,
+      if (capo != null) 'capo': capo,
+      if (midiProgram != null) 'midi_program': midiProgram,
+      if (defaultVisible != null) 'default_visible': defaultVisible,
+      if (color != null) 'color': color,
+      if (position != null) 'position': position,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SongPartsCompanion copyWith({
+    Value<String?>? originInstance,
+    Value<String?>? userId,
+    Value<DateTime?>? createdAt,
+    Value<DateTime?>? updatedAt,
+    Value<DateTime?>? syncedAt,
+    Value<bool>? dirty,
+    Value<String?>? dirtyFields,
+    Value<bool>? deleted,
+    Value<String>? id,
+    Value<String>? songId,
+    Value<String?>? versionId,
+    Value<String?>? parentId,
+    Value<String>? name,
+    Value<String?>? abbreviation,
+    Value<String>? kind,
+    Value<String?>? clef,
+    Value<int>? transposeSemitones,
+    Value<int>? staffCount,
+    Value<String?>? tuning,
+    Value<int?>? capo,
+    Value<int?>? midiProgram,
+    Value<bool>? defaultVisible,
+    Value<String?>? color,
+    Value<int>? position,
+    Value<int>? rowid,
+  }) {
+    return SongPartsCompanion(
+      originInstance: originInstance ?? this.originInstance,
+      userId: userId ?? this.userId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      syncedAt: syncedAt ?? this.syncedAt,
+      dirty: dirty ?? this.dirty,
+      dirtyFields: dirtyFields ?? this.dirtyFields,
+      deleted: deleted ?? this.deleted,
+      id: id ?? this.id,
+      songId: songId ?? this.songId,
+      versionId: versionId ?? this.versionId,
+      parentId: parentId ?? this.parentId,
+      name: name ?? this.name,
+      abbreviation: abbreviation ?? this.abbreviation,
+      kind: kind ?? this.kind,
+      clef: clef ?? this.clef,
+      transposeSemitones: transposeSemitones ?? this.transposeSemitones,
+      staffCount: staffCount ?? this.staffCount,
+      tuning: tuning ?? this.tuning,
+      capo: capo ?? this.capo,
+      midiProgram: midiProgram ?? this.midiProgram,
+      defaultVisible: defaultVisible ?? this.defaultVisible,
+      color: color ?? this.color,
+      position: position ?? this.position,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (originInstance.present) {
+      map['origin_instance'] = Variable<String>(originInstance.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (syncedAt.present) {
+      map['synced_at'] = Variable<DateTime>(syncedAt.value);
+    }
+    if (dirty.present) {
+      map['dirty'] = Variable<bool>(dirty.value);
+    }
+    if (dirtyFields.present) {
+      map['dirty_fields'] = Variable<String>(dirtyFields.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (songId.present) {
+      map['song_id'] = Variable<String>(songId.value);
+    }
+    if (versionId.present) {
+      map['version_id'] = Variable<String>(versionId.value);
+    }
+    if (parentId.present) {
+      map['parent_id'] = Variable<String>(parentId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (abbreviation.present) {
+      map['abbreviation'] = Variable<String>(abbreviation.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (clef.present) {
+      map['clef'] = Variable<String>(clef.value);
+    }
+    if (transposeSemitones.present) {
+      map['transpose_semitones'] = Variable<int>(transposeSemitones.value);
+    }
+    if (staffCount.present) {
+      map['staff_count'] = Variable<int>(staffCount.value);
+    }
+    if (tuning.present) {
+      map['tuning'] = Variable<String>(tuning.value);
+    }
+    if (capo.present) {
+      map['capo'] = Variable<int>(capo.value);
+    }
+    if (midiProgram.present) {
+      map['midi_program'] = Variable<int>(midiProgram.value);
+    }
+    if (defaultVisible.present) {
+      map['default_visible'] = Variable<bool>(defaultVisible.value);
+    }
+    if (color.present) {
+      map['color'] = Variable<String>(color.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SongPartsCompanion(')
+          ..write('originInstance: $originInstance, ')
+          ..write('userId: $userId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncedAt: $syncedAt, ')
+          ..write('dirty: $dirty, ')
+          ..write('dirtyFields: $dirtyFields, ')
+          ..write('deleted: $deleted, ')
+          ..write('id: $id, ')
+          ..write('songId: $songId, ')
+          ..write('versionId: $versionId, ')
+          ..write('parentId: $parentId, ')
+          ..write('name: $name, ')
+          ..write('abbreviation: $abbreviation, ')
+          ..write('kind: $kind, ')
+          ..write('clef: $clef, ')
+          ..write('transposeSemitones: $transposeSemitones, ')
+          ..write('staffCount: $staffCount, ')
+          ..write('tuning: $tuning, ')
+          ..write('capo: $capo, ')
+          ..write('midiProgram: $midiProgram, ')
+          ..write('defaultVisible: $defaultVisible, ')
+          ..write('color: $color, ')
           ..write('position: $position, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -23167,6 +24681,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $SongVoicesTable songVoices = $SongVoicesTable(this);
+  late final $SongPartsTable songParts = $SongPartsTable(this);
   late final $SongCommentsTable songComments = $SongCommentsTable(this);
   late final $TagsTable tags = $TagsTable(this);
   late final $SongTagsTable songTags = $SongTagsTable(this);
@@ -23209,6 +24724,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     songSections,
     songAttachments,
     songVoices,
+    songParts,
     songComments,
     tags,
     songTags,
@@ -23259,6 +24775,8 @@ typedef $$SongsTableCreateCompanionBuilder =
       Value<int?> difficulty,
       Value<int?> durationSeconds,
       Value<String> bodyChordPro,
+      Value<String?> scoreDoc,
+      Value<int?> scoreFormatVersion,
       Value<String> masteryLevel,
       Value<bool> isFavorite,
       Value<bool> isArchived,
@@ -23289,6 +24807,8 @@ typedef $$SongsTableUpdateCompanionBuilder =
       Value<int?> difficulty,
       Value<int?> durationSeconds,
       Value<String> bodyChordPro,
+      Value<String?> scoreDoc,
+      Value<int?> scoreFormatVersion,
       Value<String> masteryLevel,
       Value<bool> isFavorite,
       Value<bool> isArchived,
@@ -23415,6 +24935,16 @@ class $$SongsTableFilterComposer extends Composer<_$AppDatabase, $SongsTable> {
 
   ColumnFilters<String> get bodyChordPro => $composableBuilder(
     column: $table.bodyChordPro,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scoreDoc => $composableBuilder(
+    column: $table.scoreDoc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get scoreFormatVersion => $composableBuilder(
+    column: $table.scoreFormatVersion,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -23558,6 +25088,16 @@ class $$SongsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get scoreDoc => $composableBuilder(
+    column: $table.scoreDoc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get scoreFormatVersion => $composableBuilder(
+    column: $table.scoreFormatVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get masteryLevel => $composableBuilder(
     column: $table.masteryLevel,
     builder: (column) => ColumnOrderings(column),
@@ -23666,6 +25206,14 @@ class $$SongsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get scoreDoc =>
+      $composableBuilder(column: $table.scoreDoc, builder: (column) => column);
+
+  GeneratedColumn<int> get scoreFormatVersion => $composableBuilder(
+    column: $table.scoreFormatVersion,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get masteryLevel => $composableBuilder(
     column: $table.masteryLevel,
     builder: (column) => column,
@@ -23733,6 +25281,8 @@ class $$SongsTableTableManager
                 Value<int?> difficulty = const Value.absent(),
                 Value<int?> durationSeconds = const Value.absent(),
                 Value<String> bodyChordPro = const Value.absent(),
+                Value<String?> scoreDoc = const Value.absent(),
+                Value<int?> scoreFormatVersion = const Value.absent(),
                 Value<String> masteryLevel = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
@@ -23761,6 +25311,8 @@ class $$SongsTableTableManager
                 difficulty: difficulty,
                 durationSeconds: durationSeconds,
                 bodyChordPro: bodyChordPro,
+                scoreDoc: scoreDoc,
+                scoreFormatVersion: scoreFormatVersion,
                 masteryLevel: masteryLevel,
                 isFavorite: isFavorite,
                 isArchived: isArchived,
@@ -23791,6 +25343,8 @@ class $$SongsTableTableManager
                 Value<int?> difficulty = const Value.absent(),
                 Value<int?> durationSeconds = const Value.absent(),
                 Value<String> bodyChordPro = const Value.absent(),
+                Value<String?> scoreDoc = const Value.absent(),
+                Value<int?> scoreFormatVersion = const Value.absent(),
                 Value<String> masteryLevel = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
@@ -23819,6 +25373,8 @@ class $$SongsTableTableManager
                 difficulty: difficulty,
                 durationSeconds: durationSeconds,
                 bodyChordPro: bodyChordPro,
+                scoreDoc: scoreDoc,
+                scoreFormatVersion: scoreFormatVersion,
                 masteryLevel: masteryLevel,
                 isFavorite: isFavorite,
                 isArchived: isArchived,
@@ -23862,6 +25418,8 @@ typedef $$SongVersionsTableCreateCompanionBuilder =
       Value<String?> songKey,
       Value<int?> bpm,
       Value<String> bodyChordPro,
+      Value<String?> scoreDoc,
+      Value<int?> scoreFormatVersion,
       Value<bool> isActive,
       Value<int> rowid,
     });
@@ -23881,6 +25439,8 @@ typedef $$SongVersionsTableUpdateCompanionBuilder =
       Value<String?> songKey,
       Value<int?> bpm,
       Value<String> bodyChordPro,
+      Value<String?> scoreDoc,
+      Value<int?> scoreFormatVersion,
       Value<bool> isActive,
       Value<int> rowid,
     });
@@ -23961,6 +25521,16 @@ class $$SongVersionsTableFilterComposer
 
   ColumnFilters<String> get bodyChordPro => $composableBuilder(
     column: $table.bodyChordPro,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scoreDoc => $composableBuilder(
+    column: $table.scoreDoc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get scoreFormatVersion => $composableBuilder(
+    column: $table.scoreFormatVersion,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -24049,6 +25619,16 @@ class $$SongVersionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get scoreDoc => $composableBuilder(
+    column: $table.scoreDoc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get scoreFormatVersion => $composableBuilder(
+    column: $table.scoreFormatVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isActive => $composableBuilder(
     column: $table.isActive,
     builder: (column) => ColumnOrderings(column),
@@ -24112,6 +25692,14 @@ class $$SongVersionsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get scoreDoc =>
+      $composableBuilder(column: $table.scoreDoc, builder: (column) => column);
+
+  GeneratedColumn<int> get scoreFormatVersion => $composableBuilder(
+    column: $table.scoreFormatVersion,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get isActive =>
       $composableBuilder(column: $table.isActive, builder: (column) => column);
 }
@@ -24161,6 +25749,8 @@ class $$SongVersionsTableTableManager
                 Value<String?> songKey = const Value.absent(),
                 Value<int?> bpm = const Value.absent(),
                 Value<String> bodyChordPro = const Value.absent(),
+                Value<String?> scoreDoc = const Value.absent(),
+                Value<int?> scoreFormatVersion = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SongVersionsCompanion(
@@ -24178,6 +25768,8 @@ class $$SongVersionsTableTableManager
                 songKey: songKey,
                 bpm: bpm,
                 bodyChordPro: bodyChordPro,
+                scoreDoc: scoreDoc,
+                scoreFormatVersion: scoreFormatVersion,
                 isActive: isActive,
                 rowid: rowid,
               ),
@@ -24197,6 +25789,8 @@ class $$SongVersionsTableTableManager
                 Value<String?> songKey = const Value.absent(),
                 Value<int?> bpm = const Value.absent(),
                 Value<String> bodyChordPro = const Value.absent(),
+                Value<String?> scoreDoc = const Value.absent(),
+                Value<int?> scoreFormatVersion = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SongVersionsCompanion.insert(
@@ -24214,6 +25808,8 @@ class $$SongVersionsTableTableManager
                 songKey: songKey,
                 bpm: bpm,
                 bodyChordPro: bodyChordPro,
+                scoreDoc: scoreDoc,
+                scoreFormatVersion: scoreFormatVersion,
                 isActive: isActive,
                 rowid: rowid,
               ),
@@ -25408,6 +27004,575 @@ typedef $$SongVoicesTableProcessedTableManager =
       $$SongVoicesTableUpdateCompanionBuilder,
       (SongVoice, BaseReferences<_$AppDatabase, $SongVoicesTable, SongVoice>),
       SongVoice,
+      PrefetchHooks Function()
+    >;
+typedef $$SongPartsTableCreateCompanionBuilder =
+    SongPartsCompanion Function({
+      Value<String?> originInstance,
+      Value<String?> userId,
+      Value<DateTime?> createdAt,
+      Value<DateTime?> updatedAt,
+      Value<DateTime?> syncedAt,
+      Value<bool> dirty,
+      Value<String?> dirtyFields,
+      Value<bool> deleted,
+      required String id,
+      required String songId,
+      Value<String?> versionId,
+      Value<String?> parentId,
+      required String name,
+      Value<String?> abbreviation,
+      Value<String> kind,
+      Value<String?> clef,
+      Value<int> transposeSemitones,
+      Value<int> staffCount,
+      Value<String?> tuning,
+      Value<int?> capo,
+      Value<int?> midiProgram,
+      Value<bool> defaultVisible,
+      Value<String?> color,
+      Value<int> position,
+      Value<int> rowid,
+    });
+typedef $$SongPartsTableUpdateCompanionBuilder =
+    SongPartsCompanion Function({
+      Value<String?> originInstance,
+      Value<String?> userId,
+      Value<DateTime?> createdAt,
+      Value<DateTime?> updatedAt,
+      Value<DateTime?> syncedAt,
+      Value<bool> dirty,
+      Value<String?> dirtyFields,
+      Value<bool> deleted,
+      Value<String> id,
+      Value<String> songId,
+      Value<String?> versionId,
+      Value<String?> parentId,
+      Value<String> name,
+      Value<String?> abbreviation,
+      Value<String> kind,
+      Value<String?> clef,
+      Value<int> transposeSemitones,
+      Value<int> staffCount,
+      Value<String?> tuning,
+      Value<int?> capo,
+      Value<int?> midiProgram,
+      Value<bool> defaultVisible,
+      Value<String?> color,
+      Value<int> position,
+      Value<int> rowid,
+    });
+
+class $$SongPartsTableFilterComposer
+    extends Composer<_$AppDatabase, $SongPartsTable> {
+  $$SongPartsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get originInstance => $composableBuilder(
+    column: $table.originInstance,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dirtyFields => $composableBuilder(
+    column: $table.dirtyFields,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get songId => $composableBuilder(
+    column: $table.songId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get versionId => $composableBuilder(
+    column: $table.versionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get parentId => $composableBuilder(
+    column: $table.parentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get abbreviation => $composableBuilder(
+    column: $table.abbreviation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get clef => $composableBuilder(
+    column: $table.clef,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get transposeSemitones => $composableBuilder(
+    column: $table.transposeSemitones,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get staffCount => $composableBuilder(
+    column: $table.staffCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tuning => $composableBuilder(
+    column: $table.tuning,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get capo => $composableBuilder(
+    column: $table.capo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get midiProgram => $composableBuilder(
+    column: $table.midiProgram,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get defaultVisible => $composableBuilder(
+    column: $table.defaultVisible,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SongPartsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SongPartsTable> {
+  $$SongPartsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get originInstance => $composableBuilder(
+    column: $table.originInstance,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dirtyFields => $composableBuilder(
+    column: $table.dirtyFields,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get songId => $composableBuilder(
+    column: $table.songId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get versionId => $composableBuilder(
+    column: $table.versionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get parentId => $composableBuilder(
+    column: $table.parentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get abbreviation => $composableBuilder(
+    column: $table.abbreviation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get clef => $composableBuilder(
+    column: $table.clef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get transposeSemitones => $composableBuilder(
+    column: $table.transposeSemitones,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get staffCount => $composableBuilder(
+    column: $table.staffCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tuning => $composableBuilder(
+    column: $table.tuning,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get capo => $composableBuilder(
+    column: $table.capo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get midiProgram => $composableBuilder(
+    column: $table.midiProgram,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get defaultVisible => $composableBuilder(
+    column: $table.defaultVisible,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SongPartsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SongPartsTable> {
+  $$SongPartsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get originInstance => $composableBuilder(
+    column: $table.originInstance,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get syncedAt =>
+      $composableBuilder(column: $table.syncedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get dirty =>
+      $composableBuilder(column: $table.dirty, builder: (column) => column);
+
+  GeneratedColumn<String> get dirtyFields => $composableBuilder(
+    column: $table.dirtyFields,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get songId =>
+      $composableBuilder(column: $table.songId, builder: (column) => column);
+
+  GeneratedColumn<String> get versionId =>
+      $composableBuilder(column: $table.versionId, builder: (column) => column);
+
+  GeneratedColumn<String> get parentId =>
+      $composableBuilder(column: $table.parentId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get abbreviation => $composableBuilder(
+    column: $table.abbreviation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get clef =>
+      $composableBuilder(column: $table.clef, builder: (column) => column);
+
+  GeneratedColumn<int> get transposeSemitones => $composableBuilder(
+    column: $table.transposeSemitones,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get staffCount => $composableBuilder(
+    column: $table.staffCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get tuning =>
+      $composableBuilder(column: $table.tuning, builder: (column) => column);
+
+  GeneratedColumn<int> get capo =>
+      $composableBuilder(column: $table.capo, builder: (column) => column);
+
+  GeneratedColumn<int> get midiProgram => $composableBuilder(
+    column: $table.midiProgram,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get defaultVisible => $composableBuilder(
+    column: $table.defaultVisible,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+}
+
+class $$SongPartsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SongPartsTable,
+          SongPart,
+          $$SongPartsTableFilterComposer,
+          $$SongPartsTableOrderingComposer,
+          $$SongPartsTableAnnotationComposer,
+          $$SongPartsTableCreateCompanionBuilder,
+          $$SongPartsTableUpdateCompanionBuilder,
+          (SongPart, BaseReferences<_$AppDatabase, $SongPartsTable, SongPart>),
+          SongPart,
+          PrefetchHooks Function()
+        > {
+  $$SongPartsTableTableManager(_$AppDatabase db, $SongPartsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SongPartsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SongPartsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SongPartsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String?> originInstance = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<DateTime?> syncedAt = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<String?> dirtyFields = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> songId = const Value.absent(),
+                Value<String?> versionId = const Value.absent(),
+                Value<String?> parentId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> abbreviation = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String?> clef = const Value.absent(),
+                Value<int> transposeSemitones = const Value.absent(),
+                Value<int> staffCount = const Value.absent(),
+                Value<String?> tuning = const Value.absent(),
+                Value<int?> capo = const Value.absent(),
+                Value<int?> midiProgram = const Value.absent(),
+                Value<bool> defaultVisible = const Value.absent(),
+                Value<String?> color = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SongPartsCompanion(
+                originInstance: originInstance,
+                userId: userId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                syncedAt: syncedAt,
+                dirty: dirty,
+                dirtyFields: dirtyFields,
+                deleted: deleted,
+                id: id,
+                songId: songId,
+                versionId: versionId,
+                parentId: parentId,
+                name: name,
+                abbreviation: abbreviation,
+                kind: kind,
+                clef: clef,
+                transposeSemitones: transposeSemitones,
+                staffCount: staffCount,
+                tuning: tuning,
+                capo: capo,
+                midiProgram: midiProgram,
+                defaultVisible: defaultVisible,
+                color: color,
+                position: position,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String?> originInstance = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<DateTime?> syncedAt = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<String?> dirtyFields = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                required String id,
+                required String songId,
+                Value<String?> versionId = const Value.absent(),
+                Value<String?> parentId = const Value.absent(),
+                required String name,
+                Value<String?> abbreviation = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String?> clef = const Value.absent(),
+                Value<int> transposeSemitones = const Value.absent(),
+                Value<int> staffCount = const Value.absent(),
+                Value<String?> tuning = const Value.absent(),
+                Value<int?> capo = const Value.absent(),
+                Value<int?> midiProgram = const Value.absent(),
+                Value<bool> defaultVisible = const Value.absent(),
+                Value<String?> color = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SongPartsCompanion.insert(
+                originInstance: originInstance,
+                userId: userId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                syncedAt: syncedAt,
+                dirty: dirty,
+                dirtyFields: dirtyFields,
+                deleted: deleted,
+                id: id,
+                songId: songId,
+                versionId: versionId,
+                parentId: parentId,
+                name: name,
+                abbreviation: abbreviation,
+                kind: kind,
+                clef: clef,
+                transposeSemitones: transposeSemitones,
+                staffCount: staffCount,
+                tuning: tuning,
+                capo: capo,
+                midiProgram: midiProgram,
+                defaultVisible: defaultVisible,
+                color: color,
+                position: position,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SongPartsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SongPartsTable,
+      SongPart,
+      $$SongPartsTableFilterComposer,
+      $$SongPartsTableOrderingComposer,
+      $$SongPartsTableAnnotationComposer,
+      $$SongPartsTableCreateCompanionBuilder,
+      $$SongPartsTableUpdateCompanionBuilder,
+      (SongPart, BaseReferences<_$AppDatabase, $SongPartsTable, SongPart>),
+      SongPart,
       PrefetchHooks Function()
     >;
 typedef $$SongCommentsTableCreateCompanionBuilder =
@@ -33904,6 +36069,8 @@ class $AppDatabaseManager {
       $$SongAttachmentsTableTableManager(_db, _db.songAttachments);
   $$SongVoicesTableTableManager get songVoices =>
       $$SongVoicesTableTableManager(_db, _db.songVoices);
+  $$SongPartsTableTableManager get songParts =>
+      $$SongPartsTableTableManager(_db, _db.songParts);
   $$SongCommentsTableTableManager get songComments =>
       $$SongCommentsTableTableManager(_db, _db.songComments);
   $$TagsTableTableManager get tags => $$TagsTableTableManager(_db, _db.tags);

@@ -1,9 +1,11 @@
 import 'package:drift/drift.dart';
 
+import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/utils/ids.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/library_backup.dart';
 import 'package:songsetcentral/features/songs/data/song_io.dart';
+import 'package:songsetcentral/features/songs/data/song_score_parts.dart';
 
 /// Offline-first data access for songs and their related rows (sections,
 /// versions, attachments, tags). All writes stamp the [SyncColumns] bookkeeping
@@ -416,6 +418,75 @@ class SongRepository {
         dirty: const Value(true),
       ));
     });
+  }
+
+  // ---- SongScore (§5A canonical model) ----
+
+  /// Decodes the stored `scoreDoc` for [songId], or null if the song is
+  /// chord-only (no score) or unreadable.
+  Future<SongScore?> loadSongScore(String songId) async {
+    final song = await getSong(songId);
+    final doc = song?.scoreDoc;
+    if (doc == null || doc.isEmpty) return null;
+    try {
+      return decodeSongScore(doc);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Persists [score] for [songId]: stores the serialized doc on the song and
+  /// rebuilds the denormalized `song_parts` mirror, in one transaction. The
+  /// parts mirror is fully replaced (it's derived, not user-authored).
+  Future<void> saveSongScore(String songId, SongScore score) async {
+    final now = DateTime.now();
+    await _db.transaction(() async {
+      await (_db.update(_db.songs)..where((t) => t.id.equals(songId))).write(
+        SongsCompanion(
+          scoreDoc: Value(encodeSongScore(score)),
+          scoreFormatVersion: const Value(songScoreFormatVersion),
+          updatedAt: Value(now),
+          dirty: const Value(true),
+        ),
+      );
+      await (_db.delete(_db.songParts)..where((t) => t.songId.equals(songId)))
+          .go();
+      for (final r in songScoreToPartRows(songId, score)) {
+        await _db.into(_db.songParts).insert(SongPartsCompanion.insert(
+              id: r.id,
+              songId: r.songId,
+              versionId: Value(r.versionId),
+              parentId: Value(r.parentId),
+              name: r.name,
+              abbreviation: Value(r.abbreviation),
+              kind: Value(r.kind),
+              clef: Value(r.clef),
+              transposeSemitones: Value(r.transposeSemitones),
+              staffCount: Value(r.staffCount),
+              tuning: Value(r.tuning),
+              capo: Value(r.capo),
+              midiProgram: Value(r.midiProgram),
+              defaultVisible: Value(r.defaultVisible),
+              color: Value(r.color),
+              position: Value(r.position),
+              createdAt: Value(now),
+              updatedAt: Value(now),
+              dirty: const Value(true),
+            ));
+      }
+    });
+  }
+
+  /// Watches the denormalized part rows for [songId] (for list/toggle UI),
+  /// ordered by position.
+  Stream<List<SongPart>> watchSongParts(String songId) {
+    return (_db.select(_db.songParts)
+          ..where((t) => t.songId.equals(songId) & t.deleted.equals(false))
+          ..orderBy([
+            (t) => OrderingTerm(expression: t.position),
+            (t) => OrderingTerm(expression: t.name),
+          ]))
+        .watch();
   }
 
   // ---- Comments ----

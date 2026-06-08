@@ -339,14 +339,20 @@ schema is frozen.
       12 tests). Legacy `.gp3/4/5` binary + GP6 `.gpx` (BCFZ) detected but **deferred**
       (need real sample files / binary readers).
 - [ ] Exporters `SongScore →` MusicXML and `→` Guitar Pro (with `nativeExt` replay)
-- [ ] Storage: `scoreDoc` on arrangements + `song_parts` table + migration from
-      `bodyChordPro` (`song_voices` → `song_parts`)
+- [~] Storage: **`scoreDoc` on songs + versions ✅** + **`song_parts` mirror table
+      ✅** (schema v3, incremental `addColumn`/`createTable` migration; build_runner
+      ran). `SongRepository.saveSongScore`/`loadSongScore`/`watchSongParts` + a pure
+      `song_score_parts.dart` mapper (12 tests). `song_voices` still coexists for the
+      live choir-voices feature; folding it into `song_parts` + the lazy
+      `bodyChordPro`→`SongScore` migration on read are the remaining bits.
 - [~] Derived projections: **ChordPro ✅ (with inline tab passages for solos)** +
       **per-part tab ✅** from `SongScore` (`core/music/song_score_projection.dart`:
       `songScoreToChordPro` — header + chords-over-lyrics by beat + section labels,
       instrumental/solo sections of a fretted part render as `{sot}` tab blocks;
       `songScorePartToTab`; reuses `tab.dart` + `NoteDuration.quarterLength`; 12
-      tests). MIDI-from-`SongScore` still to do (the chord-block exporter exists).
+      tests). **MIDI ✅** (`core/music/song_score_midi.dart`: `songScoreToMidi` —
+      real pitches + durations, format-1 SMF, conductor track + one track per
+      visible part, per-part transpose, percussion→ch9; 6 tests).
 - [ ] View profiles: Chords · Guitar-Pro (staff+tab) · Classical staff — selectable
       per part/context
 - [ ] Verovio WASM integration: lazy per-part render surface **+ SVG-id hit-testing**
@@ -715,6 +721,26 @@ names/trademarks (no "powered by Ultimate Guitar" / implied partnership).
 ## 8. Current Status
 
 **Last updated:** 2026-06-07
+
+**`SongScore` MIDI projection + storage/migration ✅ (2026-06-08, session 18)**
+- **MIDI** `core/music/song_score_midi.dart` — `songScoreToMidi`: a format-1 SMF
+  with a conductor track (tempo + time sig) and one track per visible part, real
+  pitches with `quarterLength` durations, per-part transpose applied to the
+  sounding pitch, percussion parts routed to channel 9, `visibleParts` filter
+  (basis for "hear/solo/mute my part"). Verified by parsing back through the
+  existing `MidiFileInfo` reader. +6 tests.
+- **Storage** (schema **v3**): `scoreDoc` + `scoreFormatVersion` columns on
+  `songs` *and* `song_versions`, plus a new denormalized **`song_parts`** mirror
+  table (id/songId/versionId/parentId/name/kind/clef/transpose/tuning/capo/
+  midiProgram/defaultVisible/color/position + SyncColumns). Incremental migration
+  (sequential `addColumn` steps + `createTable`, tester data survives;
+  build_runner ran). `SongRepository.saveSongScore` (encode doc + rebuild the
+  mirror in a txn), `loadSongScore`, `watchSongParts`; pure
+  `features/songs/data/song_score_parts.dart` mapper (clef string / tuning CSV /
+  ordering). +12 tests (pure mapper + in-memory drift round-trip). `song_voices`
+  still coexists for the live choir feature.
+- `flutter analyze` clean, **442 tests** (+14). Next §5A: the Verovio (WASM)
+  notation render prototype.
 
 **Derived projections: `SongScore` → ChordPro + tab ✅ (2026-06-08, session 18)**
 - Skipped exporters per user; built the §5A "derived projections" item instead so

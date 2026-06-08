@@ -23,6 +23,7 @@ part 'app_database.g.dart';
     SongSections,
     SongAttachments,
     SongVoices,
+    SongParts,
     SongComments,
     Tags,
     SongTags,
@@ -54,7 +55,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -65,22 +66,24 @@ class AppDatabase extends _$AppDatabase {
           // v2: choir voices gained `parentId` (divisi: Bass 1 / Bass 2 grouped
           // under a "Bass" section). Add the column in place so tester data
           // survives.
-          if (from == 1 && to == 2) {
+          // Apply incremental steps in sequence so any starting point upgrades
+          // cleanly (tester data survives).
+          if (from <= 1) {
+            // v2: choir voices gained `parentId` (divisi: Bass 1 / Bass 2
+            // grouped under a "Bass" section).
             await m.addColumn(songVoices, songVoices.parentId);
-            return;
           }
-          // Pre-release fallback: no production data yet, so a full reset is
-          // acceptable for any other jump until v1.0 ships.
-          await _resetSchema(m);
+          if (from <= 2) {
+            // v3: canonical SongScore storage (§5A) — serialized `scoreDoc` on
+            // songs + versions, plus the denormalized `song_parts` mirror.
+            await m.addColumn(songs, songs.scoreDoc);
+            await m.addColumn(songs, songs.scoreFormatVersion);
+            await m.addColumn(songVersions, songVersions.scoreDoc);
+            await m.addColumn(songVersions, songVersions.scoreFormatVersion);
+            await m.createTable(songParts);
+          }
         },
       );
-
-  Future<void> _resetSchema(Migrator m) async {
-    for (final table in allTables) {
-      await m.deleteTable(table.actualTableName);
-    }
-    await m.createAll();
-  }
 }
 
 LazyDatabase _openConnection() {

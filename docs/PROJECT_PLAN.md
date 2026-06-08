@@ -355,7 +355,13 @@ schema is frozen.
       visible part, per-part transpose, percussion→ch9; 6 tests).
 - [ ] View profiles: Chords · Guitar-Pro (staff+tab) · Classical staff — selectable
       per part/context
-- [ ] Verovio WASM integration: lazy per-part render surface **+ SVG-id hit-testing**
+- [~] Verovio WASM integration: lazy per-part render surface **+ SVG-id hit-testing**
+      — **render feed + id mapping ✅** (`core/music/song_score_musicxml.dart`:
+      `songScoreToMusicXml` with stable per-note `xml:id`s, round-trips back through
+      the importer; `scoreElementId`/`parseScoreElementId`/`ScoreAddress.resolve`
+      decode a clicked SVG id back to the model event; 12 tests). The actual WASM
+      toolkit wiring + on-screen render/edit loop is **env-bound** (browser/device,
+      not CI-verifiable) — remaining.
 - [ ] Per-user/per-part view preference + context presets (band/choir/solo/"my part")
 - [ ] Part isolation wired into **practice + Stage/performance** + per-part playback;
       part/profile-aware PDF export
@@ -721,6 +727,25 @@ names/trademarks (no "powered by Ultimate Guitar" / implied partnership).
 ## 8. Current Status
 
 **Last updated:** 2026-06-07
+
+**Verovio prototype: MusicXML render feed + SVG-id hit-testing ✅ (2026-06-08, session 18)**
+- De-risks the two things §5A said the Verovio prototype must prove, in pure,
+  unit-testable code (the WASM render itself is env-bound — browser/device — and
+  remains, like the other deferred device-only work).
+- `core/music/song_score_musicxml.dart`: `songScoreToMusicXml(score,
+  {visibleParts})` emits a `score-partwise` render feed (work meta, attributes:
+  divisions/key/time/clef/transpose, notes/rests/chords, voices with `<backup>`,
+  durations type/dots/tuplet, ties, lyrics) — **not** the lossless export (that's
+  still deferred), just what Verovio needs to engrave. Each note gets a stable
+  `xml:id` via `scoreElementId(partIdx,measure,voice,event)`.
+- Hit-testing contract: `parseScoreElementId` decodes a clicked SVG element id
+  (tolerating the chord-member `_n` suffix and Verovio's prefix wrapping) back to
+  a `ScoreAddress`, and `ScoreAddress.resolve(score)` returns the live
+  `MusicEvent` (null if edited away) — the model-edit→re-render→click loop's
+  backbone.
+- +12 tests incl. a MusicXML→importer round-trip proving notes survive the feed.
+  `flutter analyze` clean, **448 tests**. Remaining §5A: wire the Verovio WASM
+  toolkit + render surface on web/native (env-bound), then the structured editor.
 
 **`SongScore` MIDI projection + storage/migration ✅ (2026-06-08, session 18)**
 - **MIDI** `core/music/song_score_midi.dart` — `songScoreToMidi`: a format-1 SMF

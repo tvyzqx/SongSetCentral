@@ -331,8 +331,13 @@ schema is frozen.
 ### Implementation phasing (future sessions)
 - [x] `SongScore` Dart model + JSON codec (pure, fully unit-tested) —
       `core/music/song_score.dart` (+`song_score_test.dart`, 14 tests)
-- [ ] Importers → `SongScore`: extend MusicXML (stop flattening); add Guitar Pro
-      (GP3/4/5 binary + GPX/GP zip)
+- [~] Importers → `SongScore`: **MusicXML ✅** (`core/music/musicxml_score.dart`,
+      keeps notes/voices/chords/ties/tuplets/lyrics/clefs/transpose + global
+      key/time/tempo + harmony; 13 tests) · **Guitar Pro ✅ for `.gp` (GP7/8 GPIF
+      zip)** (`core/music/guitarpro.dart`: tracks/tuning/capo, bars→voices→beats→
+      notes with fret + tuning-derived pitch, rhythms/ties, master time/key/tempo;
+      12 tests). Legacy `.gp3/4/5` binary + GP6 `.gpx` (BCFZ) detected but **deferred**
+      (need real sample files / binary readers).
 - [ ] Exporters `SongScore →` MusicXML and `→` Guitar Pro (with `nativeExt` replay)
 - [ ] Storage: `scoreDoc` on arrangements + `song_parts` table + migration from
       `bodyChordPro` (`song_voices` → `song_parts`)
@@ -706,6 +711,26 @@ names/trademarks (no "powered by Ultimate Guitar" / implied partnership).
 ## 8. Current Status
 
 **Last updated:** 2026-06-07
+
+**MusicXML + Guitar-Pro → `SongScore` importers ✅ (2026-06-08, session 18)**
+- Second §5A phasing item (importers, partial). Both are pure (`xml`/`archive`
+  only) and feed the canonical model — no flattening.
+- **MusicXML** `core/music/musicxml_score.dart` (`MusicXmlScoreImport.fromBytes`
+  handles `.mxl` zip + plain XML, `.parse` for text): keeps pitches, rhythms
+  (type/dots/tuplets), ties, **multiple voices**, **chord-merge** (`<chord/>`),
+  lyrics (verse + syllabic), articulations, clefs, transpose, and a de-duplicated
+  global key/time/tempo timeline + `<harmony>` chord symbols with beat offsets.
+  Coexists with the old ChordPro-flattening `musicxml.dart`. +13 tests.
+- **Guitar Pro** `core/music/guitarpro.dart`: parses the modern **`.gp` (GP7/8)**
+  container = zip → `Content/score.gpif` (XML). Reads tracks (name/short/midi),
+  **tuning** (reversed to string-1-highest) + capo, the master time/key/tempo, and
+  bars→voices→beats→notes — each note keeps its **fret position AND a pitch derived
+  from tuning+fret** (renders as staff *and* tab), rhythms (NoteValue/dots/tuplet)
+  and ties; multi-note beats → chords; empty beats → rests. `detectFormat` also
+  recognises legacy `.gp3/4/5` (binary) and GP6 `.gpx` (BCFZ) but those are
+  **deferred** (need sample files). +12 tests.
+- `flutter analyze` clean, **420 tests** (+25). Next §5A item: exporters
+  (`SongScore →` MusicXML / Guitar Pro) with `nativeExt` replay.
 
 **`SongScore` model + JSON codec ✅ (2026-06-07, session 17)**
 - First §5A phasing item built: pure `core/music/song_score.dart` (no Flutter/drift

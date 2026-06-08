@@ -201,6 +201,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notationRest => 'Rest';
 
   @override
+  String get notationAllParts => 'All parts';
+
+  @override
+  String get notationSavePreset => 'Save preset';
+
+  @override
+  String get notationSaveAction => 'Save';
+
+  @override
+  String get notationPresetNameLabel =>
+      'Preset name (e.g. Band, Choir, My part)';
+
+  @override
   String notationSelected(String note) {
     return 'Selected: $note';
   }

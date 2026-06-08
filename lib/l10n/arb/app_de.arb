@@ -69,6 +69,10 @@
   "notationUnsupported": "Die Noten-Ansicht ist auf dieser Plattform nicht verfügbar.",
   "notationNoTab": "Keine Tabulatur für die sichtbaren Stimmen – Tabulatur braucht ein Bund-Instrument.",
   "notationRest": "Pause",
+  "notationAllParts": "Alle Stimmen",
+  "notationSavePreset": "Preset speichern",
+  "notationSaveAction": "Speichern",
+  "notationPresetNameLabel": "Preset-Name (z. B. Band, Chor, Meine Stimme)",
   "notationSelected": "Ausgewählt: {note}",
   "@notationSelected": {
     "placeholders": { "note": { "type": "String" } }

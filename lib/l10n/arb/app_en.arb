@@ -69,6 +69,10 @@
   "notationUnsupported": "The notation view isn't available on this platform.",
   "notationNoTab": "No tab for the visible parts — tablature needs a fretted instrument.",
   "notationRest": "Rest",
+  "notationAllParts": "All parts",
+  "notationSavePreset": "Save preset",
+  "notationSaveAction": "Save",
+  "notationPresetNameLabel": "Preset name (e.g. Band, Choir, My part)",
   "notationSelected": "Selected: {note}",
   "@notationSelected": {
     "placeholders": { "note": { "type": "String" } }

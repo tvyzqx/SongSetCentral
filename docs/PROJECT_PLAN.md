@@ -374,9 +374,16 @@ schema is frozen.
       wired through the bridge into the Score tab. **Device verification (real
       `.musicxml`/`.gp` render + tap-select + screenshots) is env-bound and is the
       user's `/run`/`/verify` step.**
-- [ ] Per-user/per-part view preference + context presets (band/choir/solo/"my part")
-- [ ] Part isolation wired into **practice + Stage/performance** + per-part playback;
-      part/profile-aware PDF export
+- [~] Per-part view preference + context presets (band/choir/solo/"my part") **✅**
+      — persisted per song (`features/songs/data/song_view.dart` +
+      `song_view_provider.dart`, shared_preferences): visible-parts selection + lens
+      + named presets, with a preset bar in the Score tab (apply/save/delete/"All
+      parts"). Per-*user* sync is later.
+- [~] Part isolation wired into **Stage/performance** **✅** (Stage performs only
+      the visible parts via `songScoreToChordPro` when a `SongScore` + a hiding
+      selection exist; the practice-session screen has no notation surface). Remaining:
+      per-part playback ("hear my part" — `songScoreToMidi` already takes
+      `visibleParts`, needs an in-app player) + part/profile-aware PDF export.
 - [ ] **Stage-1 structured notation editor** (melody / SATB+divisi / tab / chords)
 - [ ] Stage-2 WYSIWYG editing (later, same model)
 

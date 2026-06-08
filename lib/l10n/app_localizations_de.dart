@@ -201,6 +201,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get notationRest => 'Pause';
 
   @override
+  String get notationAllParts => 'Alle Stimmen';
+
+  @override
+  String get notationSavePreset => 'Preset speichern';
+
+  @override
+  String get notationSaveAction => 'Speichern';
+
+  @override
+  String get notationPresetNameLabel =>
+      'Preset-Name (z. B. Band, Chor, Meine Stimme)';
+
+  @override
   String notationSelected(String note) {
     return 'Ausgewählt: $note';
   }

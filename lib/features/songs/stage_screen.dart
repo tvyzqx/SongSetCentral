@@ -10,9 +10,12 @@ import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/device/stage_brightness.dart';
 import 'package:songsetcentral/core/music/chord.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
+import 'package:songsetcentral/core/music/song_score_projection.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/songs/data/song_view.dart';
+import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/chordpro_view.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -229,6 +232,24 @@ class _StageScreenState extends ConsumerState<StageScreen>
     }
   }
 
+  /// The ChordPro to perform: the raw body, unless the song has a `SongScore`
+  /// and the saved [SongView] hides some parts — then only the visible parts are
+  /// projected (a tenor performs just his line). Called within [build].
+  String _effectiveBody(Song song) {
+    final score = ref.watch(songScoreProvider(widget.songId)).value;
+    if (score == null || score.parts.isEmpty) return song.bodyChordPro;
+    final view = ref.watch(songViewProvider(widget.songId)).value ??
+        const SongView();
+    final allIds = [for (final p in score.parts) p.id];
+    final defaults = {
+      for (final p in score.parts)
+        if (p.defaultVisible) p.id,
+    };
+    final visible = view.effectiveVisible(allIds, defaults);
+    if (visible.length == allIds.length) return song.bodyChordPro;
+    return songScoreToChordPro(score, visibleParts: visible);
+  }
+
   @override
   Widget build(BuildContext context) {
     final songAsync = ref.watch(songProvider(widget.songId));
@@ -254,7 +275,9 @@ class _StageScreenState extends ConsumerState<StageScreen>
                 );
               }
               _songBpm = song.bpm; // cache for the auto-scroll ticker
-              final base = ChordProDocument.parse(song.bodyChordPro);
+              // Part isolation flows into Stage: when the song has a SongScore and
+              // the saved view hides parts, perform only the visible parts.
+              final base = ChordProDocument.parse(_effectiveBody(song));
               final doc = widget.transpose == 0
                   ? base
                   : base.transposed(widget.transpose);

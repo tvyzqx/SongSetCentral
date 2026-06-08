@@ -8,17 +8,18 @@ import 'package:songsetcentral/core/music/song_score_projection.dart';
 import 'package:songsetcentral/core/notation/verovio_view.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
+import 'package:songsetcentral/features/songs/data/song_view.dart';
+import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/sectioned_sheet_view.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
-/// The "lens" a part/score is read through (§5A "one song, many lenses").
-enum NotationLens { staff, tab, chords }
-
 /// The Score tab of the song detail: renders the canonical [SongScore] through a
-/// switchable lens (Verovio staff · tab · chords) with per-part visibility, so a
-/// tenor can read/practise only their line. Tapping a note round-trips the SVG
-/// element id back to the model event (hit-testing) as visible proof.
+/// switchable lens (Verovio staff · tab · chords) with per-part visibility and
+/// saved context presets (Band/Choir/Solo/"my part"), so a tenor can read &
+/// practise only their line. Tapping a note round-trips the SVG element id back
+/// to the model event (hit-testing) as visible proof. Selection persists via
+/// [songViewProvider].
 class NotationView extends ConsumerStatefulWidget {
   const NotationView({super.key, required this.songId});
 
@@ -29,21 +30,8 @@ class NotationView extends ConsumerStatefulWidget {
 }
 
 class _NotationViewState extends ConsumerState<NotationView> {
-  NotationLens _lens = NotationLens.staff;
-  Set<String>? _visible; // null until initialized from the score's defaults
   String? _selectedId;
   MusicEvent? _selectedEvent;
-
-  void _initVisibility(SongScore score) {
-    _visible ??= {
-      for (final p in score.parts)
-        if (p.defaultVisible) p.id,
-    };
-    // If every part is hidden by default, fall back to showing all.
-    if (_visible!.isEmpty) {
-      _visible = {for (final p in score.parts) p.id};
-    }
-  }
 
   void _onTapElement(SongScore score, String svgId) {
     final address = parseScoreElementId(svgId);
@@ -61,6 +49,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final scoreAsync = ref.watch(songScoreProvider(widget.songId));
+    final viewAsync = ref.watch(songViewProvider(widget.songId));
 
     return scoreAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -76,23 +65,32 @@ class _NotationViewState extends ConsumerState<NotationView> {
             ),
           );
         }
-        _initVisibility(score);
+        final view = viewAsync.value ?? const SongView();
+        final allIds = [for (final p in score.parts) p.id];
+        final defaults = {
+          for (final p in score.parts)
+            if (p.defaultVisible) p.id,
+        };
+        final visible = view.effectiveVisible(allIds, defaults);
+        final controller = ref.read(songViewProvider(widget.songId).notifier);
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _Controls(
-              lens: _lens,
-              onLens: (l) => setState(() => _lens = l),
+              lens: view.lens,
+              onLens: controller.setLens,
               parts: score.parts,
-              visible: _visible!,
-              onToggle: (id) => setState(() {
-                if (!_visible!.add(id)) _visible!.remove(id);
-                // Keep at least one part visible.
-                if (_visible!.isEmpty) _visible!.add(id);
-              }),
+              visible: visible,
+              presets: view.presets,
+              onToggle: (id) => controller.toggle(id, visible),
+              onApplyPreset: controller.applyPreset,
+              onDeletePreset: controller.deletePreset,
+              onSavePreset: (name) => controller.savePreset(name, visible),
+              onShowAll: () => controller.setVisible(allIds.toSet()),
             ),
             const Divider(height: 1),
-            Expanded(child: _buildLens(score)),
+            Expanded(child: _buildLens(score, view.lens, visible)),
             if (_selectedEvent != null) _SelectionBanner(event: _selectedEvent!),
           ],
         );
@@ -100,18 +98,18 @@ class _NotationViewState extends ConsumerState<NotationView> {
     );
   }
 
-  Widget _buildLens(SongScore score) {
-    switch (_lens) {
+  Widget _buildLens(SongScore score, NotationLens lens, Set<String> visible) {
+    switch (lens) {
       case NotationLens.staff:
-        return _buildStaff(score);
+        return _buildStaff(score, visible);
       case NotationLens.tab:
-        return _buildTab(score);
+        return _buildTab(score, visible);
       case NotationLens.chords:
-        return _buildChords(score);
+        return _buildChords(score, visible);
     }
   }
 
-  Widget _buildStaff(SongScore score) {
+  Widget _buildStaff(SongScore score, Set<String> visible) {
     final l10n = context.l10n;
     if (!verovioViewSupported) {
       return Center(
@@ -121,7 +119,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
         ),
       );
     }
-    final xml = songScoreToMusicXml(score, visibleParts: _visible);
+    final xml = songScoreToMusicXml(score, visibleParts: visible);
     return VerovioView(
       musicXml: xml,
       selectedElementId: _selectedId,
@@ -129,11 +127,11 @@ class _NotationViewState extends ConsumerState<NotationView> {
     );
   }
 
-  Widget _buildTab(SongScore score) {
+  Widget _buildTab(SongScore score, Set<String> visible) {
     final l10n = context.l10n;
     final blocks = <String>[];
     for (final p in score.parts) {
-      if (!_visible!.contains(p.id) || p.fretted == null) continue;
+      if (!visible.contains(p.id) || p.fretted == null) continue;
       final tab = songScorePartToTab(score, p.id);
       if (tab != null && tab.trim().isNotEmpty) blocks.add(tab);
     }
@@ -154,8 +152,8 @@ class _NotationViewState extends ConsumerState<NotationView> {
     );
   }
 
-  Widget _buildChords(SongScore score) {
-    final chordPro = songScoreToChordPro(score, visibleParts: _visible);
+  Widget _buildChords(SongScore score, Set<String> visible) {
+    final chordPro = songScoreToChordPro(score, visibleParts: visible);
     return SectionedSheetView(document: ChordProDocument.parse(chordPro));
   }
 }
@@ -166,14 +164,52 @@ class _Controls extends StatelessWidget {
     required this.onLens,
     required this.parts,
     required this.visible,
+    required this.presets,
     required this.onToggle,
+    required this.onApplyPreset,
+    required this.onDeletePreset,
+    required this.onSavePreset,
+    required this.onShowAll,
   });
 
   final NotationLens lens;
   final ValueChanged<NotationLens> onLens;
   final List<Part> parts;
   final Set<String> visible;
+  final List<SongViewPreset> presets;
   final ValueChanged<String> onToggle;
+  final ValueChanged<SongViewPreset> onApplyPreset;
+  final ValueChanged<String> onDeletePreset;
+  final ValueChanged<String> onSavePreset;
+  final VoidCallback onShowAll;
+
+  Future<void> _saveDialog(BuildContext context) async {
+    final l10n = context.l10n;
+    final controller = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.notationSavePreset),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: InputDecoration(labelText: l10n.notationPresetNameLabel),
+          onSubmitted: (v) => Navigator.pop(context, v),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.songCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: Text(l10n.notationSaveAction),
+          ),
+        ],
+      ),
+    );
+    if (name != null && name.trim().isNotEmpty) onSavePreset(name);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -221,6 +257,31 @@ class _Controls extends StatelessWidget {
                     selected: visible.contains(p.id),
                     onSelected: (_) => onToggle(p.id),
                   ),
+              ],
+            ),
+            const SizedBox(height: AppTokens.space8),
+            Wrap(
+              spacing: AppTokens.space8,
+              runSpacing: AppTokens.space4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                ActionChip(
+                  avatar: const Icon(Icons.layers_outlined, size: 16),
+                  label: Text(l10n.notationAllParts),
+                  onPressed: onShowAll,
+                ),
+                for (final preset in presets)
+                  InputChip(
+                    avatar: const Icon(Icons.bookmark_outline, size: 16),
+                    label: Text(preset.name),
+                    onPressed: () => onApplyPreset(preset),
+                    onDeleted: () => onDeletePreset(preset.name),
+                  ),
+                ActionChip(
+                  avatar: const Icon(Icons.bookmark_add_outlined, size: 16),
+                  label: Text(l10n.notationSavePreset),
+                  onPressed: () => _saveDialog(context),
+                ),
               ],
             ),
           ],

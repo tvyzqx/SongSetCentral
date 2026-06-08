@@ -470,6 +470,30 @@ abstract class AppLocalizations {
   /// **'Rest'**
   String get notationRest;
 
+  /// No description provided for @notationAllParts.
+  ///
+  /// In en, this message translates to:
+  /// **'All parts'**
+  String get notationAllParts;
+
+  /// No description provided for @notationSavePreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Save preset'**
+  String get notationSavePreset;
+
+  /// No description provided for @notationSaveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get notationSaveAction;
+
+  /// No description provided for @notationPresetNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset name (e.g. Band, Choir, My part)'**
+  String get notationPresetNameLabel;
+
   /// No description provided for @notationSelected.
   ///
   /// In en, this message translates to:

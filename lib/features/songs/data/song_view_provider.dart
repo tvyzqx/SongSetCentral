@@ -1,0 +1,78 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:songsetcentral/core/providers.dart';
+import 'package:songsetcentral/features/songs/data/song_view.dart';
+
+String _key(String songId) => 'song_view_$songId';
+
+/// Persisted [SongView] for one song (visible parts + lens + saved presets),
+/// keyed by song id in shared_preferences. Mutations persist immediately so the
+/// selection survives navigation and feeds the notation view, practice & Stage.
+class SongViewNotifier extends AsyncNotifier<SongView> {
+  SongViewNotifier(this.songId);
+
+  final String songId;
+
+  @override
+  Future<SongView> build() async {
+    final prefs = await ref.watch(sharedPreferencesProvider.future);
+    return SongView.decode(prefs.getString(_key(songId)));
+  }
+
+  Future<void> _save(SongView next) async {
+    final prefs = await ref.read(sharedPreferencesProvider.future);
+    await prefs.setString(_key(songId), next.encode());
+    state = AsyncData(next);
+  }
+
+  SongView get _current => state.value ?? const SongView();
+
+  /// Sets the explicit visible set (null/empty clears back to score defaults).
+  Future<void> setVisible(Set<String>? ids) => _save(_current.copyWith(
+        visiblePartIds: (ids == null || ids.isEmpty) ? null : ids,
+        clearVisible: ids == null || ids.isEmpty,
+      ));
+
+  /// Toggles one part within [allVisible] (the current effective set), keeping at
+  /// least one part visible.
+  Future<void> toggle(String partId, Set<String> allVisible) {
+    final next = {...allVisible};
+    if (!next.remove(partId)) next.add(partId);
+    if (next.isEmpty) next.add(partId);
+    return setVisible(next);
+  }
+
+  Future<void> setLens(NotationLens lens) =>
+      _save(_current.copyWith(lens: lens));
+
+  Future<void> applyPreset(SongViewPreset preset) => _save(_current.copyWith(
+        visiblePartIds: preset.partIds.isEmpty ? null : preset.partIds,
+        clearVisible: preset.partIds.isEmpty,
+        lens: preset.lens,
+      ));
+
+  /// Saves the current effective visibility + lens as a named preset (replacing
+  /// any existing preset of the same name).
+  Future<void> savePreset(String name, Set<String> visible) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return Future.value();
+    final presets = [
+      for (final p in _current.presets)
+        if (p.name.toLowerCase() != trimmed.toLowerCase()) p,
+      SongViewPreset(name: trimmed, partIds: visible, lens: _current.lens),
+    ];
+    return _save(_current.copyWith(presets: presets));
+  }
+
+  Future<void> deletePreset(String name) => _save(_current.copyWith(
+        presets: [
+          for (final p in _current.presets)
+            if (p.name != name) p,
+        ],
+      ));
+}
+
+final songViewProvider =
+    AsyncNotifierProvider.family<SongViewNotifier, SongView, String>(
+  SongViewNotifier.new,
+);

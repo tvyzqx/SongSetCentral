@@ -371,9 +371,16 @@ schema is frozen.
       impls + `assets/verovio/`): native (iOS/Android/macOS/Windows) hosts the
       Verovio WASM toolkit in `flutter_inappwebview` served from a loopback origin;
       web uses direct JS-interop. Tap→SVG-id→`parseScoreElementId`→model event is
-      wired through the bridge into the Score tab. **Device verification (real
-      `.musicxml`/`.gp` render + tap-select + screenshots) is env-bound and is the
-      user's `/run`/`/verify` step.**
+      wired through the bridge into the Score tab. **The core risk — does Verovio
+      pass the MusicXML `<note id>` through to the SVG `g`-element id? — is now
+      PROVEN ✅ (session 20):** rendering the exact app feed (`songScoreToMusicXml`,
+      incl. a chord + rest) through the *bundled* Verovio WASM yields SVG ids that
+      all match `scoreElementId` (chord members keep the `_n` suffix
+      `parseScoreElementId` tolerates), so tap-selection AND the editor address
+      contract hold. The full *interactive* on-device walkthrough (file-dialog
+      import + in-webview note tapping + lens/preset/editor + screenshots) needs
+      the user's `/run`/`/verify` — it isn't automatable here (macOS Accessibility
+      is permission-gated; the live webview can't be driven headlessly).
 - [~] Per-part view preference + context presets (band/choir/solo/"my part") **✅**
       — persisted per song (`features/songs/data/song_view.dart` +
       `song_view_provider.dart`, shared_preferences): visible-parts selection + lens
@@ -381,9 +388,18 @@ schema is frozen.
       parts"). Per-*user* sync is later.
 - [~] Part isolation wired into **Stage/performance** **✅** (Stage performs only
       the visible parts via `songScoreToChordPro` when a `SongScore` + a hiding
-      selection exist; the practice-session screen has no notation surface). Remaining:
-      per-part playback ("hear my part" — `songScoreToMidi` already takes
-      `visibleParts`, needs an in-app player) + part/profile-aware PDF export.
+      selection exist; the practice-session screen has no notation surface).
+      **Per-part playback ("hear/solo my part") ✅ (session 20):** pure
+      `core/audio/playback_schedule.dart` flattens the visible parts into an
+      absolute-time note list (tempo map + practice `tempoFactor` + transpose +
+      percussion→ch9; 12 tests); engine-agnostic `SongPlayer` abstraction with a
+      `SoundfontSongPlayer` (dart_melty_soundfont renders offline in an isolate →
+      `wav.dart` → flutter_soloud; synth output verified audible against a real GM
+      SoundFont). Score-tab Play/Stop + tempo (0.5–1.5×) drive off the live
+      SongView visibility, so soloing a voice shows AND sounds only that line. The
+      GM `.sf2` is a documented drop-in (`assets/soundfonts/`, graceful when
+      absent, conditional licence registration). Remaining: part/profile-aware PDF
+      export; dynamics-aware velocity; ship/choose the bundled SoundFont binary.
 - [~] **Stage-1 structured notation editor** **✅ (melody MVP)** — pure immutable
       edit ops (`core/music/song_score_edit.dart`: transpose/setPitches/
       setDuration/toggleRest/delete/insert/append/appendMeasure/blankScore +
@@ -757,6 +773,38 @@ names/trademarks (no "powered by Ultimate Guitar" / implied partnership).
 ## 8. Current Status
 
 **Last updated:** 2026-06-08
+
+**Verovio id-passthrough PROVEN + per-part playback ✅ (2026-06-08, session 20)**
+- **De-risked the §5A "main engineering risk" deterministically.** Rendered the
+  exact app feed (`songScoreToMusicXml`, incl. a chord + rest) through the bundled
+  Verovio WASM (headless) and confirmed every SVG `.note`/`.rest` id matches
+  `scoreElementId` (chord members keep the `_n` suffix `parseScoreElementId`
+  tolerates). So Verovio passes the MusicXML `<note id>` straight into the SVG —
+  tap-selection AND the editor's `ScoreAddress` contract hold on a real engine.
+  The full *interactive* on-device walkthrough (file-dialog import, in-webview note
+  tapping, lens/preset/editor, screenshots) remains the user's `/run`/`/verify`
+  step — not automatable here (macOS Accessibility is permission-gated; the live
+  WKWebView can't be driven headlessly).
+- **Per-part playback ("hear/solo my part")** — the headline feature:
+  - Pure `core/audio/playback_schedule.dart` (`buildPlaybackSchedule`): visible
+    parts → absolute-time `ScheduledNote`s honouring the tempo map, a practice
+    `tempoFactor` (0.5–1.5×), per-part transpose, GM channel + percussion→ch9
+    (mirrors `song_score_midi.dart`). Pure/engine-agnostic; **12 tests**.
+  - Engine-agnostic `SongPlayer` (`song_player.dart`) + `SoundfontSongPlayer`:
+    renders the schedule offline in a `compute` isolate via **dart_melty_soundfont**
+    (pure-Dart SF2 synth), wraps PCM in a WAV (pure `wav.dart`, **+2 tests**), plays
+    through **flutter_soloud**. Degrades to `PlaybackStatus.unavailable` (clear
+    message) when no SoundFont is bundled. Synth output **verified audible** against
+    a real GM SoundFont (peak/non-silence asserted).
+  - **Score tab Play/Stop + tempo selector** wired to the live SongView visibility,
+    so soloing a voice both shows and sounds only that line. Tempo from
+    `global.tempoMap`, else `song.bpm`. l10n DE/EN.
+  - GM `.sf2` is a documented **drop-in** (`assets/soundfonts/` + README; pubspec
+    dir asset; conditional licence registration via `showLicensePage`). The binary
+    itself isn't committed (a licence + app-size choice) — README has the steps.
+- `flutter analyze` clean, **498 tests** (+14), macOS build green. Remaining:
+  interactive device walkthrough + screenshots; bundle/choose the SoundFont;
+  dynamics-aware velocity; SATB/tab editor input; profile-aware PDF.
 
 **MusicXML exporter + persisted presets + Stage-1 editor ✅ (2026-06-08, session 19 cont.)**
 - Worked the remaining §5A open points after the render surface:

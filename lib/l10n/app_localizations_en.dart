@@ -289,6 +289,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playbackLoop => 'Loop';
 
   @override
+  String get playbackLoopMeasures => 'Loop bars';
+
+  @override
   String get vocalTitle => 'Vocal warm-ups';
 
   @override
@@ -414,6 +417,70 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get vocalExSirenOctaveDesc =>
       'Slide an octave, stretching both ends of your range.';
+
+  @override
+  String get exercisesTitle => 'Exercises';
+
+  @override
+  String get profileVoice => 'Voice';
+
+  @override
+  String get profileFlute => 'Flute';
+
+  @override
+  String get profileGuitar => 'Guitar';
+
+  @override
+  String get profilePiano => 'Piano';
+
+  @override
+  String get vocalPlayRange => 'Play your range';
+
+  @override
+  String get vocalPlayHint => 'Play your lowest note, then your highest.';
+
+  @override
+  String get exScale5Name => 'Five-note scale';
+
+  @override
+  String get exScale5Desc => 'Five notes up and back — a clean warm-up.';
+
+  @override
+  String get exScale8Name => 'Octave scale';
+
+  @override
+  String get exScale8Desc => 'A full scale up and down across an octave.';
+
+  @override
+  String get exArpeggioName => 'Arpeggio';
+
+  @override
+  String get exArpeggioDesc => '1-3-5-8 and back to settle intonation.';
+
+  @override
+  String get exAgilityName => 'Agility run';
+
+  @override
+  String get exAgilityDesc => 'Fast runs for finger/tongue speed and evenness.';
+
+  @override
+  String get exOctaveName => 'Octave leaps';
+
+  @override
+  String get exOctaveDesc => 'Jump an octave and back for clean intervals.';
+
+  @override
+  String get exReachUpName => 'Reach higher';
+
+  @override
+  String get exReachUpDesc => 'Arpeggios that nudge above your top note.';
+
+  @override
+  String get exReachDownName => 'Reach lower';
+
+  @override
+  String get exReachDownDesc =>
+      'Gentle figures that dip below your bottom note.';
 
   @override
   String get instrumentView => 'View for';

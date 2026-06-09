@@ -64,8 +64,8 @@ class PracticeScreen extends ConsumerWidget {
           ).entrance(context, index: 5),
           const SizedBox(height: AppTokens.space12),
           _ToolCard(
-            icon: LucideIcons.mic2,
-            title: l10n.vocalTitle,
+            icon: LucideIcons.dumbbell,
+            title: l10n.exercisesTitle,
             onTap: () => context.push('/practice/vocal'),
           ).entrance(context, index: 6),
           const SizedBox(height: AppTokens.space24),

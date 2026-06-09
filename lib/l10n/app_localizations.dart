@@ -632,6 +632,12 @@ abstract class AppLocalizations {
   /// **'Loop'**
   String get playbackLoop;
 
+  /// No description provided for @playbackLoopMeasures.
+  ///
+  /// In en, this message translates to:
+  /// **'Loop bars'**
+  String get playbackLoopMeasures;
+
   /// No description provided for @vocalTitle.
   ///
   /// In en, this message translates to:
@@ -853,6 +859,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Slide an octave, stretching both ends of your range.'**
   String get vocalExSirenOctaveDesc;
+
+  /// No description provided for @exercisesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercises'**
+  String get exercisesTitle;
+
+  /// No description provided for @profileVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get profileVoice;
+
+  /// No description provided for @profileFlute.
+  ///
+  /// In en, this message translates to:
+  /// **'Flute'**
+  String get profileFlute;
+
+  /// No description provided for @profileGuitar.
+  ///
+  /// In en, this message translates to:
+  /// **'Guitar'**
+  String get profileGuitar;
+
+  /// No description provided for @profilePiano.
+  ///
+  /// In en, this message translates to:
+  /// **'Piano'**
+  String get profilePiano;
+
+  /// No description provided for @vocalPlayRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Play your range'**
+  String get vocalPlayRange;
+
+  /// No description provided for @vocalPlayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Play your lowest note, then your highest.'**
+  String get vocalPlayHint;
+
+  /// No description provided for @exScale5Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Five-note scale'**
+  String get exScale5Name;
+
+  /// No description provided for @exScale5Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Five notes up and back — a clean warm-up.'**
+  String get exScale5Desc;
+
+  /// No description provided for @exScale8Name.
+  ///
+  /// In en, this message translates to:
+  /// **'Octave scale'**
+  String get exScale8Name;
+
+  /// No description provided for @exScale8Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'A full scale up and down across an octave.'**
+  String get exScale8Desc;
+
+  /// No description provided for @exArpeggioName.
+  ///
+  /// In en, this message translates to:
+  /// **'Arpeggio'**
+  String get exArpeggioName;
+
+  /// No description provided for @exArpeggioDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'1-3-5-8 and back to settle intonation.'**
+  String get exArpeggioDesc;
+
+  /// No description provided for @exAgilityName.
+  ///
+  /// In en, this message translates to:
+  /// **'Agility run'**
+  String get exAgilityName;
+
+  /// No description provided for @exAgilityDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast runs for finger/tongue speed and evenness.'**
+  String get exAgilityDesc;
+
+  /// No description provided for @exOctaveName.
+  ///
+  /// In en, this message translates to:
+  /// **'Octave leaps'**
+  String get exOctaveName;
+
+  /// No description provided for @exOctaveDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump an octave and back for clean intervals.'**
+  String get exOctaveDesc;
+
+  /// No description provided for @exReachUpName.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach higher'**
+  String get exReachUpName;
+
+  /// No description provided for @exReachUpDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Arpeggios that nudge above your top note.'**
+  String get exReachUpDesc;
+
+  /// No description provided for @exReachDownName.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach lower'**
+  String get exReachDownName;
+
+  /// No description provided for @exReachDownDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle figures that dip below your bottom note.'**
+  String get exReachDownDesc;
 
   /// No description provided for @instrumentView.
   ///

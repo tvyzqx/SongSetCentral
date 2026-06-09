@@ -774,6 +774,22 @@ names/trademarks (no "powered by Ultimate Guitar" / implied partnership).
 
 **Last updated:** 2026-06-09
 
+**Flute/Guitar/Piano profiles + profile picker + loop range ✅ (2026-06-09, session 21 cont.)**
+- Proved the practice abstraction by adding three instrument profiles as pure
+  additions (no new UI/playback): `fluteProfile` (micPitch, staff, GM 73),
+  `guitarProfile` (micPitch, tab default lens, GM 24; per-note tab fretting is a
+  follow-up — exercises render as standard notation for now), `pianoProfile`
+  (manual range, staff, GM 0; MIDI-in capture is a follow-up). They share a
+  generic, syllable-free `_instrumentExercises` set; voice keeps its syllable
+  exercises.
+- `ExerciseTrainerScreen` gained an **in-AppBar profile switcher** over
+  `kPracticeProfiles`; range-capture wording adapts (sing vs play) and only shows
+  for micPitch profiles. Practice-tab entry relabelled "Exercises/Übungen".
+- **Loop measure-range UI**: notation_view's Loop reveals a compact from–to bar
+  (1-based) that feeds `buildPlaybackSchedule(region:)`, so you can drill a single
+  passage. l10n DE/EN.
+- `flutter analyze` clean, **516 tests**, macOS build green.
+
 **Instrument-agnostic practice core + PracticeProfile ✅ (2026-06-09, session 21)**
 - Factored the shared practice structure so any instrument layers on one engine
   (the vocal feature is now its first profile, not a one-off):

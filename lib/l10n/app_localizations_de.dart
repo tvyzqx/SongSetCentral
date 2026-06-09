@@ -290,6 +290,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get playbackLoop => 'Wiederholen';
 
   @override
+  String get playbackLoopMeasures => 'Loop-Takte';
+
+  @override
   String get vocalTitle => 'Stimmtraining';
 
   @override
@@ -418,6 +421,75 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get vocalExSirenOctaveDesc =>
       'Eine Oktave gleiten — dehnt beide Enden deiner Range.';
+
+  @override
+  String get exercisesTitle => 'Übungen';
+
+  @override
+  String get profileVoice => 'Stimme';
+
+  @override
+  String get profileFlute => 'Querflöte';
+
+  @override
+  String get profileGuitar => 'Gitarre';
+
+  @override
+  String get profilePiano => 'Klavier';
+
+  @override
+  String get vocalPlayRange => 'Range einspielen';
+
+  @override
+  String get vocalPlayHint =>
+      'Spiele deinen tiefsten Ton, dann deinen höchsten.';
+
+  @override
+  String get exScale5Name => 'Fünfton-Tonleiter';
+
+  @override
+  String get exScale5Desc => 'Fünf Töne hoch und zurück — sauberes Aufwärmen.';
+
+  @override
+  String get exScale8Name => 'Oktav-Tonleiter';
+
+  @override
+  String get exScale8Desc =>
+      'Komplette Tonleiter hoch und runter über eine Oktave.';
+
+  @override
+  String get exArpeggioName => 'Arpeggio';
+
+  @override
+  String get exArpeggioDesc => '1-3-5-8 und zurück für stabile Intonation.';
+
+  @override
+  String get exAgilityName => 'Beweglichkeits-Lauf';
+
+  @override
+  String get exAgilityDesc =>
+      'Schnelle Läufe für Finger-/Zungentempo und Gleichmäßigkeit.';
+
+  @override
+  String get exOctaveName => 'Oktavsprünge';
+
+  @override
+  String get exOctaveDesc =>
+      'Eine Oktave hoch und zurück für saubere Intervalle.';
+
+  @override
+  String get exReachUpName => 'Höher kommen';
+
+  @override
+  String get exReachUpDesc =>
+      'Arpeggien, die etwas über deinen höchsten Ton gehen.';
+
+  @override
+  String get exReachDownName => 'Tiefer kommen';
+
+  @override
+  String get exReachDownDesc =>
+      'Sanfte Figuren, die unter deinen tiefsten Ton tauchen.';
 
   @override
   String get instrumentView => 'Ansicht für';

@@ -58,8 +58,47 @@ const PracticeProfile voiceProfile = PracticeProfile(
   exercises: _voiceExercises,
 );
 
-/// All registered practice profiles. Guitar / flute / piano slot in here later.
-const List<PracticeProfile> kPracticeProfiles = [voiceProfile];
+/// Querflöte — monophonic, so the range/reach is captured by ear like the voice.
+/// Standard notation, flute timbre, no lyrics.
+const PracticeProfile fluteProfile = PracticeProfile(
+  id: 'flute',
+  defaultLens: NotationLens.staff,
+  rangeCapture: RangeCapture.micPitch,
+  bpm: 100,
+  voicing: ExerciseVoicing(partName: 'Flute', midiProgram: 73),
+  exercises: _instrumentExercises,
+);
+
+/// Guitar — tab is the natural lens for songs; exercises render as standard
+/// notation with a guitar timbre (per-note fret assignment for true tab is a
+/// follow-up). A played note can be pitch-detected, so reach is captured by ear.
+const PracticeProfile guitarProfile = PracticeProfile(
+  id: 'guitar',
+  defaultLens: NotationLens.tab,
+  rangeCapture: RangeCapture.micPitch,
+  bpm: 100,
+  voicing: ExerciseVoicing(partName: 'Guitar', midiProgram: 24),
+  exercises: _instrumentExercises,
+);
+
+/// Piano — grand-staff instrument (exercises use a single treble line for now);
+/// reach is set manually (MIDI-in capture is a follow-up via flutter_midi_command).
+const PracticeProfile pianoProfile = PracticeProfile(
+  id: 'piano',
+  defaultLens: NotationLens.staff,
+  rangeCapture: RangeCapture.manual,
+  bpm: 100,
+  voicing: ExerciseVoicing(partName: 'Piano', midiProgram: 0),
+  exercises: _instrumentExercises,
+);
+
+/// All registered practice profiles.
+const List<PracticeProfile> kPracticeProfiles = [
+  voiceProfile,
+  fluteProfile,
+  guitarProfile,
+  pianoProfile,
+];
 
 PracticeProfile profileById(String id) =>
     kPracticeProfiles.firstWhere((p) => p.id == id, orElse: () => voiceProfile);
@@ -132,5 +171,51 @@ const List<PracticeExercise> _voiceExercises = [
     stepSemitones: 2,
     extend: RangeExtend.both,
     syllable: 'wee',
+  ),
+];
+
+/// Generic exercises shared by the pitched-instrument profiles (no syllables;
+/// the same patterns serve flute/guitar/piano — the voicing differs).
+const List<PracticeExercise> _instrumentExercises = [
+  PracticeExercise(
+    id: 'scale_5',
+    pattern: [0, 2, 4, 5, 7, 5, 4, 2, 0],
+    shape: ExerciseShape.scale,
+  ),
+  PracticeExercise(
+    id: 'scale_8',
+    pattern: [0, 2, 4, 5, 7, 9, 11, 12, 11, 9, 7, 5, 4, 2, 0],
+    shape: ExerciseShape.scale,
+    noteBase: 'eighth',
+  ),
+  PracticeExercise(
+    id: 'arpeggio',
+    pattern: [0, 4, 7, 12, 7, 4, 0],
+    shape: ExerciseShape.arpeggio,
+  ),
+  PracticeExercise(
+    id: 'agility',
+    pattern: [0, 2, 4, 5, 7, 5, 4, 2, 0],
+    shape: ExerciseShape.agility,
+    noteBase: 'sixteenth',
+    stepSemitones: 2,
+  ),
+  PracticeExercise(
+    id: 'octave',
+    pattern: [0, 12, 0],
+    shape: ExerciseShape.leap,
+    noteBase: 'half',
+  ),
+  PracticeExercise(
+    id: 'reach_up',
+    pattern: [0, 4, 7, 12, 7, 4, 0],
+    shape: ExerciseShape.arpeggio,
+    extend: RangeExtend.top,
+  ),
+  PracticeExercise(
+    id: 'reach_down',
+    pattern: [0, 2, 4, 2, 0],
+    shape: ExerciseShape.scale,
+    extend: RangeExtend.bottom,
   ),
 ];

@@ -207,5 +207,22 @@ void main() {
       expect(profileById('voice').id, 'voice');
       expect(profileById('nope').id, 'voice');
     });
+
+    test('every profile generates a playable score for each exercise', () {
+      final range = PitchRange(lowMidi: 55, highMidi: 76);
+      for (final profile in kPracticeProfiles) {
+        expect(profile.exercises, isNotEmpty, reason: profile.id);
+        for (final ex in profile.exercises) {
+          final score =
+              generateExercise(ex, range, voicing: profile.voicing);
+          expect(score.parts.single.measures, isNotEmpty,
+              reason: '${profile.id}/${ex.id}');
+          expect(scoreMidiSpan(score), isNotNull,
+              reason: '${profile.id}/${ex.id}');
+        }
+        // voice attaches lyrics; instruments don't.
+        expect(profile.voicing.attachLyrics, profile.id == 'voice');
+      }
+    });
   });
 }

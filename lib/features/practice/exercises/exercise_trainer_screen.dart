@@ -45,13 +45,23 @@ class ExerciseTrainerScreen extends ConsumerStatefulWidget {
 class _ExerciseTrainerScreenState extends ConsumerState<ExerciseTrainerScreen> {
   PracticeExercise? _selected;
   double _tempoFactor = 1.0;
+  late String _profileId = widget.profile.id;
 
-  PracticeProfile get _profile => widget.profile;
+  PracticeProfile get _profile => profileById(_profileId);
 
   @override
   void dispose() {
     ref.read(songPlayerProvider).stop();
     super.dispose();
+  }
+
+  void _switchProfile(String id) {
+    if (id == _profileId) return;
+    ref.read(songPlayerProvider).stop();
+    setState(() {
+      _profileId = id;
+      _selected = null;
+    });
   }
 
   SongScore _generate(PitchRange range) => generateExercise(
@@ -96,10 +106,11 @@ class _ExerciseTrainerScreenState extends ConsumerState<ExerciseTrainerScreen> {
   Future<void> _singRange() async {
     await ref.read(songPlayerProvider).stop();
     if (!mounted) return;
+    final bySinging = _profile.id == 'voice';
     final result = await showModalBottomSheet<PitchRange>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => const _SingRangeSheet(),
+      builder: (_) => _CaptureRangeSheet(bySinging: bySinging),
     );
     if (result != null) {
       await ref.read(practiceRangeProvider(_profile.id).notifier).set(result);
@@ -120,13 +131,39 @@ class _ExerciseTrainerScreenState extends ConsumerState<ExerciseTrainerScreen> {
     final rangeCtl = ref.read(practiceRangeProvider(_profile.id).notifier);
 
     return Scaffold(
-      appBar: AppBar(title: Text(_profileTitle(l10n, _profile.id))),
+      appBar: AppBar(
+        title: Text(l10n.exercisesTitle),
+        actions: [
+          PopupMenuButton<String>(
+            initialValue: _profileId,
+            onSelected: _switchProfile,
+            itemBuilder: (context) => [
+              for (final p in kPracticeProfiles)
+                PopupMenuItem<String>(
+                  value: p.id,
+                  child: Text(_profileTitle(l10n, p.id)),
+                ),
+            ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppTokens.space12),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(_profileTitle(l10n, _profile.id)),
+                  const Icon(Icons.arrow_drop_down),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
       body: ListView(
         padding: AppTokens.pagePadding,
         children: [
           _RangeCard(
             range: range,
-            canSing: _profile.rangeCapture == RangeCapture.micPitch,
+            canCapture: _profile.rangeCapture == RangeCapture.micPitch,
+            bySinging: _profile.id == 'voice',
             onLow: (d) => rangeCtl.setLow(range.lowMidi + d),
             onHigh: (d) => rangeCtl.setHigh(range.highMidi + d),
             onSing: _singRange,
@@ -188,14 +225,16 @@ class _ExerciseTrainerScreenState extends ConsumerState<ExerciseTrainerScreen> {
 class _RangeCard extends StatelessWidget {
   const _RangeCard({
     required this.range,
-    required this.canSing,
+    required this.canCapture,
+    required this.bySinging,
     required this.onLow,
     required this.onHigh,
     required this.onSing,
   });
 
   final PitchRange range;
-  final bool canSing;
+  final bool canCapture;
+  final bool bySinging;
   final ValueChanged<int> onLow; // delta in semitones
   final ValueChanged<int> onHigh;
   final VoidCallback onSing;
@@ -231,12 +270,13 @@ class _RangeCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (canSing) ...[
+            if (canCapture) ...[
               const SizedBox(height: AppTokens.space12),
               OutlinedButton.icon(
                 onPressed: onSing,
                 icon: const Icon(LucideIcons.mic),
-                label: Text(l10n.vocalSingRange),
+                label: Text(
+                    bySinging ? l10n.vocalSingRange : l10n.vocalPlayRange),
               ),
             ],
           ],
@@ -471,14 +511,16 @@ class _PreviewCard extends StatelessWidget {
 
 // ── sing-your-range sheet ────────────────────────────────────────────────────
 
-class _SingRangeSheet extends ConsumerStatefulWidget {
-  const _SingRangeSheet();
+class _CaptureRangeSheet extends ConsumerStatefulWidget {
+  const _CaptureRangeSheet({required this.bySinging});
+
+  final bool bySinging;
 
   @override
-  ConsumerState<_SingRangeSheet> createState() => _SingRangeSheetState();
+  ConsumerState<_CaptureRangeSheet> createState() => _CaptureRangeSheetState();
 }
 
-class _SingRangeSheetState extends ConsumerState<_SingRangeSheet> {
+class _CaptureRangeSheetState extends ConsumerState<_CaptureRangeSheet> {
   static const _sampleRate = 44100;
   static const _bufferSize = 2048;
   static const _windowBytes = _bufferSize * 2;
@@ -562,10 +604,13 @@ class _SingRangeSheetState extends ConsumerState<_SingRangeSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.vocalSingRange, style: theme.textTheme.titleLarge),
+          Text(widget.bySinging ? l10n.vocalSingRange : l10n.vocalPlayRange,
+              style: theme.textTheme.titleLarge),
           const SizedBox(height: AppTokens.space8),
           Text(
-            _micDenied ? l10n.vocalMicDenied : l10n.vocalSingHint,
+            _micDenied
+                ? l10n.vocalMicDenied
+                : (widget.bySinging ? l10n.vocalSingHint : l10n.vocalPlayHint),
             style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: AppTokens.space24),
@@ -617,8 +662,11 @@ class _SingRangeSheetState extends ConsumerState<_SingRangeSheet> {
 // ── id → l10n + icon mapping ─────────────────────────────────────────────────
 
 String _profileTitle(AppLocalizations l10n, String id) => switch (id) {
-      'voice' => l10n.vocalTitle,
-      _ => l10n.vocalTitle,
+      'voice' => l10n.profileVoice,
+      'flute' => l10n.profileFlute,
+      'guitar' => l10n.profileGuitar,
+      'piano' => l10n.profilePiano,
+      _ => l10n.exercisesTitle,
     };
 
 String _exName(AppLocalizations l10n, String id) => switch (id) {
@@ -631,6 +679,13 @@ String _exName(AppLocalizations l10n, String id) => switch (id) {
       'stretch_top' => l10n.vocalExStretchTopName,
       'stretch_bottom' => l10n.vocalExStretchBottomName,
       'siren_octave' => l10n.vocalExSirenOctaveName,
+      'scale_5' => l10n.exScale5Name,
+      'scale_8' => l10n.exScale8Name,
+      'arpeggio' => l10n.exArpeggioName,
+      'agility' => l10n.exAgilityName,
+      'octave' => l10n.exOctaveName,
+      'reach_up' => l10n.exReachUpName,
+      'reach_down' => l10n.exReachDownName,
       _ => id,
     };
 
@@ -644,6 +699,13 @@ String _exDesc(AppLocalizations l10n, String id) => switch (id) {
       'stretch_top' => l10n.vocalExStretchTopDesc,
       'stretch_bottom' => l10n.vocalExStretchBottomDesc,
       'siren_octave' => l10n.vocalExSirenOctaveDesc,
+      'scale_5' => l10n.exScale5Desc,
+      'scale_8' => l10n.exScale8Desc,
+      'arpeggio' => l10n.exArpeggioDesc,
+      'agility' => l10n.exAgilityDesc,
+      'octave' => l10n.exOctaveDesc,
+      'reach_up' => l10n.exReachUpDesc,
+      'reach_down' => l10n.exReachDownDesc,
       _ => '',
     };
 

@@ -40,6 +40,19 @@ class _NotationViewState extends ConsumerState<NotationView> {
   MusicEvent? _selectedEvent;
   double _tempoFactor = 1.0;
   bool _loop = false;
+  int _loopFrom = 0;
+  int? _loopTo; // null = to the end
+
+  int _maxMeasure(SongScore score, Set<String> visible) {
+    var max = 0;
+    for (final p in score.parts) {
+      if (!visible.contains(p.id)) continue;
+      for (final m in p.measures) {
+        if (m.index > max) max = m.index;
+      }
+    }
+    return max;
+  }
 
   /// Plays (or stops) the currently visible parts at the chosen tempo — the
   /// "hear/solo my part" feature. Schedule is built from the live SongView
@@ -54,11 +67,19 @@ class _NotationViewState extends ConsumerState<NotationView> {
     final l10n = context.l10n;
     final bpm =
         ref.read(songProvider(widget.songId)).value?.bpm?.toDouble() ?? 100.0;
+    final maxM = _maxMeasure(score, visible);
+    final region = _loop
+        ? (
+            fromMeasure: _loopFrom.clamp(0, maxM),
+            toMeasure: (_loopTo ?? maxM).clamp(_loopFrom, maxM),
+          )
+        : null;
     final schedule = buildPlaybackSchedule(
       score,
       visibleParts: visible,
       tempoFactor: _tempoFactor,
       defaultBpm: bpm,
+      region: region,
     );
     if (schedule.isEmpty) {
       _snack(l10n.playbackNoNotes);
@@ -144,6 +165,24 @@ class _NotationViewState extends ConsumerState<NotationView> {
               loop: _loop,
               onLoopToggle: () => setState(() => _loop = !_loop),
             ),
+            if (_loop)
+              _LoopRangeBar(
+                from: _loopFrom,
+                to: (_loopTo ?? _maxMeasure(score, visible))
+                    .clamp(_loopFrom, _maxMeasure(score, visible)),
+                max: _maxMeasure(score, visible),
+                onFrom: (d) => setState(() {
+                  final mx = _maxMeasure(score, visible);
+                  _loopFrom = (_loopFrom + d).clamp(0, mx);
+                  if (_loopTo != null && _loopTo! < _loopFrom) {
+                    _loopTo = _loopFrom;
+                  }
+                }),
+                onTo: (d) => setState(() {
+                  final mx = _maxMeasure(score, visible);
+                  _loopTo = ((_loopTo ?? mx) + d).clamp(_loopFrom, mx);
+                }),
+              ),
             const Divider(height: 1),
             Expanded(child: _buildLens(score, view.lens, visible)),
             if (_selectedEvent != null) _SelectionBanner(event: _selectedEvent!),
@@ -467,6 +506,79 @@ class _SelectionBanner extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Compact bar to set the loop's inclusive measure range (1-based display).
+class _LoopRangeBar extends StatelessWidget {
+  const _LoopRangeBar({
+    required this.from,
+    required this.to,
+    required this.max,
+    required this.onFrom,
+    required this.onTo,
+  });
+
+  final int from;
+  final int to;
+  final int max;
+  final ValueChanged<int> onFrom; // delta
+  final ValueChanged<int> onTo;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return Material(
+      color: theme.colorScheme.surfaceContainerHighest,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+            horizontal: AppTokens.space12, vertical: AppTokens.space4),
+        child: Row(
+          children: [
+            const Icon(Icons.repeat, size: 16),
+            const SizedBox(width: AppTokens.space8),
+            Text(l10n.playbackLoopMeasures, style: theme.textTheme.labelMedium),
+            const Spacer(),
+            _MiniStepper(value: from + 1, onDelta: onFrom),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppTokens.space4),
+              child: Text('–'),
+            ),
+            _MiniStepper(value: to + 1, onDelta: onTo),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MiniStepper extends StatelessWidget {
+  const _MiniStepper({required this.value, required this.onDelta});
+  final int value;
+  final ValueChanged<int> onDelta;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          onPressed: () => onDelta(-1),
+          icon: const Icon(Icons.remove, size: 18),
+        ),
+        SizedBox(
+          width: 24,
+          child: Text('$value', textAlign: TextAlign.center),
+        ),
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          onPressed: () => onDelta(1),
+          icon: const Icon(Icons.add, size: 18),
+        ),
+      ],
     );
   }
 }

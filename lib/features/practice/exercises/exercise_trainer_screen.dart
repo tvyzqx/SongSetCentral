@@ -17,39 +17,49 @@ import 'package:songsetcentral/core/music/song_score_musicxml.dart';
 import 'package:songsetcentral/core/notation/verovio_view.dart';
 import 'package:songsetcentral/core/permissions/permission_service.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
+import 'package:songsetcentral/features/practice/core/pitch_range.dart';
+import 'package:songsetcentral/features/practice/core/practice_exercise.dart';
+import 'package:songsetcentral/features/practice/core/practice_exercise_generator.dart';
+import 'package:songsetcentral/features/practice/core/practice_profile.dart';
+import 'package:songsetcentral/features/practice/core/practice_range_provider.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
-import 'vocal_exercise.dart';
-import 'vocal_exercise_generator.dart';
-import 'vocal_range.dart';
-import 'vocal_range_provider.dart';
 
-/// Singing warm-ups oriented to the user's stored [VocalRange]: pick an exercise
-/// and it's generated as a [SongScore] that follows the voice (normal patterns
-/// stay inside the range; range-builders push past it), then rendered with
-/// Verovio and played through the per-part synth. The range can be set with the
-/// steppers or by singing (mic + pitch detection).
-class VocalWarmupScreen extends ConsumerStatefulWidget {
-  const VocalWarmupScreen({super.key});
+/// Range-oriented practice exercises for one [PracticeProfile] (voice today;
+/// instruments later). Pick an exercise → it's generated as a [SongScore] that
+/// follows the user's stored range (normal patterns stay inside it,
+/// range-builders push past it), rendered with Verovio and played through the
+/// per-part synth. The range is set with steppers or — when the profile captures
+/// by ear — by singing (mic + pitch detection).
+class ExerciseTrainerScreen extends ConsumerStatefulWidget {
+  const ExerciseTrainerScreen({super.key, required this.profile});
+
+  final PracticeProfile profile;
 
   @override
-  ConsumerState<VocalWarmupScreen> createState() => _VocalWarmupScreenState();
+  ConsumerState<ExerciseTrainerScreen> createState() =>
+      _ExerciseTrainerScreenState();
 }
 
-class _VocalWarmupScreenState extends ConsumerState<VocalWarmupScreen> {
-  VocalExercise? _selected;
+class _ExerciseTrainerScreenState extends ConsumerState<ExerciseTrainerScreen> {
+  PracticeExercise? _selected;
   double _tempoFactor = 1.0;
+
+  PracticeProfile get _profile => widget.profile;
 
   @override
   void dispose() {
-    // Stop any sounding exercise when leaving.
     ref.read(songPlayerProvider).stop();
     super.dispose();
   }
 
-  SongScore _generate(VocalRange range) =>
-      generateVocalExercise(_selected!, range);
+  SongScore _generate(PitchRange range) => generateExercise(
+        _selected!,
+        range,
+        voicing: _profile.voicing,
+        bpm: _profile.bpm,
+      );
 
   Future<void> _togglePlay(SongScore score) async {
     final l10n = context.l10n;
@@ -86,13 +96,13 @@ class _VocalWarmupScreenState extends ConsumerState<VocalWarmupScreen> {
   Future<void> _singRange() async {
     await ref.read(songPlayerProvider).stop();
     if (!mounted) return;
-    final result = await showModalBottomSheet<VocalRange>(
+    final result = await showModalBottomSheet<PitchRange>(
       context: context,
       isScrollControlled: true,
       builder: (_) => const _SingRangeSheet(),
     );
     if (result != null) {
-      await ref.read(vocalRangeProvider.notifier).set(result);
+      await ref.read(practiceRangeProvider(_profile.id).notifier).set(result);
     }
   }
 
@@ -105,27 +115,25 @@ class _VocalWarmupScreenState extends ConsumerState<VocalWarmupScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final rangeAsync = ref.watch(vocalRangeProvider);
-    final range = rangeAsync.value ?? VocalRange.defaultRange;
-    final rangeCtl = ref.read(vocalRangeProvider.notifier);
-
-    final normal = [for (final e in kVocalExercises) if (!e.isRangeBuilder) e];
-    final builders = [for (final e in kVocalExercises) if (e.isRangeBuilder) e];
+    final rangeAsync = ref.watch(practiceRangeProvider(_profile.id));
+    final range = rangeAsync.value ?? PitchRange.defaultRange;
+    final rangeCtl = ref.read(practiceRangeProvider(_profile.id).notifier);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.vocalTitle)),
+      appBar: AppBar(title: Text(_profileTitle(l10n, _profile.id))),
       body: ListView(
         padding: AppTokens.pagePadding,
         children: [
           _RangeCard(
             range: range,
+            canSing: _profile.rangeCapture == RangeCapture.micPitch,
             onLow: (d) => rangeCtl.setLow(range.lowMidi + d),
             onHigh: (d) => rangeCtl.setHigh(range.highMidi + d),
             onSing: _singRange,
           ),
           const SizedBox(height: AppTokens.space16),
           _SectionHeader(title: l10n.vocalSectionNormal),
-          for (final e in normal)
+          for (final e in _profile.normalExercises)
             _ExerciseTile(
               name: _exName(l10n, e.id),
               description: _exDesc(l10n, e.id),
@@ -134,8 +142,9 @@ class _VocalWarmupScreenState extends ConsumerState<VocalWarmupScreen> {
               onTap: () => setState(() => _selected = e),
             ),
           const SizedBox(height: AppTokens.space16),
-          _SectionHeader(title: l10n.vocalSectionRange, hint: l10n.vocalSectionRangeHint),
-          for (final e in builders)
+          _SectionHeader(
+              title: l10n.vocalSectionRange, hint: l10n.vocalSectionRangeHint),
+          for (final e in _profile.rangeBuilders)
             _ExerciseTile(
               name: _exName(l10n, e.id),
               description: _exDesc(l10n, e.id),
@@ -158,7 +167,8 @@ class _VocalWarmupScreenState extends ConsumerState<VocalWarmupScreen> {
             )
           else
             _PreviewCard(
-              key: ValueKey('${_selected!.id}_${range.lowMidi}_${range.highMidi}'),
+              key: ValueKey(
+                  '${_selected!.id}_${range.lowMidi}_${range.highMidi}'),
               score: _generate(range),
               exerciseName: _exName(l10n, _selected!.id),
               tempoFactor: _tempoFactor,
@@ -178,12 +188,14 @@ class _VocalWarmupScreenState extends ConsumerState<VocalWarmupScreen> {
 class _RangeCard extends StatelessWidget {
   const _RangeCard({
     required this.range,
+    required this.canSing,
     required this.onLow,
     required this.onHigh,
     required this.onSing,
   });
 
-  final VocalRange range;
+  final PitchRange range;
+  final bool canSing;
   final ValueChanged<int> onLow; // delta in semitones
   final ValueChanged<int> onHigh;
   final VoidCallback onSing;
@@ -219,12 +231,14 @@ class _RangeCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: AppTokens.space12),
-            OutlinedButton.icon(
-              onPressed: onSing,
-              icon: const Icon(LucideIcons.mic),
-              label: Text(l10n.vocalSingRange),
-            ),
+            if (canSing) ...[
+              const SizedBox(height: AppTokens.space12),
+              OutlinedButton.icon(
+                onPressed: onSing,
+                icon: const Icon(LucideIcons.mic),
+                label: Text(l10n.vocalSingRange),
+              ),
+            ],
           ],
         ),
       ),
@@ -325,15 +339,14 @@ class _ExerciseTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color = accent ? theme.colorScheme.tertiary : theme.colorScheme.primary;
+    final color =
+        accent ? theme.colorScheme.tertiary : theme.colorScheme.primary;
     return Card(
       margin: const EdgeInsets.only(bottom: AppTokens.space8),
       color: selected ? color.withValues(alpha: 0.12) : null,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppTokens.radiusM),
-        side: selected
-            ? BorderSide(color: color, width: 1.5)
-            : BorderSide.none,
+        side: selected ? BorderSide(color: color, width: 1.5) : BorderSide.none,
       ),
       child: ListTile(
         leading: CircleAvatar(
@@ -397,9 +410,7 @@ class _PreviewCard extends StatelessWidget {
               child: SizedBox(
                 height: 220,
                 child: verovioViewSupported
-                    ? VerovioView(
-                        musicXml: songScoreToMusicXml(score),
-                      )
+                    ? VerovioView(musicXml: songScoreToMusicXml(score))
                     : Center(child: Text(l10n.notationUnsupported)),
               ),
             ),
@@ -471,9 +482,8 @@ class _SingRangeSheetState extends ConsumerState<_SingRangeSheet> {
   static const _sampleRate = 44100;
   static const _bufferSize = 2048;
   static const _windowBytes = _bufferSize * 2;
-  // Plausible sung band (B1–C6) to ignore octave-error noise.
-  static const _minMidi = 35;
-  static const _maxMidi = 84;
+  static const _minMidi = 35; // B1
+  static const _maxMidi = 84; // C6
 
   final _recorder = AudioRecorder();
   final _detector =
@@ -583,7 +593,7 @@ class _SingRangeSheetState extends ConsumerState<_SingRangeSheet> {
               Expanded(
                 child: OutlinedButton(
                   onPressed: () => Navigator.pop(context),
-                  child: Text(context.l10n.songCancel),
+                  child: Text(l10n.songCancel),
                 ),
               ),
               const SizedBox(width: AppTokens.space12),
@@ -591,7 +601,7 @@ class _SingRangeSheetState extends ConsumerState<_SingRangeSheet> {
                 child: FilledButton(
                   onPressed: (_low != null && _high != null)
                       ? () => Navigator.pop(
-                          context, VocalRange(lowMidi: _low!, highMidi: _high!))
+                          context, PitchRange(lowMidi: _low!, highMidi: _high!))
                       : null,
                   child: Text(l10n.vocalSingUse),
                 ),
@@ -605,6 +615,11 @@ class _SingRangeSheetState extends ConsumerState<_SingRangeSheet> {
 }
 
 // ── id → l10n + icon mapping ─────────────────────────────────────────────────
+
+String _profileTitle(AppLocalizations l10n, String id) => switch (id) {
+      'voice' => l10n.vocalTitle,
+      _ => l10n.vocalTitle,
+    };
 
 String _exName(AppLocalizations l10n, String id) => switch (id) {
       'five_note' => l10n.vocalExFiveNoteName,

@@ -1,21 +1,24 @@
-/// Turns a [VocalExercise] + the singer's [VocalRange] into a playable,
-/// renderable [SongScore] — the bridge from the exercise catalog to the Verovio
-/// notation view and the per-part synth player. Pure and unit-tested.
+/// Turns a [PracticeExercise] + a [PitchRange] + an [ExerciseVoicing] into a
+/// playable, renderable [SongScore] — the bridge from the exercise catalog to
+/// the Verovio notation view and the per-part synth player. Pure and
+/// unit-tested; instrument-agnostic (the voicing carries clef/program/kind).
 library;
 
 import '../../../core/music/song_score.dart';
 import '../../../core/music/song_score_edit.dart' show pitchFromMidi;
-import 'vocal_exercise.dart';
-import 'vocal_range.dart';
+import 'pitch_range.dart';
+import 'practice_exercise.dart';
 
 /// Generates the exercise across [range]: the pattern is transposed up by
-/// [VocalExercise.stepSemitones] each repetition until it reaches the top of the
-/// (optionally extended) window, then back down for a round trip. Range-builders
-/// push [stretchSemitones] past the stored top/bottom. Each repetition is one
-/// measure; the result has a single voice part ready to render and play.
-SongScore generateVocalExercise(
-  VocalExercise ex,
-  VocalRange range, {
+/// [PracticeExercise.stepSemitones] each repetition until it reaches the top of
+/// the (optionally extended) window, then back down for a round trip.
+/// Range-builders push [stretchSemitones] past the stored top/bottom. Each
+/// repetition is one measure; the result is a single [voicing] part ready to
+/// render and play.
+SongScore generateExercise(
+  PracticeExercise ex,
+  PitchRange range, {
+  required ExerciseVoicing voicing,
   int bpm = 96,
   int stretchSemitones = 3,
   int maxRepetitions = 80,
@@ -32,9 +35,9 @@ SongScore generateVocalExercise(
           ? stretchSemitones
           : 0;
 
-  // The window of valid *starting* notes so that every pattern note lands inside
-  // the (extended) range.
-  var startLow = (range.lowMidi - patternMin - bottomExtend).clamp(0, 127);
+  // The window of valid *starting* notes so every pattern note lands inside the
+  // (extended) range.
+  final startLow = (range.lowMidi - patternMin - bottomExtend).clamp(0, 127);
   var startHigh = (range.highMidi - patternMax + topExtend).clamp(0, 127);
   if (startHigh < startLow) startHigh = startLow; // range narrower than pattern
 
@@ -53,14 +56,13 @@ SongScore generateVocalExercise(
   final measures = <Measure>[];
   for (var i = 0; i < starts.length; i++) {
     final start = starts[i];
+    final attach = voicing.attachLyrics && ex.syllable != null;
     final events = <MusicEvent>[
       for (final off in ex.pattern)
         MusicEvent(
           duration: NoteDuration(base: ex.noteBase),
           pitches: [pitchFromMidi((start + off).clamp(0, 127))],
-          lyrics: ex.syllable == null
-              ? const []
-              : [Lyric(verse: 1, text: ex.syllable!)],
+          lyrics: attach ? [Lyric(verse: 1, text: ex.syllable!)] : const [],
         ),
     ];
     measures.add(Measure(index: i, voices: [Voice(events: events)]));
@@ -80,10 +82,13 @@ SongScore generateVocalExercise(
     ),
     parts: [
       Part(
-        id: 'V1',
-        name: 'Voice',
-        kind: PartKind.voice,
-        clefs: const [Clef(sign: 'G', line: 2)],
+        id: 'P1',
+        name: voicing.partName,
+        kind: voicing.kind,
+        instrument: voicing.midiProgram == null
+            ? null
+            : Instrument(midiProgram: voicing.midiProgram),
+        clefs: [Clef(sign: voicing.clefSign, line: voicing.clefLine)],
         measures: measures,
       ),
     ],
@@ -91,7 +96,7 @@ SongScore generateVocalExercise(
 }
 
 /// The lowest/highest sounding MIDI note in [score], or null if it has no notes.
-/// Used to tell the singer how far an exercise reaches (e.g. range-builders).
+/// Used to tell the user how far an exercise reaches (e.g. range-builders).
 ({int low, int high})? scoreMidiSpan(SongScore score) {
   int? low, high;
   for (final part in score.parts) {

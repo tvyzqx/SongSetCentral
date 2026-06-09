@@ -1,8 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
-import 'package:songsetcentral/features/practice/vocal/vocal_exercise.dart';
-import 'package:songsetcentral/features/practice/vocal/vocal_exercise_generator.dart';
-import 'package:songsetcentral/features/practice/vocal/vocal_range.dart';
+import 'package:songsetcentral/features/practice/core/pitch_range.dart';
+import 'package:songsetcentral/features/practice/core/practice_exercise.dart';
+import 'package:songsetcentral/features/practice/core/practice_exercise_generator.dart';
+import 'package:songsetcentral/features/practice/core/practice_profile.dart';
+
+const _voicing = ExerciseVoicing(partName: 'Voice', kind: PartKind.voice);
 
 List<int> _midiNotes(SongScore s) => [
       for (final p in s.parts)
@@ -13,9 +16,9 @@ List<int> _midiNotes(SongScore s) => [
     ];
 
 void main() {
-  group('VocalRange', () {
+  group('PitchRange', () {
     test('keeps low <= high (swaps if inverted)', () {
-      final r = VocalRange(lowMidi: 72, highMidi: 48);
+      final r = PitchRange(lowMidi: 72, highMidi: 48);
       expect(r.lowMidi, 48);
       expect(r.highMidi, 72);
       expect(r.semitones, 24);
@@ -28,21 +31,21 @@ void main() {
     });
 
     test('JSON round-trips', () {
-      final r = VocalRange(lowMidi: 50, highMidi: 70);
-      expect(VocalRange.fromJson(r.toJson()), r);
+      final r = PitchRange(lowMidi: 50, highMidi: 70);
+      expect(PitchRange.fromJson(r.toJson()), r);
     });
   });
 
-  group('generateVocalExercise', () {
-    final range = VocalRange(lowMidi: 60, highMidi: 72); // C4–C5
+  group('generateExercise', () {
+    final range = PitchRange(lowMidi: 60, highMidi: 72); // C4–C5
 
     test('a normal exercise stays within the range', () {
-      const ex = VocalExercise(
+      const ex = PracticeExercise(
         id: 'x',
         pattern: [0, 2, 4, 2, 0],
         shape: ExerciseShape.scale,
       );
-      final score = generateVocalExercise(ex, range);
+      final score = generateExercise(ex, range, voicing: _voicing);
       final notes = _midiNotes(score);
       expect(notes, isNotEmpty);
       expect(notes.reduce((a, b) => a < b ? a : b), greaterThanOrEqualTo(60));
@@ -50,27 +53,25 @@ void main() {
     });
 
     test('first repetition starts at the bottom of the range', () {
-      const ex = VocalExercise(
+      const ex = PracticeExercise(
         id: 'x',
         pattern: [0, 4, 7],
         shape: ExerciseShape.arpeggio,
         roundTrip: false,
       );
-      final score = generateVocalExercise(ex, range);
-      // first measure, first event, first pitch == range low (patternMin 0).
+      final score = generateExercise(ex, range, voicing: _voicing);
       final first = score.parts.first.measures.first.voices.first.events.first;
       expect(first.pitches.first.midiNote, 60);
     });
 
     test('round trip ascends then descends (palindrome of starts)', () {
-      const ex = VocalExercise(
+      const ex = PracticeExercise(
         id: 'x',
         pattern: [0],
         shape: ExerciseShape.sustain,
         noteBase: 'quarter',
       );
-      // C4..C5 by semitone, up then down → 13 up + 12 down = 25 measures.
-      final score = generateVocalExercise(ex, range);
+      final score = generateExercise(ex, range, voicing: _voicing);
       final starts = [
         for (final m in score.parts.first.measures)
           m.voices.first.events.first.pitches.first.midiNote!,
@@ -78,99 +79,133 @@ void main() {
       expect(starts.first, 60);
       expect(starts.reduce((a, b) => a > b ? a : b), 72);
       expect(starts.last, 60);
-      expect(starts, equals(starts.reversed.toList())); // palindrome
+      expect(starts, equals(starts.reversed.toList()));
     });
 
     test('range-builder (top) pushes above the stored top', () {
-      const normal = VocalExercise(
+      const normal = PracticeExercise(
         id: 'n',
         pattern: [0, 4, 7],
         shape: ExerciseShape.arpeggio,
       );
-      const stretch = VocalExercise(
+      const stretch = PracticeExercise(
         id: 's',
         pattern: [0, 4, 7],
         shape: ExerciseShape.arpeggio,
         extend: RangeExtend.top,
       );
-      final top = _midiNotes(generateVocalExercise(normal, range))
+      final top = _midiNotes(generateExercise(normal, range, voicing: _voicing))
           .reduce((a, b) => a > b ? a : b);
-      final stretchedTop = _midiNotes(
-              generateVocalExercise(stretch, range, stretchSemitones: 3))
+      final stretchedTop = _midiNotes(generateExercise(stretch, range,
+              voicing: _voicing, stretchSemitones: 3))
           .reduce((a, b) => a > b ? a : b);
       expect(stretchedTop, greaterThan(top));
-      expect(stretchedTop, equals(72 + 3)); // pushed exactly 3 above
+      expect(stretchedTop, equals(72 + 3));
     });
 
     test('range-builder (bottom) pushes below the stored bottom', () {
-      const stretch = VocalExercise(
+      const stretch = PracticeExercise(
         id: 's',
         pattern: [0, 2, 4],
         shape: ExerciseShape.scale,
         extend: RangeExtend.bottom,
       );
-      final low = _midiNotes(
-              generateVocalExercise(stretch, range, stretchSemitones: 2))
+      final low = _midiNotes(generateExercise(stretch, range,
+              voicing: _voicing, stretchSemitones: 2))
           .reduce((a, b) => a < b ? a : b);
       expect(low, 60 - 2);
     });
 
     test('time signature matches the pattern length and note value', () {
-      const ex = VocalExercise(
+      const ex = PracticeExercise(
         id: 'x',
-        pattern: [0, 2, 4, 5, 7, 5, 4, 2, 0], // 9 notes
+        pattern: [0, 2, 4, 5, 7, 5, 4, 2, 0],
         shape: ExerciseShape.scale,
         noteBase: 'eighth',
       );
-      final ts = generateVocalExercise(ex, range).global.timeSignatures.first;
+      final ts = generateExercise(ex, range, voicing: _voicing)
+          .global
+          .timeSignatures
+          .first;
       expect(ts.beats, 9);
       expect(ts.beatType, 8);
     });
 
     test('respects maxRepetitions', () {
-      const ex = VocalExercise(
+      const ex = PracticeExercise(
         id: 'x',
         pattern: [0],
         shape: ExerciseShape.sustain,
       );
-      final score = generateVocalExercise(
+      final score = generateExercise(
         ex,
-        VocalRange(lowMidi: 36, highMidi: 84),
+        PitchRange(lowMidi: 36, highMidi: 84),
+        voicing: _voicing,
         maxRepetitions: 10,
       );
       expect(score.parts.first.measures.length, 10);
     });
 
     test('narrow range still yields at least one repetition', () {
-      const ex = VocalExercise(
+      const ex = PracticeExercise(
         id: 'x',
         pattern: [0, 4, 7, 12],
         shape: ExerciseShape.arpeggio,
       );
-      final tiny = VocalRange(lowMidi: 60, highMidi: 61); // narrower than pattern
-      final score = generateVocalExercise(ex, tiny);
+      final tiny = PitchRange(lowMidi: 60, highMidi: 61);
+      final score = generateExercise(ex, tiny, voicing: _voicing);
       expect(score.parts.first.measures, isNotEmpty);
     });
 
+    test('voicing controls part kind, clef and lyric attachment', () {
+      const ex = PracticeExercise(
+        id: 'x',
+        pattern: [0],
+        shape: ExerciseShape.sustain,
+        roundTrip: false,
+        syllable: 'ma',
+      );
+      // voice: lyrics attached, kind voice
+      final voice = generateExercise(ex, range,
+          voicing: const ExerciseVoicing(
+              partName: 'Voice', kind: PartKind.voice, attachLyrics: true));
+      final vEvent = voice.parts.first.measures.first.voices.first.events.first;
+      expect(voice.parts.first.kind, PartKind.voice);
+      expect(vEvent.lyrics, isNotEmpty);
+      // instrument: no lyrics, has program
+      final flute = generateExercise(ex, range,
+          voicing: const ExerciseVoicing(partName: 'Flute', midiProgram: 73));
+      final fEvent = flute.parts.first.measures.first.voices.first.events.first;
+      expect(flute.parts.first.kind, PartKind.instrument);
+      expect(flute.parts.first.instrument?.midiProgram, 73);
+      expect(fEvent.lyrics, isEmpty);
+    });
+
     test('scoreMidiSpan reports the exercise extent', () {
-      const ex = VocalExercise(
+      const ex = PracticeExercise(
         id: 'x',
         pattern: [0, 12],
         shape: ExerciseShape.leap,
         roundTrip: false,
       );
-      final score = generateVocalExercise(ex, range);
+      final score = generateExercise(ex, range, voicing: _voicing);
       final span = scoreMidiSpan(score)!;
       expect(span.low, 60);
       expect(span.high, 72);
     });
+  });
 
-    test('catalog has both normal and range-builder exercises', () {
-      expect(kVocalExercises.any((e) => !e.isRangeBuilder), isTrue);
-      expect(kVocalExercises.any((e) => e.isRangeBuilder), isTrue);
-      // every id is unique
-      final ids = kVocalExercises.map((e) => e.id).toSet();
-      expect(ids.length, kVocalExercises.length);
+  group('PracticeProfile', () {
+    test('voice profile exposes normal and range-builder exercises', () {
+      expect(voiceProfile.normalExercises, isNotEmpty);
+      expect(voiceProfile.rangeBuilders, isNotEmpty);
+      final ids = voiceProfile.exercises.map((e) => e.id).toSet();
+      expect(ids.length, voiceProfile.exercises.length); // unique ids
+    });
+
+    test('profileById falls back to voice', () {
+      expect(profileById('voice').id, 'voice');
+      expect(profileById('nope').id, 'voice');
     });
   });
 }

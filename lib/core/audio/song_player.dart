@@ -33,9 +33,10 @@ abstract class SongPlayer {
   /// Observable status for driving the Play/Stop button.
   ValueListenable<PlaybackStatus> get status;
 
-  /// Renders and starts [schedule]. Replaces any current playback. Throws a
-  /// [PlaybackException] if no synth is available or the engine fails.
-  Future<void> play(PlaybackSchedule schedule);
+  /// Renders and starts [schedule]. Replaces any current playback. When [loop]
+  /// is true the passage repeats until [stop]. Throws a [PlaybackException] if no
+  /// synth is available or the engine fails.
+  Future<void> play(PlaybackSchedule schedule, {bool loop = false});
 
   /// Stops playback (no-op if idle).
   Future<void> stop();

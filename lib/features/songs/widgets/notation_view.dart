@@ -39,6 +39,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
   String? _selectedId;
   MusicEvent? _selectedEvent;
   double _tempoFactor = 1.0;
+  bool _loop = false;
 
   /// Plays (or stops) the currently visible parts at the chosen tempo — the
   /// "hear/solo my part" feature. Schedule is built from the live SongView
@@ -64,7 +65,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
       return;
     }
     try {
-      await player.play(schedule);
+      await player.play(schedule, loop: _loop);
     } on PlaybackException catch (e) {
       _snack(e.reason == PlaybackException.noSoundfont
           ? l10n.playbackNoSoundfont
@@ -140,6 +141,8 @@ class _NotationViewState extends ConsumerState<NotationView> {
               onPlayStop: () => _togglePlay(player, score, visible),
               tempoFactor: _tempoFactor,
               onTempo: (v) => setState(() => _tempoFactor = v),
+              loop: _loop,
+              onLoopToggle: () => setState(() => _loop = !_loop),
             ),
             const Divider(height: 1),
             Expanded(child: _buildLens(score, view.lens, visible)),
@@ -227,6 +230,8 @@ class _Controls extends StatelessWidget {
     required this.onPlayStop,
     required this.tempoFactor,
     required this.onTempo,
+    required this.loop,
+    required this.onLoopToggle,
   });
 
   final NotationLens lens;
@@ -244,6 +249,8 @@ class _Controls extends StatelessWidget {
   final VoidCallback onPlayStop;
   final double tempoFactor;
   final ValueChanged<double> onTempo;
+  final bool loop;
+  final VoidCallback onLoopToggle;
 
   static const List<double> _tempoSteps = [0.5, 0.75, 1.0, 1.25, 1.5];
 
@@ -363,6 +370,19 @@ class _Controls extends StatelessWidget {
                   label:
                       Text(l10n.playbackTempoValue((tempoFactor * 100).round())),
                 ),
+              ),
+              const SizedBox(width: AppTokens.space8),
+              IconButton(
+                tooltip: l10n.playbackLoop,
+                isSelected: loop,
+                onPressed: onLoopToggle,
+                icon: const Icon(Icons.repeat),
+                style: loop
+                    ? IconButton.styleFrom(
+                        backgroundColor:
+                            Theme.of(context).colorScheme.primaryContainer,
+                      )
+                    : null,
               ),
             ],
           ),

@@ -626,6 +626,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t start playback.'**
   String get playbackError;
 
+  /// No description provided for @playbackLoop.
+  ///
+  /// In en, this message translates to:
+  /// **'Loop'**
+  String get playbackLoop;
+
   /// No description provided for @vocalTitle.
   ///
   /// In en, this message translates to:

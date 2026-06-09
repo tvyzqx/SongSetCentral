@@ -102,6 +102,7 @@
   "playbackNoNotes": "No playable notes in the visible parts.",
   "playbackNoSoundfont": "Playback needs a sound bank — add an .sf2 to assets/soundfonts (see its README).",
   "playbackError": "Couldn't start playback.",
+  "playbackLoop": "Loop",
 
   "vocalTitle": "Vocal warm-ups",
   "vocalSubtitle": "Scales and runs that follow your voice",

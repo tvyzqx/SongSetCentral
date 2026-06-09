@@ -83,12 +83,16 @@ class PlaybackSchedule {
 ///   double speed. Must be > 0.
 /// - [defaultBpm]: used when the score carries no tempo map (e.g. `song.bpm`).
 /// - [velocity]: constant note velocity (dynamics-aware velocity is future work).
+/// - [region]: restrict to an inclusive measure range `(fromMeasure, toMeasure)`
+///   and re-zero time to its start — the "loop/practise this passage" control.
+///   null = the whole score.
 PlaybackSchedule buildPlaybackSchedule(
   SongScore score, {
   Set<String>? visibleParts,
   double tempoFactor = 1.0,
   double defaultBpm = 100,
   int velocity = 80,
+  ({int fromMeasure, int toMeasure})? region,
 }) {
   final factor = tempoFactor <= 0 ? 1.0 : tempoFactor;
 
@@ -106,6 +110,13 @@ PlaybackSchedule buildPlaybackSchedule(
       _measureStartQuarters(score.global.timeSignatures, maxIndex);
   final clock = _TempoClock(score, defaultBpm, factor);
 
+  // Normalise the region and find its start time so playback begins at 0.
+  final from = region == null ? -1 : (region.fromMeasure <= region.toMeasure ? region.fromMeasure : region.toMeasure);
+  final to = region == null ? 1 << 30 : (region.toMeasure >= region.fromMeasure ? region.toMeasure : region.fromMeasure);
+  final regionStartSec = (region != null && from >= 0 && from < measureStartQuarters.length)
+      ? clock.secondsAt(measureStartQuarters[from])
+      : 0.0;
+
   final notes = <ScheduledNote>[];
   final channelPrograms = <int, int>{};
   var nextChannel = 0;
@@ -121,6 +132,7 @@ PlaybackSchedule buildPlaybackSchedule(
     channelPrograms.putIfAbsent(channel, () => program);
 
     for (final measure in part.measures) {
+      if (measure.index < from || measure.index > to) continue;
       final measureStart = measure.index < measureStartQuarters.length
           ? measureStartQuarters[measure.index]
           : 0.0;
@@ -129,14 +141,14 @@ PlaybackSchedule buildPlaybackSchedule(
         for (final e in voice.events) {
           final durQuarters = e.duration.quarterLength;
           if (!e.isRest) {
-            final startSec = clock.secondsAt(cursorQuarters);
-            final endSec = clock.secondsAt(cursorQuarters + durQuarters);
+            final startSec = clock.secondsAt(cursorQuarters) - regionStartSec;
+            final endSec = clock.secondsAt(cursorQuarters + durQuarters) - regionStartSec;
             for (final p in e.pitches) {
               final midi = p.midiNote;
               if (midi == null) continue;
               final key = (midi + part.transposeSemitones).clamp(0, 127);
               notes.add(ScheduledNote(
-                startSeconds: startSec,
+                startSeconds: startSec < 0 ? 0 : startSec,
                 durationSeconds: (endSec - startSec).clamp(0.0, double.infinity),
                 channel: channel,
                 program: program,

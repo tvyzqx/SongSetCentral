@@ -46,7 +46,7 @@ class SoundfontSongPlayer implements SongPlayer {
   Timer? _endTimer;
 
   @override
-  Future<void> play(PlaybackSchedule schedule) async {
+  Future<void> play(PlaybackSchedule schedule, {bool loop = false}) async {
     if (schedule.isEmpty) return;
     await stop();
     _set(PlaybackStatus.loading);
@@ -54,12 +54,15 @@ class SoundfontSongPlayer implements SongPlayer {
       final sf2 = await _loadSoundfont();
       await _ensureEngine();
 
+      // Looping wants a tight buffer (short tail) so the repeat is snappy;
+      // one-shot playback lets releases/reverb ring out.
+      final tail = loop ? 0.25 : _tailSeconds;
+      final total = schedule.totalSeconds.clamp(0.0, _maxSeconds) + tail;
       final wav = await compute(_renderScheduleToWav, _RenderRequest(
         sf2: sf2,
         notes: schedule.notes,
         programs: schedule.channelPrograms,
-        totalSeconds:
-            schedule.totalSeconds.clamp(0.0, _maxSeconds) + _tailSeconds,
+        totalSeconds: total,
       ));
 
       final soloud = SoLoud.instance;
@@ -68,15 +71,16 @@ class SoundfontSongPlayer implements SongPlayer {
         wav,
         mode: LoadMode.memory,
       );
-      _handle = soloud.play(_source!);
+      _handle = soloud.play(_source!, looping: loop);
       _set(PlaybackStatus.playing);
 
-      // Flip back to idle when the (known) duration elapses.
-      final ms = (schedule.totalSeconds.clamp(0.0, _maxSeconds) + _tailSeconds) *
-          1000;
-      _endTimer = Timer(Duration(milliseconds: ms.ceil()), () {
-        if (_status.value == PlaybackStatus.playing) _set(PlaybackStatus.idle);
-      });
+      // One-shot: flip back to idle when the known duration elapses. Looping
+      // plays until stop().
+      if (!loop) {
+        _endTimer = Timer(Duration(milliseconds: (total * 1000).ceil()), () {
+          if (_status.value == PlaybackStatus.playing) _set(PlaybackStatus.idle);
+        });
+      }
     } on PlaybackException {
       _set(PlaybackStatus.unavailable);
       rethrow;

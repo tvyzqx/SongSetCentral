@@ -287,6 +287,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get playbackError => 'Wiedergabe konnte nicht gestartet werden.';
 
   @override
+  String get playbackLoop => 'Wiederholen';
+
+  @override
   String get vocalTitle => 'Stimmtraining';
 
   @override

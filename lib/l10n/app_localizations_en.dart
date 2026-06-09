@@ -286,6 +286,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playbackError => 'Couldn\'t start playback.';
 
   @override
+  String get playbackLoop => 'Loop';
+
+  @override
   String get vocalTitle => 'Vocal warm-ups';
 
   @override

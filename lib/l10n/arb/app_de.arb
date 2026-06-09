@@ -102,6 +102,7 @@
   "playbackNoNotes": "Keine abspielbaren Noten in den sichtbaren Stimmen.",
   "playbackNoSoundfont": "Wiedergabe braucht eine Soundbank — lege eine .sf2 in assets/soundfonts ab (siehe README).",
   "playbackError": "Wiedergabe konnte nicht gestartet werden.",
+  "playbackLoop": "Wiederholen",
 
   "vocalTitle": "Stimmtraining",
   "vocalSubtitle": "Tonleitern und Läufe, die sich an deiner Stimme orientieren",

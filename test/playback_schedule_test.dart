@@ -208,6 +208,65 @@ void main() {
       expect(d.durationSeconds, closeTo(1.0, 1e-9));
     });
 
+    test('region clips to a measure range and re-zeros the timeline', () {
+      // Two 4/4 measures at 120bpm: m0 = C4 whole, m1 = D4 whole (starts 2.0s).
+      final s = SongScore(
+        global: const GlobalTimeline(
+          tempoMap: [TempoChange(measureIndex: 0, bpm: 120)],
+          timeSignatures: [TimeSignatureChange(measureIndex: 0, beats: 4, beatType: 4)],
+        ),
+        parts: [
+          Part(id: 'P1', name: 'Voice', measures: [
+            Measure(index: 0, voices: [
+              Voice(events: [
+                MusicEvent(
+                    duration: const NoteDuration(base: 'whole'),
+                    pitches: const [Pitch(step: 'C', octave: 4)]),
+              ]),
+            ]),
+            Measure(index: 1, voices: [
+              Voice(events: [
+                MusicEvent(
+                    duration: const NoteDuration(base: 'whole'),
+                    pitches: const [Pitch(step: 'D', octave: 4)]),
+              ]),
+            ]),
+          ]),
+        ],
+      );
+      final full = buildPlaybackSchedule(s);
+      expect(full.notes, hasLength(2));
+
+      final clip = buildPlaybackSchedule(s, region: (fromMeasure: 1, toMeasure: 1));
+      expect(clip.notes, hasLength(1));
+      expect(clip.notes.single.key, 62); // D4 only
+      expect(clip.notes.single.startSeconds, closeTo(0.0, 1e-9)); // re-zeroed
+      expect(clip.totalSeconds, closeTo(2.0, 1e-9));
+    });
+
+    test('region tolerates inverted bounds (normalises from/to)', () {
+      final s = SongScore(
+        global: const GlobalTimeline(
+          tempoMap: [TempoChange(measureIndex: 0, bpm: 120)],
+          timeSignatures: [TimeSignatureChange(measureIndex: 0, beats: 4, beatType: 4)],
+        ),
+        parts: [
+          Part(id: 'P1', name: 'Voice', measures: [
+            for (var i = 0; i < 2; i++)
+              Measure(index: i, voices: [
+                Voice(events: [
+                  MusicEvent(
+                      duration: const NoteDuration(base: 'whole'),
+                      pitches: [Pitch(step: i == 0 ? 'C' : 'D', octave: 4)]),
+                ]),
+              ]),
+          ]),
+        ],
+      );
+      final inv = buildPlaybackSchedule(s, region: (fromMeasure: 1, toMeasure: 0));
+      expect(inv.notes, hasLength(2)); // both measures selected
+    });
+
     test('defaultBpm used when score has no tempo map', () {
       final s = _score(parts: [
         _melody('P1', const [Pitch(step: 'C', octave: 4)]),

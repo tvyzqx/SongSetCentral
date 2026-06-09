@@ -772,7 +772,27 @@ names/trademarks (no "powered by Ultimate Guitar" / implied partnership).
 
 ## 8. Current Status
 
-**Last updated:** 2026-06-08
+**Last updated:** 2026-06-09
+
+**Instrument-agnostic practice core + PracticeProfile ✅ (2026-06-09, session 21)**
+- Factored the shared practice structure so any instrument layers on one engine
+  (the vocal feature is now its first profile, not a one-off):
+  - `features/practice/core/`: `PitchRange` (was VocalRange), `PracticeExercise`
+    + `ExerciseVoicing` + `generateExercise` (was the Vocal* trio) — the pattern
+    generator is instrument-agnostic; the voicing (clef/program/kind/lyrics) is
+    the only per-instrument input. `PracticeRegion` (the loop primitive).
+  - `PracticeProfile` (id, defaultLens, `rangeCapture` {manual/micPitch/midiIn/
+    none}, voicing, exercises) + `voiceProfile`/`kPracticeProfiles`/`profileById`.
+    Guitar/flute/piano = add a profile (+ MIDI-in/tab specifics), no new UI.
+  - `practice_range_provider` keyed by profile id. `ExerciseTrainerScreen(profile)`
+    replaced `VocalWarmupScreen` (range-capture button only for micPitch). Route
+    `/practice/vocal` → voiceProfile.
+- **Region/loop playback**: `buildPlaybackSchedule` gained a `region`
+  (from/to measure, re-zeroed) and `SongPlayer.play(loop:)` loops the source;
+  notation_view Score tab got a Loop toggle. The "set a loop to drill a passage"
+  mechanic is now instrument-agnostic.
+- `flutter analyze` clean, **515 tests**, macOS build green. Next instruments are
+  pure additions (profile + exercises + capture mode).
 
 **Vocal warm-ups (range-oriented singing exercises) ✅ (2026-06-08, session 20 cont.)**
 - New Practice tool built directly on the session-20 engine (generates exercises

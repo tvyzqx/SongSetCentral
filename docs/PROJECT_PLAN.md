@@ -772,7 +772,24 @@ names/trademarks (no "powered by Ultimate Guitar" / implied partnership).
 
 ## 8. Current Status
 
-**Last updated:** 2026-06-09
+**Last updated:** 2026-06-10
+
+**Practice follow-ups: guitar tab-fretting, piano MIDI-in, grand staff ✅ (2026-06-10, session 21 cont.)**
+- **Guitar tab fretting**: pure `assignFret(midi, tuning)` (highest string / lowest
+  practical fret) wired through `ExerciseVoicing.stringTuning` → generated guitar
+  exercises now carry `fretted` + per-note `FretPosition`, so they render as real
+  **tab** (exercise preview is lens-aware: tab for guitar, staff otherwise).
+- **Piano grand staff**: `ExerciseVoicing.staffCount`/`secondVoiceShift` → piano
+  exercises generate a 2nd (left-hand) voice an octave below; `songScoreToMusicXml`
+  now emits `<staves>`, a clef per staff (treble+bass) and per-note `<staff>`.
+  **Verified**: the multi-staff feed engraves in the bundled Verovio WASM (headless
+  render → 2 staff systems, 18 notes, no log errors).
+- **Piano MIDI-in range capture**: `RangeCapture.midiIn` opens a MIDI sheet
+  (`flutter_midi_command`: connect devices → parse note-on → capture lowest/highest),
+  with a graceful "connect a MIDI instrument" empty state. Mic capture (voice/flute/
+  guitar) and MIDI capture (piano) dispatch from the same range card.
+- +6 tests (fret assignment, fretted/tab part, grand-staff MusicXML). `flutter
+  analyze` clean, **520 tests**, macOS build green.
 
 **Flute/Guitar/Piano profiles + profile picker + loop range ✅ (2026-06-09, session 21 cont.)**
 - Proved the practice abstraction by adding three instrument profiles as pure

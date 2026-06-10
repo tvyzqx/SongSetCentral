@@ -53,20 +53,37 @@ SongScore generateExercise(
     }
   }
 
+  final attach = voicing.attachLyrics && ex.syllable != null;
+  final tuning = voicing.stringTuning;
+
+  Voice voiceFor(int start, int shift) => Voice(
+        events: [
+          for (final off in ex.pattern)
+            () {
+              final midi = (start + off + shift).clamp(0, 127);
+              return MusicEvent(
+                duration: NoteDuration(base: ex.noteBase),
+                pitches: [pitchFromMidi(midi)],
+                fretting: tuning == null
+                    ? const []
+                    : [?assignFret(midi, tuning, stringCount: voicing.stringCount)],
+                lyrics: attach ? [Lyric(verse: 1, text: ex.syllable!)] : const [],
+              );
+            }(),
+        ],
+      );
+
   final measures = <Measure>[];
   for (var i = 0; i < starts.length; i++) {
     final start = starts[i];
-    final attach = voicing.attachLyrics && ex.syllable != null;
-    final events = <MusicEvent>[
-      for (final off in ex.pattern)
-        MusicEvent(
-          duration: NoteDuration(base: ex.noteBase),
-          pitches: [pitchFromMidi((start + off).clamp(0, 127))],
-          lyrics: attach ? [Lyric(verse: 1, text: ex.syllable!)] : const [],
-        ),
-    ];
-    measures.add(Measure(index: i, voices: [Voice(events: events)]));
+    final voices = <Voice>[voiceFor(start, 0)];
+    if (voicing.isGrandStaff) voices.add(voiceFor(start, voicing.secondVoiceShift));
+    measures.add(Measure(index: i, voices: voices));
   }
+
+  final clefs = voicing.isGrandStaff
+      ? const [Clef(sign: 'G', line: 2), Clef(sign: 'F', line: 4)]
+      : [Clef(sign: voicing.clefSign, line: voicing.clefLine)];
 
   return SongScore(
     global: GlobalTimeline(
@@ -88,11 +105,34 @@ SongScore generateExercise(
         instrument: voicing.midiProgram == null
             ? null
             : Instrument(midiProgram: voicing.midiProgram),
-        clefs: [Clef(sign: voicing.clefSign, line: voicing.clefLine)],
+        clefs: clefs,
+        staffCount: voicing.staffCount,
+        fretted: tuning == null
+            ? null
+            : FrettedInfo(tuning: tuning, stringCount: voicing.stringCount),
         measures: measures,
       ),
     ],
   );
+}
+
+/// Assigns a fret position for [midi] on [tuningHighToLow] (open-string MIDI,
+/// highest string first): the highest string that can play it with a
+/// non-negative fret ≤ [maxFret] (i.e. the lowest practical fret). null if it
+/// falls below the lowest string. String numbers are 1-based, 1 = highest.
+FretPosition? assignFret(
+  int midi,
+  List<int> tuningHighToLow, {
+  int stringCount = 6,
+  int maxFret = 17,
+}) {
+  for (var s = 0; s < tuningHighToLow.length; s++) {
+    final fret = midi - tuningHighToLow[s];
+    if (fret >= 0 && fret <= maxFret) {
+      return FretPosition(string: s + 1, fret: fret);
+    }
+  }
+  return null;
 }
 
 /// The lowest/highest sounding MIDI note in [score], or null if it has no notes.

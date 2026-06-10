@@ -95,7 +95,7 @@ void _writePart(StringBuffer b, SongScore score, int pIndex) {
         final back = _voiceDivisions(voices[vi - 1]);
         if (back > 0) b.writeln('      <backup><duration>$back</duration></backup>');
       }
-      _writeVoice(b, voices[vi], pIndex, measure.index, vi);
+      _writeVoice(b, voices[vi], pIndex, measure.index, vi, part.staffCount);
     }
 
     b.writeln('    </measure>');
@@ -125,7 +125,19 @@ void _writeAttributes(
     b.writeln('        <time><beats>${time.beats}</beats>'
         '<beat-type>${time.beatType}</beat-type></time>');
   }
-  if (clef != null) {
+  if (part.staffCount >= 2) {
+    // Grand staff: declare the staff count and a clef per staff (first measure).
+    if (isFirst) {
+      b.writeln('        <staves>${part.staffCount}</staves>');
+      for (var s = 0; s < part.staffCount; s++) {
+        final c = s < part.clefs.length
+            ? part.clefs[s]
+            : Clef(sign: s == 0 ? 'G' : 'F', line: s == 0 ? 2 : 4);
+        b.writeln('        <clef number="${s + 1}"><sign>${c.sign}</sign>'
+            '${c.line != null ? '<line>${c.line}</line>' : ''}</clef>');
+      }
+    }
+  } else if (clef != null) {
     final sign = clef.sign == 'TAB' ? 'TAB' : clef.sign;
     b
       ..write('        <clef><sign>$sign</sign>')
@@ -141,7 +153,11 @@ void _writeAttributes(
   b.writeln('      </attributes>');
 }
 
-void _writeVoice(StringBuffer b, Voice voice, int pIndex, int measureIndex, int voiceIndex) {
+void _writeVoice(StringBuffer b, Voice voice, int pIndex, int measureIndex,
+    int voiceIndex, int staffCount) {
+  // Map a voice to a staff for grand-staff parts (voice 0 → staff 1, …).
+  final staff =
+      staffCount >= 2 ? (voiceIndex + 1).clamp(1, staffCount) : null;
   for (var ei = 0; ei < voice.events.length; ei++) {
     final e = voice.events[ei];
     final id = scoreElementId(pIndex, measureIndex, voiceIndex, ei);
@@ -154,6 +170,7 @@ void _writeVoice(StringBuffer b, Voice voice, int pIndex, int measureIndex, int 
         ..writeln('        <duration>$dur</duration>')
         ..writeln('        <voice>${voiceIndex + 1}</voice>');
       _writeType(b, e.duration);
+      if (staff != null) b.writeln('        <staff>$staff</staff>');
       b.writeln('      </note>');
       continue;
     }
@@ -171,6 +188,7 @@ void _writeVoice(StringBuffer b, Voice voice, int pIndex, int measureIndex, int 
       if (e.tieStop) b.writeln('        <tie type="stop"/>');
       b.writeln('        <voice>${voiceIndex + 1}</voice>');
       _writeType(b, e.duration);
+      if (staff != null) b.writeln('        <staff>$staff</staff>');
       if (pi == 0) {
         for (final l in e.lyrics) {
           b.writeln('        <lyric number="${l.verse}">'

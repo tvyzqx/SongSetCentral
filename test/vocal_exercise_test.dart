@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
+import 'package:songsetcentral/core/music/song_score_musicxml.dart';
+import 'package:songsetcentral/core/music/song_score_projection.dart';
 import 'package:songsetcentral/features/practice/core/pitch_range.dart';
 import 'package:songsetcentral/features/practice/core/practice_exercise.dart';
 import 'package:songsetcentral/features/practice/core/practice_exercise_generator.dart';
@@ -208,13 +210,46 @@ void main() {
       expect(profileById('nope').id, 'voice');
     });
 
+    test('guitar profile generates a fretted, tab-renderable part', () {
+      final score = generateExercise(
+        guitarProfile.exercises.first,
+        PitchRange(lowMidi: 55, highMidi: 67),
+        voicing: guitarProfile.voicing,
+      );
+      final part = score.parts.single;
+      expect(part.fretted, isNotNull);
+      expect(part.fretted!.tuning, [64, 59, 55, 50, 45, 40]);
+      final hasFretting = part.measures
+          .expand((m) => m.voices)
+          .expand((v) => v.events)
+          .any((e) => e.fretting.isNotEmpty);
+      expect(hasFretting, isTrue);
+      final tab = songScorePartToTab(score, part.id);
+      expect(tab, isNotNull);
+      expect(tab!.trim(), isNotEmpty);
+    });
+
+    test('piano profile generates a two-staff (grand staff) part', () {
+      final score = generateExercise(
+        pianoProfile.exercises.first,
+        PitchRange(lowMidi: 60, highMidi: 72),
+        voicing: pianoProfile.voicing,
+      );
+      final part = score.parts.single;
+      expect(part.staffCount, 2);
+      expect(part.measures.first.voices.length, 2); // RH + LH
+      final xml = songScoreToMusicXml(score);
+      expect(xml, contains('<staves>2</staves>'));
+      expect(xml, contains('<staff>2</staff>'));
+      expect(xml, contains('<sign>F</sign>')); // bass clef on staff 2
+    });
+
     test('every profile generates a playable score for each exercise', () {
       final range = PitchRange(lowMidi: 55, highMidi: 76);
       for (final profile in kPracticeProfiles) {
         expect(profile.exercises, isNotEmpty, reason: profile.id);
         for (final ex in profile.exercises) {
-          final score =
-              generateExercise(ex, range, voicing: profile.voicing);
+          final score = generateExercise(ex, range, voicing: profile.voicing);
           expect(score.parts.single.measures, isNotEmpty,
               reason: '${profile.id}/${ex.id}');
           expect(scoreMidiSpan(score), isNotNull,
@@ -223,6 +258,25 @@ void main() {
         // voice attaches lyrics; instruments don't.
         expect(profile.voicing.attachLyrics, profile.id == 'voice');
       }
+    });
+  });
+
+  group('assignFret (guitar tab)', () {
+    const std = [64, 59, 55, 50, 45, 40]; // high→low
+
+    test('picks the highest string with the lowest non-negative fret', () {
+      expect(assignFret(64, std)!.string, 1); // E4 open
+      expect(assignFret(64, std)!.fret, 0);
+      final c4 = assignFret(60, std)!; // C4 → B-string, fret 1
+      expect(c4.string, 2);
+      expect(c4.fret, 1);
+      expect(assignFret(55, std)!.string, 3); // G3 open
+      expect(assignFret(40, std)!.string, 6); // low E open
+      expect(assignFret(40, std)!.fret, 0);
+    });
+
+    test('returns null below the lowest string', () {
+      expect(assignFret(39, std), isNull);
     });
   });
 }

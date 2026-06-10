@@ -902,6 +902,12 @@ abstract class AppLocalizations {
   /// **'Play your lowest note, then your highest.'**
   String get vocalPlayHint;
 
+  /// No description provided for @vocalMidiNoDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect a MIDI instrument to capture your range.'**
+  String get vocalMidiNoDevice;
+
   /// No description provided for @exScale5Name.
   ///
   /// In en, this message translates to:

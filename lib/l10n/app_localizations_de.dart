@@ -445,6 +445,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Spiele deinen tiefsten Ton, dann deinen höchsten.';
 
   @override
+  String get vocalMidiNoDevice =>
+      'Verbinde ein MIDI-Instrument, um deine Range zu erfassen.';
+
+  @override
   String get exScale5Name => 'Fünfton-Tonleiter';
 
   @override

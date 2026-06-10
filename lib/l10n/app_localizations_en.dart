@@ -440,6 +440,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vocalPlayHint => 'Play your lowest note, then your highest.';
 
   @override
+  String get vocalMidiNoDevice =>
+      'Connect a MIDI instrument to capture your range.';
+
+  @override
   String get exScale5Name => 'Five-note scale';
 
   @override

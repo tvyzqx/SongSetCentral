@@ -77,7 +77,13 @@ const PracticeProfile guitarProfile = PracticeProfile(
   defaultLens: NotationLens.tab,
   rangeCapture: RangeCapture.micPitch,
   bpm: 100,
-  voicing: ExerciseVoicing(partName: 'Guitar', midiProgram: 24),
+  voicing: ExerciseVoicing(
+    partName: 'Guitar',
+    midiProgram: 24,
+    // Standard tuning, high→low (E4 B3 G3 D3 A2 E2) → fret per note for tab.
+    stringTuning: [64, 59, 55, 50, 45, 40],
+    stringCount: 6,
+  ),
   exercises: _instrumentExercises,
 );
 
@@ -86,9 +92,16 @@ const PracticeProfile guitarProfile = PracticeProfile(
 const PracticeProfile pianoProfile = PracticeProfile(
   id: 'piano',
   defaultLens: NotationLens.staff,
-  rangeCapture: RangeCapture.manual,
+  rangeCapture: RangeCapture.midiIn,
   bpm: 100,
-  voicing: ExerciseVoicing(partName: 'Piano', midiProgram: 0),
+  // Grand staff: right hand on the treble staff, left hand an octave below on
+  // the bass staff.
+  voicing: ExerciseVoicing(
+    partName: 'Piano',
+    midiProgram: 0,
+    staffCount: 2,
+    secondVoiceShift: -12,
+  ),
   exercises: _instrumentExercises,
 );
 

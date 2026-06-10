@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_midi_command/flutter_midi_command.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:pitch_detector_dart/pitch_detector.dart';
@@ -14,6 +15,7 @@ import 'package:songsetcentral/core/audio/song_player.dart';
 import 'package:songsetcentral/core/audio/song_player_provider.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/music/song_score_musicxml.dart';
+import 'package:songsetcentral/core/music/song_score_projection.dart';
 import 'package:songsetcentral/core/notation/verovio_view.dart';
 import 'package:songsetcentral/core/permissions/permission_service.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
@@ -22,6 +24,7 @@ import 'package:songsetcentral/features/practice/core/practice_exercise.dart';
 import 'package:songsetcentral/features/practice/core/practice_exercise_generator.dart';
 import 'package:songsetcentral/features/practice/core/practice_profile.dart';
 import 'package:songsetcentral/features/practice/core/practice_range_provider.dart';
+import 'package:songsetcentral/features/songs/data/song_view.dart' show NotationLens;
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -103,14 +106,16 @@ class _ExerciseTrainerScreenState extends ConsumerState<ExerciseTrainerScreen> {
     _snack(l10n.vocalSaved);
   }
 
-  Future<void> _singRange() async {
+  Future<void> _captureRange() async {
     await ref.read(songPlayerProvider).stop();
     if (!mounted) return;
-    final bySinging = _profile.id == 'voice';
+    final byMidi = _profile.rangeCapture == RangeCapture.midiIn;
     final result = await showModalBottomSheet<PitchRange>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => _CaptureRangeSheet(bySinging: bySinging),
+      builder: (_) => byMidi
+          ? const _MidiCaptureSheet()
+          : _CaptureRangeSheet(bySinging: _profile.id == 'voice'),
     );
     if (result != null) {
       await ref.read(practiceRangeProvider(_profile.id).notifier).set(result);
@@ -162,11 +167,14 @@ class _ExerciseTrainerScreenState extends ConsumerState<ExerciseTrainerScreen> {
         children: [
           _RangeCard(
             range: range,
-            canCapture: _profile.rangeCapture == RangeCapture.micPitch,
-            bySinging: _profile.id == 'voice',
+            canCapture: _profile.rangeCapture == RangeCapture.micPitch ||
+                _profile.rangeCapture == RangeCapture.midiIn,
+            captureLabel: _profile.id == 'voice'
+                ? l10n.vocalSingRange
+                : l10n.vocalPlayRange,
             onLow: (d) => rangeCtl.setLow(range.lowMidi + d),
             onHigh: (d) => rangeCtl.setHigh(range.highMidi + d),
-            onSing: _singRange,
+            onCapture: _captureRange,
           ),
           const SizedBox(height: AppTokens.space16),
           _SectionHeader(title: l10n.vocalSectionNormal),
@@ -208,6 +216,7 @@ class _ExerciseTrainerScreenState extends ConsumerState<ExerciseTrainerScreen> {
                   '${_selected!.id}_${range.lowMidi}_${range.highMidi}'),
               score: _generate(range),
               exerciseName: _exName(l10n, _selected!.id),
+              lens: _profile.defaultLens,
               tempoFactor: _tempoFactor,
               playStatus: ref.watch(songPlayerProvider).status,
               onTempo: (v) => setState(() => _tempoFactor = v),
@@ -226,18 +235,18 @@ class _RangeCard extends StatelessWidget {
   const _RangeCard({
     required this.range,
     required this.canCapture,
-    required this.bySinging,
+    required this.captureLabel,
     required this.onLow,
     required this.onHigh,
-    required this.onSing,
+    required this.onCapture,
   });
 
   final PitchRange range;
   final bool canCapture;
-  final bool bySinging;
+  final String captureLabel;
   final ValueChanged<int> onLow; // delta in semitones
   final ValueChanged<int> onHigh;
-  final VoidCallback onSing;
+  final VoidCallback onCapture;
 
   @override
   Widget build(BuildContext context) {
@@ -273,10 +282,9 @@ class _RangeCard extends StatelessWidget {
             if (canCapture) ...[
               const SizedBox(height: AppTokens.space12),
               OutlinedButton.icon(
-                onPressed: onSing,
+                onPressed: onCapture,
                 icon: const Icon(LucideIcons.mic),
-                label: Text(
-                    bySinging ? l10n.vocalSingRange : l10n.vocalPlayRange),
+                label: Text(captureLabel),
               ),
             ],
           ],
@@ -410,6 +418,7 @@ class _PreviewCard extends StatelessWidget {
     super.key,
     required this.score,
     required this.exerciseName,
+    required this.lens,
     required this.tempoFactor,
     required this.playStatus,
     required this.onTempo,
@@ -419,6 +428,7 @@ class _PreviewCard extends StatelessWidget {
 
   final SongScore score;
   final String exerciseName;
+  final NotationLens lens;
   final double tempoFactor;
   final ValueListenable<PlaybackStatus> playStatus;
   final ValueChanged<double> onTempo;
@@ -426,6 +436,30 @@ class _PreviewCard extends StatelessWidget {
   final Future<void> Function(SongScore, String) onSave;
 
   static const List<double> _tempoSteps = [0.5, 0.75, 1.0, 1.25, 1.5];
+
+  Widget _preview(BuildContext context) {
+    final l10n = context.l10n;
+    if (lens == NotationLens.tab) {
+      final raw = songScorePartToTab(score, score.parts.first.id);
+      final tab = (raw ?? '')
+          .split('\n')
+          .where((l) => !l.trimLeft().startsWith('{'))
+          .join('\n')
+          .trim();
+      if (tab.isEmpty) return Center(child: Text(l10n.notationNoTab));
+      return SingleChildScrollView(
+        padding: const EdgeInsets.all(AppTokens.space8),
+        child: SelectableText(
+          tab,
+          style: const TextStyle(fontFamily: 'monospace', height: 1.4),
+        ),
+      );
+    }
+    if (!verovioViewSupported) {
+      return Center(child: Text(l10n.notationUnsupported));
+    }
+    return VerovioView(musicXml: songScoreToMusicXml(score));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -449,9 +483,7 @@ class _PreviewCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppTokens.radiusS),
               child: SizedBox(
                 height: 220,
-                child: verovioViewSupported
-                    ? VerovioView(musicXml: songScoreToMusicXml(score))
-                    : Center(child: Text(l10n.notationUnsupported)),
+                child: _preview(context),
               ),
             ),
             const SizedBox(height: AppTokens.space12),
@@ -615,6 +647,133 @@ class _CaptureRangeSheetState extends ConsumerState<_CaptureRangeSheet> {
           ),
           const SizedBox(height: AppTokens.space24),
           if (!_micDenied) ...[
+            Center(
+              child: Text(
+                _current == null ? '—' : noteName(_current!),
+                style: theme.textTheme.displaySmall,
+              ),
+            ),
+            const SizedBox(height: AppTokens.space8),
+            Center(
+              child: Text(
+                (_low == null || _high == null)
+                    ? l10n.vocalSingNothing
+                    : l10n.vocalSingCaptured(noteName(_low!), noteName(_high!)),
+                style: theme.textTheme.titleMedium
+                    ?.copyWith(color: theme.colorScheme.primary),
+              ),
+            ),
+          ],
+          const SizedBox(height: AppTokens.space24),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(l10n.songCancel),
+                ),
+              ),
+              const SizedBox(width: AppTokens.space12),
+              Expanded(
+                child: FilledButton(
+                  onPressed: (_low != null && _high != null)
+                      ? () => Navigator.pop(
+                          context, PitchRange(lowMidi: _low!, highMidi: _high!))
+                      : null,
+                  child: Text(l10n.vocalSingUse),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── play-in-your-range sheet (MIDI instruments) ──────────────────────────────
+
+class _MidiCaptureSheet extends ConsumerStatefulWidget {
+  const _MidiCaptureSheet();
+
+  @override
+  ConsumerState<_MidiCaptureSheet> createState() => _MidiCaptureSheetState();
+}
+
+class _MidiCaptureSheetState extends ConsumerState<_MidiCaptureSheet> {
+  final _midi = MidiCommand();
+  StreamSubscription<MidiPacket>? _sub;
+  final _connected = <MidiDevice>[];
+  int? _low;
+  int? _high;
+  int? _current;
+  bool _noDevice = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    for (final d in _connected) {
+      _midi.disconnectDevice(d);
+    }
+    _midi.teardown();
+    super.dispose();
+  }
+
+  Future<void> _start() async {
+    final devices = await _midi.devices ?? [];
+    for (final d in devices) {
+      try {
+        await _midi.connectToDevice(d);
+        _connected.add(d);
+      } catch (_) {/* skip unconnectable device */}
+    }
+    if (_connected.isEmpty && mounted) setState(() => _noDevice = true);
+    _sub = _midi.onMidiDataReceived?.listen(_onData);
+  }
+
+  void _onData(MidiPacket packet) {
+    final data = packet.data;
+    if (data.length < 3) return;
+    final isNoteOn = (data[0] & 0xF0) == 0x90 && data[2] > 0;
+    if (!isNoteOn) return;
+    final note = data[1];
+    if (note < 12 || note > 108) return; // ignore out-of-band
+    setState(() {
+      _current = note;
+      _low = (_low == null || note < _low!) ? note : _low;
+      _high = (_high == null || note > _high!) ? note : _high;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppTokens.space24,
+        AppTokens.space24,
+        AppTokens.space24,
+        AppTokens.space24 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.vocalPlayRange, style: theme.textTheme.titleLarge),
+          const SizedBox(height: AppTokens.space8),
+          Text(
+            _noDevice ? l10n.vocalMidiNoDevice : l10n.vocalPlayHint,
+            style: theme.textTheme.bodyMedium,
+          ),
+          const SizedBox(height: AppTokens.space24),
+          if (!_noDevice) ...[
             Center(
               child: Text(
                 _current == null ? '—' : noteName(_current!),

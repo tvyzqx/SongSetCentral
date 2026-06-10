@@ -157,6 +157,7 @@
   "profilePiano": "Klavier",
   "vocalPlayRange": "Range einspielen",
   "vocalPlayHint": "Spiele deinen tiefsten Ton, dann deinen höchsten.",
+  "vocalMidiNoDevice": "Verbinde ein MIDI-Instrument, um deine Range zu erfassen.",
 
   "exScale5Name": "Fünfton-Tonleiter",
   "exScale5Desc": "Fünf Töne hoch und zurück — sauberes Aufwärmen.",

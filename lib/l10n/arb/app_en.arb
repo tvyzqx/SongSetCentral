@@ -157,6 +157,7 @@
   "profilePiano": "Piano",
   "vocalPlayRange": "Play your range",
   "vocalPlayHint": "Play your lowest note, then your highest.",
+  "vocalMidiNoDevice": "Connect a MIDI instrument to capture your range.",
 
   "exScale5Name": "Five-note scale",
   "exScale5Desc": "Five notes up and back — a clean warm-up.",

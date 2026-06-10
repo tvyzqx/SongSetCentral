@@ -68,6 +68,10 @@ class ExerciseVoicing {
     this.clefLine = 2,
     this.kind = PartKind.instrument,
     this.attachLyrics = false,
+    this.stringTuning,
+    this.stringCount = 6,
+    this.staffCount = 1,
+    this.secondVoiceShift = -12,
   });
 
   final String partName;
@@ -76,4 +80,17 @@ class ExerciseVoicing {
   final int? clefLine;
   final PartKind kind;
   final bool attachLyrics;
+
+  /// Open-string MIDI notes (high→low) when this voicing is fretted (guitar):
+  /// non-null makes the part a tab part and assigns a fret per note.
+  final List<int>? stringTuning;
+  final int stringCount;
+
+  /// 2 → grand staff (two hands): a second voice on a bass staff, shifted by
+  /// [secondVoiceShift] semitones.
+  final int staffCount;
+  final int secondVoiceShift;
+
+  bool get isFretted => stringTuning != null;
+  bool get isGrandStaff => staffCount >= 2;
 }

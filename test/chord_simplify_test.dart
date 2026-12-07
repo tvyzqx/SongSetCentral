@@ -40,4 +40,25 @@ void main() {
           dump(doc.transposed(n).simplified()));
     }
   });
+
+  test('document: sections, comments and unparseable chords preserved', () {
+    const src = '{title: T}\n'
+        '{start_of_verse}\n[Am7]a [C6/9]b [|]c\n{end_of_verse}\n'
+        '{c: Intro Am7}\n'
+        '{start_of_chorus}\n[G7]d [C6/9]e\n{end_of_chorus}';
+    final doc = ChordProDocument.parse(src);
+    final out = doc.simplified();
+    expect(out.sections.length, doc.sections.length);
+    for (var i = 0; i < doc.sections.length; i++) {
+      expect(out.sections[i].lines.length, doc.sections[i].lines.length);
+    }
+    final text = dump(out);
+    expect(text, contains('Intro Am7'));
+    expect(text, contains('[C6/9]'));
+    expect(text, contains('[|]'));
+    expect(text, contains('[Am]'));
+    expect(text, contains('[G]'));
+    expect(text, isNot(contains('[Am7]')));
+    expect(dump(doc), contains('[Am7]'));
+  });
 }

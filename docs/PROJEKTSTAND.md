@@ -22,7 +22,7 @@ Zuletzt: instrumentunabhängiger Practice-Kern mit Profilen (Gesang, Flöte, Git
 Tab-Griffe, Klaviersystem, MIDI-Eingang; 520 Tests, `flutter analyze` sauber.
 
 ## Qualität und Prozess
-- Prüfkette: pub get → build_runner → gen-l10n → analyze → test (siehe AGENTS.md). Keine CI im Repo; Nachweis = lokale Ausgabe im Übergabe-Kommentar.
+- Prüfkette: pub get → build_runner → gen-l10n → analyze → test (siehe AGENTS.md). CI-Konfiguration vorhanden (`codemagic.yaml`, Workflow `quality`: Analyse + Tests bei Push/PR); ob sie aktiviert ist und läuft, ist unbekannt (GitHub zeigt keine Checks). Nachweis = lokale Ausgabe im Übergabe-Kommentar.
 - Kein Merge auf `main` durch Agenten; nur PR.
 - Pipeline: `codemagic.yaml` (iOS/Store); Store-Metadaten unter `fastlane/metadata/` (falls vorhanden).
 

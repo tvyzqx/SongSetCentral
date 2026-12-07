@@ -38,5 +38,5 @@ Nach Änderung an drift-Tabellen oder ARB-Dateien build_runner bzw. gen-l10n ern
 
 ## Abschluss
 - `docs/PROJEKTSTAND.md` im PR aktualisieren, wenn sich der Stand ändert.
-- Übergabe-Kommentar nach Vorlage aus `projekt-standard` (Ergebnis, Stand, Branch/PR, Tests mit lokaler Ausgabe als Nachweis – im Repo gibt es keine CI).
+- Übergabe-Kommentar nach Vorlage aus `projekt-standard` (Ergebnis, Stand, Branch/PR, Tests mit lokaler Ausgabe als Nachweis – CI-Konfiguration `codemagic.yaml` vorhanden, Laufstatus unbekannt – daher zählt die lokale Ausgabe).
 - Build-Ordner nach der Aufgabe löschen.

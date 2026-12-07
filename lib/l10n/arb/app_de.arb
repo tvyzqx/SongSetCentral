@@ -279,6 +279,8 @@
 
   "songNashville": "Nashville",
   "songNashvilleHint": "Lege eine Tonart fest, um Nashville-Zahlen anzuzeigen.",
+  "songSimplifyChords": "Vereinfachen",
+  "songSimplifyChordsHint": "Nur Grundakkorde anzeigen (z. B. Am7 wird Am)",
   "songCapo": "Kapo",
 
   "commentsEmpty": "Noch keine Kommentare.",

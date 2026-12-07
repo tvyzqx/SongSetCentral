@@ -170,6 +170,15 @@ class ChordProDocument {
     return ChordProLine(segments: segments);
   }
 
+  /// Returns a new document with every chord reduced to its basic form
+  /// (see [Chord.simplified]). Unparseable tokens are left untouched.
+  ChordProDocument simplified() {
+    return _mapChords((token) {
+      final chord = Chord.tryParse(token);
+      return chord == null ? token : chord.simplified().toString();
+    });
+  }
+
   /// Returns a new document with every chord transposed by [semitones].
   ChordProDocument transposed(int semitones, {bool preferFlats = false}) {
     if (semitones % 12 == 0) return this;

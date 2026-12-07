@@ -717,7 +717,8 @@ names/trademarks (no "powered by Ultimate Guitar" / implied partnership).
   external/not yet deployed (feature disabled until configured)
 - [ ] Audio → chords/structure/key/bpm
 - [x] Photo/PDF → ChordPro (OCR) — via the proxied AiClient
-- [ ] Transpose / simplify chords / capo suggestions
+- [x] Transpose / simplify chords / capo suggestions (simplify: `Chord.simplified` + song-detail chip)
+  (Setlist analysis already done, see below)
 - [ ] Leadsheet & 2nd-voice/harmony generation
 - [ ] Setlist analysis + duration calc
 - [ ] "Explain this progression" / coaching hints

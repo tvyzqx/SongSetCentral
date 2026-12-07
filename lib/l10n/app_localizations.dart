@@ -1538,6 +1538,18 @@ abstract class AppLocalizations {
   /// **'Set a key to show Nashville numbers.'**
   String get songNashvilleHint;
 
+  /// No description provided for @songSimplifyChords.
+  ///
+  /// In en, this message translates to:
+  /// **'Simplify'**
+  String get songSimplifyChords;
+
+  /// No description provided for @songSimplifyChordsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show basic chords only (e.g. Am7 becomes Am)'**
+  String get songSimplifyChordsHint;
+
   /// No description provided for @songCapo.
   ///
   /// In en, this message translates to:

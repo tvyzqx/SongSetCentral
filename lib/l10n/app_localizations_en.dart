@@ -782,6 +782,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get songNashvilleHint => 'Set a key to show Nashville numbers.';
 
   @override
+  String get songSimplifyChords => 'Simplify';
+
+  @override
+  String get songSimplifyChordsHint =>
+      'Show basic chords only (e.g. Am7 becomes Am)';
+
+  @override
   String get songCapo => 'Capo';
 
   @override

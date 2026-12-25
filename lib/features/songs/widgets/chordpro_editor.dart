@@ -285,10 +285,10 @@ class _InsertChip extends StatelessWidget {
         label: Text(label),
         visualDensity: VisualDensity.compact,
         backgroundColor:
-            tonal ? theme.colorScheme.secondary.withValues(alpha: 0.12) : null,
+            tonal ? theme.colorScheme.tertiary.withValues(alpha: 0.12) : null,
         side: tonal
             ? BorderSide(
-                color: theme.colorScheme.secondary.withValues(alpha: 0.35))
+                color: theme.colorScheme.tertiary.withValues(alpha: 0.35))
             : null,
         onPressed: onPressed,
       ),

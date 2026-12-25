@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/styles/tokens.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/rehearsals/data/rehearsal_repository.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -86,7 +87,8 @@ class _RehearsalEditScreenState extends ConsumerState<RehearsalEditScreen> {
       appBar: AppBar(
         title: Text(l10n.rehearsalEdit),
         actions: [
-          TextButton(onPressed: _save, child: Text(l10n.songSave)),
+          TextButton(
+            style: headerButtonStyle,onPressed: _save, child: Text(l10n.songSave)),
         ],
       ),
       body: ListView(

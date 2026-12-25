@@ -18,15 +18,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navPractice => 'Practice';
 
   @override
-  String get navCollaborate => 'Collaborate';
-
-  @override
-  String get navProfile => 'Profile';
-
-  @override
-  String get songsTitle => 'Songs';
-
-  @override
   String get songsEmptyTitle => 'No songs yet';
 
   @override
@@ -159,7 +150,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get masteryStage => 'Stage-ready';
 
   @override
-  String get songTabSheet => 'Sheet';
+  String get songTabSheet => 'Chords';
 
   @override
   String get songTabScore => 'Score';
@@ -655,9 +646,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get practiceEmptyMessage => 'Pick a song to start a practice session.';
 
   @override
-  String get collaborateTitle => 'Collaborate';
-
-  @override
   String get collaborateEmptyTitle => 'No workspaces yet';
 
   @override
@@ -666,9 +654,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get collaborateCreate => 'Create workspace';
-
-  @override
-  String get profileTitle => 'Profile';
 
   @override
   String get settingsTitle => 'Settings';
@@ -808,9 +793,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commentResolved => 'Resolved';
-
-  @override
-  String get songsImport => 'Import';
 
   @override
   String get songImportFailed => 'Couldn\'t read that file.';
@@ -1465,9 +1447,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get a11yDelete => 'Delete';
 
   @override
-  String get a11yEdit => 'Edit';
-
-  @override
   String get a11yAdd => 'Add';
 
   @override
@@ -1503,12 +1482,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String a11yChartEmpty(String title) {
     return '$title. No data yet.';
   }
-
-  @override
-  String get practiceStartSession => 'Start a session';
-
-  @override
-  String get practiceStartSessionSubtitle => 'Track your practice time';
 
   @override
   String get practiceThisWeek => 'This week';
@@ -1855,9 +1828,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setlistUnknownSong => 'Unknown song';
-
-  @override
-  String get setlistSongsHeading => 'RUNNING ORDER';
 
   @override
   String get setlistBuilderEmptyTitle => 'Empty setlist';
@@ -2805,4 +2775,235 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacy => 'Privacy policy';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navSets => 'Sets';
+
+  @override
+  String get navGroups => 'Groups';
+
+  @override
+  String get a11yBackHome => 'Back to Home';
+
+  @override
+  String get menuMore => 'More actions';
+
+  @override
+  String get libraryTitle => 'Library';
+
+  @override
+  String get libraryScope => 'Library of';
+
+  @override
+  String get filterTitle => 'Filter';
+
+  @override
+  String get homeBrand => 'SONGSET CENTRAL';
+
+  @override
+  String get homeCurrentSet => 'Current set';
+
+  @override
+  String get homeNoSet => 'Create your first set.';
+
+  @override
+  String get homeRecent => 'Opened last';
+
+  @override
+  String get homeAllSongs => 'All';
+
+  @override
+  String get homeRecentEmpty => 'Songs you open will be listed here.';
+
+  @override
+  String get homeLibraryHint => 'Manage songs';
+
+  @override
+  String get homeSetsHint => 'Organize sets';
+
+  @override
+  String get homePracticeHint => 'Rehearse songs';
+
+  @override
+  String get homeGroupsHint => 'Work together';
+
+  @override
+  String get songOpen => 'Open';
+
+  @override
+  String get songTools => 'View and key';
+
+  @override
+  String get songDuration => 'Length';
+
+  @override
+  String get songAddToSet => 'Add to a setlist';
+
+  @override
+  String songAddedToSet(String name) {
+    return 'Added to “$name”.';
+  }
+
+  @override
+  String get favoriteAdd => 'Add to favorites';
+
+  @override
+  String get favoriteRemove => 'Remove from favorites';
+
+  @override
+  String get importScoreHint => '.musicxml, .xml, .mxl or .gp';
+
+  @override
+  String get importTextHint => 'Text with chords';
+
+  @override
+  String get importClipboard => 'From the clipboard';
+
+  @override
+  String get importClipboardHint => 'Paste copied text or ChordPro';
+
+  @override
+  String get importClipboardEmpty => 'There is no text in the clipboard.';
+
+  @override
+  String get importNewHint => 'An empty sheet for text and chords';
+
+  @override
+  String get importPdfNote =>
+      'PDFs, audio and images are attached to a song, under “Files”.';
+
+  @override
+  String get setlistsSearch => 'Search sets…';
+
+  @override
+  String get setlistsComing => 'Upcoming';
+
+  @override
+  String get setlistsPast => 'Past';
+
+  @override
+  String get setlistsNoResults => 'No set matches.';
+
+  @override
+  String setlistLength(String time) {
+    return 'Total length: $time';
+  }
+
+  @override
+  String get setlistMove => 'Drag to move';
+
+  @override
+  String get stageToggleList => 'Show or hide the setlist';
+
+  @override
+  String get practiceList => 'Practice list';
+
+  @override
+  String get practiceMyList => 'My practice list';
+
+  @override
+  String get practiceListEmpty =>
+      'Still empty. Add songs you want to practice.';
+
+  @override
+  String get practiceListAdd => 'Add to practice list';
+
+  @override
+  String get practiceListRemove => 'Take off the practice list';
+
+  @override
+  String get practiceListAdded => 'It is on your practice list.';
+
+  @override
+  String get practiceListRemoved => 'Taken off the practice list.';
+
+  @override
+  String get practiceAddSongs => 'Add songs from the library';
+
+  @override
+  String get practiceStart => 'Practice';
+
+  @override
+  String get practiceContinue => 'Continue';
+
+  @override
+  String practiceLast(String date, String time) {
+    return 'Last: $date, $time';
+  }
+
+  @override
+  String get practiceTools => 'Tools';
+
+  @override
+  String get practiceFree => 'Free practice';
+
+  @override
+  String get groupsPlanning => 'Planning';
+
+  @override
+  String get groupManage => 'Manage';
+
+  @override
+  String get groupInLibrary => 'In the library';
+
+  @override
+  String groupMemberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inviteAccept => 'Accept an invitation';
+
+  @override
+  String get inviteLinkHint => 'Invitation link';
+
+  @override
+  String get inviteJoin => 'Join';
+
+  @override
+  String syncLast(String server, String time) {
+    return '$server · last $time';
+  }
+
+  @override
+  String get settingsAppearanceHint => 'Light or dark, language, text size';
+
+  @override
+  String get settingsMusic => 'Music view';
+
+  @override
+  String get settingsMusicHint => 'My part';
+
+  @override
+  String get settingsServers => 'Accounts and servers';
+
+  @override
+  String get settingsServersHint => 'Connection, sign-in, sync';
+
+  @override
+  String get settingsBackup => 'Backup and export';
+
+  @override
+  String get settingsBackupHint => 'Backup, WebDAV, offline files';
+
+  @override
+  String get settingsAbout => 'About';
+
+  @override
+  String get settingsAboutHint => 'Version, licenses, legal';
+
+  @override
+  String get importAiSent => 'Is sent to your AI service';
+
+  @override
+  String get settingsAiUse => 'Import from photos and PDFs';
 }

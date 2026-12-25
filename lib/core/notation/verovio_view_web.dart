@@ -55,7 +55,7 @@ Future<void> _ensureBootstrap() async {
 
   final style = web.HTMLStyleElement()
     ..textContent = '.scc-sel, .scc-sel * '
-        '{ fill:#6C4DFF !important; stroke:#6C4DFF !important; } '
+        '{ fill:#B62435 !important; stroke:#B62435 !important; } '
         '[data-scc] .note, [data-scc] .rest { cursor: pointer; }';
   web.document.head!.appendChild(style);
   web.document.head!.appendChild(web.HTMLScriptElement()..src = _kShimUrl);

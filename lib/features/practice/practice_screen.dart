@@ -1,81 +1,201 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
+import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
-import 'package:songsetcentral/core/widgets/motion.dart';
+import 'package:songsetcentral/core/widgets/info_pill.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/practice/data/gamification_logic.dart';
 import 'package:songsetcentral/features/practice/data/gamification_repository.dart';
+import 'package:songsetcentral/features/practice/data/practice_list.dart';
 import 'package:songsetcentral/features/practice/data/practice_repository.dart';
 import 'package:songsetcentral/features/practice/data/practice_stats.dart';
+import 'package:songsetcentral/features/setlists/setlist_builder_screen.dart';
+import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/song_actions.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
-/// Phase 5 entry point: the practice studio. Surfaces the session runner, the
-/// always-available tools (metronome, tuner) and recent practice history.
+/// Practising: the personal list with how well each song is known, and the
+/// history. Below the list are the tools.
 class PracticeScreen extends ConsumerWidget {
   const PracticeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final sessions = ref.watch(recentPracticeSessionsProvider);
-
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.practiceTitle)),
-      body: ListView(
-        padding: AppTokens.pagePadding,
-        children: [
-          _StartSessionCard(
-            onTap: () => context.push('/practice/session'),
-          ).entrance(context, index: 0),
-          const SizedBox(height: AppTokens.space12),
-          _ToolCard(
-            icon: LucideIcons.barChart3,
-            title: l10n.progressTitle,
-            onTap: () => context.push('/practice/progress'),
-          ).entrance(context, index: 1),
-          const SizedBox(height: AppTokens.space12),
-          _ToolCard(
-            icon: LucideIcons.timer,
-            title: l10n.metronomeTitle,
-            onTap: () => context.push('/practice/metronome'),
-          ).entrance(context, index: 2),
-          const SizedBox(height: AppTokens.space12),
-          _ToolCard(
-            icon: LucideIcons.activity,
-            title: l10n.tunerTitle,
-            onTap: () => context.push('/practice/tuner'),
-          ).entrance(context, index: 3),
-          const SizedBox(height: AppTokens.space12),
-          _ToolCard(
-            icon: LucideIcons.gauge,
-            title: l10n.speedTrainerTitle,
-            onTap: () => context.push('/practice/speed'),
-          ).entrance(context, index: 4),
-          const SizedBox(height: AppTokens.space12),
-          _ToolCard(
-            icon: LucideIcons.target,
-            title: l10n.intonationTitle,
-            onTap: () => context.push('/practice/intonation'),
-          ).entrance(context, index: 5),
-          const SizedBox(height: AppTokens.space12),
-          _ToolCard(
-            icon: LucideIcons.dumbbell,
-            title: l10n.exercisesTitle,
-            onTap: () => context.push('/practice/vocal'),
-          ).entrance(context, index: 6),
-          const SizedBox(height: AppTokens.space24),
-          sessions.when(
-            data: (list) => _History(sessions: list),
-            loading: () => const SizedBox.shrink(),
-            error: (_, _) => const SizedBox.shrink(),
-          ),
-        ],
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: areaHeader(
+          context,
+          l10n.practiceTitle,
+          actions: [
+            IconButton(
+              tooltip: l10n.practiceAddSongs,
+              icon: const Icon(LucideIcons.plus),
+              onPressed: () => addPracticeSongs(context, ref),
+            ),
+          ],
+        ),
+        body: Column(
+          children: [
+            StudioTabBar(labels: [l10n.practiceList, l10n.historyTitle]),
+            Expanded(
+              child: TabBarView(
+                children: [
+                  const _PracticeList(),
+                  ListView(
+                    padding: AppTokens.pagePadding,
+                    children: [
+                      ref.watch(recentPracticeSessionsProvider).when(
+                            data: (list) => _History(sessions: list),
+                            loading: () => const LoadingState(),
+                            error: (_, _) => const ErrorState(),
+                          ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+/// Chooses songs of the library for the practice list.
+Future<void> addPracticeSongs(BuildContext context, WidgetRef ref) async {
+  final repo = ref.read(practiceListRepositoryProvider);
+  final chosen = await showModalBottomSheet<List<String>>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => SongPickerSheet(
+      offered: (ref, songs) {
+        final there =
+            ref.watch(practiceSongIdsProvider).value?.toSet() ?? const {};
+        return [
+          for (final s in songs)
+            if (!there.contains(s.id)) s,
+        ];
+      },
+    ),
+  );
+  if (chosen != null && chosen.isNotEmpty) await repo.add(chosen);
+}
+
+String _sessionPath(Song song) =>
+    '/practice/session?songId=${Uri.encodeQueryComponent(song.id)}';
+
+class _PracticeList extends ConsumerWidget {
+  const _PracticeList();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final songs = ref.watch(practiceSongsProvider);
+    final sessions =
+        ref.watch(recentPracticeSessionsProvider).value ?? const [];
+    final byId = {for (final s in songs) s.id: s};
+    // Where one stopped last; else the top of the list.
+    final next = sessions.map((s) => byId[s.songId]).nonNulls.firstOrNull ??
+        songs.firstOrNull;
+    final last = sessions.where((s) => s.songId == next?.id).firstOrNull;
+    final locale = Localizations.localeOf(context).toString();
+
+    Widget tool(IconData icon, String title, String path) => StudioRow(
+          icon: icon,
+          title: title,
+          chevron: true,
+          onTap: () => context.push(path),
+        );
+
+    return ListView(
+      padding: const EdgeInsets.only(bottom: AppTokens.space24),
+      children: [
+        if (next != null)
+          StudioRow(
+            icon: LucideIcons.music,
+            title: next.title,
+            subtitle: last == null
+                ? next.artist
+                : l10n.practiceLast(
+                    DateFormat.MMMd(locale).format(last.startedAt),
+                    formatPracticeDuration(last.durationSeconds),
+                  ),
+            trailing: FilledButton.icon(
+              style: goldButtonStyle,
+              icon: const Icon(LucideIcons.play, size: 16),
+              label: Text(
+                  last == null ? l10n.practiceStart : l10n.practiceContinue),
+              onPressed: () => context.push(_sessionPath(next)),
+            ),
+          ),
+        SectionTitle(l10n.practiceMyList),
+        if (songs.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(AppTokens.space12),
+            child: Text(
+              l10n.practiceListEmpty,
+              style: TextStyle(color: context.palette.muted),
+            ),
+          ),
+        for (final song in songs)
+          StudioRow(
+            icon: LucideIcons.music,
+            title: song.title,
+            subtitle: song.artist,
+            onTap: () => context.push(_sessionPath(song)),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(child: MasteryChip(song.masteryLevel)),
+                if (song.bpm != null)
+                  Padding(
+                    padding: const EdgeInsets.only(left: AppTokens.space8),
+                    child: Text(
+                      '♩ = ${song.bpm}',
+                      semanticsLabel: '${song.bpm} BPM',
+                    ),
+                  ),
+                PopupMenuButton<VoidCallback>(
+                  tooltip: l10n.menuMore,
+                  onSelected: (run) => run(),
+                  itemBuilder: (_) => [
+                    menuItem(() => chooseMastery(context, ref, song),
+                        LucideIcons.checkCircle, l10n.songMastery),
+                    menuItem(() => context.push('/songs/${song.id}'),
+                        LucideIcons.bookOpen, l10n.songOpen),
+                    menuItem(() => togglePractice(context, ref, song.id),
+                        LucideIcons.minus, l10n.practiceListRemove),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        Padding(
+          padding: const EdgeInsets.all(AppTokens.space12),
+          child: OutlinedButton.icon(
+            onPressed: () => addPracticeSongs(context, ref),
+            icon: const Icon(LucideIcons.plus, size: 18),
+            label: Text(l10n.practiceAddSongs),
+          ),
+        ),
+        SectionTitle(l10n.practiceTools),
+        tool(LucideIcons.clock, l10n.practiceFree, '/practice/session'),
+        tool(LucideIcons.timer, l10n.metronomeTitle, '/practice/metronome'),
+        tool(LucideIcons.activity, l10n.tunerTitle, '/practice/tuner'),
+        tool(LucideIcons.gauge, l10n.speedTrainerTitle, '/practice/speed'),
+        tool(LucideIcons.target, l10n.intonationTitle, '/practice/intonation'),
+        tool(LucideIcons.dumbbell, l10n.exercisesTitle, '/practice/vocal'),
+      ],
     );
   }
 }
@@ -136,6 +256,16 @@ class _History extends ConsumerWidget {
             ),
           ],
         ),
+        const SizedBox(height: AppTokens.space12),
+        GlassCard(
+          padding: EdgeInsets.zero,
+          child: ListTile(
+            leading: const Icon(LucideIcons.barChart3),
+            title: Text(l10n.progressTitle),
+            trailing: const Icon(LucideIcons.chevronRight, size: 18),
+            onTap: () => context.push('/practice/progress'),
+          ),
+        ),
         const SizedBox(height: AppTokens.space24),
         Text(
           l10n.practiceRecentSessions,
@@ -180,7 +310,7 @@ class _LevelCard extends StatelessWidget {
                 height: 44,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  gradient: AppTokens.brandGradient,
+                  color: AppColors.primary,
                   borderRadius: BorderRadius.circular(AppTokens.radiusM),
                 ),
                 child: const Icon(LucideIcons.star, color: Colors.white),
@@ -258,152 +388,39 @@ class _StatTile extends StatelessWidget {
   }
 }
 
-class _SessionTile extends StatelessWidget {
+class _SessionTile extends ConsumerWidget {
   const _SessionTile({required this.session, required this.onDelete});
 
   final PracticeSession session;
   final VoidCallback onDelete;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final date = session.startedAt;
-    final dateLabel = '${date.year}-${_two(date.month)}-${_two(date.day)} '
-        '${_two(date.hour)}:${_two(date.minute)}';
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppTokens.space8),
-      child: GlassCard(
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: context.palette.border,
-                borderRadius: BorderRadius.circular(AppTokens.radiusM),
-              ),
-              child: Icon(LucideIcons.music2, color: context.palette.muted),
-            ),
-            const SizedBox(width: AppTokens.space12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    formatPracticeDuration(session.durationSeconds),
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  Text(
-                    session.notes?.isNotEmpty == true
-                        ? session.notes!
-                        : dateLabel,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: context.palette.muted),
-                  ),
-                ],
-              ),
-            ),
-            IconButton(
-              tooltip: context.l10n.a11yDelete,
-              onPressed: onDelete,
-              icon: Icon(LucideIcons.trash2,
-                  size: 18, color: context.palette.muted),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  static String _two(int v) => v.toString().padLeft(2, '0');
-}
-
-class _StartSessionCard extends StatelessWidget {
-  const _StartSessionCard({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    return GlassCard(
-      onTap: onTap,
-      child: Row(
+    final song = ref
+        .watch(songsStreamProvider)
+        .value
+        ?.where((s) => s.id == session.songId)
+        .firstOrNull;
+    final locale = Localizations.localeOf(context).toString();
+    return StudioRow(
+      icon: LucideIcons.music2,
+      title: song?.title ?? l10n.practiceFree,
+      subtitle: [
+        DateFormat.MMMd(locale).add_Hm().format(session.startedAt),
+        if (session.tempoBpm != null) '${session.tempoBpm} BPM',
+        if (session.notes?.isNotEmpty ?? false) session.notes!,
+      ].join(' · '),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              gradient: AppTokens.brandGradient,
-              borderRadius: BorderRadius.circular(AppTokens.radiusM),
-            ),
-            child: const Icon(LucideIcons.play, color: Colors.white),
+          Text(formatPracticeDuration(session.durationSeconds)),
+          IconButton(
+            tooltip: l10n.a11yDelete,
+            onPressed: onDelete,
+            icon: Icon(LucideIcons.trash2,
+                size: 18, color: context.palette.muted),
           ),
-          const SizedBox(width: AppTokens.space16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.practiceStartSession,
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                Text(
-                  l10n.practiceStartSessionSubtitle,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: context.palette.muted),
-                ),
-              ],
-            ),
-          ),
-          Icon(LucideIcons.chevronRight, color: context.palette.muted),
-        ],
-      ),
-    );
-  }
-}
-
-class _ToolCard extends StatelessWidget {
-  const _ToolCard({
-    required this.icon,
-    required this.title,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return GlassCard(
-      onTap: onTap,
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              gradient: AppTokens.brandGradient,
-              borderRadius: BorderRadius.circular(AppTokens.radiusM),
-            ),
-            child: Icon(icon, color: Colors.white),
-          ),
-          const SizedBox(width: AppTokens.space16),
-          Expanded(
-            child: Text(
-              title,
-              style: theme.textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-          ),
-          Icon(LucideIcons.chevronRight, color: context.palette.muted),
         ],
       ),
     );

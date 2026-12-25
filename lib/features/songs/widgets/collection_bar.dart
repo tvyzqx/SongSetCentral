@@ -26,18 +26,29 @@ class CollectionBar extends ConsumerWidget {
           SongCollection.all => LucideIcons.library,
           SongCollection.recent => LucideIcons.clock,
           SongCollection.learning => LucideIcons.graduationCap,
-          SongCollection.stageReady => LucideIcons.star,
+          SongCollection.stageReady => LucideIcons.checkCircle,
         };
 
+    final favorites = ref.watch(songFavoritesOnlyProvider);
     return SizedBox(
-      height: 40,
+      height: 48,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AppTokens.space16),
-        itemCount: SongCollection.values.length,
+        itemCount: SongCollection.values.length + 1,
         separatorBuilder: (_, _) => const SizedBox(width: 6),
         itemBuilder: (context, i) {
-          final c = SongCollection.values[i];
+          if (i == 0) {
+            return FilterChip(
+              avatar: const Icon(Icons.star, size: 15),
+              showCheckmark: false,
+              label: Text(l10n.songsFavoritesOnly),
+              selected: favorites,
+              onSelected: (v) =>
+                  ref.read(songFavoritesOnlyProvider.notifier).state = v,
+            );
+          }
+          final c = SongCollection.values[i - 1];
           return ChoiceChip(
             avatar: Icon(icon(c), size: 15),
             label: Text(label(c)),

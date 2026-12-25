@@ -5,6 +5,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
@@ -116,6 +117,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
             title: Text(l10n.songEditTitle),
             actions: [
               TextButton(
+            style: headerButtonStyle,
                 onPressed: _saving ? null : _save,
                 child: Text(l10n.songSave),
               ),

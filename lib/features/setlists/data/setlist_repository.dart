@@ -217,6 +217,10 @@ class SetlistRepository {
   }
 }
 
+/// An entry that is not a song: a break or an announcement.
+bool isSetlistBreak(SetlistItem i) =>
+    i.songId == null && i.songRemoteId == null && i.label != null;
+
 final setlistRepositoryProvider = Provider<SetlistRepository>(
   (ref) => SetlistRepository(ref.watch(appDatabaseProvider)),
 );

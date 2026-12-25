@@ -336,7 +336,7 @@ class _IntonationTrainerScreenState
   Color _gradeColor(ThemeData theme, IntonationGrade? grade) {
     switch (grade) {
       case IntonationGrade.inTune:
-        return theme.colorScheme.tertiary;
+        return context.palette.success;
       case IntonationGrade.slightlyFlat:
       case IntonationGrade.slightlySharp:
         return theme.colorScheme.primary;
@@ -399,7 +399,6 @@ class _CentsGauge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final position = ((cents ?? 0) / 50).clamp(-1.0, 1.0);
 
     return SizedBox(
@@ -417,7 +416,7 @@ class _CentsGauge extends StatelessWidget {
           Container(
             width: 2,
             height: 24,
-            color: theme.colorScheme.tertiary.withValues(alpha: 0.6),
+            color: context.palette.success.withValues(alpha: 0.6),
           ),
           if (cents != null)
             Align(

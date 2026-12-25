@@ -158,7 +158,7 @@ class _LoopPlayerScreenState extends ConsumerState<LoopPlayerScreen> {
                             playerWaveStyle: PlayerWaveStyle(
                               fixedWaveColor: context.palette.muted,
                               liveWaveColor: theme.colorScheme.primary,
-                              seekLineColor: theme.colorScheme.secondary,
+                              seekLineColor: theme.colorScheme.tertiary,
                               spacing: 4,
                               waveThickness: 2.5,
                             ),

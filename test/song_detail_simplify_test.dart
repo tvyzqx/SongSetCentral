@@ -55,6 +55,11 @@ void main() {
         harness(db, prefs, SongDetailScreen(songId: songId)));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
+    // The settings are in a sheet, so that the music has the page.
+    expect(find.byType(FilterChip), findsNothing);
+    await tester.tap(find.byTooltip('View and key'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
   }
 
   Future<void> tapChip(WidgetTester tester, String label) async {

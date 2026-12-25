@@ -33,8 +33,9 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // Scrolls where it does not fit: landscape, large text.
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppTokens.space32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -42,9 +43,8 @@ class EmptyState extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(AppTokens.space20),
               decoration: BoxDecoration(
-                gradient: AppTokens.brandGradient,
+                color: AppColors.primary,
                 shape: BoxShape.circle,
-                boxShadow: AppTokens.shadowGlow,
               ),
               child: svgAsset != null
                   ? SvgPicture.asset(
@@ -140,8 +140,9 @@ class ErrorState extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    // Scrolls where it does not fit: landscape, large text.
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppTokens.space32),
         child: Column(
           mainAxisSize: MainAxisSize.min,

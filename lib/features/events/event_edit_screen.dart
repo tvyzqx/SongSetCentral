@@ -5,6 +5,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/notifications/notification_service.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/events/data/events_repository.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
@@ -142,6 +143,7 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
         title: Text(l10n.eventEdit),
         actions: [
           TextButton(
+            style: headerButtonStyle,
             onPressed: _save,
             child: Text(l10n.songSave),
           ),

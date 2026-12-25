@@ -347,7 +347,7 @@ class _MinutesBarChart extends StatelessWidget {
                   toY: values[i],
                   width: 10,
                   borderRadius: BorderRadius.circular(AppTokens.radiusS),
-                  gradient: AppGradients.brand,
+                  color: AppColors.gold,
                 ),
               ],
             ),

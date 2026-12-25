@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/widgets/empty_state.dart';
-import 'package:songsetcentral/core/widgets/gradient_text.dart';
 import 'package:songsetcentral/core/widgets/info_pill.dart';
 
 // Note: full-app boot is covered by integration tests (Phase 10) — unit-testing
@@ -38,11 +37,6 @@ void main() {
 
     await tester.tap(find.text('Add song'));
     expect(tapped, isTrue);
-  });
-
-  testWidgets('GradientText renders its text', (tester) async {
-    await tester.pumpWidget(_wrap(const GradientText('SongSetCentral')));
-    expect(find.text('SongSetCentral'), findsOneWidget);
   });
 
   testWidgets('InfoPill renders its label', (tester) async {

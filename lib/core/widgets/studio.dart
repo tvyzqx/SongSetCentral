@@ -1,0 +1,315 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+
+import 'package:songsetcentral/core/styles/tokens.dart';
+import 'package:songsetcentral/core/theme.dart';
+import 'package:songsetcentral/l10n/l10n.dart';
+
+// The shared parts of the "Studio" design; see docs/DESIGN.md.
+
+/// From this width on the areas are at the side instead of at the bottom.
+const double kRailBreakpoint = 720;
+
+/// From this width on a reader has room for a panel beside the music.
+const double kPanelBreakpoint = 900;
+
+/// Header of one of the main areas. Back leads to Home from all of them.
+AppBar areaHeader(
+  BuildContext context,
+  String title, {
+  List<Widget> actions = const [],
+}) =>
+    AppBar(
+      automaticallyImplyLeading: false,
+      leading: IconButton(
+        tooltip: context.l10n.a11yBackHome,
+        icon: const Icon(Icons.arrow_back),
+        onPressed: () => context.go('/home'),
+      ),
+      title: Text(title),
+      actions: actions,
+    );
+
+/// Text buttons on the red header.
+final ButtonStyle headerButtonStyle =
+    TextButton.styleFrom(foregroundColor: Colors.white);
+
+/// Gold: starting and continuing, nothing else.
+final ButtonStyle goldButtonStyle = FilledButton.styleFrom(
+  backgroundColor: AppColors.gold,
+  foregroundColor: AppColors.ink,
+);
+
+/// The round gold play button.
+class PlayButton extends StatelessWidget {
+  const PlayButton({
+    super.key,
+    required this.tooltip,
+    required this.onPressed,
+    this.icon = LucideIcons.play,
+    this.size = 48,
+  });
+
+  final String tooltip;
+  final VoidCallback? onPressed;
+  final IconData icon;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => IconButton.filled(
+        tooltip: tooltip,
+        style: IconButton.styleFrom(
+          backgroundColor: AppColors.gold,
+          foregroundColor: AppColors.ink,
+          fixedSize: Size.square(size),
+        ),
+        icon: Icon(icon, size: size * 0.45),
+        onPressed: onPressed,
+      );
+}
+
+/// Whether the text is so large that a row has to break into lines.
+bool largeText(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(10) > 13;
+
+/// A line of a list with a fine rule below; it grows with the text.
+class StudioRow extends StatelessWidget {
+  const StudioRow({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.icon,
+    this.leading,
+    this.trailing,
+    this.onTap,
+    this.onLongPress,
+    this.selected = false,
+    this.chevron = false,
+  });
+
+  final String title;
+  final String? subtitle;
+  final IconData? icon;
+
+  /// Instead of [icon].
+  final Widget? leading;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+  final bool selected;
+  final bool chevron;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final large = largeText(context);
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          maxLines: large ? 3 : 2,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.bodyLarge
+              ?.copyWith(fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+        if (subtitle?.isNotEmpty ?? false)
+          Text(
+            subtitle!,
+            maxLines: large ? 4 : 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall
+                ?.copyWith(color: context.palette.muted),
+          ),
+      ],
+    );
+    final content = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppTokens.space12,
+          vertical: AppTokens.space4,
+        ),
+        child: Row(
+          children: [
+            if (leading != null || icon != null) ...[
+              leading ?? Icon(icon, size: 22),
+              const SizedBox(width: AppTokens.space12),
+            ],
+            Expanded(
+              child: large && trailing != null
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [text, trailing!],
+                    )
+                  : text,
+            ),
+            if (!large && trailing != null) ...[
+              const SizedBox(width: AppTokens.space8),
+              trailing!,
+            ],
+            if (chevron) const Icon(LucideIcons.chevronRight, size: 18),
+          ],
+        ),
+      ),
+    );
+    return Material(
+      type: selected ? MaterialType.canvas : MaterialType.transparency,
+      color: selected ? theme.colorScheme.secondaryContainer : null,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // One button with the texts inside; buttons in the row keep their
+          // own.
+          Semantics(
+            container: true,
+            button: onTap != null,
+            selected: selected ? true : null,
+            child: InkWell(
+              onTap: onTap,
+              onLongPress: onLongPress,
+              onSecondaryTap: onLongPress,
+              child: content,
+            ),
+          ),
+          const Divider(height: 1),
+        ],
+      ),
+    );
+  }
+}
+
+/// A heading within a page.
+class SectionTitle extends StatelessWidget {
+  const SectionTitle(this.text, {super.key, this.trailing});
+
+  final String text;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(
+            AppTokens.space12, AppTokens.space16, 0, AppTokens.space4),
+        child: Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  text,
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w800),
+                ),
+              ),
+            ),
+            ?trailing,
+          ],
+        ),
+      );
+}
+
+/// Tabs within a page; those of the header are styled by the theme.
+class StudioTabBar extends StatelessWidget {
+  const StudioTabBar({super.key, required this.labels});
+
+  final List<String> labels;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final scroll = labels.length > 2;
+    return TabBar(
+      isScrollable: scroll,
+      tabAlignment: scroll ? TabAlignment.start : null,
+      labelColor: scheme.primary,
+      unselectedLabelColor: scheme.onSurface,
+      indicatorColor: scheme.primary,
+      dividerColor: scheme.outlineVariant,
+      labelStyle: Theme.of(context)
+          .textTheme
+          .titleSmall
+          ?.copyWith(fontWeight: FontWeight.w800),
+      tabs: [for (final l in labels) Tab(text: l)],
+    );
+  }
+}
+
+/// What a song is available as.
+enum SongFormat {
+  musicXml('XML', 'MusicXML'),
+  chordPro('CP', 'ChordPro'),
+  pdf('PDF', 'PDF');
+
+  const SongFormat(this.short, this.label);
+
+  final String short;
+  final String label;
+}
+
+class FormatChip extends StatelessWidget {
+  const FormatChip(this.format, {super.key});
+
+  final SongFormat format;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: format.label,
+        excludeSemantics: true,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+          decoration: BoxDecoration(
+            color: context.palette.surfaceAlt,
+            borderRadius: BorderRadius.circular(AppTokens.radiusS),
+          ),
+          child: Text(
+            format.short,
+            style: Theme.of(context)
+                .textTheme
+                .labelSmall
+                ?.copyWith(fontWeight: FontWeight.w800, fontSize: 10),
+          ),
+        ),
+      );
+}
+
+/// The star of a favorite.
+class FavoriteButton extends StatelessWidget {
+  const FavoriteButton({
+    super.key,
+    required this.value,
+    required this.onPressed,
+    this.tooltip,
+  });
+
+  final bool value;
+  final VoidCallback onPressed;
+  final String? tooltip;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        tooltip: tooltip ?? context.l10n.a11yToggleFavorite,
+        isSelected: value,
+        onPressed: onPressed,
+        // Filled, not only another colour; gold needs the darker outline on
+        // paper.
+        icon: const Icon(Icons.star_border),
+        selectedIcon: const Icon(Icons.star, color: AppColors.gold),
+      );
+}
+
+/// An entry of a menu: icon and text.
+PopupMenuItem<T> menuItem<T>(T value, IconData icon, String label) =>
+    PopupMenuItem(
+      value: value,
+      child: Row(
+        children: [
+          Icon(icon, size: 18),
+          const SizedBox(width: AppTokens.space12),
+          Flexible(child: Text(label)),
+        ],
+      ),
+    );

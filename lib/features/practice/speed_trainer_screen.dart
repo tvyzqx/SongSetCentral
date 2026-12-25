@@ -177,6 +177,8 @@ class _SpeedTrainerScreenState extends ConsumerState<SpeedTrainerScreen> {
           const SizedBox(height: AppTokens.space24),
           Center(
             child: FloatingActionButton.large(
+                      backgroundColor: AppColors.gold,
+                      foregroundColor: AppColors.ink,
               onPressed: _running ? _stop : _start,
               child: Icon(_running ? LucideIcons.square : LucideIcons.play),
             ),

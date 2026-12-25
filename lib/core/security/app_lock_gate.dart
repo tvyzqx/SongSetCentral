@@ -133,7 +133,7 @@ class _LockScreen extends StatelessWidget {
                   height: 64,
                   alignment: Alignment.center,
                   decoration: const BoxDecoration(
-                    gradient: AppTokens.brandGradient,
+                    color: AppColors.primary,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(LucideIcons.lock, color: Colors.white),

@@ -201,7 +201,7 @@ class _HeaderCard extends StatelessWidget {
           Row(
             children: [
               Icon(LucideIcons.calendarClock,
-                  size: 18, color: theme.colorScheme.secondary),
+                  size: 18, color: theme.colorScheme.tertiary),
               const SizedBox(width: AppTokens.space8),
               Expanded(
                 child: Text(
@@ -328,7 +328,7 @@ class _LogisticsCard extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(icon, size: 18, color: theme.colorScheme.secondary),
+                    Icon(icon, size: 18, color: theme.colorScheme.tertiary),
                     const SizedBox(width: AppTokens.space12),
                     Expanded(
                       child: Column(
@@ -446,7 +446,7 @@ class _SetlistsCard extends ConsumerWidget {
     final id = await ref
         .read(setlistRepositoryProvider)
         .createSetlist(name: name, eventId: eventId);
-    if (context.mounted) context.push('/collaborate/setlists/$id');
+    if (context.mounted) context.push('/setlists/$id');
   }
 
   Future<void> _attach(BuildContext context, WidgetRef ref) async {
@@ -735,7 +735,7 @@ class _LinkedSetlistRow extends ConsumerWidget {
         onPressed: () =>
             ref.read(setlistRepositoryProvider).setEvent(setlist.id, null),
       ),
-      onTap: () => context.push('/collaborate/setlists/${setlist.id}'),
+      onTap: () => context.push('/setlists/${setlist.id}'),
     );
   }
 }

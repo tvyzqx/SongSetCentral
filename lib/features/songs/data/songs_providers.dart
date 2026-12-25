@@ -6,6 +6,7 @@ import 'package:songsetcentral/core/files/file_store.dart';
 import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/providers.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 import 'package:songsetcentral/features/songs/data/song_search.dart';
@@ -283,3 +284,28 @@ final songPartsProvider =
     StreamProvider.family<List<SongPart>, String>((ref, songId) {
   return ref.watch(songRepositoryProvider).watchSongParts(songId);
 });
+
+/// Songs with a PDF attached; the other formats are in the song itself.
+final songsWithPdfProvider = StreamProvider<Set<String>>((ref) {
+  final db = ref.watch(appDatabaseProvider);
+  final a = db.songAttachments;
+  final query = db.selectOnly(a, distinct: true)
+    ..addColumns([a.songId])
+    ..where(a.kind.equals('pdf') & a.deleted.equals(false));
+  return query.watch().map((rows) => {for (final r in rows) r.read(a.songId)!});
+});
+
+/// What [song] is there as, in the order of the reader's tabs.
+Set<SongFormat> songFormats(Song song, {required bool pdf}) => {
+      if ((song.scoreDoc ?? '').isNotEmpty) SongFormat.musicXml,
+      if (song.bodyChordPro.trim().isNotEmpty) SongFormat.chordPro,
+      if (pdf) SongFormat.pdf,
+    };
+
+final songFormatsProvider = Provider.family<Set<SongFormat>, Song>(
+  (ref, song) => songFormats(
+    song,
+    pdf: ref.watch(songsWithPdfProvider
+        .select((s) => s.value?.contains(song.id) ?? false)),
+  ),
+);

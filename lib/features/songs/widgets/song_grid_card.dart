@@ -6,8 +6,8 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/core/widgets/info_pill.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
-import 'package:songsetcentral/l10n/l10n.dart';
 
 /// Compact grid tile for a song, used in the library's grid layout.
 class SongGridCard extends StatelessWidget {
@@ -25,7 +25,7 @@ class SongGridCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final mColor = masteryColor(context, song.masteryLevel);
+    final accent = theme.colorScheme.primary;
 
     return GlassCard(
       onTap: onTap,
@@ -39,27 +39,20 @@ class SongGridCard extends StatelessWidget {
                 width: 28,
                 height: 28,
                 decoration: BoxDecoration(
-                  color: mColor.withValues(alpha: 0.18),
+                  color: context.palette.surfaceAlt,
                   borderRadius: BorderRadius.circular(AppTokens.radiusS),
                 ),
-                child: Icon(LucideIcons.music, size: 15, color: mColor),
+                child: Icon(LucideIcons.music, size: 15, color: accent),
               ),
               const Spacer(),
-              Semantics(
-                button: true,
-                label: context.l10n.a11yToggleFavorite,
-                child: InkWell(
-                  onTap: onToggleFavorite,
-                  borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-                  child: Padding(
-                    padding: const EdgeInsets.all(2),
-                    child: Icon(
-                      LucideIcons.heart,
-                      size: 18,
-                      color: song.isFavorite
-                          ? theme.colorScheme.tertiary
-                          : context.palette.muted,
-                    ),
+              SizedBox.square(
+                dimension: 32,
+                child: OverflowBox(
+                  maxWidth: 48,
+                  maxHeight: 48,
+                  child: FavoriteButton(
+                    value: song.isFavorite,
+                    onPressed: onToggleFavorite,
                   ),
                 ),
               ),
@@ -115,7 +108,7 @@ class SongGridCard extends StatelessWidget {
                   InfoPill(
                     label: '${song.bpm}',
                     icon: LucideIcons.activity,
-                    color: theme.colorScheme.secondary,
+                    color: theme.colorScheme.tertiary,
                   ),
               ],
             ),

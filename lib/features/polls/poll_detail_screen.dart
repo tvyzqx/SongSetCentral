@@ -105,7 +105,7 @@ class _OptionCard extends ConsumerWidget {
           Row(
             children: [
               Icon(LucideIcons.calendarClock,
-                  size: 18, color: theme.colorScheme.secondary),
+                  size: 18, color: theme.colorScheme.tertiary),
               const SizedBox(width: AppTokens.space8),
               Expanded(
                 child: Text(

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/providers.dart';
@@ -10,14 +11,17 @@ import 'package:songsetcentral/core/sync/server_api.dart';
 import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
-import 'package:songsetcentral/core/widgets/glass_card.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/group_dialogs.dart';
 import 'package:songsetcentral/features/groups/my_voice_card.dart';
 import 'package:songsetcentral/features/groups/sync_texts.dart';
+import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
+import 'package:songsetcentral/features/setlists/setlists_screen.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_rights.dart';
+import 'package:songsetcentral/features/songs/song_actions.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 final groupMembersProvider =
@@ -34,7 +38,7 @@ final groupProvider = Provider.family<Workspace?, String>(
       ref.watch(groupsProvider).value?.where((g) => g.id == id).firstOrNull,
 );
 
-/// One group: its people, invitations and settings.
+/// One group: its songs, sets and people, and what can be set for it.
 class GroupScreen extends ConsumerWidget {
   const GroupScreen({super.key, required this.groupId});
 
@@ -50,96 +54,245 @@ class GroupScreen extends ConsumerWidget {
       return Scaffold(appBar: AppBar(), body: const SizedBox.shrink());
     }
     final leads = leadsGroup(group, organization);
-    final members = ref.watch(groupMembersProvider(groupId));
-    final me = ref
+    final server = ref
         .watch(serversProvider)
         .value
         ?.where((s) => s.id == group.serverId)
-        .firstOrNull
-        ?.userId;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(group.name, overflow: TextOverflow.ellipsis),
-        actions: [
-          if (leads)
-            IconButton(
-              tooltip: l10n.groupSettings,
-              icon: const Icon(LucideIcons.settings),
-              onPressed: () =>
-                  createGroupDialog(context, ref, organization, group: group),
+        .firstOrNull;
+    return DefaultTabController(
+      length: 4,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(group.name, overflow: TextOverflow.ellipsis),
+          actions: [
+            if (leads)
+              IconButton(
+                tooltip: l10n.groupInvite,
+                icon: const Icon(LucideIcons.userPlus),
+                onPressed: () =>
+                    inviteDialog(context, ref, organization, group),
+              ),
+          ],
+        ),
+        body: Column(
+          children: [
+            if (server != null) _SyncRow(server: server),
+            StudioTabBar(labels: [
+              l10n.navSongs,
+              l10n.setlistsTitle,
+              l10n.groupMembers,
+              l10n.groupManage,
+            ]),
+            Expanded(
+              child: TabBarView(
+                children: [
+                  _GroupSongs(group: group),
+                  _GroupSets(group: group),
+                  _Members(group: group, leads: leads, me: server?.userId),
+                  _Manage(
+                      group: group, organization: organization, leads: leads),
+                ],
+              ),
             ),
-        ],
+          ],
+        ),
       ),
-      floatingActionButton: leads
-          ? FloatingActionButton.extended(
-              onPressed: () => inviteDialog(context, ref, organization, group),
-              icon: const Icon(LucideIcons.userPlus),
-              label: Text(l10n.groupInvite),
-            )
-          : null,
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(AppTokens.space16, AppTokens.space8,
-            AppTokens.space16, 96),
-        children: [
-          GlassCard(
-            child: Column(
-              children: [
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(LucideIcons.music),
-                  title: Text(l10n.navSongs),
-                  trailing: const Icon(LucideIcons.chevronRight, size: 18),
-                  onTap: () {
-                    ref.read(currentGroupProvider.notifier).state = group.id;
-                    context.go('/songs');
-                  },
-                ),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(LucideIcons.listMusic),
-                  title: Text(l10n.setlistsTitle),
-                  trailing: const Icon(LucideIcons.chevronRight, size: 18),
-                  onTap: () => context.push('/collaborate/setlists'),
-                ),
-              ],
+    );
+  }
+}
+
+class _SyncRow extends ConsumerWidget {
+  const _SyncRow({required this.server});
+
+  final Server server;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final state =
+        ref.watch(syncControllerProvider)[server.id] ?? const SyncState();
+    final fine = server.lastError == null && state.waiting == 0;
+    final last = server.lastSyncAt;
+    final locale = Localizations.localeOf(context).toString();
+    return StudioRow(
+      leading: Icon(
+        fine ? LucideIcons.checkCircle : LucideIcons.alertTriangle,
+        color: fine ? context.palette.success : context.palette.warning,
+      ),
+      title: serverStatusText(context, server,
+          running: state.running, waiting: state.waiting),
+      subtitle: last == null
+          ? server.name
+          : l10n.syncLast(
+              server.name, DateFormat.MMMd(locale).add_Hm().format(last)),
+      trailing: IconButton(
+        tooltip: l10n.syncNow,
+        icon: const Icon(LucideIcons.refreshCw, size: 18),
+        onPressed: state.running
+            ? null
+            : () =>
+                ref.read(syncControllerProvider.notifier).sync(server.id),
+      ),
+    );
+  }
+}
+
+class _GroupSongs extends ConsumerWidget {
+  const _GroupSongs({required this.group});
+
+  final Workspace group;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final shared =
+        ref.watch(songsOfGroupProvider(group.id)).value ?? const {};
+    final songs = [
+      for (final s in ref.watch(songsStreamProvider).value ?? const <Song>[])
+        if (shared.contains((s.serverId ?? '', s.remoteId ?? ''))) s,
+    ]..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+    // The songs opened from here are played the way this group plays them.
+    void choose() =>
+        ref.read(currentGroupProvider.notifier).state = group.id;
+    return ListView.builder(
+      itemCount: songs.length + 1,
+      itemBuilder: (context, i) {
+        if (i == 0) {
+          return SectionTitle(
+            l10n.setlistSongCount(songs.length),
+            trailing: TextButton(
+              onPressed: () {
+                choose();
+                context.go('/songs');
+              },
+              child: Text(l10n.groupInLibrary),
             ),
+          );
+        }
+        final song = songs[i - 1];
+        return StudioRow(
+          icon: LucideIcons.music,
+          title: song.title,
+          subtitle: [
+            if ((song.artist ?? '').isNotEmpty) song.artist!,
+            if ((song.songKey ?? '').isNotEmpty) song.songKey!,
+          ].join(' · '),
+          chevron: true,
+          onTap: () {
+            choose();
+            context.push('/songs/${song.id}');
+          },
+          onLongPress: () => showSongMenu(context, ref, song),
+        );
+      },
+    );
+  }
+}
+
+class _GroupSets extends ConsumerWidget {
+  const _GroupSets({required this.group});
+
+  final Workspace group;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sets = [
+      for (final s
+          in ref.watch(setlistsStreamProvider).value ?? const <Setlist>[])
+        if (s.workspaceId == group.id) s,
+    ];
+    if (sets.isEmpty) {
+      return Center(child: Text(context.l10n.setlistsEmptyTitle));
+    }
+    return ListView(children: [for (final s in sets) SetlistTile(setlist: s)]);
+  }
+}
+
+class _Members extends ConsumerWidget {
+  const _Members({required this.group, required this.leads, required this.me});
+
+  final Workspace group;
+  final bool leads;
+  final String? me;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final members = ref.watch(groupMembersProvider(group.id));
+    if (members.isLoading && !members.hasValue) return const LoadingState();
+    return ListView(
+      children: [
+        for (final m in members.value ?? const <WorkspaceMember>[])
+          StudioRow(
+            icon: LucideIcons.user,
+            title: m.displayName ?? m.userId,
+            subtitle: groupRoleName(context, m.role),
+            trailing: !leads && m.userId != me
+                ? null
+                : _MemberMenu(
+                    member: m,
+                    group: group,
+                    leads: leads,
+                    isMe: m.userId == me,
+                  ),
           ),
-          const SizedBox(height: AppTokens.space12),
-          if (group.myRole != null) MyVoiceCard(groupId: group.id),
-          const SizedBox(height: AppTokens.space24),
-          Semantics(
-            header: true,
-            child: Text(l10n.groupMembers,
-                style: Theme.of(context).textTheme.titleSmall),
+      ],
+    );
+  }
+}
+
+class _Manage extends ConsumerWidget {
+  const _Manage({
+    required this.group,
+    required this.organization,
+    required this.leads,
+  });
+
+  final Workspace group;
+  final Organization organization;
+  final bool leads;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    return ListView(
+      children: [
+        if (group.myRole != null)
+          Padding(
+            padding: const EdgeInsets.all(AppTokens.space12),
+            child: MyVoiceCard(groupId: group.id),
           ),
-          const SizedBox(height: AppTokens.space8),
-          if (members.isLoading && !members.hasValue) const LoadingState(),
-          for (final m in members.value ?? const <WorkspaceMember>[])
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(LucideIcons.user),
-              title: Text(m.displayName ?? m.userId),
-              subtitle: Text(groupRoleName(context, m.role)),
-              trailing: !leads && m.userId != me
-                  ? null
-                  : _MemberMenu(
-                      member: m,
-                      group: group,
-                      leads: leads,
-                      isMe: m.userId == me,
-                    ),
-            ),
-          const SizedBox(height: AppTokens.space16),
-          Text(
-            '${l10n.groupVersionPolicy}: '
-            '${defaultPolicy(group) == policyAll ? l10n.versionPolicyAll : l10n.versionPolicyLeaders}',
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
-                ?.copyWith(color: context.palette.muted),
+        StudioRow(
+          icon: LucideIcons.layers,
+          title: l10n.groupVersionPolicy,
+          subtitle: defaultPolicy(group) == policyAll
+              ? l10n.versionPolicyAll
+              : l10n.versionPolicyLeaders,
+        ),
+        if (leads) ...[
+          StudioRow(
+            icon: LucideIcons.settings,
+            title: l10n.groupSettings,
+            chevron: true,
+            onTap: () =>
+                createGroupDialog(context, ref, organization, group: group),
+          ),
+          StudioRow(
+            icon: LucideIcons.userPlus,
+            title: l10n.groupInvite,
+            chevron: true,
+            onTap: () => inviteDialog(context, ref, organization, group),
           ),
         ],
-      ),
+        if (organization.myRole == 'admin')
+          StudioRow(
+            icon: LucideIcons.users,
+            title: l10n.organizationPeople,
+            subtitle: organization.name,
+            chevron: true,
+            onTap: () => context
+                .push('/collaborate/organization/${organization.id}'),
+          ),
+      ],
     );
   }
 }

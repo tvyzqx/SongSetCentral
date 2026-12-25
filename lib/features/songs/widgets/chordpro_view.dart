@@ -27,7 +27,7 @@ class ChordProView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cColor = chordColor ??
-        (stageMode ? AppColorsStage.chord : theme.colorScheme.secondary);
+        (stageMode ? AppColorsStage.chord : theme.colorScheme.primary);
     final lyricColor =
         stageMode ? AppColorsStage.textStrong : theme.colorScheme.onSurface;
 
@@ -86,7 +86,7 @@ class _SectionHeader extends StatelessWidget {
     if (label == null) return const SizedBox.shrink();
     final color = stageMode
         ? AppColorsStage.accent
-        : Theme.of(context).colorScheme.primary;
+        : Theme.of(context).colorScheme.tertiary;
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: Text(
@@ -160,7 +160,7 @@ class _MarkerBadge extends StatelessWidget {
     final color = stageMode
         ? AppColorsStage.accent
         : switch (marker.kind) {
-            PerformanceMarkerKind.dynamics => scheme.secondary,
+            PerformanceMarkerKind.dynamics => scheme.primary,
             PerformanceMarkerKind.repeat => scheme.tertiary,
             PerformanceMarkerKind.jump => scheme.primary,
           };

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/sync/sync_controller.dart';
@@ -26,32 +27,37 @@ class GroupFilterBar extends ConsumerWidget {
     final names = {for (final s in servers) s.id: s.name};
     final current = ref.watch(currentGroupProvider);
 
-    Widget chip(String? id, String label) => Padding(
-          padding: const EdgeInsets.only(right: AppTokens.space8),
-          child: ChoiceChip(
-            label: Text(label),
-            selected: current == id,
-            onSelected: (_) =>
-                ref.read(currentGroupProvider.notifier).state = id,
-          ),
-        );
-
-    return SizedBox(
-      height: 48,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: AppTokens.space16),
-        children: [
-          chip(null, l10n.filterAll),
-          chip(personalSongs, l10n.filterPersonal),
-          for (final g in groups)
-            chip(
-              g.id,
-              servers.length > 1
-                  ? '${g.name} · ${names[g.serverId] ?? ''}'
-                  : g.name,
+    final options = [
+      (null, l10n.filterAll),
+      (personalSongs, l10n.filterPersonal),
+      for (final g in groups)
+        (
+          g.id,
+          servers.length > 1
+              ? '${g.name} · ${names[g.serverId] ?? ''}'
+              : g.name,
+        ),
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+          AppTokens.space12, AppTokens.space12, AppTokens.space12, 0),
+      child: DropdownButtonFormField<String?>(
+        // Rebuilt when another page chooses the group.
+        key: ValueKey(current),
+        isExpanded: true,
+        initialValue: options.any((o) => o.$1 == current) ? current : null,
+        decoration: InputDecoration(
+          labelText: l10n.libraryScope,
+          prefixIcon: const Icon(LucideIcons.users, size: 18),
+        ),
+        items: [
+          for (final (id, label) in options)
+            DropdownMenuItem(
+              value: id,
+              child: Text(label, overflow: TextOverflow.ellipsis),
             ),
         ],
+        onChanged: (id) => ref.read(currentGroupProvider.notifier).state = id,
       ),
     );
   }

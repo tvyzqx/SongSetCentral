@@ -1,0 +1,410 @@
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:songsetcentral/core/audio/audio_engine.dart';
+import 'package:songsetcentral/core/audio/metronome_engine.dart';
+import 'package:songsetcentral/core/providers.dart';
+import 'package:songsetcentral/core/routing/app_router.dart';
+import 'package:songsetcentral/core/sync/sync_controller.dart';
+import 'package:songsetcentral/core/theme.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
+import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/practice/data/practice_list.dart';
+import 'package:songsetcentral/features/practice/data/practice_repository.dart';
+import 'package:songsetcentral/features/setlists/data/current_setlist.dart';
+import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
+import 'package:songsetcentral/features/songs/data/song_repository.dart';
+import 'package:songsetcentral/l10n/app_localizations.dart';
+
+/// No timers and no network.
+class _NoSync extends SyncController {
+  @override
+  Map<String, SyncState> build() => const {};
+}
+
+/// The audio library is not there in tests.
+class _Silent extends Fake implements AudioEngine {}
+
+const _body = '{title: T}\n{start_of_verse}\n[Am7]Hello [D/F#]world\n'
+    '{end_of_verse}\n';
+
+void main() {
+  late AppDatabase db;
+  late SharedPreferences prefs;
+  late GoRouter router;
+  late List<String> songs;
+  late String setId;
+
+  setUp(() async {
+    db = AppDatabase(NativeDatabase.memory());
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
+    final repo = SongRepository(db);
+    songs = [
+      for (final title in ['Northern Lights', 'City Vibes', 'Open Skies'])
+        await repo.createSong(
+            title: title, artist: 'Rivermere', bodyChordPro: _body),
+    ];
+    await repo.updateSong(songs.first,
+        const SongsCompanion(songKey: Value('G'), bpm: Value(92)));
+    final sets = SetlistRepository(db);
+    setId = await sets.createSetlist(name: 'Sommerkonzert');
+    await sets.addSong(setId, songs[0]);
+    await sets.addSong(setId, songs[1]);
+    await sets.addSong(setId, songs[0]); // the same song twice
+  });
+  tearDown(() => db.close());
+
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+  }
+
+  Future<void> start(
+    WidgetTester tester, {
+    Size size = const Size(375, 760),
+    double text = 1,
+    ThemeMode mode = ThemeMode.light,
+  }) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        sharedPreferencesInstanceProvider.overrideWithValue(prefs),
+        sharedPreferencesProvider.overrideWith((ref) async => prefs),
+        syncControllerProvider.overrideWith(_NoSync.new),
+        metronomeEngineProvider
+            .overrideWithValue(MetronomeEngine(_Silent())),
+      ],
+      child: Consumer(builder: (context, ref, _) {
+        router = ref.watch(appRouterProvider);
+        return MaterialApp.router(
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          themeMode: mode,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          routerConfig: router,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              disableAnimations: true,
+              textScaler: TextScaler.linear(text),
+            ),
+            child: child!,
+          ),
+        );
+      }),
+    ));
+    await settle(tester);
+  }
+
+  Future<void> close(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 10));
+  }
+
+  Future<void> tapNav(WidgetTester tester, String label) async {
+    await tester.tap(find.descendant(
+        of: find.byType(NavigationBar), matching: find.text(label)));
+    await settle(tester);
+  }
+
+  String title(WidgetTester tester) =>
+      ((tester.widget<AppBar>(find.byType(AppBar).last).title)! as Text).data!;
+
+  group('navigation', () {
+    testWidgets('five areas; the name of the app only on Home',
+        (tester) async {
+      await start(tester);
+      expect(find.text('SONGSET CENTRAL'), findsOneWidget);
+      for (final (label, heading) in [
+        ('Songs', 'Library'),
+        ('Sets', 'Setlists'),
+        ('Practice', 'Practice'),
+        ('Groups', 'Groups'),
+      ]) {
+        await tapNav(tester, label);
+        expect(find.widgetWithText(AppBar, heading), findsOneWidget);
+        expect(find.text('SONGSET CENTRAL'), findsNothing);
+        await tester.tap(find.byTooltip('Back to Home'));
+        await settle(tester);
+        expect(find.text('SONGSET CENTRAL'), findsOneWidget);
+      }
+      await close(tester);
+    });
+
+    testWidgets("the system's back leads to Home before it leaves the app",
+        (tester) async {
+      await start(tester);
+      await tapNav(tester, 'Sets');
+      expect(await tester.binding.handlePopRoute(), isTrue);
+      await settle(tester);
+      expect(find.text('SONGSET CENTRAL'), findsOneWidget);
+      await close(tester);
+    });
+
+    testWidgets('an area keeps its search while another one is open',
+        (tester) async {
+      await start(tester);
+      await tapNav(tester, 'Songs');
+      await tester.enterText(find.byType(TextField), 'city');
+      await settle(tester);
+      await tapNav(tester, 'Sets');
+      await tapNav(tester, 'Songs');
+      expect(find.text('City Vibes'), findsOneWidget);
+      expect(find.text('Open Skies'), findsNothing);
+      await close(tester);
+    });
+
+    testWidgets('no area navigation above a song, and back again',
+        (tester) async {
+      await start(tester);
+      await tapNav(tester, 'Songs');
+      await tester.tap(find.text('Northern Lights'));
+      await settle(tester);
+      expect(find.byType(NavigationBar), findsNothing);
+      expect(title(tester), 'Northern Lights');
+      await tester.tap(find.byType(BackButton));
+      await settle(tester);
+      expect(find.widgetWithText(AppBar, 'Library'), findsOneWidget);
+      await close(tester);
+    });
+
+    testWidgets('the rail replaces the bar on wide screens', (tester) async {
+      await start(tester, size: const Size(1024, 768));
+      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+      await close(tester);
+    });
+
+    testWidgets('addresses of earlier versions still work', (tester) async {
+      await start(tester);
+      for (final (old, now) in [
+        ('/profile', '/home/settings'),
+        ('/collaborate/setlists', '/setlists'),
+        ('/collaborate/setlists/$setId', '/setlists/$setId'),
+        ('/join/abc', '/collaborate/connect?link=abc'),
+      ]) {
+        final target = await router.routeInformationParser
+            .parseRouteInformationWithDependencies(
+          RouteInformation(uri: Uri.parse(old)),
+          tester.element(find.byType(Scaffold).first),
+        );
+        expect('${target.uri}', now);
+      }
+      await close(tester);
+    });
+  });
+
+  group('home', () {
+    testWidgets('shows the current set and starts it', (tester) async {
+      await start(tester);
+      expect(find.text('Sommerkonzert'), findsOneWidget);
+      expect(find.text('3 songs'), findsOneWidget);
+      await close(tester);
+    });
+
+    testWidgets('lists the songs opened last, the latest first',
+        (tester) async {
+      await start(tester);
+      expect(find.text('Songs you open will be listed here.'), findsOneWidget);
+      for (final id in [songs[0], songs[2]]) {
+        router.go('/songs/$id');
+        await settle(tester);
+      }
+      router.go('/home');
+      await settle(tester);
+      expect(prefs.getStringList('recent_songs'), [songs[2], songs[0]]);
+      expect(
+        tester.getTopLeft(find.text('Open Skies')).dy,
+        lessThan(tester.getTopLeft(find.text('Northern Lights')).dy),
+      );
+      await close(tester);
+    });
+
+    test('the current set is the next dated one, else the last changed', () {
+      Setlist set(String id, {DateTime? gig, int changed = 0}) => Setlist(
+            id: id,
+            workspaceId: 'local',
+            name: id,
+            gigDate: gig,
+            updatedAt: DateTime(2026, 1, 1 + changed),
+            deleted: false,
+            dirty: false,
+            revision: 0,
+          );
+      final now = DateTime(2026, 6, 10, 23);
+      final past = set('past', gig: DateTime(2026, 6, 9), changed: 9);
+      final today = set('today', gig: DateTime(2026, 6, 10, 19));
+      final later = set('later', gig: DateTime(2026, 7));
+      final none = set('none', changed: 5);
+      expect(currentSetlist([later, past, today, none], now)?.id, 'today');
+      expect(currentSetlist([past, none], now)?.id, 'past');
+      expect(currentSetlist(const [], now), isNull);
+    });
+  });
+
+  testWidgets('the library shows only the formats that are there',
+      (tester) async {
+    await SongRepository(db)
+        .addAttachment(songId: songs[1], kind: 'pdf', title: 'x.pdf');
+    await start(tester);
+    await tapNav(tester, 'Songs');
+    expect(find.byType(FormatChip), findsNWidgets(4));
+    expect(find.text('CP'), findsNWidgets(3));
+    expect(find.text('PDF'), findsOneWidget);
+    expect(find.text('XML'), findsNothing);
+    await close(tester);
+  });
+
+  testWidgets("a song's menu puts it on the practice list", (tester) async {
+    await start(tester);
+    await tapNav(tester, 'Songs');
+    await tester.longPress(find.text('City Vibes'));
+    await settle(tester);
+    await tester.tap(find.text('Add to practice list'));
+    await settle(tester);
+    await tapNav(tester, 'Practice');
+    expect(find.text('City Vibes'), findsWidgets);
+    expect(find.text('New'), findsOneWidget);
+    await close(tester);
+  });
+
+  group('practice list', () {
+    test('keeps the order, takes a song once, forgets removed ones', () async {
+      final repo = PracticeListRepository(db);
+      await repo.add([songs[1], songs[0]]);
+      await repo.add([songs[0], songs[2]]);
+      expect(await repo.watchSongIds().first, [songs[1], songs[0], songs[2]]);
+      await repo.remove(songs[1]);
+      await repo.add([songs[1]]);
+      expect(await repo.watchSongIds().first, [songs[0], songs[2], songs[1]]);
+    });
+
+    testWidgets('a session with a song shows its music and its tempo',
+        (tester) async {
+      await start(tester);
+      router.go('/practice/session?songId=${songs[0]}');
+      await settle(tester);
+      expect(title(tester), 'Northern Lights');
+      expect(find.text('Am7'), findsOneWidget);
+      expect(find.text('92 BPM'), findsOneWidget);
+      await close(tester);
+    });
+
+    testWidgets('continues where one stopped last', (tester) async {
+      await PracticeListRepository(db).add([songs[0], songs[1]]);
+      await PracticeRepository(db).logSession(
+        startedAt: DateTime.now(),
+        durationSeconds: 120,
+        songId: songs[1],
+      );
+      await start(tester);
+      await tapNav(tester, 'Practice');
+      await tester.tap(find.text('Continue'));
+      await settle(tester);
+      expect(title(tester), 'City Vibes');
+      await close(tester);
+    });
+  });
+
+  // Every page of the design on a narrow phone, with doubled text, dark, and
+  // on wide screens: an overflow or an exception fails the test.
+  for (final (name, size, text, mode) in [
+    ('phone', const Size(375, 760), 1.0, ThemeMode.light),
+    ('small phone', const Size(320, 568), 1.0, ThemeMode.dark),
+    ('large text', const Size(375, 760), 2.0, ThemeMode.light),
+    ('phone, landscape', const Size(760, 375), 1.0, ThemeMode.light),
+    ('tablet', const Size(1180, 820), 1.0, ThemeMode.light),
+    ('tablet, large text', const Size(820, 1180), 2.0, ThemeMode.dark),
+  ]) {
+    testWidgets('all pages fit: $name', (tester) async {
+      await PracticeListRepository(db).add(songs);
+      await PracticeRepository(db).logSession(
+          startedAt: DateTime.now(), durationSeconds: 3700, songId: songs[0]);
+      await start(tester, size: size, text: text, mode: mode);
+      final problems = <String>[];
+      final before = FlutterError.onError;
+      var page = '';
+      FlutterError.onError = (d) => problems.add('$page: ${d.exception} '
+          '${RegExp(r'lib/\S+').firstMatch('$d')?.group(0)}');
+      for (final path in [
+        '/home',
+        '/home/settings',
+        '/home/settings/appearance',
+        '/home/settings/music',
+        '/home/settings/ai',
+        '/home/settings/backup',
+        '/songs',
+        '/songs/import',
+        '/songs/${songs[0]}',
+        '/songs/${songs[0]}/details',
+        '/setlists',
+        '/setlists/$setId',
+        '/practice',
+        '/practice/session',
+        '/practice/session?songId=${songs[0]}',
+        '/practice/metronome',
+        '/collaborate',
+        '/collaborate/events',
+        '/collaborate/polls',
+        '/collaborate/rehearsals',
+      ]) {
+        page = path.replaceAll(songs[0], 'x').replaceAll(setId, 'x');
+        router.go(path);
+        await settle(tester);
+      }
+      FlutterError.onError = before;
+      await close(tester);
+      expect(problems.toSet(), isEmpty);
+    });
+  }
+
+  test('texts have enough contrast in both themes', () {
+    double ratio(Color a, Color b) {
+      final x = a.computeLuminance() + 0.05;
+      final y = b.computeLuminance() + 0.05;
+      return x > y ? x / y : y / x;
+    }
+
+    for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+      final s = theme.colorScheme;
+      final p = theme.extension<AppPalette>()!;
+      final pages = [theme.scaffoldBackgroundColor, s.surface];
+      for (final page in pages) {
+        for (final c in [
+          s.onSurface, s.primary, s.tertiary, s.error, p.muted, p.success, //
+          p.warning,
+        ]) {
+          expect(ratio(c, page), greaterThanOrEqualTo(4.5),
+              reason: '$c on $page');
+        }
+      }
+      for (final (c, on) in [
+        (s.onPrimary, s.primary),
+        (s.onSecondary, s.secondary),
+        (s.onSecondaryContainer, s.secondaryContainer),
+        (p.muted, p.surfaceAlt),
+        (Colors.white, AppColors.primary),
+        (Colors.white, AppColors.primaryDark),
+        (AppColors.ink, AppColors.gold),
+      ]) {
+        expect(ratio(c, on), greaterThanOrEqualTo(4.5), reason: '$c on $on');
+      }
+    }
+  });
+}

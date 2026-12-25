@@ -194,8 +194,7 @@ class _BadgeRow extends StatelessWidget {
             height: 44,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              gradient: earned ? AppGradients.brand : null,
-              color: earned ? null : context.palette.border,
+              color: earned ? AppColors.primary : context.palette.border,
               borderRadius: BorderRadius.circular(AppTokens.radiusM),
             ),
             child: Icon(

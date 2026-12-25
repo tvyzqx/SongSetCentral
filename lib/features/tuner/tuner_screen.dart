@@ -178,7 +178,7 @@ class _TunerScreenState extends ConsumerState<TunerScreen> {
     final displayNote = match?.string.label ?? reading?.noteName ?? '–';
     final cents = match?.cents ?? reading?.cents;
     final inTune = cents != null && cents.abs() <= 5;
-    final accent = inTune ? theme.colorScheme.tertiary : theme.colorScheme.primary;
+    final accent = inTune ? context.palette.success : theme.colorScheme.primary;
 
     final subtitle = reading == null
         ? l10n.tunerListening
@@ -220,12 +220,12 @@ class _TunerScreenState extends ConsumerState<TunerScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(LucideIcons.check, color: theme.colorScheme.tertiary, size: 18),
+              Icon(LucideIcons.check, color: context.palette.success, size: 18),
               const SizedBox(width: AppTokens.space4),
               Text(
                 l10n.tunerInTune,
                 style: TextStyle(
-                  color: theme.colorScheme.tertiary,
+                  color: context.palette.success,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -282,7 +282,7 @@ class _CentsGauge extends StatelessWidget {
     final theme = Theme.of(context);
     final position = ((cents ?? 0) / 50).clamp(-1.0, 1.0);
     final needleColor =
-        inTune ? theme.colorScheme.tertiary : theme.colorScheme.primary;
+        inTune ? context.palette.success : theme.colorScheme.primary;
 
     return SizedBox(
       height: 56,
@@ -303,7 +303,7 @@ class _CentsGauge extends StatelessWidget {
               Container(
                 width: 2,
                 height: 24,
-                color: theme.colorScheme.tertiary.withValues(alpha: 0.6),
+                color: context.palette.success.withValues(alpha: 0.6),
               ),
               // Needle.
               if (cents != null)

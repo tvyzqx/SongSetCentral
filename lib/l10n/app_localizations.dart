@@ -116,24 +116,6 @@ abstract class AppLocalizations {
   /// **'Practice'**
   String get navPractice;
 
-  /// No description provided for @navCollaborate.
-  ///
-  /// In en, this message translates to:
-  /// **'Collaborate'**
-  String get navCollaborate;
-
-  /// No description provided for @navProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'Profile'**
-  String get navProfile;
-
-  /// No description provided for @songsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Songs'**
-  String get songsTitle;
-
   /// No description provided for @songsEmptyTitle.
   ///
   /// In en, this message translates to:
@@ -395,7 +377,7 @@ abstract class AppLocalizations {
   /// No description provided for @songTabSheet.
   ///
   /// In en, this message translates to:
-  /// **'Sheet'**
+  /// **'Chords'**
   String get songTabSheet;
 
   /// No description provided for @songTabScore.
@@ -1286,12 +1268,6 @@ abstract class AppLocalizations {
   /// **'Pick a song to start a practice session.'**
   String get practiceEmptyMessage;
 
-  /// No description provided for @collaborateTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Collaborate'**
-  String get collaborateTitle;
-
   /// No description provided for @collaborateEmptyTitle.
   ///
   /// In en, this message translates to:
@@ -1309,12 +1285,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create workspace'**
   String get collaborateCreate;
-
-  /// No description provided for @profileTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Profile'**
-  String get profileTitle;
 
   /// No description provided for @settingsTitle.
   ///
@@ -1591,12 +1561,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resolved'**
   String get commentResolved;
-
-  /// No description provided for @songsImport.
-  ///
-  /// In en, this message translates to:
-  /// **'Import'**
-  String get songsImport;
 
   /// No description provided for @songImportFailed.
   ///
@@ -2774,12 +2738,6 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get a11yDelete;
 
-  /// No description provided for @a11yEdit.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit'**
-  String get a11yEdit;
-
   /// No description provided for @a11yAdd.
   ///
   /// In en, this message translates to:
@@ -2845,18 +2803,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{title}. No data yet.'**
   String a11yChartEmpty(String title);
-
-  /// No description provided for @practiceStartSession.
-  ///
-  /// In en, this message translates to:
-  /// **'Start a session'**
-  String get practiceStartSession;
-
-  /// No description provided for @practiceStartSessionSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Track your practice time'**
-  String get practiceStartSessionSubtitle;
 
   /// No description provided for @practiceThisWeek.
   ///
@@ -3481,12 +3427,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unknown song'**
   String get setlistUnknownSong;
-
-  /// No description provided for @setlistSongsHeading.
-  ///
-  /// In en, this message translates to:
-  /// **'RUNNING ORDER'**
-  String get setlistSongsHeading;
 
   /// No description provided for @setlistBuilderEmptyTitle.
   ///
@@ -5101,6 +5041,432 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Privacy policy'**
   String get legalPrivacy;
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navSets.
+  ///
+  /// In en, this message translates to:
+  /// **'Sets'**
+  String get navSets;
+
+  /// No description provided for @navGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get navGroups;
+
+  /// No description provided for @a11yBackHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Home'**
+  String get a11yBackHome;
+
+  /// No description provided for @menuMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get menuMore;
+
+  /// No description provided for @libraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get libraryTitle;
+
+  /// No description provided for @libraryScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Library of'**
+  String get libraryScope;
+
+  /// No description provided for @filterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get filterTitle;
+
+  /// No description provided for @homeBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'SONGSET CENTRAL'**
+  String get homeBrand;
+
+  /// No description provided for @homeCurrentSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Current set'**
+  String get homeCurrentSet;
+
+  /// No description provided for @homeNoSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first set.'**
+  String get homeNoSet;
+
+  /// No description provided for @homeRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened last'**
+  String get homeRecent;
+
+  /// No description provided for @homeAllSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get homeAllSongs;
+
+  /// No description provided for @homeRecentEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs you open will be listed here.'**
+  String get homeRecentEmpty;
+
+  /// No description provided for @homeLibraryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage songs'**
+  String get homeLibraryHint;
+
+  /// No description provided for @homeSetsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Organize sets'**
+  String get homeSetsHint;
+
+  /// No description provided for @homePracticeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rehearse songs'**
+  String get homePracticeHint;
+
+  /// No description provided for @homeGroupsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Work together'**
+  String get homeGroupsHint;
+
+  /// No description provided for @songOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get songOpen;
+
+  /// No description provided for @songTools.
+  ///
+  /// In en, this message translates to:
+  /// **'View and key'**
+  String get songTools;
+
+  /// No description provided for @songDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get songDuration;
+
+  /// No description provided for @songAddToSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to a setlist'**
+  String get songAddToSet;
+
+  /// No description provided for @songAddedToSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to “{name}”.'**
+  String songAddedToSet(String name);
+
+  /// No description provided for @favoriteAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favorites'**
+  String get favoriteAdd;
+
+  /// No description provided for @favoriteRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get favoriteRemove;
+
+  /// No description provided for @importScoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'.musicxml, .xml, .mxl or .gp'**
+  String get importScoreHint;
+
+  /// No description provided for @importTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Text with chords'**
+  String get importTextHint;
+
+  /// No description provided for @importClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'From the clipboard'**
+  String get importClipboard;
+
+  /// No description provided for @importClipboardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste copied text or ChordPro'**
+  String get importClipboardHint;
+
+  /// No description provided for @importClipboardEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no text in the clipboard.'**
+  String get importClipboardEmpty;
+
+  /// No description provided for @importNewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'An empty sheet for text and chords'**
+  String get importNewHint;
+
+  /// No description provided for @importPdfNote.
+  ///
+  /// In en, this message translates to:
+  /// **'PDFs, audio and images are attached to a song, under “Files”.'**
+  String get importPdfNote;
+
+  /// No description provided for @setlistsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search sets…'**
+  String get setlistsSearch;
+
+  /// No description provided for @setlistsComing.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get setlistsComing;
+
+  /// No description provided for @setlistsPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get setlistsPast;
+
+  /// No description provided for @setlistsNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No set matches.'**
+  String get setlistsNoResults;
+
+  /// No description provided for @setlistLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Total length: {time}'**
+  String setlistLength(String time);
+
+  /// No description provided for @setlistMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to move'**
+  String get setlistMove;
+
+  /// No description provided for @stageToggleList.
+  ///
+  /// In en, this message translates to:
+  /// **'Show or hide the setlist'**
+  String get stageToggleList;
+
+  /// No description provided for @practiceList.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice list'**
+  String get practiceList;
+
+  /// No description provided for @practiceMyList.
+  ///
+  /// In en, this message translates to:
+  /// **'My practice list'**
+  String get practiceMyList;
+
+  /// No description provided for @practiceListEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Still empty. Add songs you want to practice.'**
+  String get practiceListEmpty;
+
+  /// No description provided for @practiceListAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to practice list'**
+  String get practiceListAdd;
+
+  /// No description provided for @practiceListRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Take off the practice list'**
+  String get practiceListRemove;
+
+  /// No description provided for @practiceListAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'It is on your practice list.'**
+  String get practiceListAdded;
+
+  /// No description provided for @practiceListRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken off the practice list.'**
+  String get practiceListRemoved;
+
+  /// No description provided for @practiceAddSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'Add songs from the library'**
+  String get practiceAddSongs;
+
+  /// No description provided for @practiceStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice'**
+  String get practiceStart;
+
+  /// No description provided for @practiceContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get practiceContinue;
+
+  /// No description provided for @practiceLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last: {date}, {time}'**
+  String practiceLast(String date, String time);
+
+  /// No description provided for @practiceTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get practiceTools;
+
+  /// No description provided for @practiceFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free practice'**
+  String get practiceFree;
+
+  /// No description provided for @groupsPlanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Planning'**
+  String get groupsPlanning;
+
+  /// No description provided for @groupManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get groupManage;
+
+  /// No description provided for @groupInLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'In the library'**
+  String get groupInLibrary;
+
+  /// No description provided for @groupMemberCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 member} other{{count} members}}'**
+  String groupMemberCount(int count);
+
+  /// No description provided for @inviteAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept an invitation'**
+  String get inviteAccept;
+
+  /// No description provided for @inviteLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation link'**
+  String get inviteLinkHint;
+
+  /// No description provided for @inviteJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get inviteJoin;
+
+  /// No description provided for @syncLast.
+  ///
+  /// In en, this message translates to:
+  /// **'{server} · last {time}'**
+  String syncLast(String server, String time);
+
+  /// No description provided for @settingsAppearanceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Light or dark, language, text size'**
+  String get settingsAppearanceHint;
+
+  /// No description provided for @settingsMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Music view'**
+  String get settingsMusic;
+
+  /// No description provided for @settingsMusicHint.
+  ///
+  /// In en, this message translates to:
+  /// **'My part'**
+  String get settingsMusicHint;
+
+  /// No description provided for @settingsServers.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts and servers'**
+  String get settingsServers;
+
+  /// No description provided for @settingsServersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection, sign-in, sync'**
+  String get settingsServersHint;
+
+  /// No description provided for @settingsBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup and export'**
+  String get settingsBackup;
+
+  /// No description provided for @settingsBackupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup, WebDAV, offline files'**
+  String get settingsBackupHint;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsAbout;
+
+  /// No description provided for @settingsAboutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Version, licenses, legal'**
+  String get settingsAboutHint;
+
+  /// No description provided for @importAiSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Is sent to your AI service'**
+  String get importAiSent;
+
+  /// No description provided for @settingsAiUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from photos and PDFs'**
+  String get settingsAiUse;
 }
 
 class _AppLocalizationsDelegate

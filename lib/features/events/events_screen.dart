@@ -79,7 +79,8 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
               events.where((e) => isSameDay(e.startsAt, _selectedDay)).toList();
           final theme = Theme.of(context);
 
-          return Column(
+          return ListView(
+            padding: const EdgeInsets.only(bottom: 96),
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -90,6 +91,7 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                 ),
                 child: GlassCard(
                   child: TableCalendar<Event>(
+                    locale: Localizations.localeOf(context).toString(),
                     firstDay: DateTime.utc(2020),
                     lastDay: DateTime.utc(2035, 12, 31),
                     focusedDay: _focusedDay,
@@ -111,11 +113,11 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                     onPageChanged: (focused) => _focusedDay = focused,
                     calendarStyle: CalendarStyle(
                       todayDecoration: BoxDecoration(
-                        color: theme.colorScheme.secondary.withValues(alpha: 0.4),
+                        color: theme.colorScheme.tertiary.withValues(alpha: 0.4),
                         shape: BoxShape.circle,
                       ),
                       selectedDecoration: BoxDecoration(
-                        gradient: AppTokens.brandGradient,
+                        color: AppColors.primary,
                         shape: BoxShape.circle,
                       ),
                       markerDecoration: BoxDecoration(
@@ -128,29 +130,20 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                 ),
               ),
               const SizedBox(height: AppTokens.space8),
-              Expanded(
-                child: dayEvents.isEmpty
-                    ? EmptyState(
-                        icon: LucideIcons.calendarDays,
-                        title: l10n.eventsEmptyTitle,
-                        message: l10n.eventsEmptyMessage,
-                        actionLabel: l10n.eventAdd,
-                        onAction: () => _addEvent(context),
-                      )
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppTokens.space16,
-                          AppTokens.space8,
-                          AppTokens.space16,
-                          96,
-                        ),
-                        itemCount: dayEvents.length,
-                        separatorBuilder: (_, _) =>
-                            const SizedBox(height: AppTokens.space12),
-                        itemBuilder: (context, i) =>
-                            _EventTile(event: dayEvents[i]),
-                      ),
-              ),
+              if (dayEvents.isEmpty)
+                EmptyState(
+                  icon: LucideIcons.calendarDays,
+                  title: l10n.eventsEmptyTitle,
+                  message: l10n.eventsEmptyMessage,
+                  actionLabel: l10n.eventAdd,
+                  onAction: () => _addEvent(context),
+                ),
+              for (final event in dayEvents)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(AppTokens.space16,
+                      AppTokens.space8, AppTokens.space16, AppTokens.space4),
+                  child: _EventTile(event: event),
+                ),
             ],
           );
         },

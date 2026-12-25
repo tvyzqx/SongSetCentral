@@ -4,61 +4,124 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
-import 'package:songsetcentral/core/accessibility/semantic_labels.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
-import 'package:songsetcentral/core/widgets/glass_card.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
+import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
-/// Lists the workspace's setlists (Phase 7). Opening one launches the builder
-/// where songs are arranged and the Smart-Setlist analysis is surfaced.
-class SetlistsScreen extends ConsumerWidget {
+/// Which sets are shown, by their date.
+enum _Period { all, coming, past }
+
+/// Lists the sets, with a search and a filter by date. Opening one shows its
+/// running order.
+class SetlistsScreen extends ConsumerStatefulWidget {
   const SetlistsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final setlistsAsync = ref.watch(setlistsStreamProvider);
+  ConsumerState<SetlistsScreen> createState() => _SetlistsScreenState();
+}
 
+class _SetlistsScreenState extends ConsumerState<SetlistsScreen> {
+  String _query = '';
+  _Period _period = _Period.all;
+
+  bool _shown(Setlist s, DateTime today) =>
+      s.name.toLowerCase().contains(_query) &&
+      switch (_period) {
+        _Period.all => true,
+        _Period.coming => s.gigDate != null && !s.gigDate!.isBefore(today),
+        _Period.past => s.gigDate != null && s.gigDate!.isBefore(today),
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.setlistsTitle)),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _create(context, ref),
-        icon: const Icon(LucideIcons.listPlus),
-        label: Text(l10n.setlistCreate),
+      appBar: areaHeader(
+        context,
+        l10n.setlistsTitle,
+        actions: [
+          IconButton(
+            tooltip: l10n.setlistCreate,
+            icon: const Icon(LucideIcons.plus),
+            onPressed: () => _create(context, ref),
+          ),
+        ],
       ),
-      body: setlistsAsync.when(
-        loading: () => const LoadingState(),
-        error: (_, _) => const ErrorState(),
-        data: (setlists) {
-          if (setlists.isEmpty) {
-            return EmptyState(
-              icon: LucideIcons.listMusic,
-              title: l10n.setlistsEmptyTitle,
-              message: l10n.setlistsEmptyMessage,
-              actionLabel: l10n.setlistCreate,
-              onAction: () => _create(context, ref),
-            );
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(
-              AppTokens.space16,
-              AppTokens.space12,
-              AppTokens.space16,
-              96,
-            ),
-            itemCount: setlists.length,
-            separatorBuilder: (_, _) =>
-                const SizedBox(height: AppTokens.space12),
-            itemBuilder: (context, i) => _SetlistTile(setlist: setlists[i]),
-          );
-        },
-      ),
+      body: ref.watch(setlistsStreamProvider).when(
+            loading: () => const LoadingState(),
+            error: (_, _) => const ErrorState(),
+            data: (setlists) {
+              if (setlists.isEmpty) {
+                return EmptyState(
+                  icon: LucideIcons.listMusic,
+                  title: l10n.setlistsEmptyTitle,
+                  message: l10n.setlistsEmptyMessage,
+                  actionLabel: l10n.setlistCreate,
+                  onAction: () => _create(context, ref),
+                );
+              }
+              final shown = [
+                for (final s in setlists)
+                  if (_shown(s, today)) s,
+              ];
+              return ListView(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(AppTokens.space12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        TextField(
+                          onChanged: (v) => setState(
+                              () => _query = v.trim().toLowerCase()),
+                          decoration: InputDecoration(
+                            hintText: l10n.setlistsSearch,
+                            prefixIcon:
+                                const Icon(LucideIcons.search, size: 18),
+                          ),
+                        ),
+                        const SizedBox(height: AppTokens.space8),
+                        WrappingChoice<_Period>(
+                          segments: [
+                            for (final p in _Period.values)
+                              ButtonSegment(
+                                value: p,
+                                label: Text(switch (p) {
+                                  _Period.all => l10n.collectionAll,
+                                  _Period.coming => l10n.setlistsComing,
+                                  _Period.past => l10n.setlistsPast,
+                                }),
+                              ),
+                          ],
+                          selected: {_period},
+                          onSelectionChanged: (s) =>
+                              setState(() => _period = s.first),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Divider(),
+                  if (shown.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.all(AppTokens.space24),
+                      child: Text(l10n.setlistsNoResults,
+                          textAlign: TextAlign.center),
+                    ),
+                  for (final s in shown)
+                    SetlistTile(key: ValueKey(s.id), setlist: s),
+                ],
+              );
+            },
+          ),
     );
   }
 
@@ -78,7 +141,7 @@ class SetlistsScreen extends ConsumerWidget {
           name: name,
           workspaceId: group ?? SetlistRepository.localWorkspace,
         );
-    if (context.mounted) context.push('/collaborate/setlists/$id');
+    if (context.mounted) context.push('/setlists/$id');
   }
 }
 
@@ -118,17 +181,18 @@ Future<String?> _chooseGroup(
       ),
     );
 
-class _SetlistTile extends ConsumerWidget {
-  const _SetlistTile({required this.setlist});
+/// A set in a list; with a menu for those who may change it.
+class SetlistTile extends ConsumerWidget {
+  const SetlistTile({super.key, required this.setlist});
 
   final Setlist setlist;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final l10n = context.l10n;
     final itemsAsync = ref.watch(setlistItemsProvider(setlist.id));
-    final count = itemsAsync.value?.length ?? 0;
+    final count =
+        itemsAsync.value?.where((i) => !isSetlistBreak(i)).length ?? 0;
     final group = ref
         .watch(groupsProvider)
         .value
@@ -147,30 +211,14 @@ class _SetlistTile extends ConsumerWidget {
             .format(date),
     ].join(' · ');
 
-    return GlassCard(
-      onTap: () => context.push('/collaborate/setlists/${setlist.id}'),
-      child: Row(
+    return StudioRow(
+      icon: LucideIcons.listMusic,
+      title: setlist.name,
+      subtitle: info,
+      onTap: () => context.push('/setlists/${setlist.id}'),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(LucideIcons.listMusic, color: theme.colorScheme.primary),
-          const SizedBox(width: AppTokens.space12),
-          Expanded(
-            child: Semantics(
-              label: joinSemantics([setlist.name, info]),
-              child: ExcludeSemantics(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(setlist.name,
-                        style: theme.textTheme.titleSmall
-                            ?.copyWith(fontWeight: FontWeight.w700)),
-                    Text(info,
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(color: context.palette.muted)),
-                  ],
-                ),
-              ),
-            ),
-          ),
           if (setlist.conflictJson != null || setlist.syncError != null)
             Tooltip(
               message: l10n.syncNeedsDecision,
@@ -178,11 +226,25 @@ class _SetlistTile extends ConsumerWidget {
                   size: 18, color: context.palette.warning),
             ),
           if (editable)
-            IconButton(
-            icon: const Icon(LucideIcons.trash2, size: 18),
-            tooltip: l10n.setlistDelete,
-            onPressed: () => _confirmDelete(context, ref),
-          ),
+            PopupMenuButton<VoidCallback>(
+              tooltip: l10n.menuMore,
+              onSelected: (run) => run(),
+              itemBuilder: (_) => [
+                menuItem(() async {
+                  final name =
+                      await _promptName(context, initial: setlist.name);
+                  if (name != null && name.isNotEmpty) {
+                    await ref
+                        .read(setlistRepositoryProvider)
+                        .renameSetlist(setlist.id, name);
+                  }
+                }, LucideIcons.pencil, l10n.setlistRename),
+                menuItem(() => _confirmDelete(context, ref),
+                    LucideIcons.trash2, l10n.setlistDelete),
+              ],
+            )
+          else
+            const Icon(LucideIcons.chevronRight, size: 18),
         ],
       ),
     );

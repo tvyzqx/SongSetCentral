@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/styles/tokens.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/utils/ids.dart';
 import 'package:songsetcentral/features/polls/data/availability_poll.dart';
@@ -76,6 +77,7 @@ class _PollCreateScreenState extends ConsumerState<PollCreateScreen> {
         title: Text(l10n.pollCreate),
         actions: [
           TextButton(
+            style: headerButtonStyle,
             onPressed: canSave ? _save : null,
             child: Text(l10n.songSave),
           ),

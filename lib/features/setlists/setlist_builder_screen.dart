@@ -15,7 +15,7 @@ import 'package:songsetcentral/core/sync/record_mapping.dart';
 import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
-import 'package:songsetcentral/core/widgets/motion.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/conflict_card.dart';
 import 'package:songsetcentral/features/practice/data/practice_stats.dart';
@@ -56,59 +56,49 @@ class SetlistBuilderScreen extends ConsumerWidget {
             maySetlists(
                 group, ref.watch(organizationProvider(group.organizationId))));
 
+    final filled = itemsAsync.value?.isNotEmpty ?? false;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(setlist?.name ?? l10n.setlistsTitle),
         actions: [
-          if (setlist != null && (itemsAsync.value?.isNotEmpty ?? false))
-            IconButton(
-              icon: const Icon(LucideIcons.play, size: 18),
-              tooltip: l10n.setlistRun,
-              onPressed: () =>
-                  context.push('/collaborate/setlists/$setlistId/run'),
-            ),
-          if (setlist != null && (itemsAsync.value?.isNotEmpty ?? false))
-            IconButton(
-              icon: const Icon(LucideIcons.downloadCloud, size: 18),
-              tooltip: l10n.offlineDownload,
-              onPressed: () =>
-                  _downloadOffline(context, ref, itemsAsync.value!),
-            ),
-          if (setlist != null && (itemsAsync.value?.isNotEmpty ?? false))
-            IconButton(
-              icon: const Icon(LucideIcons.fileDown, size: 18),
-              tooltip: l10n.setlistExportRunSheet,
-              onPressed: () => _exportRunSheet(context, ref, setlist.name),
-            ),
           if (setlist != null && editable)
             IconButton(
-              icon: const Icon(LucideIcons.calendar, size: 18),
+              icon: const Icon(LucideIcons.calendar),
               tooltip: l10n.setlistDate,
               onPressed: () => _editDate(context, ref, setlist),
             ),
-          if (setlist != null && editable)
-            IconButton(
-              icon: const Icon(LucideIcons.pencil, size: 18),
-              tooltip: l10n.setlistRename,
-              onPressed: () async {
-                final name =
-                    await promptSetlistName(context, initial: setlist.name);
-                if (name != null && name.isNotEmpty) {
-                  await ref
-                      .read(setlistRepositoryProvider)
-                      .renameSetlist(setlistId, name);
-                }
-              },
+          if (setlist != null && (filled || editable))
+            PopupMenuButton<VoidCallback>(
+              tooltip: l10n.menuMore,
+              onSelected: (run) => run(),
+              itemBuilder: (_) => [
+                if (editable)
+                  menuItem(() async {
+                    final name =
+                        await promptSetlistName(context, initial: setlist.name);
+                    if (name != null && name.isNotEmpty) {
+                      await ref
+                          .read(setlistRepositoryProvider)
+                          .renameSetlist(setlistId, name);
+                    }
+                  }, LucideIcons.pencil, l10n.setlistRename),
+                if (filled) ...[
+                  menuItem(
+                    () => _downloadOffline(context, ref, itemsAsync.value!),
+                    LucideIcons.downloadCloud,
+                    l10n.offlineDownload,
+                  ),
+                  menuItem(
+                    () => _exportRunSheet(context, ref, setlist.name),
+                    LucideIcons.fileDown,
+                    l10n.setlistExportRunSheet,
+                  ),
+                ],
+              ],
             ),
         ],
       ),
-      floatingActionButton: !editable
-          ? null
-          : FloatingActionButton.extended(
-              onPressed: () => _addSongs(context, ref, setlist),
-              icon: const Icon(LucideIcons.plus),
-              label: Text(l10n.setlistAddSong),
-            ),
       body: itemsAsync.when(
         loading: () => const LoadingState(),
         error: (_, _) => const ErrorState(),
@@ -170,24 +160,17 @@ class SetlistBuilderScreen extends ConsumerWidget {
           ]);
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppTokens.space16,
-              AppTokens.space12,
-              AppTokens.space16,
-              96,
-            ),
+            padding: const EdgeInsets.symmetric(vertical: AppTokens.space12),
             children: [
               ?conflict,
-              _AnalysisCard(analysis: analysis).entrance(context),
-              const SizedBox(height: AppTokens.space16),
-              Text(
-                l10n.setlistSongsHeading,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: context.palette.muted,
-                    ),
+              _Overview(
+                setlist: setlist,
+                seconds: analysis.totalSeconds,
+                onStart: resolved.any((r) => r.item.songId != null)
+                    ? () => context.push('/setlists/$setlistId/run')
+                    : null,
               ),
-              const SizedBox(height: AppTokens.space8),
+              const Divider(),
               ReorderableListView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -227,8 +210,31 @@ class SetlistBuilderScreen extends ConsumerWidget {
                         : () => ref
                             .read(setlistRepositoryProvider)
                             .removeItem(r.item.id),
+                    isBreak: isSetlistBreak(r.item),
+                    item: r.item,
+                    onOpen: r.item.songId == null
+                        ? null
+                        : () => context.push(
+                            '/setlists/$setlistId/run?item=${r.item.id}'),
                   );
                 },
+              ),
+              Padding(
+                padding: const EdgeInsets.all(AppTokens.space12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (editable) ...[
+                      OutlinedButton.icon(
+                        onPressed: () => _addSongs(context, ref, setlist),
+                        icon: const Icon(LucideIcons.plus, size: 18),
+                        label: Text(l10n.setlistAddSong),
+                      ),
+                      const SizedBox(height: AppTokens.space16),
+                    ],
+                    _AnalysisCard(analysis: analysis),
+                  ],
+                ),
               ),
             ],
           );
@@ -419,7 +425,9 @@ class SetlistBuilderScreen extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (context) => _SongPickerSheet(setlist: setlist),
+      builder: (context) => SongPickerSheet(
+        offered: (ref, songs) => _songsFor(ref, setlist, songs),
+      ),
     );
     if (selected == null || selected.isEmpty) return;
     final repo = ref.read(setlistRepositoryProvider);
@@ -685,15 +693,74 @@ class _TempoCurve extends StatelessWidget {
                 child: Container(
                   height: bpm == null ? 4 : (bpm / maxBpm) * 48,
                   decoration: BoxDecoration(
-                    gradient: bpm == null ? null : AppTokens.brandGradient,
                     color: bpm == null
                         ? context.palette.muted.withValues(alpha: 0.3)
-                        : null,
+                        : Theme.of(context).colorScheme.secondary,
                     borderRadius: BorderRadius.circular(AppTokens.radiusS),
                   ),
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Date, place and length of the set, and the button that starts it.
+class _Overview extends StatelessWidget {
+  const _Overview({
+    required this.setlist,
+    required this.seconds,
+    required this.onStart,
+  });
+
+  final Setlist? setlist;
+  final int seconds;
+  final VoidCallback? onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final date = setlist?.gigDate;
+    final venue = setlist?.venue ?? '';
+    Widget fact(IconData icon, String text) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 18),
+            const SizedBox(width: AppTokens.space8),
+            Flexible(child: Text(text)),
+          ],
+        );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+          AppTokens.space12, 0, AppTokens.space12, AppTokens.space12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: AppTokens.space24,
+            runSpacing: AppTokens.space8,
+            children: [
+              if (date != null)
+                fact(
+                  LucideIcons.calendar,
+                  DateFormat.yMMMEd(Localizations.localeOf(context).toString())
+                      .add_Hm()
+                      .format(date),
+                ),
+              if (venue.isNotEmpty) fact(LucideIcons.mapPin, venue),
+              fact(LucideIcons.clock,
+                  l10n.setlistLength(formatTimerClock(seconds))),
+            ],
+          ),
+          const SizedBox(height: AppTokens.space12),
+          FilledButton.icon(
+            style: goldButtonStyle,
+            onPressed: onStart,
+            icon: const Icon(LucideIcons.play, size: 18),
+            label: Text(l10n.setlistRun),
+          ),
         ],
       ),
     );
@@ -706,8 +773,11 @@ class _SongRow extends StatelessWidget {
     required this.position,
     required this.title,
     required this.song,
+    required this.item,
+    required this.isBreak,
     required this.jump,
     required this.version,
+    required this.onOpen,
     required this.onEdit,
     required this.onRemove,
     super.key,
@@ -717,8 +787,13 @@ class _SongRow extends StatelessWidget {
   final int position;
   final String title;
   final Song? song;
+  final SetlistItem item;
+
+  /// A break or an announcement, not a song.
+  final bool isBreak;
   final KeyJump? jump;
   final String? version;
+  final VoidCallback? onOpen;
   final VoidCallback? onEdit;
   final VoidCallback? onRemove;
 
@@ -726,116 +801,125 @@ class _SongRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final meta = <String>[
+    final seconds = isBreak ? item.durationSeconds : song?.durationSeconds;
+    final info = [
       ?version,
-      if (song?.songKey != null && song!.songKey!.isNotEmpty) song!.songKey!,
       if (song?.bpm != null) l10n.setlistBpm(song!.bpm!),
-      if (song?.durationSeconds != null)
-        formatPracticeDuration(song!.durationSeconds!),
+      if ((item.note ?? '').isNotEmpty) item.note!,
     ].join(' · ');
 
-    return Column(
-      key: key,
-      children: [
-        GlassCard(
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 14,
-                backgroundColor:
-                    theme.colorScheme.primary.withValues(alpha: 0.15),
-                child: Text('$position',
-                    style: theme.textTheme.labelMedium
-                        ?.copyWith(fontWeight: FontWeight.w700)),
-              ),
-              const SizedBox(width: AppTokens.space12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title,
-                        style: theme.textTheme.titleSmall
-                            ?.copyWith(fontWeight: FontWeight.w600)),
-                    if (meta.isNotEmpty)
-                      Text(meta,
-                          style: theme.textTheme.bodySmall
-                              ?.copyWith(color: context.palette.muted)),
-                  ],
-                ),
-              ),
-              if (onEdit != null)
-                IconButton(
-                  icon: const Icon(LucideIcons.slidersHorizontal, size: 18),
-                  tooltip: l10n.setlistItemEdit,
-                  onPressed: onEdit,
-                ),
-              if (onRemove != null)
-                IconButton(
-                icon: const Icon(LucideIcons.trash2, size: 18),
-                tooltip: l10n.setlistRemoveSong,
-                onPressed: onRemove,
-              ),
-              if (onRemove != null)
-                ReorderableDragStartListener(
-                index: index,
-                child: Padding(
-                  padding: const EdgeInsets.all(AppTokens.space8),
-                  child: Icon(LucideIcons.gripVertical,
-                      size: 18, color: context.palette.muted),
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (jump != null && jump!.awkward)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppTokens.space4),
-            child: Row(
+    return ColoredBox(
+      color: isBreak ? context.palette.surfaceAlt : Colors.transparent,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          StudioRow(
+            leading: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox(width: AppTokens.space12),
-                Icon(LucideIcons.alertTriangle,
-                    size: 14, color: context.palette.warning),
-                const SizedBox(width: AppTokens.space8),
-                Expanded(
-                  child: Text(
-                    l10n.setlistKeyJumpWarning(jump!.distance ?? 0),
-                    style: theme.textTheme.labelSmall
-                        ?.copyWith(color: context.palette.warning),
+                if (onRemove != null)
+                  Semantics(
+                    label: l10n.setlistMove,
+                    child: ReorderableDragStartListener(
+                      index: index,
+                      child: SizedBox(
+                        width: 36,
+                        height: 48,
+                        child: Icon(LucideIcons.gripVertical,
+                            size: 18, color: context.palette.muted),
+                      ),
+                    ),
                   ),
+                SizedBox(
+                  width: MediaQuery.textScalerOf(context).scale(24),
+                  child: isBreak
+                      ? const Icon(LucideIcons.pause, size: 18)
+                      : Text(
+                          '$position',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyLarge
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
                 ),
               ],
             ),
+            title: title,
+            subtitle: info,
+            onTap: onOpen,
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if ((song?.songKey ?? '').isNotEmpty) Text(song!.songKey!),
+                if (seconds != null) ...[
+                  const SizedBox(width: AppTokens.space12),
+                  Text(formatTimerClock(seconds)),
+                ],
+                if (onEdit != null || onRemove != null)
+                  PopupMenuButton<VoidCallback>(
+                    tooltip: l10n.menuMore,
+                    onSelected: (run) => run(),
+                    itemBuilder: (_) => [
+                      if (onEdit != null)
+                        menuItem(onEdit!, LucideIcons.slidersHorizontal,
+                            l10n.setlistItemEdit),
+                      if (onRemove != null)
+                        menuItem(onRemove!, LucideIcons.trash2,
+                            l10n.setlistRemoveSong),
+                    ],
+                  ),
+              ],
+            ),
           ),
-      ],
+          if (jump != null && jump!.awkward)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: AppTokens.space12, vertical: AppTokens.space4),
+              child: Row(
+                children: [
+                  Icon(LucideIcons.alertTriangle,
+                      size: 14, color: context.palette.warning),
+                  const SizedBox(width: AppTokens.space8),
+                  Expanded(
+                    child: Text(
+                      l10n.setlistKeyJumpWarning(jump!.distance ?? 0),
+                      style: theme.textTheme.labelSmall
+                          ?.copyWith(color: context.palette.warning),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
 
-/// Multi-select song picker presented as a bottom sheet. Returns the chosen
-/// song ids in selection order.
-class _SongPickerSheet extends ConsumerStatefulWidget {
-  const _SongPickerSheet({required this.setlist});
-
-  /// Only songs its members can see are offered: those of the same group.
-  final Setlist? setlist;
-
-  @override
-  ConsumerState<_SongPickerSheet> createState() => _SongPickerSheetState();
+/// Only songs the members of the set's group can see: those of the group.
+List<Song> _songsFor(WidgetRef ref, Setlist? set, List<Song> songs) {
+  if (set?.serverId == null) return songs;
+  final shared = ref.watch(songsOfGroupProvider(set!.workspaceId)).value;
+  return [
+    for (final s in songs)
+      if (shared?.contains((s.serverId ?? '', s.remoteId ?? '')) ?? false) s,
+  ];
 }
 
-class _SongPickerSheetState extends ConsumerState<_SongPickerSheet> {
+/// Multi-select song picker presented as a bottom sheet. Returns the chosen
+/// song ids in selection order.
+class SongPickerSheet extends ConsumerStatefulWidget {
+  const SongPickerSheet({super.key, required this.offered});
+
+  /// The songs of the library that may be chosen.
+  final List<Song> Function(WidgetRef ref, List<Song> songs) offered;
+
+  @override
+  ConsumerState<SongPickerSheet> createState() => _SongPickerSheetState();
+}
+
+class _SongPickerSheetState extends ConsumerState<SongPickerSheet> {
   final _selected = <String>[];
   String _query = '';
-
-  List<Song> _allowed(List<Song> songs) {
-    final set = widget.setlist;
-    if (set?.serverId == null) return songs;
-    final shared = ref.watch(songsOfGroupProvider(set!.workspaceId)).value;
-    return [
-      for (final s in songs)
-        if (shared?.contains((s.serverId ?? '', s.remoteId ?? '')) ?? false) s,
-    ];
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -858,9 +942,8 @@ class _SongPickerSheetState extends ConsumerState<_SongPickerSheet> {
                 AppTokens.space8,
               ),
               child: TextField(
-                autofocus: true,
                 decoration: InputDecoration(
-                  prefixIcon: const Icon(LucideIcons.music2, size: 18),
+                  prefixIcon: const Icon(LucideIcons.search, size: 18),
                   hintText: l10n.setlistPickerSearch,
                   border: const OutlineInputBorder(),
                   isDense: true,
@@ -873,7 +956,7 @@ class _SongPickerSheetState extends ConsumerState<_SongPickerSheet> {
                 loading: () => const LoadingState(),
                 error: (_, _) => const ErrorState(),
                 data: (all) {
-                  final songs = _allowed(all);
+                  final songs = widget.offered(ref, all);
                   final filtered = _query.isEmpty
                       ? songs
                       : songs

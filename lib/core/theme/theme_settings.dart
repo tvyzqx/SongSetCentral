@@ -5,8 +5,8 @@ import 'package:songsetcentral/core/providers.dart';
 
 const _kThemeModeKey = 'theme_mode';
 
-/// Persisted [ThemeMode]. Defaults to dark — the "Spotlight" experience is
-/// designed dark-first.
+/// Persisted [ThemeMode]. Light unless chosen otherwise: that is the
+/// approved look of the Studio design.
 class ThemeSettings extends AsyncNotifier<ThemeMode> {
   @override
   Future<ThemeMode> build() async {
@@ -23,9 +23,9 @@ class ThemeSettings extends AsyncNotifier<ThemeMode> {
 
   ThemeMode _parse(String? value) {
     return switch (value) {
-      'light' => ThemeMode.light,
       'system' => ThemeMode.system,
-      _ => ThemeMode.dark,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.light,
     };
   }
 }

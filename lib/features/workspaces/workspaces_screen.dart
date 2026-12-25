@@ -9,9 +9,11 @@ import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
-import 'package:songsetcentral/features/groups/legal_links.dart';
 import 'package:songsetcentral/features/groups/group_dialogs.dart';
+import 'package:songsetcentral/features/groups/group_screen.dart';
+import 'package:songsetcentral/features/groups/legal_links.dart';
 import 'package:songsetcentral/features/groups/sync_texts.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_rights.dart';
@@ -28,79 +30,143 @@ class WorkspacesScreen extends ConsumerWidget {
     final servers = ref.watch(serversProvider);
     final notices = ref.watch(syncNoticesProvider).value ?? const [];
     final list = servers.value ?? const <Server>[];
+    void connect() => context.push('/collaborate/connect');
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.collaborateTitle),
+      appBar: areaHeader(
+        context,
+        l10n.navGroups,
         actions: [
-          IconButton(
-            tooltip: l10n.rehearsalsTitle,
-            icon: const Icon(LucideIcons.clipboardList),
-            onPressed: () => context.push('/collaborate/rehearsals'),
-          ),
-          IconButton(
-            tooltip: l10n.pollsTitle,
-            icon: const Icon(LucideIcons.calendarCheck),
-            onPressed: () => context.push('/collaborate/polls'),
-          ),
-          IconButton(
-            tooltip: l10n.setlistsTitle,
-            icon: const Icon(LucideIcons.listMusic),
-            onPressed: () => context.push('/collaborate/setlists'),
-          ),
-          IconButton(
-            tooltip: l10n.eventsTitle,
-            icon: const Icon(LucideIcons.calendarDays),
-            onPressed: () => context.push('/collaborate/events'),
-          ),
+          if (webServerUrl == null)
+            IconButton(
+              tooltip: l10n.zentraleAdd,
+              icon: const Icon(LucideIcons.plus),
+              onPressed: connect,
+            ),
         ],
       ),
       body: servers.isLoading && !servers.hasValue
           ? const LoadingState()
-          : list.isEmpty && notices.isEmpty
-              ? EmptyState(
-                  icon: LucideIcons.users,
-                  svgAsset: 'assets/images/brand_mark.svg',
-                  title: l10n.zentraleIntroTitle,
-                  message: l10n.zentraleIntroBody,
-                  actionLabel: l10n.zentraleConnect,
-                  onAction: () => context.push('/collaborate/connect'),
-                )
-              : RefreshIndicator(
-                  onRefresh: () =>
-                      ref.read(syncControllerProvider.notifier).syncAll(),
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(AppTokens.space16,
-                        AppTokens.space8, AppTokens.space16, 96),
-                    children: [
-                      for (final n in notices) _NoticeCard(notice: n),
-                      for (final (i, s) in list.indexed)
-                        _ServerSection(
-                          server: s,
-                          onMoveUp: i == 0
-                              ? null
-                              : () {
-                                  final ids = [for (final x in list) x.id];
-                                  ids
-                                    ..removeAt(i)
-                                    ..insert(i - 1, s.id);
-                                  ref
-                                      .read(serverRepositoryProvider)
-                                      .reorder(ids);
-                                },
-                        ),
-                      if (webServerUrl == null)
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: TextButton.icon(
-                            onPressed: () =>
-                                context.push('/collaborate/connect'),
-                            icon: const Icon(LucideIcons.plus, size: 18),
-                            label: Text(l10n.zentraleAdd),
-                          ),
-                        ),
-                    ],
+          : RefreshIndicator(
+              onRefresh: () =>
+                  ref.read(syncControllerProvider.notifier).syncAll(),
+              child: ListView(
+                padding: const EdgeInsets.only(bottom: AppTokens.space24),
+                children: [
+                  for (final n in notices) _NoticeCard(notice: n),
+                  if (list.isEmpty)
+                    EmptyState(
+                      icon: LucideIcons.users,
+                      title: l10n.zentraleIntroTitle,
+                      message: l10n.zentraleIntroBody,
+                      actionLabel: l10n.zentraleConnect,
+                      onAction: connect,
+                    ),
+                  for (final (i, s) in list.indexed)
+                    _ServerSection(
+                      server: s,
+                      onMoveUp: i == 0
+                          ? null
+                          : () {
+                              final ids = [for (final x in list) x.id];
+                              ids
+                                ..removeAt(i)
+                                ..insert(i - 1, s.id);
+                              ref.read(serverRepositoryProvider).reorder(ids);
+                            },
+                    ),
+                  if (list.isNotEmpty) const _InvitationCard(),
+                  SectionTitle(l10n.groupsPlanning),
+                  for (final (icon, title, path) in [
+                    (LucideIcons.calendarDays, l10n.eventsTitle, 'events'),
+                    (
+                      LucideIcons.clipboardList,
+                      l10n.rehearsalsTitle,
+                      'rehearsals'
+                    ),
+                    (LucideIcons.calendarCheck, l10n.pollsTitle, 'polls'),
+                  ])
+                    StudioRow(
+                      icon: icon,
+                      title: title,
+                      chevron: true,
+                      onTap: () => context.push('/collaborate/$path'),
+                    ),
+                ],
+              ),
+            ),
+    );
+  }
+}
+
+/// Accepts an invitation by its link.
+class _InvitationCard extends StatefulWidget {
+  const _InvitationCard();
+
+  @override
+  State<_InvitationCard> createState() => _InvitationCardState();
+}
+
+class _InvitationCardState extends State<_InvitationCard> {
+  final _link = TextEditingController();
+
+  @override
+  void dispose() {
+    _link.dispose();
+    super.dispose();
+  }
+
+  void _join() {
+    final link = _link.text.trim();
+    if (link.isEmpty) return;
+    context.push(Uri(
+      path: '/collaborate/connect',
+      queryParameters: {'link': link},
+    ).toString());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Container(
+      margin: const EdgeInsets.all(AppTokens.space12),
+      padding: const EdgeInsets.all(AppTokens.space12),
+      decoration: BoxDecoration(
+        color: context.palette.surfaceAlt,
+        borderRadius: BorderRadius.circular(AppTokens.radiusL),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.inviteAccept,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w800)),
+          const SizedBox(height: AppTokens.space8),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _link,
+                  keyboardType: TextInputType.url,
+                  autocorrect: false,
+                  decoration: InputDecoration(
+                    hintText: l10n.inviteLinkHint,
+                    prefixIcon: const Icon(LucideIcons.userPlus, size: 18),
                   ),
+                  onSubmitted: (_) => _join(),
                 ),
+              ),
+              const SizedBox(width: AppTokens.space8),
+              FilledButton(
+                style: goldButtonStyle,
+                onPressed: _join,
+                child: Text(l10n.inviteJoin),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -115,7 +181,8 @@ class _NoticeCard extends ConsumerWidget {
     final args = ServerRepository.noticeArgs(notice);
     final song = args['song'];
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppTokens.space12),
+      padding: const EdgeInsets.fromLTRB(
+          AppTokens.space12, AppTokens.space12, AppTokens.space12, 0),
       child: GlassCard(
         onTap: song is String ? () => context.push('/songs/$song') : null,
         child: Row(
@@ -154,11 +221,14 @@ class _ServerSection extends ConsumerWidget {
     final groups = ref.watch(groupsProvider).value ?? const <Workspace>[];
     final failed = server.lastError != null && !state.running;
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppTokens.space24),
+      padding: const EdgeInsets.only(bottom: AppTokens.space8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+                AppTokens.space12, AppTokens.space12, 0, 0),
+            child: Row(
             children: [
               Expanded(
                 child: Column(
@@ -204,18 +274,25 @@ class _ServerSection extends ConsumerWidget {
               _ServerMenu(server: server, onMoveUp: onMoveUp),
             ],
           ),
+          ),
           for (final o in organizations) ...[
             const SizedBox(height: AppTokens.space8),
             if (organizations.length > 1 || o.name != server.name)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppTokens.space4),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: AppTokens.space12, vertical: AppTokens.space4),
                 child: Text(o.name, style: theme.textTheme.titleSmall),
               ),
             for (final g in groups)
               if (g.organizationId == o.id && (g.myRole != null || o.myRole == 'admin'))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppTokens.space8),
-                  child: _GroupTile(group: g, organization: o),
+                _GroupTile(
+                  group: g,
+                  organization: o,
+                  status: serverStatusText(context, server,
+                      running: state.running, waiting: state.waiting),
+                  synced: server.lastError == null &&
+                      !state.running &&
+                      state.waiting == 0,
                 ),
             if (o.myRole == 'admin')
               Wrap(
@@ -249,44 +326,53 @@ class _ServerSection extends ConsumerWidget {
   }
 }
 
-class _GroupTile extends StatelessWidget {
-  const _GroupTile({required this.group, required this.organization});
+class _GroupTile extends ConsumerWidget {
+  const _GroupTile({
+    required this.group,
+    required this.organization,
+    required this.status,
+    required this.synced,
+  });
 
   final Workspace group;
   final Organization organization;
+  final String status;
+  final bool synced;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return GlassCard(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final members =
+        ref.watch(groupMembersProvider(group.id)).value?.length ?? 0;
+    return StudioRow(
+      icon: LucideIcons.users,
+      title: group.name,
+      subtitle: [
+        groupKindName(context, group.kind),
+        if (members > 0) context.l10n.groupMemberCount(members),
+        leadsGroup(group, organization) && group.myRole == null
+            ? context.l10n.roleAdmin
+            : groupRoleName(context, group.myRole),
+      ].join(' · '),
       onTap: () => context.push('/collaborate/group/${group.id}'),
-      child: Row(
-        children: [
-          Icon(LucideIcons.users, color: theme.colorScheme.primary),
-          const SizedBox(width: AppTokens.space12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      chevron: true,
+      // The heading says it in full when something is wrong.
+      trailing: !synced
+          ? null
+          : Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(group.name,
-                    style: theme.textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w700)),
+                Icon(LucideIcons.checkCircle,
+                    size: 16, color: context.palette.success),
+                const SizedBox(width: AppTokens.space4),
                 Text(
-                  [
-                    groupKindName(context, group.kind),
-                    leadsGroup(group, organization) && group.myRole == null
-                        ? context.l10n.roleAdmin
-                        : groupRoleName(context, group.myRole),
-                  ].join(' · '),
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: context.palette.muted),
+                  status,
+                  style: Theme.of(context)
+                      .textTheme
+                      .labelMedium
+                      ?.copyWith(color: context.palette.success),
                 ),
               ],
             ),
-          ),
-          const Icon(LucideIcons.chevronRight, size: 18),
-        ],
-      ),
     );
   }
 }

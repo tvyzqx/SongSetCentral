@@ -113,6 +113,7 @@ class StageScreen extends ConsumerStatefulWidget {
     this.onNextSong,
     this.setlistPosition,
     this.setlistTotal,
+    this.onToggleList,
   });
 
   final String songId;
@@ -129,6 +130,9 @@ class StageScreen extends ConsumerStatefulWidget {
   final VoidCallback? onNextSong;
   final int? setlistPosition; // 1-based
   final int? setlistTotal;
+
+  /// Shows or hides the running order beside this view, where there is room.
+  final VoidCallback? onToggleList;
 
   @override
   ConsumerState<StageScreen> createState() => _StageScreenState();
@@ -506,6 +510,13 @@ class _StageScreenState extends ConsumerState<StageScreen>
               icon: const Icon(LucideIcons.x, color: AppColorsStage.textStrong),
               onPressed: () => Navigator.of(context).maybePop(),
             ),
+            if (widget.onToggleList != null)
+              IconButton(
+                tooltip: context.l10n.stageToggleList,
+                icon: const Icon(LucideIcons.panelLeft,
+                    color: AppColorsStage.textStrong),
+                onPressed: widget.onToggleList,
+              ),
             if (widget.setlistTotal != null) ...[
               IconButton(
                 tooltip: context.l10n.stagePrevSong,

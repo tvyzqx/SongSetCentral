@@ -94,7 +94,7 @@ class _HeaderCard extends StatelessWidget {
           Row(
             children: [
               Icon(LucideIcons.calendarClock,
-                  size: 18, color: theme.colorScheme.secondary),
+                  size: 18, color: theme.colorScheme.tertiary),
               const SizedBox(width: AppTokens.space8),
               Expanded(
                 child: Text(
@@ -152,7 +152,7 @@ class _PlanCard extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(icon, size: 18, color: theme.colorScheme.secondary),
+                    Icon(icon, size: 18, color: theme.colorScheme.tertiary),
                     const SizedBox(width: AppTokens.space12),
                     Expanded(
                       child: Column(

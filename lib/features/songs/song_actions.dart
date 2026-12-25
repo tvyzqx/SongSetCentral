@@ -1,0 +1,207 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+
+import 'package:songsetcentral/core/widgets/info_pill.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
+import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/share_song_dialog.dart';
+import 'package:songsetcentral/features/practice/data/practice_list.dart';
+import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
+import 'package:songsetcentral/features/setlists/setlists_screen.dart';
+import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/data/version_providers.dart';
+import 'package:songsetcentral/features/songs/widgets/song_versions_tab.dart';
+import 'package:songsetcentral/l10n/l10n.dart';
+
+// What can be done with a song, for the library's menu, its details and the
+// reader.
+
+/// Opens the editor for what is shown: the version in use, else the song,
+/// else — it belongs to the group — a version of one's own.
+void editSong(BuildContext context, WidgetRef ref, String songId) {
+  final view = ref.read(songVersionViewProvider(songRequest(songId))).value;
+  if (view == null) return;
+  if (view.version case final version?) {
+    context.push('/songs/$songId/version/${version.id}');
+  } else if (ref.read(songEditableProvider(view.original))) {
+    context.push('/songs/$songId/edit');
+  } else {
+    createVersionDialog(context, ref, view.original);
+  }
+}
+
+/// Asks, then deletes; true when the song is gone.
+Future<bool> deleteSong(
+    BuildContext context, WidgetRef ref, String songId) async {
+  final l10n = context.l10n;
+  final repo = ref.read(songRepositoryProvider);
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.songDeleteConfirmTitle),
+      content: Text(l10n.songDeleteConfirmMessage),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(l10n.songCancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l10n.songDelete),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true) return false;
+  await repo.deleteSong(songId);
+  return true;
+}
+
+/// Adds the song to the personal practice list or takes it off.
+Future<void> togglePractice(
+    BuildContext context, WidgetRef ref, String songId) async {
+  final l10n = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
+  final repo = ref.read(practiceListRepositoryProvider);
+  final there =
+      ref.read(practiceSongIdsProvider).value?.contains(songId) ?? false;
+  await (there ? repo.remove(songId) : repo.add([songId]));
+  messenger.showSnackBar(SnackBar(
+      content: Text(there ? l10n.practiceListRemoved : l10n.practiceListAdded)));
+}
+
+/// The sets [song] may be added to: personal ones, and those of a group the
+/// person plans for that also sees the song.
+List<Setlist> setlistsForSong(WidgetRef ref, Song song) {
+  final planned = {for (final g in ref.read(setlistGroupsProvider)) g.id};
+  final seen = {
+    for (final g in ref.read(songGroupsProvider(song)).value ??
+        const <Workspace>[])
+      g.id,
+  };
+  return [
+    for (final s in ref.read(setlistsStreamProvider).value ?? const <Setlist>[])
+      if (s.serverId == null ||
+          (planned.contains(s.workspaceId) && seen.contains(s.workspaceId)))
+        s,
+  ];
+}
+
+Future<void> addToSetlist(
+    BuildContext context, WidgetRef ref, Song song) async {
+  final l10n = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
+  final repo = ref.read(setlistRepositoryProvider);
+  // Both are streams nobody may be listening to yet.
+  await ref.read(setlistsStreamProvider.future);
+  await ref.read(songGroupsProvider(song).future);
+  if (!context.mounted) return;
+  final sets = setlistsForSong(ref, song);
+  if (sets.isEmpty) {
+    messenger.showSnackBar(SnackBar(content: Text(l10n.setlistsEmptyTitle)));
+    return;
+  }
+  final set = await showDialog<Setlist>(
+    context: context,
+    builder: (context) => SimpleDialog(
+      title: Text(l10n.songAddToSet),
+      children: [
+        for (final s in sets)
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, s),
+            child: Text(s.name),
+          ),
+      ],
+    ),
+  );
+  if (set == null) return;
+  await repo.addSong(set.id, song.id);
+  messenger
+      .showSnackBar(SnackBar(content: Text(l10n.songAddedToSet(set.name))));
+}
+
+/// Chooses how well the song is known.
+Future<void> chooseMastery(
+    BuildContext context, WidgetRef ref, Song song) async {
+  final repo = ref.read(songRepositoryProvider);
+  final level = await showDialog<String>(
+    context: context,
+    builder: (context) => SimpleDialog(
+      title: Text(context.l10n.songMastery),
+      children: [
+        for (final l in masteryLevels)
+          ListTile(
+            onTap: () => Navigator.pop(context, l),
+            leading: Icon(l == song.masteryLevel
+                ? Icons.radio_button_checked
+                : Icons.radio_button_unchecked),
+            title: Text(masteryLabel(context, l)),
+          ),
+      ],
+    ),
+  );
+  if (level != null) await repo.setMastery(song.id, level);
+}
+
+/// The menu of a song in the library.
+Future<void> showSongMenu(
+    BuildContext context, WidgetRef ref, Song song) async {
+  final l10n = context.l10n;
+  final run = await showModalBottomSheet<VoidCallback>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (sheet) => Consumer(builder: (sheet, watch, _) {
+      final original =
+          watch.watch(originalSongProvider(song.id)).value ?? song;
+      final editable = watch.watch(songEditableProvider(original));
+      final targets = watch.watch(songTargetsProvider);
+      final practicing =
+          watch.watch(practiceSongIdsProvider).value?.contains(song.id) ??
+              false;
+      // The menu closes first; the page below carries on.
+      Widget entry(IconData icon, String label, VoidCallback action) =>
+          ListTile(
+            leading: Icon(icon),
+            title: Text(label),
+            onTap: () => Navigator.pop(sheet, action),
+          );
+      watch.watch(songVersionViewProvider(songRequest(song.id)));
+      return SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SectionTitle(song.title),
+              entry(LucideIcons.info, l10n.songMetadata,
+                  () => context.push('/songs/${song.id}/details')),
+              entry(LucideIcons.pencil, l10n.songEdit,
+                  () => editSong(context, ref, song.id)),
+              entry(
+                LucideIcons.target,
+                practicing ? l10n.practiceListRemove : l10n.practiceListAdd,
+                () => togglePractice(context, ref, song.id),
+              ),
+              entry(LucideIcons.listPlus, l10n.songAddToSet,
+                  () => addToSetlist(context, ref, original)),
+              if (original.serverId != null ? editable : targets.isNotEmpty)
+                entry(
+                  LucideIcons.users,
+                  original.serverId != null
+                      ? l10n.shareChange
+                      : l10n.shareWithGroup,
+                  () => shareSongDialog(context, ref, original),
+                ),
+              if (editable)
+                entry(LucideIcons.trash2, l10n.songDelete,
+                    () => deleteSong(context, ref, song.id)),
+            ],
+          ),
+        ),
+      );
+    }),
+  );
+  if (run != null && context.mounted) run();
+}

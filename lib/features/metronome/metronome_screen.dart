@@ -58,16 +58,20 @@ class MetronomeScreen extends ConsumerWidget {
                       ref.read(metronomeCountInBarsProvider.notifier).state = v,
                 ),
                 const SizedBox(height: AppTokens.space24),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: AppTokens.space16,
+                  runSpacing: AppTokens.space16,
                   children: [
                     OutlinedButton.icon(
                       onPressed: engine.tap,
                       icon: const Icon(LucideIcons.hand, size: 18),
                       label: Text(l10n.metronomeTapTempo),
                     ),
-                    const SizedBox(width: AppTokens.space16),
                     FloatingActionButton.large(
+                      backgroundColor: AppColors.gold,
+                      foregroundColor: AppColors.ink,
                       onPressed: () {
                         if (engine.isRunning) {
                           engine.stop();
@@ -112,10 +116,15 @@ class _TempoDisplay extends StatelessWidget {
               icon: const Icon(LucideIcons.minus),
             ),
             const SizedBox(width: AppTokens.space16),
-            Text(
-              '${engine.bpm}',
-              style: theme.textTheme.displayMedium?.copyWith(
-                fontWeight: FontWeight.w800,
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '${engine.bpm}',
+                  style: theme.textTheme.displayMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               ),
             ),
             const SizedBox(width: AppTokens.space16),
@@ -206,21 +215,23 @@ class _CountInSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return GlassCard(
-      child: Row(
-        children: [
-          Expanded(child: Text(l10n.metronomeCountIn)),
-          for (final option in const [0, 1, 2])
-            Padding(
-              padding: const EdgeInsets.only(left: AppTokens.space8),
-              child: ChoiceChip(
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          spacing: AppTokens.space8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(l10n.metronomeCountIn),
+            for (final option in const [0, 1, 2])
+              ChoiceChip(
                 label: Text(option == 0
                     ? l10n.metronomeCountInOff
                     : l10n.metronomeCountInBars(option)),
                 selected: bars == option,
                 onSelected: (_) => onChanged(option),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

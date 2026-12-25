@@ -4,6 +4,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:songsetcentral/core/music/instrument_tuning.dart';
 import 'package:songsetcentral/core/music/tab.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
@@ -155,6 +156,7 @@ class _TabBuilderScreenState extends State<TabBuilderScreen> {
         title: Text(l10n.tabBuilderTitle),
         actions: [
           TextButton(
+            style: headerButtonStyle,
             onPressed: _save,
             child: Text(l10n.tabBuilderInsert),
           ),

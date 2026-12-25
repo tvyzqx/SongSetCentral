@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,7 +13,6 @@ import 'package:songsetcentral/core/security/app_lock_gate.dart';
 import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/theme/theme_settings.dart';
-import 'package:songsetcentral/core/widgets/gradient_background.dart';
 import 'package:songsetcentral/features/groups/connect_screen.dart';
 import 'package:songsetcentral/features/groups/legal_links.dart';
 import 'package:songsetcentral/features/onboarding/onboarding_screen.dart';
@@ -25,7 +25,7 @@ class SongSetCentralApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
-    final themeMode = ref.watch(themeSettingsProvider).value ?? ThemeMode.dark;
+    final themeMode = ref.watch(themeSettingsProvider).value ?? ThemeMode.light;
     final locale = ref.watch(localeSettingsProvider).value;
     final a11y = ref.watch(accessibilityProvider).value ??
         const AccessibilitySettings();
@@ -73,7 +73,7 @@ class SongSetCentralApp extends ConsumerWidget {
       routerConfig: router,
       builder: (context, child) {
         final mq = MediaQuery.of(context);
-        // First-run gate: until prefs load show nothing over the gradient (acts
+        // First-run gate: until prefs load show nothing but the background (acts
         // as a brief splash); then either the onboarding flow or the app.
         final Widget content;
         if (profile == null) {
@@ -90,7 +90,16 @@ class SongSetCentralApp extends ConsumerWidget {
             textScaler: TextScaler.linear(a11y.textScale),
             disableAnimations: mq.disableAnimations || a11y.reduceMotion,
           ),
-          child: GradientBackground(child: content),
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            // For the pages without the red header.
+            value: Theme.of(context).brightness == Brightness.dark
+                ? SystemUiOverlayStyle.light
+                : SystemUiOverlayStyle.dark,
+            child: ColoredBox(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              child: content,
+            ),
+          ),
         );
       },
     );

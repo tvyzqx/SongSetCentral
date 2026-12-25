@@ -7,7 +7,6 @@ import 'package:songsetcentral/core/profile/profile_settings_provider.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/app_button.dart';
-import 'package:songsetcentral/core/widgets/gradient_text.dart';
 import 'package:songsetcentral/core/widgets/motion.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -82,7 +81,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final onLast = _page == lastIndex;
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Column(
           children: [
@@ -144,17 +142,17 @@ class _SlideView extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(AppTokens.space24),
             decoration: BoxDecoration(
-              gradient: AppTokens.brandGradient,
+              color: AppColors.primary,
               shape: BoxShape.circle,
-              boxShadow: AppTokens.shadowGlow,
             ),
             child: Icon(slide.icon, size: 56, color: Colors.white),
           ).popIn(context),
           const SizedBox(height: AppTokens.space32),
-          GradientText(
+          Text(
             slide.title,
             style: theme.textTheme.headlineSmall
-                ?.copyWith(fontWeight: FontWeight.w800),
+                ?.copyWith(
+                    fontWeight: FontWeight.w800, color: theme.colorScheme.primary),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppTokens.space12),
@@ -186,17 +184,17 @@ class _NameStep extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(AppTokens.space24),
             decoration: BoxDecoration(
-              gradient: AppTokens.brandGradient,
+              color: AppColors.primary,
               shape: BoxShape.circle,
-              boxShadow: AppTokens.shadowGlow,
             ),
             child: const Icon(LucideIcons.userCircle, size: 56, color: Colors.white),
           ),
           const SizedBox(height: AppTokens.space32),
-          GradientText(
+          Text(
             l10n.onboardingNameTitle,
             style: theme.textTheme.headlineSmall
-                ?.copyWith(fontWeight: FontWeight.w800),
+                ?.copyWith(
+                    fontWeight: FontWeight.w800, color: theme.colorScheme.primary),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppTokens.space12),
@@ -242,8 +240,7 @@ class _Dots extends StatelessWidget {
             width: i == active ? 22 : 8,
             height: 8,
             decoration: BoxDecoration(
-              gradient: i == active ? AppTokens.brandGradient : null,
-              color: i == active ? null : context.palette.border,
+              color: i == active ? Theme.of(context).colorScheme.primary : context.palette.border,
               borderRadius: BorderRadius.circular(AppTokens.radiusPill),
             ),
           ),

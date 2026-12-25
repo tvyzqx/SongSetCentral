@@ -12,16 +12,20 @@ import 'package:songsetcentral/core/music/musicxml_score.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/info_pill.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/conflict_card.dart';
 import 'package:songsetcentral/features/groups/share_song_dialog.dart';
+import 'package:songsetcentral/features/practice/data/practice_list.dart';
+import 'package:songsetcentral/features/songs/data/recent_songs.dart';
 import 'package:songsetcentral/features/songs/data/song_export.dart';
 import 'package:songsetcentral/features/songs/data/song_midi_export.dart';
 import 'package:songsetcentral/features/songs/data/song_score_export.dart';
 import 'package:songsetcentral/features/songs/data/song_version_view.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
+import 'package:songsetcentral/features/songs/song_actions.dart';
 import 'package:songsetcentral/features/songs/widgets/chord_diagrams_bar.dart';
 import 'package:songsetcentral/features/songs/widgets/notation_view.dart';
 import 'package:songsetcentral/features/songs/widgets/sectioned_sheet_view.dart';
@@ -32,12 +36,23 @@ import 'package:songsetcentral/features/songs/widgets/song_voices_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/version_banner.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
+/// The tabs of the reader, by the names used in its address.
+enum SongTab { sheet, score, versions, files, voices, comments }
+
 enum InstrumentView { all, guitar, piano, voice, bass, drums }
 
+/// The reader: text and chords, notes, and what else belongs to the song. The
+/// settings for the chords are in a sheet, or beside the music where there is
+/// room, so that the music gets the page.
 class SongDetailScreen extends ConsumerStatefulWidget {
-  const SongDetailScreen({super.key, required this.songId});
+  const SongDetailScreen({
+    super.key,
+    required this.songId,
+    this.initialTab = SongTab.sheet,
+  });
 
   final String songId;
+  final SongTab initialTab;
 
   @override
   ConsumerState<SongDetailScreen> createState() => _SongDetailScreenState();
@@ -50,7 +65,67 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
   bool _simplify = false;
   bool _diagrams = false;
 
+  /// The settings beside the music, on wide screens.
+  bool _panel = true;
+
   bool get _showChords => _view != InstrumentView.voice;
+
+  @override
+  void initState() {
+    super.initState();
+    _noteOpened();
+  }
+
+  @override
+  void didUpdateWidget(SongDetailScreen old) {
+    super.didUpdateWidget(old);
+    if (old.songId == widget.songId) return;
+    _transpose = 0;
+    _noteOpened();
+  }
+
+  void _noteOpened() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ref.read(recentSongIdsProvider.notifier).opened(widget.songId);
+        }
+      });
+
+  Widget _tools(Song song, void Function(VoidCallback change) update) =>
+      _Toolbar(
+        view: _view,
+        transpose: _transpose,
+        showChords: _showChords,
+        nashville: _nashville,
+        simplify: _simplify,
+        diagrams: _diagrams,
+        songKey: (song.songKey ?? '').isEmpty ? null : song.songKey,
+        onViewChanged: (v) => update(() => _view = v),
+        onTranspose: (d) => update(() => _transpose += d),
+        onResetTranspose: () => update(() => _transpose = 0),
+        onToggleNashville: () => update(() => _nashville = !_nashville),
+        onToggleSimplify: () => update(() => _simplify = !_simplify),
+        onToggleDiagrams: () => update(() => _diagrams = !_diagrams),
+      );
+
+  Future<void> _openTools(Song song) => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        // The music above stays visible while it changes.
+        barrierColor: Colors.transparent,
+        builder: (context) => StatefulBuilder(
+          builder: (context, setSheet) => SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(
+                  AppTokens.space16, 0, AppTokens.space16, AppTokens.space16),
+              child: _tools(song, (change) {
+                setState(change);
+                setSheet(() {});
+              }),
+            ),
+          ),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +133,6 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
     final viewAsync =
         ref.watch(songVersionViewProvider(songRequest(widget.songId)));
     final songAsync = viewAsync.whenData((v) => v?.song);
-    final version = viewAsync.value?.version;
 
     return songAsync.when(
       loading: () => const Scaffold(body: LoadingState()),
@@ -67,46 +141,26 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
         if (song == null) {
           return Scaffold(appBar: AppBar(), body: const SizedBox.shrink());
         }
+        final wide = MediaQuery.sizeOf(context).width >= kPanelBreakpoint;
         return DefaultTabController(
-          length: 6,
+          length: SongTab.values.length,
+          initialIndex: widget.initialTab.index,
           child: Scaffold(
             appBar: AppBar(
               title: Text(song.title, overflow: TextOverflow.ellipsis),
               actions: [
+                _ToolsButton(
+                  onPressed: () => wide
+                      ? setState(() => _panel = !_panel)
+                      : _openTools(song),
+                ),
                 IconButton(
                   tooltip: l10n.stageMode,
-                  icon: const Icon(LucideIcons.presentation),
+                  icon: const Icon(LucideIcons.maximize),
                   onPressed: () => context.push(
                     '/songs/${song.id}/stage'
                     '${_transpose == 0 ? '' : '?t=$_transpose'}',
                   ),
-                ),
-                IconButton(
-                  tooltip: l10n.songsFavoritesOnly,
-                  icon: Icon(
-                    LucideIcons.heart,
-                    color: song.isFavorite
-                        ? Theme.of(context).colorScheme.tertiary
-                        : null,
-                  ),
-                  onPressed: () => ref
-                      .read(songRepositoryProvider)
-                      .setFavorite(song.id, !song.isFavorite),
-                ),
-                IconButton(
-                  tooltip: context.l10n.a11yEdit,
-                  icon: const Icon(LucideIcons.pencil),
-                  onPressed: () {
-                    final original = viewAsync.value!.original;
-                    if (version != null) {
-                      context.push('/songs/${song.id}/version/${version.id}');
-                    } else if (ref.read(songEditableProvider(original))) {
-                      context.push('/songs/${song.id}/edit');
-                    } else {
-                      // The song belongs to the group: a version of one's own.
-                      createVersionDialog(context, ref, original);
-                    }
-                  },
                 ),
                 _OverflowMenu(songId: song.id),
               ],
@@ -128,21 +182,12 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                 _SheetTab(
                   versionView: viewAsync.value!,
                   song: song,
-                  view: _view,
                   transpose: _transpose,
                   showChords: _showChords,
                   nashville: _nashville,
                   simplify: _simplify,
                   diagrams: _diagrams,
-                  onViewChanged: (v) => setState(() => _view = v),
-                  onTranspose: (d) => setState(() => _transpose += d),
-                  onResetTranspose: () => setState(() => _transpose = 0),
-                  onToggleNashville: () =>
-                      setState(() => _nashville = !_nashville),
-                  onToggleSimplify: () =>
-                      setState(() => _simplify = !_simplify),
-                  onToggleDiagrams: () =>
-                      setState(() => _diagrams = !_diagrams),
+                  panel: wide && _panel ? _tools(song, setState) : null,
                 ),
                 NotationView(songId: song.id),
                 SongVersionsTab(songId: song.id),
@@ -158,38 +203,50 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
   }
 }
 
+/// Opens the settings for text and chords; only on that tab.
+class _ToolsButton extends StatelessWidget {
+  const _ToolsButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final tabs = DefaultTabController.of(context);
+    return ListenableBuilder(
+      listenable: tabs,
+      builder: (context, _) => tabs.index != SongTab.sheet.index
+          ? const SizedBox.shrink()
+          : IconButton(
+              tooltip: context.l10n.songTools,
+              icon: const Icon(LucideIcons.slidersHorizontal),
+              onPressed: onPressed,
+            ),
+    );
+  }
+}
+
 class _SheetTab extends StatelessWidget {
   const _SheetTab({
     required this.versionView,
     required this.song,
-    required this.view,
     required this.transpose,
     required this.showChords,
     required this.nashville,
     required this.simplify,
     required this.diagrams,
-    required this.onViewChanged,
-    required this.onTranspose,
-    required this.onResetTranspose,
-    required this.onToggleNashville,
-    required this.onToggleSimplify,
-    required this.onToggleDiagrams,
+    required this.panel,
   });
 
   final SongVersionView versionView;
   final Song song;
-  final InstrumentView view;
   final int transpose;
   final bool showChords;
   final bool nashville;
   final bool simplify;
   final bool diagrams;
-  final ValueChanged<InstrumentView> onViewChanged;
-  final ValueChanged<int> onTranspose;
-  final VoidCallback onResetTranspose;
-  final VoidCallback onToggleNashville;
-  final VoidCallback onToggleSimplify;
-  final VoidCallback onToggleDiagrams;
+
+  /// The settings, when they are beside the music.
+  final Widget? panel;
 
   @override
   Widget build(BuildContext context) {
@@ -202,43 +259,23 @@ class _SheetTab extends StatelessWidget {
         : base.transposed(transpose);
     final hasContent = doc.sections.any((s) => s.lines.isNotEmpty);
 
-    return Column(
+    final sheet = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(
-            AppTokens.space16,
-            AppTokens.space12,
-            AppTokens.space16,
-            0,
-          ),
+              AppTokens.space16, AppTokens.space8, AppTokens.space16, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _MetaHeader(song: song, transpose: transpose),
               VersionBanner(view: versionView),
               _Conflicts(view: versionView),
-              const SizedBox(height: AppTokens.space12),
-              _Toolbar(
-                view: view,
-                transpose: transpose,
-                showChords: showChords,
-                nashville: nashville,
-                simplify: simplify,
-                diagrams: diagrams,
-                songKey: hasKey ? song.songKey : null,
-                onViewChanged: onViewChanged,
-                onTranspose: onTranspose,
-                onResetTranspose: onResetTranspose,
-                onToggleNashville: onToggleNashville,
-                onToggleSimplify: onToggleSimplify,
-                onToggleDiagrams: onToggleDiagrams,
-              ),
               if (showChords && diagrams) ChordDiagramsBar(document: doc),
             ],
           ),
         ),
-        const SizedBox(height: AppTokens.space12),
+        const SizedBox(height: AppTokens.space8),
         Expanded(
           child: !hasContent
               ? Center(
@@ -249,6 +286,20 @@ class _SheetTab extends StatelessWidget {
                 )
               : SectionedSheetView(document: doc, showChords: showChords),
         ),
+      ],
+    );
+    if (panel == null) return sheet;
+    return Row(
+      children: [
+        SizedBox(
+          width: 264,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppTokens.space12),
+            child: panel,
+          ),
+        ),
+        const VerticalDivider(width: 1),
+        Expanded(child: sheet),
       ],
     );
   }
@@ -298,20 +349,17 @@ class _MetaHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (song.artist != null && song.artist!.isNotEmpty)
-          Text(
-            song.artist!,
-            style: theme.textTheme.titleMedium
-                ?.copyWith(color: context.palette.muted),
-          ),
-        const SizedBox(height: AppTokens.space8),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
+    return Wrap(
+          spacing: AppTokens.space8,
+          runSpacing: AppTokens.space4,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
+            if (song.artist != null && song.artist!.isNotEmpty)
+              Text(
+                song.artist!,
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(color: context.palette.muted),
+              ),
             if (song.songKey != null && song.songKey!.isNotEmpty)
               InfoPill(
                 label: transpose == 0
@@ -323,7 +371,7 @@ class _MetaHeader extends StatelessWidget {
               InfoPill(
                 label: '${song.bpm} BPM',
                 icon: LucideIcons.activity,
-                color: theme.colorScheme.secondary,
+                color: theme.colorScheme.tertiary,
               ),
             if (song.genre != null && song.genre!.isNotEmpty)
               InfoPill(label: song.genre!, color: context.palette.muted),
@@ -334,8 +382,6 @@ class _MetaHeader extends StatelessWidget {
                 color: context.palette.muted,
               ),
           ],
-        ),
-      ],
     );
   }
 }
@@ -394,21 +440,18 @@ class _Toolbar extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final v in InstrumentView.values)
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: ChoiceChip(
-                    label: Text(viewLabel(v)),
-                    selected: view == v,
-                    onSelected: (_) => onViewChanged(v),
-                  ),
-                ),
-            ],
-          ),
+        Text(l10n.instrumentView, style: theme.textTheme.titleSmall),
+        const SizedBox(height: AppTokens.space4),
+        Wrap(
+          spacing: AppTokens.space8,
+          children: [
+            for (final v in InstrumentView.values)
+              ChoiceChip(
+                label: Text(viewLabel(v)),
+                selected: view == v,
+                onSelected: (_) => onViewChanged(v),
+              ),
+          ],
         ),
         if (showChords) ...[
           const SizedBox(height: AppTokens.space8),
@@ -422,7 +465,6 @@ class _Toolbar extends StatelessWidget {
                     style: theme.textTheme.bodySmall),
                 IconButton.filledTonal(
                   tooltip: context.l10n.a11yTransposeDown,
-                  visualDensity: VisualDensity.compact,
                   onPressed: () => onTranspose(-1),
                   icon: const Icon(LucideIcons.minus, size: 16),
                 ),
@@ -434,14 +476,13 @@ class _Toolbar extends StatelessWidget {
                 ),
                 IconButton.filledTonal(
                   tooltip: context.l10n.a11yTransposeUp,
-                  visualDensity: VisualDensity.compact,
                   onPressed: () => onTranspose(1),
                   icon: const Icon(LucideIcons.plus, size: 16),
                 ),
                 if (transpose != 0)
                   TextButton(
                     onPressed: onResetTranspose,
-                    child: const Text('Reset'),
+                    child: Text(l10n.settingsReset),
                   ),
               ],
               FilterChip(
@@ -501,9 +542,27 @@ class _OverflowMenu extends ConsumerWidget {
     final editable = song == null || ref.watch(songEditableProvider(song));
     final targets = ref.watch(songTargetsProvider);
     final shared = song?.serverId != null;
+    final practicing =
+        ref.watch(practiceSongIdsProvider).value?.contains(songId) ?? false;
     return PopupMenuButton<String>(
       icon: const Icon(LucideIcons.moreVertical),
       onSelected: (value) async {
+        switch (value) {
+          case 'details':
+            context.push('/songs/$songId/details');
+            return;
+          case 'edit':
+            editSong(context, ref, songId);
+            return;
+          case 'favorite':
+            ref
+                .read(songRepositoryProvider)
+                .setFavorite(songId, !(song?.isFavorite ?? false));
+            return;
+          case 'practice':
+            togglePractice(context, ref, songId);
+            return;
+        }
         if (value == 'export_cho' ||
             value == 'export_pdf' ||
             value == 'export_pdf2' ||
@@ -598,138 +657,44 @@ class _OverflowMenu extends ConsumerWidget {
               SnackBar(content: Text(l10n.songReplaceScoreDone)));
           return;
         }
-        if (value == 'delete') {
-          final confirmed = await showDialog<bool>(
-            context: context,
-            builder: (context) => AlertDialog(
-              title: Text(l10n.songDeleteConfirmTitle),
-              content: Text(l10n.songDeleteConfirmMessage),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context, false),
-                  child: Text(l10n.songCancel),
-                ),
-                FilledButton(
-                  onPressed: () => Navigator.pop(context, true),
-                  child: Text(l10n.songDelete),
-                ),
-              ],
-            ),
-          );
-          if (confirmed == true) {
-            await ref.read(songRepositoryProvider).deleteSong(songId);
-            if (context.mounted) context.pop();
-          }
+        if (value == 'delete' &&
+            await deleteSong(context, ref, songId) &&
+            context.mounted) {
+          context.pop();
         }
       },
       itemBuilder: (context) => [
+        menuItem('details', LucideIcons.info, l10n.songMetadata),
+        menuItem('edit', LucideIcons.pencil, l10n.songEdit),
+        menuItem(
+          'favorite',
+          song?.isFavorite ?? false ? Icons.star : Icons.star_border,
+          song?.isFavorite ?? false
+              ? l10n.favoriteRemove
+              : l10n.favoriteAdd,
+        ),
+        menuItem(
+          'practice',
+          LucideIcons.target,
+          practicing ? l10n.practiceListRemove : l10n.practiceListAdd,
+        ),
         if (shared ? editable : targets.isNotEmpty)
-          PopupMenuItem(
-            value: 'share',
-            child: Row(
-              children: [
-                const Icon(LucideIcons.users, size: 18),
-                const SizedBox(width: 8),
-                Text(shared ? l10n.shareChange : l10n.shareWithGroup),
-              ],
-            ),
-          ),
+          menuItem('share', LucideIcons.users, shared ? l10n.shareChange : l10n.shareWithGroup),
         if (shared)
-          PopupMenuItem(
-            value: 'copy_personal',
-            child: Row(
-              children: [
-                const Icon(LucideIcons.copy, size: 18),
-                const SizedBox(width: 8),
-                Text(l10n.copyToPersonal),
-              ],
-            ),
-          ),
+          menuItem('copy_personal', LucideIcons.copy, l10n.copyToPersonal),
         const PopupMenuDivider(),
-        PopupMenuItem(
-          value: 'export_cho',
-          child: Row(
-            children: [
-              const Icon(LucideIcons.fileText, size: 18),
-              const SizedBox(width: 8),
-              Text(l10n.songExportChordPro),
-            ],
-          ),
-        ),
-        PopupMenuItem(
-          value: 'export_pdf',
-          child: Row(
-            children: [
-              const Icon(LucideIcons.fileDown, size: 18),
-              const SizedBox(width: 8),
-              Text(l10n.songExportPdf),
-            ],
-          ),
-        ),
-        PopupMenuItem(
-          value: 'export_pdf2',
-          child: Row(
-            children: [
-              const Icon(LucideIcons.columns, size: 18),
-              const SizedBox(width: 8),
-              Text(l10n.songExportPdf2),
-            ],
-          ),
-        ),
-        PopupMenuItem(
-          value: 'export_midi',
-          child: Row(
-            children: [
-              const Icon(LucideIcons.music4, size: 18),
-              const SizedBox(width: 8),
-              Text(l10n.songExportMidi),
-            ],
-          ),
-        ),
-        PopupMenuItem(
-          value: 'export_musicxml',
-          child: Row(
-            children: [
-              const Icon(LucideIcons.fileAudio, size: 18),
-              const SizedBox(width: 8),
-              Text(l10n.songExportMusicXml),
-            ],
-          ),
-        ),
+        menuItem('export_cho', LucideIcons.fileText, l10n.songExportChordPro),
+        menuItem('export_pdf', LucideIcons.fileDown, l10n.songExportPdf),
+        menuItem('export_pdf2', LucideIcons.columns, l10n.songExportPdf2),
+        menuItem('export_midi', LucideIcons.music4, l10n.songExportMidi),
+        menuItem('export_musicxml', LucideIcons.fileAudio, l10n.songExportMusicXml),
         if (editable) const PopupMenuDivider(),
         if (editable)
-          PopupMenuItem(
-          value: 'edit_original',
-          child: Row(
-            children: [
-              const Icon(LucideIcons.pencil, size: 18),
-              const SizedBox(width: 8),
-              Text(l10n.songEditOriginal),
-            ],
-          ),
-        ),
+          menuItem('edit_original', LucideIcons.pencil, l10n.songEditOriginal),
         if (editable)
-          PopupMenuItem(
-          value: 'replace_score',
-          child: Row(
-            children: [
-              const Icon(LucideIcons.fileInput, size: 18),
-              const SizedBox(width: 8),
-              Text(l10n.songReplaceScore),
-            ],
-          ),
-        ),
+          menuItem('replace_score', LucideIcons.fileInput, l10n.songReplaceScore),
         if (editable)
-          PopupMenuItem(
-          value: 'delete',
-          child: Row(
-            children: [
-              const Icon(LucideIcons.trash2, size: 18),
-              const SizedBox(width: 8),
-              Text(l10n.songDelete),
-            ],
-          ),
-        ),
+          menuItem('delete', LucideIcons.trash2, l10n.songDelete),
       ],
     );
   }

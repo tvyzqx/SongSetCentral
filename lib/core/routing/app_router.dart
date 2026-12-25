@@ -9,6 +9,7 @@ import 'package:songsetcentral/features/events/event_detail_screen.dart';
 import 'package:songsetcentral/features/events/events_screen.dart';
 import 'package:songsetcentral/features/groups/connect_screen.dart';
 import 'package:songsetcentral/features/groups/group_screen.dart';
+import 'package:songsetcentral/features/home/home_screen.dart';
 import 'package:songsetcentral/features/home/home_shell.dart';
 import 'package:songsetcentral/features/metronome/metronome_screen.dart';
 import 'package:songsetcentral/features/tuner/tuner_screen.dart';
@@ -25,13 +26,15 @@ import 'package:songsetcentral/features/practice/core/practice_profile.dart';
 import 'package:songsetcentral/features/practice/exercises/exercise_trainer_screen.dart';
 import 'package:songsetcentral/features/rehearsals/rehearsal_detail_screen.dart';
 import 'package:songsetcentral/features/rehearsals/rehearsals_screen.dart';
-import 'package:songsetcentral/features/settings/profile_screen.dart';
+import 'package:songsetcentral/features/settings/settings_screen.dart';
 import 'package:songsetcentral/features/setlists/setlist_builder_screen.dart';
 import 'package:songsetcentral/features/setlists/setlist_runner_screen.dart';
 import 'package:songsetcentral/features/setlists/setlists_screen.dart';
+import 'package:songsetcentral/features/songs/import_screen.dart';
 import 'package:songsetcentral/features/songs/notation_editor_screen.dart';
 import 'package:songsetcentral/features/songs/song_detail_screen.dart';
 import 'package:songsetcentral/features/songs/song_editor_screen.dart';
+import 'package:songsetcentral/features/songs/song_info_screen.dart';
 import 'package:songsetcentral/features/songs/songs_screen.dart';
 import 'package:songsetcentral/features/songs/stage_screen.dart';
 import 'package:songsetcentral/features/songs/version_editor_screen.dart';
@@ -40,34 +43,46 @@ import 'package:songsetcentral/features/workspaces/workspaces_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
 
-/// A reduce-motion-aware page for pushed routes. Honors
-/// `MediaQuery.disableAnimations` — which `app.dart` feeds from both the OS and
-/// the in-app reduce-motion setting — so the page appears instantly when motion
-/// is off. Otherwise a gentle fade, plus a slight upward slide for in-place
-/// pushes (skipped for [fullscreen] routes like Stage Mode, where a clean
-/// cross-fade reads better).
-CustomTransitionPage<void> _appPage(
-  BuildContext context,
-  GoRouterState state,
-  Widget child, {
+/// A page above the areas: it has the whole screen, without their navigation.
+/// Its transition honors `MediaQuery.disableAnimations` — which `app.dart`
+/// feeds from both the OS and the in-app reduce-motion setting.
+GoRoute _page(
+  String path,
+  Widget Function(GoRouterState state) build, {
+  List<RouteBase> routes = const [],
   bool fullscreen = false,
 }) =>
-    appTransitionPage(
-      key: state.pageKey,
-      reduceMotion: MediaQuery.of(context).disableAnimations,
-      child: child,
-      fullscreen: fullscreen,
+    GoRoute(
+      path: path,
+      parentNavigatorKey: _rootKey,
+      pageBuilder: (context, state) => appTransitionPage(
+        key: state.pageKey,
+        reduceMotion: MediaQuery.of(context).disableAnimations,
+        fullscreen: fullscreen,
+        child: build(state),
+      ),
+      routes: routes,
     );
 
-/// Top-level router. Uses a [StatefulShellRoute] so each tab keeps its own
-/// navigation stack. Feature routes are nested under their branch as the app
-/// grows (see PROJECT_PLAN.md phases). The four tab-root routes keep the default
-/// page (tab switches are an indexed-stack, not a push); every pushed route
-/// uses [_appPage] for a consistent, reduce-motion-aware transition.
+String _id(GoRouterState state) => state.pathParameters['id']!;
+
+StatefulShellBranch _area(
+  String path,
+  Widget screen, {
+  List<RouteBase> routes = const [],
+}) =>
+    StatefulShellBranch(
+      routes: [
+        GoRoute(path: path, builder: (_, _) => screen, routes: routes),
+      ],
+    );
+
+/// Top-level router. Uses a [StatefulShellRoute] so each of the five areas
+/// keeps its place; everything opened from them lies above, see [_page].
 final appRouterProvider = Provider<GoRouter>((ref) {
-  return GoRouter(
+  final router = GoRouter(
     navigatorKey: _rootKey,
-    initialLocation: '/songs',
+    initialLocation: '/home',
     observers: [TalkerRouteObserver(talker)],
     routes: [
       // The invitation page of a server opens its web app here; the part after
@@ -79,270 +94,130 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           queryParameters: {'link': state.pathParameters['token']},
         ).toString(),
       ),
+      // Addresses of earlier versions, kept for bookmarks of the web app.
+      GoRoute(path: '/profile', redirect: (_, _) => '/home/settings'),
+      GoRoute(path: '/collaborate/setlists', redirect: (_, _) => '/setlists'),
+      GoRoute(
+        path: '/collaborate/setlists/:id',
+        redirect: (_, state) => '/setlists/${_id(state)}',
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             HomeShell(navigationShell: navigationShell),
         branches: [
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/songs',
-                builder: (context, state) => const SongsScreen(),
-                routes: [
-                  GoRoute(
-                    path: ':id',
-                    pageBuilder: (context, state) => _appPage(
-                      context,
-                      state,
-                      SongDetailScreen(songId: state.pathParameters['id']!),
-                    ),
-                    routes: [
-                      GoRoute(
-                        path: 'edit',
-                        pageBuilder: (context, state) => _appPage(
-                          context,
-                          state,
-                          SongEditorScreen(songId: state.pathParameters['id']!),
-                        ),
-                      ),
-                      GoRoute(
-                        path: 'version/:version',
-                        pageBuilder: (context, state) => _appPage(
-                          context,
-                          state,
-                          VersionEditorScreen(
-                            songId: state.pathParameters['id']!,
-                            versionId: state.pathParameters['version']!,
-                          ),
-                        ),
-                      ),
-                      GoRoute(
-                        path: 'notation-edit',
-                        pageBuilder: (context, state) => _appPage(
-                          context,
-                          state,
-                          NotationEditorScreen(
-                              songId: state.pathParameters['id']!),
-                        ),
-                      ),
-                      GoRoute(
-                        path: 'stage',
-                        // Push above the shell so Stage Mode is truly
-                        // full-screen (no bottom nav).
-                        parentNavigatorKey: _rootKey,
-                        pageBuilder: (context, state) => _appPage(
-                          context,
-                          state,
-                          StageScreen(
-                            songId: state.pathParameters['id']!,
-                            transpose: int.tryParse(
-                                    state.uri.queryParameters['t'] ?? '') ??
-                                0,
-                          ),
-                          fullscreen: true,
-                        ),
-                      ),
-                      GoRoute(
-                        path: 'loop',
-                        // Above the shell; receives the audio path via `extra`.
-                        parentNavigatorKey: _rootKey,
-                        pageBuilder: (context, state) => _appPage(
-                          context,
-                          state,
-                          LoopPlayerScreen(
-                            songId: state.pathParameters['id']!,
-                            path: state.extra as String? ?? '',
-                          ),
-                          fullscreen: true,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+          _area('/home', const HomeScreen(), routes: [
+            _page('settings', (_) => const SettingsScreen(), routes: [
+              _page(
+                ':section',
+                (state) => SettingsSectionScreen(
+                  section: SettingsSection.values
+                          .asNameMap()[state.pathParameters['section']] ??
+                      SettingsSection.appearance,
+                ),
               ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/practice',
-                builder: (context, state) => const PracticeScreen(),
-                routes: [
-                  GoRoute(
-                    path: 'session',
-                    pageBuilder: (context, state) => _appPage(
-                      context,
-                      state,
-                      PracticeSessionScreen(
-                        songId: state.uri.queryParameters['songId'],
-                      ),
-                    ),
-                  ),
-                  GoRoute(
-                    path: 'metronome',
-                    pageBuilder: (context, state) =>
-                        _appPage(context, state, const MetronomeScreen()),
-                  ),
-                  GoRoute(
-                    path: 'tuner',
-                    pageBuilder: (context, state) =>
-                        _appPage(context, state, const TunerScreen()),
-                  ),
-                  GoRoute(
-                    path: 'speed',
-                    pageBuilder: (context, state) =>
-                        _appPage(context, state, const SpeedTrainerScreen()),
-                  ),
-                  GoRoute(
-                    path: 'intonation',
-                    pageBuilder: (context, state) => _appPage(
-                        context, state, const IntonationTrainerScreen()),
-                  ),
-                  GoRoute(
-                    path: 'vocal',
-                    pageBuilder: (context, state) => _appPage(context, state,
-                        const ExerciseTrainerScreen(profile: voiceProfile)),
-                  ),
-                  GoRoute(
-                    path: 'progress',
-                    pageBuilder: (context, state) =>
-                        _appPage(context, state, const ProgressScreen()),
-                  ),
-                  GoRoute(
-                    path: 'achievements',
-                    pageBuilder: (context, state) =>
-                        _appPage(context, state, const AchievementsScreen()),
-                  ),
-                ],
+            ]),
+          ]),
+          _area('/songs', const SongsScreen(), routes: [
+            // Before ":id".
+            _page('import', (_) => const ImportScreen()),
+            _page(
+              ':id',
+              (state) => SongDetailScreen(
+                songId: _id(state),
+                initialTab: SongTab.values
+                        .asNameMap()[state.uri.queryParameters['tab']] ??
+                    SongTab.sheet,
               ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/collaborate',
-                builder: (context, state) => const WorkspacesScreen(),
-                routes: [
-                  GoRoute(
-                    path: 'connect',
-                    pageBuilder: (context, state) => _appPage(
-                      context,
-                      state,
-                      ConnectScreen(
-                        link: state.uri.queryParameters['link'],
-                        server: state.uri.queryParameters['server'],
-                      ),
-                    ),
+              routes: [
+                _page('details', (s) => SongInfoScreen(songId: _id(s))),
+                _page('edit', (s) => SongEditorScreen(songId: _id(s))),
+                _page(
+                  'version/:version',
+                  (s) => VersionEditorScreen(
+                    songId: _id(s),
+                    versionId: s.pathParameters['version']!,
                   ),
-                  GoRoute(
-                    path: 'group/:id',
-                    pageBuilder: (context, state) => _appPage(context, state,
-                        GroupScreen(groupId: state.pathParameters['id']!)),
+                ),
+                _page('notation-edit',
+                    (s) => NotationEditorScreen(songId: _id(s))),
+                _page(
+                  'stage',
+                  (s) => StageScreen(
+                    songId: _id(s),
+                    transpose:
+                        int.tryParse(s.uri.queryParameters['t'] ?? '') ?? 0,
                   ),
-                  GoRoute(
-                    path: 'organization/:id',
-                    pageBuilder: (context, state) => _appPage(
-                        context,
-                        state,
-                        OrganizationScreen(
-                            organizationId: state.pathParameters['id']!)),
+                  fullscreen: true,
+                ),
+                _page(
+                  'loop',
+                  // Receives the audio path via `extra`.
+                  (s) => LoopPlayerScreen(
+                    songId: _id(s),
+                    path: s.extra as String? ?? '',
                   ),
-                  GoRoute(
-                    path: 'events',
-                    pageBuilder: (context, state) =>
-                        _appPage(context, state, const EventsScreen()),
-                    routes: [
-                      GoRoute(
-                        path: ':id',
-                        pageBuilder: (context, state) => _appPage(
-                          context,
-                          state,
-                          EventDetailScreen(
-                              eventId: state.pathParameters['id']!),
-                        ),
-                      ),
-                    ],
+                  fullscreen: true,
+                ),
+              ],
+            ),
+          ]),
+          _area('/setlists', const SetlistsScreen(), routes: [
+            _page(
+              ':id',
+              (s) => SetlistBuilderScreen(setlistId: _id(s)),
+              routes: [
+                _page(
+                  'run',
+                  (s) => SetlistRunnerScreen(
+                    setlistId: _id(s),
+                    startItem: s.uri.queryParameters['item'],
                   ),
-                  GoRoute(
-                    path: 'setlists',
-                    pageBuilder: (context, state) =>
-                        _appPage(context, state, const SetlistsScreen()),
-                    routes: [
-                      GoRoute(
-                        path: ':id',
-                        pageBuilder: (context, state) => _appPage(
-                          context,
-                          state,
-                          SetlistBuilderScreen(
-                              setlistId: state.pathParameters['id']!),
-                        ),
-                        routes: [
-                          GoRoute(
-                            path: 'run',
-                            // Above the shell for a true full-screen runner.
-                            parentNavigatorKey: _rootKey,
-                            pageBuilder: (context, state) => _appPage(
-                              context,
-                              state,
-                              SetlistRunnerScreen(
-                                  setlistId: state.pathParameters['id']!),
-                              fullscreen: true,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  GoRoute(
-                    path: 'rehearsals',
-                    pageBuilder: (context, state) =>
-                        _appPage(context, state, const RehearsalsScreen()),
-                    routes: [
-                      GoRoute(
-                        path: ':id',
-                        pageBuilder: (context, state) => _appPage(
-                          context,
-                          state,
-                          RehearsalDetailScreen(
-                              rehearsalId: state.pathParameters['id']!),
-                        ),
-                      ),
-                    ],
-                  ),
-                  GoRoute(
-                    path: 'polls',
-                    pageBuilder: (context, state) =>
-                        _appPage(context, state, const PollsScreen()),
-                    routes: [
-                      GoRoute(
-                        path: 'new',
-                        pageBuilder: (context, state) =>
-                            _appPage(context, state, const PollCreateScreen()),
-                      ),
-                      GoRoute(
-                        path: ':id',
-                        pageBuilder: (context, state) => _appPage(
-                          context,
-                          state,
-                          PollDetailScreen(pollId: state.pathParameters['id']!),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                  fullscreen: true,
+                ),
+              ],
+            ),
+          ]),
+          _area('/practice', const PracticeScreen(), routes: [
+            _page(
+              'session',
+              (s) => PracticeSessionScreen(
+                  songId: s.uri.queryParameters['songId']),
+            ),
+            _page('metronome', (_) => const MetronomeScreen()),
+            _page('tuner', (_) => const TunerScreen()),
+            _page('speed', (_) => const SpeedTrainerScreen()),
+            _page('intonation', (_) => const IntonationTrainerScreen()),
+            _page('vocal',
+                (_) => const ExerciseTrainerScreen(profile: voiceProfile)),
+            _page('progress', (_) => const ProgressScreen()),
+            _page('achievements', (_) => const AchievementsScreen()),
+          ]),
+          _area('/collaborate', const WorkspacesScreen(), routes: [
+            _page(
+              'connect',
+              (s) => ConnectScreen(
+                link: s.uri.queryParameters['link'],
+                server: s.uri.queryParameters['server'],
               ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/profile',
-                builder: (context, state) => const ProfileScreen(),
-              ),
-            ],
-          ),
+            ),
+            _page('group/:id', (s) => GroupScreen(groupId: _id(s))),
+            _page('organization/:id',
+                (s) => OrganizationScreen(organizationId: _id(s))),
+            _page('events', (_) => const EventsScreen(), routes: [
+              _page(':id', (s) => EventDetailScreen(eventId: _id(s))),
+            ]),
+            _page('rehearsals', (_) => const RehearsalsScreen(), routes: [
+              _page(':id', (s) => RehearsalDetailScreen(rehearsalId: _id(s))),
+            ]),
+            _page('polls', (_) => const PollsScreen(), routes: [
+              _page('new', (_) => const PollCreateScreen()),
+              _page(':id', (s) => PollDetailScreen(pollId: _id(s))),
+            ]),
+          ]),
         ],
       ),
     ],
   );
+  ref.onDispose(router.dispose);
+  return router;
 });

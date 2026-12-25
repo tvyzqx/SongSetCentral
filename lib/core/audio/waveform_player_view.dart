@@ -91,7 +91,7 @@ class _WaveformPlayerViewState extends State<WaveformPlayerView> {
                   playerWaveStyle: PlayerWaveStyle(
                     fixedWaveColor: context.palette.muted,
                     liveWaveColor: theme.colorScheme.primary,
-                    seekLineColor: theme.colorScheme.secondary,
+                    seekLineColor: theme.colorScheme.tertiary,
                     backgroundColor: Colors.transparent,
                     spacing: 4,
                     waveThickness: 2.5,

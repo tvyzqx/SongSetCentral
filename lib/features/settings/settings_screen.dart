@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
@@ -26,9 +27,11 @@ import 'package:songsetcentral/core/security/app_lock_provider.dart';
 import 'package:songsetcentral/core/security/app_lock_settings.dart';
 import 'package:songsetcentral/core/security/biometric_auth.dart';
 import 'package:songsetcentral/core/security/lock_controller.dart';
+import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/core/sync/webdav_config.dart';
 import 'package:songsetcentral/core/sync/webdav_sync_provider.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/db_backup.dart';
 import 'package:songsetcentral/features/groups/legal_links.dart';
 import 'package:songsetcentral/features/groups/my_voice_card.dart';
@@ -38,23 +41,137 @@ import 'package:songsetcentral/features/songs/data/library_backup_io.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
-/// Profile + settings hub. Demonstrates theme/locale wiring (Phase 8 expands it).
-class ProfileScreen extends ConsumerWidget {
-  const ProfileScreen({super.key});
+/// The pages of the settings; the names are used in their addresses.
+enum SettingsSection { appearance, music, security, ai, backup, about }
+
+/// The settings: the person's name and the way to each section. Only what the
+/// app can do is listed.
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final themeMode = ref.watch(themeSettingsProvider).value ?? ThemeMode.dark;
-    final locale = ref.watch(localeSettingsProvider).value;
-
+    Widget entry(IconData icon, String title, String hint, String path) =>
+        StudioRow(
+          icon: icon,
+          title: title,
+          subtitle: hint,
+          chevron: true,
+          onTap: () => context.push(path),
+        );
+    Widget section(SettingsSection s, IconData icon, String hint) => entry(
+        icon, settingsTitle(context, s), hint, '/home/settings/${s.name}');
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.profileTitle)),
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListView(
-        padding: AppTokens.pagePadding,
         children: [
-          const _ProfileHeaderCard(),
-          const SizedBox(height: AppTokens.space16),
+          const Padding(
+            padding: EdgeInsets.all(AppTokens.space12),
+            child: _ProfileHeaderCard(),
+          ),
+          const Divider(),
+          section(SettingsSection.appearance, LucideIcons.monitor,
+              l10n.settingsAppearanceHint),
+          section(SettingsSection.music, LucideIcons.music,
+              l10n.settingsMusicHint),
+          entry(LucideIcons.cloud, l10n.settingsServers,
+              l10n.settingsServersHint, '/collaborate'),
+          section(SettingsSection.backup, LucideIcons.archive,
+              l10n.settingsBackupHint),
+          section(SettingsSection.security, LucideIcons.lock,
+              l10n.settingsAppLock),
+          section(
+              SettingsSection.ai, LucideIcons.sparkles, l10n.settingsAiUse),
+          section(
+              SettingsSection.about, LucideIcons.info, l10n.settingsAboutHint),
+        ],
+      ),
+    );
+  }
+}
+
+String settingsTitle(BuildContext context, SettingsSection section) {
+  final l10n = context.l10n;
+  return switch (section) {
+    SettingsSection.appearance => l10n.settingsAppearance,
+    SettingsSection.music => l10n.settingsMusic,
+    SettingsSection.security => l10n.settingsSecurity,
+    SettingsSection.ai => l10n.settingsAi,
+    SettingsSection.backup => l10n.settingsBackup,
+    SettingsSection.about => l10n.settingsAbout,
+  };
+}
+
+/// One page of the settings.
+class SettingsSectionScreen extends StatelessWidget {
+  const SettingsSectionScreen({super.key, required this.section});
+
+  final SettingsSection section;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(settingsTitle(context, section))),
+        body: ListView(
+          padding: AppTokens.pagePadding,
+          children: [
+            for (final card in switch (section) {
+              SettingsSection.appearance => const [
+                  _AppearanceCards(),
+                  _AccessibilityCard(),
+                ],
+              SettingsSection.music => const [
+                  MyVoiceCard(groupId: personalSongs),
+                ],
+              SettingsSection.security => const [_SecurityCard()],
+              SettingsSection.ai => const [_AiSettingsCard()],
+              SettingsSection.backup => const [
+                  _BackupCard(),
+                  _WebDavCard(),
+                  _OfflineCacheCard(),
+                ],
+              SettingsSection.about => const [
+                  _VersionCard(),
+                  _HelpCard(),
+                  _LicensesCard(),
+                  _DiagnosticsCard(),
+                  LegalLinksCard(),
+                ],
+            }) ...[
+              card,
+              const SizedBox(height: AppTokens.space16),
+            ],
+          ],
+        ),
+      );
+}
+
+class _VersionCard extends ConsumerWidget {
+  const _VersionCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => GlassCard(
+        padding: EdgeInsets.zero,
+        child: ListTile(
+          leading: const Icon(LucideIcons.info),
+          title: Text(context.l10n.appTitle),
+          subtitle: Text(ref.watch(appVersionProvider).value ?? ''),
+        ),
+      );
+}
+
+/// Light or dark, and the language.
+class _AppearanceCards extends ConsumerWidget {
+  const _AppearanceCards();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final themeMode = ref.watch(themeSettingsProvider).value ?? ThemeMode.light;
+    final locale = ref.watch(localeSettingsProvider).value;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
           GlassCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,29 +249,7 @@ class ProfileScreen extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: AppTokens.space16),
-          const _AccessibilityCard(),
-          const SizedBox(height: AppTokens.space16),
-          const _SecurityCard(),
-          const SizedBox(height: AppTokens.space16),
-          const _AiSettingsCard(),
-          const SizedBox(height: AppTokens.space16),
-          const _BackupCard(),
-          const SizedBox(height: AppTokens.space16),
-          const MyVoiceCard(groupId: personalSongs),
-          const SizedBox(height: AppTokens.space16),
-          const _WebDavCard(),
-          const SizedBox(height: AppTokens.space16),
-          const _OfflineCacheCard(),
-          const SizedBox(height: AppTokens.space16),
-          const _HelpCard(),
-          const SizedBox(height: AppTokens.space16),
-          const _LicensesCard(),
-          const LegalLinksCard(),
-          const SizedBox(height: AppTokens.space16),
-          const _DiagnosticsCard(),
-        ],
-      ),
+      ],
     );
   }
 }
@@ -319,9 +414,6 @@ class _SecurityCard extends ConsumerWidget {
                     onSelected: (_) => ref
                         .read(appLockProvider.notifier)
                         .setGraceSeconds(option),
-                    selectedColor:
-                        theme.colorScheme.primary.withValues(alpha: 0.2),
-                    side: BorderSide(color: context.palette.border),
                   ),
               ],
             ),
@@ -721,7 +813,7 @@ class _ProfileHeaderCard extends ConsumerWidget {
             height: 52,
             alignment: Alignment.center,
             decoration: const BoxDecoration(
-              gradient: AppTokens.brandGradient,
+              color: AppColors.primary,
               shape: BoxShape.circle,
             ),
             child: initial != null
@@ -1010,19 +1102,7 @@ class _AiSettingsCardState extends ConsumerState<_AiSettingsCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.settingsAi,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-              ),
-              _StatusPill(active: active),
-            ],
-          ),
+          _StatusPill(active: active),
           const SizedBox(height: AppTokens.space4),
           Text(
             l10n.settingsAiHint,
@@ -1086,7 +1166,7 @@ class _StatusPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final color = active
-        ? Theme.of(context).colorScheme.tertiary
+        ? context.palette.success
         : context.palette.muted;
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -1122,8 +1202,6 @@ class _LangChip extends StatelessWidget {
       label: Text(label),
       selected: selected,
       onSelected: (_) => onTap(),
-      selectedColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
-      side: BorderSide(color: context.palette.border),
     );
   }
 }

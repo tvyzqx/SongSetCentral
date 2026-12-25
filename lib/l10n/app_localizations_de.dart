@@ -18,15 +18,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get navPractice => 'Üben';
 
   @override
-  String get navCollaborate => 'Team';
-
-  @override
-  String get navProfile => 'Profil';
-
-  @override
-  String get songsTitle => 'Songs';
-
-  @override
   String get songsEmptyTitle => 'Noch keine Songs';
 
   @override
@@ -156,10 +147,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get masterySolid => 'Sicher';
 
   @override
-  String get masteryStage => 'Auftrittsreif';
+  String get masteryStage => 'Auftrittsbereit';
 
   @override
-  String get songTabSheet => 'Blatt';
+  String get songTabSheet => 'Text & Akkorde';
 
   @override
   String get songTabScore => 'Noten';
@@ -666,9 +657,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wähle einen Song, um eine Übe-Session zu starten.';
 
   @override
-  String get collaborateTitle => 'Team';
-
-  @override
   String get collaborateEmptyTitle => 'Noch keine Arbeitsbereiche';
 
   @override
@@ -677,9 +665,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get collaborateCreate => 'Arbeitsbereich erstellen';
-
-  @override
-  String get profileTitle => 'Profil';
 
   @override
   String get settingsTitle => 'Einstellungen';
@@ -785,7 +770,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get collectionLearning => 'In Arbeit';
 
   @override
-  String get collectionStage => 'Auftrittsreif';
+  String get collectionStage => 'Auftrittsbereit';
 
   @override
   String get songNashville => 'Nashville';
@@ -821,9 +806,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get commentResolved => 'Erledigt';
-
-  @override
-  String get songsImport => 'Import';
 
   @override
   String get songImportFailed => 'Datei konnte nicht gelesen werden.';
@@ -1483,9 +1465,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get a11yDelete => 'Löschen';
 
   @override
-  String get a11yEdit => 'Bearbeiten';
-
-  @override
   String get a11yAdd => 'Hinzufügen';
 
   @override
@@ -1521,12 +1500,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String a11yChartEmpty(String title) {
     return '$title. Noch keine Daten.';
   }
-
-  @override
-  String get practiceStartSession => 'Session starten';
-
-  @override
-  String get practiceStartSessionSubtitle => 'Übungszeit erfassen';
 
   @override
   String get practiceThisWeek => 'Diese Woche';
@@ -1873,9 +1846,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get setlistUnknownSong => 'Unbekannter Song';
-
-  @override
-  String get setlistSongsHeading => 'REIHENFOLGE';
 
   @override
   String get setlistBuilderEmptyTitle => 'Leere Setlist';
@@ -2826,4 +2796,236 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get legalPrivacy => 'Datenschutz';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navSets => 'Sets';
+
+  @override
+  String get navGroups => 'Gruppen';
+
+  @override
+  String get a11yBackHome => 'Zurück zu Home';
+
+  @override
+  String get menuMore => 'Weitere Aktionen';
+
+  @override
+  String get libraryTitle => 'Bibliothek';
+
+  @override
+  String get libraryScope => 'Bibliothek von';
+
+  @override
+  String get filterTitle => 'Filter';
+
+  @override
+  String get homeBrand => 'SONGSET CENTRAL';
+
+  @override
+  String get homeCurrentSet => 'Aktuelles Set';
+
+  @override
+  String get homeNoSet => 'Lege dein erstes Set an.';
+
+  @override
+  String get homeRecent => 'Zuletzt geöffnet';
+
+  @override
+  String get homeAllSongs => 'Alle';
+
+  @override
+  String get homeRecentEmpty => 'Songs, die du öffnest, stehen dann hier.';
+
+  @override
+  String get homeLibraryHint => 'Songs verwalten';
+
+  @override
+  String get homeSetsHint => 'Sets organisieren';
+
+  @override
+  String get homePracticeHint => 'Songs trainieren';
+
+  @override
+  String get homeGroupsHint => 'Zusammenarbeiten';
+
+  @override
+  String get songOpen => 'Öffnen';
+
+  @override
+  String get songTools => 'Ansicht und Tonart';
+
+  @override
+  String get songDuration => 'Dauer';
+
+  @override
+  String get songAddToSet => 'Zu einer Setlist hinzufügen';
+
+  @override
+  String songAddedToSet(String name) {
+    return 'Zu „$name“ hinzugefügt.';
+  }
+
+  @override
+  String get favoriteAdd => 'Zu Favoriten';
+
+  @override
+  String get favoriteRemove => 'Aus Favoriten entfernen';
+
+  @override
+  String get importScoreHint => '.musicxml, .xml, .mxl oder .gp';
+
+  @override
+  String get importTextHint => 'Text mit Akkorden';
+
+  @override
+  String get importClipboard => 'Aus der Zwischenablage';
+
+  @override
+  String get importClipboardHint => 'Kopierten Text oder ChordPro einfügen';
+
+  @override
+  String get importClipboardEmpty => 'In der Zwischenablage ist kein Text.';
+
+  @override
+  String get importNewHint => 'Leeres Blatt für Text und Akkorde';
+
+  @override
+  String get importPdfNote =>
+      'PDF, Audio und Bilder hängst du beim Song unter „Dateien“ an.';
+
+  @override
+  String get setlistsSearch => 'Sets suchen …';
+
+  @override
+  String get setlistsComing => 'Kommende';
+
+  @override
+  String get setlistsPast => 'Vergangene';
+
+  @override
+  String get setlistsNoResults => 'Kein Set passt dazu.';
+
+  @override
+  String setlistLength(String time) {
+    return 'Gesamtdauer: $time';
+  }
+
+  @override
+  String get setlistMove => 'Zum Verschieben ziehen';
+
+  @override
+  String get stageToggleList => 'Setliste ein- oder ausblenden';
+
+  @override
+  String get practiceList => 'Übeliste';
+
+  @override
+  String get practiceMyList => 'Meine Übeliste';
+
+  @override
+  String get practiceListEmpty =>
+      'Noch leer. Füge Songs hinzu, die du üben möchtest.';
+
+  @override
+  String get practiceListAdd => 'Zur Übeliste';
+
+  @override
+  String get practiceListRemove => 'Von der Übeliste nehmen';
+
+  @override
+  String get practiceListAdded => 'Steht auf deiner Übeliste.';
+
+  @override
+  String get practiceListRemoved => 'Von der Übeliste genommen.';
+
+  @override
+  String get practiceAddSongs => 'Titel aus der Bibliothek hinzufügen';
+
+  @override
+  String get practiceStart => 'Üben';
+
+  @override
+  String get practiceContinue => 'Fortsetzen';
+
+  @override
+  String practiceLast(String date, String time) {
+    return 'Zuletzt: $date, $time';
+  }
+
+  @override
+  String get practiceTools => 'Werkzeuge';
+
+  @override
+  String get practiceFree => 'Freies Üben';
+
+  @override
+  String get groupsPlanning => 'Planung';
+
+  @override
+  String get groupManage => 'Verwaltung';
+
+  @override
+  String get groupInLibrary => 'In der Bibliothek';
+
+  @override
+  String groupMemberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Mitglieder',
+      one: '1 Mitglied',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inviteAccept => 'Einladung annehmen';
+
+  @override
+  String get inviteLinkHint => 'Einladungslink';
+
+  @override
+  String get inviteJoin => 'Beitreten';
+
+  @override
+  String syncLast(String server, String time) {
+    return '$server · zuletzt $time';
+  }
+
+  @override
+  String get settingsAppearanceHint =>
+      'Hell oder dunkel, Sprache, Schriftgröße';
+
+  @override
+  String get settingsMusic => 'Musikansicht';
+
+  @override
+  String get settingsMusicHint => 'Meine Stimme';
+
+  @override
+  String get settingsServers => 'Konten und Zentralen';
+
+  @override
+  String get settingsServersHint => 'Verbindung, Anmeldung, Abgleich';
+
+  @override
+  String get settingsBackup => 'Sicherung und Export';
+
+  @override
+  String get settingsBackupHint => 'Sicherung, WebDAV, Offline-Dateien';
+
+  @override
+  String get settingsAbout => 'Über die App';
+
+  @override
+  String get settingsAboutHint => 'Version, Lizenzen, Rechtliches';
+
+  @override
+  String get importAiSent => 'Wird an deinen KI-Dienst geschickt';
+
+  @override
+  String get settingsAiUse => 'Import aus Foto und PDF';
 }

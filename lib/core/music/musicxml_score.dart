@@ -1,18 +1,21 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:xml/xml.dart';
 
+import 'harmony_text.dart';
 import 'mxl.dart';
+import 'score_time.dart';
 import 'song_score.dart';
 
 /// Lossless-leaning MusicXML → [SongScore] importer (§5A).
 ///
 /// Unlike `musicxml.dart` (which *flattens* a score to ChordPro), this keeps the
-/// real notes: pitches, rhythms (type/dots/tuplets), ties, voices, chords,
-/// lyrics, articulations, clefs, transposition, and the shared key/time/tempo
-/// timeline plus chord symbols. Engraving-only details (beams, exact x/y) are not
-/// modelled; a later exporter will add a `nativeExt` passthrough for byte-faithful
-/// round-trips. Scope is `score-partwise`; returns `null` for anything else.
+/// real notes: pitches, rhythms, ties, slurs, voices, chords, lyrics, the shared
+/// key/time/tempo timeline, sections, repeats and chord symbols. What the model
+/// has no name for (beams, fermatas, hairpins, note heads) is kept as MusicXML
+/// and written again as it was. Scope is `score-partwise`; returns `null` for
+/// anything else.
 class MusicXmlScoreImport {
   /// Parses a `.mxl` (zipped) container or plain `.musicxml`/`.xml` [bytes].
   static SongScore? fromBytes(Uint8List bytes) {
@@ -43,6 +46,7 @@ class MusicXmlScoreImport {
     final partInfos = _parsePartList(root);
     final global = _GlobalBuilder();
     final parts = <Part>[];
+    final keys = <List<KeySignatureChange>>[];
     final partEls = root.findElements('part').toList();
 
     for (var i = 0; i < partEls.length; i++) {
@@ -62,6 +66,7 @@ class MusicXmlScoreImport {
         ));
         index++;
       }
+      keys.add(ctx.keys);
       parts.add(Part(
         id: id,
         name: info?.name ?? id,
@@ -71,12 +76,48 @@ class MusicXmlScoreImport {
         transposeSemitones: ctx.transpose,
         clefs: ctx.partClefs,
         staffCount: ctx.staves,
+        fretted: ctx.tuning.isEmpty
+            ? null
+            : FrettedInfo(
+                tuning: ctx.tuning,
+                stringCount: ctx.tuning.length,
+                capo: ctx.capo,
+              ),
         position: i,
         measures: measures,
       ));
     }
 
     if (parts.isEmpty) return null;
+
+    // The key of the score is that of a part that sounds as written; parts
+    // that are written in another one keep it themselves.
+    final lead = parts.indexWhere((p) => p.transposeSemitones % 12 == 0);
+    final leadKeys = keys[lead < 0 ? 0 : lead];
+    for (final k in leadKeys) {
+      global.addKey(k);
+    }
+    for (final (i, part) in parts.indexed) {
+      final own = {for (final k in keys[i]) k.measureIndex: k};
+      final common = {for (final k in leadKeys) k.measureIndex: k};
+      if (own.length == common.length &&
+          own.entries.every((e) => common[e.key]?.fifths == e.value.fifths)) {
+        continue;
+      }
+      parts[i] = part.copyWith(measures: [
+        for (final m in part.measures)
+          if (own[m.index] case final k?)
+            m.copyWith(
+              attributes: MeasureAttributes(
+                clef: m.attributes?.clef,
+                keyFifths: k.fifths,
+                keyMode: k.mode,
+              ),
+            )
+          else
+            m,
+      ]);
+    }
     return SongScore(work: work, global: global.build(), parts: parts);
   }
 
@@ -127,6 +168,8 @@ class MusicXmlScoreImport {
     final voices = <String, List<MusicEvent>>{};
     final directions = <Direction>[];
     final harmonies = <Harmony>[];
+    final ends = <String, int>{}; // where each voice has got to
+    final staves = <String, int>{};
 
     double beatOf(int divisionsPos) =>
         ctx.divisions <= 0 ? 0 : divisionsPos / ctx.divisions;
@@ -148,16 +191,31 @@ class MusicXmlScoreImport {
             ctx.transpose = chromatic + octave * 12;
           }
 
+          final key = el.getElement('key');
+          final fifths = _int(key?.getElement('fifths')?.innerText);
+          if (fifths != null) {
+            ctx.keys.add(KeySignatureChange(
+              measureIndex: index,
+              fifths: fifths,
+              mode: key?.getElement('mode')?.innerText.trim(),
+            ));
+          }
+          final details = el.getElement('staff-details');
+          final strings = {
+            for (final t in details?.findElements('staff-tuning') ??
+                const <XmlElement>[])
+              _int(t.getAttribute('line')) ?? 0: _tuning(t),
+          };
+          if (strings.length > 2 && !strings.containsValue(null)) {
+            // Line 1 is the lowest; the model counts from the highest string.
+            ctx.tuning = [
+              for (final line in strings.keys.toList()
+                ..sort((a, b) => b.compareTo(a)))
+                strings[line]!,
+            ];
+            ctx.capo = _int(details?.getElement('capo')?.innerText);
+          }
           if (isFirstPart) {
-            final key = el.getElement('key');
-            final fifths = _int(key?.getElement('fifths')?.innerText);
-            if (fifths != null) {
-              global.addKey(KeySignatureChange(
-                measureIndex: index,
-                fifths: fifths,
-                mode: key?.getElement('mode')?.innerText.trim(),
-              ));
-            }
             final time = el.getElement('time');
             final beats = _int(time?.getElement('beats')?.innerText);
             final beatType = _int(time?.getElement('beat-type')?.innerText);
@@ -183,9 +241,24 @@ class MusicXmlScoreImport {
           }
 
         case 'note':
-          _parseNote(el, voices, beatOf(pos), ctx, onAdvance: (dur) {
-            pos += dur;
-          });
+          if (el.getElement('chord') == null) {
+            final voice = el.getElement('voice')?.innerText.trim() ?? '1';
+            // A voice that begins later in the bar: a gap that is not printed.
+            final gap = pos - (ends[voice] ?? 0);
+            if (gap > 0) {
+              voices.putIfAbsent(voice, () => []).addAll([
+                for (final d in durationsFor(beatOf(gap)))
+                  MusicEvent(type: EventType.rest, duration: d, hidden: true),
+              ]);
+            }
+            if (_int(el.getElement('staff')?.innerText) case final staff?) {
+              staves.putIfAbsent(voice, () => staff);
+            }
+            _parseNote(el, voices, ctx, onAdvance: (dur) => pos += dur);
+            ends[voice] = math.max(ends[voice] ?? 0, pos);
+          } else {
+            _parseNote(el, voices, ctx, onAdvance: (_) {});
+          }
 
         case 'backup':
           pos -= _int(el.getElement('duration')?.innerText) ?? 0;
@@ -199,10 +272,15 @@ class MusicXmlScoreImport {
           if (h != null) harmonies.add(h);
 
         case 'direction':
-          _parseDirection(el, index, beatOf(pos),
-              directions: directions,
-              global: global,
-              isFirstPart: isFirstPart);
+          final offset = _int(el.getElement('offset')?.innerText) ?? 0;
+          _parseDirection(el, index, math.max(0, beatOf(pos + offset)),
+              directions: directions, global: global, isFirstPart: isFirstPart);
+
+        case 'sound':
+          if (isFirstPart) _parseSound(el, index, global);
+
+        case 'barline':
+          if (isFirstPart) _parseBarline(el, index, global);
       }
     }
 
@@ -211,7 +289,7 @@ class MusicXmlScoreImport {
       attributes:
           clefChange == null ? null : MeasureAttributes(clef: clefChange),
       voices: [
-        for (final e in voices.entries) Voice(id: e.key, events: e.value),
+        for (final e in voices.entries) Voice(id: e.key, events: e.value, staff: staves[e.key]),
       ],
       directions: directions,
       harmonies: harmonies,
@@ -223,7 +301,6 @@ class MusicXmlScoreImport {
   static void _parseNote(
     XmlElement el,
     Map<String, List<MusicEvent>> voices,
-    double beat,
     _PartContext ctx, {
     required void Function(int durationDivisions) onAdvance,
   }) {
@@ -239,30 +316,43 @@ class MusicXmlScoreImport {
     Pitch? pitch;
     if (!isRest) {
       final p = el.getElement('pitch');
-      final step = p?.getElement('step')?.innerText.trim();
+      final u = p == null ? el.getElement('unpitched') : null;
+      final step = (p?.getElement('step') ?? u?.getElement('display-step'))
+          ?.innerText
+          .trim();
       if (step != null) {
         pitch = Pitch(
           step: step,
-          alter: _int(p?.getElement('alter')?.innerText) ?? 0,
-          octave: _int(p?.getElement('octave')?.innerText) ?? 4,
+          alter: _double(p?.getElement('alter')?.innerText)?.round() ?? 0,
+          octave: _int((p?.getElement('octave') ??
+                      u?.getElement('display-octave'))
+                  ?.innerText) ??
+              4,
         );
       }
     }
+    final notations = el.findElements('notations').toList();
+    final technical = [
+      for (final n in notations) ...n.findElements('technical'),
+    ];
+    final string = _int(
+        technical.map((t) => t.getElement('string')).nonNulls.firstOrNull
+            ?.innerText);
+    final fret = _int(technical
+        .map((t) => t.getElement('fret'))
+        .nonNulls
+        .firstOrNull
+        ?.innerText);
+    final fretting = string == null || fret == null
+        ? null
+        : FretPosition(string: string, fret: fret);
 
     if (isChord && list.isNotEmpty && pitch != null) {
       final last = list.removeLast();
-      list.add(MusicEvent(
+      list.add(last.copyWith(
         type: EventType.chord,
-        duration: last.duration,
         pitches: [...last.pitches, pitch],
-        fretting: last.fretting,
-        tieStart: last.tieStart,
-        tieStop: last.tieStop,
-        grace: last.grace,
-        dynamics: last.dynamics,
-        articulations: last.articulations,
-        techniques: last.techniques,
-        lyrics: last.lyrics,
+        fretting: fretting == null ? null : [...last.fretting, fretting],
       ));
       return; // chord members never advance the cursor
     }
@@ -275,42 +365,123 @@ class MusicXmlScoreImport {
       if (t == 'stop') tieStop = true;
     }
 
+    var slurStart = false;
+    var slurStop = false;
+    final kept = StringBuffer();
+    final articulations = <String>[];
+    final techniques = <Technique>[];
+    String? dynamics;
+    for (final n in notations) {
+      for (final c in n.childElements) {
+        switch (c.name.local) {
+          case 'tied':
+            break;
+          case 'slur':
+            final t = c.getAttribute('type');
+            if (t == 'start') slurStart = true;
+            if (t == 'stop') slurStop = true;
+          case 'articulations':
+            articulations.addAll(c.childElements.map((a) => a.name.local));
+          case 'dynamics' when c.childElements.isNotEmpty:
+            dynamics = c.childElements.first.name.local;
+          case 'technical':
+            for (final t in c.childElements) {
+              final name = t.name.local;
+              if (name == 'string' || name == 'fret') continue;
+              if (_techniques[name] case final type?) {
+                if (t.getAttribute('type') != 'stop') {
+                  techniques.add(Technique(type: type, params: {
+                    if (type == 'bend')
+                      'semitones':
+                          _double(t.getElement('bend-alter')?.innerText) ?? 1,
+                  }));
+                }
+              } else {
+                kept.write('<technical>${t.toXmlString()}</technical>');
+              }
+            }
+          default:
+            kept.write(c.toXmlString());
+        }
+      }
+    }
+
     final lyrics = <Lyric>[];
     for (final l in el.findElements('lyric')) {
-      final text = l.getElement('text')?.innerText;
-      if (text == null) continue;
+      // Several syllables on one note ("te‿a").
+      final texts = [
+        for (final t in l.findElements('text')) t.innerText,
+      ];
+      if (texts.isEmpty) continue;
+      final marks = [
+        for (final s in l.findElements('syllabic')) s.innerText.trim(),
+      ];
+      final number = l.getAttribute('number') ?? '1';
+      final open = marks.isNotEmpty &&
+          (marks.first == 'middle' || marks.first == 'end');
+      final goesOn = marks.isNotEmpty &&
+          (marks.last == 'begin' || marks.last == 'middle');
       lyrics.add(Lyric(
-        verse: _int(l.getAttribute('number')) ?? 1,
-        text: text,
-        syllabic: l.getElement('syllabic')?.innerText.trim(),
+        verse: _int(number) ??
+            ctx.verses.putIfAbsent(number, () => ctx.verses.length + 1),
+        text: texts.join('\u203f'),
+        syllabic: marks.isEmpty
+            ? null
+            : open
+                ? (goesOn ? 'middle' : 'end')
+                : (goesOn ? 'begin' : 'single'),
+        extend: l.getElement('extend') != null,
       ));
     }
 
-    final articulations = <String>[
-      for (final a
-          in el.getElement('notations')?.getElement('articulations')?.childElements ??
-              const <XmlElement>[])
-        a.name.local,
-    ];
+    String raw(String name) =>
+        [for (final e in el.findElements(name)) e.toXmlString()].join();
+    final extra = {
+      if (raw('beam') case final b when b.isNotEmpty) 'beams': b,
+      if (raw('notehead') case final h when h.isNotEmpty) 'notehead': h,
+      if (kept.isNotEmpty) 'notations': '$kept',
+      if (el.getElement('unpitched') != null) 'unpitched': true,
+    };
 
+    final base = el.getElement('type')?.innerText.trim();
+    final dots = el.findElements('dot').length;
+    final tuplet = _tuplet(el.getElement('time-modification'));
+    final length = base == null && !restIsWhole && duration != null
+        ? durationsFor(duration / ctx.divisions).firstOrNull
+        : null;
     list.add(MusicEvent(
       type: isRest ? EventType.rest : EventType.note,
-      duration: NoteDuration(
-        base: el.getElement('type')?.innerText.trim() ??
-            (restIsWhole ? 'whole' : 'quarter'),
-        dots: el.findElements('dot').length,
-        tuplet: _tuplet(el.getElement('time-modification')),
-      ),
+      duration: length ??
+          NoteDuration(
+            base: base ?? (restIsWhole ? 'whole' : 'quarter'),
+            dots: dots,
+            tuplet: tuplet,
+          ),
       pitches: pitch == null ? const [] : [pitch],
+      fretting: fretting == null ? const [] : [fretting],
       tieStart: tieStart,
       tieStop: tieStop,
+      slurStart: slurStart,
+      slurStop: slurStop,
+      hidden: isRest && el.getAttribute('print-object') == 'no',
       grace: isGrace,
+      dynamics: dynamics,
       articulations: articulations,
+      techniques: techniques,
       lyrics: lyrics,
+      nativeExt: extra,
     ));
 
     if (!isGrace && duration != null) onAdvance(duration);
   }
+
+  static const _techniques = {
+    'hammer-on': 'hammerOn',
+    'pull-off': 'pullOff',
+    'tap': 'tap',
+    'harmonic': 'harmonic',
+    'bend': 'bend',
+  };
 
   static void _parseDirection(
     XmlElement el,
@@ -326,24 +497,117 @@ class MusicXmlScoreImport {
       global.addTempo(
           TempoChange(measureIndex: measureIndex, beat: beat, bpm: tempo));
     }
-    final dt = el.getElement('direction-type');
-    if (dt == null) return;
-    final metro = dt.getElement('metronome');
-    final perMinute = _double(metro?.getElement('per-minute')?.innerText);
-    if (perMinute != null && isFirstPart) {
-      global.addTempo(
-          TempoChange(measureIndex: measureIndex, beat: beat, bpm: perMinute));
-    }
-    final dynamics = dt.getElement('dynamics');
-    if (dynamics != null && dynamics.childElements.isNotEmpty) {
-      directions
-          .add(Direction(type: 'dynamics', text: dynamics.childElements.first.name.local));
-    }
-    final words = dt.getElement('words')?.innerText.trim();
-    if (words != null && words.isNotEmpty) {
-      directions.add(Direction(type: 'words', text: words));
+    if (sound != null && isFirstPart) _parseSound(sound, measureIndex, global);
+    final at = {if (beat != 0) 'beat': beat};
+    for (final dt in el.findElements('direction-type')) {
+      for (final c in dt.childElements) {
+        final text = c.innerText.trim();
+        switch (c.name.local) {
+          case 'metronome':
+            final perMinute = _double(c.getElement('per-minute')?.innerText);
+            if (perMinute == null || !isFirstPart) break;
+            final unit = NoteDuration(
+              base: c.getElement('beat-unit')?.innerText.trim() ?? 'quarter',
+              dots: c.findElements('beat-unit-dot').length,
+            );
+            global.addTempo(TempoChange(
+              measureIndex: measureIndex,
+              beat: beat,
+              bpm: perMinute * unit.quarterLength,
+            ));
+          case 'rehearsal' when text.isNotEmpty:
+            global.addSection(measureIndex, text);
+          case 'dynamics' when c.childElements.isNotEmpty:
+            directions.add(Direction(
+              type: 'dynamics',
+              text: c.childElements.first.name.local,
+              params: at,
+            ));
+          case 'words' when text.isNotEmpty:
+            directions.add(Direction(type: 'words', text: text, params: at));
+            if (sectionKindOf(text) != null) {
+              global.addSection(measureIndex, text);
+            }
+            if (_jumps[text.toLowerCase()
+                    .replaceAll(RegExp(r'[^a-z ]'), '')
+                    .split(' ')
+                    .first]
+                case final kind? when isFirstPart) {
+              global.addRepeat(RepeatMarker(
+                  measureIndex: measureIndex, kind: kind, text: text));
+            }
+          case 'words' || 'rehearsal' || 'dynamics':
+            break;
+          case final name:
+            if (name == 'segno' || name == 'coda') {
+              if (isFirstPart) {
+                global.addRepeat(
+                    RepeatMarker(measureIndex: measureIndex, kind: name));
+              }
+            }
+            directions.add(Direction(type: 'xml', params: {
+              ...at,
+              'xml': c.toXmlString(),
+              'placement': ?el.getAttribute('placement'),
+            }));
+        }
+      }
     }
   }
+
+  /// Written instructions to jump, by their first word.
+  static const _jumps = {
+    'dc': 'dacapo',
+    'ds': 'dalsegno',
+    'da': 'dacapo',
+    'dal': 'dalsegno',
+    'fine': 'fine',
+  };
+
+  static void _parseSound(XmlElement el, int measure, _GlobalBuilder global) {
+    for (final kind in const [
+      'dacapo', 'dalsegno', 'fine', 'tocoda', 'segno', 'coda', //
+    ]) {
+      final value = el.getAttribute(kind);
+      if (value == null || value == 'no') continue;
+      global.addRepeat(RepeatMarker(measureIndex: measure, kind: kind));
+    }
+  }
+
+  static void _parseBarline(XmlElement el, int measure, _GlobalBuilder global) {
+    final ending = el.getElement('ending');
+    if (ending != null) {
+      global.addRepeat(RepeatMarker(
+        measureIndex: measure,
+        kind: ending.getAttribute('type') == 'start'
+            ? 'endingStart'
+            : ending.getAttribute('type') == 'stop'
+                ? 'endingStop'
+                : 'endingOpen',
+        text: ending.getAttribute('number') ?? '1',
+      ));
+    }
+    final repeat = el.getElement('repeat');
+    if (repeat != null) {
+      global.addRepeat(RepeatMarker(
+        measureIndex: measure,
+        kind: repeat.getAttribute('direction') == 'forward'
+            ? 'forward'
+            : 'backward',
+        times: _int(repeat.getAttribute('times')),
+      ));
+    } else if (el.getElement('bar-style')?.innerText.trim() case final style?
+        when el.getAttribute('location') != 'left' && style != 'regular') {
+      global.addRepeat(
+          RepeatMarker(measureIndex: measure, kind: 'barline', text: style));
+    }
+  }
+
+  static int? _tuning(XmlElement el) => Pitch(
+        step: el.getElement('tuning-step')?.innerText.trim() ?? '',
+        alter: _int(el.getElement('tuning-alter')?.innerText) ?? 0,
+        octave: _int(el.getElement('tuning-octave')?.innerText) ?? 4,
+      ).midiNote;
 
   static Harmony? _harmony(XmlElement el, double beat) {
     final root = el.getElement('root');
@@ -363,8 +627,29 @@ class MusicXmlScoreImport {
       bass: bassStep == null
           ? null
           : '$bassStep${_accidental(bass?.getElement('bass-alter')?.innerText)}',
-      text: kind?.getAttribute('text'),
+      text: _kindText(el, kind),
     );
+  }
+
+  /// The written part after the root. Added notes count where the score has no
+  /// text of its own: "add9", "b5".
+  static String? _kindText(XmlElement el, XmlElement? kind) {
+    final text = kind?.getAttribute('text');
+    if (text != null) return text;
+    final degrees = StringBuffer();
+    for (final d in el.findElements('degree')) {
+      final value = d.getElement('degree-value')?.innerText.trim() ?? '';
+      final alter = _accidental(d.getElement('degree-alter')?.innerText);
+      final type = d.getElement('degree-type')?.innerText.trim();
+      degrees.write(switch (type) {
+        'subtract' => 'no$value',
+        'add' when alter.isEmpty => 'add$value',
+        _ => '$alter$value',
+      });
+    }
+    if (degrees.isEmpty) return null;
+    final name = kind?.innerText.trim() ?? '';
+    return '${harmonySuffix(Harmony(root: 'C', kind: name))}$degrees';
   }
 
   static Clef _clef(XmlElement el) => Clef(
@@ -429,6 +714,10 @@ class _PartContext {
   int staves = 1;
   List<Clef> partClefs = const [];
   bool clefCaptured = false;
+  final List<KeySignatureChange> keys = [];
+  final Map<String, int> verses = {};
+  List<int> tuning = const [];
+  int? capo;
 }
 
 /// Accumulates the score-wide timeline, de-duplicating consecutive no-op changes.
@@ -436,8 +725,36 @@ class _GlobalBuilder {
   final List<TempoChange> _tempo = [];
   final List<TimeSignatureChange> _time = [];
   final List<KeySignatureChange> _key = [];
+  final List<ScoreSection> _sections = [];
+  final List<RepeatMarker> _repeats = [];
 
-  void addTempo(TempoChange t) => _tempo.add(t);
+  /// A mark and the sound that goes with it say the same; the first counts.
+  void addTempo(TempoChange t) {
+    if (_tempo.any(
+        (x) => x.measureIndex == t.measureIndex && x.beat == t.beat)) {
+      return;
+    }
+    _tempo.add(t);
+  }
+
+  void addSection(int measureIndex, String label) {
+    if (_sections.any((s) => s.measureIndex == measureIndex)) return;
+    _sections.add(ScoreSection(
+      measureIndex: measureIndex,
+      kind: sectionKindOf(label) ?? 'custom',
+      label: label,
+    ));
+  }
+
+  void addRepeat(RepeatMarker r) {
+    if (_repeats.any((x) =>
+        x.measureIndex == r.measureIndex &&
+        x.kind == r.kind &&
+        (x.text == r.text || !r.kind.startsWith('ending')))) {
+      return;
+    }
+    _repeats.add(r);
+  }
 
   void addTime(TimeSignatureChange t) {
     final last = _time.isEmpty ? null : _time.last;
@@ -457,6 +774,9 @@ class _GlobalBuilder {
         tempoMap: _tempo,
         timeSignatures: _time,
         keySignatures: _key,
+        sections: _sections
+          ..sort((a, b) => a.measureIndex.compareTo(b.measureIndex)),
+        repeats: _repeats,
       );
 }
 

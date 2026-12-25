@@ -25,7 +25,7 @@ import 'dart:convert';
 const int songScoreFormatVersion = 1;
 
 /// Bump when the [SongScore] model itself gains/changes fields incompatibly.
-const int songScoreModelVersion = 1;
+const int songScoreModelVersion = 2;
 
 /// Whether a [Part] is an instrument or a sung voice (choir SATB+).
 enum PartKind {
@@ -655,22 +655,27 @@ class MeasureAttributes {
 
 /// A polyphonic voice within a measure (MusicXML `<voice>` / GP voice).
 class Voice {
-  const Voice({this.id = '1', this.events = const []});
+  const Voice({this.id = '1', this.events = const [], this.staff});
 
   final String id;
   final List<MusicEvent> events;
 
+  /// The staff of a grand staff the voice is on, from 1; null = by its order.
+  final int? staff;
+
   Voice copyWith({String? id, List<MusicEvent>? events}) =>
-      Voice(id: id ?? this.id, events: events ?? this.events);
+      Voice(id: id ?? this.id, events: events ?? this.events, staff: staff);
 
   Map<String, Object?> toJson() => {
         'id': id,
+        if (staff != null) 'staff': staff,
         if (events.isNotEmpty) 'events': [for (final e in events) e.toJson()],
       };
 
   factory Voice.fromJson(Map<String, Object?> json) => Voice(
         id: _str(json['id']) ?? '1',
         events: _objList(json['events'], MusicEvent.fromJson),
+        staff: _int(json['staff']),
       );
 }
 
@@ -684,6 +689,9 @@ class MusicEvent {
     this.fretting = const [],
     this.tieStart = false,
     this.tieStop = false,
+    this.slurStart = false,
+    this.slurStop = false,
+    this.hidden = false,
     this.grace = false,
     this.dynamics,
     this.articulations = const [],
@@ -698,6 +706,13 @@ class MusicEvent {
   final List<FretPosition> fretting;
   final bool tieStart;
   final bool tieStop;
+
+  /// A slur begins or ends here. The notes under one slur carry one syllable.
+  final bool slurStart;
+  final bool slurStop;
+
+  /// A gap in a voice: takes time but is not printed.
+  final bool hidden;
   final bool grace;
   final String? dynamics;
   final List<String> articulations;
@@ -714,6 +729,9 @@ class MusicEvent {
     List<FretPosition>? fretting,
     bool? tieStart,
     bool? tieStop,
+    bool? slurStart,
+    bool? slurStop,
+    bool? hidden,
     bool? grace,
     String? dynamics,
     List<String>? articulations,
@@ -728,6 +746,9 @@ class MusicEvent {
       fretting: fretting ?? this.fretting,
       tieStart: tieStart ?? this.tieStart,
       tieStop: tieStop ?? this.tieStop,
+      slurStart: slurStart ?? this.slurStart,
+      slurStop: slurStop ?? this.slurStop,
+      hidden: hidden ?? this.hidden,
       grace: grace ?? this.grace,
       dynamics: dynamics ?? this.dynamics,
       articulations: articulations ?? this.articulations,
@@ -745,6 +766,9 @@ class MusicEvent {
           'fretting': [for (final f in fretting) f.toJson()],
         if (tieStart) 'tieStart': true,
         if (tieStop) 'tieStop': true,
+        if (slurStart) 'slurStart': true,
+        if (slurStop) 'slurStop': true,
+        if (hidden) 'hidden': true,
         if (grace) 'grace': true,
         if (dynamics != null) 'dynamics': dynamics,
         if (articulations.isNotEmpty) 'articulations': articulations,
@@ -761,6 +785,9 @@ class MusicEvent {
         fretting: _objList(json['fretting'], FretPosition.fromJson),
         tieStart: _bool(json['tieStart']) ?? false,
         tieStop: _bool(json['tieStop']) ?? false,
+        slurStart: _bool(json['slurStart']) ?? false,
+        slurStop: _bool(json['slurStop']) ?? false,
+        hidden: _bool(json['hidden']) ?? false,
         grace: _bool(json['grace']) ?? false,
         dynamics: _str(json['dynamics']),
         articulations: _strList(json['articulations']),
@@ -917,22 +944,32 @@ class Technique {
 /// A sung syllable attached to an event. [verse] selects the lyric line;
 /// [syllabic] is single/begin/middle/end (for hyphenation).
 class Lyric {
-  const Lyric({this.verse = 1, required this.text, this.syllabic});
+  const Lyric({
+    this.verse = 1,
+    required this.text,
+    this.syllabic,
+    this.extend = false,
+  });
 
   final int verse;
   final String text;
   final String? syllabic;
 
+  /// A line after the syllable: it is held over the next notes.
+  final bool extend;
+
   Map<String, Object?> toJson() => {
         if (verse != 1) 'verse': verse,
         'text': text,
         if (syllabic != null) 'syllabic': syllabic,
+        if (extend) 'extend': true,
       };
 
   factory Lyric.fromJson(Map<String, Object?> json) => Lyric(
         verse: _int(json['verse']) ?? 1,
         text: _str(json['text']) ?? '',
         syllabic: _str(json['syllabic']),
+        extend: _bool(json['extend']) ?? false,
       );
 }
 

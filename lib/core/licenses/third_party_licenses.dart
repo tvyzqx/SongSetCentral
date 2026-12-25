@@ -39,6 +39,16 @@ void registerThirdPartyLicenses() {
     }
   });
 
+  LicenseRegistry.addLicense(() async* {
+    final notice = await _load('assets/hyphen/NOTICE.txt');
+    if (notice != null) {
+      yield LicenseEntryWithLineBreaks(
+        const ['tex-hyphen (Deutsch, English)', 'CMU Pronouncing Dictionary'],
+        notice,
+      );
+    }
+  });
+
   // Bundled SoundFont for per-part playback — only present once an .sf2 +
   // LICENSE.txt are dropped into assets/soundfonts (see its README).
   LicenseRegistry.addLicense(() async* {

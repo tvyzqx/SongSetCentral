@@ -73,7 +73,7 @@ void main() {
       expect(cho, contains('[C]Hello [G7]world'));
     });
 
-    test('section labels slice the song and become comments', () {
+    test('section labels slice the song and become its parts', () {
       const score = SongScore(
         global: GlobalTimeline(sections: [
           ScoreSection(measureIndex: 0, kind: 'verse', label: 'Verse'),
@@ -98,8 +98,8 @@ void main() {
         ]),
       ]);
       final cho = songScoreToChordPro(withLyrics);
-      expect(cho, contains('{comment: Verse}'));
-      expect(cho, contains('{comment: Chorus}'));
+      expect(cho, contains('{start_of_verse: Verse}'));
+      expect(cho, contains('{start_of_chorus: Chorus}'));
       expect(cho.indexOf('Verse'), lessThan(cho.indexOf('Chorus')));
     });
 
@@ -147,7 +147,7 @@ void main() {
       );
       final cho = songScoreToChordPro(score);
       expect(cho, contains('sing')); // verse rendered as lyrics
-      expect(cho, contains('{start_of_tab}'));
+      expect(cho, contains('{start_of_tab: Solo}'));
       expect(cho, contains('{end_of_tab}'));
       expect(cho, contains('12')); // the solo fret
       // High-E string label present from the tuning.

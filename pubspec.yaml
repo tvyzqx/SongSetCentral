@@ -155,6 +155,7 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+    - assets/hyphen/         # syllable data (see NOTICE.txt there)
     - assets/verovio/       # Verovio WASM toolkit (LGPLv3, unmodified, runtime-loaded)
     - assets/soundfonts/    # GM SoundFont for per-part playback (drop in an .sf2; see README)
     - assets/fonts/          # font licences (SIL OFL)

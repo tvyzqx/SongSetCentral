@@ -1,0 +1,259 @@
+% Gemeinfreie Lieder mit Silben und Akkorden: die Wahrheit, an der die
+% Silbentrennung und das Zusammenführen gemessen werden. Kleines ABC, gelesen
+% von abc.dart. Noten unter einem Bogen und gehaltene Noten tragen keine
+% eigene Silbe. Public domain songs; the truth the tests measure against.
+
+X:1
+T:Alle meine Entchen
+Q:de
+M:4/4
+L:1/4
+K:C
+"C"CDEF|G2G2|"F"AAAA|"C"G4|"F"AAAA|"C"G4|"G"FFFF|"C"E2E2|"G"DDDD|"C"C4|
+w:Al-le mei-ne Ent-chen schwim-men auf dem See, schwim-men auf dem See, Köpf-chen in das Was-ser, Schwänz-chen in die Höh.
+
+X:2
+T:Hänschen klein
+Q:de
+M:4/4
+L:1/4
+K:C
+"C"GEE2|"G"FDD2|"C"CDEF|"G"GGG2|"C"GEE2|"G"FDD2|"C"CE"G"GG|"C"C4|
+w:Häns-chen klein ging al-lein in die wei-te Welt hin-ein. Stock und Hut steht ihm gut, ist gar wohl-ge-mut.
+"G"DDDD|DEF2|"C"EEEE|EFG2|"C"GEE2|"G"FDD2|"C"CE"G"GG|"C"C4|
+w:A-ber Ma-ma wei-net sehr, hat ja nun kein Häns-chen mehr. Wünsch dir Glück, sagt ihr Blick, kehr nur bald zu-rück!
+
+X:3
+T:Der Mond ist aufgegangen
+Q:de
+M:4/4
+L:1/4
+K:F
+F|"C"G"F"F"Bb"B"F"A|"C"G2"F"FA|"F"cc"Bb"dc|"Bb"B2"F"AA|"C"GG"F"FE|"F"F3A|"C"G"F"F"Bb"B"F"A|"C"G2"F"FA|"F"cc"Bb"dc|"Bb"B2"F"AA|"Bb"BA"C"GF|GG"F"F2|
+w:Der Mond ist auf-ge-gan-gen, die gold-nen Stern-lein pran-gen am Him-mel hell und klar. Der Wald steht schwarz und schwei-get, und aus den Wie-sen stei-get der wei-ße Ne-bel wun-der-bar.
+w:Wie ist die Welt so stil-le und in der Dämm-rung Hül-le so trau-lich und so hold als ei-ne stil-le Kam-mer, wo ihr des Ta-ges Jam-mer ver-schla-fen und ver-ges-sen sollt.
+
+X:4
+T:Stille Nacht, heilige Nacht
+C:Franz Xaver Gruber
+Q:de
+M:6/8
+L:1/8
+K:C
+"C"(G3/A/)GE3|G3/A/GE3|"G"d2dB3|"C"c2cG3|"F"A2Ac3/B/A|"C"G3/A/GE3|"F"A2Ac3/B/A|"C"G3/A/GE3|
+w:Stil-le Nacht, hei-li-ge Nacht! Al-les schläft, ein-sam wacht nur das trau-te hoch-hei-li-ge Paar. Hol-der Kna-be im lo-cki-gen Haar,
+"G"d2df3/d/B|"C"(c3e3)|(c3/G/)E"G"G3/F/D|"C"C6|
+w:schlaf in himm-li-scher Ruh, schlaf in himm-li-scher Ruh.
+
+X:5
+T:O Tannenbaum
+Q:de
+M:3/4
+L:1/8
+K:F
+C2|"F"F3/F/F2G2|A3/A/A3A|"C"GAB2E2|"F"G2F2zc|c"Bb"Ad3c|"C"cBB3B|BGc3B|"F"BAA2C2|F3/F/F2G2|A3/A/A3A|"C"GAB2E2|"F"G2F2|
+w:O Tan-nen-baum, o Tan-nen-baum, wie treu sind dei-ne Blät-ter! Du grünst nicht nur zur Som-mer-zeit, nein, auch im Win-ter, wenn es schneit. O Tan-nen-baum, o Tan-nen-baum, wie treu sind dei-ne Blät-ter!
+
+X:6
+T:Ihr Kinderlein kommet
+C:Johann Abraham Peter Schulz
+Q:de
+M:2/4
+L:1/8
+K:C
+G|"C"G2EG|G2EG|"G"F2DF|"C"E3G|G2EG|G2EG|"G"F2DF|"C"E3E|
+w:Ihr Kin-der-lein, kom-met, o kom-met doch all! Zur Krip-pe her kom-met in Beth-le-hems Stall und
+"G"D2DD|F2FF|"C"E2EE|"F"A3A|"C"G2GG|c2GE|"G"F2DB,|"C"C3|
+w:seht, was in die-ser hoch-hei-li-gen Nacht der Va-ter im Him-mel für Freu-de uns macht!
+
+X:7
+T:Kein schöner Land
+Q:de
+M:3/4
+L:1/4
+K:F
+C|"F"F>GA|"C"GGF|"F"A2A|"Bb"B>AB|"C"GGF|"F"A2F|"Bb"BBB|"F"AAA|"C"GFG|GFE|"F"F2|
+w:Kein schö-ner Land in die-ser Zeit als hier das uns-re weit und breit, wo wir uns fin-den wohl un-ter Lin-den zur A-bend-zeit.
+
+X:8
+T:Die Gedanken sind frei
+Q:de
+M:3/4
+L:1/8
+K:C
+GG|"C"c2c2(ec)|G4GG|"G"F2D2G2|"C"E4G2|"C"c2c2(ec)|G4GG|"G"F2D2G2|"C"E4c2|
+w:Die Ge-dan-ken sind frei, wer kann sie er-ra-ten? Sie flie-gen vor-bei wie nächt-li-che Schat-ten. Kein
+"G"B2d2d2|"C"c2e2c2|"G"B2d2d2|"C"c2e2c2|"F"A2A2(cA)|"C"G4GG|"G"F2D2G2|"C"C4|
+w:Mensch kann sie wis-sen, kein Jä-ger er-schie-ßen mit Pul-ver und Blei: Die Ge-dan-ken sind frei!
+
+X:9
+T:Guten Abend, gut Nacht
+C:Johannes Brahms
+Q:de
+M:3/4
+L:1/8
+K:F
+AA|"F"c4AA|c4Ac|"Bb"f2e2d2|"C"c2G2A2|B2G2B2|e2d2c2|"F"f4FF|
+w:Gu-ten A-bend, gut Nacht, mit Ro-sen be-dacht, mit Näg-lein be-steckt, schlupf un-ter die Deck. Mor-gen
+"Bb"f4dB|"F"c4AF|"C"B2c2d2|"F"c4FF|"Bb"f4dB|"F"c4AF|"C"B2A2G2|"F"F4|
+w:früh, wenn Gott will, wirst du wie-der ge-weckt, mor-gen früh, wenn Gott will, wirst du wie-der ge-weckt.
+
+X:10
+T:Freude, schöner Götterfunken
+C:Ludwig van Beethoven
+Q:de
+M:4/4
+L:1/4
+K:D
+"D"FFGA|"A"AGFE|"D"DDEF|"A"F>EE2|"D"FFGA|"A"AGFE|"D"DDEF|"A"E>D"D"D2|
+w:Freu-de, schö-ner Göt-ter-fun-ken, Toch-ter aus E-ly-si-um, wir be-tre-ten feu-er-trun-ken, Himm-li-sche, dein Hei-lig-tum!
+"A"EE"D"FD|"A"E(F/G/)"D"FD|"A"E(F/G/)"D"FE|"A"DEA,2|"D"FFGA|"A"AGFE|"D"DDEF|"A"E>D"D"D2|
+w:Dei-ne Zau-ber bin-den wie-der, was die Mo-de streng ge-teilt; al-le Men-schen wer-den Brü-der, wo dein sanf-ter Flü-gel weilt.
+
+X:11
+T:Wenn ich ein Vöglein wär
+Q:de
+M:3/4
+L:1/8
+K:F
+"F"F2F2G2|A2A2F2|A2A2B2|c2c2A2|"Bb"c2c2d2|"F"c6|"C"B2B2c2|"F"A2A2F2|"C"B2B2c2|"F"A2A2F2|"C"G2G2E2|"F"F6|
+w:Wenn ich ein Vög-lein wär und auch zwei Flü-gel hätt, flög ich zu dir. Weils a-ber nicht kann sein, weils a-ber nicht kann sein, bleib ich all-hier.
+
+X:12
+T:Nun danket alle Gott
+C:Johann Crüger
+Q:de
+M:4/4
+L:1/4
+K:F
+c|"F"cc"Bb"dd|"F"c3A|"Bb"BA"C"GA|"C"G"F"F2c|"F"cc"Bb"dd|"F"c3A|"Bb"BA"C"GA|"C"G"F"F2G|"C"GG"F"AA|"C"G3G|"F"A=B"C"cc|"C"c3c|"Bb"dc"F"BA|"Bb"B3A|"C"GF"C"GG|"F"F2|
+w:Nun dan-ket al-le Gott mit Her-zen, Mund und Hän-den, der gro-ße Din-ge tut an uns und al-len En-den, der uns von Mut-ter-leib und Kin-des-bei-nen an un-zäh-lig viel zu gut bis hier-her hat ge-tan.
+
+X:13
+T:Abend wird es wieder
+Q:de
+M:4/4
+L:1/4
+K:F
+"F"F>GAB|"F"c2A2|"Bb"d>cBA|"C"G4|"C"G>ABc|"F"A2F2|"C"G>AGF|"F"F4|
+w:A-bend wird es wie-der, ü-ber Wald und Feld säu-selt Frie-den nie-der, und es ruht die Welt.
+
+X:14
+T:Morgen kommt der Weihnachtsmann
+C:A. H. Hoffmann von Fallersleben
+Q:de
+M:4/4
+L:1/4
+K:C
+"C"CCGG|"F"AA"C"G2|"F"FF"C"EE|"G"DD"C"C2|"C"GG"F"FF|"C"EE"G"D2|"C"GG"F"FF|"C"EE"G"D2|"C"CCGG|"F"AA"C"G2|"F"FF"C"EE|"G"DD"C"C2|
+w:Mor-gen kommt der Weih-nachts-mann, kommt mit sei-nen Ga-_-ben. Trom-mel, Pfei-fe und Ge-wehr, Fahn und Sä-bel und noch mehr, ja ein gan-zes Krie-ges-heer möcht ich ger-ne ha-_-ben.
+
+X:15
+T:Amazing Grace
+C:Trad.
+Q:en
+M:3/4
+L:1/4
+K:G
+D|"G"G2(B/G/)|B2A|"C"G2E|"G"D2D|"G"G2(B/G/)|B2A|"D"d3-|d2B|"G"(d>B)(d/B/)|G2D|"C"(E>G)(G/E/)|"G"D2D|"G"G2(B/G/)|"D"B2A|"G"G3-|G2|
+w:A-maz-ing grace! How sweet the sound that saved a wretch like me! I once was lost, but now am found, was blind, but now I see.
+w:'Twas grace that taught my heart to fear, and grace my fears re-lieved; how pre-cious did that grace ap-pear the hour I first be-lieved.
+
+X:16
+T:Twinkle, Twinkle, Little Star
+Q:en
+M:4/4
+L:1/4
+K:C
+"C"CCGG|"F"AA"C"G2|"F"FF"C"EE|"G"DD"C"C2|"C"GG"F"FF|"C"EE"G"D2|"C"GG"F"FF|"C"EE"G"D2|"C"CCGG|"F"AA"C"G2|"F"FF"C"EE|"G"DD"C"C2|
+w:Twin-kle, twin-kle, lit-tle star, how I won-der what you are! Up a-bove the world so high, like a dia-mond in the sky. Twin-kle, twin-kle, lit-tle star, how I won-der what you are!
+
+X:17
+T:Auld Lang Syne
+C:Robert Burns
+Q:en
+M:4/4
+L:1/4
+K:F
+C|"F"F>EFA|"C"G>FGA|"F"F>FAc|"Bb"d3d|"F"c>AAF|"C"G>FGA|"Bb"F>D"C"DC|"F"F3d|
+w:Should auld ac-quaint-ance be for-got, and nev-er brought to mind? Should auld ac-quaint-ance be for-got, and days of auld lang syne? For
+"F"c>AAF|"C"G>FGd|"F"c>AAc|"Bb"d3f|"F"c>AAF|"C"G>FGA|"Bb"F>D"C"DC|"F"F3|
+w:auld-_ lang-_ syne, my dear, for auld-_ lang-_ syne, we'll take a cup of kind-ness yet, for auld-_ lang-_ syne.
+
+X:18
+T:My Bonnie Lies Over the Ocean
+Q:en
+M:3/4
+L:1/4
+K:G
+D|"G"BAG|"C"AGE|"G"D3|D2D|"G"BAG|GFG|"D"A3-|A2D|"G"BAG|"C"AGE|"G"D3|D2D|"C"EAG|"D"FEF|"G"G3-|G2z|
+w:My Bon-nie lies o-ver the o-cean, my Bon-nie lies o-ver the sea, my Bon-nie lies o-ver the o-cean, oh, bring back my Bon-nie to me.
+"G"D3|G3|"C"E3|A3|"D"FFF|FEF|"G"GAB|B3|D3|G3|"C"E3|A2A|"D"FFF|FEF|"G"G3-|G2|
+w:Bring back, bring back, oh, bring back my Bon-nie to me, to me! Bring back, bring back, oh, bring back my Bon-nie to me.
+
+X:19
+T:When the Saints Go Marching In
+Q:en
+M:4/4
+L:1/4
+K:C
+CEF|"C"G4-|GCEF|G4-|GCEF|G2E2|C2E2|"G"D4-|DEED|"C"C3C|E2GG|"F"F4-|FFEF|"C"G2E2|"G"C2D2|"C"C4-|C|
+w:Oh, when the saints go march-ing in, oh, when the saints go march-ing in, oh Lord, I want to be in that num-ber, when the saints go march-ing in.
+
+X:20
+T:Jingle Bells
+C:James Lord Pierpont
+Q:en
+M:4/4
+L:1/4
+K:G
+"G"BBB2|BBB2|BdG>A|B4|"C"ccc>c|"G"cBBB/B/|"D"BAAB|A2d2|
+w:Jin-gle bells, jin-gle bells, jin-gle all the way! Oh, what fun it is to ride in a one horse o-pen sleigh, hey!
+"G"BBB2|BBB2|BdG>A|B4|"C"ccc>c|"G"cBBB/B/|"D"ddcA|"G"G4|
+w:Jin-gle bells, jin-gle bells, jin-gle all the way! Oh, what fun it is to ride in a one horse o-pen sleigh!
+
+X:21
+T:Joy to the World
+C:Isaac Watts
+Q:en
+M:2/4
+L:1/8
+K:D
+"D"d2c>B|A3G|F2E2|D3A|"G"B3B|"A"c3c|"D"d3d|(dc)(BA)|(A>GF)d|(dc)(BA)|(A>GF)F|
+w:Joy to the world! The Lord is come; let earth re-ceive her King. Let eve-ry heart pre-pare him room, and
+FFF(F/G/)|A3(G/F/)|"A"EEE(E/F/)|G3(F/E/)|"D"(Dd2)B|(A>GF)G|"A"F2E2|"D"D4|
+w:heav'n and na-ture sing, and heav'n and na-ture sing, and heav'n, and heav'n, and na-ture sing.
+
+X:22
+T:Oh! Susanna
+C:Stephen Foster
+Q:en
+M:2/4
+L:1/8
+K:G
+(G/A/)|"G"Bdd>e|dBG>A|BBAG|"D"A3(G/A/)|"G"Bdd>e|dBG>A|BB"D"AA|"G"G3z|
+w:I come from Al-a-ba-ma with my ban-jo on my knee, I'm go-in' to Lou'-si-an-a, my true love for to see.
+"C"c2c2|eee2|"G"ddBG|"D"A3G/A/|"G"Bdd>e|dBG>A|BB"D"AA|"G"G3|
+w:Oh! Su-san-na, oh don't you cry for me, for I come from Al-a-ba-ma with my ban-jo on my knee.
+
+X:23
+T:Silent Night
+C:Franz Xaver Gruber
+Q:en
+M:6/8
+L:1/8
+K:C
+"C"(G3/A/)GE3|(G3/A/)GE3|"G"d2dB3|"C"c2cG3|"F"A2A(c3/B/)A|"C"G3/A/GE3|"F"A2Ac3/B/A|"C"G3/A/GE3|
+w:Si-lent night, ho-ly night, all is calm, all is bright, round yon vir-gin moth-er and child. Ho-ly in-fant so ten-der and mild,
+"G"d2df3/d/B|"C"(c3e3)|(c3/G/)E"G"G3/F/D|"C"C6|
+w:sleep in heav-en-ly peace, sleep in heav-en-ly peace.
+
+X:24
+T:Swing Low, Sweet Chariot
+C:Wallace Willis
+Q:en
+M:4/4
+L:1/8
+K:F
+A2F2|"F"A2FF"C"C4|"F"FFFFAA"C"c2|"C"c4A2F2|"F"A2FF"C"C4|"F"FFFFAA"C"G2|"F"F8|
+w:Swing low, sweet char-i-ot, com-ing for to car-ry me home! Swing low, sweet char-i-ot, com-ing for to car-ry me home.

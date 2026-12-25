@@ -371,8 +371,7 @@ SongScore transposeScore(SongScore score, int semitones) {
                     root: moveNote(h.root),
                     kind: h.kind,
                     bass: h.bass == null ? null : moveNote(h.bass!),
-                    // A verbatim label would show the old chord.
-                    text: null,
+                    text: h.text, // only what follows the root
                   ),
               ],
             ),

@@ -7,7 +7,6 @@ list(APPEND FLUTTER_PLUGIN_LIST
   connectivity_plus
   device_manager
   file_selector_windows
-  flutter_blue_plus_winrt
   flutter_inappwebview_windows
   flutter_secure_storage_windows
   local_auth_windows
@@ -17,7 +16,6 @@ list(APPEND FLUTTER_PLUGIN_LIST
   screen_brightness_windows
   sentry_flutter
   share_plus
-  syncfusion_pdfviewer_windows
   universal_ble
   url_launcher_windows
 )

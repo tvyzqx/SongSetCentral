@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
+import 'package:pdfrx/pdfrx.dart';
 
 import 'package:songsetcentral/core/audio/waveform_player_view.dart';
 import 'package:songsetcentral/core/files/share_file.dart';
@@ -39,7 +39,7 @@ class AttachmentViewerScreen extends StatelessWidget {
         ],
       ),
       body: attachment.kind == 'pdf'
-          ? SfPdfViewer.memory(bytes)
+          ? PdfViewer.data(bytes, sourceName: attachment.id)
           : InteractiveViewer(
               child: Center(
                 child: Image.memory(bytes, semanticLabel: name),

@@ -10,7 +10,6 @@ list(APPEND FLUTTER_PLUGIN_LIST
   printing
   record_linux
   sentry_flutter
-  syncfusion_pdfviewer_linux
   url_launcher_linux
 )
 

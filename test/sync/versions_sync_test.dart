@@ -301,6 +301,47 @@ void main() {
       expect((await s.bert.sync(s.bertId)).sent, 0);
     });
 
+    test('the archive is the group\'s, a pin only one\'s own', () async {
+      final s = await withSet();
+      final set = (await s.bert.sets.watchSetlists().first).single;
+      final before = set.updatedAt;
+      await s.bert.sets.setPinned(set.id, true);
+      expect((await s.bert.sync(s.bertId)).sent, 0);
+      await s.bert.sets.setArchived(set.id, true);
+      final report = await s.bert.sync(s.bertId);
+      expect((report.sent, report.waiting), (1, 0));
+      await s.v.anna.sync(s.v.annaId);
+      var hers = (await s.v.anna.sets.watchSetlists().first).single;
+      expect((hers.archived, hers.pinned), (true, false));
+      expect(before, isNotNull);
+
+      // Taken back there while the name changes here: both arrive, the pin
+      // stays.
+      await s.v.anna.sets.setArchived(s.set, false);
+      await s.v.anna.sync(s.v.annaId);
+      await s.bert.sets.renameSetlist(set.id, 'Sommer');
+      expect((await s.bert.sync(s.bertId)).conflicts, 0);
+      final his = (await s.bert.sets.watchSetlists().first).single;
+      expect((his.name, his.archived, his.pinned), ('Sommer', false, true));
+      await s.v.anna.sync(s.v.annaId);
+      hers = (await s.v.anna.sets.watchSetlists().first).single;
+      expect((hers.name, hers.archived), ('Sommer', false));
+    });
+
+    test('a member cannot archive: the set stays, the wish becomes a copy',
+        () async {
+      final s = await withSet();
+      final (eva, id) = await s.v.join('Eva', groups: [s.v.a]);
+      await eva.sets.setArchived(
+          (await eva.sets.watchSetlists().first).single.id, true);
+      await eva.sync(id);
+      final sets = await eva.sets.watchSetlists().first;
+      expect(sets.singleWhere((x) => x.serverId != null).archived, isFalse);
+      await s.v.anna.sync(s.v.annaId);
+      expect((await s.v.anna.sets.watchSetlists().first).single.archived,
+          isFalse);
+    });
+
     test('changed by both at once: merged, or asked, never lost', () async {
       final s = await withSet();
       final two = await s.v.song('Zwei');

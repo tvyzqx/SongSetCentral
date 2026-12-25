@@ -22,7 +22,10 @@ class SetlistRepository {
   Stream<List<Setlist>> watchSetlists() {
     final query = _db.select(_db.setlists)
       ..where((t) => t.deleted.equals(false))
-      ..orderBy([(t) => OrderingTerm(expression: t.name)]);
+      ..orderBy([
+        (t) => OrderingTerm(expression: t.pinned, mode: OrderingMode.desc),
+        (t) => OrderingTerm(expression: t.name),
+      ]);
     return query.watch();
   }
 
@@ -84,6 +87,16 @@ class SetlistRepository {
       ),
     );
   }
+
+  /// Keeps the set on top of the lists, for the person on this device only:
+  /// nothing to send, and the set itself does not count as changed.
+  Future<void> setPinned(String id, bool pinned) =>
+      (_db.update(_db.setlists)..where((t) => t.id.equals(id)))
+          .write(SetlistsCompanion(pinned: Value(pinned)));
+
+  /// Takes the set out of the lists, or back, for its whole group.
+  Future<void> setArchived(String id, bool archived) =>
+      updateSetlist(id, SetlistsCompanion(archived: Value(archived)));
 
   Future<void> deleteSetlist(String id) async {
     await _db.transaction(() async {
@@ -228,6 +241,13 @@ final setlistRepositoryProvider = Provider<SetlistRepository>(
 final setlistsStreamProvider = StreamProvider<List<Setlist>>(
   (ref) => ref.watch(setlistRepositoryProvider).watchSetlists(),
 );
+
+/// Without those in the archive.
+final activeSetlistsProvider = Provider<List<Setlist>>((ref) => [
+      for (final s in ref.watch(setlistsStreamProvider).value ??
+          const <Setlist>[])
+        if (!s.archived) s,
+    ]);
 
 final setlistProvider =
     StreamProvider.family<Setlist?, String>((ref, id) {

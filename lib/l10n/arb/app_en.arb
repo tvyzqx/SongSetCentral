@@ -1115,5 +1115,16 @@
   "unsavedDiscard": "Discard",
   "unsavedStay": "Keep editing",
   "stageScrollSpeed": "Speed",
-  "stageScrollTimed": "Timed"
+  "stageScrollTimed": "Timed",
+  "setlistsArchive": "Archive",
+  "setlistArchived": "Archived",
+  "setlistPinned": "Pinned",
+  "setlistPin": "Pin",
+  "setlistUnpin": "Unpin",
+  "setlistArchive": "Archive",
+  "setlistUnarchive": "Take out of the archive",
+  "setlistArchivedNote": "“{name}” is in the archive.",
+  "@setlistArchivedNote": {"placeholders": {"name": {"type": "String"}}},
+  "setlistArchivedGroupNote": "“{name}” is in the archive for the whole group.",
+  "@setlistArchivedGroupNote": {"placeholders": {"name": {"type": "String"}}}
 }

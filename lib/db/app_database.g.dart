@@ -20718,6 +20718,34 @@ class $SetlistsTable extends Setlists with TableInfo<$SetlistsTable, Setlist> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _archivedMeta = const VerificationMeta(
+    'archived',
+  );
+  @override
+  late final GeneratedColumn<bool> archived = GeneratedColumn<bool>(
+    'archived',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("archived" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _pinnedMeta = const VerificationMeta('pinned');
+  @override
+  late final GeneratedColumn<bool> pinned = GeneratedColumn<bool>(
+    'pinned',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pinned" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     originInstance,
@@ -20740,6 +20768,8 @@ class $SetlistsTable extends Setlists with TableInfo<$SetlistsTable, Setlist> {
     name,
     gigDate,
     venue,
+    archived,
+    pinned,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -20888,6 +20918,18 @@ class $SetlistsTable extends Setlists with TableInfo<$SetlistsTable, Setlist> {
         venue.isAcceptableOrUnknown(data['venue']!, _venueMeta),
       );
     }
+    if (data.containsKey('archived')) {
+      context.handle(
+        _archivedMeta,
+        archived.isAcceptableOrUnknown(data['archived']!, _archivedMeta),
+      );
+    }
+    if (data.containsKey('pinned')) {
+      context.handle(
+        _pinnedMeta,
+        pinned.isAcceptableOrUnknown(data['pinned']!, _pinnedMeta),
+      );
+    }
     return context;
   }
 
@@ -20977,6 +21019,14 @@ class $SetlistsTable extends Setlists with TableInfo<$SetlistsTable, Setlist> {
         DriftSqlType.string,
         data['${effectivePrefix}venue'],
       ),
+      archived: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}archived'],
+      )!,
+      pinned: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pinned'],
+      )!,
     );
   }
 
@@ -21007,6 +21057,12 @@ class Setlist extends DataClass implements Insertable<Setlist> {
   final String name;
   final DateTime? gigDate;
   final String? venue;
+
+  /// Out of the lists, for the whole group; part of the set on the server.
+  final bool archived;
+
+  /// On top of the lists, for the person on this device only.
+  final bool pinned;
   const Setlist({
     this.originInstance,
     this.userId,
@@ -21028,6 +21084,8 @@ class Setlist extends DataClass implements Insertable<Setlist> {
     required this.name,
     this.gigDate,
     this.venue,
+    required this.archived,
+    required this.pinned,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -21080,6 +21138,8 @@ class Setlist extends DataClass implements Insertable<Setlist> {
     if (!nullToAbsent || venue != null) {
       map['venue'] = Variable<String>(venue);
     }
+    map['archived'] = Variable<bool>(archived);
+    map['pinned'] = Variable<bool>(pinned);
     return map;
   }
 
@@ -21133,6 +21193,8 @@ class Setlist extends DataClass implements Insertable<Setlist> {
       venue: venue == null && nullToAbsent
           ? const Value.absent()
           : Value(venue),
+      archived: Value(archived),
+      pinned: Value(pinned),
     );
   }
 
@@ -21162,6 +21224,8 @@ class Setlist extends DataClass implements Insertable<Setlist> {
       name: serializer.fromJson<String>(json['name']),
       gigDate: serializer.fromJson<DateTime?>(json['gigDate']),
       venue: serializer.fromJson<String?>(json['venue']),
+      archived: serializer.fromJson<bool>(json['archived']),
+      pinned: serializer.fromJson<bool>(json['pinned']),
     );
   }
   @override
@@ -21188,6 +21252,8 @@ class Setlist extends DataClass implements Insertable<Setlist> {
       'name': serializer.toJson<String>(name),
       'gigDate': serializer.toJson<DateTime?>(gigDate),
       'venue': serializer.toJson<String?>(venue),
+      'archived': serializer.toJson<bool>(archived),
+      'pinned': serializer.toJson<bool>(pinned),
     };
   }
 
@@ -21212,6 +21278,8 @@ class Setlist extends DataClass implements Insertable<Setlist> {
     String? name,
     Value<DateTime?> gigDate = const Value.absent(),
     Value<String?> venue = const Value.absent(),
+    bool? archived,
+    bool? pinned,
   }) => Setlist(
     originInstance: originInstance.present
         ? originInstance.value
@@ -21235,6 +21303,8 @@ class Setlist extends DataClass implements Insertable<Setlist> {
     name: name ?? this.name,
     gigDate: gigDate.present ? gigDate.value : this.gigDate,
     venue: venue.present ? venue.value : this.venue,
+    archived: archived ?? this.archived,
+    pinned: pinned ?? this.pinned,
   );
   Setlist copyWithCompanion(SetlistsCompanion data) {
     return Setlist(
@@ -21266,6 +21336,8 @@ class Setlist extends DataClass implements Insertable<Setlist> {
       name: data.name.present ? data.name.value : this.name,
       gigDate: data.gigDate.present ? data.gigDate.value : this.gigDate,
       venue: data.venue.present ? data.venue.value : this.venue,
+      archived: data.archived.present ? data.archived.value : this.archived,
+      pinned: data.pinned.present ? data.pinned.value : this.pinned,
     );
   }
 
@@ -21291,13 +21363,15 @@ class Setlist extends DataClass implements Insertable<Setlist> {
           ..write('eventId: $eventId, ')
           ..write('name: $name, ')
           ..write('gigDate: $gigDate, ')
-          ..write('venue: $venue')
+          ..write('venue: $venue, ')
+          ..write('archived: $archived, ')
+          ..write('pinned: $pinned')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     originInstance,
     userId,
     createdAt,
@@ -21318,7 +21392,9 @@ class Setlist extends DataClass implements Insertable<Setlist> {
     name,
     gigDate,
     venue,
-  );
+    archived,
+    pinned,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -21342,7 +21418,9 @@ class Setlist extends DataClass implements Insertable<Setlist> {
           other.eventId == this.eventId &&
           other.name == this.name &&
           other.gigDate == this.gigDate &&
-          other.venue == this.venue);
+          other.venue == this.venue &&
+          other.archived == this.archived &&
+          other.pinned == this.pinned);
 }
 
 class SetlistsCompanion extends UpdateCompanion<Setlist> {
@@ -21366,6 +21444,8 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
   final Value<String> name;
   final Value<DateTime?> gigDate;
   final Value<String?> venue;
+  final Value<bool> archived;
+  final Value<bool> pinned;
   final Value<int> rowid;
   const SetlistsCompanion({
     this.originInstance = const Value.absent(),
@@ -21388,6 +21468,8 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
     this.name = const Value.absent(),
     this.gigDate = const Value.absent(),
     this.venue = const Value.absent(),
+    this.archived = const Value.absent(),
+    this.pinned = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SetlistsCompanion.insert({
@@ -21411,6 +21493,8 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
     required String name,
     this.gigDate = const Value.absent(),
     this.venue = const Value.absent(),
+    this.archived = const Value.absent(),
+    this.pinned = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        workspaceId = Value(workspaceId),
@@ -21436,6 +21520,8 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
     Expression<String>? name,
     Expression<DateTime>? gigDate,
     Expression<String>? venue,
+    Expression<bool>? archived,
+    Expression<bool>? pinned,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -21459,6 +21545,8 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
       if (name != null) 'name': name,
       if (gigDate != null) 'gig_date': gigDate,
       if (venue != null) 'venue': venue,
+      if (archived != null) 'archived': archived,
+      if (pinned != null) 'pinned': pinned,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -21484,6 +21572,8 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
     Value<String>? name,
     Value<DateTime?>? gigDate,
     Value<String?>? venue,
+    Value<bool>? archived,
+    Value<bool>? pinned,
     Value<int>? rowid,
   }) {
     return SetlistsCompanion(
@@ -21507,6 +21597,8 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
       name: name ?? this.name,
       gigDate: gigDate ?? this.gigDate,
       venue: venue ?? this.venue,
+      archived: archived ?? this.archived,
+      pinned: pinned ?? this.pinned,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -21574,6 +21666,12 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
     if (venue.present) {
       map['venue'] = Variable<String>(venue.value);
     }
+    if (archived.present) {
+      map['archived'] = Variable<bool>(archived.value);
+    }
+    if (pinned.present) {
+      map['pinned'] = Variable<bool>(pinned.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -21603,6 +21701,8 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
           ..write('name: $name, ')
           ..write('gigDate: $gigDate, ')
           ..write('venue: $venue, ')
+          ..write('archived: $archived, ')
+          ..write('pinned: $pinned, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -21778,6 +21878,15 @@ class $SetlistItemsTable extends SetlistItems
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _positionMeta = const VerificationMeta(
     'position',
   );
@@ -21838,6 +21947,7 @@ class $SetlistItemsTable extends SetlistItems
     extraJson,
     versionId,
     label,
+    kind,
     position,
     keyOverride,
     durationSeconds,
@@ -21955,6 +22065,12 @@ class $SetlistItemsTable extends SetlistItems
         label.isAcceptableOrUnknown(data['label']!, _labelMeta),
       );
     }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    }
     if (data.containsKey('position')) {
       context.handle(
         _positionMeta,
@@ -22054,6 +22170,10 @@ class $SetlistItemsTable extends SetlistItems
         DriftSqlType.string,
         data['${effectivePrefix}label'],
       ),
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      ),
       position: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}position'],
@@ -22100,6 +22220,9 @@ class SetlistItem extends DataClass implements Insertable<SetlistItem> {
   final String? extraJson;
   final String? versionId;
   final String? label;
+
+  /// What an entry without a song is: pause|talk; null = older data.
+  final String? kind;
   final int position;
   final String? keyOverride;
   final int? durationSeconds;
@@ -22120,6 +22243,7 @@ class SetlistItem extends DataClass implements Insertable<SetlistItem> {
     this.extraJson,
     this.versionId,
     this.label,
+    this.kind,
     required this.position,
     this.keyOverride,
     this.durationSeconds,
@@ -22164,6 +22288,9 @@ class SetlistItem extends DataClass implements Insertable<SetlistItem> {
     }
     if (!nullToAbsent || label != null) {
       map['label'] = Variable<String>(label);
+    }
+    if (!nullToAbsent || kind != null) {
+      map['kind'] = Variable<String>(kind);
     }
     map['position'] = Variable<int>(position);
     if (!nullToAbsent || keyOverride != null) {
@@ -22217,6 +22344,7 @@ class SetlistItem extends DataClass implements Insertable<SetlistItem> {
       label: label == null && nullToAbsent
           ? const Value.absent()
           : Value(label),
+      kind: kind == null && nullToAbsent ? const Value.absent() : Value(kind),
       position: Value(position),
       keyOverride: keyOverride == null && nullToAbsent
           ? const Value.absent()
@@ -22249,6 +22377,7 @@ class SetlistItem extends DataClass implements Insertable<SetlistItem> {
       extraJson: serializer.fromJson<String?>(json['extraJson']),
       versionId: serializer.fromJson<String?>(json['versionId']),
       label: serializer.fromJson<String?>(json['label']),
+      kind: serializer.fromJson<String?>(json['kind']),
       position: serializer.fromJson<int>(json['position']),
       keyOverride: serializer.fromJson<String?>(json['keyOverride']),
       durationSeconds: serializer.fromJson<int?>(json['durationSeconds']),
@@ -22274,6 +22403,7 @@ class SetlistItem extends DataClass implements Insertable<SetlistItem> {
       'extraJson': serializer.toJson<String?>(extraJson),
       'versionId': serializer.toJson<String?>(versionId),
       'label': serializer.toJson<String?>(label),
+      'kind': serializer.toJson<String?>(kind),
       'position': serializer.toJson<int>(position),
       'keyOverride': serializer.toJson<String?>(keyOverride),
       'durationSeconds': serializer.toJson<int?>(durationSeconds),
@@ -22297,6 +22427,7 @@ class SetlistItem extends DataClass implements Insertable<SetlistItem> {
     Value<String?> extraJson = const Value.absent(),
     Value<String?> versionId = const Value.absent(),
     Value<String?> label = const Value.absent(),
+    Value<String?> kind = const Value.absent(),
     int? position,
     Value<String?> keyOverride = const Value.absent(),
     Value<int?> durationSeconds = const Value.absent(),
@@ -22319,6 +22450,7 @@ class SetlistItem extends DataClass implements Insertable<SetlistItem> {
     extraJson: extraJson.present ? extraJson.value : this.extraJson,
     versionId: versionId.present ? versionId.value : this.versionId,
     label: label.present ? label.value : this.label,
+    kind: kind.present ? kind.value : this.kind,
     position: position ?? this.position,
     keyOverride: keyOverride.present ? keyOverride.value : this.keyOverride,
     durationSeconds: durationSeconds.present
@@ -22349,6 +22481,7 @@ class SetlistItem extends DataClass implements Insertable<SetlistItem> {
       extraJson: data.extraJson.present ? data.extraJson.value : this.extraJson,
       versionId: data.versionId.present ? data.versionId.value : this.versionId,
       label: data.label.present ? data.label.value : this.label,
+      kind: data.kind.present ? data.kind.value : this.kind,
       position: data.position.present ? data.position.value : this.position,
       keyOverride: data.keyOverride.present
           ? data.keyOverride.value
@@ -22378,6 +22511,7 @@ class SetlistItem extends DataClass implements Insertable<SetlistItem> {
           ..write('extraJson: $extraJson, ')
           ..write('versionId: $versionId, ')
           ..write('label: $label, ')
+          ..write('kind: $kind, ')
           ..write('position: $position, ')
           ..write('keyOverride: $keyOverride, ')
           ..write('durationSeconds: $durationSeconds, ')
@@ -22403,6 +22537,7 @@ class SetlistItem extends DataClass implements Insertable<SetlistItem> {
     extraJson,
     versionId,
     label,
+    kind,
     position,
     keyOverride,
     durationSeconds,
@@ -22427,6 +22562,7 @@ class SetlistItem extends DataClass implements Insertable<SetlistItem> {
           other.extraJson == this.extraJson &&
           other.versionId == this.versionId &&
           other.label == this.label &&
+          other.kind == this.kind &&
           other.position == this.position &&
           other.keyOverride == this.keyOverride &&
           other.durationSeconds == this.durationSeconds &&
@@ -22449,6 +22585,7 @@ class SetlistItemsCompanion extends UpdateCompanion<SetlistItem> {
   final Value<String?> extraJson;
   final Value<String?> versionId;
   final Value<String?> label;
+  final Value<String?> kind;
   final Value<int> position;
   final Value<String?> keyOverride;
   final Value<int?> durationSeconds;
@@ -22470,6 +22607,7 @@ class SetlistItemsCompanion extends UpdateCompanion<SetlistItem> {
     this.extraJson = const Value.absent(),
     this.versionId = const Value.absent(),
     this.label = const Value.absent(),
+    this.kind = const Value.absent(),
     this.position = const Value.absent(),
     this.keyOverride = const Value.absent(),
     this.durationSeconds = const Value.absent(),
@@ -22492,6 +22630,7 @@ class SetlistItemsCompanion extends UpdateCompanion<SetlistItem> {
     this.extraJson = const Value.absent(),
     this.versionId = const Value.absent(),
     this.label = const Value.absent(),
+    this.kind = const Value.absent(),
     this.position = const Value.absent(),
     this.keyOverride = const Value.absent(),
     this.durationSeconds = const Value.absent(),
@@ -22515,6 +22654,7 @@ class SetlistItemsCompanion extends UpdateCompanion<SetlistItem> {
     Expression<String>? extraJson,
     Expression<String>? versionId,
     Expression<String>? label,
+    Expression<String>? kind,
     Expression<int>? position,
     Expression<String>? keyOverride,
     Expression<int>? durationSeconds,
@@ -22537,6 +22677,7 @@ class SetlistItemsCompanion extends UpdateCompanion<SetlistItem> {
       if (extraJson != null) 'extra_json': extraJson,
       if (versionId != null) 'version_id': versionId,
       if (label != null) 'label': label,
+      if (kind != null) 'kind': kind,
       if (position != null) 'position': position,
       if (keyOverride != null) 'key_override': keyOverride,
       if (durationSeconds != null) 'duration_seconds': durationSeconds,
@@ -22561,6 +22702,7 @@ class SetlistItemsCompanion extends UpdateCompanion<SetlistItem> {
     Value<String?>? extraJson,
     Value<String?>? versionId,
     Value<String?>? label,
+    Value<String?>? kind,
     Value<int>? position,
     Value<String?>? keyOverride,
     Value<int?>? durationSeconds,
@@ -22583,6 +22725,7 @@ class SetlistItemsCompanion extends UpdateCompanion<SetlistItem> {
       extraJson: extraJson ?? this.extraJson,
       versionId: versionId ?? this.versionId,
       label: label ?? this.label,
+      kind: kind ?? this.kind,
       position: position ?? this.position,
       keyOverride: keyOverride ?? this.keyOverride,
       durationSeconds: durationSeconds ?? this.durationSeconds,
@@ -22639,6 +22782,9 @@ class SetlistItemsCompanion extends UpdateCompanion<SetlistItem> {
     if (label.present) {
       map['label'] = Variable<String>(label.value);
     }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
     if (position.present) {
       map['position'] = Variable<int>(position.value);
     }
@@ -22675,6 +22821,7 @@ class SetlistItemsCompanion extends UpdateCompanion<SetlistItem> {
           ..write('extraJson: $extraJson, ')
           ..write('versionId: $versionId, ')
           ..write('label: $label, ')
+          ..write('kind: $kind, ')
           ..write('position: $position, ')
           ..write('keyOverride: $keyOverride, ')
           ..write('durationSeconds: $durationSeconds, ')
@@ -29471,6 +29618,17 @@ class $PracticePlanItemsTable extends PracticePlanItems
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _tempoBpmMeta = const VerificationMeta(
+    'tempoBpm',
+  );
+  @override
+  late final GeneratedColumn<int> tempoBpm = GeneratedColumn<int>(
+    'tempo_bpm',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     originInstance,
@@ -29488,6 +29646,7 @@ class $PracticePlanItemsTable extends PracticePlanItems
     suggestedMinutes,
     position,
     done,
+    tempoBpm,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -29601,6 +29760,12 @@ class $PracticePlanItemsTable extends PracticePlanItems
         done.isAcceptableOrUnknown(data['done']!, _doneMeta),
       );
     }
+    if (data.containsKey('tempo_bpm')) {
+      context.handle(
+        _tempoBpmMeta,
+        tempoBpm.isAcceptableOrUnknown(data['tempo_bpm']!, _tempoBpmMeta),
+      );
+    }
     return context;
   }
 
@@ -29670,6 +29835,10 @@ class $PracticePlanItemsTable extends PracticePlanItems
         DriftSqlType.bool,
         data['${effectivePrefix}done'],
       )!,
+      tempoBpm: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}tempo_bpm'],
+      ),
     );
   }
 
@@ -29696,6 +29865,9 @@ class PracticePlanItem extends DataClass
   final int? suggestedMinutes;
   final int position;
   final bool done;
+
+  /// The tempo to reach; null = the song's.
+  final int? tempoBpm;
   const PracticePlanItem({
     this.originInstance,
     this.userId,
@@ -29712,6 +29884,7 @@ class PracticePlanItem extends DataClass
     this.suggestedMinutes,
     required this.position,
     required this.done,
+    this.tempoBpm,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -29749,6 +29922,9 @@ class PracticePlanItem extends DataClass
     }
     map['position'] = Variable<int>(position);
     map['done'] = Variable<bool>(done);
+    if (!nullToAbsent || tempoBpm != null) {
+      map['tempo_bpm'] = Variable<int>(tempoBpm);
+    }
     return map;
   }
 
@@ -29787,6 +29963,9 @@ class PracticePlanItem extends DataClass
           : Value(suggestedMinutes),
       position: Value(position),
       done: Value(done),
+      tempoBpm: tempoBpm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(tempoBpm),
     );
   }
 
@@ -29811,6 +29990,7 @@ class PracticePlanItem extends DataClass
       suggestedMinutes: serializer.fromJson<int?>(json['suggestedMinutes']),
       position: serializer.fromJson<int>(json['position']),
       done: serializer.fromJson<bool>(json['done']),
+      tempoBpm: serializer.fromJson<int?>(json['tempoBpm']),
     );
   }
   @override
@@ -29832,6 +30012,7 @@ class PracticePlanItem extends DataClass
       'suggestedMinutes': serializer.toJson<int?>(suggestedMinutes),
       'position': serializer.toJson<int>(position),
       'done': serializer.toJson<bool>(done),
+      'tempoBpm': serializer.toJson<int?>(tempoBpm),
     };
   }
 
@@ -29851,6 +30032,7 @@ class PracticePlanItem extends DataClass
     Value<int?> suggestedMinutes = const Value.absent(),
     int? position,
     bool? done,
+    Value<int?> tempoBpm = const Value.absent(),
   }) => PracticePlanItem(
     originInstance: originInstance.present
         ? originInstance.value
@@ -29871,6 +30053,7 @@ class PracticePlanItem extends DataClass
         : this.suggestedMinutes,
     position: position ?? this.position,
     done: done ?? this.done,
+    tempoBpm: tempoBpm.present ? tempoBpm.value : this.tempoBpm,
   );
   PracticePlanItem copyWithCompanion(PracticePlanItemsCompanion data) {
     return PracticePlanItem(
@@ -29895,6 +30078,7 @@ class PracticePlanItem extends DataClass
           : this.suggestedMinutes,
       position: data.position.present ? data.position.value : this.position,
       done: data.done.present ? data.done.value : this.done,
+      tempoBpm: data.tempoBpm.present ? data.tempoBpm.value : this.tempoBpm,
     );
   }
 
@@ -29915,7 +30099,8 @@ class PracticePlanItem extends DataClass
           ..write('focus: $focus, ')
           ..write('suggestedMinutes: $suggestedMinutes, ')
           ..write('position: $position, ')
-          ..write('done: $done')
+          ..write('done: $done, ')
+          ..write('tempoBpm: $tempoBpm')
           ..write(')'))
         .toString();
   }
@@ -29937,6 +30122,7 @@ class PracticePlanItem extends DataClass
     suggestedMinutes,
     position,
     done,
+    tempoBpm,
   );
   @override
   bool operator ==(Object other) =>
@@ -29956,7 +30142,8 @@ class PracticePlanItem extends DataClass
           other.focus == this.focus &&
           other.suggestedMinutes == this.suggestedMinutes &&
           other.position == this.position &&
-          other.done == this.done);
+          other.done == this.done &&
+          other.tempoBpm == this.tempoBpm);
 }
 
 class PracticePlanItemsCompanion extends UpdateCompanion<PracticePlanItem> {
@@ -29975,6 +30162,7 @@ class PracticePlanItemsCompanion extends UpdateCompanion<PracticePlanItem> {
   final Value<int?> suggestedMinutes;
   final Value<int> position;
   final Value<bool> done;
+  final Value<int?> tempoBpm;
   final Value<int> rowid;
   const PracticePlanItemsCompanion({
     this.originInstance = const Value.absent(),
@@ -29992,6 +30180,7 @@ class PracticePlanItemsCompanion extends UpdateCompanion<PracticePlanItem> {
     this.suggestedMinutes = const Value.absent(),
     this.position = const Value.absent(),
     this.done = const Value.absent(),
+    this.tempoBpm = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PracticePlanItemsCompanion.insert({
@@ -30010,6 +30199,7 @@ class PracticePlanItemsCompanion extends UpdateCompanion<PracticePlanItem> {
     this.suggestedMinutes = const Value.absent(),
     this.position = const Value.absent(),
     this.done = const Value.absent(),
+    this.tempoBpm = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        planId = Value(planId);
@@ -30029,6 +30219,7 @@ class PracticePlanItemsCompanion extends UpdateCompanion<PracticePlanItem> {
     Expression<int>? suggestedMinutes,
     Expression<int>? position,
     Expression<bool>? done,
+    Expression<int>? tempoBpm,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -30047,6 +30238,7 @@ class PracticePlanItemsCompanion extends UpdateCompanion<PracticePlanItem> {
       if (suggestedMinutes != null) 'suggested_minutes': suggestedMinutes,
       if (position != null) 'position': position,
       if (done != null) 'done': done,
+      if (tempoBpm != null) 'tempo_bpm': tempoBpm,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -30067,6 +30259,7 @@ class PracticePlanItemsCompanion extends UpdateCompanion<PracticePlanItem> {
     Value<int?>? suggestedMinutes,
     Value<int>? position,
     Value<bool>? done,
+    Value<int?>? tempoBpm,
     Value<int>? rowid,
   }) {
     return PracticePlanItemsCompanion(
@@ -30085,6 +30278,7 @@ class PracticePlanItemsCompanion extends UpdateCompanion<PracticePlanItem> {
       suggestedMinutes: suggestedMinutes ?? this.suggestedMinutes,
       position: position ?? this.position,
       done: done ?? this.done,
+      tempoBpm: tempoBpm ?? this.tempoBpm,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -30137,6 +30331,9 @@ class PracticePlanItemsCompanion extends UpdateCompanion<PracticePlanItem> {
     if (done.present) {
       map['done'] = Variable<bool>(done.value);
     }
+    if (tempoBpm.present) {
+      map['tempo_bpm'] = Variable<int>(tempoBpm.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -30161,6 +30358,7 @@ class PracticePlanItemsCompanion extends UpdateCompanion<PracticePlanItem> {
           ..write('suggestedMinutes: $suggestedMinutes, ')
           ..write('position: $position, ')
           ..write('done: $done, ')
+          ..write('tempoBpm: $tempoBpm, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -40296,6 +40494,8 @@ typedef $$SetlistsTableCreateCompanionBuilder =
       required String name,
       Value<DateTime?> gigDate,
       Value<String?> venue,
+      Value<bool> archived,
+      Value<bool> pinned,
       Value<int> rowid,
     });
 typedef $$SetlistsTableUpdateCompanionBuilder =
@@ -40320,6 +40520,8 @@ typedef $$SetlistsTableUpdateCompanionBuilder =
       Value<String> name,
       Value<DateTime?> gigDate,
       Value<String?> venue,
+      Value<bool> archived,
+      Value<bool> pinned,
       Value<int> rowid,
     });
 
@@ -40429,6 +40631,16 @@ class $$SetlistsTableFilterComposer
 
   ColumnFilters<String> get venue => $composableBuilder(
     column: $table.venue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get archived => $composableBuilder(
+    column: $table.archived,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pinned => $composableBuilder(
+    column: $table.pinned,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -40541,6 +40753,16 @@ class $$SetlistsTableOrderingComposer
     column: $table.venue,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get archived => $composableBuilder(
+    column: $table.archived,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get pinned => $composableBuilder(
+    column: $table.pinned,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SetlistsTableAnnotationComposer
@@ -40619,6 +40841,12 @@ class $$SetlistsTableAnnotationComposer
 
   GeneratedColumn<String> get venue =>
       $composableBuilder(column: $table.venue, builder: (column) => column);
+
+  GeneratedColumn<bool> get archived =>
+      $composableBuilder(column: $table.archived, builder: (column) => column);
+
+  GeneratedColumn<bool> get pinned =>
+      $composableBuilder(column: $table.pinned, builder: (column) => column);
 }
 
 class $$SetlistsTableTableManager
@@ -40669,6 +40897,8 @@ class $$SetlistsTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<DateTime?> gigDate = const Value.absent(),
                 Value<String?> venue = const Value.absent(),
+                Value<bool> archived = const Value.absent(),
+                Value<bool> pinned = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SetlistsCompanion(
                 originInstance: originInstance,
@@ -40691,6 +40921,8 @@ class $$SetlistsTableTableManager
                 name: name,
                 gigDate: gigDate,
                 venue: venue,
+                archived: archived,
+                pinned: pinned,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -40715,6 +40947,8 @@ class $$SetlistsTableTableManager
                 required String name,
                 Value<DateTime?> gigDate = const Value.absent(),
                 Value<String?> venue = const Value.absent(),
+                Value<bool> archived = const Value.absent(),
+                Value<bool> pinned = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SetlistsCompanion.insert(
                 originInstance: originInstance,
@@ -40737,6 +40971,8 @@ class $$SetlistsTableTableManager
                 name: name,
                 gigDate: gigDate,
                 venue: venue,
+                archived: archived,
+                pinned: pinned,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -40778,6 +41014,7 @@ typedef $$SetlistItemsTableCreateCompanionBuilder =
       Value<String?> extraJson,
       Value<String?> versionId,
       Value<String?> label,
+      Value<String?> kind,
       Value<int> position,
       Value<String?> keyOverride,
       Value<int?> durationSeconds,
@@ -40801,6 +41038,7 @@ typedef $$SetlistItemsTableUpdateCompanionBuilder =
       Value<String?> extraJson,
       Value<String?> versionId,
       Value<String?> label,
+      Value<String?> kind,
       Value<int> position,
       Value<String?> keyOverride,
       Value<int?> durationSeconds,
@@ -40889,6 +41127,11 @@ class $$SetlistItemsTableFilterComposer
 
   ColumnFilters<String> get label => $composableBuilder(
     column: $table.label,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -40997,6 +41240,11 @@ class $$SetlistItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get position => $composableBuilder(
     column: $table.position,
     builder: (column) => ColumnOrderings(column),
@@ -41078,6 +41326,9 @@ class $$SetlistItemsTableAnnotationComposer
   GeneratedColumn<String> get label =>
       $composableBuilder(column: $table.label, builder: (column) => column);
 
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
   GeneratedColumn<int> get position =>
       $composableBuilder(column: $table.position, builder: (column) => column);
 
@@ -41141,6 +41392,7 @@ class $$SetlistItemsTableTableManager
                 Value<String?> extraJson = const Value.absent(),
                 Value<String?> versionId = const Value.absent(),
                 Value<String?> label = const Value.absent(),
+                Value<String?> kind = const Value.absent(),
                 Value<int> position = const Value.absent(),
                 Value<String?> keyOverride = const Value.absent(),
                 Value<int?> durationSeconds = const Value.absent(),
@@ -41162,6 +41414,7 @@ class $$SetlistItemsTableTableManager
                 extraJson: extraJson,
                 versionId: versionId,
                 label: label,
+                kind: kind,
                 position: position,
                 keyOverride: keyOverride,
                 durationSeconds: durationSeconds,
@@ -41185,6 +41438,7 @@ class $$SetlistItemsTableTableManager
                 Value<String?> extraJson = const Value.absent(),
                 Value<String?> versionId = const Value.absent(),
                 Value<String?> label = const Value.absent(),
+                Value<String?> kind = const Value.absent(),
                 Value<int> position = const Value.absent(),
                 Value<String?> keyOverride = const Value.absent(),
                 Value<int?> durationSeconds = const Value.absent(),
@@ -41206,6 +41460,7 @@ class $$SetlistItemsTableTableManager
                 extraJson: extraJson,
                 versionId: versionId,
                 label: label,
+                kind: kind,
                 position: position,
                 keyOverride: keyOverride,
                 durationSeconds: durationSeconds,
@@ -44338,6 +44593,7 @@ typedef $$PracticePlanItemsTableCreateCompanionBuilder =
       Value<int?> suggestedMinutes,
       Value<int> position,
       Value<bool> done,
+      Value<int?> tempoBpm,
       Value<int> rowid,
     });
 typedef $$PracticePlanItemsTableUpdateCompanionBuilder =
@@ -44357,6 +44613,7 @@ typedef $$PracticePlanItemsTableUpdateCompanionBuilder =
       Value<int?> suggestedMinutes,
       Value<int> position,
       Value<bool> done,
+      Value<int?> tempoBpm,
       Value<int> rowid,
     });
 
@@ -44441,6 +44698,11 @@ class $$PracticePlanItemsTableFilterComposer
 
   ColumnFilters<bool> get done => $composableBuilder(
     column: $table.done,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get tempoBpm => $composableBuilder(
+    column: $table.tempoBpm,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -44528,6 +44790,11 @@ class $$PracticePlanItemsTableOrderingComposer
     column: $table.done,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get tempoBpm => $composableBuilder(
+    column: $table.tempoBpm,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PracticePlanItemsTableAnnotationComposer
@@ -44589,6 +44856,9 @@ class $$PracticePlanItemsTableAnnotationComposer
 
   GeneratedColumn<bool> get done =>
       $composableBuilder(column: $table.done, builder: (column) => column);
+
+  GeneratedColumn<int> get tempoBpm =>
+      $composableBuilder(column: $table.tempoBpm, builder: (column) => column);
 }
 
 class $$PracticePlanItemsTableTableManager
@@ -44646,6 +44916,7 @@ class $$PracticePlanItemsTableTableManager
                 Value<int?> suggestedMinutes = const Value.absent(),
                 Value<int> position = const Value.absent(),
                 Value<bool> done = const Value.absent(),
+                Value<int?> tempoBpm = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PracticePlanItemsCompanion(
                 originInstance: originInstance,
@@ -44663,6 +44934,7 @@ class $$PracticePlanItemsTableTableManager
                 suggestedMinutes: suggestedMinutes,
                 position: position,
                 done: done,
+                tempoBpm: tempoBpm,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -44682,6 +44954,7 @@ class $$PracticePlanItemsTableTableManager
                 Value<int?> suggestedMinutes = const Value.absent(),
                 Value<int> position = const Value.absent(),
                 Value<bool> done = const Value.absent(),
+                Value<int?> tempoBpm = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PracticePlanItemsCompanion.insert(
                 originInstance: originInstance,
@@ -44699,6 +44972,7 @@ class $$PracticePlanItemsTableTableManager
                 suggestedMinutes: suggestedMinutes,
                 position: position,
                 done: done,
+                tempoBpm: tempoBpm,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

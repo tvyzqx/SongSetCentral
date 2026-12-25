@@ -56,7 +56,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? openConnection());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -85,6 +85,14 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(songParts);
           }
           if (from <= 3) await _upgradeTo4(m);
+          if (from <= 4) {
+            // v5: archived and pinned sets, breaks and announcements told
+            // apart, an own target tempo on the practice list.
+            await m.addColumn(setlists, setlists.archived);
+            await m.addColumn(setlists, setlists.pinned);
+            await m.addColumn(setlistItems, setlistItems.kind);
+            await m.addColumn(practicePlanItems, practicePlanItems.tempoBpm);
+          }
         },
       );
 

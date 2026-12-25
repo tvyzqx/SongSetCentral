@@ -758,6 +758,7 @@ class SyncEngine {
             name: text(fields['name']),
             gigDate: Value(parseServerDate(fields['gig_date'])),
             venue: Value(textOrNull(fields['venue'])),
+            archived: Value(fields['archived'] == true),
             serverId: Value(serverId),
             remoteId: Value(remote),
             revision: Value(revisionOf(r)),
@@ -770,6 +771,11 @@ class SyncEngine {
     }
     if (revisionOf(r) < row.revision) return;
     final base = row.revision == notOnServer ? null : decodeJsonMap(row.baseJson);
+    // Not known there: the archive is this device's own.
+    if (!fields.containsKey('archived')) {
+      fields['archived'] = row.archived;
+      base?['archived'] = row.archived;
+    }
     if (row.deleted) {
       if (base != null && changedFields(fields, base).isNotEmpty) {
         await _notice(SyncNotice.deletionUndone, {'name': row.name});
@@ -787,6 +793,7 @@ class SyncEngine {
         name: Value(text(merge.local['name'])),
         gigDate: Value(parseServerDate(merge.local['gig_date'])),
         venue: Value(textOrNull(merge.local['venue'])),
+        archived: Value(merge.local['archived'] == true),
         revision: Value(revisionOf(r)),
         baseJson: Value(jsonEncode(merge.base)),
         conflictJson: Value(open.isEmpty ? null : jsonEncode(open)),
@@ -1420,6 +1427,7 @@ class SyncEngine {
             name: Value(text(base['name'])),
             gigDate: Value(parseServerDate(base['gig_date'])),
             venue: Value(textOrNull(base['venue'])),
+            archived: Value(base['archived'] == true),
             deleted: const Value(false),
             dirty: const Value(false),
           ),

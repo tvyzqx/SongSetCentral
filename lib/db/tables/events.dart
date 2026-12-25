@@ -49,6 +49,12 @@ class Setlists extends Table with SyncColumns, RemoteColumns {
   DateTimeColumn get gigDate => dateTime().nullable()();
   TextColumn get venue => text().nullable()();
 
+  /// Out of the lists, for the whole group; part of the set on the server.
+  BoolColumn get archived => boolean().withDefault(const Constant(false))();
+
+  /// On top of the lists, for the person on this device only.
+  BoolColumn get pinned => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -66,6 +72,9 @@ class SetlistItems extends Table with SyncColumns {
   TextColumn get extraJson => text().nullable()();
   TextColumn get versionId => text().nullable()();
   TextColumn get label => text().nullable()(); // for non-song items (break, talk)
+
+  /// What an entry without a song is: pause|talk; null = older data.
+  TextColumn get kind => text().nullable()();
   IntColumn get position => integer().withDefault(const Constant(0))();
   TextColumn get keyOverride => text().nullable()();
   IntColumn get durationSeconds => integer().nullable()();

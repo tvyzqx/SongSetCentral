@@ -451,7 +451,11 @@ class _SetlistsCard extends ConsumerWidget {
 
   Future<void> _attach(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
-    final all = await ref.read(setlistRepositoryProvider).watchSetlists().first;
+    final all = [
+      for (final s
+          in await ref.read(setlistRepositoryProvider).watchSetlists().first)
+        if (!s.archived) s,
+    ];
     // Only setlists not already tied to an event can be attached.
     final available = all.where((s) => s.eventId == null).toList();
     if (!context.mounted) return;

@@ -5635,6 +5635,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Timed'**
   String get stageScrollTimed;
+
+  /// No description provided for @setlistsArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get setlistsArchive;
+
+  /// No description provided for @setlistArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get setlistArchived;
+
+  /// No description provided for @setlistPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get setlistPinned;
+
+  /// No description provided for @setlistPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin'**
+  String get setlistPin;
+
+  /// No description provided for @setlistUnpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get setlistUnpin;
+
+  /// No description provided for @setlistArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get setlistArchive;
+
+  /// No description provided for @setlistUnarchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out of the archive'**
+  String get setlistUnarchive;
+
+  /// No description provided for @setlistArchivedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is in the archive.'**
+  String setlistArchivedNote(String name);
+
+  /// No description provided for @setlistArchivedGroupNote.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is in the archive for the whole group.'**
+  String setlistArchivedGroupNote(String name);
 }
 
 class _AppLocalizationsDelegate

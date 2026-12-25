@@ -15,8 +15,8 @@ import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
-/// Which sets are shown, by their date.
-enum _Period { all, coming, past }
+/// Which sets are shown: by their date, or those in the archive.
+enum _Period { all, coming, past, archive }
 
 /// Lists the sets, with a search and a filter by date. Opening one shows its
 /// running order.
@@ -33,8 +33,9 @@ class _SetlistsScreenState extends ConsumerState<SetlistsScreen> {
 
   bool _shown(Setlist s, DateTime today) =>
       s.name.toLowerCase().contains(_query) &&
+      s.archived == (_period == _Period.archive) &&
       switch (_period) {
-        _Period.all => true,
+        _Period.all || _Period.archive => true,
         _Period.coming => s.gigDate != null && !s.gigDate!.isBefore(today),
         _Period.past => s.gigDate != null && s.gigDate!.isBefore(today),
       };
@@ -69,6 +70,11 @@ class _SetlistsScreenState extends ConsumerState<SetlistsScreen> {
                   onAction: () => _create(context, ref),
                 );
               }
+              // The last one was taken out of the archive.
+              final archive = setlists.any((s) => s.archived);
+              if (!archive && _period == _Period.archive) {
+                _period = _Period.all;
+              }
               final shown = [
                 for (final s in setlists)
                   if (_shown(s, today)) s,
@@ -93,12 +99,14 @@ class _SetlistsScreenState extends ConsumerState<SetlistsScreen> {
                         WrappingChoice<_Period>(
                           segments: [
                             for (final p in _Period.values)
+                              if (p != _Period.archive || archive)
                               ButtonSegment(
                                 value: p,
                                 label: Text(switch (p) {
                                   _Period.all => l10n.collectionAll,
                                   _Period.coming => l10n.setlistsComing,
                                   _Period.past => l10n.setlistsPast,
+                                  _Period.archive => l10n.setlistsArchive,
                                 }),
                               ),
                           ],
@@ -208,10 +216,11 @@ class SetlistTile extends ConsumerWidget {
         DateFormat.yMMMd(Localizations.localeOf(context).toString())
             .format(date),
       ?group?.name,
+      if (setlist.archived) l10n.setlistArchived,
     ].join(' · ');
 
     return StudioRow(
-      icon: LucideIcons.listMusic,
+      icon: setlist.archived ? LucideIcons.archive : LucideIcons.listMusic,
       title: setlist.name,
       subtitle: info,
       subtitleIcon: date == null ? null : LucideIcons.calendar,
@@ -219,6 +228,14 @@ class SetlistTile extends ConsumerWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (setlist.pinned)
+            Padding(
+              padding: const EdgeInsets.only(right: AppTokens.space8),
+              child: Icon(Icons.push_pin,
+                  size: 16,
+                  semanticLabel: l10n.setlistPinned,
+                  color: Theme.of(context).colorScheme.tertiary),
+            ),
           Text(l10n.setlistSongCount(count),
               style: Theme.of(context).textTheme.bodySmall),
           if (setlist.conflictJson != null || setlist.syncError != null)
@@ -227,11 +244,13 @@ class SetlistTile extends ConsumerWidget {
               child: Icon(LucideIcons.alertTriangle,
                   size: 18, color: context.palette.warning),
             ),
-          if (editable)
-            PopupMenuButton<VoidCallback>(
-              tooltip: l10n.menuMore,
-              onSelected: (run) => run(),
-              itemBuilder: (_) => [
+          PopupMenuButton<VoidCallback>(
+            tooltip: l10n.menuMore,
+            onSelected: (run) => run(),
+            itemBuilder: (_) => [
+              ...setlistKeepingItems(context, ref, setlist,
+                  editable: editable),
+              if (editable) ...[
                 menuItem(() async {
                   final name =
                       await _promptName(context, initial: setlist.name);
@@ -244,9 +263,8 @@ class SetlistTile extends ConsumerWidget {
                 menuItem(() => _confirmDelete(context, ref),
                     LucideIcons.trash2, l10n.setlistDelete),
               ],
-            )
-          else
-            const Icon(LucideIcons.chevronRight, size: 18),
+            ],
+          ),
         ],
       ),
     );
@@ -275,6 +293,44 @@ class SetlistTile extends ConsumerWidget {
       await ref.read(setlistRepositoryProvider).deleteSetlist(setlist.id);
     }
   }
+}
+
+/// Pinning, which is everyone's own matter, and the archive, which is the
+/// group's and needs the right to change the set.
+List<PopupMenuEntry<VoidCallback>> setlistKeepingItems(
+  BuildContext context,
+  WidgetRef ref,
+  Setlist setlist, {
+  required bool editable,
+}) {
+  final l10n = context.l10n;
+  final repo = ref.read(setlistRepositoryProvider);
+  final messenger = ScaffoldMessenger.of(context);
+  return [
+    menuItem(
+      () => repo.setPinned(setlist.id, !setlist.pinned),
+      setlist.pinned ? Icons.push_pin : Icons.push_pin_outlined,
+      setlist.pinned ? l10n.setlistUnpin : l10n.setlistPin,
+    ),
+    if (editable)
+      menuItem(
+        () async {
+          await repo.setArchived(setlist.id, !setlist.archived);
+          if (setlist.archived) return;
+          messenger.showSnackBar(SnackBar(
+            content: Text(setlist.serverId == null
+                ? l10n.setlistArchivedNote(setlist.name)
+                : l10n.setlistArchivedGroupNote(setlist.name)),
+            action: SnackBarAction(
+              label: l10n.undo,
+              onPressed: () => repo.setArchived(setlist.id, false),
+            ),
+          ));
+        },
+        setlist.archived ? LucideIcons.archiveRestore : LucideIcons.archive,
+        setlist.archived ? l10n.setlistUnarchive : l10n.setlistArchive,
+      ),
+  ];
 }
 
 /// Shared name prompt for create/rename.

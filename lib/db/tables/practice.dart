@@ -56,6 +56,9 @@ class PracticePlanItems extends Table with SyncColumns {
   IntColumn get position => integer().withDefault(const Constant(0))();
   BoolColumn get done => boolean().withDefault(const Constant(false))();
 
+  /// The tempo to reach; null = the song's.
+  IntColumn get tempoBpm => integer().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }

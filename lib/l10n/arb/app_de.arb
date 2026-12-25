@@ -1082,5 +1082,14 @@
   "unsavedDiscard": "Verwerfen",
   "unsavedStay": "Weiter bearbeiten",
   "stageScrollSpeed": "Tempo",
-  "stageScrollTimed": "Dauer"
+  "stageScrollTimed": "Dauer",
+  "setlistsArchive": "Archiv",
+  "setlistArchived": "Archiviert",
+  "setlistPinned": "Angepinnt",
+  "setlistPin": "Anpinnen",
+  "setlistUnpin": "Nicht mehr anpinnen",
+  "setlistArchive": "Archivieren",
+  "setlistUnarchive": "Aus dem Archiv holen",
+  "setlistArchivedNote": "„{name}“ liegt im Archiv.",
+  "setlistArchivedGroupNote": "„{name}“ liegt für die ganze Gruppe im Archiv."
 }

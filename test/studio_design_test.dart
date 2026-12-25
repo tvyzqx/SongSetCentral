@@ -248,8 +248,12 @@ void main() {
     });
 
     test('the current set is the next dated one, else the last changed', () {
-      Setlist set(String id, {DateTime? gig, int changed = 0}) => Setlist(
+      Setlist set(String id,
+              {DateTime? gig, int changed = 0, bool pinned = false}) =>
+          Setlist(
             id: id,
+            archived: false,
+            pinned: pinned,
             workspaceId: 'local',
             name: id,
             gigDate: gig,
@@ -265,6 +269,9 @@ void main() {
       final none = set('none', changed: 5);
       expect(currentSetlist([later, past, today, none], now)?.id, 'today');
       expect(currentSetlist([past, none], now)?.id, 'past');
+      final pinned = set('pinned', pinned: true);
+      expect(currentSetlist([past, none, pinned], now)?.id, 'pinned');
+      expect(currentSetlist([later, pinned], now)?.id, 'later');
       expect(currentSetlist(const [], now), isNull);
     });
   });

@@ -197,8 +197,7 @@ class _GroupSets extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sets = [
-      for (final s
-          in ref.watch(setlistsStreamProvider).value ?? const <Setlist>[])
+      for (final s in ref.watch(activeSetlistsProvider))
         if (s.workspaceId == group.id) s,
     ];
     if (sets.isEmpty) {

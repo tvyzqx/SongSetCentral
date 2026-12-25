@@ -82,7 +82,7 @@ List<Setlist> setlistsForSong(WidgetRef ref, Song song) {
       g.id,
   };
   return [
-    for (final s in ref.read(setlistsStreamProvider).value ?? const <Setlist>[])
+    for (final s in ref.read(activeSetlistsProvider))
       if (s.serverId == null ||
           (planned.contains(s.workspaceId) && seen.contains(s.workspaceId)))
         s,

@@ -3133,4 +3133,35 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get stageScrollTimed => 'Dauer';
+
+  @override
+  String get setlistsArchive => 'Archiv';
+
+  @override
+  String get setlistArchived => 'Archiviert';
+
+  @override
+  String get setlistPinned => 'Angepinnt';
+
+  @override
+  String get setlistPin => 'Anpinnen';
+
+  @override
+  String get setlistUnpin => 'Nicht mehr anpinnen';
+
+  @override
+  String get setlistArchive => 'Archivieren';
+
+  @override
+  String get setlistUnarchive => 'Aus dem Archiv holen';
+
+  @override
+  String setlistArchivedNote(String name) {
+    return '„$name“ liegt im Archiv.';
+  }
+
+  @override
+  String setlistArchivedGroupNote(String name) {
+    return '„$name“ liegt für die ganze Gruppe im Archiv.';
+  }
 }

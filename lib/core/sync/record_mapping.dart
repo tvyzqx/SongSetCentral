@@ -188,6 +188,8 @@ Fields setlistFields(Map<String, Object?> r) => {
       'gig_date': serverDate(parseServerDate(r['gig_date'])),
       'venue': text(r['venue']),
       'items': _json(r['items']) ?? const [],
+      // A server of an earlier version does not have it.
+      if (r.containsKey('archived')) 'archived': r['archived'] == true,
     };
 
 /// [remoteVersion] gives the server's id of a version on this device.
@@ -201,6 +203,7 @@ Fields setlistFieldsOf(
       'gig_date': serverDate(s.gigDate),
       'venue': s.venue,
       'items': [for (final i in items) setlistItemJson(i, remoteVersion)],
+      'archived': s.archived,
     };
 
 const _itemKeys = {'id', 'type', 'song', 'version', 'key', 'note', 'label', 'duration'};

@@ -68,11 +68,13 @@ class SetlistBuilderScreen extends ConsumerWidget {
               tooltip: l10n.setlistDate,
               onPressed: () => _editDate(context, ref, setlist),
             ),
-          if (setlist != null && (filled || editable))
+          if (setlist != null)
             PopupMenuButton<VoidCallback>(
               tooltip: l10n.menuMore,
               onSelected: (run) => run(),
               itemBuilder: (_) => [
+                ...setlistKeepingItems(context, ref, setlist,
+                    editable: editable),
                 if (editable)
                   menuItem(() async {
                     final name =
@@ -760,6 +762,8 @@ class _Overview extends StatelessWidget {
                       .format(date),
                 ),
               if (venue.isNotEmpty) fact(LucideIcons.mapPin, venue),
+              if (setlist?.archived ?? false)
+                fact(LucideIcons.archive, l10n.setlistArchived),
               if (seconds != null)
                 fact(LucideIcons.clock,
                     l10n.setlistLength(formatTimerClock(seconds!))),

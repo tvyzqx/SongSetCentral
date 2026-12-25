@@ -4,7 +4,7 @@ import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 
 /// The set shown on Home: the next one that is dated today or later; without
-/// such a date the one changed last.
+/// such a date the one changed last, a pinned one first.
 Setlist? currentSetlist(List<Setlist> sets, DateTime now) {
   final today = DateTime(now.year, now.month, now.day);
   final coming = [
@@ -12,12 +12,13 @@ Setlist? currentSetlist(List<Setlist> sets, DateTime now) {
       if (s.gigDate != null && !s.gigDate!.isBefore(today)) s,
   ]..sort((a, b) => a.gigDate!.compareTo(b.gigDate!));
   if (coming.isNotEmpty) return coming.first;
-  final changed = [...sets]..sort((a, b) =>
+  final pinned = [for (final s in sets) if (s.pinned) s];
+  final changed = [...pinned.isEmpty ? sets : pinned]..sort((a, b) =>
       (b.updatedAt ?? DateTime(0)).compareTo(a.updatedAt ?? DateTime(0)));
   return changed.firstOrNull;
 }
 
 final currentSetlistProvider = Provider<Setlist?>((ref) => currentSetlist(
-      ref.watch(setlistsStreamProvider).value ?? const [],
+      ref.watch(activeSetlistsProvider),
       DateTime.now(),
     ));

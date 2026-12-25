@@ -72,4 +72,63 @@ void main() {
     expect(find.text('Summer Gig'), findsOneWidget);
     await settle(tester);
   });
+
+  Future<void> choose(WidgetTester tester, String set, String entry) async {
+    await tester.tap(find.descendant(
+        of: find.widgetWithText(SetlistTile, set),
+        matching: find.byTooltip('More actions')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(entry).last);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a pinned set comes first', (tester) async {
+    final repo = SetlistRepository(db);
+    await repo.createSetlist(name: 'A');
+    await repo.createSetlist(name: 'B');
+    await tester.pumpWidget(harness(db, prefs, const SetlistsScreen()));
+    await tester.pumpAndSettle();
+    await choose(tester, 'B', 'Pin');
+    expect(tester.getTopLeft(find.text('B')).dy,
+        lessThan(tester.getTopLeft(find.text('A')).dy));
+    await choose(tester, 'B', 'Unpin');
+    expect(tester.getTopLeft(find.text('B')).dy,
+        greaterThan(tester.getTopLeft(find.text('A')).dy));
+    await settle(tester);
+  });
+
+  testWidgets('an archived set is only in the archive, and comes back',
+      (tester) async {
+    final repo = SetlistRepository(db);
+    await repo.createSetlist(name: 'A');
+    await repo.createSetlist(name: 'B');
+    await tester.pumpWidget(harness(db, prefs, const SetlistsScreen()));
+    await tester.pumpAndSettle();
+    expect(find.text('Archive'), findsNothing);
+    await choose(tester, 'B', 'Archive');
+    expect(find.text('B'), findsNothing);
+    expect(find.text('“B” is in the archive.'), findsOneWidget);
+    await tester.tap(find.text('Archive'));
+    await tester.pumpAndSettle();
+    expect(find.text('B'), findsOneWidget);
+    expect(find.text('A'), findsNothing);
+    await choose(tester, 'B', 'Take out of the archive');
+    // The archive is empty and gone; the list shows both.
+    expect(find.text('Archive'), findsNothing);
+    expect(find.text('A'), findsOneWidget);
+    expect(find.text('B'), findsOneWidget);
+    await settle(tester);
+  });
+
+  testWidgets('taking the archiving back', (tester) async {
+    final repo = SetlistRepository(db);
+    await repo.createSetlist(name: 'A');
+    await tester.pumpWidget(harness(db, prefs, const SetlistsScreen()));
+    await tester.pumpAndSettle();
+    await choose(tester, 'A', 'Archive');
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(find.text('A'), findsOneWidget);
+    await settle(tester);
+  });
 }

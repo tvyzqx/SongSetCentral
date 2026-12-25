@@ -204,6 +204,9 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
       await repo.saveVersionScore(version.id, _score!);
     } else {
       await repo.saveSongScore(widget.songId, _score!);
+      if (_view?.original.serverId != null) {
+        await repo.keepScoreAsFile(widget.songId, _score!);
+      }
     }
     setState(() => _dirty = false);
     if (mounted) {

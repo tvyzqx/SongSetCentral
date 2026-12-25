@@ -366,6 +366,17 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _scoreSourceMeta = const VerificationMeta(
+    'scoreSource',
+  );
+  @override
+  late final GeneratedColumn<String> scoreSource = GeneratedColumn<String>(
+    'score_source',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _masteryLevelMeta = const VerificationMeta(
     'masteryLevel',
   );
@@ -443,6 +454,7 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
     bodyChordPro,
     scoreDoc,
     scoreFormatVersion,
+    scoreSource,
     masteryLevel,
     isFavorite,
     isArchived,
@@ -688,6 +700,15 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
         ),
       );
     }
+    if (data.containsKey('score_source')) {
+      context.handle(
+        _scoreSourceMeta,
+        scoreSource.isAcceptableOrUnknown(
+          data['score_source']!,
+          _scoreSourceMeta,
+        ),
+      );
+    }
     if (data.containsKey('mastery_level')) {
       context.handle(
         _masteryLevelMeta,
@@ -850,6 +871,10 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
         DriftSqlType.int,
         data['${effectivePrefix}score_format_version'],
       ),
+      scoreSource: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}score_source'],
+      ),
       masteryLevel: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}mastery_level'],
@@ -918,6 +943,9 @@ class Song extends DataClass implements Insertable<Song> {
   /// chord-only songs that only carry [bodyChordPro].
   final String? scoreDoc;
   final int? scoreFormatVersion;
+
+  /// Checksum of the score file [scoreDoc] was made from (songs of a server).
+  final String? scoreSource;
   final String masteryLevel;
   final bool isFavorite;
   final bool isArchived;
@@ -955,6 +983,7 @@ class Song extends DataClass implements Insertable<Song> {
     required this.bodyChordPro,
     this.scoreDoc,
     this.scoreFormatVersion,
+    this.scoreSource,
     required this.masteryLevel,
     required this.isFavorite,
     required this.isArchived,
@@ -1049,6 +1078,9 @@ class Song extends DataClass implements Insertable<Song> {
     if (!nullToAbsent || scoreFormatVersion != null) {
       map['score_format_version'] = Variable<int>(scoreFormatVersion);
     }
+    if (!nullToAbsent || scoreSource != null) {
+      map['score_source'] = Variable<String>(scoreSource);
+    }
     map['mastery_level'] = Variable<String>(masteryLevel);
     map['is_favorite'] = Variable<bool>(isFavorite);
     map['is_archived'] = Variable<bool>(isArchived);
@@ -1142,6 +1174,9 @@ class Song extends DataClass implements Insertable<Song> {
       scoreFormatVersion: scoreFormatVersion == null && nullToAbsent
           ? const Value.absent()
           : Value(scoreFormatVersion),
+      scoreSource: scoreSource == null && nullToAbsent
+          ? const Value.absent()
+          : Value(scoreSource),
       masteryLevel: Value(masteryLevel),
       isFavorite: Value(isFavorite),
       isArchived: Value(isArchived),
@@ -1187,6 +1222,7 @@ class Song extends DataClass implements Insertable<Song> {
       bodyChordPro: serializer.fromJson<String>(json['bodyChordPro']),
       scoreDoc: serializer.fromJson<String?>(json['scoreDoc']),
       scoreFormatVersion: serializer.fromJson<int?>(json['scoreFormatVersion']),
+      scoreSource: serializer.fromJson<String?>(json['scoreSource']),
       masteryLevel: serializer.fromJson<String>(json['masteryLevel']),
       isFavorite: serializer.fromJson<bool>(json['isFavorite']),
       isArchived: serializer.fromJson<bool>(json['isArchived']),
@@ -1229,6 +1265,7 @@ class Song extends DataClass implements Insertable<Song> {
       'bodyChordPro': serializer.toJson<String>(bodyChordPro),
       'scoreDoc': serializer.toJson<String?>(scoreDoc),
       'scoreFormatVersion': serializer.toJson<int?>(scoreFormatVersion),
+      'scoreSource': serializer.toJson<String?>(scoreSource),
       'masteryLevel': serializer.toJson<String>(masteryLevel),
       'isFavorite': serializer.toJson<bool>(isFavorite),
       'isArchived': serializer.toJson<bool>(isArchived),
@@ -1269,6 +1306,7 @@ class Song extends DataClass implements Insertable<Song> {
     String? bodyChordPro,
     Value<String?> scoreDoc = const Value.absent(),
     Value<int?> scoreFormatVersion = const Value.absent(),
+    Value<String?> scoreSource = const Value.absent(),
     String? masteryLevel,
     bool? isFavorite,
     bool? isArchived,
@@ -1316,6 +1354,7 @@ class Song extends DataClass implements Insertable<Song> {
     scoreFormatVersion: scoreFormatVersion.present
         ? scoreFormatVersion.value
         : this.scoreFormatVersion,
+    scoreSource: scoreSource.present ? scoreSource.value : this.scoreSource,
     masteryLevel: masteryLevel ?? this.masteryLevel,
     isFavorite: isFavorite ?? this.isFavorite,
     isArchived: isArchived ?? this.isArchived,
@@ -1377,6 +1416,9 @@ class Song extends DataClass implements Insertable<Song> {
       scoreFormatVersion: data.scoreFormatVersion.present
           ? data.scoreFormatVersion.value
           : this.scoreFormatVersion,
+      scoreSource: data.scoreSource.present
+          ? data.scoreSource.value
+          : this.scoreSource,
       masteryLevel: data.masteryLevel.present
           ? data.masteryLevel.value
           : this.masteryLevel,
@@ -1425,6 +1467,7 @@ class Song extends DataClass implements Insertable<Song> {
           ..write('bodyChordPro: $bodyChordPro, ')
           ..write('scoreDoc: $scoreDoc, ')
           ..write('scoreFormatVersion: $scoreFormatVersion, ')
+          ..write('scoreSource: $scoreSource, ')
           ..write('masteryLevel: $masteryLevel, ')
           ..write('isFavorite: $isFavorite, ')
           ..write('isArchived: $isArchived')
@@ -1467,6 +1510,7 @@ class Song extends DataClass implements Insertable<Song> {
     bodyChordPro,
     scoreDoc,
     scoreFormatVersion,
+    scoreSource,
     masteryLevel,
     isFavorite,
     isArchived,
@@ -1508,6 +1552,7 @@ class Song extends DataClass implements Insertable<Song> {
           other.bodyChordPro == this.bodyChordPro &&
           other.scoreDoc == this.scoreDoc &&
           other.scoreFormatVersion == this.scoreFormatVersion &&
+          other.scoreSource == this.scoreSource &&
           other.masteryLevel == this.masteryLevel &&
           other.isFavorite == this.isFavorite &&
           other.isArchived == this.isArchived);
@@ -1547,6 +1592,7 @@ class SongsCompanion extends UpdateCompanion<Song> {
   final Value<String> bodyChordPro;
   final Value<String?> scoreDoc;
   final Value<int?> scoreFormatVersion;
+  final Value<String?> scoreSource;
   final Value<String> masteryLevel;
   final Value<bool> isFavorite;
   final Value<bool> isArchived;
@@ -1585,6 +1631,7 @@ class SongsCompanion extends UpdateCompanion<Song> {
     this.bodyChordPro = const Value.absent(),
     this.scoreDoc = const Value.absent(),
     this.scoreFormatVersion = const Value.absent(),
+    this.scoreSource = const Value.absent(),
     this.masteryLevel = const Value.absent(),
     this.isFavorite = const Value.absent(),
     this.isArchived = const Value.absent(),
@@ -1624,6 +1671,7 @@ class SongsCompanion extends UpdateCompanion<Song> {
     this.bodyChordPro = const Value.absent(),
     this.scoreDoc = const Value.absent(),
     this.scoreFormatVersion = const Value.absent(),
+    this.scoreSource = const Value.absent(),
     this.masteryLevel = const Value.absent(),
     this.isFavorite = const Value.absent(),
     this.isArchived = const Value.absent(),
@@ -1664,6 +1712,7 @@ class SongsCompanion extends UpdateCompanion<Song> {
     Expression<String>? bodyChordPro,
     Expression<String>? scoreDoc,
     Expression<int>? scoreFormatVersion,
+    Expression<String>? scoreSource,
     Expression<String>? masteryLevel,
     Expression<bool>? isFavorite,
     Expression<bool>? isArchived,
@@ -1704,6 +1753,7 @@ class SongsCompanion extends UpdateCompanion<Song> {
       if (scoreDoc != null) 'score_doc': scoreDoc,
       if (scoreFormatVersion != null)
         'score_format_version': scoreFormatVersion,
+      if (scoreSource != null) 'score_source': scoreSource,
       if (masteryLevel != null) 'mastery_level': masteryLevel,
       if (isFavorite != null) 'is_favorite': isFavorite,
       if (isArchived != null) 'is_archived': isArchived,
@@ -1745,6 +1795,7 @@ class SongsCompanion extends UpdateCompanion<Song> {
     Value<String>? bodyChordPro,
     Value<String?>? scoreDoc,
     Value<int?>? scoreFormatVersion,
+    Value<String?>? scoreSource,
     Value<String>? masteryLevel,
     Value<bool>? isFavorite,
     Value<bool>? isArchived,
@@ -1784,6 +1835,7 @@ class SongsCompanion extends UpdateCompanion<Song> {
       bodyChordPro: bodyChordPro ?? this.bodyChordPro,
       scoreDoc: scoreDoc ?? this.scoreDoc,
       scoreFormatVersion: scoreFormatVersion ?? this.scoreFormatVersion,
+      scoreSource: scoreSource ?? this.scoreSource,
       masteryLevel: masteryLevel ?? this.masteryLevel,
       isFavorite: isFavorite ?? this.isFavorite,
       isArchived: isArchived ?? this.isArchived,
@@ -1893,6 +1945,9 @@ class SongsCompanion extends UpdateCompanion<Song> {
     if (scoreFormatVersion.present) {
       map['score_format_version'] = Variable<int>(scoreFormatVersion.value);
     }
+    if (scoreSource.present) {
+      map['score_source'] = Variable<String>(scoreSource.value);
+    }
     if (masteryLevel.present) {
       map['mastery_level'] = Variable<String>(masteryLevel.value);
     }
@@ -1944,6 +1999,7 @@ class SongsCompanion extends UpdateCompanion<Song> {
           ..write('bodyChordPro: $bodyChordPro, ')
           ..write('scoreDoc: $scoreDoc, ')
           ..write('scoreFormatVersion: $scoreFormatVersion, ')
+          ..write('scoreSource: $scoreSource, ')
           ..write('masteryLevel: $masteryLevel, ')
           ..write('isFavorite: $isFavorite, ')
           ..write('isArchived: $isArchived, ')
@@ -31069,6 +31125,7 @@ typedef $$SongsTableCreateCompanionBuilder =
       Value<String> bodyChordPro,
       Value<String?> scoreDoc,
       Value<int?> scoreFormatVersion,
+      Value<String?> scoreSource,
       Value<String> masteryLevel,
       Value<bool> isFavorite,
       Value<bool> isArchived,
@@ -31109,6 +31166,7 @@ typedef $$SongsTableUpdateCompanionBuilder =
       Value<String> bodyChordPro,
       Value<String?> scoreDoc,
       Value<int?> scoreFormatVersion,
+      Value<String?> scoreSource,
       Value<String> masteryLevel,
       Value<bool> isFavorite,
       Value<bool> isArchived,
@@ -31285,6 +31343,11 @@ class $$SongsTableFilterComposer extends Composer<_$AppDatabase, $SongsTable> {
 
   ColumnFilters<int> get scoreFormatVersion => $composableBuilder(
     column: $table.scoreFormatVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scoreSource => $composableBuilder(
+    column: $table.scoreSource,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -31478,6 +31541,11 @@ class $$SongsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get scoreSource => $composableBuilder(
+    column: $table.scoreSource,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get masteryLevel => $composableBuilder(
     column: $table.masteryLevel,
     builder: (column) => ColumnOrderings(column),
@@ -31624,6 +31692,11 @@ class $$SongsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get scoreSource => $composableBuilder(
+    column: $table.scoreSource,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get masteryLevel => $composableBuilder(
     column: $table.masteryLevel,
     builder: (column) => column,
@@ -31701,6 +31774,7 @@ class $$SongsTableTableManager
                 Value<String> bodyChordPro = const Value.absent(),
                 Value<String?> scoreDoc = const Value.absent(),
                 Value<int?> scoreFormatVersion = const Value.absent(),
+                Value<String?> scoreSource = const Value.absent(),
                 Value<String> masteryLevel = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
@@ -31739,6 +31813,7 @@ class $$SongsTableTableManager
                 bodyChordPro: bodyChordPro,
                 scoreDoc: scoreDoc,
                 scoreFormatVersion: scoreFormatVersion,
+                scoreSource: scoreSource,
                 masteryLevel: masteryLevel,
                 isFavorite: isFavorite,
                 isArchived: isArchived,
@@ -31779,6 +31854,7 @@ class $$SongsTableTableManager
                 Value<String> bodyChordPro = const Value.absent(),
                 Value<String?> scoreDoc = const Value.absent(),
                 Value<int?> scoreFormatVersion = const Value.absent(),
+                Value<String?> scoreSource = const Value.absent(),
                 Value<String> masteryLevel = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
@@ -31817,6 +31893,7 @@ class $$SongsTableTableManager
                 bodyChordPro: bodyChordPro,
                 scoreDoc: scoreDoc,
                 scoreFormatVersion: scoreFormatVersion,
+                scoreSource: scoreSource,
                 masteryLevel: masteryLevel,
                 isFavorite: isFavorite,
                 isArchived: isArchived,

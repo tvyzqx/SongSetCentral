@@ -40,6 +40,9 @@ class Songs extends Table with SyncColumns, RemoteColumns {
   TextColumn get scoreDoc => text().nullable()();
   IntColumn get scoreFormatVersion => integer().nullable()();
 
+  /// Checksum of the score file [scoreDoc] was made from (songs of a server).
+  TextColumn get scoreSource => text().nullable()();
+
   TextColumn get masteryLevel =>
       text().withDefault(const Constant('new'))(); // new|learning|solid|stage
   BoolColumn get isFavorite => boolean().withDefault(const Constant(false))();

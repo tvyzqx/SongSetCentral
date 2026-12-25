@@ -1,0 +1,415 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+
+import 'package:songsetcentral/core/files/file_store.dart';
+import 'package:songsetcentral/core/utils/ids.dart';
+import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/songs/data/song_repository.dart';
+
+import 'merge.dart';
+import 'pocketbase_api.dart' show decodeJsonMap;
+import 'record_mapping.dart';
+import 'server_api.dart';
+import 'session_store.dart';
+import 'sync_engine.dart';
+
+/// The servers on this device, and what the person does with them locally:
+/// adding, removing, sharing songs, deciding conflicts. Nothing here talks to
+/// a server; the changes are sent by the next sync.
+class ServerRepository {
+  ServerRepository(this._db, this._files, this._sessions, this._songs);
+
+  final AppDatabase _db;
+  final FileStore _files;
+  final SessionStore _sessions;
+  final SongRepository _songs;
+
+  // ---- Servers ----
+
+  Stream<List<Server>> watchServers() => (_db.select(_db.servers)
+        ..orderBy([
+          (t) => OrderingTerm(expression: t.position),
+          (t) => OrderingTerm(expression: t.addedAt),
+        ]))
+      .watch();
+
+  Future<List<Server>> servers() => watchServers().first;
+
+  Future<Server?> server(String id) =>
+      (_db.select(_db.servers)..where((t) => t.id.equals(id)))
+          .getSingleOrNull();
+
+  Future<Server?> serverByUrl(String url) =>
+      (_db.select(_db.servers)..where((t) => t.url.equals(url)))
+          .getSingleOrNull();
+
+  /// Adds a server with a sign-in, or signs in again on one that is there.
+  /// Another account on the same server starts from nothing: the data on the
+  /// device belongs to the former one.
+  Future<String> signedIn(String url, ServerSession session,
+      {String? name}) async {
+    final known = await serverByUrl(url);
+    if (known != null) {
+      if (known.userId != null && known.userId != session.userId) {
+        await _forgetData(known.id);
+      }
+      await _sessions.write(known.id, session);
+      await (_db.update(_db.servers)..where((t) => t.id.equals(known.id)))
+          .write(ServersCompanion(
+        userId: Value(session.userId),
+        userName: Value(session.name),
+        userEmail: Value(session.email),
+        lastError: const Value(null),
+      ));
+      return known.id;
+    }
+    final id = newId();
+    await _sessions.write(id, session);
+    await _db.into(_db.servers).insert(ServersCompanion.insert(
+          id: id,
+          url: url,
+          name: name ?? Uri.parse(url).host,
+          position: Value((await servers()).length),
+          userId: Value(session.userId),
+          userName: Value(session.name),
+          userEmail: Value(session.email),
+          addedAt: DateTime.now(),
+        ));
+    return id;
+  }
+
+  Future<void> rename(String id, String name) =>
+      (_db.update(_db.servers)..where((t) => t.id.equals(id)))
+          .write(ServersCompanion(name: Value(name)));
+
+  Future<void> reorder(List<String> ids) => _db.transaction(() async {
+        for (final (i, id) in ids.indexed) {
+          await (_db.update(_db.servers)..where((t) => t.id.equals(id)))
+              .write(ServersCompanion(position: Value(i)));
+        }
+      });
+
+  /// Signs out but keeps the data for reading offline.
+  Future<void> signOut(String id) async {
+    await _sessions.write(id, null);
+    await (_db.update(_db.servers)..where((t) => t.id.equals(id)))
+        .write(const ServersCompanion(lastError: Value('signedOut')));
+  }
+
+  /// Names of what was not sent yet; ask before [remove].
+  Future<List<String>> unsent(String id) => pendingNames(_db, id);
+
+  /// Signs out and removes the server with all its data and files from this
+  /// device. Other servers and personal songs are not touched; own songs that
+  /// were added from this device stay as personal songs.
+  Future<void> remove(String id) async {
+    await _sessions.write(id, null);
+    await _forgetData(id);
+    await (_db.delete(_db.servers)..where((t) => t.id.equals(id))).go();
+  }
+
+  Future<void> _forgetData(String id) async {
+    await _db.transaction(() async {
+      for (final song in await (_db.select(_db.songs)
+            ..where((t) =>
+                t.serverId.equals(id) &
+                t.originInstance.equals(ownSongOrigin) &
+                t.deleted.equals(false)))
+          .get()) {
+        await makeSongPersonal(_db, song);
+      }
+      // Own versions of the server's songs go with the songs.
+      final songs = _db.selectOnly(_db.songs)
+        ..addColumns([_db.songs.id])
+        ..where(_db.songs.serverId.equals(id));
+      for (final v in await (_db.select(_db.songVersions)
+            ..where((t) => t.songId.isInQuery(songs)))
+          .get()) {
+        if (v.scoreFileKey != null) await _files.delete(v.scoreFileKey!);
+        await (_db.delete(_db.songVersions)..where((t) => t.id.equals(v.id)))
+            .go();
+      }
+      for (final a in await (_db.select(_db.songAttachments)
+            ..where((t) => t.songId.isInQuery(songs)))
+          .get()) {
+        if (a.fileKey != null) await _files.delete(a.fileKey!);
+        await (_db.delete(_db.songAttachments)..where((t) => t.id.equals(a.id)))
+            .go();
+      }
+      await (_db.delete(_db.songParts)..where((t) => t.songId.isInQuery(songs)))
+          .go();
+      final sets = _db.selectOnly(_db.setlists)
+        ..addColumns([_db.setlists.id])
+        ..where(_db.setlists.serverId.equals(id));
+      await (_db.delete(_db.setlistItems)
+            ..where((t) => t.setlistId.isInQuery(sets)))
+          .go();
+      final groups = _db.selectOnly(_db.workspaces)
+        ..addColumns([_db.workspaces.id])
+        ..where(_db.workspaces.serverId.equals(id));
+      await (_db.delete(_db.myVoices)
+            ..where((t) => t.workspaceId.isInQuery(groups)))
+          .go();
+      for (final table in <TableInfo>[
+        _db.songs, _db.songVersions, _db.songAttachments, _db.songShares,
+        _db.setlists, _db.workspaceMembers, _db.workspaces, _db.organizations,
+      ]) {
+        await _db.customUpdate(
+          'DELETE FROM ${table.actualTableName} WHERE server_id = ?',
+          variables: [Variable(id)],
+          updates: {table},
+          updateKind: UpdateKind.delete,
+        );
+      }
+      await (_db.update(_db.servers)..where((t) => t.id.equals(id)))
+          .write(const ServersCompanion(cursorsJson: Value('{}')));
+    });
+    await _files.deleteSpace(id);
+  }
+
+  // ---- Sharing ----
+
+  /// Gives a personal song to [organization] for [groups], or for all groups.
+  /// The song with its files is sent by the next sync; until then it stays
+  /// usable as it is.
+  Future<void> shareSong(
+    String songId, {
+    required Organization organization,
+    required List<Workspace> groups,
+    required bool allGroups,
+  }) async {
+    final song = await _songs.getSong(songId);
+    if (song == null || song.serverId != null) return;
+    // Notes that were only written in the app become a file the others get.
+    final score = await _songs.loadSongScore(songId);
+    if (score != null && await _songs.originalScore(songId) == null) {
+      await _songs.keepScoreAsFile(songId, score);
+    }
+    await _db.transaction(() async {
+      final serverId = organization.serverId!;
+      final remoteId =
+          RegExp(r'^[0-9a-f-]{36}$').hasMatch(songId) ? songId : newId();
+      final original = await _songs.originalScore(songId);
+      await (_db.update(_db.songs)..where((t) => t.id.equals(songId))).write(
+        SongsCompanion(
+          serverId: Value(serverId),
+          remoteId: Value(remoteId),
+          organizationId: Value(organization.id),
+          revision: const Value(notOnServer),
+          baseJson: const Value(null),
+          originInstance: const Value(ownSongOrigin),
+          scoreSource: Value(original?.sha256),
+          dirty: const Value(true),
+        ),
+      );
+      await (_db.update(_db.songAttachments)
+            ..where((t) => t.songId.equals(songId) & t.deleted.equals(false)))
+          .write(SongAttachmentsCompanion(
+        serverId: Value(serverId),
+        remoteId: const Value(null),
+        revision: const Value(notOnServer),
+        dirty: const Value(true),
+      ));
+      await _setShares(serverId, remoteId, organization,
+          groups: groups, allGroups: allGroups);
+    });
+  }
+
+  /// The groups a song of a server is shared with now.
+  Future<List<SongShare>> sharesOf(Song song) => (_db.select(_db.songShares)
+        ..where((t) =>
+            t.serverId.equals(song.serverId!) &
+            t.songRemoteId.equals(song.remoteId!) &
+            t.deleted.equals(false)))
+      .get();
+
+  /// Changes who sees a song that is on a server.
+  Future<void> setShares(
+    Song song,
+    Organization organization, {
+    required List<Workspace> groups,
+    required bool allGroups,
+  }) =>
+      _db.transaction(() => _setShares(
+          song.serverId!, song.remoteId!, organization,
+          groups: groups, allGroups: allGroups));
+
+  Future<void> _setShares(
+    String serverId,
+    String songRemoteId,
+    Organization organization, {
+    required List<Workspace> groups,
+    required bool allGroups,
+  }) async {
+    final wanted = <String?>{if (allGroups) null else ...groups.map((g) => g.id)};
+    final rows = await (_db.select(_db.songShares)
+          ..where((t) =>
+              t.serverId.equals(serverId) &
+              t.songRemoteId.equals(songRemoteId)))
+        .get();
+    final known = <String?>{};
+    for (final r in rows) {
+      final key = r.allGroups ? null : r.workspaceId;
+      known.add(key);
+      final active = wanted.contains(key);
+      if (active == !r.deleted) continue;
+      await (_db.update(_db.songShares)..where((t) => t.id.equals(r.id))).write(
+        SongSharesCompanion(
+          deleted: Value(!active),
+          // Back to what the server has: nothing to send.
+          dirty: Value(!r.dirty || r.revision == notOnServer),
+        ),
+      );
+    }
+    for (final key in wanted.difference(known)) {
+      final id = newId();
+      await _db.into(_db.songShares).insert(SongSharesCompanion.insert(
+            id: id,
+            organizationId: organization.id,
+            songRemoteId: songRemoteId,
+            workspaceId: Value(key),
+            allGroups: Value(key == null),
+            serverId: Value(serverId),
+            remoteId: Value(id),
+            dirty: const Value(true),
+          ));
+    }
+  }
+
+  /// Copies a song to the personal library: the way to another server.
+  Future<String> copyToPersonal(String songId) async {
+    final song = (await _songs.getSong(songId))!;
+    final id = newId();
+    await _db.transaction(() async {
+      await _db.into(_db.songs).insert(song.toCompanion(false).copyWith(
+            id: Value(id),
+            serverId: const Value(null),
+            remoteId: const Value(null),
+            organizationId: const Value(null),
+            workspaceId: const Value(null),
+            ownerUserId: const Value(null),
+            originInstance: const Value(null),
+            activeVersionId: const Value(null),
+            revision: const Value(notOnServer),
+            baseJson: const Value(null),
+            conflictJson: const Value(null),
+            syncError: const Value(null),
+            createdAt: Value(DateTime.now()),
+            updatedAt: Value(DateTime.now()),
+            dirty: const Value(true),
+          ));
+      for (final a in await (_db.select(_db.songAttachments)
+            ..where((t) => t.songId.equals(songId) & t.deleted.equals(false)))
+          .get()) {
+        final bytes = a.fileKey == null ? null : await _files.read(a.fileKey!);
+        if (a.fileKey != null && bytes == null) continue;
+        final key = bytes == null
+            ? null
+            : FileStore.newKey(FileStore.localSpace, a.fileKey!);
+        if (bytes != null) await _files.write(key!, bytes);
+        await _songs.addAttachment(
+          songId: id,
+          kind: a.kind,
+          title: a.title,
+          fileKey: key,
+          sha256: a.sha256,
+          remoteUrl: a.remoteUrl,
+          localPath: a.localPath,
+          sizeBytes: a.sizeBytes,
+        );
+      }
+    });
+    return id;
+  }
+
+  // ---- Conflicts ----
+
+  /// The open conflicts of a song, version or set: the server's value by field.
+  static Fields conflictOf(String? conflictJson) => decodeJsonMap(conflictJson);
+
+  /// Decides every open field of a song at once or one by one: [theirs] names
+  /// the fields where the server's value counts. The others stay as they are
+  /// here and are sent.
+  Future<void> resolveSong(String id, Set<String> theirs) =>
+      _db.transaction(() async {
+        final song = (await _songs.getSong(id))!;
+        final base = decodeJsonMap(song.baseJson);
+        final next = _resolved(
+            songFieldsOf(song, base), song.conflictJson, theirs);
+        await (_db.update(_db.songs)..where((t) => t.id.equals(id))).write(
+          songCompanion(next).copyWith(
+            conflictJson: const Value(null),
+            dirty: const Value(true),
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
+      });
+
+  Future<void> resolveVersion(String id, Set<String> theirs) =>
+      _db.transaction(() async {
+        final version = (await _songs.getVersion(id))!;
+        final next = _resolved(
+            versionFieldsOf(version), version.conflictJson, theirs);
+        await (_db.update(_db.songVersions)..where((t) => t.id.equals(id)))
+            .write(versionCompanion(next, version).copyWith(
+          conflictJson: const Value(null),
+          dirty: const Value(true),
+          updatedAt: Value(DateTime.now()),
+        ));
+      });
+
+  Future<void> resolveSetlist(String id, Set<String> theirs) =>
+      _db.transaction(() async {
+        final set = await (_db.select(_db.setlists)
+              ..where((t) => t.id.equals(id)))
+            .getSingle();
+        final conflict = decodeJsonMap(set.conflictJson);
+        await (_db.update(_db.setlists)..where((t) => t.id.equals(id))).write(
+          SetlistsCompanion(
+            name: theirs.contains('name')
+                ? Value(text(conflict['name']))
+                : const Value.absent(),
+            gigDate: theirs.contains('gig_date')
+                ? Value(parseServerDate(conflict['gig_date']))
+                : const Value.absent(),
+            venue: theirs.contains('venue')
+                ? Value(textOrNull(conflict['venue']))
+                : const Value.absent(),
+            conflictJson: const Value(null),
+            dirty: const Value(true),
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
+        if (theirs.contains('items')) {
+          await writeSetlistItems(_db, set.serverId!, id, conflict['items']);
+        }
+      });
+
+  static Fields _resolved(Fields local, String? json, Set<String> theirs) {
+    final conflict = decodeJsonMap(json);
+    return {
+      ...local,
+      for (final f in theirs)
+        if (conflict.containsKey(f)) f: conflict[f],
+    };
+  }
+
+  // ---- Notices ----
+
+  Stream<List<AppNotification>> watchNotices() =>
+      (_db.select(_db.appNotifications)
+            ..where((t) =>
+                t.type.like('sync.%') &
+                t.read.equals(false) &
+                t.deleted.equals(false))
+            ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
+          .watch();
+
+  Future<void> dismissNotice(String id) =>
+      (_db.update(_db.appNotifications)..where((t) => t.id.equals(id)))
+          .write(const AppNotificationsCompanion(read: Value(true)));
+
+  static Map<String, Object?> noticeArgs(AppNotification n) =>
+      (jsonDecode(n.body ?? '{}') as Map).cast<String, Object?>();
+}

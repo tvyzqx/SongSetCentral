@@ -354,6 +354,11 @@ class SongRepository {
       sizeBytes: bytes.length,
     );
     if (before != null) await deleteAttachment(before.id);
+    if (song?.serverId != null) {
+      // The notes shown were made from this file.
+      await (_db.update(_db.songs)..where((t) => t.id.equals(songId)))
+          .write(SongsCompanion(scoreSource: Value(sha256Hex(bytes))));
+    }
   }
 
   // ---- Attachments ----
@@ -534,6 +539,17 @@ class SongRepository {
         dirty: const Value(true),
       ));
     });
+  }
+
+  /// Makes a MusicXML file from notes that were only written in the app, so the
+  /// song has one like imported songs do.
+  Future<void> keepScoreAsFile(String songId, SongScore score) async {
+    final song = await getSong(songId);
+    await setOriginalScore(
+      songId,
+      Uint8List.fromList(utf8.encode(exportSongScoreToMusicXml(score))),
+      fileName: '${fileStemFor(song?.title ?? '')}.musicxml',
+    );
   }
 
   // ---- SongScore (§5A canonical model) ----

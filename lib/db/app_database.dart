@@ -107,7 +107,7 @@ class AppDatabase extends _$AppDatabase {
     await add(songs, [
       songs.serverId, songs.remoteId, songs.revision, songs.baseJson,
       songs.conflictJson, songs.syncError, songs.organizationId,
-      songs.activeVersionId,
+      songs.activeVersionId, songs.scoreSource,
     ]);
     final v = songVersions;
     await add(v, [

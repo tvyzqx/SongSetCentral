@@ -15,9 +15,11 @@ import 'package:songsetcentral/core/music/song_score_projection.dart';
 import 'package:songsetcentral/core/notation/verovio_view.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
+import 'package:songsetcentral/features/songs/data/my_voice.dart';
 import 'package:songsetcentral/features/songs/data/song_view.dart';
 import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/widgets/my_part_bar.dart';
 import 'package:songsetcentral/features/songs/widgets/sectioned_sheet_view.dart';
 import 'package:songsetcentral/features/songs/widgets/version_banner.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -165,7 +167,12 @@ class _NotationViewState extends ConsumerState<NotationView> {
           for (final p in score.parts)
             if (p.defaultVisible) p.id,
         };
-        final visible = view.effectiveVisible(allIds, defaults);
+        // The own part, until the person chooses parts themselves.
+        final mine = ref.watch(myPartProvider(widget.songId));
+        final ownView = view.visiblePartIds == null;
+        final visible = ownView && (mine?.match.isClear ?? false)
+            ? {for (final i in mine!.match.parts) score.parts[i].id}
+            : view.effectiveVisible(allIds, defaults);
         final controller = ref.read(songViewProvider(widget.songId).notifier);
         final player = ref.watch(songPlayerProvider);
 
@@ -192,6 +199,14 @@ class _NotationViewState extends ConsumerState<NotationView> {
               loop: _loop,
               onLoopToggle: () => setState(() => _loop = !_loop),
             ),
+            if (mine != null)
+              MyPartBar(
+                part: mine,
+                score: score,
+                active: ownView,
+                onChoose: controller.setVisible,
+                onShowAll: () => controller.setVisible(allIds.toSet()),
+              ),
             if (_loop)
               _LoopRangeBar(
                 from: _loopFrom,

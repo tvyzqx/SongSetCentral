@@ -1,0 +1,289 @@
+{
+ "1-01_Der-Mond-ist-aufgegangen_Schulz.musicxml": [
+  {
+   "name": "Sopran/Alt",
+   "abbr": "S/A",
+   "inst": "Choir Aahs",
+   "tr": 0,
+   "lyr": 1
+  },
+  {
+   "name": "Tenor/Bass",
+   "abbr": "T/B",
+   "inst": "Choir Aahs",
+   "tr": 0,
+   "lyr": 1
+  }
+ ],
+ "1-03_Grosser-Gott-wir-loben-dich.musicxml": [
+  {
+   "name": "Sopran/Alt",
+   "abbr": "S/A",
+   "inst": "Choir Aahs",
+   "tr": 0,
+   "lyr": 1
+  },
+  {
+   "name": "Tenor/Bass",
+   "abbr": "T/B",
+   "inst": "Choir Aahs",
+   "tr": 0,
+   "lyr": 1
+  }
+ ],
+ "2-01_Aennchen-von-Tharau_Silcher.mxl": [
+  {
+   "name": "Tenor I/II",
+   "abbr": "T I/II",
+   "inst": "Choir Aahs",
+   "tr": 0,
+   "lyr": 1
+  },
+  {
+   "name": "Bass I/II",
+   "abbr": "B I/II",
+   "inst": "Choir Aahs",
+   "tr": 0,
+   "lyr": 1
+  }
+ ],
+ "Brahms_violin_concerto.musicxml": [
+  {
+   "name": "Violin",
+   "abbr": "Vln.",
+   "inst": "Violin",
+   "tr": 0,
+   "lyr": 0
+  }
+ ],
+ "JohannSebastianBach_Air.xml": [
+  {
+   "name": "Violine I",
+   "abbr": "",
+   "inst": "Violine I",
+   "tr": 0,
+   "lyr": 0
+  },
+  {
+   "name": "Violine II",
+   "abbr": "",
+   "inst": "Violine II",
+   "tr": 0,
+   "lyr": 0
+  },
+  {
+   "name": "Viola",
+   "abbr": "",
+   "inst": "Viola",
+   "tr": 0,
+   "lyr": 0
+  },
+  {
+   "name": "Cello",
+   "abbr": "",
+   "inst": "Cello",
+   "tr": 0,
+   "lyr": 0
+  }
+ ],
+ "JosephHaydn_ConcertanteCello.xml": [
+  {
+   "name": "Cello",
+   "abbr": "",
+   "inst": "Cello",
+   "tr": 0,
+   "lyr": 0
+  }
+ ],
+ "Land_der_Berge.musicxml": [
+  {
+   "name": "Singstimmen",
+   "abbr": "Vo.",
+   "inst": "Şan",
+   "tr": 0,
+   "lyr": 1
+  },
+  {
+   "name": "Piano",
+   "abbr": "Pno.",
+   "inst": "Piano",
+   "tr": 0,
+   "lyr": 0
+  }
+ ],
+ "Mozart_Clarinet_Quintet_Excerpt.mxl": [
+  {
+   "name": "clarinet in A",
+   "abbr": "",
+   "inst": "Clarinet",
+   "tr": -3,
+   "lyr": 0
+  },
+  {
+   "name": "violino I",
+   "abbr": "",
+   "inst": "Violin",
+   "tr": 0,
+   "lyr": 0
+  },
+  {
+   "name": "violino II",
+   "abbr": "",
+   "inst": "Violin II",
+   "tr": 0,
+   "lyr": 0
+  },
+  {
+   "name": "viola",
+   "abbr": "",
+   "inst": "Viola",
+   "tr": 0,
+   "lyr": 0
+  },
+  {
+   "name": "violoncello",
+   "abbr": "",
+   "inst": "Cello",
+   "tr": 0,
+   "lyr": 0
+  }
+ ],
+ "Schubert_An_die_Musik.xml": [
+  {
+   "name": "Voice",
+   "abbr": "Voice",
+   "inst": "Flute",
+   "tr": 0,
+   "lyr": 1
+  },
+  {
+   "name": "Piano",
+   "abbr": "Pno.",
+   "inst": "Piano",
+   "tr": 0,
+   "lyr": 0
+  },
+  {
+   "name": "Piano",
+   "abbr": "",
+   "inst": "Piano",
+   "tr": 0,
+   "lyr": 0
+  }
+ ],
+ "TelemannWV40.102_Sonate-Nr.1.1-Dolce.xml": [
+  {
+   "name": "Alto recorder 1",
+   "abbr": "AF1",
+   "inst": "Midi_75",
+   "tr": 0,
+   "lyr": 0
+  },
+  {
+   "name": "Alto recorder 2",
+   "abbr": "AF2",
+   "inst": "Midi_75",
+   "tr": 0,
+   "lyr": 0
+  }
+ ],
+ "1grave.xml (Corelli)": [
+  {
+   "name": "Violino I.",
+   "abbr": "",
+   "inst": "",
+   "tr": 0,
+   "lyr": 0
+  },
+  {
+   "name": "Violino II.",
+   "abbr": "",
+   "inst": "",
+   "tr": 0,
+   "lyr": 0
+  },
+  {
+   "name": "Violone e Organo",
+   "abbr": "",
+   "inst": "",
+   "tr": 0,
+   "lyr": 0
+  }
+ ],
+ "gloria.xml": [
+  {
+   "name": "Cantus",
+   "abbr": "",
+   "inst": "",
+   "tr": 0,
+   "lyr": 1
+  },
+  {
+   "name": "Altus",
+   "abbr": "",
+   "inst": "",
+   "tr": 0,
+   "lyr": 1
+  },
+  {
+   "name": "Tenor",
+   "abbr": "",
+   "inst": "",
+   "tr": 0,
+   "lyr": 1
+  }
+ ],
+ "bwv8.6.mxl (Bach)": [
+  {
+   "name": "Soprano",
+   "abbr": "",
+   "inst": "",
+   "tr": 0,
+   "lyr": 1
+  },
+  {
+   "name": "Alto",
+   "abbr": "",
+   "inst": "",
+   "tr": 0,
+   "lyr": 1
+  },
+  {
+   "name": "Tenor",
+   "abbr": "",
+   "inst": "",
+   "tr": 0,
+   "lyr": 1
+  },
+  {
+   "name": "Bass",
+   "abbr": "",
+   "inst": "",
+   "tr": 0,
+   "lyr": 1
+  },
+  {
+   "name": "Continuo",
+   "abbr": "",
+   "inst": "",
+   "tr": 0,
+   "lyr": 0
+  }
+ ],
+ "webern op. 16 Nr. 2": [
+  {
+   "name": "",
+   "abbr": "",
+   "inst": "",
+   "tr": 0,
+   "lyr": 1
+  },
+  {
+   "name": "Klarinette",
+   "abbr": "",
+   "inst": "",
+   "tr": 0,
+   "lyr": 0
+  }
+ ]
+}

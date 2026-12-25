@@ -97,6 +97,11 @@ class ServerRepository {
         .write(const ServersCompanion(lastError: Value('signedOut')));
   }
 
+  /// Notes that the last sync ended with an unexpected error.
+  Future<void> reportError(String id) =>
+      (_db.update(_db.servers)..where((t) => t.id.equals(id)))
+          .write(const ServersCompanion(lastError: Value('other')));
+
   /// Names of what was not sent yet; ask before [remove].
   Future<List<String>> unsent(String id) => pendingNames(_db, id);
 

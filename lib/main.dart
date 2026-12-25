@@ -8,12 +8,14 @@ import 'package:songsetcentral/core/licenses/third_party_licenses.dart';
 import 'package:songsetcentral/core/logging/app_logger.dart';
 import 'package:songsetcentral/core/observability/crash_reporting.dart';
 import 'package:songsetcentral/core/providers.dart';
+import 'package:songsetcentral/features/groups/connect_screen.dart';
 
 Future<void> main() async {
   // Sentry (when a DSN is configured) wraps the whole bootstrap so early errors
   // are captured too; otherwise this just runs the app directly.
   await CrashReporting.runGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
+    webOpenedWith.length; // Read now, see there.
 
     // Attribution for the bundled Verovio notation toolkit (LGPLv3) + fonts.
     registerThirdPartyLicenses();

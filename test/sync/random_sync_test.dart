@@ -51,6 +51,11 @@ void main() {
         return m;
       }
 
+      // What happened, printed when a mark is lost.
+      final log = <String>[];
+      String who(Device d) => ['Anna', 'Carl', 'Dora'][
+          [v.anna, carl, dora].indexOf(d)];
+
       T pick<T>(List<T> list) => list[random.nextInt(list.length)];
       // An edit replaces what the person saw before, knowingly.
       void replaced(String? old) {
@@ -99,6 +104,7 @@ void main() {
             for (final x in versions.where((x) => x.songId == s.id)) {
               replaced('${x.name}${x.notes}${x.style}${x.bodyChordPro}');
             }
+            log.add('${who(d)} deletes song ${s.title}');
             await d.songs.deleteSong(s.id);
           case 4 when songs.isNotEmpty:
             final group = (await (d.db.select(d.db.workspaces)
@@ -178,13 +184,17 @@ void main() {
 
       for (var round = 0; round < 60; round++) {
         final (d, id) = pick(devices);
+        final before = n;
         await step(d, d != dora);
+        if (n > before) {
+          log.add('$round ${who(d)} writes M${seed}x${before}x..M${seed}x${n - 1}x');
+        }
         if (random.nextInt(3) == 0) {
           final (e, eid) = pick(devices);
           for (final l in lines) {
             l.budget = random.nextInt(3) == 0 ? random.nextInt(25) : 1 << 30;
           }
-          await e.sync(eid);
+          log.add('$round ${who(e)} ${await e.sync(eid)}');
           if (random.nextBool()) await decide(e);
         }
         expect(id, isNotEmpty);
@@ -238,11 +248,21 @@ void main() {
         }
       }
       final text = found.toString();
+      final server = StringBuffer();
+      for (final c in ['songs', 'song_versions', 'setlists']) {
+        for (final r in (await z.admin('GET',
+            '/api/collections/$c/records?perPage=500'))['items'] as List) {
+          server.writeln('$c $r');
+        }
+      }
+      // What someone deleted together with its song is in the server's trash
+      // for 30 days.
+      final trash = server.toString();
       final lost = [
         for (final m in written.difference(given))
-          if (!text.contains(m)) m,
+          if (!text.contains(m) && !trash.contains(m)) m,
       ];
-      expect(lost, isEmpty);
+      expect(lost, isEmpty, reason: log.join('\n'));
     }, timeout: const Timeout(Duration(minutes: 4)));
   }
 }

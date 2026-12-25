@@ -4219,6 +4219,858 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Needs your decision'**
   String get syncNeedsDecision;
+
+  /// No description provided for @zentraleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Servers'**
+  String get zentraleTitle;
+
+  /// No description provided for @zentraleIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Together with your group'**
+  String get zentraleIntroTitle;
+
+  /// No description provided for @zentraleIntroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs, versions and set lists live on your group\'s own server and stay usable offline. Without a server the app keeps working on this device only.'**
+  String get zentraleIntroBody;
+
+  /// No description provided for @zentraleConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get zentraleConnect;
+
+  /// No description provided for @zentraleAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add server'**
+  String get zentraleAdd;
+
+  /// No description provided for @zentraleLinkOrAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation link or address'**
+  String get zentraleLinkOrAddress;
+
+  /// No description provided for @zentraleLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'https://…'**
+  String get zentraleLinkHint;
+
+  /// No description provided for @zentraleScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get zentraleScan;
+
+  /// No description provided for @zentraleNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get zentraleNext;
+
+  /// No description provided for @zentraleBadAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'This is neither an invitation link nor a valid address. Outside your home network only https works.'**
+  String get zentraleBadAddress;
+
+  /// No description provided for @zentraleNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No SongSetCentral server answers at this address.'**
+  String get zentraleNotFound;
+
+  /// No description provided for @zentraleOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Check the address and the network.'**
+  String get zentraleOffline;
+
+  /// No description provided for @zentraleNeedsSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'This server is not set up yet. Open its setup page in the browser.'**
+  String get zentraleNeedsSetup;
+
+  /// No description provided for @inviteJoins.
+  ///
+  /// In en, this message translates to:
+  /// **'You are invited: {name}'**
+  String inviteJoins(String name);
+
+  /// No description provided for @inviteFounds.
+  ///
+  /// In en, this message translates to:
+  /// **'With this invitation you found {name}.'**
+  String inviteFounds(String name);
+
+  /// No description provided for @inviteInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation is no longer valid. Ask for a new link.'**
+  String get inviteInvalid;
+
+  /// No description provided for @accountHave.
+  ///
+  /// In en, this message translates to:
+  /// **'I have an account'**
+  String get accountHave;
+
+  /// No description provided for @accountNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New here'**
+  String get accountNew;
+
+  /// No description provided for @accountOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Account on {server}'**
+  String accountOn(String server);
+
+  /// No description provided for @accountEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get accountEmail;
+
+  /// No description provided for @accountPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get accountPassword;
+
+  /// No description provided for @accountPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'at least 8 characters'**
+  String get accountPasswordHint;
+
+  /// No description provided for @accountFirstName.
+  ///
+  /// In en, this message translates to:
+  /// **'First name'**
+  String get accountFirstName;
+
+  /// No description provided for @accountLastName.
+  ///
+  /// In en, this message translates to:
+  /// **'Last name'**
+  String get accountLastName;
+
+  /// No description provided for @accountSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get accountSignIn;
+
+  /// No description provided for @accountSignUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get accountSignUp;
+
+  /// No description provided for @accountForgot.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get accountForgot;
+
+  /// No description provided for @accountForgotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If the account exists, an email is on its way.'**
+  String get accountForgotSent;
+
+  /// No description provided for @accountWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Email or password is wrong.'**
+  String get accountWrong;
+
+  /// No description provided for @accountExists.
+  ///
+  /// In en, this message translates to:
+  /// **'There already is an account with this email. Sign in.'**
+  String get accountExists;
+
+  /// No description provided for @accountInviteNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'This server needs an invitation.'**
+  String get accountInviteNeeded;
+
+  /// No description provided for @accountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check what you entered.'**
+  String get accountInvalid;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
+
+  /// No description provided for @syncRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing …'**
+  String get syncRunning;
+
+  /// No description provided for @syncOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get syncOk;
+
+  /// No description provided for @syncWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change waiting} other{{count} changes waiting}}'**
+  String syncWaiting(int count);
+
+  /// No description provided for @syncOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reachable – everything stays usable offline'**
+  String get syncOffline;
+
+  /// No description provided for @syncSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in again'**
+  String get syncSignedOut;
+
+  /// No description provided for @syncAppOutdated.
+  ///
+  /// In en, this message translates to:
+  /// **'This server needs a newer app. Your changes are kept.'**
+  String get syncAppOutdated;
+
+  /// No description provided for @syncError.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed'**
+  String get syncError;
+
+  /// No description provided for @zentraleRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get zentraleRename;
+
+  /// No description provided for @zentraleMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get zentraleMoveUp;
+
+  /// No description provided for @zentraleSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get zentraleSignOut;
+
+  /// No description provided for @zentraleRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from this device'**
+  String get zentraleRemove;
+
+  /// No description provided for @zentraleRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String zentraleRemoveTitle(String name);
+
+  /// No description provided for @zentraleRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You are signed out, and all songs, versions and set lists of this server are deleted from this device. Everything stays on the server.'**
+  String get zentraleRemoveBody;
+
+  /// No description provided for @zentraleRemoveUnsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent yet and lost then:'**
+  String get zentraleRemoveUnsent;
+
+  /// No description provided for @groupCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'New group'**
+  String get groupCreate;
+
+  /// No description provided for @groupName.
+  ///
+  /// In en, this message translates to:
+  /// **'Group name'**
+  String get groupName;
+
+  /// No description provided for @groupKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind'**
+  String get groupKind;
+
+  /// No description provided for @groupKindBand.
+  ///
+  /// In en, this message translates to:
+  /// **'Band'**
+  String get groupKindBand;
+
+  /// No description provided for @groupKindChoir.
+  ///
+  /// In en, this message translates to:
+  /// **'Choir'**
+  String get groupKindChoir;
+
+  /// No description provided for @groupKindOrchestra.
+  ///
+  /// In en, this message translates to:
+  /// **'Orchestra'**
+  String get groupKindOrchestra;
+
+  /// No description provided for @groupKindClub.
+  ///
+  /// In en, this message translates to:
+  /// **'Club'**
+  String get groupKindClub;
+
+  /// No description provided for @groupKindSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'Music school'**
+  String get groupKindSchool;
+
+  /// No description provided for @groupKindOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get groupKindOther;
+
+  /// No description provided for @groupMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get groupMembers;
+
+  /// No description provided for @groupSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get groupSettings;
+
+  /// No description provided for @groupVersionPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'New versions may be edited by'**
+  String get groupVersionPolicy;
+
+  /// No description provided for @groupInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite'**
+  String get groupInvite;
+
+  /// No description provided for @groupInviteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever opens this link joins {group}. It is valid for 7 days and for several people.'**
+  String groupInviteBody(String group);
+
+  /// No description provided for @groupInviteCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied.'**
+  String get groupInviteCopied;
+
+  /// No description provided for @copyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get copyLink;
+
+  /// No description provided for @groupLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave group'**
+  String get groupLeave;
+
+  /// No description provided for @groupLeaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The songs of this group disappear from your device.'**
+  String get groupLeaveBody;
+
+  /// No description provided for @groupRemoveMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from group'**
+  String get groupRemoveMember;
+
+  /// No description provided for @roleLeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Leader'**
+  String get roleLeader;
+
+  /// No description provided for @rolePlanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Planner (set lists)'**
+  String get rolePlanner;
+
+  /// No description provided for @roleMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Member'**
+  String get roleMember;
+
+  /// No description provided for @roleAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get roleAdmin;
+
+  /// No description provided for @roleLibrarian.
+  ///
+  /// In en, this message translates to:
+  /// **'Librarian (songs)'**
+  String get roleLibrarian;
+
+  /// No description provided for @roleChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change role'**
+  String get roleChange;
+
+  /// No description provided for @organizationPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People and roles'**
+  String get organizationPeople;
+
+  /// No description provided for @organizationCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Found an organization'**
+  String get organizationCreate;
+
+  /// No description provided for @organizationName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (club, band, school …)'**
+  String get organizationName;
+
+  /// No description provided for @organizationRights.
+  ///
+  /// In en, this message translates to:
+  /// **'You or your organization are responsible for having the rights to the scores and lyrics.'**
+  String get organizationRights;
+
+  /// No description provided for @organizationStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage: {used} of {limit}'**
+  String organizationStorage(String used, String limit);
+
+  /// No description provided for @needsOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs a connection to the server.'**
+  String get needsOnline;
+
+  /// No description provided for @actionRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not allowed here.'**
+  String get actionRefused;
+
+  /// No description provided for @lastLeader.
+  ///
+  /// In en, this message translates to:
+  /// **'At least one leader has to stay.'**
+  String get lastLeader;
+
+  /// No description provided for @shareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'For whom?'**
+  String get shareTitle;
+
+  /// No description provided for @shareWithGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Give to a group'**
+  String get shareWithGroup;
+
+  /// No description provided for @shareChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose groups'**
+  String get shareChange;
+
+  /// No description provided for @shareAllGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'All groups'**
+  String get shareAllGroups;
+
+  /// No description provided for @shareNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No group: only admins and librarians see the song.'**
+  String get shareNone;
+
+  /// No description provided for @shareHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scores, PDFs and images go along. Your part, marks and own versions stay with you.'**
+  String get shareHint;
+
+  /// No description provided for @shareDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent as soon as the server is reachable.'**
+  String get shareDone;
+
+  /// No description provided for @shareNoRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaders, librarians and admins add songs.'**
+  String get shareNoRight;
+
+  /// No description provided for @copyToPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy to my library'**
+  String get copyToPersonal;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything'**
+  String get filterAll;
+
+  /// No description provided for @filterPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get filterPersonal;
+
+  /// No description provided for @conflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Two changes'**
+  String get conflictTitle;
+
+  /// No description provided for @conflictBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This was changed differently here and on the server. Which one counts?'**
+  String get conflictBody;
+
+  /// No description provided for @conflictMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get conflictMine;
+
+  /// No description provided for @conflictTheirs.
+  ///
+  /// In en, this message translates to:
+  /// **'From the server'**
+  String get conflictTheirs;
+
+  /// No description provided for @conflictApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get conflictApply;
+
+  /// No description provided for @conflictEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'(empty)'**
+  String get conflictEmpty;
+
+  /// No description provided for @conflictOwnScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Own notes'**
+  String get conflictOwnScore;
+
+  /// No description provided for @conflictSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry} other{{count} entries}}'**
+  String conflictSongs(int count);
+
+  /// No description provided for @fieldText.
+  ///
+  /// In en, this message translates to:
+  /// **'Words and chords'**
+  String get fieldText;
+
+  /// No description provided for @fieldGigDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get fieldGigDate;
+
+  /// No description provided for @fieldVenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get fieldVenue;
+
+  /// No description provided for @fieldItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get fieldItems;
+
+  /// No description provided for @noticeVersionKept.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” could not be sent because the version was locked or changed. Your change is now a version of your own.'**
+  String noticeVersionKept(String name);
+
+  /// No description provided for @noticeSongKept.
+  ///
+  /// In en, this message translates to:
+  /// **'You may not change “{name}”. Your change is now a version of your own.'**
+  String noticeSongKept(String name);
+
+  /// No description provided for @noticeSetKept.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” was deleted or may not be changed by you. Your change is now a set list of your own.'**
+  String noticeSetKept(String name);
+
+  /// No description provided for @noticeDeletionUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” was not deleted: someone changed it meanwhile.'**
+  String noticeDeletionUndone(String name);
+
+  /// No description provided for @noticeDeletionRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'You may not delete “{name}”.'**
+  String noticeDeletionRefused(String name);
+
+  /// No description provided for @noticeSongWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is no longer shared with you. Your last change was not sent.'**
+  String noticeSongWithdrawn(String name);
+
+  /// No description provided for @dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get dismiss;
+
+  /// No description provided for @problemStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'The organization\'s storage is full.'**
+  String get problemStorage;
+
+  /// No description provided for @problemTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is larger than 10 MB.'**
+  String get problemTooLarge;
+
+  /// No description provided for @problemType.
+  ///
+  /// In en, this message translates to:
+  /// **'The server does not take this kind of file.'**
+  String get problemType;
+
+  /// No description provided for @problemOther.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not accept this ({code}).'**
+  String problemOther(String code);
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get historyTitle;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No history yet.'**
+  String get historyEmpty;
+
+  /// No description provided for @historyBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{when} · {who}'**
+  String historyBy(String when, String who);
+
+  /// No description provided for @historyRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore this state'**
+  String get historyRestore;
+
+  /// No description provided for @historyRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored.'**
+  String get historyRestored;
+
+  /// No description provided for @historyNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get historyNow;
+
+  /// No description provided for @setlistFor.
+  ///
+  /// In en, this message translates to:
+  /// **'For which group?'**
+  String get setlistFor;
+
+  /// No description provided for @setlistPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for me'**
+  String get setlistPersonal;
+
+  /// No description provided for @setlistVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get setlistVersion;
+
+  /// No description provided for @setlistVersionDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Group default'**
+  String get setlistVersionDefault;
+
+  /// No description provided for @setlistKeyToday.
+  ///
+  /// In en, this message translates to:
+  /// **'In another key today'**
+  String get setlistKeyToday;
+
+  /// No description provided for @setlistKeyAsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'as the version'**
+  String get setlistKeyAsVersion;
+
+  /// No description provided for @setlistItemEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Version and key'**
+  String get setlistItemEdit;
+
+  /// No description provided for @setlistNotShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Not shared with you'**
+  String get setlistNotShared;
+
+  /// No description provided for @setlistDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date and place'**
+  String get setlistDate;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @myVoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My part'**
+  String get myVoiceTitle;
+
+  /// No description provided for @myVoiceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scores then open with your line right away. This stays on this device.'**
+  String get myVoiceHint;
+
+  /// No description provided for @myVoiceVocal.
+  ///
+  /// In en, this message translates to:
+  /// **'I sing'**
+  String get myVoiceVocal;
+
+  /// No description provided for @myVoiceVocalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. alto 2, tenor, bass 1'**
+  String get myVoiceVocalHint;
+
+  /// No description provided for @myVoiceInstrument.
+  ///
+  /// In en, this message translates to:
+  /// **'I play'**
+  String get myVoiceInstrument;
+
+  /// No description provided for @myVoiceInstrumentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. clarinet in A, violin 2'**
+  String get myVoiceInstrumentHint;
+
+  /// No description provided for @myVoicePreferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Show first'**
+  String get myVoicePreferred;
+
+  /// No description provided for @myVoiceShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Your part: {part}'**
+  String myVoiceShown(String part);
+
+  /// No description provided for @myVoiceShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Your part is in: {part}'**
+  String myVoiceShared(String part);
+
+  /// No description provided for @myVoiceNear.
+  ///
+  /// In en, this message translates to:
+  /// **'Closest to “{wish}”: {part}'**
+  String myVoiceNear(String wish, String part);
+
+  /// No description provided for @myVoiceAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Which one is your part ({wish})?'**
+  String myVoiceAsk(String wish);
+
+  /// No description provided for @myVoiceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'“{wish}” is not in this score – all parts are shown.'**
+  String myVoiceNone(String wish);
 }
 
 class _AppLocalizationsDelegate

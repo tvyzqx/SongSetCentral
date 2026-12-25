@@ -12,12 +12,16 @@ import 'package:songsetcentral/core/music/musicxml_score.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/info_pill.dart';
+import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/conflict_card.dart';
+import 'package:songsetcentral/features/groups/share_song_dialog.dart';
 import 'package:songsetcentral/features/songs/data/song_export.dart';
 import 'package:songsetcentral/features/songs/data/song_midi_export.dart';
 import 'package:songsetcentral/features/songs/data/song_score_export.dart';
 import 'package:songsetcentral/features/songs/data/song_version_view.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/chord_diagrams_bar.dart';
 import 'package:songsetcentral/features/songs/widgets/notation_view.dart';
 import 'package:songsetcentral/features/songs/widgets/sectioned_sheet_view.dart';
@@ -91,9 +95,17 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                 IconButton(
                   tooltip: context.l10n.a11yEdit,
                   icon: const Icon(LucideIcons.pencil),
-                  onPressed: () => context.push(version == null
-                      ? '/songs/${song.id}/edit'
-                      : '/songs/${song.id}/version/${version.id}'),
+                  onPressed: () {
+                    final original = viewAsync.value!.original;
+                    if (version != null) {
+                      context.push('/songs/${song.id}/version/${version.id}');
+                    } else if (ref.read(songEditableProvider(original))) {
+                      context.push('/songs/${song.id}/edit');
+                    } else {
+                      // The song belongs to the group: a version of one's own.
+                      createVersionDialog(context, ref, original);
+                    }
+                  },
                 ),
                 _OverflowMenu(songId: song.id),
               ],
@@ -196,6 +208,7 @@ class _SheetTab extends StatelessWidget {
             children: [
               _MetaHeader(song: song, transpose: transpose),
               VersionBanner(view: versionView),
+              _Conflicts(view: versionView),
               const SizedBox(height: AppTokens.space12),
               _Toolbar(
                 view: view,
@@ -226,6 +239,41 @@ class _SheetTab extends StatelessWidget {
               : SectionedSheetView(document: doc, showChords: showChords),
         ),
       ],
+    );
+  }
+}
+
+/// Changes of the song or its version that wait for a decision.
+class _Conflicts extends ConsumerWidget {
+  const _Conflicts({required this.view});
+
+  final SongVersionView view;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final song = view.original;
+    final version = view.version;
+    bool open(String? conflict, String? error) =>
+        conflict != null || error != null;
+    if (!open(song.conflictJson, song.syncError) &&
+        !open(version?.conflictJson, version?.syncError)) {
+      return const SizedBox.shrink();
+    }
+    final repo = ref.read(serverRepositoryProvider);
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.5),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.only(top: AppTokens.space12),
+        child: Column(
+          children: [
+            ConflictCard.song(song, repo, key: ValueKey(song.conflictJson)),
+            if (version != null)
+              ConflictCard.version(version, repo,
+                  key: ValueKey(version.conflictJson)),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -425,6 +473,10 @@ class _OverflowMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final song = ref.watch(originalSongProvider(songId)).value;
+    final editable = song == null || ref.watch(songEditableProvider(song));
+    final targets = ref.watch(songTargetsProvider);
+    final shared = song?.serverId != null;
     return PopupMenuButton<String>(
       icon: const Icon(LucideIcons.moreVertical),
       onSelected: (value) async {
@@ -484,6 +536,22 @@ class _OverflowMenu extends ConsumerWidget {
           }
           return;
         }
+        if (value == 'share') {
+          final song = ref.read(originalSongProvider(songId)).value;
+          if (song != null && context.mounted) {
+            await shareSongDialog(context, ref, song);
+          }
+          return;
+        }
+        if (value == 'copy_personal') {
+          final messenger = ScaffoldMessenger.of(context);
+          final id =
+              await ref.read(serverRepositoryProvider).copyToPersonal(songId);
+          messenger
+              .showSnackBar(SnackBar(content: Text(l10n.versionCopied)));
+          if (context.mounted) context.push('/songs/$id');
+          return;
+        }
         if (value == 'edit_original') {
           if (context.mounted) context.push('/songs/$songId/edit');
           return;
@@ -531,6 +599,29 @@ class _OverflowMenu extends ConsumerWidget {
         }
       },
       itemBuilder: (context) => [
+        if (shared ? editable : targets.isNotEmpty)
+          PopupMenuItem(
+            value: 'share',
+            child: Row(
+              children: [
+                const Icon(LucideIcons.users, size: 18),
+                const SizedBox(width: 8),
+                Text(shared ? l10n.shareChange : l10n.shareWithGroup),
+              ],
+            ),
+          ),
+        if (shared)
+          PopupMenuItem(
+            value: 'copy_personal',
+            child: Row(
+              children: [
+                const Icon(LucideIcons.copy, size: 18),
+                const SizedBox(width: 8),
+                Text(l10n.copyToPersonal),
+              ],
+            ),
+          ),
+        const PopupMenuDivider(),
         PopupMenuItem(
           value: 'export_cho',
           child: Row(
@@ -581,8 +672,9 @@ class _OverflowMenu extends ConsumerWidget {
             ],
           ),
         ),
-        const PopupMenuDivider(),
-        PopupMenuItem(
+        if (editable) const PopupMenuDivider(),
+        if (editable)
+          PopupMenuItem(
           value: 'edit_original',
           child: Row(
             children: [
@@ -592,7 +684,8 @@ class _OverflowMenu extends ConsumerWidget {
             ],
           ),
         ),
-        PopupMenuItem(
+        if (editable)
+          PopupMenuItem(
           value: 'replace_score',
           child: Row(
             children: [
@@ -602,7 +695,8 @@ class _OverflowMenu extends ConsumerWidget {
             ],
           ),
         ),
-        PopupMenuItem(
+        if (editable)
+          PopupMenuItem(
           value: 'delete',
           child: Row(
             children: [

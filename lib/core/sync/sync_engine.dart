@@ -310,6 +310,14 @@ class SyncEngine {
                 t.serverId.equals(serverId) & t.remoteId.isNotIn(orgIds.keys)))
           .go();
       _cursors.removeWhere((org, _) => !orgIds.containsKey(org));
+      // Named after its address so far: the organization says more.
+      if (orgs.length == 1) {
+        await (_db.update(_db.servers)
+              ..where((t) =>
+                  t.id.equals(serverId) &
+                  t.name.equals(Uri.parse(_api.url).host)))
+            .write(ServersCompanion(name: Value(text(orgs.single['name']))));
+      }
 
       // Other rights than last time: look at everything once more. Records
       // the person could not see before are older than the cursor.
@@ -1604,12 +1612,26 @@ class SyncEngine {
   /// Removes a song with its files and the group's versions. Own versions
   /// stay, without the notes, which belong to the song: when it is shared
   /// again they are back.
+  /// What was not sent yet is kept as an own version too.
   Future<void> _dropSong(Song song) async {
     await _db.transaction(() async {
       for (final a in await (_db.select(_db.songAttachments)
             ..where((t) => t.songId.equals(song.id)))
           .get()) {
+        if (a.dirty && !a.deleted && a.revision == notOnServer && !song.deleted) {
+          await _notice(SyncNotice.songWithdrawn, {'name': a.title ?? song.title});
+        }
         await _dropAttachment(a);
+      }
+      for (final v in await (_db.select(_db.songVersions)
+            ..where((t) =>
+                t.songId.equals(song.id) &
+                t.serverId.isNotNull() &
+                t.dirty.equals(true)))
+          .get()) {
+        if (!song.deleted && _hasOwnChanges(v)) {
+          await _copyVersion(v, SyncNotice.versionKeptAsCopy);
+        }
       }
       for (final v in await (_db.select(_db.songVersions)
             ..where((t) => t.songId.equals(song.id)))

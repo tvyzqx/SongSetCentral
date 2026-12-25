@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
@@ -102,9 +103,22 @@ final filteredSongsProvider = Provider<AsyncValue<List<Song>>>((ref) {
   final collection = ref.watch(songCollectionProvider);
   final selectedTags = ref.watch(selectedTagIdsProvider);
   final tagMap = ref.watch(songTagMapProvider).value ?? const {};
+  final group = ref.watch(currentGroupProvider);
+  final groupSongs = group == null || group == personalSongs
+      ? null
+      : ref.watch(songsOfGroupProvider(group)).value;
 
   return asyncSongs.whenData((songs) {
     var list = songs;
+    if (group == personalSongs) {
+      list = list.where((s) => s.serverId == null).toList();
+    } else if (group != null) {
+      list = list
+          .where((s) =>
+              groupSongs?.contains((s.serverId ?? '', s.remoteId ?? '')) ??
+              false)
+          .toList();
+    }
     if (favoritesOnly) {
       list = list.where((s) => s.isFavorite).toList();
     }
@@ -139,6 +153,32 @@ final filteredSongsProvider = Provider<AsyncValue<List<Song>>>((ref) {
 /// the library, the first choice when sharing, and whose default version is
 /// shown. Null = everything.
 final currentGroupProvider = StateProvider<String?>((ref) => null);
+
+/// [currentGroupProvider] for "only my own songs".
+const String personalSongs = 'local';
+
+/// The songs a group sees, as (server, remote id).
+final songsOfGroupProvider =
+    StreamProvider.family<Set<(String, String)>, String>((ref, id) {
+  final db = ref.watch(appDatabaseProvider);
+  final query = db.select(db.songShares).join([
+    innerJoin(
+      db.workspaces,
+      db.workspaces.organizationId.equalsExp(db.songShares.organizationId),
+    ),
+  ])
+    ..where(db.workspaces.id.equals(id) &
+        db.songShares.deleted.equals(false) &
+        (db.songShares.allGroups.equals(true) |
+            db.songShares.workspaceId.equals(id)));
+  return query.watch().map((rows) => {
+        for (final r in rows)
+          (
+            r.readTable(db.songShares).serverId!,
+            r.readTable(db.songShares).songRemoteId,
+          ),
+      });
+});
 
 /// The song as stored, without any version.
 final originalSongProvider =

@@ -33,10 +33,11 @@ class _SetlistRunnerScreenState extends ConsumerState<SetlistRunnerScreen> {
       loading: () => const _StageScaffold(child: LoadingState()),
       error: (_, _) => const _StageScaffold(child: ErrorState()),
       data: (items) {
-        final songIds = [
+        final entries = [
           for (final i in items)
-            if (i.songId != null) i.songId!,
+            if (i.songId != null) i,
         ];
+        final songIds = [for (final i in entries) i.songId!];
         final runner = SetlistRunner.from(songIds, startIndex: _index);
 
         final songId = runner.currentSongId;
@@ -51,9 +52,12 @@ class _SetlistRunnerScreenState extends ConsumerState<SetlistRunnerScreen> {
           );
         }
 
+        final entry = entries[runner.index];
         return StageScreen(
-          key: ValueKey(songId),
+          key: ValueKey(entry.id),
           songId: songId,
+          versionId: entry.versionId,
+          keyOverride: entry.keyOverride,
           setlistPosition: runner.position,
           setlistTotal: runner.total,
           onPrevSong: runner.hasPrev

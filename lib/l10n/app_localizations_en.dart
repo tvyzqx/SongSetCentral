@@ -2294,4 +2294,499 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncNeedsDecision => 'Needs your decision';
+
+  @override
+  String get zentraleTitle => 'Servers';
+
+  @override
+  String get zentraleIntroTitle => 'Together with your group';
+
+  @override
+  String get zentraleIntroBody =>
+      'Songs, versions and set lists live on your group\'s own server and stay usable offline. Without a server the app keeps working on this device only.';
+
+  @override
+  String get zentraleConnect => 'Connect';
+
+  @override
+  String get zentraleAdd => 'Add server';
+
+  @override
+  String get zentraleLinkOrAddress => 'Invitation link or address';
+
+  @override
+  String get zentraleLinkHint => 'https://…';
+
+  @override
+  String get zentraleScan => 'Scan QR code';
+
+  @override
+  String get zentraleNext => 'Continue';
+
+  @override
+  String get zentraleBadAddress =>
+      'This is neither an invitation link nor a valid address. Outside your home network only https works.';
+
+  @override
+  String get zentraleNotFound =>
+      'No SongSetCentral server answers at this address.';
+
+  @override
+  String get zentraleOffline =>
+      'No connection. Check the address and the network.';
+
+  @override
+  String get zentraleNeedsSetup =>
+      'This server is not set up yet. Open its setup page in the browser.';
+
+  @override
+  String inviteJoins(String name) {
+    return 'You are invited: $name';
+  }
+
+  @override
+  String inviteFounds(String name) {
+    return 'With this invitation you found $name.';
+  }
+
+  @override
+  String get inviteInvalid =>
+      'This invitation is no longer valid. Ask for a new link.';
+
+  @override
+  String get accountHave => 'I have an account';
+
+  @override
+  String get accountNew => 'New here';
+
+  @override
+  String accountOn(String server) {
+    return 'Account on $server';
+  }
+
+  @override
+  String get accountEmail => 'Email';
+
+  @override
+  String get accountPassword => 'Password';
+
+  @override
+  String get accountPasswordHint => 'at least 8 characters';
+
+  @override
+  String get accountFirstName => 'First name';
+
+  @override
+  String get accountLastName => 'Last name';
+
+  @override
+  String get accountSignIn => 'Sign in';
+
+  @override
+  String get accountSignUp => 'Create account';
+
+  @override
+  String get accountForgot => 'Forgot password?';
+
+  @override
+  String get accountForgotSent =>
+      'If the account exists, an email is on its way.';
+
+  @override
+  String get accountWrong => 'Email or password is wrong.';
+
+  @override
+  String get accountExists =>
+      'There already is an account with this email. Sign in.';
+
+  @override
+  String get accountInviteNeeded => 'This server needs an invitation.';
+
+  @override
+  String get accountInvalid => 'Please check what you entered.';
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
+  String get syncRunning => 'Syncing …';
+
+  @override
+  String get syncOk => 'Up to date';
+
+  @override
+  String syncWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes waiting',
+      one: '1 change waiting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncOffline => 'Not reachable – everything stays usable offline';
+
+  @override
+  String get syncSignedOut => 'Please sign in again';
+
+  @override
+  String get syncAppOutdated =>
+      'This server needs a newer app. Your changes are kept.';
+
+  @override
+  String get syncError => 'Sync failed';
+
+  @override
+  String get zentraleRename => 'Rename';
+
+  @override
+  String get zentraleMoveUp => 'Move up';
+
+  @override
+  String get zentraleSignOut => 'Sign out';
+
+  @override
+  String get zentraleRemove => 'Remove from this device';
+
+  @override
+  String zentraleRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get zentraleRemoveBody =>
+      'You are signed out, and all songs, versions and set lists of this server are deleted from this device. Everything stays on the server.';
+
+  @override
+  String get zentraleRemoveUnsent => 'Not sent yet and lost then:';
+
+  @override
+  String get groupCreate => 'New group';
+
+  @override
+  String get groupName => 'Group name';
+
+  @override
+  String get groupKind => 'Kind';
+
+  @override
+  String get groupKindBand => 'Band';
+
+  @override
+  String get groupKindChoir => 'Choir';
+
+  @override
+  String get groupKindOrchestra => 'Orchestra';
+
+  @override
+  String get groupKindClub => 'Club';
+
+  @override
+  String get groupKindSchool => 'Music school';
+
+  @override
+  String get groupKindOther => 'Other';
+
+  @override
+  String get groupMembers => 'Members';
+
+  @override
+  String get groupSettings => 'Settings';
+
+  @override
+  String get groupVersionPolicy => 'New versions may be edited by';
+
+  @override
+  String get groupInvite => 'Invite';
+
+  @override
+  String groupInviteBody(String group) {
+    return 'Whoever opens this link joins $group. It is valid for 7 days and for several people.';
+  }
+
+  @override
+  String get groupInviteCopied => 'Link copied.';
+
+  @override
+  String get copyLink => 'Copy link';
+
+  @override
+  String get groupLeave => 'Leave group';
+
+  @override
+  String get groupLeaveBody =>
+      'The songs of this group disappear from your device.';
+
+  @override
+  String get groupRemoveMember => 'Remove from group';
+
+  @override
+  String get roleLeader => 'Leader';
+
+  @override
+  String get rolePlanner => 'Planner (set lists)';
+
+  @override
+  String get roleMember => 'Member';
+
+  @override
+  String get roleAdmin => 'Admin';
+
+  @override
+  String get roleLibrarian => 'Librarian (songs)';
+
+  @override
+  String get roleChange => 'Change role';
+
+  @override
+  String get organizationPeople => 'People and roles';
+
+  @override
+  String get organizationCreate => 'Found an organization';
+
+  @override
+  String get organizationName => 'Name (club, band, school …)';
+
+  @override
+  String get organizationRights =>
+      'You or your organization are responsible for having the rights to the scores and lyrics.';
+
+  @override
+  String organizationStorage(String used, String limit) {
+    return 'Storage: $used of $limit';
+  }
+
+  @override
+  String get needsOnline => 'This needs a connection to the server.';
+
+  @override
+  String get actionRefused => 'This is not allowed here.';
+
+  @override
+  String get lastLeader => 'At least one leader has to stay.';
+
+  @override
+  String get shareTitle => 'For whom?';
+
+  @override
+  String get shareWithGroup => 'Give to a group';
+
+  @override
+  String get shareChange => 'Choose groups';
+
+  @override
+  String get shareAllGroups => 'All groups';
+
+  @override
+  String get shareNone => 'No group: only admins and librarians see the song.';
+
+  @override
+  String get shareHint =>
+      'Scores, PDFs and images go along. Your part, marks and own versions stay with you.';
+
+  @override
+  String get shareDone => 'Sent as soon as the server is reachable.';
+
+  @override
+  String get shareNoRight => 'Leaders, librarians and admins add songs.';
+
+  @override
+  String get copyToPersonal => 'Copy to my library';
+
+  @override
+  String get filterAll => 'Everything';
+
+  @override
+  String get filterPersonal => 'Mine';
+
+  @override
+  String get conflictTitle => 'Two changes';
+
+  @override
+  String get conflictBody =>
+      'This was changed differently here and on the server. Which one counts?';
+
+  @override
+  String get conflictMine => 'Mine';
+
+  @override
+  String get conflictTheirs => 'From the server';
+
+  @override
+  String get conflictApply => 'Apply';
+
+  @override
+  String get conflictEmpty => '(empty)';
+
+  @override
+  String get conflictOwnScore => 'Own notes';
+
+  @override
+  String conflictSongs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '1 entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fieldText => 'Words and chords';
+
+  @override
+  String get fieldGigDate => 'Date';
+
+  @override
+  String get fieldVenue => 'Place';
+
+  @override
+  String get fieldItems => 'Order';
+
+  @override
+  String noticeVersionKept(String name) {
+    return '“$name” could not be sent because the version was locked or changed. Your change is now a version of your own.';
+  }
+
+  @override
+  String noticeSongKept(String name) {
+    return 'You may not change “$name”. Your change is now a version of your own.';
+  }
+
+  @override
+  String noticeSetKept(String name) {
+    return '“$name” was deleted or may not be changed by you. Your change is now a set list of your own.';
+  }
+
+  @override
+  String noticeDeletionUndone(String name) {
+    return '“$name” was not deleted: someone changed it meanwhile.';
+  }
+
+  @override
+  String noticeDeletionRefused(String name) {
+    return 'You may not delete “$name”.';
+  }
+
+  @override
+  String noticeSongWithdrawn(String name) {
+    return '“$name” is no longer shared with you. Your last change was not sent.';
+  }
+
+  @override
+  String get dismiss => 'Got it';
+
+  @override
+  String get problemStorage => 'The organization\'s storage is full.';
+
+  @override
+  String get problemTooLarge => 'The file is larger than 10 MB.';
+
+  @override
+  String get problemType => 'The server does not take this kind of file.';
+
+  @override
+  String problemOther(String code) {
+    return 'The server did not accept this ($code).';
+  }
+
+  @override
+  String get historyTitle => 'History';
+
+  @override
+  String get historyEmpty => 'No history yet.';
+
+  @override
+  String historyBy(String when, String who) {
+    return '$when · $who';
+  }
+
+  @override
+  String get historyRestore => 'Restore this state';
+
+  @override
+  String get historyRestored => 'Restored.';
+
+  @override
+  String get historyNow => 'Now';
+
+  @override
+  String get setlistFor => 'For which group?';
+
+  @override
+  String get setlistPersonal => 'Only for me';
+
+  @override
+  String get setlistVersion => 'Version';
+
+  @override
+  String get setlistVersionDefault => 'Group default';
+
+  @override
+  String get setlistKeyToday => 'In another key today';
+
+  @override
+  String get setlistKeyAsVersion => 'as the version';
+
+  @override
+  String get setlistItemEdit => 'Version and key';
+
+  @override
+  String get setlistNotShared => 'Not shared with you';
+
+  @override
+  String get setlistDate => 'Date and place';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get myVoiceTitle => 'My part';
+
+  @override
+  String get myVoiceHint =>
+      'Scores then open with your line right away. This stays on this device.';
+
+  @override
+  String get myVoiceVocal => 'I sing';
+
+  @override
+  String get myVoiceVocalHint => 'e.g. alto 2, tenor, bass 1';
+
+  @override
+  String get myVoiceInstrument => 'I play';
+
+  @override
+  String get myVoiceInstrumentHint => 'e.g. clarinet in A, violin 2';
+
+  @override
+  String get myVoicePreferred => 'Show first';
+
+  @override
+  String myVoiceShown(String part) {
+    return 'Your part: $part';
+  }
+
+  @override
+  String myVoiceShared(String part) {
+    return 'Your part is in: $part';
+  }
+
+  @override
+  String myVoiceNear(String wish, String part) {
+    return 'Closest to “$wish”: $part';
+  }
+
+  @override
+  String myVoiceAsk(String wish) {
+    return 'Which one is your part ($wish)?';
+  }
+
+  @override
+  String myVoiceNone(String wish) {
+    return '“$wish” is not in this score – all parts are shown.';
+  }
 }

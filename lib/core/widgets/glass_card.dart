@@ -49,10 +49,16 @@ class GlassCard extends StatelessWidget {
     );
 
     if (onTap == null) return card;
-    return Material(
-      color: Colors.transparent,
-      borderRadius: radius,
-      child: InkWell(borderRadius: radius, onTap: onTap, child: card),
+    // Announced as one button with the texts inside; buttons in the card keep
+    // their own.
+    return Semantics(
+      container: true,
+      button: true,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: radius,
+        child: InkWell(borderRadius: radius, onTap: onTap, child: card),
+      ),
     );
   }
 }

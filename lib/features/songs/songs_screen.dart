@@ -21,6 +21,7 @@ import 'package:songsetcentral/core/widgets/motion.dart';
 import 'package:songsetcentral/features/songs/data/score_import.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/collection_bar.dart';
+import 'package:songsetcentral/features/songs/widgets/group_filter_bar.dart';
 import 'package:songsetcentral/features/songs/widgets/song_card.dart';
 import 'package:songsetcentral/features/songs/widgets/song_grid_card.dart';
 import 'package:songsetcentral/features/songs/widgets/tag_filter_bar.dart';
@@ -76,6 +77,7 @@ class SongsScreen extends ConsumerWidget {
       body: Column(
         children: [
           const _SearchField(),
+          const GroupFilterBar(),
           const CollectionBar(),
           const TagFilterBar(),
           Expanded(

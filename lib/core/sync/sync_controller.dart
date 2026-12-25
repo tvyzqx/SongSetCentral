@@ -1,0 +1,242 @@
+import 'dart:async';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:drift/drift.dart' show TableUpdateQuery;
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+
+import 'package:songsetcentral/core/files/file_store.dart';
+import 'package:songsetcentral/core/logging/app_logger.dart';
+import 'package:songsetcentral/core/providers.dart';
+import 'package:songsetcentral/core/storage/secure_store.dart';
+import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+
+import 'pocketbase_api.dart';
+import 'server_api.dart';
+import 'server_repository.dart';
+import 'session_store.dart';
+import 'sync_engine.dart';
+
+final sessionStoreProvider = Provider<SessionStore>(
+  (ref) => SecureSessionStore(ref.watch(secureStoreProvider)),
+);
+
+final serverRepositoryProvider = Provider<ServerRepository>(
+  (ref) => ServerRepository(
+    ref.watch(appDatabaseProvider),
+    ref.watch(fileStoreProvider),
+    ref.watch(sessionStoreProvider),
+    ref.watch(songRepositoryProvider),
+  ),
+);
+
+/// All servers on this device, in the person's order.
+final serversProvider = StreamProvider<List<Server>>(
+  (ref) => ref.watch(serverRepositoryProvider).watchServers(),
+);
+
+final syncNoticesProvider = StreamProvider<List<AppNotification>>(
+  (ref) => ref.watch(serverRepositoryProvider).watchNotices(),
+);
+
+final appVersionProvider = FutureProvider<String>(
+  (ref) async => (await PackageInfo.fromPlatform()).version,
+);
+
+/// Opens the interface to a server address, without or with a session.
+typedef ApiFactory = Future<ServerApi> Function(String url,
+    [ServerSession? session]);
+
+final apiFactoryProvider = Provider<ApiFactory>((ref) {
+  return (url, [session]) async => PocketBaseApi(
+        url,
+        appVersion: await ref.read(appVersionProvider.future),
+        session: session,
+      );
+});
+
+/// What is going on with one server.
+class SyncState {
+  const SyncState({this.running = false, this.waiting = 0});
+
+  final bool running;
+
+  /// Changes that were not sent yet.
+  final int waiting;
+}
+
+/// Runs the sync of every server on its own: one that is down does not hold
+/// up the others. Triggers: app start, returning to the app, a new connection,
+/// a change on this device (after a short pause) and every minute while the
+/// app is open.
+class SyncController extends Notifier<Map<String, SyncState>>
+    with WidgetsBindingObserver {
+  Timer? _timer;
+  Timer? _soon;
+  final Set<String> _again = {};
+
+  @override
+  Map<String, SyncState> build() {
+    final db = ref.watch(appDatabaseProvider);
+    WidgetsBinding.instance.addObserver(this);
+    _timer = Timer.periodic(const Duration(minutes: 1), (_) => syncAll());
+    final connection = Connectivity().onConnectivityChanged.listen(
+      (r) {
+        if (!r.contains(ConnectivityResult.none)) syncAll();
+      },
+      onError: (Object _) {},
+    );
+    final changes = db
+        .tableUpdates(TableUpdateQuery.onAllTables([
+          db.songs, db.songVersions, db.songAttachments, db.songShares, //
+          db.setlists,
+        ]))
+        .listen((_) => _changed());
+    ref.onDispose(() {
+      WidgetsBinding.instance.removeObserver(this);
+      _timer?.cancel();
+      _soon?.cancel();
+      connection.cancel();
+      changes.cancel();
+    });
+    Future.microtask(syncAll);
+    return const {};
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) syncAll();
+  }
+
+  void _changed() {
+    _soon?.cancel();
+    _soon = Timer(const Duration(seconds: 2), () async {
+      if (!ref.mounted) return;
+      final db = ref.read(appDatabaseProvider);
+      for (final s in await ref.read(serverRepositoryProvider).servers()) {
+        final before = state[s.id]?.waiting ?? 0;
+        final waiting = await pendingChanges(db, s.id);
+        if (!ref.mounted) return;
+        if (waiting != before) _set(s.id, waiting: waiting);
+        // What the server refused is tried again with the next regular run,
+        // not in a circle.
+        if (waiting > 0 && waiting != before) unawaited(sync(s.id));
+      }
+    });
+  }
+
+  void _set(String id, {bool? running, int? waiting}) {
+    if (!ref.mounted) return;
+    final old = state[id] ?? const SyncState();
+    state = {
+      ...state,
+      id: SyncState(
+        running: running ?? old.running,
+        waiting: waiting ?? old.waiting,
+      ),
+    };
+  }
+
+  Future<void> syncAll() async {
+    if (!ref.mounted) return;
+    final servers = await ref.read(serverRepositoryProvider).servers();
+    await Future.wait([for (final s in servers) sync(s.id)]);
+  }
+
+  /// Syncs one server; a second call while it runs makes it run once more.
+  Future<SyncReport?> sync(String id) async {
+    if (!ref.mounted) return null;
+    if (state[id]?.running ?? false) {
+      _again.add(id);
+      return null;
+    }
+    _set(id, running: true);
+    SyncReport? report;
+    try {
+      do {
+        _again.remove(id);
+        report = await _run(id);
+      } while (_again.contains(id) && (report?.ok ?? false) && ref.mounted);
+    } finally {
+      if (ref.mounted) {
+        final waiting = await pendingChanges(ref.read(appDatabaseProvider), id);
+        _set(id, running: false, waiting: waiting);
+      }
+    }
+    return report;
+  }
+
+  Future<SyncReport?> _run(String id) async {
+    final repo = ref.read(serverRepositoryProvider);
+    final server = await repo.server(id);
+    if (server == null) return null;
+    final session = await ref.read(sessionStoreProvider).read(id);
+    if (session == null) {
+      if (server.lastError != 'signedOut') await repo.signOut(id);
+      return null;
+    }
+    final api = await ref.read(apiFactoryProvider)(server.url, session);
+    try {
+      final report = await SyncEngine(
+        ref.read(appDatabaseProvider),
+        ref.read(fileStoreProvider),
+        api,
+        id,
+      ).run();
+      final renewed = api.session;
+      if (renewed != null &&
+          renewed.token != session.token &&
+          // Not signed out or removed meanwhile.
+          await ref.read(sessionStoreProvider).read(id) != null) {
+        await ref.read(sessionStoreProvider).write(id, renewed);
+      }
+      return report;
+    } catch (e, st) {
+      talker.handle(e, st, 'Sync failed');
+      await repo.reportError(id);
+      if (kDebugMode) rethrow;
+      return null;
+    } finally {
+      api.close();
+    }
+  }
+
+  /// Removes a server from this device, after a running sync has stopped: it
+  /// would otherwise write its data once more.
+  Future<void> remove(String id) async {
+    await ref.read(sessionStoreProvider).write(id, null);
+    _again.remove(id);
+    while (state[id]?.running ?? false) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    await ref.read(serverRepositoryProvider).remove(id);
+    state = {...state}..remove(id);
+  }
+
+  /// Runs an action that needs the server (inviting, roles, groups), then
+  /// syncs. Throws [ServerException].
+  Future<T> online<T>(
+    String id,
+    Future<T> Function(ServerApi api) action, {
+    bool thenSync = true,
+  }) async {
+    final server = (await ref.read(serverRepositoryProvider).server(id))!;
+    final session = await ref.read(sessionStoreProvider).read(id);
+    if (session == null) throw const ServerException(SyncProblem.signedOut);
+    final api = await ref.read(apiFactoryProvider)(server.url, session);
+    try {
+      final result = await action(api);
+      if (thenSync) await sync(id);
+      return result;
+    } finally {
+      api.close();
+    }
+  }
+}
+
+final syncControllerProvider =
+    NotifierProvider<SyncController, Map<String, SyncState>>(
+        SyncController.new);

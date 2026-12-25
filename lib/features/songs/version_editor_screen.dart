@@ -11,12 +11,15 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
+import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/conflict_card.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_rights.dart';
 import 'package:songsetcentral/features/songs/widgets/chordpro_editor.dart';
 import 'package:songsetcentral/features/songs/widgets/song_versions_tab.dart';
+import 'package:songsetcentral/features/songs/widgets/version_history.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// Shows and edits one version. Read-only when the edit policy says so; the
@@ -140,6 +143,25 @@ class _VersionEditorScreenState extends ConsumerState<VersionEditorScreen> {
       appBar: AppBar(
         title: Text(version.name, overflow: TextOverflow.ellipsis),
         actions: [
+          if (version.serverId != null && version.remoteId != null)
+            IconButton(
+              tooltip: l10n.historyTitle,
+              icon: const Icon(LucideIcons.history),
+              onPressed: () async {
+                await showVersionHistory(context, ref, version,
+                    mayRestore: edit);
+                // Fill the fields again when a state was restored.
+                final now = await ref
+                    .read(songRepositoryProvider)
+                    .getVersion(version.id);
+                if (mounted && now != null && now != _loaded) {
+                  setState(() {
+                    _loaded = null;
+                    _fill(now);
+                  });
+                }
+              },
+            ),
           if (edit)
             TextButton(
               onPressed: () => _save(song),
@@ -151,6 +173,11 @@ class _VersionEditorScreenState extends ConsumerState<VersionEditorScreen> {
         padding: const EdgeInsets.fromLTRB(
             AppTokens.space16, AppTokens.space8, AppTokens.space16, 96),
         children: [
+          ConflictCard.version(
+            version,
+            ref.read(serverRepositoryProvider),
+            key: ValueKey(version.conflictJson),
+          ),
           if (!edit) _ReadOnlyNotice(song: song, version: version),
           if (version.workspaceId != null)
             _PolicyCard(version: version, mayChange: rights.changePolicy),

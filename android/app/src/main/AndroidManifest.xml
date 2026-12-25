@@ -38,7 +38,10 @@
     <uses-feature android:name="android.hardware.microphone"
         android:required="false"/>
 
+    <!-- Plain http only for servers in the own network; the app refuses it
+         for every other address (normalizeServerUrl). -->
     <application
+        android:usesCleartextTraffic="true"
         android:label="songsetcentral"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
@@ -62,6 +65,13 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <!-- Invitation links of any server. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="songsetcentral" android:host="invite"/>
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

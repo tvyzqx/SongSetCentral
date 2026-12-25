@@ -13,6 +13,7 @@
   <!-- Verovio LGPLv3, bundled unmodified, loaded at runtime -->
   <script src="verovio-toolkit-wasm.js"></script>
   <!-- Drawing and taps, shared with the web -->
+  <script src="font.js"></script>
   <script src="notes.js"></script>
   <!-- Pen marks -->
   <script src="ink.js"></script>
@@ -82,6 +83,9 @@
           }
         },
         marks: function (json) { marks = json; window.sccNotes.mark(document.getElementById('out'), json); },
+        print: function (xml, ratio) {
+          window.sccNotes.print(tk, xml, ratio, function (pages) { post('onPages', JSON.stringify(pages)); });
+        },
         turn: function (by) {
           window.sccNotes.turn(document.scrollingElement, document.getElementById('out'), by, window.innerHeight);
         },
@@ -109,13 +113,15 @@
           breaks: 'auto',
           header: 'none',
           footer: 'none',
-          pageMarginLeft: 20,
-          pageMarginRight: 20,
-          pageMarginTop: 20,
-          pageMarginBottom: 20
+          pageMarginLeft: 50,
+          pageMarginRight: 50,
+          pageMarginTop: 50,
+          pageMarginBottom: 50
         });
-        post('onReady', true);
-        if (pending !== null) { window.scc.render(pending[0], pending[1]); pending = null; }
+        window.sccNotes.ready(function () {
+          post('onReady', true);
+          if (pending !== null) { window.scc.render(pending[0], pending[1]); pending = null; }
+        });
       };
     })();
   </script>

@@ -33,6 +33,7 @@ void registerThirdPartyLicenses() {
     for (final (name, file) in [
       ('Lexend', 'OFL-Lexend.txt'),
       ('Plus Jakarta Sans', 'OFL-PlusJakartaSans.txt'),
+      ('Tinos', 'OFL-Tinos.txt'),
     ]) {
       final license = await _load('assets/fonts/$file');
       if (license != null) yield LicenseEntryWithLineBreaks([name], license);

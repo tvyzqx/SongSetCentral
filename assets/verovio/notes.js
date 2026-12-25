@@ -10,8 +10,10 @@
   function crowded(el) {
     var rows = {};
     all(el, '.syl').forEach(function (s) {
-      var r = s.getBoundingClientRect();
-      if (!r.width) return;
+      // Only the letters: the hyphens to the next syllable are in there, too.
+      var t = s.querySelector('text');
+      var r = t && t.getBoundingClientRect();
+      if (!r || !r.width) return;
       var key = Math.round(r.bottom / 3);
       (rows[key] = rows[key] || []).push(r);
     });
@@ -61,6 +63,39 @@
           v.setAttribute('data-verse', tk.getElementAttr(v.id).n || '1');
         });
       });
+    },
+
+    // Pages for printing as PNG (base64). done gets the list; the drawing on the
+    // screen stays as it is.
+    print: function (tk, xml, ratio, done) {
+      tk.setOptions({ scale: 100, pageWidth: 1900, pageHeight: Math.round(1900 * ratio),
+        adjustPageHeight: false, spacingLinear: 0.3, spacingNonLinear: 0.6, lyricWordSpace: 1.8,
+        pageMarginLeft: 20, pageMarginRight: 20, pageMarginTop: 10, pageMarginBottom: 10, unit: 8.5 });
+      tk.loadData(xml);
+      var svgs = [];
+      for (var p = 1; p <= tk.getPageCount(); p++) svgs.push(tk.renderToSVG(p));
+      tk.setOptions({ adjustPageHeight: true, pageHeight: 2970, unit: 9,
+        pageMarginLeft: 50, pageMarginRight: 50, pageMarginTop: 50, pageMarginBottom: 50 });
+      var out = [];
+      (function next(i) {
+        if (i === svgs.length) return done(out);
+        var img = new Image();
+        img.onload = function () {
+          var c = document.createElement('canvas');
+          c.width = 1785;
+          c.height = Math.round(1785 * ratio);
+          var g = c.getContext('2d');
+          g.fillStyle = '#fff';
+          g.fillRect(0, 0, c.width, c.height);
+          g.drawImage(img, 0, 0, c.width, c.height);
+          out.push(c.toDataURL('image/png').split(',')[1]);
+          next(i + 1);
+        };
+        img.onerror = function () { done([]); };
+        // A picture cannot use the fonts of the page: put them in.
+        var svg = svgs[i].replace(/(<svg[^>]*>)/, '$1<style>' + (window.sccFont || '') + '</style>');
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      })(0);
     },
 
     // What was tapped: a chord, a syllable with its verse, a note; '' = none.
@@ -121,7 +156,15 @@
       scroller.scrollTo({ top: Math.max(0, Math.min(max, to)), behavior: 'smooth' });
     },
 
-    css: '.scc-sel, .scc-sel * { fill:#B62435 !important; stroke:#B62435 !important; }' +
+    // Before the first drawing: the widths decide where syllables go.
+    ready: function (then) {
+      if (!document.fonts || !document.fonts.load) return then();
+      var go = function () { var f = then; then = function () {}; f(); };
+      Promise.all([document.fonts.load("16px Times"), document.fonts.load("bold 16px Times"), document.fonts.load("italic 16px Times")]).then(go, go);
+      setTimeout(go, 1500);
+    },
+
+    css: (window.sccFont || '') + '.scc-sel, .scc-sel * { fill:#B62435 !important; stroke:#B62435 !important; }' +
       ' .scc-look, .scc-look * { fill:#1F5FA8 !important; stroke:#1F5FA8; stroke-width:0; text-decoration: underline wavy #1F5FA8 !important; font-weight: bold; }' +
       ' .note, .rest, .harm { cursor: pointer; }'
   };

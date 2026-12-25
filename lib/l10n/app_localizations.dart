@@ -6481,6 +6481,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Texts with chords and the notes of the same piece'**
   String get importJoinHint;
+
+  /// No description provided for @stageShow.
+  ///
+  /// In en, this message translates to:
+  /// **'What is shown'**
+  String get stageShow;
+
+  /// No description provided for @stageShowText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text and chords'**
+  String get stageShowText;
+
+  /// No description provided for @stagePageNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get stagePageNext;
+
+  /// No description provided for @stagePageBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Page back'**
+  String get stagePageBack;
+
+  /// No description provided for @stageHalfPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Half pages'**
+  String get stageHalfPages;
+
+  /// No description provided for @stageLightPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Black on white'**
+  String get stageLightPages;
+
+  /// No description provided for @stageDarkPages.
+  ///
+  /// In en, this message translates to:
+  /// **'White on black'**
+  String get stageDarkPages;
+
+  /// No description provided for @runSheetSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 song} other{{n} songs}}'**
+  String runSheetSongs(int n);
+
+  /// No description provided for @runSheetRuntime.
+  ///
+  /// In en, this message translates to:
+  /// **'Running time {time}'**
+  String runSheetRuntime(String time);
+
+  /// No description provided for @runSheetChangeover.
+  ///
+  /// In en, this message translates to:
+  /// **'Changeover {time}'**
+  String runSheetChangeover(String time);
+
+  /// No description provided for @runSheetCue.
+  ///
+  /// In en, this message translates to:
+  /// **'Cue'**
+  String get runSheetCue;
+
+  /// No description provided for @runSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get runSheetTitle;
+
+  /// No description provided for @runSheetKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Key'**
+  String get runSheetKey;
+
+  /// No description provided for @runSheetLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get runSheetLength;
+
+  /// No description provided for @runSheetKeyJump.
+  ///
+  /// In en, this message translates to:
+  /// **'Distant key change to the next song'**
+  String get runSheetKeyJump;
+
+  /// No description provided for @viewPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print or share as PDF'**
+  String get viewPrint;
+
+  /// No description provided for @viewPrintFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The PDF could not be made.'**
+  String get viewPrintFailed;
+
+  /// No description provided for @exportCombined.
+  ///
+  /// In en, this message translates to:
+  /// **'MusicXML with lyrics and chords'**
+  String get exportCombined;
 }
 
 class _AppLocalizationsDelegate

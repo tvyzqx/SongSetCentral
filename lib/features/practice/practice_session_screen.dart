@@ -341,8 +341,8 @@ class _MusicState extends State<_Music> {
             padding: const EdgeInsets.only(top: AppTokens.space8),
             child: WrappingChoice<bool>(
               segments: [
-                ButtonSegment(value: true, label: Text(l10n.songTabScore)),
-                ButtonSegment(value: false, label: Text(l10n.fieldText)),
+                ButtonSegment(value: true, label: Text(l10n.songTabCombined)),
+                ButtonSegment(value: false, label: Text(l10n.songTabSheet)),
               ],
               selected: {_notes},
               onSelectionChanged: (s) => setState(() => _notes = s.first),
@@ -350,7 +350,8 @@ class _MusicState extends State<_Music> {
           ),
         Expanded(
           child: notes && _notes
-              ? NotationView(songId: song.id)
+              ? NotationView(
+                  songId: song.id, mode: NotationMode.combined)
               : SectionedSheetView(
                   document: ChordProDocument.parse(song.bodyChordPro)),
         ),

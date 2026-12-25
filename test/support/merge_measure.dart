@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/music/chord.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/harmony_text.dart';
@@ -71,10 +72,11 @@ class Writer {
   String write(SongScore truth, int seed) {
     final random = Random(seed);
     final doc = ChordProDocument.parse(songScoreToChordPro(truth));
-    final moved = doc.transposed(shift);
+    final to = transposeKey(doc.key!, shift);
+    final moved = doc.transposed(shift, preferFlats: prefersFlats(to));
     final out = StringBuffer();
     if (key) {
-      out.writeln('{key: ${Chord.tryParse(doc.key!)!.transpose(shift)}}');
+      out.writeln('{key: $to}');
     }
     for (final (i, s) in moved.sections.indexed) {
       out.writeln();

@@ -87,6 +87,7 @@ Future<void> showViewSheet(
   bool layers = true,
   int? transpose,
   ValueChanged<int>? onTranspose,
+  VoidCallback? onPrint,
 }) =>
     showModalBottomSheet<void>(
       context: context,
@@ -103,6 +104,7 @@ Future<void> showViewSheet(
         layers: layers,
         transpose: transpose,
         onTranspose: onTranspose,
+        onPrint: onPrint,
       ),
     );
 
@@ -115,6 +117,7 @@ class ViewSheet extends ConsumerStatefulWidget {
     this.layers = true,
     this.transpose,
     this.onTranspose,
+    this.onPrint,
   });
 
   final String songId;
@@ -124,6 +127,9 @@ class ViewSheet extends ConsumerStatefulWidget {
   final bool layers;
   final int? transpose;
   final ValueChanged<int>? onTranspose;
+
+  /// Prints what is chosen.
+  final VoidCallback? onPrint;
 
   @override
   ConsumerState<ViewSheet> createState() => _ViewSheetState();
@@ -318,6 +324,18 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
                 ],
               ),
             ],
+            if (widget.onPrint != null)
+              Padding(
+                padding: const EdgeInsets.only(top: AppTokens.space12),
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    widget.onPrint!();
+                  },
+                  icon: const Icon(LucideIcons.printer, size: 18),
+                  label: Text(l10n.viewPrint),
+                ),
+              ),
             title(l10n.notationSavePreset),
             Wrap(
               spacing: AppTokens.space8,

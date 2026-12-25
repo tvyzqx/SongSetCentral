@@ -3653,4 +3653,70 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importJoinHint => 'Texte mit Akkorden und Noten zum selben Stück';
+
+  @override
+  String get stageShow => 'Was gezeigt wird';
+
+  @override
+  String get stageShowText => 'Text und Akkorde';
+
+  @override
+  String get stagePageNext => 'Weiterblättern';
+
+  @override
+  String get stagePageBack => 'Zurückblättern';
+
+  @override
+  String get stageHalfPages => 'Halbe Seiten';
+
+  @override
+  String get stageLightPages => 'Schwarz auf Weiß';
+
+  @override
+  String get stageDarkPages => 'Weiß auf Schwarz';
+
+  @override
+  String runSheetSongs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Songs',
+      one: '1 Song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String runSheetRuntime(String time) {
+    return 'Laufzeit $time';
+  }
+
+  @override
+  String runSheetChangeover(String time) {
+    return 'Umbau $time';
+  }
+
+  @override
+  String get runSheetCue => 'Beginn';
+
+  @override
+  String get runSheetTitle => 'Titel';
+
+  @override
+  String get runSheetKey => 'Tonart';
+
+  @override
+  String get runSheetLength => 'Dauer';
+
+  @override
+  String get runSheetKeyJump => 'Weiter Tonartsprung zum nächsten Song';
+
+  @override
+  String get viewPrint => 'Drucken oder als PDF teilen';
+
+  @override
+  String get viewPrintFailed => 'Das PDF ließ sich nicht erstellen.';
+
+  @override
+  String get exportCombined => 'MusicXML mit Text und Akkorden';
 }

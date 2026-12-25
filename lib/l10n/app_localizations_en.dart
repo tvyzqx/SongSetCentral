@@ -3626,4 +3626,70 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get importJoinHint =>
       'Texts with chords and the notes of the same piece';
+
+  @override
+  String get stageShow => 'What is shown';
+
+  @override
+  String get stageShowText => 'Text and chords';
+
+  @override
+  String get stagePageNext => 'Next page';
+
+  @override
+  String get stagePageBack => 'Page back';
+
+  @override
+  String get stageHalfPages => 'Half pages';
+
+  @override
+  String get stageLightPages => 'Black on white';
+
+  @override
+  String get stageDarkPages => 'White on black';
+
+  @override
+  String runSheetSongs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n songs',
+      one: '1 song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String runSheetRuntime(String time) {
+    return 'Running time $time';
+  }
+
+  @override
+  String runSheetChangeover(String time) {
+    return 'Changeover $time';
+  }
+
+  @override
+  String get runSheetCue => 'Cue';
+
+  @override
+  String get runSheetTitle => 'Title';
+
+  @override
+  String get runSheetKey => 'Key';
+
+  @override
+  String get runSheetLength => 'Length';
+
+  @override
+  String get runSheetKeyJump => 'Distant key change to the next song';
+
+  @override
+  String get viewPrint => 'Print or share as PDF';
+
+  @override
+  String get viewPrintFailed => 'The PDF could not be made.';
+
+  @override
+  String get exportCombined => 'MusicXML with lyrics and chords';
 }

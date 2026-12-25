@@ -18,12 +18,13 @@
   }
 
   var looks = {};
+  var jumps = {};
   var opts = {};
 
   window.sccWebRender = function (divId, xml, options) {
     queue[divId] = xml;
     opts[divId] = JSON.parse(options || '{}');
-    if (tk) drain(divId, 0);
+    if (window.sccWebReady) drain(divId, 0);
   };
 
   // Flutter adds the element of a view a little later than it creates the
@@ -41,6 +42,7 @@
     window.sccNotes.mark(el, looks[divId]);
     if (marks[divId]) window.sccWebHighlight(divId, marks[divId]);
     ink(divId);
+    if (jumps[divId]) { var to = jumps[divId]; delete jumps[divId]; window.sccWebScrollTo(divId, to); }
   }
 
   // Pen marks (ink.js); [state] is [strokes as JSON, tool].
@@ -71,6 +73,10 @@
     if (el) window.sccNotes.mark(el, json);
   };
 
+  window.sccWebPrint = function (divId, xml, ratio) {
+    window.sccNotes.print(tk, xml, ratio, function (pages) { window.sccWebOnPages(divId, JSON.stringify(pages)); });
+  };
+
   window.sccWebTurn = function (divId, by) {
     var el = host(divId);
     if (el) window.sccNotes.turn(el, el, by, el.clientHeight);
@@ -99,7 +105,9 @@
 
   window.sccWebScrollTo = function (divId, id) {
     var el = host(divId);
-    var hit = el && find(el, id);
+    // Not drawn yet: jump there afterwards.
+    if (!el || queue[divId] !== undefined) { jumps[divId] = id; return; }
+    var hit = find(el, id);
     if (hit) hit.scrollIntoView({ block: 'center', behavior: 'smooth' });
   };
 
@@ -116,15 +124,19 @@
     if (id) window.sccWebOnTap(view.id, id);
   });
 
+  var base = document.currentScript.src;
+  var font = document.createElement('script');
+  font.src = new URL('font.js', base).href;
   var shared = document.createElement('script');
-  shared.src = new URL('notes.js', document.currentScript.src).href;
+  shared.src = new URL('notes.js', base).href;
+  font.onload = font.onerror = function () { document.head.appendChild(shared); };
   shared.onload = function () {
     var style = document.createElement('style');
     style.textContent = window.sccNotes.css;
     document.head.appendChild(style);
     begin();
   };
-  document.head.appendChild(shared);
+  document.head.appendChild(font);
 
   var pen = document.createElement('script');
   pen.src = new URL('ink.js', document.currentScript.src).href;
@@ -142,8 +154,10 @@
     if (tk) return;
     tk = new verovio.toolkit();
     tk.setOptions({ scale: SCALE, adjustPageHeight: true, breaks: 'auto', header: 'none', footer: 'none' });
-    window.sccWebReady = true;
-    for (var id in queue) drain(id, 0);
+    window.sccNotes.ready(function () {
+      window.sccWebReady = true;
+      for (var id in queue) drain(id, 0);
+    });
   }
 
   var toolkit = document.createElement('script');

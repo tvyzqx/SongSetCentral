@@ -10,15 +10,23 @@ import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/device/stage_brightness.dart';
 import 'package:songsetcentral/core/music/chord.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
-import 'package:songsetcentral/core/music/song_score_projection.dart';
+import 'package:songsetcentral/core/music/arrangement.dart';
+import 'package:songsetcentral/core/music/song_score.dart';
+import 'package:songsetcentral/core/music/song_score_musicxml.dart';
+import 'package:songsetcentral/core/notation/verovio_view.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
-import 'package:songsetcentral/features/songs/data/song_view.dart';
-import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
+import 'package:songsetcentral/features/songs/data/ink.dart';
+import 'package:songsetcentral/features/songs/data/reading_profile.dart';
+import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/chordpro_view.dart';
+import 'package:songsetcentral/features/songs/widgets/notation_view.dart';
+import 'package:songsetcentral/features/songs/widgets/song_pdf_tab.dart';
+import 'package:songsetcentral/features/songs/widgets/stage_pdf.dart';
+import 'package:songsetcentral/features/songs/widgets/view_sheet.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// How the auto-scroll derives its speed.
@@ -64,6 +72,17 @@ double stageScrollSpeed({
       return (bpm / 60) * pixelsPerBeat;
   }
 }
+
+/// What the stage shows of a song.
+enum StageContent { sheet, notes, pdf }
+
+/// What a tap does, by where it is: the edges turn pages, the middle shows or
+/// hides the controls.
+StagePedalAction stageTap(double x) => x < 0.28
+    ? StagePedalAction.back
+    : x > 0.72
+        ? StagePedalAction.forward
+        : StagePedalAction.none;
 
 /// A page-turn intent from a Bluetooth foot-pedal or external keyboard.
 enum StagePedalAction { forward, back, togglePlay, none }
@@ -157,6 +176,13 @@ class _StageScreenState extends ConsumerState<StageScreen>
   double _manualPxPerSec = 24;
   StageScrollMode _mode = StageScrollMode.manual;
   int _timedSeconds = 180;
+  StageContent? _content; // the person's choice; else by how they read
+  int _pdfAt = 0;
+  int _pdfPages = 0;
+  bool _halfPages = false;
+  bool _light = false;
+  int _turns = 0;
+  ({double by, int request})? _turn;
   int? _bpm; // user override; falls back to the song's tempo
   int? _songBpm; // cached from the loaded song for the ticker
 
@@ -224,6 +250,34 @@ class _StageScreenState extends ConsumerState<StageScreen>
     setState(() => _fontScale = (_fontScale + delta).clamp(_minFont, _maxFont));
   }
 
+  StageContent _shown = StageContent.sheet;
+
+  /// One page on or back: by tap, pedal or key.
+  void _turnPage(int by) {
+    switch (_shown) {
+      case StageContent.sheet:
+        _pageBy(0.85 * by);
+      case StageContent.notes:
+        setState(() => _turn = (by: by * 0.95, request: ++_turns));
+      case StageContent.pdf:
+        final size = MediaQuery.sizeOf(context);
+        setState(() => _pdfAt = size.width > size.height
+            ? stagePdfTurnWide(_pdfAt, by, pages: _pdfPages)
+            : stagePdfTurn(_pdfAt, by, pages: _pdfPages, half: _halfPages));
+    }
+  }
+
+  void _tapAt(double x) {
+    switch (stageTap(x)) {
+      case StagePedalAction.forward:
+        _turnPage(1);
+      case StagePedalAction.back:
+        _turnPage(-1);
+      case _:
+        setState(() => _controlsVisible = !_controlsVisible);
+    }
+  }
+
   /// Animates the sheet by [fraction] of the viewport (foot-pedal page turn).
   void _pageBy(double fraction) {
     if (!_scroll.hasClients) return;
@@ -241,10 +295,10 @@ class _StageScreenState extends ConsumerState<StageScreen>
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
     switch (pedalActionForKey(event.logicalKey)) {
       case StagePedalAction.forward:
-        _pageBy(0.85);
+        _turnPage(1);
         return KeyEventResult.handled;
       case StagePedalAction.back:
-        _pageBy(-0.85);
+        _turnPage(-1);
         return KeyEventResult.handled;
       case StagePedalAction.togglePlay:
         _togglePlay();
@@ -254,22 +308,58 @@ class _StageScreenState extends ConsumerState<StageScreen>
     }
   }
 
-  /// The ChordPro to perform: the raw body, unless the song has a `SongScore`
-  /// and the saved [SongView] hides some parts — then only the visible parts are
-  /// projected (a tenor performs just his line). Called within [build].
-  String _effectiveBody(Song song) {
-    final score = ref.watch(songRequestScoreProvider(_request)).value;
-    if (score == null || score.parts.isEmpty) return song.bodyChordPro;
-    final view = ref.watch(songViewProvider(widget.songId)).value ??
-        const SongView();
-    final allIds = [for (final p in score.parts) p.id];
-    final defaults = {
-      for (final p in score.parts)
-        if (p.defaultVisible) p.id,
+  /// The notes in the key they are played in here.
+  SongScore? _scoreHere() {
+    final score = ref.watch(combinedScoreProvider(_request)).value;
+    if (score == null || score.parts.isEmpty) return null;
+    return widget.transpose == 0
+        ? score
+        : _moved == null || !identical(_movedFrom, score)
+            ? _moved = transposeScore(_movedFrom = score, widget.transpose)
+            : _moved;
+  }
+
+  SongScore? _movedFrom;
+  SongScore? _moved;
+
+  /// The text to perform. A song that only has notes is read from them, and so
+  /// is one whose parts the person chose: a tenor sings his own line.
+  ChordProDocument _sheet(Song song, SongScore? score, ShownScore? shown) {
+    final own = hasChordProText(song.bodyChordPro);
+    if (score != null && shown != null && (!own || shown.ownParts)) {
+      return scoreSheetDocument(score, shown);
+    }
+    var doc = ChordProDocument.parse(song.bodyChordPro);
+    final by = widget.transpose - (shown?.capo ?? 0);
+    if (by != 0) {
+      final key = song.songKey;
+      doc = transposeText(doc, by,
+          targetKey: key == null ? null : transposeKeyText(key, by));
+    }
+    return doc;
+  }
+
+  /// What is there to show, and what is shown first: notes for those who read
+  /// notes, else the text; a PDF when there is nothing else.
+  (StageContent, Set<StageContent>) _choose(
+      Song song, SongScore? score, ShownScore? shown, bool pdf) {
+    final there = {
+      if (hasChordProText(song.bodyChordPro) || score != null || !pdf)
+        StageContent.sheet,
+      if (score != null) StageContent.notes,
+      if (pdf) StageContent.pdf,
     };
-    final visible = view.effectiveVisible(allIds, defaults);
-    if (visible.length == allIds.length) return song.bodyChordPro;
-    return songScoreToChordPro(score, visibleParts: visible);
+    final reads = ref.watch(songReadingProvider(widget.songId)) != null ||
+        (shown?.ownLayers ?? false) ||
+        ref.watch(songMergeProvider(widget.songId))?.versionId != null ||
+        !hasChordProText(song.bodyChordPro);
+    final wanted = _content ??
+        (score != null && shown!.drawn && reads
+            ? StageContent.notes
+            : !hasChordProText(song.bodyChordPro) && score == null && pdf
+                ? StageContent.pdf
+                : StageContent.sheet);
+    return (there.contains(wanted) ? wanted : there.first, there);
   }
 
   @override
@@ -299,67 +389,42 @@ class _StageScreenState extends ConsumerState<StageScreen>
                 );
               }
               _songBpm = song.bpm; // cache for the auto-scroll ticker
-              // Part isolation flows into Stage: when the song has a SongScore and
-              // the saved view hides parts, perform only the visible parts.
-              final base = ChordProDocument.parse(_effectiveBody(song));
-              final doc = widget.transpose == 0
-                  ? base
-                  : base.transposed(widget.transpose);
+              final score = _scoreHere();
+              final shown = score == null
+                  ? null
+                  : ShownScore.watch(ref, widget.songId, score);
+              final pdfs = pdfsOf(
+                  ref.watch(songAttachmentsProvider(widget.songId)).value ??
+                      const []);
+              final (content, there) =
+                  _choose(song, score, shown, pdfs.isNotEmpty);
+              _shown = content;
 
               return Focus(
                 autofocus: true,
+                // It would lie over the notes for screen readers, and in the
+                // browser take the taps.
+                includeSemantics: false,
                 onKeyEvent: _onKey,
                 child: Stack(
                 // A short song fills the screen, too.
                 fit: StackFit.expand,
                 children: [
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () =>
-                        setState(() => _controlsVisible = !_controlsVisible),
-                    child: SingleChildScrollView(
-                      controller: _scroll,
-                      padding: const EdgeInsets.fromLTRB(
-                        AppTokens.space20,
-                        // Below the bar at the top.
-                        kToolbarHeight + AppTokens.space8,
-                        AppTokens.space20,
-                        220,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          AutoSizeText(
-                            song.title,
-                            maxLines: 2,
-                            minFontSize: 18,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: AppColorsStage.textStrong,
-                              fontSize: 24 * _fontScale.clamp(1.0, 2.0),
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          if (song.artist != null && song.artist!.isNotEmpty)
-                            Text(
-                              song.artist!,
-                              style: const TextStyle(
-                                color: AppColorsStage.accent,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          const SizedBox(height: AppTokens.space20),
-                          ChordProView(
-                            document: doc,
-                            stageMode: true,
-                            fontScale: _fontScale,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (_controlsVisible) _topBar(context, song.title),
-                  if (_controlsVisible) _controls(),
+                  switch (content) {
+                    StageContent.sheet =>
+                      _sheetView(song, _sheet(song, score, shown), shown),
+                    StageContent.notes => _notesView(score!, shown!),
+                    StageContent.pdf => _tapping(StagePdf(
+                        key: ValueKey(pdfs.first.id),
+                        file: pdfs.first,
+                        at: _pdfAt,
+                        dark: !_light,
+                        onPages: (n) => setState(() => _pdfPages = n),
+                      )),
+                  },
+                  if (_controlsVisible)
+                    _topBar(context, song.title, content, there, score),
+                  if (_controlsVisible) _controls(content),
                   if (_showReminder) _reminderOverlay(context, song),
                 ],
                 ),
@@ -368,6 +433,102 @@ class _StageScreenState extends ConsumerState<StageScreen>
           ),
         ),
       ),
+    );
+  }
+
+  Widget _tapping(Widget child) => LayoutBuilder(
+        builder: (context, box) => GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapUp: (d) => _tapAt(d.localPosition.dx / box.maxWidth),
+          child: child,
+        ),
+      );
+
+  Widget _sheetView(Song song, ChordProDocument doc, ShownScore? shown) =>
+      _tapping(
+        SingleChildScrollView(
+          controller: _scroll,
+          padding: const EdgeInsets.fromLTRB(
+            AppTokens.space20,
+            // Below the bar at the top.
+            kToolbarHeight + AppTokens.space8,
+            AppTokens.space20,
+            220,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AutoSizeText(
+                song.title,
+                maxLines: 2,
+                minFontSize: 18,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: AppColorsStage.textStrong,
+                  fontSize: 24 * _fontScale.clamp(1.0, 2.0),
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              if (song.artist != null && song.artist!.isNotEmpty)
+                Text(
+                  song.artist!,
+                  style: const TextStyle(
+                    color: AppColorsStage.accent,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              if ((shown?.capo ?? 0) > 0)
+                Text(
+                  context.l10n.viewCapoAt(shown!.capo),
+                  style: const TextStyle(color: AppColorsStage.chord),
+                ),
+              const SizedBox(height: AppTokens.space20),
+              ChordProView(
+                document: doc,
+                stageMode: true,
+                fontScale: _fontScale,
+                showChords: shown == null ||
+                    shown.layers.contains(ScoreLayer.chords),
+              ),
+            ],
+          ),
+        ),
+      );
+
+  Widget _notesView(SongScore score, ShownScore shown) {
+    final layers = shown.drawn
+        ? shown.layers
+        : {...shown.layers, ScoreLayer.notes};
+    final target = scoreInk(
+      widget.songId,
+      ref.watch(songVersionViewProvider(_request)).value?.version?.id,
+      shown.parts,
+    );
+    final ink = ref.watch(inkProvider(target));
+    return Padding(
+      // The bar would cover the first line.
+      padding: EdgeInsets.only(top: _controlsVisible ? kToolbarHeight : 0),
+      child: !verovioViewSupported
+          ? _tapping(Center(child: Text(context.l10n.notationUnsupported)))
+          : VerovioView(
+              musicXml: songScoreToMusicXml(
+                score,
+                visibleParts: shown.parts,
+                options:
+                    MusicXmlOptions.view(layers: layers, capo: shown.capo),
+              ),
+              stage: true,
+              dark: !_light,
+              zoom: _fontScale / 1.6,
+              turn: _turn,
+              // The own pen marks, to read.
+              ink: (strokes: InkStroke.encode(ink.strokes), tool: ''),
+              onElementTap: (id) {
+                if (id.startsWith('tap:')) {
+                  _tapAt(double.tryParse(id.substring(4)) ?? 0.5);
+                }
+              },
+            ),
     );
   }
 
@@ -514,7 +675,15 @@ class _StageScreenState extends ConsumerState<StageScreen>
     );
   }
 
-  Widget _topBar(BuildContext context, String title) {
+  static IconData _iconOf(StageContent c) => switch (c) {
+        StageContent.sheet => LucideIcons.fileText,
+        StageContent.notes => LucideIcons.music,
+        StageContent.pdf => LucideIcons.file,
+      };
+
+  Widget _topBar(BuildContext context, String title, StageContent content,
+      Set<StageContent> there, SongScore? score) {
+    final l10n = context.l10n;
     return Positioned(
       top: 0,
       left: 0,
@@ -571,6 +740,32 @@ class _StageScreenState extends ConsumerState<StageScreen>
                 ),
               ),
             ),
+            if (score != null && content != StageContent.pdf)
+              IconButton(
+                tooltip: l10n.viewTitle,
+                icon: const Icon(LucideIcons.layers,
+                    color: AppColorsStage.textStrong),
+                onPressed: () => showViewSheet(context,
+                    songId: widget.songId, score: score),
+              ),
+            if (there.length > 1)
+              PopupMenuButton<StageContent>(
+                tooltip: l10n.stageShow,
+                icon: Icon(_iconOf(content), color: AppColorsStage.textStrong),
+                onSelected: (c) => setState(() => _content = c),
+                itemBuilder: (context) => [
+                  for (final c in there)
+                    CheckedPopupMenuItem(
+                      value: c,
+                      checked: c == content,
+                      child: Text(switch (c) {
+                        StageContent.sheet => l10n.stageShowText,
+                        StageContent.notes => l10n.songTabScore,
+                        StageContent.pdf => l10n.songTabPdf,
+                      }),
+                    ),
+                ],
+              ),
             IconButton(
               tooltip: context.l10n.stageBrightnessBoost,
               icon: Icon(
@@ -587,7 +782,8 @@ class _StageScreenState extends ConsumerState<StageScreen>
     );
   }
 
-  Widget _controls() {
+  Widget _controls(StageContent content) {
+    if (content != StageContent.sheet) return _pageControls(content);
     return Positioned(
       left: 0,
       right: 0,
@@ -639,6 +835,60 @@ class _StageScreenState extends ConsumerState<StageScreen>
             ),
             const SizedBox(height: AppTokens.space8),
             _scrollControls(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Size, colours and turning for notes and PDF pages.
+  Widget _pageControls(StageContent content) {
+    final l10n = context.l10n;
+    return Positioned(
+      left: 0,
+      right: 0,
+      bottom: 0,
+      child: Container(
+        color: AppColorsStage.surface.withValues(alpha: 0.92),
+        padding: const EdgeInsets.symmetric(
+            horizontal: AppTokens.space12, vertical: AppTokens.space8),
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppTokens.space8,
+          children: [
+            _roundButton(LucideIcons.chevronLeft, () => _turnPage(-1),
+                l10n.stagePageBack),
+            if (content == StageContent.notes) ...[
+              _roundButton(LucideIcons.minus, () => _adjustFont(-0.2),
+                  l10n.a11yDecrease),
+              Text(
+                '${(_fontScale / 1.6 * 100).round()} %',
+                style: const TextStyle(color: AppColorsStage.textStrong),
+              ),
+              _roundButton(LucideIcons.plus, () => _adjustFont(0.2),
+                  l10n.a11yIncrease),
+            ] else ...[
+              Text(
+                _pdfPages == 0 ? '' : '${_pdfAt ~/ 2 + 1} / $_pdfPages',
+                style: const TextStyle(color: AppColorsStage.textStrong),
+              ),
+              FilterChip(
+                label: Text(l10n.stageHalfPages),
+                selected: _halfPages,
+                onSelected: (v) => setState(() {
+                  _halfPages = v;
+                  if (!v) _pdfAt -= _pdfAt % 2;
+                }),
+              ),
+            ],
+            _roundButton(
+              _light ? LucideIcons.moon : LucideIcons.sun,
+              () => setState(() => _light = !_light),
+              _light ? l10n.stageDarkPages : l10n.stageLightPages,
+            ),
+            _roundButton(LucideIcons.chevronRight, () => _turnPage(1),
+                l10n.stagePageNext),
           ],
         ),
       ),

@@ -18,6 +18,7 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/features/songs/data/my_voice.dart';
 import 'package:songsetcentral/features/songs/data/reading_profile.dart';
+import 'package:songsetcentral/features/songs/data/song_export.dart';
 import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
@@ -69,6 +70,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
   int _loopFrom = 0;
   int? _loopTo; // null = to the end
   ({String id, int request})? _jump;
+  ({String xml, double ratio, int request})? _print;
 
   int _maxMeasure(SongScore score, Set<String> visible) {
     var max = 0;
@@ -151,6 +153,47 @@ class _NotationViewState extends ConsumerState<NotationView> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
+  /// What is shown, on paper: notes as they are engraved, or the sheet.
+  Future<void> _printView(
+      SongScore score, ShownScore shown, Set<ScoreLayer> layers) async {
+    final song = ref.read(songProvider(widget.songId)).value;
+    if (song == null) return;
+    if (layers.contains(ScoreLayer.notes) || layers.contains(ScoreLayer.tab)) {
+      setState(() => _print = (
+            xml: songScoreToMusicXml(score,
+                visibleParts: shown.parts,
+                options:
+                    MusicXmlOptions.view(layers: layers, capo: shown.capo)),
+            ratio: notesPageHeight / notesPageWidth,
+            request: (_print?.request ?? 0) + 1,
+          ));
+      return;
+    }
+    await shareSongPdf(
+      song,
+      document: scoreSheetDocument(score, shown),
+      look: SheetLook(
+        chords: layers.contains(ScoreLayer.chords),
+        text: layers.contains(ScoreLayer.text),
+        chorus: context.l10n.sectionChorus,
+        note: shown.capo == 0 ? '' : context.l10n.viewCapoAt(shown.capo),
+      ),
+    );
+  }
+
+  Future<void> _printed(List<Uint8List> pages) async {
+    final song = ref.read(songProvider(widget.songId)).value;
+    if (song == null || pages.isEmpty) {
+      _snack(context.l10n.viewPrintFailed);
+      return;
+    }
+    final capo = ref.read(songViewProvider(widget.songId)).value?.capo ?? 0;
+    await shareNotesPdf(song, pages,
+        note: capo == 0 || widget.mode == NotationMode.notes
+            ? ''
+            : context.l10n.viewCapoAt(capo));
+  }
+
   void _onTapElement(SongScore score, String svgId) {
     final address = parseScoreElementId(svgId);
     final event = address?.resolve(score);
@@ -222,6 +265,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
                 layers: combined,
                 transpose: widget.transpose,
                 onTranspose: widget.onTranspose,
+                onPrint: () => _printView(score, shown, layers),
               ),
               onEdit: () => context.push(combined
                   ? '/songs/${widget.songId}/score-text'
@@ -328,6 +372,8 @@ class _NotationViewState extends ConsumerState<NotationView> {
             musicXml: xml,
             selectedElementId: _selectedId,
             scrollTo: _jump,
+            print: _print,
+            onPages: _printed,
             onElementTap: (id) => _onTapElement(score, id),
             ink: (
               strokes: InkStroke.encode(ink.strokes),
@@ -511,18 +557,20 @@ class _Header extends StatelessWidget {
           horizontal: AppTokens.space8, vertical: AppTokens.space4),
       child: Row(
         children: [
-          Flexible(
-            child: OutlinedButton.icon(
-              onPressed: onView,
-              icon: const Icon(LucideIcons.layers, size: 18),
-              label: Text(
-                detail.isEmpty ? label : '$label · $detail',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                onPressed: onView,
+                icon: const Icon(LucideIcons.layers, size: 18),
+                label: Text(
+                  detail.isEmpty ? label : '$label · $detail',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
           ),
-          const Spacer(),
           ValueListenableBuilder<PlaybackStatus>(
             valueListenable: playStatus,
             builder: (context, status, _) {

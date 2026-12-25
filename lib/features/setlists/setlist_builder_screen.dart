@@ -542,6 +542,7 @@ class SetlistBuilderScreen extends ConsumerWidget {
         }(),
     ];
     await shareSetlistRunSheet(
+      l10n,
         name: name, entries: entries, breaks: _breaksOf(items));
   }
 

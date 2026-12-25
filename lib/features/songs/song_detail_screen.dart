@@ -816,6 +816,15 @@ class _OverflowMenu extends ConsumerWidget {
           }
           return;
         }
+        if (value == 'export_combined') {
+          final score = ref.read(combinedScoreProvider(songRequest(songId))).value;
+          final song = ref.read(songProvider(songId)).value;
+          if (score != null && song != null) {
+            await shareSongScoreMusicXml(score,
+                title: '${song.title} (${l10n.songTabCombined})');
+          }
+          return;
+        }
         if (value == 'share') {
           final song = ref.read(originalSongProvider(songId)).value;
           if (song != null && context.mounted) {
@@ -887,6 +896,8 @@ class _OverflowMenu extends ConsumerWidget {
         menuItem('export_pdf2', LucideIcons.columns, l10n.songExportPdf2),
         menuItem('export_midi', LucideIcons.music4, l10n.songExportMidi),
         menuItem('export_musicxml', LucideIcons.fileAudio, l10n.songExportMusicXml),
+        if (ref.watch(songMergeProvider(songId))?.versionId != null)
+          menuItem('export_combined', LucideIcons.combine, l10n.exportCombined),
         if (editable) const PopupMenuDivider(),
         if (editable)
           menuItem('edit_original', LucideIcons.pencil, l10n.songEditOriginal),

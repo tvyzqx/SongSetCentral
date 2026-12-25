@@ -9,6 +9,7 @@ library;
 import 'dart:convert';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
+import 'dart:typed_data';
 import 'dart:ui_web' as ui_web;
 
 import 'package:flutter/material.dart';
@@ -50,6 +51,12 @@ final Map<String, ValueChanged<String>> _inkHandlers = {};
 @JS('sccWebInk')
 external void _sccWebInk(JSString divId, JSString strokes, JSString tool);
 
+@JS('sccWebPrint')
+external void _sccWebPrint(JSString divId, JSString xml, JSNumber ratio);
+
+/// Receivers of printed pages, keyed by the embedded div id.
+final Map<String, ValueChanged<String>> _pageHandlers = {};
+
 @JS('sccWebDispose')
 external void _sccWebDispose(JSString divId);
 
@@ -66,6 +73,13 @@ Future<void> _ensureBootstrap() async {
     'sccWebOnTap'.toJS,
     ((JSString divId, JSString id) {
       _tapHandlers[divId.toDart]?.call(id.toDart);
+    }).toJS,
+  );
+
+  globalContext.setProperty(
+    'sccWebOnPages'.toJS,
+    ((JSString divId, JSString json) {
+      _pageHandlers[divId.toDart]?.call(json.toDart);
     }).toJS,
   );
 
@@ -106,6 +120,8 @@ class VerovioView extends StatefulWidget {
     this.stage = false,
     this.marks = '',
     this.turn,
+    this.print,
+    this.onPages,
   });
 
   final String musicXml;
@@ -139,11 +155,20 @@ class VerovioView extends StatefulWidget {
   /// Turns by [by] pages whenever the value changes.
   final ({double by, int request})? turn;
 
+  /// Makes pages for printing whenever the value changes: the notes and height
+  /// by width of a page. [onPages] gets the pictures (PNG), none when it failed.
+  final ({String xml, double ratio, int request})? print;
+  final ValueChanged<List<Uint8List>>? onPages;
+
   @override
   State<VerovioView> createState() => _VerovioViewState();
 }
 
 class _VerovioViewState extends State<VerovioView> {
+  void _pages(String json) => widget.onPages?.call([
+        for (final p in jsonDecode(json) as List) base64Decode(p as String),
+      ]);
+
   String get _options => jsonEncode({
         'zoom': widget.zoom,
         'dark': widget.dark,
@@ -168,6 +193,7 @@ class _VerovioViewState extends State<VerovioView> {
       return host;
     });
     _tapHandlers[_divId] = (id) => widget.onElementTap?.call(id);
+    _pageHandlers[_divId] = _pages;
     _inkHandlers[_divId] = (json) => widget.onInk?.call(json);
     _boot();
   }
@@ -178,6 +204,9 @@ class _VerovioViewState extends State<VerovioView> {
     setState(() => _ready = true);
     widget.onReady?.call();
     _render();
+    if (widget.scrollTo case final jump?) {
+      _sccWebScrollTo(_divId.toJS, jump.id.toJS);
+    }
   }
 
   @override
@@ -198,6 +227,10 @@ class _VerovioViewState extends State<VerovioView> {
     final turn = widget.turn;
     if (turn != null && turn != oldWidget.turn) {
       _sccWebTurn(_divId.toJS, turn.by.toJS);
+    }
+    final print = widget.print;
+    if (print != null && print != oldWidget.print) {
+      _sccWebPrint(_divId.toJS, print.xml.toJS, print.ratio.toJS);
     }
     if (oldWidget.ink != widget.ink) _ink();
     final jump = widget.scrollTo;
@@ -226,6 +259,7 @@ class _VerovioViewState extends State<VerovioView> {
   void dispose() {
     _tapHandlers.remove(_divId);
     _inkHandlers.remove(_divId);
+    _pageHandlers.remove(_divId);
     if (_ready) _sccWebDispose(_divId.toJS);
     super.dispose();
   }

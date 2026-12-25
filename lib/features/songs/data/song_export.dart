@@ -6,6 +6,7 @@ import 'package:printing/printing.dart';
 
 import 'package:songsetcentral/core/files/share_file.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
+import 'package:songsetcentral/core/pdf/pdf_texts.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/song_io.dart';
 
@@ -22,8 +23,14 @@ Future<void> shareChordPro(Song song) async {
 
 /// Renders the song to a chord-sheet PDF and opens the share sheet. With
 /// [columns] = 2, lays out a balanced two-up sheet when it fits on one page.
-Future<void> shareSongPdf(Song song, {int columns = 1}) async {
-  final bytes = await buildSongPdf(song, columns: columns);
+Future<void> shareSongPdf(
+  Song song, {
+  int columns = 1,
+  ChordProDocument? document,
+  SheetLook look = const SheetLook(),
+}) async {
+  final bytes = await buildSongPdf(song,
+      columns: columns, document: document, look: look);
   await Printing.sharePdf(
     bytes: bytes,
     filename: '${fileStemFor(song.title)}.pdf',
@@ -41,17 +48,105 @@ const _mutedColor = PdfColors.grey600;
 /// conservative so we fall back to single-column rather than overflow.
 const _pageBodyHeight = 660.0;
 
+/// What of a sheet is printed, and what its parts are called.
+class SheetLook {
+  const SheetLook({
+    this.chords = true,
+    this.text = true,
+    this.chorus = 'Chorus',
+    this.note = '',
+  });
+
+  final bool chords;
+  final bool text;
+  final String chorus;
+
+  /// Beside the key: "Capo 2".
+  final String note;
+}
+
+/// Prints pages with notes ([pages]: pictures of A4 width) under a title.
+Future<void> shareNotesPdf(Song song, List<Uint8List> pages,
+    {String note = ''}) async {
+  final bytes = await buildNotesPdf(song, pages, note: note);
+  await Printing.sharePdf(
+    bytes: bytes,
+    filename: '${fileStemFor(song.title)}.pdf',
+  );
+}
+
+/// The space for notes on an A4 page, in points.
+const notesPageWidth = 535.0;
+const notesPageHeight = 730.0;
+
+Future<Uint8List> buildNotesPdf(Song song, List<Uint8List> pages,
+    {String note = ''}) async {
+  final t = await PdfTexts.load();
+  await t.prepare([song.title], bold: true);
+  await t.prepare([song.artist ?? '', note]);
+  final pdf = pw.Document();
+  for (final (i, bytes) in pages.indexed) {
+    pdf.addPage(pw.Page(
+      pageFormat: PdfPageFormat.a4,
+      margin: const pw.EdgeInsets.all(30),
+      build: (context) => pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.end,
+            children: [
+              pw.Expanded(
+                child: t.text(song.title, size: i == 0 ? 20 : 11, bold: true),
+              ),
+              t.text(
+                pages.length == 1 ? note : '$note   ${i + 1}/${pages.length}',
+                size: 9,
+                color: _mutedColor,
+              ),
+            ],
+          ),
+          if (i == 0 && (song.artist ?? '').isNotEmpty)
+            t.text(song.artist!, color: _mutedColor),
+          pw.SizedBox(height: 8),
+          pw.Expanded(
+            child: pw.Image(pw.MemoryImage(bytes),
+                fit: pw.BoxFit.contain, alignment: pw.Alignment.topCenter),
+          ),
+        ],
+      ),
+    ));
+  }
+  return pdf.save();
+}
+
 /// Builds a print-ready chord-sheet PDF. Single-column [columns] = 1 paginates
 /// line-by-line (long songs flow across pages). [columns] = 2 packs sections
 /// into two balanced columns on one page when they fit, else falls back to the
 /// single-column layout. Monospace chord-over-lyric rendering throughout.
-Future<Uint8List> buildSongPdf(Song song, {int columns = 1}) async {
-  final doc = ChordProDocument.parse(song.bodyChordPro);
+Future<Uint8List> buildSongPdf(
+  Song song, {
+  int columns = 1,
+  ChordProDocument? document,
+  SheetLook look = const SheetLook(),
+}) async {
+  final doc = document ?? ChordProDocument.parse(song.bodyChordPro);
+  final t = await PdfTexts.load();
+  await t.prepare([song.title], bold: true);
+  await t.prepare([
+    song.artist ?? '',
+    for (final s in doc.sections)
+      for (final l in s.lines)
+        if (!PdfTexts.written(_words(l)))
+          for (final x in l.segments) x.text,
+  ]);
+  await t.prepare([
+    for (final s in doc.sections) (_sectionLabel(s, look) ?? '').toUpperCase(),
+  ], bold: true);
   final mono = pw.Font.courier();
   final monoBold = pw.Font.courierBold();
   final pdf = pw.Document();
 
-  final titleWidgets = _titleWidgets(song, mono);
+  final titleWidgets = _titleWidgets(song, mono, t, look);
 
   if (columns >= 2) {
     final heights = [for (final s in doc.sections) estimateSectionHeight(s)];
@@ -61,7 +156,7 @@ Future<Uint8List> buildSongPdf(Song song, {int columns = 1}) async {
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
               for (final i in indices)
-                _sectionBlock(doc.sections[i], mono, monoBold),
+                _sectionBlock(doc.sections[i], mono, monoBold, t, look),
             ],
           );
       pdf.addPage(pw.Page(
@@ -91,14 +186,14 @@ Future<Uint8List> buildSongPdf(Song song, {int columns = 1}) async {
 
   final widgets = <pw.Widget>[...titleWidgets];
   for (final section in doc.sections) {
-    final label = _sectionLabel(section);
-    if (label != null) widgets.add(_sectionHeader(label));
+    final label = _sectionLabel(section, look);
+    if (label != null) widgets.add(_sectionHeader(label, t));
     if (section.kind == 'tab') {
       widgets.add(_tabBlock(section, mono));
       continue;
     }
     for (final line in section.lines) {
-      widgets.add(_lineBlock(line, mono, monoBold));
+      widgets.add(_lineBlock(line, mono, monoBold, t, look));
     }
     widgets.add(pw.SizedBox(height: 6));
   }
@@ -111,34 +206,26 @@ Future<Uint8List> buildSongPdf(Song song, {int columns = 1}) async {
   return pdf.save();
 }
 
-List<pw.Widget> _titleWidgets(Song song, pw.Font mono) {
+List<pw.Widget> _titleWidgets(
+    Song song, pw.Font mono, PdfTexts t, SheetLook look) {
   final meta = <String>[
     if (song.songKey != null && song.songKey!.isNotEmpty) song.songKey!,
     if (song.bpm != null) '${song.bpm} BPM',
-    if (song.genre != null && song.genre!.isNotEmpty) song.genre!,
+    if (song.genre != null &&
+        song.genre!.isNotEmpty &&
+        PdfTexts.written(song.genre!))
+      song.genre!,
+    if (look.note.isNotEmpty) look.note,
   ].join('  ·  ');
 
   return [
-    pw.Text(
-      song.title,
-      style: pw.TextStyle(font: pw.Font.helveticaBold(), fontSize: 22),
-    ),
+    t.text(song.title, size: 22, bold: true),
     if (song.artist != null && song.artist!.isNotEmpty)
-      pw.Text(
-        song.artist!,
-        style: pw.TextStyle(
-          font: pw.Font.helvetica(),
-          fontSize: 13,
-          color: _mutedColor,
-        ),
-      ),
+      t.text(song.artist!, size: 13, color: _mutedColor),
     if (meta.isNotEmpty)
       pw.Padding(
         padding: const pw.EdgeInsets.only(top: 2),
-        child: pw.Text(
-          meta,
-          style: pw.TextStyle(font: mono, fontSize: 10, color: _mutedColor),
-        ),
+        child: t.text(meta, size: 10, color: _mutedColor),
       ),
     pw.SizedBox(height: 14),
   ];
@@ -146,15 +233,16 @@ List<pw.Widget> _titleWidgets(Song song, pw.Font mono) {
 
 /// A whole section (header + lines) as one block — used in the two-column path.
 pw.Widget _sectionBlock(
-    ChordProSection section, pw.Font mono, pw.Font monoBold) {
+    ChordProSection section, pw.Font mono, pw.Font monoBold, PdfTexts t,
+    SheetLook look) {
   final children = <pw.Widget>[];
-  final label = _sectionLabel(section);
-  if (label != null) children.add(_sectionHeader(label));
+  final label = _sectionLabel(section, look);
+  if (label != null) children.add(_sectionHeader(label, t));
   if (section.kind == 'tab') {
     children.add(_tabBlock(section, mono));
   } else {
     for (final line in section.lines) {
-      children.add(_lineBlock(line, mono, monoBold));
+      children.add(_lineBlock(line, mono, monoBold, t, look));
     }
   }
   children.add(pw.SizedBox(height: 8));
@@ -164,17 +252,10 @@ pw.Widget _sectionBlock(
   );
 }
 
-pw.Widget _sectionHeader(String label) => pw.Padding(
+pw.Widget _sectionHeader(String label, PdfTexts t) => pw.Padding(
       padding: const pw.EdgeInsets.only(top: 8, bottom: 3),
-      child: pw.Text(
-        label.toUpperCase(),
-        style: pw.TextStyle(
-          font: pw.Font.helveticaBold(),
-          fontSize: 10,
-          color: _labelColor,
-          letterSpacing: 1.1,
-        ),
-      ),
+      child: t.text(label.toUpperCase(),
+          size: 10, bold: true, color: _labelColor, letterSpacing: 1.1),
     );
 
 pw.Widget _tabBlock(ChordProSection section, pw.Font mono) => pw.Text(
@@ -182,14 +263,49 @@ pw.Widget _tabBlock(ChordProSection section, pw.Font mono) => pw.Text(
       style: pw.TextStyle(font: mono, fontSize: 10),
     );
 
-pw.Widget _lineBlock(ChordProLine line, pw.Font mono, pw.Font monoBold) {
+String _words(ChordProLine l) => [for (final s in l.segments) s.text].join();
+
+/// Letters the built-in fixed-width font has.
+bool _latin1(String s) => s.runes.every((c) => c < 0x100);
+
+pw.Widget _lineBlock(ChordProLine line, pw.Font mono, pw.Font monoBold,
+    PdfTexts t, SheetLook look) {
+  if (!line.isComment && !line.isMarker) {
+    final chords = [
+      for (final s in line.segments)
+        if (s.chord != null) s.chord!,
+    ];
+    if (!look.text) {
+      return pw.Text(chords.join('   '),
+          style: pw.TextStyle(font: monoBold, fontSize: 11, color: _chordColor));
+    }
+    // A fixed-width row only works for letters of one width.
+    if (!_latin1(_words(line))) {
+      return pw.Wrap(
+        crossAxisAlignment: pw.WrapCrossAlignment.end,
+        children: [
+          for (final s in line.segments)
+            pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                if (look.chords)
+                  pw.Text(s.chord == null ? '' : '${s.chord} ',
+                      style: pw.TextStyle(
+                          font: monoBold, fontSize: 10, color: _chordColor)),
+                t.text(s.text.isEmpty ? ' ' : s.text),
+              ],
+            ),
+        ],
+      );
+    }
+  }
   final rows = renderLineMonospace(line);
   final chordRow = rows[0];
   final lyricRow = rows[1];
   return pw.Column(
     crossAxisAlignment: pw.CrossAxisAlignment.start,
     children: [
-      if (chordRow.isNotEmpty)
+      if (chordRow.isNotEmpty && look.chords)
         pw.Text(
           chordRow,
           style: pw.TextStyle(font: monoBold, fontSize: 10, color: _chordColor),
@@ -202,10 +318,11 @@ pw.Widget _lineBlock(ChordProLine line, pw.Font mono, pw.Font monoBold) {
   );
 }
 
-String? _sectionLabel(ChordProSection section) {
+String? _sectionLabel(ChordProSection section,
+    [SheetLook look = const SheetLook()]) {
   if (section.label != null && section.label!.isNotEmpty) return section.label;
   return switch (section.kind) {
-    'chorus' => 'Chorus',
+    'chorus' => look.chorus,
     'bridge' => 'Bridge',
     'solo' => 'Solo',
     'tab' => 'Tab',

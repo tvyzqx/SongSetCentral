@@ -9,6 +9,7 @@
 library;
 
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
@@ -52,6 +53,8 @@ class VerovioView extends StatefulWidget {
     this.stage = false,
     this.marks = '',
     this.turn,
+    this.print,
+    this.onPages,
   });
 
   /// Stands in for the web view in tests, which have none.
@@ -89,11 +92,20 @@ class VerovioView extends StatefulWidget {
   /// Turns by [by] pages whenever the value changes.
   final ({double by, int request})? turn;
 
+  /// Makes pages for printing whenever the value changes: the notes and height
+  /// by width of a page. [onPages] gets the pictures (PNG), none when it failed.
+  final ({String xml, double ratio, int request})? print;
+  final ValueChanged<List<Uint8List>>? onPages;
+
   @override
   State<VerovioView> createState() => _VerovioViewState();
 }
 
 class _VerovioViewState extends State<VerovioView> {
+  void _pages(String json) => widget.onPages?.call([
+        for (final p in jsonDecode(json) as List) base64Decode(p as String),
+      ]);
+
   String get _options => jsonEncode({
         'zoom': widget.zoom,
         'dark': widget.dark,
@@ -123,6 +135,11 @@ class _VerovioViewState extends State<VerovioView> {
     if (turn != null && turn != oldWidget.turn && _pageReady) {
       _controller?.evaluateJavascript(
           source: 'window.scc.turn(${turn.by});');
+    }
+    final print = widget.print;
+    if (print != null && print != oldWidget.print && _pageReady) {
+      _controller?.evaluateJavascript(
+          source: 'window.scc.print(${jsonEncode(print.xml)}, ${print.ratio});');
     }
     if (oldWidget.ink != widget.ink) _ink();
     final jump = widget.scrollTo;
@@ -190,6 +207,14 @@ class _VerovioViewState extends State<VerovioView> {
               },
             );
             controller.addJavaScriptHandler(
+              handlerName: 'onPages',
+              callback: (args) {
+                if (args.isNotEmpty && args.first is String) {
+                  _pages(args.first as String);
+                }
+              },
+            );
+            controller.addJavaScriptHandler(
               handlerName: 'onInk',
               callback: (args) {
                 if (args.isNotEmpty && args.first is String) {
@@ -202,7 +227,14 @@ class _VerovioViewState extends State<VerovioView> {
               callback: (args) {
                 _pageReady = true;
                 widget.onReady?.call();
-                _render();
+                _render().then((_) {
+                  if (!mounted) return;
+                  if (widget.scrollTo case final jump?) {
+                    _controller?.evaluateJavascript(
+                      source: 'window.scc.scrollTo(${jsonEncode(jump.id)});',
+                    );
+                  }
+                });
               },
             );
             controller.addJavaScriptHandler(

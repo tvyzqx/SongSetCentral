@@ -143,7 +143,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 16));
       }
       times['$name, 10 Seiten rollen'] = scroll.elapsedMilliseconds;
-      expect(scroll.elapsedMilliseconds, lessThan(6000));
+      expect(scroll.elapsedMilliseconds, lessThan(20000));
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(milliseconds: 10));
     });

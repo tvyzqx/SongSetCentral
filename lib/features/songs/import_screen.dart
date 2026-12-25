@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,11 +10,11 @@ import 'package:songsetcentral/core/ai/ai_client.dart';
 import 'package:songsetcentral/core/ai/ai_providers.dart';
 import 'package:songsetcentral/core/files/pick_file.dart';
 import 'package:songsetcentral/core/media/image_compression.dart';
-import 'package:songsetcentral/core/music/musicxml.dart';
 import 'package:songsetcentral/core/permissions/permission_service.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
+import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
-import 'package:songsetcentral/features/songs/data/score_import.dart';
+import 'package:songsetcentral/features/songs/data/song_importer.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -43,10 +41,9 @@ class ImportScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l10n.songsAdd)),
       body: ListView(
         children: [
-          way(LucideIcons.fileAudio, l10n.importMusicXml, l10n.importScoreHint,
-              _importMusicXml),
-          way(LucideIcons.fileText, l10n.importFile, l10n.importTextHint,
-              _importFile),
+          const _Queue(),
+          way(LucideIcons.files, l10n.importFiles, l10n.importFilesHint,
+              _importFiles),
           way(LucideIcons.clipboard, l10n.importClipboard,
               l10n.importClipboardHint, _importClipboard),
           if (ai.supports(AiCapability.imageImport))
@@ -96,59 +93,21 @@ class ImportScreen extends ConsumerWidget {
     if (context.mounted) context.pushReplacement('/songs/$id');
   }
 
-  Future<void> _importFile(BuildContext context, WidgetRef ref) async {
-    final file = await pickFile(
-      extensions: const ['cho', 'chopro', 'chordpro', 'crd', 'pro', 'txt'],
-    );
-    if (file == null) return;
-    final content = utf8.decode(file.bytes, allowMalformed: true);
-    final id = await ref
-        .read(songRepositoryProvider)
-        .importChordPro(content: content, fallbackTitle: file.stem);
-    if (context.mounted) context.pushReplacement('/songs/$id');
-  }
-
-  /// Imports a notation file — MusicXML (`.musicxml`/`.xml`/`.mxl`) or Guitar Pro
-  /// (`.gp`) — into the canonical `SongScore` (notes preserved), storing the
-  /// score doc plus a derived ChordPro body. Falls back to the lead-sheet
-  /// flattening path for MusicXML the score importer can't handle. Fully offline.
-  Future<void> _importMusicXml(BuildContext context, WidgetRef ref) async {
-    final l10n = context.l10n;
-    final file = await pickFile(extensions: kScoreImportExtensions);
-    if (file == null) return;
-    final bytes = file.bytes;
-    final fallback = file.stem;
-    final repo = ref.read(songRepositoryProvider);
-
-    // Preferred: lossless SongScore import.
-    final score = parseMusicScoreFile(bytes, file.name);
-    if (score != null) {
-      final id = await repo.importSongScore(
-        score,
-        fallbackTitle: fallback,
-        original: bytes,
-        fileName: file.name,
-      );
-      if (context.mounted) context.pushReplacement('/songs/$id');
-      return;
-    }
-
-    // Fallback: flatten a MusicXML lead sheet to ChordPro (harmony + lyrics).
-    final chordPro = MusicXmlImport.fromBytes(bytes);
-    if (chordPro != null) {
-      final id =
-          await repo.importChordPro(content: chordPro, fallbackTitle: fallback);
-      if (context.mounted) context.pushReplacement('/songs/$id');
-      return;
-    }
-
-    if (context.mounted) {
-      final message = isUnsupportedGuitarPro(bytes, file.name)
-          ? l10n.songImportUnsupportedGuitarPro
-          : l10n.songImportFailed;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
-    }
+  /// One file opens as a song when it is read; with several the queue shows
+  /// how far it is.
+  Future<void> _importFiles(BuildContext context, WidgetRef ref) async {
+    final files = await ref.read(filesChooserProvider)();
+    if (files.isEmpty) return;
+    final queue = ref.read(importQueueProvider.notifier);
+    final idle =
+        ref.read(importQueueProvider).every((j) => j.finished);
+    if (idle) queue.clear();
+    await queue.add(files);
+    if (!context.mounted || !idle || files.length > 1) return;
+    final id = ref.read(importQueueProvider).singleOrNull?.songId;
+    if (id == null) return;
+    queue.clear();
+    context.pushReplacement('/songs/$id');
   }
 
   Future<void> _importPhoto(BuildContext context, WidgetRef ref) async {
@@ -237,6 +196,87 @@ class ImportScreen extends ConsumerWidget {
         .read(songRepositoryProvider)
         .importChordPro(content: chordPro, fallbackTitle: fallbackTitle);
     if (context.mounted) context.pushReplacement('/songs/$id');
+  }
+}
+
+/// The files of the last import, with what became of each.
+class _Queue extends ConsumerWidget {
+  const _Queue();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final jobs = ref.watch(importQueueProvider);
+    if (jobs.isEmpty) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final done = jobs.where((j) => j.finished).length;
+    final failed = jobs.where((j) => j.state == ImportState.failed).length;
+    final busy = done < jobs.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionTitle(
+          l10n.importQueue,
+          trailing: busy
+              ? null
+              : TextButton(
+                  onPressed: ref.read(importQueueProvider.notifier).clear,
+                  child: Text(l10n.importQueueClear),
+                ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppTokens.space12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                liveRegion: true,
+                child: Text(busy
+                    ? l10n.importQueueProgress(done, jobs.length)
+                    : failed == 0
+                        ? l10n.importQueueDone(done)
+                        : l10n.importQueueFailed(done - failed, failed)),
+              ),
+              const SizedBox(height: AppTokens.space8),
+              LinearProgressIndicator(value: done / jobs.length),
+              const SizedBox(height: AppTokens.space8),
+            ],
+          ),
+        ),
+        const Divider(height: 1),
+        for (final job in jobs)
+          StudioRow(
+            leading: switch (job.state) {
+              ImportState.running => const SizedBox.square(
+                  dimension: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2.5)),
+              ImportState.waiting =>
+                Icon(LucideIcons.clock, color: context.palette.muted),
+              ImportState.done =>
+                Icon(LucideIcons.checkCircle, color: context.palette.success),
+              ImportState.failed => Icon(LucideIcons.alertTriangle,
+                  color: Theme.of(context).colorScheme.error),
+            },
+            title: job.name,
+            subtitle: switch (job.state) {
+              ImportState.waiting => l10n.importWaiting,
+              ImportState.running => l10n.importRunning,
+              ImportState.done => l10n.importDone,
+              ImportState.failed => switch (job.problem!) {
+                  ImportProblem.unreadable => l10n.importUnreadable,
+                  ImportProblem.empty => l10n.importEmpty,
+                  ImportProblem.unknownType => l10n.importUnknownType,
+                  ImportProblem.guitarPro =>
+                    l10n.songImportUnsupportedGuitarPro,
+                  ImportProblem.damaged => l10n.songImportFailed,
+                },
+            },
+            chevron: job.songId != null,
+            onTap: job.songId == null
+                ? null
+                : () => context.push('/songs/${job.songId}'),
+          ),
+      ],
+    );
   }
 }
 

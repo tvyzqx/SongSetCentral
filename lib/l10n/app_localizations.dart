@@ -1622,12 +1622,6 @@ abstract class AppLocalizations {
   /// **'Exported.'**
   String get songExported;
 
-  /// No description provided for @importFile.
-  ///
-  /// In en, this message translates to:
-  /// **'Import file (ChordPro / TXT)'**
-  String get importFile;
-
   /// No description provided for @importPhoto.
   ///
   /// In en, this message translates to:
@@ -1639,12 +1633,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import a PDF (AI)'**
   String get importPdf;
-
-  /// No description provided for @importMusicXml.
-  ///
-  /// In en, this message translates to:
-  /// **'Import MusicXML / Guitar Pro'**
-  String get importMusicXml;
 
   /// No description provided for @songImportUnsupportedGuitarPro.
   ///
@@ -5192,18 +5180,6 @@ abstract class AppLocalizations {
   /// **'Remove from favorites'**
   String get favoriteRemove;
 
-  /// No description provided for @importScoreHint.
-  ///
-  /// In en, this message translates to:
-  /// **'.musicxml, .xml, .mxl or .gp'**
-  String get importScoreHint;
-
-  /// No description provided for @importTextHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Text with chords'**
-  String get importTextHint;
-
   /// No description provided for @importClipboard.
   ///
   /// In en, this message translates to:
@@ -5231,7 +5207,7 @@ abstract class AppLocalizations {
   /// No description provided for @importPdfNote.
   ///
   /// In en, this message translates to:
-  /// **'PDFs, audio and images are attached to a song, under “Files”.'**
+  /// **'A PDF becomes a song with its pages as a tab. Attach audio and pictures under “Files” in the song.'**
   String get importPdfNote;
 
   /// No description provided for @setlistsSearch.
@@ -5785,6 +5761,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please {min} to {max} BPM'**
   String practiceTempoRange(int min, int max);
+
+  /// No description provided for @importFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose files'**
+  String get importFiles;
+
+  /// No description provided for @importFilesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'MusicXML, Guitar Pro, ChordPro, text or PDF – several at once if you like'**
+  String get importFilesHint;
+
+  /// No description provided for @importQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importQueue;
+
+  /// No description provided for @importQueueClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear list'**
+  String get importQueueClear;
+
+  /// No description provided for @importQueueProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} files'**
+  String importQueueProgress(int done, int total);
+
+  /// No description provided for @importQueueDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file imported} other{{count} files imported}}'**
+  String importQueueDone(int count);
+
+  /// No description provided for @importQueueFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} imported, {failed} not'**
+  String importQueueFailed(int done, int failed);
+
+  /// No description provided for @importWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get importWaiting;
+
+  /// No description provided for @importRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading …'**
+  String get importRunning;
+
+  /// No description provided for @importDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported'**
+  String get importDone;
+
+  /// No description provided for @importUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be opened.'**
+  String get importUnreadable;
+
+  /// No description provided for @importEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is empty.'**
+  String get importEmpty;
+
+  /// No description provided for @importUnknownType.
+  ///
+  /// In en, this message translates to:
+  /// **'The app cannot read this kind of file.'**
+  String get importUnknownType;
 }
 
 class _AppLocalizationsDelegate

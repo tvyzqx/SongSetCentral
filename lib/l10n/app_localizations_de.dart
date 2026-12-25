@@ -839,16 +839,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get songExported => 'Exportiert.';
 
   @override
-  String get importFile => 'Datei importieren (ChordPro / TXT)';
-
-  @override
   String get importPhoto => 'Foto scannen (KI)';
 
   @override
   String get importPdf => 'PDF importieren (KI)';
-
-  @override
-  String get importMusicXml => 'MusicXML / Guitar Pro importieren';
 
   @override
   String get songImportUnsupportedGuitarPro =>
@@ -2875,12 +2869,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get favoriteRemove => 'Aus Favoriten entfernen';
 
   @override
-  String get importScoreHint => '.musicxml, .xml, .mxl oder .gp';
-
-  @override
-  String get importTextHint => 'Text mit Akkorden';
-
-  @override
   String get importClipboard => 'Aus der Zwischenablage';
 
   @override
@@ -2894,7 +2882,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importPdfNote =>
-      'PDF, Audio und Bilder hängst du beim Song unter „Dateien“ an.';
+      'Eine PDF wird ein Song mit den Seiten als Reiter. Audio und Bilder hängst du beim Song unter „Dateien“ an.';
 
   @override
   String get setlistsSearch => 'Sets suchen …';
@@ -3216,4 +3204,57 @@ class AppLocalizationsDe extends AppLocalizations {
   String practiceTempoRange(int min, int max) {
     return 'Bitte $min bis $max BPM';
   }
+
+  @override
+  String get importFiles => 'Dateien wählen';
+
+  @override
+  String get importFilesHint =>
+      'MusicXML, Guitar Pro, ChordPro, Text oder PDF – auch mehrere auf einmal';
+
+  @override
+  String get importQueue => 'Import';
+
+  @override
+  String get importQueueClear => 'Liste leeren';
+
+  @override
+  String importQueueProgress(int done, int total) {
+    return '$done von $total Dateien';
+  }
+
+  @override
+  String importQueueDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien importiert',
+      one: '1 Datei importiert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importQueueFailed(int done, int failed) {
+    return '$done importiert, $failed nicht';
+  }
+
+  @override
+  String get importWaiting => 'Wartet';
+
+  @override
+  String get importRunning => 'Wird gelesen …';
+
+  @override
+  String get importDone => 'Importiert';
+
+  @override
+  String get importUnreadable => 'Die Datei ließ sich nicht öffnen.';
+
+  @override
+  String get importEmpty => 'Die Datei ist leer.';
+
+  @override
+  String get importUnknownType =>
+      'Diese Art von Datei kann die App nicht lesen.';
 }

@@ -826,16 +826,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get songExported => 'Exported.';
 
   @override
-  String get importFile => 'Import file (ChordPro / TXT)';
-
-  @override
   String get importPhoto => 'Scan a photo (AI)';
 
   @override
   String get importPdf => 'Import a PDF (AI)';
-
-  @override
-  String get importMusicXml => 'Import MusicXML / Guitar Pro';
 
   @override
   String get songImportUnsupportedGuitarPro =>
@@ -2854,12 +2848,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get favoriteRemove => 'Remove from favorites';
 
   @override
-  String get importScoreHint => '.musicxml, .xml, .mxl or .gp';
-
-  @override
-  String get importTextHint => 'Text with chords';
-
-  @override
   String get importClipboard => 'From the clipboard';
 
   @override
@@ -2873,7 +2861,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importPdfNote =>
-      'PDFs, audio and images are attached to a song, under “Files”.';
+      'A PDF becomes a song with its pages as a tab. Attach audio and pictures under “Files” in the song.';
 
   @override
   String get setlistsSearch => 'Search sets…';
@@ -3192,4 +3180,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String practiceTempoRange(int min, int max) {
     return 'Please $min to $max BPM';
   }
+
+  @override
+  String get importFiles => 'Choose files';
+
+  @override
+  String get importFilesHint =>
+      'MusicXML, Guitar Pro, ChordPro, text or PDF – several at once if you like';
+
+  @override
+  String get importQueue => 'Import';
+
+  @override
+  String get importQueueClear => 'Clear list';
+
+  @override
+  String importQueueProgress(int done, int total) {
+    return '$done of $total files';
+  }
+
+  @override
+  String importQueueDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files imported',
+      one: '1 file imported',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importQueueFailed(int done, int failed) {
+    return '$done imported, $failed not';
+  }
+
+  @override
+  String get importWaiting => 'Waiting';
+
+  @override
+  String get importRunning => 'Reading …';
+
+  @override
+  String get importDone => 'Imported';
+
+  @override
+  String get importUnreadable => 'The file could not be opened.';
+
+  @override
+  String get importEmpty => 'The file is empty.';
+
+  @override
+  String get importUnknownType => 'The app cannot read this kind of file.';
 }

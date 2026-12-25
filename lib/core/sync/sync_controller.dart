@@ -145,12 +145,16 @@ class SyncController extends Notifier<Map<String, SyncState>>
     _lines[id] = LiveLine(
       userId: session.userId,
       open: () async => ref.read(apiFactoryProvider)(url, session),
+      onOpen: () => _receive(id),
       onChanges: (changes) => _announced(id, changes),
       onLost: () {
         if (!_away) sync(id);
       },
     );
   }
+
+  Future<void> _receive(String id) =>
+      _exclusive(id, () => _run(id, only: true));
 
   /// The server said that something changed; true when it was dealt with.
   Future<bool> _announced(String id, List<LiveChange> changes) async {
@@ -164,7 +168,7 @@ class SyncController extends Notifier<Map<String, SyncState>>
     ];
     if (news.isEmpty || !ref.mounted) return true;
     if (news.every((c) => syncedContent.contains(c.collection))) {
-      await _exclusive(id, () => _run(id, only: true));
+      await _receive(id);
     } else {
       await sync(id);
     }

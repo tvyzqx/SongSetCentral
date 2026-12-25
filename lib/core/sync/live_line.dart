@@ -15,6 +15,7 @@ class LiveLine {
   LiveLine({
     required this.userId,
     required Future<ServerApi> Function() open,
+    required this.onOpen,
     required this.onChanges,
     required this.onLost,
     Duration? pause,
@@ -25,6 +26,9 @@ class LiveLine {
 
   /// Whose rights it was opened with.
   final String userId;
+
+  /// The line is open: what happened since the last sync is missing.
+  final void Function() onOpen;
 
   /// Gets the changes; false when it has no time yet.
   final Future<bool> Function(List<LiveChange> changes) onChanges;
@@ -55,6 +59,7 @@ class LiveLine {
         _changes.add(c);
         _timer ??= Timer(_pause, _tell);
       }, onDone: _lost);
+      onOpen();
     } on ServerException {
       close();
     }
@@ -63,8 +68,12 @@ class LiveLine {
   Future<void> _tell() async {
     final changes = _changes;
     _changes = [];
-    final done = await onChanges(changes);
-    _timer = null;
+    var done = true;
+    try {
+      done = await onChanges(changes);
+    } finally {
+      _timer = null;
+    }
     if (!_open) return;
     if (!done) _changes = [...changes, ..._changes];
     if (_changes.isNotEmpty) _timer = Timer(_pause, _tell);

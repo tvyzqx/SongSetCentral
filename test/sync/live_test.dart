@@ -199,6 +199,18 @@ void main() {
     await until(() async => (await bert.allSongs()).length == 3, 'live again');
   });
 
+  test('what happens while the line is being opened is not missed',
+      () async {
+    final v = await Verein.found(z);
+    final (bert, id) = await v.join('Bert', groups: [v.a]);
+    final sync = controller(bert);
+    // The line opens while Anna sends.
+    final sent = v.song('Knapp');
+    await sync.sync(id);
+    await sent;
+    await until(() async => (await bert.allSongs()).length == 1, 'the song');
+  });
+
   test('in the background there is no line', () async {
     final v = await Verein.found(z);
     final (bert, id) = await v.join('Bert', groups: [v.a]);

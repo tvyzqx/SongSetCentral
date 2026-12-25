@@ -351,6 +351,58 @@ void main() {
       await close(tester);
     });
 
+    test('an own target tempo, else the one of the song', () async {
+      final repo = PracticeListRepository(db);
+      await repo.add([songs[0], songs[1]]);
+      expect(await repo.tempoOf(songs[0]), isNull);
+      await repo.setTempo(songs[0], 80);
+      expect(await repo.watchTempos().first, {songs[0]: 80});
+      // The song itself keeps its tempo.
+      expect((await SongRepository(db).getSong(songs[0]))!.bpm, 92);
+      await repo.setTempo(songs[0], null);
+      expect(await repo.tempoOf(songs[0]), isNull);
+      // Taken off the list, the wish is gone too.
+      await repo.setTempo(songs[1], 70);
+      await repo.remove(songs[1]);
+      await repo.add([songs[1]]);
+      expect(await repo.tempoOf(songs[1]), isNull);
+    });
+
+    testWidgets('the target tempo is chosen in the menu and used',
+        (tester) async {
+      await PracticeListRepository(db).add([songs[0]]);
+      await start(tester);
+      await tapNav(tester, 'Practice');
+      expect(find.text('♩ = 92'), findsOneWidget);
+      Future<void> enter(String text) async {
+        await tester.tap(find.byTooltip('More actions'));
+        await settle(tester);
+        await tester.tap(find.text('Target tempo'));
+        await settle(tester);
+        await tester.enterText(
+            find.descendant(
+                of: find.byType(AlertDialog), matching: find.byType(TextField)),
+            text);
+        await tester.tap(find.text('Save'));
+        await settle(tester);
+      }
+
+      await enter('900');
+      expect(find.text('Please 20 to 300 BPM'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await settle(tester);
+      await enter('76');
+      expect(find.text('♩ = 76'), findsOneWidget);
+      router.go('/practice/session?songId=${songs[0]}');
+      await settle(tester);
+      expect(find.text('76 BPM'), findsOneWidget);
+      router.go('/practice');
+      await settle(tester);
+      await enter('');
+      expect(find.text('♩ = 92'), findsOneWidget);
+      await close(tester);
+    });
+
     testWidgets('continues where one stopped last', (tester) async {
       await PracticeListRepository(db).add([songs[0], songs[1]]);
       await PracticeRepository(db).logSession(

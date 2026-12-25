@@ -15,6 +15,9 @@ import 'package:songsetcentral/core/audio/metronome_schedule.dart';
 /// timers themselves are jittery. The click sounds are synthesized in memory (no
 /// asset files): a bright accent on beat 1, a softer tick on the rest.
 class MetronomeEngine extends ChangeNotifier {
+  static const int minBpm = 20;
+  static const int maxBpm = 300;
+
   MetronomeEngine(this._engine);
 
   final AudioEngine _engine;
@@ -50,7 +53,7 @@ class MetronomeEngine extends ChangeNotifier {
   int get countInRemaining => _countInRemaining;
 
   set bpm(int value) {
-    _bpm = value.clamp(20, 300);
+    _bpm = value.clamp(minBpm, maxBpm);
     notifyListeners();
   }
 

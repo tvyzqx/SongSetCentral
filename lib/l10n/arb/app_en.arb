@@ -1138,5 +1138,11 @@
   "setlistMoveUp": "Move up",
   "setlistMoveDown": "Move down",
   "setlistRemoveEntry": "Remove entry",
-  "setlistBreakEdit": "Edit"
+  "setlistBreakEdit": "Edit",
+  "practiceTargetTempo": "Target tempo",
+  "practiceTempoUsual": "Leave empty for the song's tempo ({bpm} BPM)",
+  "@practiceTempoUsual": {"placeholders": {"bpm": {"type": "int"}}},
+  "practiceTempoNone": "The song has no tempo.",
+  "practiceTempoRange": "Please {min} to {max} BPM",
+  "@practiceTempoRange": {"placeholders": {"min": {"type": "int"}, "max": {"type": "int"}}}
 }

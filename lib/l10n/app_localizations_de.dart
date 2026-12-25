@@ -3200,4 +3200,20 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get setlistBreakEdit => 'Bearbeiten';
+
+  @override
+  String get practiceTargetTempo => 'Zieltempo';
+
+  @override
+  String practiceTempoUsual(int bpm) {
+    return 'Leer lassen für das Tempo des Songs ($bpm BPM)';
+  }
+
+  @override
+  String get practiceTempoNone => 'Der Song hat kein Tempo.';
+
+  @override
+  String practiceTempoRange(int min, int max) {
+    return 'Bitte $min bis $max BPM';
+  }
 }

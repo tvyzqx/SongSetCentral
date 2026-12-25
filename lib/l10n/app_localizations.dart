@@ -5761,6 +5761,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit'**
   String get setlistBreakEdit;
+
+  /// No description provided for @practiceTargetTempo.
+  ///
+  /// In en, this message translates to:
+  /// **'Target tempo'**
+  String get practiceTargetTempo;
+
+  /// No description provided for @practiceTempoUsual.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty for the song\'s tempo ({bpm} BPM)'**
+  String practiceTempoUsual(int bpm);
+
+  /// No description provided for @practiceTempoNone.
+  ///
+  /// In en, this message translates to:
+  /// **'The song has no tempo.'**
+  String get practiceTempoNone;
+
+  /// No description provided for @practiceTempoRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Please {min} to {max} BPM'**
+  String practiceTempoRange(int min, int max);
 }
 
 class _AppLocalizationsDelegate

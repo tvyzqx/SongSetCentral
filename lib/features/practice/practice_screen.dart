@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/audio/metronome_engine.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
@@ -94,6 +95,87 @@ Future<void> addPracticeSongs(BuildContext context, WidgetRef ref) async {
 String _sessionPath(Song song) =>
     '/practice/session?songId=${Uri.encodeQueryComponent(song.id)}';
 
+/// Asks for the tempo to reach with a song; empty means the song's.
+Future<void> _chooseTempo(
+    BuildContext context, WidgetRef ref, Song song, int? own) async {
+  final repo = ref.read(practiceListRepositoryProvider);
+  final chosen = await showDialog<({int? bpm})>(
+    context: context,
+    builder: (_) => _TempoDialog(own: own, usual: song.bpm),
+  );
+  if (chosen != null) await repo.setTempo(song.id, chosen.bpm);
+}
+
+class _TempoDialog extends StatefulWidget {
+  const _TempoDialog({required this.own, required this.usual});
+
+  final int? own;
+  final int? usual;
+
+  @override
+  State<_TempoDialog> createState() => _TempoDialogState();
+}
+
+class _TempoDialogState extends State<_TempoDialog> {
+  late final _bpm = TextEditingController(text: '${widget.own ?? ''}');
+  bool _bad = false;
+
+  @override
+  void dispose() {
+    _bpm.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final text = _bpm.text.trim();
+    final bpm = int.tryParse(text);
+    if (text.isNotEmpty &&
+        (bpm == null ||
+            bpm < MetronomeEngine.minBpm ||
+            bpm > MetronomeEngine.maxBpm)) {
+      setState(() => _bad = true);
+      return;
+    }
+    Navigator.pop(context, (bpm: bpm));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      title: Text(l10n.practiceTargetTempo),
+      content: TextField(
+        controller: _bpm,
+        autofocus: true,
+        keyboardType: TextInputType.number,
+        decoration: InputDecoration(
+          labelText: 'BPM',
+          hintText: widget.usual?.toString(),
+          helperText: widget.usual == null
+              ? l10n.practiceTempoNone
+              : l10n.practiceTempoUsual(widget.usual!),
+          helperMaxLines: 3,
+          errorText: _bad
+              ? l10n.practiceTempoRange(
+                  MetronomeEngine.minBpm, MetronomeEngine.maxBpm)
+              : null,
+        ),
+        onChanged: (_) {
+          if (_bad) setState(() => _bad = false);
+        },
+        onSubmitted: (_) => _save(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.songCancel),
+        ),
+        FilledButton(onPressed: _save, child: Text(l10n.songSave)),
+      ],
+    );
+  }
+}
+
 class _PracticeList extends ConsumerWidget {
   const _PracticeList();
 
@@ -101,6 +183,7 @@ class _PracticeList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final songs = ref.watch(practiceSongsProvider);
+    final tempos = ref.watch(practiceTemposProvider).value ?? const {};
     final sessions =
         ref.watch(recentPracticeSessionsProvider).value ?? const [];
     final byId = {for (final s in songs) s.id: s};
@@ -157,12 +240,20 @@ class _PracticeList extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Flexible(child: MasteryChip(song.masteryLevel)),
-                if (song.bpm != null)
+                if (tempos[song.id] ?? song.bpm case final bpm?)
                   Padding(
                     padding: const EdgeInsets.only(left: AppTokens.space8),
                     child: Text(
-                      '♩ = ${song.bpm}',
-                      semanticsLabel: '${song.bpm} BPM',
+                      '♩ = $bpm',
+                      semanticsLabel: tempos[song.id] == null
+                          ? '$bpm BPM'
+                          : '${l10n.practiceTargetTempo}: $bpm BPM',
+                      style: tempos[song.id] == null
+                          ? null
+                          : TextStyle(
+                              color: Theme.of(context).colorScheme.tertiary,
+                              fontWeight: FontWeight.w700,
+                            ),
                     ),
                   ),
                 PopupMenuButton<VoidCallback>(
@@ -171,6 +262,11 @@ class _PracticeList extends ConsumerWidget {
                   itemBuilder: (_) => [
                     menuItem(() => chooseMastery(context, ref, song),
                         LucideIcons.checkCircle, l10n.songMastery),
+                    menuItem(
+                        () => _chooseTempo(
+                            context, ref, song, tempos[song.id]),
+                        LucideIcons.gauge,
+                        l10n.practiceTargetTempo),
                     menuItem(() => context.push('/songs/${song.id}'),
                         LucideIcons.bookOpen, l10n.songOpen),
                     menuItem(() => togglePractice(context, ref, song.id),

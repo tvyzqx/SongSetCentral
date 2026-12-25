@@ -1103,5 +1103,9 @@
   "setlistMoveUp": "Nach oben",
   "setlistMoveDown": "Nach unten",
   "setlistRemoveEntry": "Eintrag entfernen",
-  "setlistBreakEdit": "Bearbeiten"
+  "setlistBreakEdit": "Bearbeiten",
+  "practiceTargetTempo": "Zieltempo",
+  "practiceTempoUsual": "Leer lassen für das Tempo des Songs ({bpm} BPM)",
+  "practiceTempoNone": "Der Song hat kein Tempo.",
+  "practiceTempoRange": "Bitte {min} bis {max} BPM"
 }

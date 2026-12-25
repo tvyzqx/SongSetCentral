@@ -12,6 +12,7 @@ import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/practice/data/gamification_repository.dart';
+import 'package:songsetcentral/features/practice/data/practice_list.dart';
 import 'package:songsetcentral/features/practice/data/practice_repository.dart';
 import 'package:songsetcentral/features/practice/data/practice_stats.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
@@ -54,12 +55,17 @@ class _PracticeSessionScreenState
     super.initState();
     final songId = widget.songId;
     if (songId == null) return;
-    // Begin at the song's tempo, unless the metronome is in use already.
-    ref.read(songRepositoryProvider).getSong(songId).then((song) {
-      if (mounted && song?.bpm != null && !_metronome.isRunning) {
-        _metronome.bpm = song!.bpm!;
-      }
-    });
+    _beginTempo(songId);
+  }
+
+  /// Begins at the own target tempo of the practice list, else at the song's,
+  /// unless the metronome is in use already.
+  Future<void> _beginTempo(String songId) async {
+    final song = ref.read(songRepositoryProvider).getSong(songId);
+    final own =
+        await ref.read(practiceListRepositoryProvider).tempoOf(songId);
+    final bpm = own ?? (await song)?.bpm;
+    if (mounted && bpm != null && !_metronome.isRunning) _metronome.bpm = bpm;
   }
 
   @override

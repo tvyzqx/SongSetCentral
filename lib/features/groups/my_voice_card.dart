@@ -9,6 +9,8 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/my_voice.dart';
+import 'package:songsetcentral/features/songs/data/reading_profile.dart';
+import 'package:songsetcentral/features/songs/widgets/view_sheet.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// "My voice" in one group: what the person sings and what they play there.
@@ -21,7 +23,11 @@ class MyVoiceCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final voices = ref.watch(myVoicesProvider(groupId)).value ?? const [];
-    final text = [for (final v in voices) v.wish].join(' · ');
+    final reading = ref.watch(readingProfileProvider(groupId)).value;
+    final text = [
+      for (final v in voices) v.wish,
+      if (reading != null) readingLabel(l10n, reading),
+    ].join(' · ');
     return GlassCard(
       onTap: () => _edit(context, ref, voices),
       child: Row(
@@ -32,7 +38,7 @@ class MyVoiceCard extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(l10n.myVoiceTitle,
+                Text('${l10n.myVoiceTitle} · ${l10n.readTitle}',
                     style: Theme.of(context).textTheme.titleSmall),
                 Text(
                   text.isEmpty ? l10n.myVoiceHint : text,
@@ -61,6 +67,7 @@ class MyVoiceCard extends ConsumerWidget {
             v.preferred && v.kind == VoiceKind.instrument.name)
         ? VoiceKind.instrument
         : VoiceKind.vocal;
+    var reading = ref.read(readingProfileProvider(groupId)).value;
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => StatefulBuilder(
@@ -107,6 +114,26 @@ class MyVoiceCard extends ConsumerWidget {
                   ),
                 ],
                 const SizedBox(height: AppTokens.space16),
+                Text(l10n.readTitle,
+                    style: Theme.of(context).textTheme.titleSmall),
+                const SizedBox(height: AppTokens.space8),
+                Wrap(
+                  spacing: AppTokens.space8,
+                  runSpacing: AppTokens.space4,
+                  children: [
+                    for (final v in [null, ...ReadingView.values])
+                      ChoiceChip(
+                        label: Text(
+                            v == null ? l10n.readNone : readingLabel(l10n, v)),
+                        selected: reading == v,
+                        onSelected: (_) => setState(() => reading = v),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppTokens.space8),
+                Text(l10n.readHint,
+                    style: Theme.of(context).textTheme.bodySmall),
+                const SizedBox(height: AppTokens.space16),
                 Text(l10n.myVoiceHint,
                     style: Theme.of(context).textTheme.bodySmall),
               ],
@@ -131,5 +158,6 @@ class MyVoiceCard extends ConsumerWidget {
         preferred: first == VoiceKind.vocal);
     await repo.save(groupId, VoiceKind.instrument, instrument.text,
         preferred: first == VoiceKind.instrument);
+    await ref.read(readingProfileProvider(groupId).notifier).choose(reading);
   }
 }

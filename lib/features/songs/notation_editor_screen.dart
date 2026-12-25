@@ -1,8 +1,5 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/music/song_score.dart';
@@ -12,9 +9,9 @@ import 'package:songsetcentral/core/notation/verovio_view.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/unsaved_guard.dart';
+import 'package:songsetcentral/features/songs/data/score_save.dart';
 import 'package:songsetcentral/features/songs/data/song_version_view.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
-import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// Stage-1 structured notation editor (§5A): a palette mutates the canonical
@@ -54,8 +51,8 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
   Future<void> _load() async {
     // The notes as they are shown: those of the version in use, in its key.
     // The providers are kept alive by the watch in [build].
-    final song = await _loaded(songVersionViewProvider(songRequest(widget.songId)));
-    final score = await _loaded(songScoreProvider(widget.songId));
+    final song = await firstValue(ref, songVersionViewProvider(songRequest(widget.songId)));
+    final score = await firstValue(ref, songScoreProvider(widget.songId));
     final original =
         await ref.read(songRepositoryProvider).originalScore(widget.songId);
     if (!mounted) return;
@@ -67,30 +64,8 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
     });
   }
 
-  /// The first value of a provider that loads.
-  Future<T> _loaded<T>(ProviderListenable<AsyncValue<T>> provider) {
-    final done = Completer<T>();
-    late final ProviderSubscription<AsyncValue<T>> sub;
-    sub = ref.listenManual(provider, (_, v) {
-      if (done.isCompleted) return;
-      if (v.hasValue) done.complete(v.value as T);
-      if (v.hasError) done.completeError(v.error!, v.stackTrace);
-    }, fireImmediately: true);
-    return done.future.whenComplete(() => sub.close());
-  }
-
-  /// Whether saving has to make an own version: the original notes and versions
-  /// the person may not edit are never changed here.
-  bool get _savesAsVersion {
-    final version = _view?.version;
-    if (version == null) return _hasOriginal || !_mayEditSong;
-    return !ref.read(versionRightsProvider(version)).edit;
-  }
-
-  bool get _mayEditSong {
-    final song = _view?.original;
-    return song == null || ref.read(songEditableProvider(song));
-  }
+  bool get _savesAsVersion =>
+      savesAsVersion(ref, _view, hasOriginal: _hasOriginal);
 
   String get _partId => _score!.parts.first.id;
 
@@ -189,32 +164,19 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
 
   Future<void> _save() async {
     if (_score == null) return;
-    final repo = ref.read(songRepositoryProvider);
-    final version = _view?.version;
-    if (_savesAsVersion) {
-      final id = await repo.createVersion(
-        songId: widget.songId,
-        name: context.l10n.notationEditedVersionName,
-        copyOf: version,
-      );
-      await repo.saveVersionScore(id, _score!);
-      await repo.setActiveVersion(widget.songId, id);
-      _view = await _loaded(
-          songVersionViewProvider(songRequest(widget.songId, version: id)));
-    } else if (version != null) {
-      await repo.saveVersionScore(version.id, _score!);
-    } else {
-      await repo.saveSongScore(widget.songId, _score!);
-      if (_view?.original.serverId != null) {
-        await repo.keepScoreAsFile(widget.songId, _score!);
-      }
-    }
+    _view = await saveEditedScore(
+      ref,
+      widget.songId,
+      _view,
+      _score!,
+      hasOriginal: _hasOriginal,
+      versionName: context.l10n.notationEditedVersionName,
+    );
+    if (!mounted) return;
     setState(() => _dirty = false);
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.notationEditSaved)),
-      );
-    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.l10n.notationEditSaved)),
+    );
   }
 
   @override

@@ -15,7 +15,9 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/features/songs/data/song_importer.dart';
+import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/join_screen.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// The ways a song gets into the library. Scanning with AI is only offered
@@ -52,6 +54,8 @@ class ImportScreen extends ConsumerWidget {
           if (ai.supports(AiCapability.pdfImport))
             way(LucideIcons.fileScan, l10n.importPdf, l10n.importAiSent,
                 _importPdf),
+          way(LucideIcons.combine, l10n.pairsTitle, l10n.importJoinHint,
+              (context, _) async => context.push('/songs/join')),
           way(LucideIcons.filePlus, l10n.songNewTitle, l10n.importNewHint,
               _createSong),
           Padding(
@@ -103,9 +107,32 @@ class ImportScreen extends ConsumerWidget {
         ref.read(importQueueProvider).every((j) => j.finished);
     if (idle) queue.clear();
     await queue.add(files);
-    if (!context.mounted || !idle || files.length > 1) return;
-    final id = ref.read(importQueueProvider).singleOrNull?.songId;
+    if (!context.mounted || !idle) return;
+    final fresh = {
+      for (final j in ref.read(importQueueProvider)) ?j.songId,
+    };
+    // Text and notes of one piece become one song right away.
+    final pairs = [
+      for (final p
+          in await ref.read(songJoinerProvider).pairs(among: fresh))
+        if (p.sure && !p.same && p.text.serverId == null && p.notes.serverId == null)
+          p,
+    ];
+    if (!context.mounted) return;
+    if (pairs.isNotEmpty) {
+      await ref
+          .read(joinQueueProvider.notifier)
+          .run(pairs, versionName: context.l10n.joinVersionName);
+    }
+    if (!context.mounted || files.length > 1) return;
+    var id = ref.read(importQueueProvider).singleOrNull?.songId;
     if (id == null) return;
+    // The new file may have gone into a song that was there.
+    for (final p in pairs) {
+      final song = await ref.read(songRepositoryProvider).getSong(id!);
+      if (song?.deleted ?? false) id = p.text.id == id ? p.notes.id : p.text.id;
+    }
+    if (!context.mounted) return;
     queue.clear();
     context.pushReplacement('/songs/$id');
   }
@@ -219,7 +246,10 @@ class _Queue extends ConsumerWidget {
           trailing: busy
               ? null
               : TextButton(
-                  onPressed: ref.read(importQueueProvider.notifier).clear,
+                  onPressed: () {
+                    ref.read(importQueueProvider.notifier).clear();
+                    ref.read(joinQueueProvider.notifier).clear();
+                  },
                   child: Text(l10n.importQueueClear),
                 ),
         ),
@@ -242,6 +272,7 @@ class _Queue extends ConsumerWidget {
             ],
           ),
         ),
+        const _Joined(),
         const Divider(height: 1),
         for (final job in jobs)
           StudioRow(
@@ -276,6 +307,26 @@ class _Queue extends ConsumerWidget {
                 : () => context.push('/songs/${job.songId}'),
           ),
       ],
+    );
+  }
+}
+
+/// What became of texts and notes that belong together.
+class _Joined extends ConsumerWidget {
+  const _Joined();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final p = ref.watch(joinQueueProvider);
+    if (p.all == 0) return const SizedBox.shrink();
+    return StudioRow(
+      icon: LucideIcons.combine,
+      title: p.running
+          ? l10n.pairsProgress(p.done, p.all)
+          : l10n.pairsDone(p.ready, p.review, p.failed),
+      chevron: p.review > 0,
+      onTap: p.review > 0 ? () => context.push('/songs/review') : null,
     );
   }
 }

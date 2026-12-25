@@ -6,6 +6,7 @@
 /// Dart dispatcher keyed by div id.
 library;
 
+import 'dart:convert';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 import 'dart:ui_web' as ui_web;
@@ -29,7 +30,13 @@ final Map<String, ValueChanged<String>> _tapHandlers = {};
 external JSBoolean? get _sccWebReady;
 
 @JS('sccWebRender')
-external void _sccWebRender(JSString divId, JSString xml);
+external void _sccWebRender(JSString divId, JSString xml, JSString options);
+
+@JS('sccWebMarks')
+external void _sccWebMarks(JSString divId, JSString json);
+
+@JS('sccWebTurn')
+external void _sccWebTurn(JSString divId, JSNumber by);
 
 @JS('sccWebScrollTo')
 external void _sccWebScrollTo(JSString divId, JSString id);
@@ -69,11 +76,6 @@ Future<void> _ensureBootstrap() async {
     }).toJS,
   );
 
-  final style = web.HTMLStyleElement()
-    ..textContent = '.scc-sel, .scc-sel * '
-        '{ fill:#B62435 !important; stroke:#B62435 !important; } '
-        '[data-scc] .note, [data-scc] .rest { cursor: pointer; }';
-  web.document.head!.appendChild(style);
   web.document.head!.appendChild(web.HTMLScriptElement()..src = _kShimUrl);
 
   await _waitForReady();
@@ -99,6 +101,11 @@ class VerovioView extends StatefulWidget {
     this.onError,
     this.ink,
     this.onInk,
+    this.zoom = 1,
+    this.dark = false,
+    this.stage = false,
+    this.marks = '',
+    this.turn,
   });
 
   final String musicXml;
@@ -117,11 +124,32 @@ class VerovioView extends StatefulWidget {
   /// All strokes after one was made or erased.
   final ValueChanged<String>? onInk;
 
+  /// Size of the notes, 1 = as usual.
+  final double zoom;
+
+  /// White notes on black.
+  final bool dark;
+
+  /// Taps are for turning pages: [onElementTap] gets `tap:<0..1 from left>`.
+  final bool stage;
+
+  /// Places to look at (`assets/verovio/notes.js`, `mark`), as JSON.
+  final String marks;
+
+  /// Turns by [by] pages whenever the value changes.
+  final ({double by, int request})? turn;
+
   @override
   State<VerovioView> createState() => _VerovioViewState();
 }
 
 class _VerovioViewState extends State<VerovioView> {
+  String get _options => jsonEncode({
+        'zoom': widget.zoom,
+        'dark': widget.dark,
+        'stage': widget.stage,
+      });
+
   late final String _divId = 'scc-verovio-${_viewSeq++}';
   late final String _viewType = 'scc-verovio-view-$_divId';
   bool _ready = false;
@@ -135,7 +163,7 @@ class _VerovioViewState extends State<VerovioView> {
         ..style.width = '100%'
         ..style.height = '100%'
         ..style.overflowY = 'auto'
-        ..style.background = '#ffffff'
+        ..style.background = widget.dark ? '#000000' : '#ffffff'
         ..setAttribute('data-scc', '1');
       return host;
     });
@@ -156,10 +184,20 @@ class _VerovioViewState extends State<VerovioView> {
   void didUpdateWidget(VerovioView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!_ready) return;
-    if (oldWidget.musicXml != widget.musicXml) {
+    if (oldWidget.musicXml != widget.musicXml ||
+        oldWidget.zoom != widget.zoom ||
+        oldWidget.dark != widget.dark ||
+        oldWidget.stage != widget.stage) {
       _render();
     } else if (oldWidget.selectedElementId != widget.selectedElementId) {
       _highlight();
+    }
+    if (oldWidget.marks != widget.marks) {
+      _sccWebMarks(_divId.toJS, widget.marks.toJS);
+    }
+    final turn = widget.turn;
+    if (turn != null && turn != oldWidget.turn) {
+      _sccWebTurn(_divId.toJS, turn.by.toJS);
     }
     if (oldWidget.ink != widget.ink) _ink();
     final jump = widget.scrollTo;
@@ -170,7 +208,8 @@ class _VerovioViewState extends State<VerovioView> {
 
   void _render() {
     if (!_ready) return;
-    _sccWebRender(_divId.toJS, widget.musicXml.toJS);
+    _sccWebMarks(_divId.toJS, widget.marks.toJS);
+    _sccWebRender(_divId.toJS, widget.musicXml.toJS, _options.toJS);
     _highlight();
     _ink();
   }

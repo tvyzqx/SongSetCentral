@@ -16,6 +16,7 @@
   window.sccInk = function (scroller, content, onChange) {
     var strokes = [];
     var tool = '';
+    var dark = false;
     var penSeen = false;
     var layer = null;
     var current = null;
@@ -51,7 +52,8 @@
       var el = document.createElementNS(NS, 'path');
       el.setAttribute('d', d);
       el.setAttribute('fill', 'none');
-      el.setAttribute('stroke', COLORS[t] || COLORS.red);
+      // Dark brown cannot be seen on the black of the stage.
+      el.setAttribute('stroke', dark && t === 'black' ? '#F3E9DC' : COLORS[t] || COLORS.red);
       el.setAttribute('stroke-width', (t === 'marker' ? 1.7 : 0.33) * k);
       if (t === 'marker') el.setAttribute('stroke-opacity', 0.4);
       el.setAttribute('stroke-linecap', 'round');
@@ -203,7 +205,8 @@
 
     return {
       // json: the strokes; t: the tool, '' = only show.
-      set: function (json, t) {
+      set: function (json, t, onBlack) {
+        dark = !!onBlack;
         strokes = JSON.parse(json);
         tool = t;
         redraw();

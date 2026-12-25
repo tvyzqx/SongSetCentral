@@ -32,7 +32,9 @@ import 'package:songsetcentral/features/setlists/setlist_builder_screen.dart';
 import 'package:songsetcentral/features/setlists/setlist_runner_screen.dart';
 import 'package:songsetcentral/features/setlists/setlists_screen.dart';
 import 'package:songsetcentral/features/songs/import_screen.dart';
+import 'package:songsetcentral/features/songs/join_screen.dart';
 import 'package:songsetcentral/features/songs/notation_editor_screen.dart';
+import 'package:songsetcentral/features/songs/score_text_screen.dart';
 import 'package:songsetcentral/features/songs/song_detail_screen.dart';
 import 'package:songsetcentral/features/songs/song_editor_screen.dart';
 import 'package:songsetcentral/features/songs/song_info_screen.dart';
@@ -121,6 +123,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           _area('/songs', const SongsScreen(), routes: [
             // Before ":id".
             _page('import', (_) => const ImportScreen()),
+            _page('join', (_) => const JoinScreen()),
+            _page('review', (_) => const ReviewScreen()),
             _page(
               ':id',
               (state) => SongDetailScreen(
@@ -138,6 +142,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     versionId: s.pathParameters['version']!,
                   ),
                 ),
+                _page('score-text', (s) => ScoreTextScreen(songId: _id(s))),
                 _page('notation-edit',
                     (s) => NotationEditorScreen(songId: _id(s))),
                 _page(

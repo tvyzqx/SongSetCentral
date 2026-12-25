@@ -4,6 +4,7 @@ import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/performance_markup.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
+import 'package:songsetcentral/l10n/l10n.dart';
 
 /// Renders a [ChordProDocument] as chords sitting above their lyrics, grouped
 /// by section. [showChords] is toggled off for the singer (voice) view.
@@ -12,6 +13,7 @@ class ChordProView extends StatelessWidget {
     super.key,
     required this.document,
     this.showChords = true,
+    this.showText = true,
     this.chordColor,
     this.fontScale = 1.0,
     this.stageMode = false,
@@ -19,6 +21,9 @@ class ChordProView extends StatelessWidget {
 
   final ChordProDocument document;
   final bool showChords;
+
+  /// Off: only the chords, for someone who knows the words.
+  final bool showText;
   final Color? chordColor;
   final double fontScale;
   final bool stageMode;
@@ -58,8 +63,11 @@ class ChordProView extends StatelessWidget {
             )
           else
             for (final line in section.lines)
+              if (showText || line.isMarker || line.isComment || _chordsOf(line).isNotEmpty)
               _Line(
-                line: line,
+                line: showText || line.isMarker || line.isComment
+                    ? line
+                    : ChordProLine(segments: _chordsOf(line)),
                 lyricStyle: lyricStyle,
                 chordStyle: chordStyle,
                 showChords: showChords,
@@ -74,6 +82,22 @@ class ChordProView extends StatelessWidget {
   }
 }
 
+List<ChordProSegment> _chordsOf(ChordProLine line) => [
+      for (final s in line.segments)
+        if (s.chord != null) ChordProSegment(chord: '${s.chord}   ', text: ''),
+    ];
+
+/// What a kind of section is called when it has no name of its own.
+String? sectionKindLabel(BuildContext context, String kind) {
+  final l10n = context.l10n;
+  return switch (kind) {
+    'chorus' => l10n.sectionChorus,
+    'bridge' => l10n.sectionBridge,
+    'tab' => l10n.layerTab,
+    _ => null,
+  };
+}
+
 class _SectionHeader extends StatelessWidget {
   const _SectionHeader({required this.section, required this.stageMode});
 
@@ -82,7 +106,7 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = section.label ?? _kindLabel(section.kind);
+    final label = section.label ?? sectionKindLabel(context, section.kind);
     if (label == null) return const SizedBox.shrink();
     final color = stageMode
         ? AppColorsStage.accent
@@ -98,15 +122,6 @@ class _SectionHeader extends StatelessWidget {
             ),
       ),
     );
-  }
-
-  static String? _kindLabel(String kind) {
-    return switch (kind) {
-      'chorus' => 'Chorus',
-      'bridge' => 'Bridge',
-      'tab' => 'Tab',
-      _ => null,
-    };
   }
 }
 

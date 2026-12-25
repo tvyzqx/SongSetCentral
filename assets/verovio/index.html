@@ -9,12 +9,11 @@
     html, body { margin: 0; padding: 0; background: #ffffff; }
     #out { padding: 8px 8px 24px; }
     #out svg { width: 100%; height: auto; display: block; }
-    /* selection highlight (matches AppColors brand violet) */
-    .scc-sel, .scc-sel * { fill: #B62435 !important; stroke: #B62435 !important; }
-    .note, .rest { cursor: pointer; }
   </style>
   <!-- Verovio LGPLv3, bundled unmodified, loaded at runtime -->
   <script src="verovio-toolkit-wasm.js"></script>
+  <!-- Drawing and taps, shared with the web -->
+  <script src="notes.js"></script>
   <!-- Pen marks -->
   <script src="ink.js"></script>
 </head>
@@ -31,14 +30,19 @@
         var out = document.getElementById('out');
         if (!inkState || !out.querySelector('.measure')) return;
         ink = ink || window.sccInk(document.scrollingElement, out, function (json) { post('onInk', json); });
-        ink.set(inkState[0], inkState[1]);
+        ink.set(inkState[0], inkState[1], !!opt.dark);
       }
       var last = null;
+      var opt = {};
+      var marks = '';
+      var style = document.createElement('style');
+      style.textContent = window.sccNotes.css;
+      document.head.appendChild(style);
       var width = window.innerWidth;
       window.addEventListener('resize', function () {
         if (last === null || Math.abs(window.innerWidth - width) < 20) return;
         width = window.innerWidth;
-        window.scc.render(last);
+        window.scc.render(last, JSON.stringify(opt));
       });
 
       function post(name, data) {
@@ -47,17 +51,14 @@
         }
       }
 
-      function attachHandlers() {
-        var nodes = document.querySelectorAll('#out .note, #out .rest');
-        for (var i = 0; i < nodes.length; i++) {
-          (function (el) {
-            el.addEventListener('click', function (ev) {
-              ev.stopPropagation();
-              if (el.id) post('onElementTap', el.id);
-            });
-          })(nodes[i]);
+      document.addEventListener('click', function (ev) {
+        if (opt.stage) {
+          post('onElementTap', 'tap:' + ev.clientX / window.innerWidth);
+          return;
         }
-      }
+        var id = window.sccNotes.hit(ev.target);
+        if (id) post('onElementTap', id);
+      });
 
       function clearSel() {
         var sel = document.querySelectorAll('.scc-sel');
@@ -65,27 +66,29 @@
       }
 
       window.scc = {
-        render: function (xml) {
-          if (!tk) { pending = xml; return; }
+        render: function (xml, options) {
+          if (!tk) { pending = [xml, options]; return; }
           try {
             last = xml;
-            // Lines as long as the view is wide, so notes are readable on a phone.
-            tk.setOptions({ pageWidth: Math.max(800, Math.round(window.innerWidth * 100 / 40)) });
-            tk.loadData(xml);
-            var html = '';
-            for (var page = 1; page <= tk.getPageCount(); page++) html += tk.renderToSVG(page);
-            document.getElementById('out').innerHTML = html;
-            attachHandlers();
+            opt = options ? JSON.parse(options) : {};
+            opt.width = window.innerWidth;
+            document.documentElement.style.background = document.body.style.background = opt.dark ? '#000' : '#fff';
+            window.sccNotes.draw(tk, document.getElementById('out'), xml, opt);
+            window.sccNotes.mark(document.getElementById('out'), marks);
             if (selId) window.scc.highlight(selId);
             applyInk();
           } catch (e) {
             post('onError', '' + e);
           }
         },
+        marks: function (json) { marks = json; window.sccNotes.mark(document.getElementById('out'), json); },
+        turn: function (by) {
+          window.sccNotes.turn(document.scrollingElement, document.getElementById('out'), by, window.innerHeight);
+        },
         ink: function (json, tool) { inkState = [json, tool]; applyInk(); },
         scrollTo: function (id) {
           var el = document.getElementById(id) ||
-                   document.querySelector('[id^="' + id + '"]');
+                   document.querySelector('[id^="' + id + '"], [data-harm="' + id + '"]');
           if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
         },
         highlight: function (id) {
@@ -93,7 +96,7 @@
           clearSel();
           if (!selId) return;
           var el = document.getElementById(selId) ||
-                   document.querySelector('[id^="' + selId + '"]');
+                   document.querySelector('[id^="' + selId + '"], [data-harm="' + selId + '"]');
           if (el) el.classList.add('scc-sel');
         }
       };
@@ -112,7 +115,7 @@
           pageMarginBottom: 20
         });
         post('onReady', true);
-        if (pending !== null) { window.scc.render(pending); pending = null; }
+        if (pending !== null) { window.scc.render(pending[0], pending[1]); pending = null; }
       };
     })();
   </script>

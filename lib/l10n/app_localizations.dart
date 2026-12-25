@@ -377,7 +377,7 @@ abstract class AppLocalizations {
   /// No description provided for @songTabSheet.
   ///
   /// In en, this message translates to:
-  /// **'Chords'**
+  /// **'ChordPro'**
   String get songTabSheet;
 
   /// No description provided for @songTabScore.
@@ -5917,6 +5917,570 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your annotations are only on this device.'**
   String get inkClearBody;
+
+  /// No description provided for @songTabCombined.
+  ///
+  /// In en, this message translates to:
+  /// **'Combined'**
+  String get songTabCombined;
+
+  /// No description provided for @viewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get viewTitle;
+
+  /// No description provided for @viewSingGuitar.
+  ///
+  /// In en, this message translates to:
+  /// **'Sing + guitar'**
+  String get viewSingGuitar;
+
+  /// No description provided for @viewSing.
+  ///
+  /// In en, this message translates to:
+  /// **'Sing'**
+  String get viewSing;
+
+  /// No description provided for @viewGuitar.
+  ///
+  /// In en, this message translates to:
+  /// **'Guitar'**
+  String get viewGuitar;
+
+  /// No description provided for @viewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything'**
+  String get viewAll;
+
+  /// No description provided for @viewOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Own choice'**
+  String get viewOwn;
+
+  /// No description provided for @viewLayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Layers'**
+  String get viewLayers;
+
+  /// No description provided for @layerNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get layerNotes;
+
+  /// No description provided for @layerText.
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics'**
+  String get layerText;
+
+  /// No description provided for @layerChords.
+  ///
+  /// In en, this message translates to:
+  /// **'Chords'**
+  String get layerChords;
+
+  /// No description provided for @layerTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Tablature'**
+  String get layerTab;
+
+  /// No description provided for @viewParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts'**
+  String get viewParts;
+
+  /// No description provided for @viewCapo.
+  ///
+  /// In en, this message translates to:
+  /// **'Capo'**
+  String get viewCapo;
+
+  /// No description provided for @viewCapoNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No capo'**
+  String get viewCapoNone;
+
+  /// No description provided for @viewCapoFret.
+  ///
+  /// In en, this message translates to:
+  /// **'Fret {fret}: shapes as in {shape}'**
+  String viewCapoFret(int fret, String shape);
+
+  /// No description provided for @viewCapoAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Capo {fret}'**
+  String viewCapoAt(int fret);
+
+  /// No description provided for @viewReset.
+  ///
+  /// In en, this message translates to:
+  /// **'As in “How I read”'**
+  String get viewReset;
+
+  /// No description provided for @viewSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get viewSize;
+
+  /// No description provided for @missingChords.
+  ///
+  /// In en, this message translates to:
+  /// **'These notes have no chords.'**
+  String get missingChords;
+
+  /// No description provided for @missingText.
+  ///
+  /// In en, this message translates to:
+  /// **'These notes have no lyrics.'**
+  String get missingText;
+
+  /// No description provided for @missingTab.
+  ///
+  /// In en, this message translates to:
+  /// **'This song has no tablature.'**
+  String get missingTab;
+
+  /// No description provided for @missingTextHere.
+  ///
+  /// In en, this message translates to:
+  /// **'The lyrics are at: {parts}'**
+  String missingTextHere(String parts);
+
+  /// No description provided for @missingNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'This song has no notes.'**
+  String get missingNotes;
+
+  /// No description provided for @joinNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Join text and notes'**
+  String get joinNow;
+
+  /// No description provided for @joinAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Join again'**
+  String get joinAgain;
+
+  /// No description provided for @joinOutdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Text or notes were changed since they were joined.'**
+  String get joinOutdated;
+
+  /// No description provided for @joinRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining text and notes …'**
+  String get joinRunning;
+
+  /// No description provided for @joinReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined.'**
+  String get joinReady;
+
+  /// No description provided for @joinReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined. Please look at {n, plural, =1{one place} other{{n} places}}.'**
+  String joinReview(int n);
+
+  /// No description provided for @joinFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Text and notes do not fit together. Nothing was changed.'**
+  String get joinFailed;
+
+  /// No description provided for @joinVersionName.
+  ///
+  /// In en, this message translates to:
+  /// **'Combined'**
+  String get joinVersionName;
+
+  /// No description provided for @joinTakeApart.
+  ///
+  /// In en, this message translates to:
+  /// **'Take apart again'**
+  String get joinTakeApart;
+
+  /// No description provided for @joinTakeApartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the song apart?'**
+  String get joinTakeApartTitle;
+
+  /// No description provided for @joinTakeApartTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'It becomes two songs again: the text with chords and the notes, each with its files. Your corrections to the combined view go away.'**
+  String get joinTakeApartTwo;
+
+  /// No description provided for @joinTakeApartOne.
+  ///
+  /// In en, this message translates to:
+  /// **'The combined view with your corrections goes away. Text and notes stay as they are.'**
+  String get joinTakeApartOne;
+
+  /// No description provided for @joinTakenApart.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken apart.'**
+  String get joinTakenApart;
+
+  /// No description provided for @reviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Please look'**
+  String get reviewTitle;
+
+  /// No description provided for @reviewEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing left to look at'**
+  String get reviewEmpty;
+
+  /// No description provided for @reviewEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs whose lyrics or chords do not sit safely with the notes are listed here.'**
+  String get reviewEmptyBody;
+
+  /// No description provided for @reviewBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{One song} other{{n} songs}} to look at'**
+  String reviewBanner(int n);
+
+  /// No description provided for @reviewPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{One place} other{{n} places}}: {why}'**
+  String reviewPlaces(int n, String why);
+
+  /// No description provided for @whyCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Syllables and notes do not match up clearly here'**
+  String get whyCount;
+
+  /// No description provided for @whyBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'The chord stands inside a syllable'**
+  String get whyBetween;
+
+  /// No description provided for @whyHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'The chord falls into a held note or a rest'**
+  String get whyHeld;
+
+  /// No description provided for @whyVerses.
+  ///
+  /// In en, this message translates to:
+  /// **'The verses have different chords here'**
+  String get whyVerses;
+
+  /// No description provided for @whyWords.
+  ///
+  /// In en, this message translates to:
+  /// **'The words in the text and in the notes differ here'**
+  String get whyWords;
+
+  /// No description provided for @whyKey.
+  ///
+  /// In en, this message translates to:
+  /// **'The keys of text and notes are not clear'**
+  String get whyKey;
+
+  /// No description provided for @whyPart.
+  ///
+  /// In en, this message translates to:
+  /// **'It is not clear which part sings the melody'**
+  String get whyPart;
+
+  /// No description provided for @whyNoNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no notes for this part of the text: “{text}”'**
+  String whyNoNotes(String text);
+
+  /// No description provided for @whyLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'The language was not recognized; words were split as in English'**
+  String get whyLanguage;
+
+  /// No description provided for @pairsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join matching songs'**
+  String get pairsTitle;
+
+  /// No description provided for @pairsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A text with chords and the notes of the same piece become one song. Both files stay as they are, and you can take every song apart again.'**
+  String get pairsHint;
+
+  /// No description provided for @pairsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching songs found'**
+  String get pairsNone;
+
+  /// No description provided for @pairsNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs are matched by title and file name.'**
+  String get pairsNoneBody;
+
+  /// No description provided for @pairsSure.
+  ///
+  /// In en, this message translates to:
+  /// **'Belongs together'**
+  String get pairsSure;
+
+  /// No description provided for @pairsUnsure.
+  ///
+  /// In en, this message translates to:
+  /// **'Please decide'**
+  String get pairsUnsure;
+
+  /// No description provided for @pairsBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Text and notes in one song'**
+  String get pairsBoth;
+
+  /// No description provided for @pairsTextNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Text: {text} · Notes: {notes}'**
+  String pairsTextNotes(String text, String notes);
+
+  /// No description provided for @pairsJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{Join} =1{Join one song} other{Join {n} songs}}'**
+  String pairsJoin(int n);
+
+  /// No description provided for @pairsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {all} joined'**
+  String pairsProgress(int done, int all);
+
+  /// No description provided for @pairsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{ready} done, {review} to look at, {failed} do not fit'**
+  String pairsDone(int ready, int review, int failed);
+
+  /// No description provided for @readTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How I read'**
+  String get readTitle;
+
+  /// No description provided for @readHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs open like this right away. You can change it for each song. Stays on this device.'**
+  String get readHint;
+
+  /// No description provided for @readNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get readNone;
+
+  /// No description provided for @scoreTextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics and chords'**
+  String get scoreTextTitle;
+
+  /// No description provided for @scoreTextEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit lyrics and chords'**
+  String get scoreTextEdit;
+
+  /// No description provided for @scoreTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a note, a syllable or a chord.'**
+  String get scoreTextHint;
+
+  /// No description provided for @scoreTextSyllable.
+  ///
+  /// In en, this message translates to:
+  /// **'Syllable'**
+  String get scoreTextSyllable;
+
+  /// No description provided for @scoreTextSyllableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A hyphen splits: morn-ing'**
+  String get scoreTextSyllableHint;
+
+  /// No description provided for @scoreTextChord.
+  ///
+  /// In en, this message translates to:
+  /// **'Chord'**
+  String get scoreTextChord;
+
+  /// No description provided for @scoreTextChordBad.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a chord, for example G, F#m7 or C/E.'**
+  String get scoreTextChordBad;
+
+  /// No description provided for @scoreTextVerse.
+  ///
+  /// In en, this message translates to:
+  /// **'Verse {n}'**
+  String scoreTextVerse(int n);
+
+  /// No description provided for @scoreTextEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'One note earlier'**
+  String get scoreTextEarlier;
+
+  /// No description provided for @scoreTextLater.
+  ///
+  /// In en, this message translates to:
+  /// **'One note later'**
+  String get scoreTextLater;
+
+  /// No description provided for @scoreTextSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get scoreTextSplit;
+
+  /// No description provided for @scoreTextJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join with the next'**
+  String get scoreTextJoin;
+
+  /// No description provided for @scoreTextLonger.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold longer'**
+  String get scoreTextLonger;
+
+  /// No description provided for @scoreTextOk.
+  ///
+  /// In en, this message translates to:
+  /// **'That is right'**
+  String get scoreTextOk;
+
+  /// No description provided for @scoreTextAllOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is right'**
+  String get scoreTextAllOk;
+
+  /// No description provided for @scoreTextNextPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Next place'**
+  String get scoreTextNextPlace;
+
+  /// No description provided for @scoreTextUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get scoreTextUndo;
+
+  /// No description provided for @scoreTextRedo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get scoreTextRedo;
+
+  /// No description provided for @scoreTextNoRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no room left in the phrase.'**
+  String get scoreTextNoRoom;
+
+  /// No description provided for @scoreTextPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{No open places} =1{One open place} other{{n} open places}}'**
+  String scoreTextPlaces(int n);
+
+  /// No description provided for @scoreTextSings.
+  ///
+  /// In en, this message translates to:
+  /// **'Which part sings?'**
+  String get scoreTextSings;
+
+  /// No description provided for @scoreTextSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get scoreTextSaved;
+
+  /// No description provided for @scoreTextBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar {n}'**
+  String scoreTextBar(int n);
+
+  /// No description provided for @scoreTextNewVerse.
+  ///
+  /// In en, this message translates to:
+  /// **'Another verse'**
+  String get scoreTextNewVerse;
+
+  /// No description provided for @notesInKey.
+  ///
+  /// In en, this message translates to:
+  /// **'The notes are in {key}.'**
+  String notesInKey(String key);
+
+  /// No description provided for @notesMatchKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Match'**
+  String get notesMatchKey;
+
+  /// No description provided for @sectionChorus.
+  ///
+  /// In en, this message translates to:
+  /// **'Chorus'**
+  String get sectionChorus;
+
+  /// No description provided for @sectionBridge.
+  ///
+  /// In en, this message translates to:
+  /// **'Bridge'**
+  String get sectionBridge;
+
+  /// No description provided for @importJoinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Texts with chords and the notes of the same piece'**
+  String get importJoinHint;
 }
 
 class _AppLocalizationsDelegate

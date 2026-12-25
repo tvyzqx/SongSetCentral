@@ -14,11 +14,13 @@ class SectionedSheetView extends StatefulWidget {
     super.key,
     required this.document,
     this.showChords = true,
+    this.showText = true,
     this.fontScale = 1,
   });
 
   final ChordProDocument document;
   final bool showChords;
+  final bool showText;
   final double fontScale;
 
   @override
@@ -67,6 +69,7 @@ class _SectionedSheetViewState extends State<SectionedSheetView> {
               return ChordProView(
                 document: single,
                 showChords: widget.showChords,
+                showText: widget.showText,
                 fontScale: widget.fontScale,
               );
             },
@@ -94,7 +97,7 @@ class _SectionJumpBar extends StatelessWidget {
         separatorBuilder: (_, _) => const SizedBox(width: AppTokens.space8),
         itemBuilder: (context, i) {
           final s = sections[i];
-          final label = s.label ?? _kindLabel(s.kind, i);
+          final label = s.label ?? sectionKindLabel(context, s.kind) ?? '${i + 1}';
           return Align(
             child: ActionChip(
               visualDensity: VisualDensity.compact,
@@ -105,15 +108,5 @@ class _SectionJumpBar extends StatelessWidget {
         },
       ),
     );
-  }
-
-  static String _kindLabel(String kind, int index) {
-    return switch (kind) {
-      'chorus' => 'Chorus',
-      'verse' => 'Verse',
-      'bridge' => 'Bridge',
-      'tab' => 'Tab',
-      _ => '${index + 1}',
-    };
   }
 }

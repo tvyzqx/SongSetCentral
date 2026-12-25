@@ -1,0 +1,128 @@
+// What the app (index.html) and the web (web-shim.js) have in common about the
+// engraved notes: drawing, colouring places to look at, taps, turning pages.
+(function () {
+  var SCALE = 40;
+
+  function all(root, sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); }
+
+  // Do syllables of one line touch? Checked in what was drawn, because fonts
+  // differ from device to device.
+  function crowded(el) {
+    var rows = {};
+    all(el, '.syl').forEach(function (s) {
+      var r = s.getBoundingClientRect();
+      if (!r.width) return;
+      var key = Math.round(r.bottom / 3);
+      (rows[key] = rows[key] || []).push(r);
+    });
+    for (var k in rows) {
+      var list = rows[k].sort(function (a, b) { return a.left - b.left; });
+      for (var i = 1; i < list.length; i++) {
+        if (list[i].left < list[i - 1].right + 1.5) return true;
+      }
+    }
+    return false;
+  }
+
+  window.sccNotes = {
+    // tk: the toolkit; el: gets the drawing; opt: {zoom, dark, width}.
+    draw: function (tk, el, xml, opt) {
+      var scale = SCALE * (opt.zoom || 1);
+      var steps = [
+        { spacingLinear: 0.25, spacingNonLinear: 0.6, lyricWordSpace: 1.2 },
+        { spacingLinear: 0.33, spacingNonLinear: 0.6, lyricWordSpace: 1.8 },
+        { spacingLinear: 0.45, spacingNonLinear: 0.65, lyricWordSpace: 2.4 },
+        { spacingLinear: 0.6, spacingNonLinear: 0.7, lyricWordSpace: 3 }
+      ];
+      for (var i = 0; i < steps.length; i++) {
+        var o = steps[i];
+        // Lines as long as the view is wide, so notes are readable on a phone.
+        o.pageWidth = Math.max(700, Math.round(opt.width * 100 / scale));
+        o.scale = scale;
+        tk.setOptions(o);
+        tk.loadData(xml);
+        var html = '';
+        for (var page = 1; page <= tk.getPageCount(); page++) html += tk.renderToSVG(page);
+        el.innerHTML = html;
+        all(el, ':scope > svg').forEach(function (s) {
+          s.style.width = '100%';
+          s.style.height = 'auto';
+          s.style.display = 'block';
+          s.style.filter = opt.dark ? 'invert(1)' : '';
+        });
+        if (!crowded(el)) break;
+      }
+      all(el, '.measure').forEach(function (m, n) {
+        all(m, '.harm').forEach(function (h) {
+          var a = tk.getElementAttr(h.id);
+          h.setAttribute('data-harm', 'harm:' + n + ':' + (a.tstamp || 1));
+        });
+        all(m, '.verse').forEach(function (v) {
+          v.setAttribute('data-verse', tk.getElementAttr(v.id).n || '1');
+        });
+      });
+    },
+
+    // What was tapped: a chord, a syllable with its verse, a note; '' = none.
+    hit: function (target) {
+      if (!target.closest) return '';
+      var h = target.closest('.harm');
+      if (h) return h.getAttribute('data-harm') || '';
+      var n = target.closest('.note, .rest, .chord');
+      if (!n) return '';
+      if (n.classList.contains('chord')) n = n.querySelector('.note') || n;
+      var v = target.closest('.verse');
+      return n.id ? n.id + (v ? '|v' + v.getAttribute('data-verse') : '') : '';
+    },
+
+    // json: {notes: [[id, verse]], chords: ['harm:bar:tstamp']}
+    mark: function (el, json) {
+      all(el, '.scc-look').forEach(function (e) { e.classList.remove('scc-look'); });
+      if (!json) return;
+      var m = JSON.parse(json);
+      (m.notes || []).forEach(function (n) {
+        var note = el.querySelector('[id^="' + n[0] + '"]');
+        if (!note) return;
+        var own = all(note, '.verse').filter(function (v) { return v.getAttribute('data-verse') === String(n[1]); });
+        // In a chord the text hangs on the chord.
+        if (!own.length && note.closest('.chord')) {
+          own = all(note.closest('.chord'), '.verse').filter(function (v) { return v.getAttribute('data-verse') === String(n[1]); });
+        }
+        (own.length ? own : [note]).forEach(function (e) { e.classList.add('scc-look'); });
+      });
+      (m.chords || []).forEach(function (c) {
+        all(el, '[data-harm="' + c + '"]').forEach(function (e) { e.classList.add('scc-look'); });
+      });
+    },
+
+    // Turns by whole systems, so that none is cut in two. by: 1, -1 or a part
+    // of it (half a page).
+    turn: function (scroller, el, by, height) {
+      var top = scroller.scrollTop;
+      var systems = all(el, '.system').map(function (s) {
+        var r = s.getBoundingClientRect();
+        var t = r.top - el.getBoundingClientRect().top + (scroller === el ? top : 0);
+        return { top: t, bottom: t + r.height };
+      });
+      if (!systems.length) return;
+      var max = scroller.scrollHeight - height;
+      var to;
+      if (by > 0) {
+        var line = top + height * by;
+        var next = systems.filter(function (s) { return s.bottom > line - 4 && s.top > top + 12; })[0];
+        to = next ? next.top - 8 : max;
+        if (to <= top + 8) to = top + height * by;
+      } else {
+        var from = top + height * by;
+        var first = systems.filter(function (s) { return s.top >= from - 4; })[0];
+        to = first ? first.top - 8 : 0;
+        if (to >= top - 8) to = top + height * by;
+      }
+      scroller.scrollTo({ top: Math.max(0, Math.min(max, to)), behavior: 'smooth' });
+    },
+
+    css: '.scc-sel, .scc-sel * { fill:#B62435 !important; stroke:#B62435 !important; }' +
+      ' .scc-look, .scc-look * { fill:#1F5FA8 !important; stroke:#1F5FA8; stroke-width:0; text-decoration: underline wavy #1F5FA8 !important; font-weight: bold; }' +
+      ' .note, .rest, .harm { cursor: pointer; }'
+  };
+})();

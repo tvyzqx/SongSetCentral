@@ -10,6 +10,7 @@ import 'package:songsetcentral/features/groups/share_song_dialog.dart';
 import 'package:songsetcentral/features/practice/data/practice_list.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/setlists/setlists_screen.dart';
+import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/song_versions_tab.dart';
@@ -57,6 +58,38 @@ Future<bool> deleteSong(
   if (confirmed != true) return false;
   await repo.deleteSong(songId);
   return true;
+}
+
+/// Asks, then takes a joined song apart again.
+Future<void> takeSongApart(
+    BuildContext context, WidgetRef ref, String songId) async {
+  final l10n = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
+  final joiner = ref.read(songJoinerProvider);
+  final merge = await joiner.mergeOf(songId);
+  if (merge == null || !context.mounted) return;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.joinTakeApartTitle),
+      content: Text(merge.undoJson == null
+          ? l10n.joinTakeApartOne
+          : l10n.joinTakeApartTwo),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(l10n.songCancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l10n.joinTakeApart),
+        ),
+      ],
+    ),
+  );
+  if (ok != true) return;
+  await joiner.takeApart(songId);
+  messenger.showSnackBar(SnackBar(content: Text(l10n.joinTakenApart)));
 }
 
 /// Adds the song to the personal practice list or takes it off.

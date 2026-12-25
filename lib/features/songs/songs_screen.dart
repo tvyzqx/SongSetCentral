@@ -8,6 +8,7 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
+import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/song_actions.dart';
 import 'package:songsetcentral/features/songs/widgets/collection_bar.dart';
@@ -89,6 +90,7 @@ class SongsScreen extends ConsumerWidget {
             const CollectionBar(),
             const TagFilterBar(),
           ],
+          const _ReviewBanner(),
           Expanded(
             child: songsAsync.when(
               loading: () => const LoadingState(),
@@ -171,6 +173,23 @@ class SongsScreen extends ConsumerWidget {
   }
 }
 
+/// Joined songs with places to look at.
+class _ReviewBanner extends ConsumerWidget {
+  const _ReviewBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final n = ref.watch(songsToReviewProvider).length;
+    if (n == 0) return const SizedBox.shrink();
+    return StudioRow(
+      icon: LucideIcons.eye,
+      title: context.l10n.reviewBanner(n),
+      chevron: true,
+      onTap: () => context.push('/songs/review'),
+    );
+  }
+}
+
 /// Sorting and layout.
 class _ViewMenu extends ConsumerWidget {
   const _ViewMenu();
@@ -202,6 +221,11 @@ class _ViewMenu extends ConsumerWidget {
               grid ? SongLayout.list : SongLayout.grid,
           grid ? LucideIcons.list : LucideIcons.layoutGrid,
           grid ? l10n.songsLayoutList : l10n.songsLayoutGrid,
+        ),
+        menuItem(
+          () => context.push('/songs/join'),
+          LucideIcons.combine,
+          l10n.pairsTitle,
         ),
       ],
     );

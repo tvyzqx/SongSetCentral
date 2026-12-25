@@ -9,6 +9,7 @@ import 'package:songsetcentral/core/files/pick_file.dart';
 import 'package:songsetcentral/core/files/share_file.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/musicxml_score.dart';
+import 'package:songsetcentral/core/music/musicxml_writer.dart' show ScoreLayer;
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/info_pill.dart';
@@ -20,6 +21,8 @@ import 'package:songsetcentral/features/groups/share_song_dialog.dart';
 import 'package:songsetcentral/features/practice/data/practice_list.dart';
 import 'package:songsetcentral/features/songs/data/recent_songs.dart';
 import 'package:songsetcentral/features/songs/data/song_export.dart';
+import 'package:songsetcentral/features/songs/data/reading_profile.dart';
+import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/song_midi_export.dart';
 import 'package:songsetcentral/features/songs/data/song_score_export.dart';
 import 'package:songsetcentral/features/songs/data/song_version_view.dart';
@@ -35,11 +38,12 @@ import 'package:songsetcentral/features/songs/widgets/song_pdf_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/song_versions_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/song_voices_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/version_banner.dart';
+import 'package:songsetcentral/features/songs/widgets/view_sheet.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// The tabs of the reader, by the names used in its address.
-/// [pdf] is only there when the song has one.
-enum SongTab { sheet, score, pdf, versions, files, voices, comments }
+/// [combined] is only there with notes, [pdf] when the song has one.
+enum SongTab { sheet, score, combined, pdf, versions, files, voices, comments }
 
 enum InstrumentView { all, guitar, piano, voice, bass, drums }
 
@@ -172,6 +176,10 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
         ? const AsyncLoading<Song?>()
         : viewAsync.whenData((v) => v?.song);
     final hasPdf = pdfsOf(attachments.value ?? const []).isNotEmpty;
+    final hasScore = (viewAsync.value?.scoreDoc ?? '').isNotEmpty;
+    final reading = ref.watch(songReadingProvider(widget.songId));
+    final joined =
+        ref.watch(songMergeProvider(widget.songId))?.versionId != null;
 
     return songAsync.when(
       loading: () => const Scaffold(body: LoadingState()),
@@ -183,11 +191,20 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
         final wide = MediaQuery.sizeOf(context).width >= kPanelBreakpoint;
         final tabs = [
           for (final t in SongTab.values)
-            if (t != SongTab.pdf || hasPdf) t,
+            if ((t != SongTab.pdf || hasPdf) &&
+                (t != SongTab.combined || hasScore))
+              t,
         ];
         final first = _tab ??
             widget.initialTab ??
-            (hasChordProText(song.bodyChordPro)
+            // Notes and text together for those who read notes, and for songs
+            // that were joined.
+            (hasScore &&
+                    (reading == null
+                        ? joined
+                        : reading.layers.contains(ScoreLayer.notes))
+                ? SongTab.combined
+                : hasChordProText(song.bodyChordPro)
                 ? SongTab.sheet
                 : (song.scoreDoc ?? '').isNotEmpty
                     ? SongTab.score
@@ -195,7 +212,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                         ? SongTab.pdf
                         : SongTab.sheet);
         return DefaultTabController(
-          key: ValueKey(hasPdf),
+          key: ValueKey((hasPdf, hasScore)),
           length: tabs.length,
           // The PDF in front was removed: its file list is next.
           initialIndex: tabs.indexOf(tabs.contains(first) ? first : SongTab.files),
@@ -228,6 +245,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                       text: switch (t) {
                         SongTab.sheet => l10n.songTabSheet,
                         SongTab.score => l10n.songTabScore,
+                        SongTab.combined => l10n.songTabCombined,
                         SongTab.pdf => l10n.songTabPdf,
                         SongTab.versions => l10n.songTabVersions,
                         SongTab.files => l10n.songTabAttachments,
@@ -239,7 +257,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
               ),
             ),
             body: _Tabs(
-              still: hasPdf ? SongTab.pdf.index : null,
+              still: hasPdf ? tabs.indexOf(SongTab.pdf) : null,
               children: [
                 _SheetTab(
                   versionView: viewAsync.value!,
@@ -251,8 +269,20 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                   diagrams: _diagrams,
                   fontScale: _fontScale,
                   panel: wide && _panel ? _tools(song, setState) : null,
+                  onMatch: (by) => setState(() => _transpose = by),
                 ),
-                NotationView(songId: song.id),
+                NotationView(
+                  songId: song.id,
+                  transpose: _transpose,
+                  onTranspose: (v) => setState(() => _transpose = v),
+                ),
+                if (hasScore)
+                  NotationView(
+                    songId: song.id,
+                    mode: NotationMode.combined,
+                    transpose: _transpose,
+                    onTranspose: (v) => setState(() => _transpose = v),
+                  ),
                 if (hasPdf) SongPdfTab(songId: song.id),
                 SongVersionsTab(songId: song.id),
                 SongAttachmentsTab(songId: song.id),
@@ -326,6 +356,7 @@ class _SheetTab extends StatelessWidget {
     required this.diagrams,
     required this.fontScale,
     required this.panel,
+    required this.onMatch,
   });
 
   final SongVersionView versionView;
@@ -340,6 +371,9 @@ class _SheetTab extends StatelessWidget {
 
   /// The settings, when they are beside the music.
   final Widget? panel;
+
+  /// Moves the text into the key of the notes.
+  final ValueChanged<int> onMatch;
 
   @override
   Widget build(BuildContext context) {
@@ -364,6 +398,7 @@ class _SheetTab extends StatelessWidget {
               _MetaHeader(song: song, transpose: transpose),
               VersionBanner(view: versionView),
               _Conflicts(view: versionView),
+              _KeyOfNotes(song: song, transpose: transpose, onMatch: onMatch),
               if (showChords && diagrams) ChordDiagramsBar(document: doc),
             ],
           ),
@@ -398,6 +433,45 @@ class _SheetTab extends StatelessWidget {
         ),
         const VerticalDivider(width: 1),
         Expanded(child: sheet),
+      ],
+    );
+  }
+}
+
+/// Text and notes that were joined may be written in different keys: says so,
+/// and moves the text over when wanted.
+class _KeyOfNotes extends ConsumerWidget {
+  const _KeyOfNotes({
+    required this.song,
+    required this.transpose,
+    required this.onMatch,
+  });
+
+  final Song song;
+  final int transpose;
+  final ValueChanged<int> onMatch;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final shift = ref.watch(songMergeProvider(song.id))?.shift ?? 0;
+    final key = song.songKey ?? '';
+    if (shift == 0 || transpose == shift || key.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          context.l10n.notesInKey(transposeKeyText(key, shift)),
+          style: Theme.of(context)
+              .textTheme
+              .bodySmall
+              ?.copyWith(color: context.palette.muted),
+        ),
+        TextButton(
+          onPressed: () => onMatch(shift),
+          child: Text(context.l10n.notesMatchKey),
+        ),
       ],
     );
   }
@@ -674,6 +748,9 @@ class _OverflowMenu extends ConsumerWidget {
           case 'edit':
             editSong(context, ref, songId);
             return;
+          case 'apart':
+            takeSongApart(context, ref, songId);
+            return;
           case 'favorite':
             ref
                 .read(songRepositoryProvider)
@@ -786,6 +863,8 @@ class _OverflowMenu extends ConsumerWidget {
       itemBuilder: (context) => [
         menuItem('details', LucideIcons.info, l10n.songMetadata),
         menuItem('edit', LucideIcons.pencil, l10n.songEdit),
+        if (ref.watch(songMergeProvider(songId)) != null)
+          menuItem('apart', LucideIcons.split, l10n.joinTakeApart),
         menuItem(
           'favorite',
           song?.isFavorite ?? false ? Icons.star : Icons.star_border,

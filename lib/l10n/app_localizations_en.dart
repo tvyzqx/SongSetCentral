@@ -150,7 +150,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get masteryStage => 'Stage-ready';
 
   @override
-  String get songTabSheet => 'Chords';
+  String get songTabSheet => 'ChordPro';
 
   @override
   String get songTabScore => 'Score';
@@ -3272,4 +3272,358 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inkClearBody => 'Your annotations are only on this device.';
+
+  @override
+  String get songTabCombined => 'Combined';
+
+  @override
+  String get viewTitle => 'View';
+
+  @override
+  String get viewSingGuitar => 'Sing + guitar';
+
+  @override
+  String get viewSing => 'Sing';
+
+  @override
+  String get viewGuitar => 'Guitar';
+
+  @override
+  String get viewAll => 'Everything';
+
+  @override
+  String get viewOwn => 'Own choice';
+
+  @override
+  String get viewLayers => 'Layers';
+
+  @override
+  String get layerNotes => 'Notes';
+
+  @override
+  String get layerText => 'Lyrics';
+
+  @override
+  String get layerChords => 'Chords';
+
+  @override
+  String get layerTab => 'Tablature';
+
+  @override
+  String get viewParts => 'Parts';
+
+  @override
+  String get viewCapo => 'Capo';
+
+  @override
+  String get viewCapoNone => 'No capo';
+
+  @override
+  String viewCapoFret(int fret, String shape) {
+    return 'Fret $fret: shapes as in $shape';
+  }
+
+  @override
+  String viewCapoAt(int fret) {
+    return 'Capo $fret';
+  }
+
+  @override
+  String get viewReset => 'As in “How I read”';
+
+  @override
+  String get viewSize => 'Size';
+
+  @override
+  String get missingChords => 'These notes have no chords.';
+
+  @override
+  String get missingText => 'These notes have no lyrics.';
+
+  @override
+  String get missingTab => 'This song has no tablature.';
+
+  @override
+  String missingTextHere(String parts) {
+    return 'The lyrics are at: $parts';
+  }
+
+  @override
+  String get missingNotes => 'This song has no notes.';
+
+  @override
+  String get joinNow => 'Join text and notes';
+
+  @override
+  String get joinAgain => 'Join again';
+
+  @override
+  String get joinOutdated =>
+      'Text or notes were changed since they were joined.';
+
+  @override
+  String get joinRunning => 'Joining text and notes …';
+
+  @override
+  String get joinReady => 'Joined.';
+
+  @override
+  String joinReview(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n places',
+      one: 'one place',
+    );
+    return 'Joined. Please look at $_temp0.';
+  }
+
+  @override
+  String get joinFailed =>
+      'Text and notes do not fit together. Nothing was changed.';
+
+  @override
+  String get joinVersionName => 'Combined';
+
+  @override
+  String get joinTakeApart => 'Take apart again';
+
+  @override
+  String get joinTakeApartTitle => 'Take the song apart?';
+
+  @override
+  String get joinTakeApartTwo =>
+      'It becomes two songs again: the text with chords and the notes, each with its files. Your corrections to the combined view go away.';
+
+  @override
+  String get joinTakeApartOne =>
+      'The combined view with your corrections goes away. Text and notes stay as they are.';
+
+  @override
+  String get joinTakenApart => 'Taken apart.';
+
+  @override
+  String get reviewTitle => 'Please look';
+
+  @override
+  String get reviewEmpty => 'Nothing left to look at';
+
+  @override
+  String get reviewEmptyBody =>
+      'Songs whose lyrics or chords do not sit safely with the notes are listed here.';
+
+  @override
+  String reviewBanner(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n songs',
+      one: 'One song',
+    );
+    return '$_temp0 to look at';
+  }
+
+  @override
+  String reviewPlaces(int n, String why) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n places',
+      one: 'One place',
+    );
+    return '$_temp0: $why';
+  }
+
+  @override
+  String get whyCount => 'Syllables and notes do not match up clearly here';
+
+  @override
+  String get whyBetween => 'The chord stands inside a syllable';
+
+  @override
+  String get whyHeld => 'The chord falls into a held note or a rest';
+
+  @override
+  String get whyVerses => 'The verses have different chords here';
+
+  @override
+  String get whyWords => 'The words in the text and in the notes differ here';
+
+  @override
+  String get whyKey => 'The keys of text and notes are not clear';
+
+  @override
+  String get whyPart => 'It is not clear which part sings the melody';
+
+  @override
+  String whyNoNotes(String text) {
+    return 'There are no notes for this part of the text: “$text”';
+  }
+
+  @override
+  String get whyLanguage =>
+      'The language was not recognized; words were split as in English';
+
+  @override
+  String get pairsTitle => 'Join matching songs';
+
+  @override
+  String get pairsHint =>
+      'A text with chords and the notes of the same piece become one song. Both files stay as they are, and you can take every song apart again.';
+
+  @override
+  String get pairsNone => 'No matching songs found';
+
+  @override
+  String get pairsNoneBody => 'Songs are matched by title and file name.';
+
+  @override
+  String get pairsSure => 'Belongs together';
+
+  @override
+  String get pairsUnsure => 'Please decide';
+
+  @override
+  String get pairsBoth => 'Text and notes in one song';
+
+  @override
+  String pairsTextNotes(String text, String notes) {
+    return 'Text: $text · Notes: $notes';
+  }
+
+  @override
+  String pairsJoin(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Join $n songs',
+      one: 'Join one song',
+      zero: 'Join',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pairsProgress(int done, int all) {
+    return '$done of $all joined';
+  }
+
+  @override
+  String pairsDone(int ready, int review, int failed) {
+    return '$ready done, $review to look at, $failed do not fit';
+  }
+
+  @override
+  String get readTitle => 'How I read';
+
+  @override
+  String get readHint =>
+      'Songs open like this right away. You can change it for each song. Stays on this device.';
+
+  @override
+  String get readNone => 'Not set';
+
+  @override
+  String get scoreTextTitle => 'Lyrics and chords';
+
+  @override
+  String get scoreTextEdit => 'Edit lyrics and chords';
+
+  @override
+  String get scoreTextHint => 'Tap a note, a syllable or a chord.';
+
+  @override
+  String get scoreTextSyllable => 'Syllable';
+
+  @override
+  String get scoreTextSyllableHint => 'A hyphen splits: morn-ing';
+
+  @override
+  String get scoreTextChord => 'Chord';
+
+  @override
+  String get scoreTextChordBad =>
+      'That is not a chord, for example G, F#m7 or C/E.';
+
+  @override
+  String scoreTextVerse(int n) {
+    return 'Verse $n';
+  }
+
+  @override
+  String get scoreTextEarlier => 'One note earlier';
+
+  @override
+  String get scoreTextLater => 'One note later';
+
+  @override
+  String get scoreTextSplit => 'Split';
+
+  @override
+  String get scoreTextJoin => 'Join with the next';
+
+  @override
+  String get scoreTextLonger => 'Hold longer';
+
+  @override
+  String get scoreTextOk => 'That is right';
+
+  @override
+  String get scoreTextAllOk => 'Everything is right';
+
+  @override
+  String get scoreTextNextPlace => 'Next place';
+
+  @override
+  String get scoreTextUndo => 'Undo';
+
+  @override
+  String get scoreTextRedo => 'Redo';
+
+  @override
+  String get scoreTextNoRoom => 'There is no room left in the phrase.';
+
+  @override
+  String scoreTextPlaces(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n open places',
+      one: 'One open place',
+      zero: 'No open places',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scoreTextSings => 'Which part sings?';
+
+  @override
+  String get scoreTextSaved => 'Saved.';
+
+  @override
+  String scoreTextBar(int n) {
+    return 'Bar $n';
+  }
+
+  @override
+  String get scoreTextNewVerse => 'Another verse';
+
+  @override
+  String notesInKey(String key) {
+    return 'The notes are in $key.';
+  }
+
+  @override
+  String get notesMatchKey => 'Match';
+
+  @override
+  String get sectionChorus => 'Chorus';
+
+  @override
+  String get sectionBridge => 'Bridge';
+
+  @override
+  String get importJoinHint =>
+      'Texts with chords and the notes of the same piece';
 }

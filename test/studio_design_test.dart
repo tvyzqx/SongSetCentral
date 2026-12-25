@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +11,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:songsetcentral/core/audio/audio_engine.dart';
 import 'package:songsetcentral/core/audio/metronome_engine.dart';
+import 'package:songsetcentral/core/audio/song_player.dart';
+import 'package:songsetcentral/core/audio/song_player_provider.dart';
+import 'package:songsetcentral/core/notation/verovio_view_io.dart';
+import 'package:songsetcentral/core/music/chordpro.dart';
+import 'package:songsetcentral/core/music/song_merge.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/routing/app_router.dart';
@@ -26,7 +33,11 @@ import 'package:songsetcentral/features/songs/song_detail_screen.dart';
 import 'package:songsetcentral/features/songs/stage_screen.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
 
+import 'support/abc.dart';
+import 'support/merge_measure.dart';
+
 /// No timers and no network.
+
 class _NoSync extends SyncController {
   @override
   Map<String, SyncState> build() => const {};
@@ -35,8 +46,39 @@ class _NoSync extends SyncController {
 /// The audio library is not there in tests.
 class _Silent extends Fake implements AudioEngine {}
 
+class _NoPlayer extends Fake implements SongPlayer {
+  @override
+  final status = ValueNotifier(PlaybackStatus.idle);
+
+  @override
+  Future<void> dispose() async {}
+}
+
 const _body = '{title: T}\n{start_of_verse}\n[Am7]Hello [D/F#]world\n'
     '{end_of_verse}\n';
+
+/// A song whose text and notes were joined, with places to look at.
+Future<String> joinedSong(AppDatabase db) async {
+  final repo = SongRepository(db);
+  final song = loadSongs().firstWhere((s) => s.title == 'Oh! Susanna');
+  final id = await repo.importSongScore(strip(song.score, text: true),
+      fallbackTitle: 'Oh! Susanna');
+  await repo.updateSong(id,
+      SongsCompanion(bodyChordPro: Value(writers.first.write(song.score, 1))));
+  final result = mergeSong(strip(song.score, text: true),
+      ChordProDocument.parse(writers.first.write(song.score, 1)),
+      syllabifier: splitter);
+  final version = await repo.createVersion(songId: id, name: 'Kombiniert');
+  await repo.saveVersionScore(version, result.score);
+  await db.into(db.songMerges).insert(SongMergesCompanion.insert(
+        songId: id,
+        state: 'review',
+        versionId: Value(version),
+        marksJson: Value(jsonEncode([for (final m in result.marks) m.toJson()])),
+        updatedAt: DateTime(2026),
+      ));
+  return id;
+}
 
 void main() {
   late AppDatabase db;
@@ -46,6 +88,7 @@ void main() {
   late String setId;
 
   setUp(() async {
+    VerovioView.stub = (_) => const SizedBox.expand();
     db = AppDatabase(NativeDatabase.memory());
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
@@ -98,6 +141,7 @@ void main() {
         sharedPreferencesInstanceProvider.overrideWithValue(prefs),
         sharedPreferencesProvider.overrideWith((ref) async => prefs),
         syncControllerProvider.overrideWith(_NoSync.new),
+        songPlayerProvider.overrideWithValue(_NoPlayer()),
         metronomeEngineProvider
             .overrideWithValue(MetronomeEngine(_Silent())),
       ],
@@ -256,6 +300,7 @@ void main() {
       Setlist set(String id,
               {DateTime? gig, int changed = 0, bool pinned = false}) =>
           Setlist(
+            template: false,
             id: id,
             archived: false,
             pinned: pinned,
@@ -435,6 +480,7 @@ void main() {
           startedAt: DateTime.now(), durationSeconds: 3700, songId: songs[0]);
       final version = await SongRepository(db)
           .createVersion(songId: songs[0], name: 'Gottesdienst');
+      final joined = await joinedSong(db);
       await start(tester, size: size, text: text, mode: mode);
       final problems = <String>[];
       final before = FlutterError.onError;
@@ -450,6 +496,11 @@ void main() {
         '/home/settings/backup',
         '/songs',
         '/songs/import',
+        '/songs/join',
+        '/songs/review',
+        '/songs/$joined?tab=combined',
+        '/songs/$joined?tab=score',
+        '/songs/$joined/score-text',
         '/songs/${songs[0]}',
         '/songs/${songs[0]}/details',
         '/songs/${songs[0]}/edit',

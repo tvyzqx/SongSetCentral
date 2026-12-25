@@ -13,12 +13,16 @@
   function host(divId) { return document.getElementById(divId); }
 
   function find(root, id) {
-    var safe = window.CSS && CSS.escape ? CSS.escape(id) : id;
-    return root.querySelector('#' + safe) || root.querySelector('[id^="' + id + '"]');
+    return root.querySelector('[id="' + id + '"]') ||
+      root.querySelector('[id^="' + id + '"], [data-harm="' + id + '"]');
   }
 
-  window.sccWebRender = function (divId, xml) {
+  var looks = {};
+  var opts = {};
+
+  window.sccWebRender = function (divId, xml, options) {
     queue[divId] = xml;
+    opts[divId] = JSON.parse(options || '{}');
     if (tk) drain(divId, 0);
   };
 
@@ -33,7 +37,8 @@
       return;
     }
     delete queue[divId];
-    draw(el, xml);
+    draw(el, xml, opts[divId]);
+    window.sccNotes.mark(el, looks[divId]);
     if (marks[divId]) window.sccWebHighlight(divId, marks[divId]);
     ink(divId);
   }
@@ -50,28 +55,32 @@
     if (!inks[divId]) {
       inks[divId] = window.sccInk(el, el, function (json) { window.sccWebOnInk(divId, json); });
     }
-    inks[divId].set(inkState[divId][0], inkState[divId][1]);
+    inks[divId].set(inkState[divId][0], inkState[divId][1], !!(opts[divId] || {}).dark);
   }
 
   window.sccWebDispose = function (divId) {
     delete inks[divId];
     delete inkState[divId];
+    delete looks[divId];
+    delete opts[divId];
   };
 
-  function draw(el, xml) {
+  window.sccWebMarks = function (divId, json) {
+    looks[divId] = json;
+    var el = host(divId);
+    if (el) window.sccNotes.mark(el, json);
+  };
+
+  window.sccWebTurn = function (divId, by) {
+    var el = host(divId);
+    if (el) window.sccNotes.turn(el, el, by, el.clientHeight);
+  };
+
+  function draw(el, xml, opt) {
     try {
-      // Lines as long as the view is wide, so notes are readable on a phone.
-      tk.setOptions({ pageWidth: Math.max(800, Math.round(el.clientWidth * 100 / SCALE)) });
-      tk.loadData(xml);
-      var html = '';
-      for (var page = 1; page <= tk.getPageCount(); page++) html += tk.renderToSVG(page);
-      el.innerHTML = html;
-      var svgs = el.querySelectorAll(':scope > svg');
-      for (var i = 0; i < svgs.length; i++) {
-        svgs[i].style.width = '100%';
-        svgs[i].style.height = 'auto';
-        svgs[i].style.display = 'block';
-      }
+      opt.width = el.clientWidth;
+      el.style.background = opt.dark ? '#000' : '#fff';
+      window.sccNotes.draw(tk, el, xml, opt);
     } catch (e) {
       console.error('Verovio', e);
     }
@@ -96,28 +105,52 @@
 
   // One listener for all notes of all views.
   document.addEventListener('click', function (ev) {
-    var note = ev.target.closest && ev.target.closest('.note, .rest');
-    var view = note && note.closest('[data-scc]');
-    if (view && note.id && window.sccWebOnTap) window.sccWebOnTap(view.id, note.id);
+    var view = ev.target.closest && ev.target.closest('[data-scc]');
+    if (!view || !window.sccWebOnTap) return;
+    if ((opts[view.id] || {}).stage) {
+      var r = view.getBoundingClientRect();
+      window.sccWebOnTap(view.id, 'tap:' + (ev.clientX - r.left) / r.width);
+      return;
+    }
+    var id = window.sccNotes.hit(ev.target);
+    if (id) window.sccWebOnTap(view.id, id);
   });
+
+  var shared = document.createElement('script');
+  shared.src = new URL('notes.js', document.currentScript.src).href;
+  shared.onload = function () {
+    var style = document.createElement('style');
+    style.textContent = window.sccNotes.css;
+    document.head.appendChild(style);
+    begin();
+  };
+  document.head.appendChild(shared);
 
   var pen = document.createElement('script');
   pen.src = new URL('ink.js', document.currentScript.src).href;
   pen.onload = function () { for (var id in inkState) ink(id); };
   document.head.appendChild(pen);
 
+  // Both scripts have to be there, whichever comes first.
+  var loaded = false;
+  function begin() {
+    if (!loaded || !window.sccNotes) return;
+    if (verovio.module.calledRun) start();
+    else verovio.module.onRuntimeInitialized = start;
+  }
+  function start() {
+    if (tk) return;
+    tk = new verovio.toolkit();
+    tk.setOptions({ scale: SCALE, adjustPageHeight: true, breaks: 'auto', header: 'none', footer: 'none' });
+    window.sccWebReady = true;
+    for (var id in queue) drain(id, 0);
+  }
+
   var toolkit = document.createElement('script');
   toolkit.src = new URL('verovio-toolkit-wasm.js', document.currentScript.src).href;
   toolkit.onload = function () {
-    function start() {
-      if (tk) return;
-      tk = new verovio.toolkit();
-      tk.setOptions({ scale: SCALE, adjustPageHeight: true, breaks: 'auto', header: 'none', footer: 'none' });
-      window.sccWebReady = true;
-      for (var id in queue) drain(id, 0);
-    }
-    if (verovio.module.calledRun) start();
-    else verovio.module.onRuntimeInitialized = start;
+    loaded = true;
+    begin();
   };
   document.head.appendChild(toolkit);
 })();

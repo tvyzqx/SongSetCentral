@@ -210,6 +210,11 @@ final songVersionViewProvider =
       requested: r.version,
       currentGroup: group,
     );
+    // Text and notes of a joined song may be written in different keys. The key
+    // of a setlist counts for both, so the notes have a shorter or longer way.
+    final apart = (version?.scoreDoc ?? '').isEmpty && r.keyOverride != null
+        ? ref.watch(mergeShiftProvider(r.songId)).value ?? 0
+        : 0;
     final file =
         attachments?.where((a) => a.kind == 'score').lastOrNull?.sha256;
     return viewSong(
@@ -217,8 +222,17 @@ final songVersionViewProvider =
       version,
       keyOverride: r.keyOverride,
       scoreId: (version?.scoreDoc ?? '').isEmpty ? file : null,
+      notesApart: apart,
     );
   });
+});
+
+/// By how many semitones the notes of a joined song are above its text.
+final mergeShiftProvider = StreamProvider.family<int, String>((ref, id) {
+  final db = ref.watch(appDatabaseProvider);
+  return (db.select(db.songMerges)..where((t) => t.songId.equals(id)))
+      .watchSingleOrNull()
+      .map((m) => m?.shift ?? 0);
 });
 
 SongRequest songRequest(String id, {String? version, String? keyOverride}) =>

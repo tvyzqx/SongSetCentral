@@ -150,7 +150,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get masteryStage => 'Auftrittsbereit';
 
   @override
-  String get songTabSheet => 'Text & Akkorde';
+  String get songTabSheet => 'ChordPro';
 
   @override
   String get songTabScore => 'Noten';
@@ -3297,4 +3297,360 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get inkClearBody => 'Deine Anmerkungen gibt es nur auf diesem Gerät.';
+
+  @override
+  String get songTabCombined => 'Kombiniert';
+
+  @override
+  String get viewTitle => 'Ansicht';
+
+  @override
+  String get viewSingGuitar => 'Singen + Gitarre';
+
+  @override
+  String get viewSing => 'Singen';
+
+  @override
+  String get viewGuitar => 'Gitarre';
+
+  @override
+  String get viewAll => 'Alles';
+
+  @override
+  String get viewOwn => 'Eigene Auswahl';
+
+  @override
+  String get viewLayers => 'Ebenen';
+
+  @override
+  String get layerNotes => 'Noten';
+
+  @override
+  String get layerText => 'Text';
+
+  @override
+  String get layerChords => 'Akkorde';
+
+  @override
+  String get layerTab => 'Tabulatur';
+
+  @override
+  String get viewParts => 'Stimmen';
+
+  @override
+  String get viewCapo => 'Kapo';
+
+  @override
+  String get viewCapoNone => 'Ohne Kapo';
+
+  @override
+  String viewCapoFret(int fret, String shape) {
+    return '$fret. Bund: Griffe wie in $shape';
+  }
+
+  @override
+  String viewCapoAt(int fret) {
+    return 'Kapo $fret';
+  }
+
+  @override
+  String get viewReset => 'Wie in „So lese ich“';
+
+  @override
+  String get viewSize => 'Größe';
+
+  @override
+  String get missingChords => 'Diese Noten haben keine Akkorde.';
+
+  @override
+  String get missingText => 'Diese Noten haben keinen Text.';
+
+  @override
+  String get missingTab => 'Dieser Song hat keine Tabulatur.';
+
+  @override
+  String missingTextHere(String parts) {
+    return 'Der Text steht bei: $parts';
+  }
+
+  @override
+  String get missingNotes => 'Dieser Song hat keine Noten.';
+
+  @override
+  String get joinNow => 'Text und Noten zusammenführen';
+
+  @override
+  String get joinAgain => 'Neu zusammenführen';
+
+  @override
+  String get joinOutdated =>
+      'Text oder Noten wurden geändert, seit sie zusammengeführt wurden.';
+
+  @override
+  String get joinRunning => 'Text und Noten werden zusammengeführt …';
+
+  @override
+  String get joinReady => 'Zusammengeführt.';
+
+  @override
+  String joinReview(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Stellen',
+      one: 'Eine Stelle',
+    );
+    return 'Zusammengeführt. $_temp0 bitte ansehen.';
+  }
+
+  @override
+  String get joinFailed =>
+      'Text und Noten passen nicht zusammen. Es wurde nichts geändert.';
+
+  @override
+  String get joinVersionName => 'Kombiniert';
+
+  @override
+  String get joinTakeApart => 'Wieder trennen';
+
+  @override
+  String get joinTakeApartTitle => 'Song wieder trennen?';
+
+  @override
+  String get joinTakeApartTwo =>
+      'Es werden wieder zwei Songs: der Text mit Akkorden und die Noten, jeder mit seinen Dateien. Deine Korrekturen an der kombinierten Ansicht gehen dabei weg.';
+
+  @override
+  String get joinTakeApartOne =>
+      'Die kombinierte Ansicht mit deinen Korrekturen geht weg. Text und Noten bleiben, wie sie sind.';
+
+  @override
+  String get joinTakenApart => 'Getrennt.';
+
+  @override
+  String get reviewTitle => 'Bitte ansehen';
+
+  @override
+  String get reviewEmpty => 'Nichts mehr anzusehen';
+
+  @override
+  String get reviewEmptyBody =>
+      'Hier stehen Songs, bei denen Text oder Akkorde nicht sicher über den Noten sitzen.';
+
+  @override
+  String reviewBanner(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Songs',
+      one: 'Ein Song',
+    );
+    return '$_temp0 bitte ansehen';
+  }
+
+  @override
+  String reviewPlaces(int n, String why) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Stellen',
+      one: 'Eine Stelle',
+    );
+    return '$_temp0: $why';
+  }
+
+  @override
+  String get whyCount => 'Silben und Noten gehen hier nicht eindeutig auf';
+
+  @override
+  String get whyBetween => 'Der Akkord steht mitten in einer Silbe';
+
+  @override
+  String get whyHeld =>
+      'Der Akkord fällt in einen gehaltenen Ton oder eine Pause';
+
+  @override
+  String get whyVerses => 'Die Strophen haben hier verschiedene Akkorde';
+
+  @override
+  String get whyWords =>
+      'Die Worte im Text und in den Noten sind hier verschieden';
+
+  @override
+  String get whyKey => 'Die Tonart von Text und Noten ist nicht eindeutig';
+
+  @override
+  String get whyPart => 'Es ist nicht klar, welche Stimme die Melodie singt';
+
+  @override
+  String whyNoNotes(String text) {
+    return 'Für diesen Teil des Textes gibt es keine Noten: „$text“';
+  }
+
+  @override
+  String get whyLanguage =>
+      'Die Sprache ist nicht erkannt; getrennt wurde wie im Englischen';
+
+  @override
+  String get pairsTitle => 'Passende Songs zusammenführen';
+
+  @override
+  String get pairsHint =>
+      'Ein Text mit Akkorden und Noten zum selben Stück werden ein Song. Beide Dateien bleiben unverändert, und du kannst jeden Song wieder trennen.';
+
+  @override
+  String get pairsNone => 'Keine passenden Songs gefunden';
+
+  @override
+  String get pairsNoneBody =>
+      'Gesucht wird nach gleichen Titeln und Dateinamen.';
+
+  @override
+  String get pairsSure => 'Passt zusammen';
+
+  @override
+  String get pairsUnsure => 'Bitte entscheiden';
+
+  @override
+  String get pairsBoth => 'Text und Noten im selben Song';
+
+  @override
+  String pairsTextNotes(String text, String notes) {
+    return 'Text: $text · Noten: $notes';
+  }
+
+  @override
+  String pairsJoin(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Songs zusammenführen',
+      one: 'Einen Song zusammenführen',
+      zero: 'Zusammenführen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pairsProgress(int done, int all) {
+    return '$done von $all zusammengeführt';
+  }
+
+  @override
+  String pairsDone(int ready, int review, int failed) {
+    return '$ready fertig, $review bitte ansehen, $failed passen nicht zusammen';
+  }
+
+  @override
+  String get readTitle => 'So lese ich';
+
+  @override
+  String get readHint =>
+      'Damit öffnen Songs gleich passend. Je Song kannst du es ändern. Bleibt auf diesem Gerät.';
+
+  @override
+  String get readNone => 'Nicht festgelegt';
+
+  @override
+  String get scoreTextTitle => 'Text und Akkorde';
+
+  @override
+  String get scoreTextEdit => 'Text und Akkorde bearbeiten';
+
+  @override
+  String get scoreTextHint => 'Tippe eine Note, Silbe oder einen Akkord an.';
+
+  @override
+  String get scoreTextSyllable => 'Silbe';
+
+  @override
+  String get scoreTextSyllableHint => 'Bindestrich trennt: A-bend';
+
+  @override
+  String get scoreTextChord => 'Akkord';
+
+  @override
+  String get scoreTextChordBad =>
+      'Das ist kein Akkord, zum Beispiel G, F#m7 oder C/E.';
+
+  @override
+  String scoreTextVerse(int n) {
+    return 'Strophe $n';
+  }
+
+  @override
+  String get scoreTextEarlier => 'Eine Note früher';
+
+  @override
+  String get scoreTextLater => 'Eine Note später';
+
+  @override
+  String get scoreTextSplit => 'Trennen';
+
+  @override
+  String get scoreTextJoin => 'Mit der nächsten verbinden';
+
+  @override
+  String get scoreTextLonger => 'Länger halten';
+
+  @override
+  String get scoreTextOk => 'Stimmt so';
+
+  @override
+  String get scoreTextAllOk => 'Alles stimmt';
+
+  @override
+  String get scoreTextNextPlace => 'Nächste Stelle';
+
+  @override
+  String get scoreTextUndo => 'Rückgängig';
+
+  @override
+  String get scoreTextRedo => 'Wiederholen';
+
+  @override
+  String get scoreTextNoRoom => 'Hier ist in der Phrase kein Platz mehr.';
+
+  @override
+  String scoreTextPlaces(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n offene Stellen',
+      one: 'Eine offene Stelle',
+      zero: 'Keine offenen Stellen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get scoreTextSings => 'Welche Stimme singt?';
+
+  @override
+  String get scoreTextSaved => 'Gespeichert.';
+
+  @override
+  String scoreTextBar(int n) {
+    return 'Takt $n';
+  }
+
+  @override
+  String get scoreTextNewVerse => 'Weitere Strophe';
+
+  @override
+  String notesInKey(String key) {
+    return 'Die Noten stehen in $key.';
+  }
+
+  @override
+  String get notesMatchKey => 'Angleichen';
+
+  @override
+  String get sectionChorus => 'Refrain';
+
+  @override
+  String get sectionBridge => 'Bridge';
+
+  @override
+  String get importJoinHint => 'Texte mit Akkorden und Noten zum selben Stück';
 }

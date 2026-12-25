@@ -73,12 +73,14 @@ SongVersion? chooseVersion(
 }
 
 /// Puts the layers together. [keyOverride] is the key of a setlist entry;
-/// [scoreId] is the checksum of the notes in use; null when they have no file.
+/// [scoreId] is the checksum of the notes in use; null when they have no file;
+/// [notesApart] is how far the notes are above the text.
 SongVersionView viewSong(
   Song song,
   SongVersion? version, {
   String? keyOverride,
   String? scoreId,
+  int notesApart = 0,
 }) {
   final ownText = version != null && version.bodyChordPro.trim().isNotEmpty;
   final ownScore = version?.scoreDoc?.isNotEmpty ?? false;
@@ -132,7 +134,10 @@ SongVersionView viewSong(
     ),
     sequence: steps,
     scoreDoc: ownScore ? version!.scoreDoc : song.scoreDoc,
-    scoreTranspose: (ownScore ? 0 : moved) + today,
+    // Only a wanted key makes up for the difference.
+    scoreTranspose: (ownScore ? 0 : moved) +
+        today -
+        (wantedKey.isEmpty || key.isEmpty || ownScore ? 0 : notesApart),
     sequenceOutdated: outdated,
   );
 }

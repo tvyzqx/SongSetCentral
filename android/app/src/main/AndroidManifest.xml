@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Network: Supabase sync + AI proxy. -->
+    <!-- Network: sync with the group's own server, WebDAV, AI. -->
     <uses-permission android:name="android.permission.INTERNET"/>
 
     <!-- Microphone: tuner, recording, live pitch/rhythm feedback (record,

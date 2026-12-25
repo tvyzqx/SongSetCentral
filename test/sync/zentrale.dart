@@ -57,6 +57,7 @@ class Zentrale {
         '--migrationsDir=$serverDir/server/pb_migrations',
       ],
       environment: {
+        'SSC_KEY_DIR': '${dir.path}/keys',
         'SSC_REGISTRATION': inviteOnly ? 'invite_only' : 'open',
         'SSC_INVITE_KEY': 'test-key',
         ...env,

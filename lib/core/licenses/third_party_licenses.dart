@@ -29,6 +29,16 @@ void registerThirdPartyLicenses() {
     );
   });
 
+  LicenseRegistry.addLicense(() async* {
+    for (final (name, file) in [
+      ('Lexend', 'OFL-Lexend.txt'),
+      ('Plus Jakarta Sans', 'OFL-PlusJakartaSans.txt'),
+    ]) {
+      final license = await _load('assets/fonts/$file');
+      if (license != null) yield LicenseEntryWithLineBreaks([name], license);
+    }
+  });
+
   // Bundled SoundFont for per-part playback — only present once an .sf2 +
   // LICENSE.txt are dropped into assets/soundfonts (see its README).
   LicenseRegistry.addLicense(() async* {

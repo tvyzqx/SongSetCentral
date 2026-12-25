@@ -129,6 +129,8 @@ class InkNotifier extends Notifier<InkState> {
           InkStroke.encode(strokes) == InkStroke.encode(state.strokes)) {
         return;
       }
+      // Undo would take away what the other device drew.
+      _before.clear();
       _set(strokes: strokes);
     });
     ref.onDispose(sub.cancel);

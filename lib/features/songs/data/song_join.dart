@@ -432,15 +432,13 @@ class SongJoiner {
   Future<void> _point(String table, List<String> ids, Song song,
       {String? from}) async {
     for (final id in ids) {
-      final server = table != 'setlist_items'
-          ? ''
-          : ', song_remote_id = '
-              '${song.remoteId == null ? 'NULL' : "'${song.remoteId}'"}';
+      final server = table == 'setlist_items' ? ', song_remote_id = ?' : '';
       await _db.customUpdate(
         'UPDATE $table SET song_id = ?, dirty = 1$server WHERE id = ?'
         '${from == null ? '' : ' AND song_id = ?'}',
         variables: [
           Variable(song.id),
+          if (server.isNotEmpty) Variable(song.remoteId),
           Variable(id),
           if (from != null) Variable(from),
         ],

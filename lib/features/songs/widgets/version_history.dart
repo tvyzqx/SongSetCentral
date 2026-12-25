@@ -160,7 +160,12 @@ class _HistorySheetState extends ConsumerState<_HistorySheet> {
       for (final k in changed)
         switch (k) {
           'name' => '${now[k]}',
-          'song_key' || 'transpose' => '${l10n.versionKey}: ${now[k]}',
+          'song_key' => '${l10n.versionKey}: ${now[k]}',
+          // In semitones, with the sign the version editor shows as well.
+          'transpose' => switch (now[k]) {
+              final num n when n > 0 => '${l10n.versionKey}: +$n',
+              final n => '${l10n.versionKey}: $n',
+            },
           'tempo' => '${now[k]} BPM',
           'time_signature' => '${now[k]}',
           'style' => '${now[k]}',

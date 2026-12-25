@@ -59,6 +59,14 @@ class SyncReport {
       'waiting $waiting)';
 }
 
+/// The collections the sync receives.
+const List<String> syncedContent = [
+  'song_shares', 'songs', 'attachments', 'song_versions', 'setlists', //
+];
+const List<String> syncedStructure = [
+  'organizations', 'org_memberships', 'bands', 'memberships', //
+];
+
 /// Keeps this device in step with one server.
 ///
 /// One run: check the session → receive organizations, groups and rights →
@@ -131,6 +139,66 @@ class SyncEngine {
       ),
     );
     return _report;
+  }
+
+  /// Only receives what others changed, after the server said so
+  /// ([ServerApi.live]). Rights and groups are taken as they were last time;
+  /// when those change, or something is to be sent, [run] is needed. An ended
+  /// session does no harm here: a guest gets empty lists, and nothing is
+  /// removed because of an empty list.
+  Future<SyncReport> receive() async {
+    _report = SyncReport();
+    try {
+      final server = await (_db.select(_db.servers)
+            ..where((t) => t.id.equals(serverId)))
+          .getSingle();
+      _cursors = {
+        for (final e in decodeJsonMap(server.cursorsJson).entries)
+          e.key: {...(e.value! as Map).cast<String, Object?>()},
+      };
+      for (final o in await (_db.select(_db.organizations)
+            ..where((t) => t.serverId.equals(serverId)))
+          .get()) {
+        // Never received in full: that is for [run].
+        if (_cursors.containsKey(o.remoteId)) {
+          _orgRoles[o.remoteId!] = o.myRole ?? 'member';
+        }
+      }
+      for (final g in await (_db.select(_db.workspaces)
+            ..where((t) => t.serverId.equals(serverId) & t.myRole.isNotNull()))
+          .get()) {
+        _groupRoles[g.remoteId!] = g.myRole!;
+      }
+      await _receiveContent();
+      await _removeWithdrawn();
+      await _fetchFiles();
+      await _linkSetItems();
+      _report.waiting = await pendingChanges(_db, serverId);
+    } on ServerException catch (e) {
+      // The next full sync says what is wrong.
+      _report.problem = e.problem;
+    }
+    return _report;
+  }
+
+  /// Whether this device already has [change], usually because it was made
+  /// here.
+  static Future<bool> knows(
+      AppDatabase db, String serverId, LiveChange change) async {
+    final table = <String, TableInfo>{
+      'songs': db.songs,
+      'attachments': db.songAttachments,
+      'song_versions': db.songVersions,
+      'setlists': db.setlists,
+      'song_shares': db.songShares,
+    }[change.collection];
+    if (table == null) return false;
+    final row = await db.customSelect(
+      'SELECT revision FROM ${table.actualTableName} '
+      'WHERE server_id = ? AND remote_id = ?',
+      variables: [Variable(serverId), Variable(change.id)],
+    ).getSingleOrNull();
+    return row != null && (row.data['revision'] as int) >= change.revision;
   }
 
   // ---- Helpers ----

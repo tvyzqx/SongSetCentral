@@ -14,6 +14,7 @@ import 'package:songsetcentral/core/storage/secure_store.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 
+import 'live_line.dart';
 import 'pocketbase_api.dart';
 import 'server_api.dart';
 import 'server_repository.dart';
@@ -70,8 +71,9 @@ class SyncState {
 
 /// Runs the sync of every server on its own: one that is down does not hold
 /// up the others. Triggers: app start, returning to the app, a new connection,
-/// a change on this device (after a short pause) and every minute while the
-/// app is open.
+/// a change on this device (after a short pause), a change on the server that
+/// it tells about at once, and every minute while the app is open, for the
+/// case that the line to the server is cut.
 class SyncController extends Notifier<Map<String, SyncState>>
     with WidgetsBindingObserver {
   Timer? _timer;
@@ -80,6 +82,10 @@ class SyncController extends Notifier<Map<String, SyncState>>
 
   /// Servers that are not synced at the moment, see [deleteAccount].
   final Set<String> _held = {};
+
+  /// The open lines, by server.
+  final Map<String, LiveLine> _lines = {};
+  bool _away = false;
 
   @override
   Map<String, SyncState> build() {
@@ -104,6 +110,7 @@ class SyncController extends Notifier<Map<String, SyncState>>
       _soon?.cancel();
       connection.cancel();
       changes.cancel();
+      _hangUp();
     });
     Future.microtask(syncAll);
     return const {};
@@ -111,7 +118,57 @@ class SyncController extends Notifier<Map<String, SyncState>>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) syncAll();
+    switch (state) {
+      case AppLifecycleState.resumed:
+        _away = false;
+        syncAll();
+      case AppLifecycleState.paused || AppLifecycleState.hidden:
+        _away = true;
+        _hangUp();
+      case _:
+    }
+  }
+
+  void _hangUp() {
+    for (final line in _lines.values) {
+      line.close();
+    }
+    _lines.clear();
+  }
+
+  /// Listens to the server when a sync has shown that it is there.
+  void _listen(String id, String url, ServerSession session) {
+    if (_away || !ref.mounted || _held.contains(id)) return;
+    final old = _lines[id];
+    if (old != null && old.isOpen && old.userId == session.userId) return;
+    old?.close();
+    _lines[id] = LiveLine(
+      userId: session.userId,
+      open: () async => ref.read(apiFactoryProvider)(url, session),
+      onChanges: (changes) => _announced(id, changes),
+      onLost: () {
+        if (!_away) sync(id);
+      },
+    );
+  }
+
+  /// The server said that something changed; true when it was dealt with.
+  Future<bool> _announced(String id, List<LiveChange> changes) async {
+    if (!ref.mounted) return true;
+    // Its own changes are among them until the running sync is done.
+    if (state[id]?.running ?? false) return false;
+    final db = ref.read(appDatabaseProvider);
+    final news = [
+      for (final c in changes)
+        if (!await SyncEngine.knows(db, id, c)) c,
+    ];
+    if (news.isEmpty || !ref.mounted) return true;
+    if (news.every((c) => syncedContent.contains(c.collection))) {
+      await _exclusive(id, () => _run(id, only: true));
+    } else {
+      await sync(id);
+    }
+    return true;
   }
 
   void _changed() {
@@ -150,7 +207,12 @@ class SyncController extends Notifier<Map<String, SyncState>>
   }
 
   /// Syncs one server; a second call while it runs makes it run once more.
-  Future<SyncReport?> sync(String id) async {
+  Future<SyncReport?> sync(String id) => _exclusive(id, () => _run(id));
+
+  /// Runs [first] as the only sync of the server; what was asked for
+  /// meanwhile follows as full syncs.
+  Future<SyncReport?> _exclusive(
+      String id, Future<SyncReport?> Function() first) async {
     if (!ref.mounted || _held.contains(id)) return null;
     if (state[id]?.running ?? false) {
       _again.add(id);
@@ -159,10 +221,10 @@ class SyncController extends Notifier<Map<String, SyncState>>
     _set(id, running: true);
     SyncReport? report;
     try {
-      do {
-        _again.remove(id);
+      report = await first();
+      while (_again.remove(id) && (report?.ok ?? false) && ref.mounted) {
         report = await _run(id);
-      } while (_again.contains(id) && (report?.ok ?? false) && ref.mounted);
+      }
     } finally {
       if (ref.mounted) {
         final waiting = await pendingChanges(ref.read(appDatabaseProvider), id);
@@ -172,12 +234,14 @@ class SyncController extends Notifier<Map<String, SyncState>>
     return report;
   }
 
-  Future<SyncReport?> _run(String id) async {
+  /// [only] receives what others changed, see [SyncEngine.receive].
+  Future<SyncReport?> _run(String id, {bool only = false}) async {
     final repo = ref.read(serverRepositoryProvider);
     final server = await repo.server(id);
     if (server == null) return null;
     final session = await ref.read(sessionStoreProvider).read(id);
     if (session == null) {
+      _lines.remove(id)?.close();
       if (!const {'signedOut', accountDeletedError}
           .contains(server.lastError)) {
         await repo.signOut(id);
@@ -186,18 +250,26 @@ class SyncController extends Notifier<Map<String, SyncState>>
     }
     final api = await ref.read(apiFactoryProvider)(server.url, session);
     try {
-      final report = await SyncEngine(
+      final engine = SyncEngine(
         ref.read(appDatabaseProvider),
         ref.read(fileStoreProvider),
         api,
         id,
-      ).run();
+      );
+      if (only) return await engine.receive();
+      final report = await engine.run();
       final renewed = api.session;
       if (renewed != null &&
           renewed.token != session.token &&
           // Not signed out or removed meanwhile.
           await ref.read(sessionStoreProvider).read(id) != null) {
         await ref.read(sessionStoreProvider).write(id, renewed);
+      }
+      if (report.ok) {
+        final now = await ref.read(sessionStoreProvider).read(id);
+        if (now != null) _listen(id, server.url, now);
+      } else {
+        _lines.remove(id)?.close();
       }
       return report;
     } catch (e, st) {
@@ -221,6 +293,7 @@ class SyncController extends Notifier<Map<String, SyncState>>
 
   Future<void> _stopped(String id) async {
     _again.remove(id);
+    _lines.remove(id)?.close();
     while (state[id]?.running ?? false) {
       await Future<void>.delayed(const Duration(milliseconds: 50));
     }

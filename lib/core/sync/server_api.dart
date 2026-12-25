@@ -151,6 +151,19 @@ class UploadFile {
 
 typedef Record = Map<String, Object?>;
 
+/// Something changed on the server just now. Only that it did: the content is
+/// received by the sync, which knows how to merge.
+typedef LiveChange = ({String collection, String id, int revision});
+
+/// An open line on which the server says what changes.
+class LiveFeed {
+  const LiveFeed({required this.changes, required this.close});
+
+  /// Done when the line is cut, for whatever reason; without an error.
+  final Stream<LiveChange> changes;
+  final Future<void> Function() close;
+}
+
 /// Everything the app needs from a server. The only implementation talks to
 /// PocketBase; the rest of the app does not know that.
 abstract class ServerApi {
@@ -196,6 +209,9 @@ abstract class ServerApi {
   Future<Record> create(String collection, Record body, {UploadFile? file});
   Future<Record> update(String collection, String id, Record body);
   Future<void> delete(String collection, String id);
+
+  /// Opens a [LiveFeed] for [collections], as far as the person may see them.
+  Future<LiveFeed> live(List<String> collections);
 
   /// Downloads a protected file.
   Future<Uint8List> download(String collection, String id, String fileName);

@@ -1,0 +1,88 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'server_api.dart';
+import 'sync_engine.dart';
+
+/// The line to one server on which it says what changes. It ends by itself
+/// when the connection is lost; the next successful sync opens a new one, and
+/// [onLost] asks for that at once.
+///
+/// Changes are collected for a moment: saving often touches several records,
+/// and all devices of a rehearsal in one Wi-Fi hear of it at the same time.
+/// They wait differently long, so they do not all ask at once.
+class LiveLine {
+  LiveLine({
+    required this.userId,
+    required Future<ServerApi> Function() open,
+    required this.onChanges,
+    required this.onLost,
+    Duration? pause,
+  }) : _pause = pause ??
+            Duration(milliseconds: 300 + Random().nextInt(1200)) {
+    _start(open);
+  }
+
+  /// Whose rights it was opened with.
+  final String userId;
+
+  /// Gets the changes; false when it has no time yet.
+  final Future<bool> Function(List<LiveChange> changes) onChanges;
+  final Duration _pause;
+
+  /// The line was working and got cut: what happened since then is missing.
+  final void Function() onLost;
+
+  ServerApi? _api;
+  LiveFeed? _feed;
+  Timer? _timer;
+  List<LiveChange> _changes = [];
+  bool _open = true;
+
+  bool get isOpen => _open;
+
+  Future<void> _start(Future<ServerApi> Function() open) async {
+    try {
+      final api = _api = await open();
+      if (!_open) return api.close();
+      final feed = await api.live(const [...syncedContent, ...syncedStructure]);
+      if (!_open) {
+        await feed.close();
+        return;
+      }
+      _feed = feed;
+      feed.changes.listen((c) {
+        _changes.add(c);
+        _timer ??= Timer(_pause, _tell);
+      }, onDone: _lost);
+    } on ServerException {
+      close();
+    }
+  }
+
+  Future<void> _tell() async {
+    final changes = _changes;
+    _changes = [];
+    final done = await onChanges(changes);
+    _timer = null;
+    if (!_open) return;
+    if (!done) _changes = [...changes, ..._changes];
+    if (_changes.isNotEmpty) _timer = Timer(_pause, _tell);
+  }
+
+  /// Servers and proxies in between end quiet lines every few minutes.
+  Future<void> _lost() async {
+    if (!_open) return;
+    close();
+    await Future<void>.delayed(_pause);
+    onLost();
+  }
+
+  void close() {
+    if (!_open) return;
+    _open = false;
+    _timer?.cancel();
+    _feed?.close();
+    _api?.close();
+  }
+}

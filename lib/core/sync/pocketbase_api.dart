@@ -253,6 +253,77 @@ class PocketBaseApi implements ServerApi {
       _run(() => _pb.collection(collection).delete(id));
 
   @override
+  Future<LiveFeed> live(List<String> collections) async {
+    final changes = StreamController<LiveChange>();
+    final open = Completer<void>();
+    StreamSubscription<String>? lines;
+    Future<void> close() async {
+      await lines?.cancel();
+      if (!open.isCompleted) {
+        open.completeError(const ServerException(SyncProblem.offline));
+      }
+      if (!changes.isClosed) unawaited(changes.close());
+    }
+
+    // Only what is needed to know whether it is news.
+    const options = '{"query":{"fields":"id,collectionName,revision"}}';
+    final topics = [
+      for (final c in collections)
+        '$c/*?options=${Uri.encodeQueryComponent(options)}',
+    ];
+    var event = '';
+    void received(String line) {
+      if (line.startsWith('event:')) event = line.substring(6).trim();
+      if (!line.startsWith('data:')) return;
+      final data = decodeJsonMap(line.substring(5).trim());
+      if (event == 'PB_CONNECT') {
+        _pb
+            .send<dynamic>('/api/realtime', method: 'POST', body: {
+              'clientId': data['clientId'],
+              'subscriptions': topics,
+            })
+            .then((_) => open.isCompleted ? null : open.complete())
+            .catchError((Object _) => close());
+      } else if (data['record'] case final Map<Object?, Object?> r) {
+        changes.add((
+          collection: '${r['collectionName']}',
+          id: '${r['id']}',
+          revision: (r['revision'] as num?)?.toInt() ?? 0,
+        ));
+      }
+    }
+
+    // Reading a broken answer ends the line like a lost connection.
+    void guarded(String line) {
+      try {
+        received(line);
+      } catch (_) {
+        close();
+      }
+    }
+
+    try {
+      final request = http.Request('GET', Uri.parse('$url/api/realtime'))
+        ..headers['Accept'] = 'text/event-stream';
+      final response = await _http.send(request).timeout(timeout);
+      if (response.statusCode != 200) {
+        throw const ServerException(SyncProblem.offline);
+      }
+      lines = response.stream
+          .transform(utf8.decoder)
+          .transform(const LineSplitter())
+          .listen(guarded, onError: (Object _) => close(), onDone: close);
+      await open.future.timeout(timeout);
+    } on ServerException {
+      rethrow;
+    } catch (_) {
+      await lines?.cancel();
+      throw const ServerException(SyncProblem.offline);
+    }
+    return LiveFeed(changes: changes.stream, close: close);
+  }
+
+  @override
   Future<Uint8List> download(
       String collection, String id, String fileName) async {
     // File tokens live for a few minutes; one serves many files.

@@ -889,12 +889,21 @@ class SyncEngine {
     await each(sets, _db.setlists, (s) => s.id, _sendSet);
   }
 
-  Future<void> _setError(TableInfo table, String id, String? code) =>
-      _db.customStatement(
-        'UPDATE ${table.actualTableName} SET sync_error = ? '
-        'WHERE id = ? AND sync_error IS NOT ?',
-        [code, id, code],
-      );
+  /// Written, and announced to the screens, only when it changed.
+  Future<void> _setError(TableInfo table, String id, String? code) async {
+    final name = table.actualTableName;
+    final row = await _db.customSelect(
+      'SELECT sync_error FROM $name WHERE id = ?',
+      variables: [Variable(id)],
+    ).getSingleOrNull();
+    if (row == null || row.data['sync_error'] == code) return;
+    await _db.customUpdate(
+      'UPDATE $name SET sync_error = ? WHERE id = ?',
+      variables: [Variable(code), Variable(id)],
+      updates: {table},
+      updateKind: UpdateKind.update,
+    );
+  }
 
   Future<void> _sendSong(Song s) async {
     if (s.revision == notOnServer) {

@@ -121,9 +121,9 @@ class SyncController extends Notifier<Map<String, SyncState>>
         final waiting = await pendingChanges(db, s.id);
         if (!ref.mounted) return;
         if (waiting != before) _set(s.id, waiting: waiting);
-        // What the server refused is tried again with the next regular run,
-        // not in a circle.
-        if (waiting > 0 && waiting != before) unawaited(sync(s.id));
+        // A run that changes nothing writes nothing here, so what the server
+        // refuses does not make this go round in circles.
+        if (waiting > 0) unawaited(sync(s.id));
       }
     });
   }

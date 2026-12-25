@@ -23,6 +23,13 @@
       var tk = null;
       var pending = null;
       var selId = '';
+      var last = null;
+      var width = window.innerWidth;
+      window.addEventListener('resize', function () {
+        if (last === null || Math.abs(window.innerWidth - width) < 20) return;
+        width = window.innerWidth;
+        window.scc.render(last);
+      });
 
       function post(name, data) {
         if (window.flutter_inappwebview) {
@@ -51,6 +58,9 @@
         render: function (xml) {
           if (!tk) { pending = xml; return; }
           try {
+            last = xml;
+            // Lines as long as the view is wide, so notes are readable on a phone.
+            tk.setOptions({ pageWidth: Math.max(800, Math.round(window.innerWidth * 100 / 40)) });
             tk.loadData(xml);
             var html = '';
             for (var page = 1; page <= tk.getPageCount(); page++) html += tk.renderToSVG(page);

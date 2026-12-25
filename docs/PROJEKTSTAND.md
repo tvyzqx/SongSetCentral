@@ -19,7 +19,7 @@ Struktur: `lib/core` (übergreifend), `lib/db` (Datenbank), `lib/features/<name>
 | 6 Rollen/Zusammenarbeit, 8 Sync/Offline/Settings | Zentrale in `main`, Gerätetest offen |
 | 10 Polish/QA/Release | offen |
 
-Zuletzt (2026-12-25, Zweig `feature/studio-design`, noch nicht gemergt): neues Design nach Vorlage von Thomas.
+Zuletzt (2026-12-25, in `main`): neues Design nach Vorlage von Thomas.
 - Fünf Bereiche mit Startseite, rote Kopfzeile, ruhige Listen; Übeliste, Songdetails, Import und Einstellungen als eigene Seiten
 - Regeln, Abweichungen und Vorschläge: [`DESIGN.md`](DESIGN.md)
 
@@ -43,7 +43,7 @@ Tab-Griffe, Klaviersystem, MIDI-Eingang; 520 Tests, `flutter analyze` sauber.
 
 ## Qualität und Prozess
 - Prüfkette: pub get → build_runner → gen-l10n → analyze → test (siehe AGENTS.md). CI-Konfiguration vorhanden (`codemagic.yaml`, Workflow `quality`: Analyse + Tests bei Push/PR); ob sie aktiviert ist und läuft, ist unbekannt (GitHub zeigt keine Checks). Nachweis = lokale Ausgabe im Übergabe-Kommentar.
-- Kein Merge auf `main` durch Agenten; nur PR.
+- Änderungen gehen direkt auf `main` (Vorgabe Thomas, 2026-12-25), vorher Analyse und Tests grün.
 - Pipeline: iOS/TestFlight über Xcode Cloud (`ios/ci_scripts/`, Workflow richtet Thomas einmalig in Xcode ein); `codemagic.yaml` ist nicht in Betrieb; Store-Metadaten unter `fastlane/metadata/` (falls vorhanden).
 
 ## Als Nächstes

@@ -9,10 +9,9 @@ Firmen-Standard `projekt-standard` vor; ansonsten gilt dieser unverändert.
 
 ## Git
 - Nur im zugewiesenen Worktree arbeiten, Branch `issue/<KEY>-<kurz>` bzw. der vom Workspace vorgegebene Branch.
-- **Nie auf `main` pushen, nie nach `main` mergen.** Änderungen nur per PR (Titel `FAM-<n>: …`).
-  Doku-PRs merged der CEO, Code-PRs merged Thomas.
-- Ein PR ≤ ~400 Zeilen, ein Thema. Kein Refactoring ohne konkreten Mangel.
-- Hinweis: Der Master-Plan nennt noch „push to main" (historisch) — maßgeblich ist diese Regel.
+- **Direkt auf `main` pushen** (Vorgabe Thomas, 2026-12-25), kein PR nötig. Vorher Analyse und Tests grün;
+  nie mit Gewalt pushen (`--force`).
+- Ein Commit, ein Thema. Kein Refactoring ohne konkreten Mangel.
 
 ## Werkzeuge
 - Nur `flutter`/`dart` aus `/opt/toolchains`; die Version steuert `.fvmrc` (3.41.9). Kein eigenes SDK, kein System-`pip`.
@@ -38,6 +37,6 @@ Nach Änderung an drift-Tabellen oder ARB-Dateien build_runner bzw. gen-l10n ern
 - iOS-Builds/Signing/Uploads laufen nur in Xcode Cloud (`ios/ci_scripts/ci_post_clone.sh`), nie lokal durch Agenten.
 
 ## Abschluss
-- `docs/PROJEKTSTAND.md` im PR aktualisieren, wenn sich der Stand ändert.
+- `docs/PROJEKTSTAND.md` im selben Push aktualisieren, wenn sich der Stand ändert.
 - Übergabe-Kommentar nach Vorlage aus `projekt-standard` (Ergebnis, Stand, Branch/PR, Tests mit lokaler Ausgabe als Nachweis – CI-Konfiguration `codemagic.yaml` vorhanden, Laufstatus unbekannt – daher zählt die lokale Ausgabe).
 - Build-Ordner nach der Aufgabe löschen.

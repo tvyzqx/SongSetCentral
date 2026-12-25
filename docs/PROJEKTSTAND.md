@@ -40,7 +40,7 @@ Tab-Griffe, Klaviersystem, MIDI-Eingang; 520 Tests, `flutter analyze` sauber.
 ## Qualität und Prozess
 - Prüfkette: pub get → build_runner → gen-l10n → analyze → test (siehe AGENTS.md). CI-Konfiguration vorhanden (`codemagic.yaml`, Workflow `quality`: Analyse + Tests bei Push/PR); ob sie aktiviert ist und läuft, ist unbekannt (GitHub zeigt keine Checks). Nachweis = lokale Ausgabe im Übergabe-Kommentar.
 - Kein Merge auf `main` durch Agenten; nur PR.
-- Pipeline: `codemagic.yaml` (iOS/Store); Store-Metadaten unter `fastlane/metadata/` (falls vorhanden).
+- Pipeline: iOS/TestFlight über Xcode Cloud (`ios/ci_scripts/`, Workflow richtet Thomas einmalig in Xcode ein); `codemagic.yaml` ist nicht in Betrieb; Store-Metadaten unter `fastlane/metadata/` (falls vorhanden).
 
 ## Als Nächstes
 Gerätetest der Zentrale auf dem iPhone (Checkliste `docs/IPHONE-TEST.md` im Server-Repo), danach nächstes Ziel mit Thomas festlegen.

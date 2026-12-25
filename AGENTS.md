@@ -35,7 +35,7 @@ Nach Änderung an drift-Tabellen oder ARB-Dateien build_runner bzw. gen-l10n ern
 - Neue Logik bekommt Tests; Barrierefreiheit: Semantics-Labels für neue Bedienelemente.
 - Keine neuen Pakete ohne Freigabe.
 - Keine Secrets in Code, Kommentaren oder Logs. Kein Zugriff auf Live-Systeme.
-- iOS-Builds/Signing/Uploads laufen nur in der Pipeline (`codemagic.yaml`), nie lokal durch Agenten.
+- iOS-Builds/Signing/Uploads laufen nur in Xcode Cloud (`ios/ci_scripts/ci_post_clone.sh`), nie lokal durch Agenten.
 
 ## Abschluss
 - `docs/PROJEKTSTAND.md` im PR aktualisieren, wenn sich der Stand ändert.

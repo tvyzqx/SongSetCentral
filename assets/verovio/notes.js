@@ -149,8 +149,13 @@
           to = next.top - 8;
           // The last page starts with a whole system, too: room below it.
           if (to > max) {
-            var pad = parseFloat(getComputedStyle(el).paddingBottom) || 0;
-            el.style.paddingBottom = Math.ceil(pad + to - max) + 'px';
+            var room = el.querySelector('.scc-room');
+            if (!room) {
+              room = document.createElement('div');
+              room.className = 'scc-room';
+              el.appendChild(room);
+            }
+            room.style.height = Math.ceil(room.offsetHeight + to - max) + 'px';
             max = scroller.scrollHeight - height;
           }
         } else if (systems.some(function (s) { return s.bottom > top + height + 4; })) {

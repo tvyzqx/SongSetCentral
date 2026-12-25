@@ -41,11 +41,13 @@ class EventRsvps extends Table with SyncColumns {
 }
 
 /// An ordered list of songs for an event.
-class Setlists extends Table with SyncColumns {
+class Setlists extends Table with SyncColumns, RemoteColumns {
   TextColumn get id => text()();
   TextColumn get workspaceId => text()();
   TextColumn get eventId => text().nullable()();
   TextColumn get name => text()();
+  DateTimeColumn get gigDate => dateTime().nullable()();
+  TextColumn get venue => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -55,6 +57,13 @@ class SetlistItems extends Table with SyncColumns {
   TextColumn get id => text()();
   TextColumn get setlistId => text()();
   TextColumn get songId => text().nullable()();
+
+  /// The song on the server, kept when this device may not see the song.
+  TextColumn get songRemoteId => text().nullable()();
+
+  /// Fields of the item another app version or server wrote and this one does
+  /// not know; sent back unchanged.
+  TextColumn get extraJson => text().nullable()();
   TextColumn get versionId => text().nullable()();
   TextColumn get label => text().nullable()(); // for non-song items (break, talk)
   IntColumn get position => integer().withDefault(const Constant(0))();

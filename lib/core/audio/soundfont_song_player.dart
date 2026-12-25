@@ -12,7 +12,12 @@ library;
 
 import 'dart:async';
 
-import 'package:dart_melty_soundfont/dart_melty_soundfont.dart';
+// Not the package's main library: it also exports a MIDI file reader that does
+// not compile to JavaScript.
+import 'package:dart_melty_soundfont/array_int16.dart';
+import 'package:dart_melty_soundfont/audio_renderer_ex.dart';
+import 'package:dart_melty_soundfont/synthesizer.dart';
+import 'package:dart_melty_soundfont/synthesizer_settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_soloud/flutter_soloud.dart';

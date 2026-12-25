@@ -1,14 +1,21 @@
+import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
+import 'package:songsetcentral/core/files/file_store.dart';
+import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 import 'package:songsetcentral/features/songs/data/song_search.dart';
+import 'package:songsetcentral/features/songs/data/song_version_view.dart';
 
 final songRepositoryProvider = Provider<SongRepository>((ref) {
-  return SongRepository(ref.watch(appDatabaseProvider));
+  return SongRepository(
+    ref.watch(appDatabaseProvider),
+    files: ref.watch(fileStoreProvider),
+  );
 });
 
 enum SongSort { titleAsc, artistAsc, recent, difficulty }
@@ -96,9 +103,22 @@ final filteredSongsProvider = Provider<AsyncValue<List<Song>>>((ref) {
   final collection = ref.watch(songCollectionProvider);
   final selectedTags = ref.watch(selectedTagIdsProvider);
   final tagMap = ref.watch(songTagMapProvider).value ?? const {};
+  final group = ref.watch(currentGroupProvider);
+  final groupSongs = group == null || group == personalSongs
+      ? null
+      : ref.watch(songsOfGroupProvider(group)).value;
 
   return asyncSongs.whenData((songs) {
     var list = songs;
+    if (group == personalSongs) {
+      list = list.where((s) => s.serverId == null).toList();
+    } else if (group != null) {
+      list = list
+          .where((s) =>
+              groupSongs?.contains((s.serverId ?? '', s.remoteId ?? '')) ??
+              false)
+          .toList();
+    }
     if (favoritesOnly) {
       list = list.where((s) => s.isFavorite).toList();
     }
@@ -129,9 +149,85 @@ final filteredSongsProvider = Provider<AsyncValue<List<Song>>>((ref) {
   });
 });
 
-final songProvider =
+/// The group whose songs are open ("gerade geöffnete Gruppe"): the filter of
+/// the library, the first choice when sharing, and whose default version is
+/// shown. Null = everything.
+final currentGroupProvider = StateProvider<String?>((ref) => null);
+
+/// [currentGroupProvider] for "only my own songs".
+const String personalSongs = 'local';
+
+/// The songs a group sees, as (server, remote id).
+final songsOfGroupProvider =
+    StreamProvider.family<Set<(String, String)>, String>((ref, id) {
+  final db = ref.watch(appDatabaseProvider);
+  final query = db.select(db.songShares).join([
+    innerJoin(
+      db.workspaces,
+      db.workspaces.organizationId.equalsExp(db.songShares.organizationId),
+    ),
+  ])
+    ..where(db.workspaces.id.equals(id) &
+        db.songShares.deleted.equals(false) &
+        (db.songShares.allGroups.equals(true) |
+            db.songShares.workspaceId.equals(id)));
+  return query.watch().map((rows) => {
+        for (final r in rows)
+          (
+            r.readTable(db.songShares).serverId!,
+            r.readTable(db.songShares).songRemoteId,
+          ),
+      });
+});
+
+/// The song as stored, without any version.
+final originalSongProvider =
     StreamProvider.family<Song?, String>((ref, id) {
   return ref.watch(songRepositoryProvider).watchSong(id);
+});
+
+/// Which song to show, and how: [version] null = the usual choice
+/// ([chooseVersion]), [keyOverride] = the key of a setlist entry.
+typedef SongRequest = ({String songId, String? version, String? keyOverride});
+
+/// A song with its version applied.
+final songVersionViewProvider =
+    Provider.family<AsyncValue<SongVersionView?>, SongRequest>((ref, r) {
+  final song = ref.watch(originalSongProvider(r.songId));
+  final versions = ref.watch(songVersionsProvider(r.songId));
+  final attachments = ref.watch(songAttachmentsProvider(r.songId)).value;
+  final group = ref.watch(currentGroupProvider);
+  // Wait for the versions, or the original would flash up first.
+  if (song.hasValue && !versions.hasValue && !versions.hasError) {
+    return const AsyncLoading();
+  }
+  return song.whenData((song) {
+    if (song == null) return null;
+    final version = chooseVersion(
+      song,
+      versions.value ?? const [],
+      requested: r.version,
+      currentGroup: group,
+    );
+    final file =
+        attachments?.where((a) => a.kind == 'score').lastOrNull?.sha256;
+    return viewSong(
+      song,
+      version,
+      keyOverride: r.keyOverride,
+      scoreId: (version?.scoreDoc ?? '').isEmpty ? file : null,
+    );
+  });
+});
+
+SongRequest songRequest(String id, {String? version, String? keyOverride}) =>
+    (songId: id, version: version, keyOverride: keyOverride);
+
+/// The song as it is played: with the version in use applied.
+final songProvider = Provider.family<AsyncValue<Song?>, String>((ref, id) {
+  return ref
+      .watch(songVersionViewProvider(songRequest(id)))
+      .whenData((v) => v?.song);
 });
 
 final songSectionsProvider =
@@ -159,11 +255,27 @@ final songVoicesProvider =
   return ref.watch(songRepositoryProvider).watchVoices(songId);
 });
 
-/// The canonical [SongScore] for a song (§5A), or null when it's chord-only.
-/// Backs the Verovio notation view, tab and chord lenses.
+/// The [SongScore] of the version in use, in its key; null when the song is
+/// chord-only. Backs the Verovio notation view, tab and chord lenses.
 final songScoreProvider =
-    FutureProvider.family<SongScore?, String>((ref, songId) {
-  return ref.watch(songRepositoryProvider).loadSongScore(songId);
+    Provider.family<AsyncValue<SongScore?>, String>((ref, songId) {
+  return ref.watch(songRequestScoreProvider(songRequest(songId)));
+});
+
+/// The same for a setlist entry.
+final songRequestScoreProvider =
+    Provider.family<AsyncValue<SongScore?>, SongRequest>((ref, r) {
+  final source = ref.watch(songVersionViewProvider(r)
+      .select((v) => v.whenData((x) => (x?.scoreDoc, x?.scoreTranspose ?? 0))));
+  return source.whenData((s) {
+    final (doc, semitones) = s;
+    if (doc == null || doc.isEmpty) return null;
+    try {
+      return transposeScore(decodeSongScore(doc), semitones);
+    } catch (_) {
+      return null;
+    }
+  });
 });
 
 /// Denormalized per-part rows for the toggle/lens UI ("one song, many lenses").

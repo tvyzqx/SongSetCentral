@@ -4,9 +4,13 @@ import 'sync_columns.dart';
 
 /// A musical work. The canonical body is stored as ChordPro in [bodyChordPro];
 /// all editor/performance views render from it.
-class Songs extends Table with SyncColumns {
+class Songs extends Table with SyncColumns, RemoteColumns {
   TextColumn get id => text()();
   TextColumn get workspaceId => text().nullable()(); // null = personal library
+
+  /// The organization on the server the song belongs to (local id); null for
+  /// personal songs. Which groups see it is in [SongShares].
+  TextColumn get organizationId => text().nullable()();
   TextColumn get ownerUserId => text().nullable()();
 
   TextColumn get title => text()();
@@ -22,14 +26,22 @@ class Songs extends Table with SyncColumns {
   IntColumn get difficulty => integer().nullable()(); // 1..5
   IntColumn get durationSeconds => integer().nullable()();
 
-  /// Canonical ChordPro source for the active version.
+  /// The version shown on this device: null = the group's default, else the
+  /// original; '' = the original; otherwise a [SongVersions] id. The song row
+  /// itself always holds the original.
+  TextColumn get activeVersionId => text().nullable()();
+
+  /// ChordPro source of the original.
   TextColumn get bodyChordPro => text().withDefault(const Constant(''))();
 
-  /// Serialized canonical `SongScore` (§5A) for the active version — the
+  /// Serialized canonical `SongScore` (§5A) of the original — the
   /// note-level model from which notation/tab/chord views derive. Null for
   /// chord-only songs that only carry [bodyChordPro].
   TextColumn get scoreDoc => text().nullable()();
   IntColumn get scoreFormatVersion => integer().nullable()();
+
+  /// Checksum of the score file [scoreDoc] was made from (songs of a server).
+  TextColumn get scoreSource => text().nullable()();
 
   TextColumn get masteryLevel =>
       text().withDefault(const Constant('new'))(); // new|learning|solid|stage
@@ -40,17 +52,48 @@ class Songs extends Table with SyncColumns {
   Set<Column> get primaryKey => {id};
 }
 
-/// Named alternate arrangements of a [Songs] row (acoustic, choir, christmas…).
-class SongVersions extends Table with SyncColumns {
+/// How a group (or one person) plays a song: name, key, tempo, order of the
+/// parts and, where needed, an own text or own notes. Everything that is null
+/// comes from the song. [workspaceId] null = a personal version that stays on
+/// this device.
+class SongVersions extends Table with SyncColumns, RemoteColumns {
   TextColumn get id => text()();
   TextColumn get songId => text()();
   TextColumn get name => text()();
   TextColumn get songKey => text().nullable()();
   IntColumn get bpm => integer().nullable()();
+
+  /// Own text; empty = the song's.
   TextColumn get bodyChordPro => text().withDefault(const Constant(''))();
+
+  /// Own notes (derived from [scoreFileKey] when that is set); null = the song's.
   TextColumn get scoreDoc => text().nullable()();
   IntColumn get scoreFormatVersion => integer().nullable()();
+
+  /// Unused since schema 4 (see [Songs.activeVersionId]); kept so older data
+  /// stays readable.
   BoolColumn get isActive => boolean().withDefault(const Constant(false))();
+
+  // --- schema 4 ---
+  TextColumn get workspaceId => text().nullable()();
+  IntColumn get transpose => integer().withDefault(const Constant(0))();
+  TextColumn get timeSignature => text().nullable()();
+  TextColumn get style => text().nullable()(); // swing, halftime, …
+
+  /// JSON list of [SequenceStep]s; null = as written.
+  TextColumn get sequenceJson => text().nullable()();
+
+  /// The score the bar numbers in [sequenceJson] were made for (checksum).
+  TextColumn get sequenceBase => text().nullable()();
+  TextColumn get notes => text().nullable()();
+  TextColumn get editPolicy =>
+      text().withDefault(const Constant('all'))(); // locked|leaders|all
+  BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
+  TextColumn get createdBy => text().nullable()();
+
+  /// Key of the own MusicXML file in the file store, and its id on the server.
+  TextColumn get scoreFileKey => text().nullable()();
+  TextColumn get scoreFileRemoteId => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -99,12 +142,16 @@ class SongSections extends Table with SyncColumns {
 }
 
 /// Files/links attached to a song (pdf, audio, midi, video, image, leadsheet).
-class SongAttachments extends Table with SyncColumns {
+class SongAttachments extends Table with SyncColumns, RemoteColumns {
   TextColumn get id => text()();
   TextColumn get songId => text()();
-  TextColumn get kind => text()(); // pdf|audio|midi|video|image|leadsheet|link
+  TextColumn get kind => text()(); // score|pdf|audio|midi|video|image|leadsheet|link
   TextColumn get title => text().nullable()();
+  /// Absolute path of files added before schema 4. New files are in the file
+  /// store under [fileKey]: absolute paths change on iOS with every update.
   TextColumn get localPath => text().nullable()();
+  TextColumn get fileKey => text().nullable()();
+  TextColumn get sha256 => text().nullable()();
   TextColumn get remoteUrl => text().nullable()();
   TextColumn get voiceId => text().nullable()(); // optional: choir voice scoping
   IntColumn get sizeBytes => integer().nullable()();
@@ -137,6 +184,19 @@ class SongComments extends Table with SyncColumns {
   IntColumn get anchorLine => integer().nullable()();
   TextColumn get body => text()();
   BoolColumn get resolved => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Which groups a song of a server is shared with. Rows stay as tombstones, so
+/// the device knows that a song was withdrawn from a group.
+class SongShares extends Table with SyncColumns, RemoteColumns {
+  TextColumn get id => text()();
+  TextColumn get organizationId => text()();
+  TextColumn get songRemoteId => text()();
+  TextColumn get workspaceId => text().nullable()(); // null = all groups
+  BoolColumn get allGroups => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};

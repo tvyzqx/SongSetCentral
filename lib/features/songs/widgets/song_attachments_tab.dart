@@ -1,6 +1,4 @@
-import 'dart:io';
-
-import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,8 +6,10 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:songsetcentral/core/accessibility/semantic_labels.dart';
-import 'package:songsetcentral/core/audio/waveform_player_view.dart';
 import 'package:songsetcentral/core/cache/attachment_cache.dart';
+import 'package:songsetcentral/core/files/file_store.dart';
+import 'package:songsetcentral/core/files/pick_file.dart';
+import 'package:songsetcentral/core/files/share_file.dart';
 import 'package:songsetcentral/core/media/image_compression.dart';
 import 'package:songsetcentral/core/music/midi_file.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
@@ -20,6 +20,7 @@ import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
 import 'package:songsetcentral/features/songs/data/song_voices.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/widgets/attachment_viewer.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// Lists files/links attached to a song and lets the user add or remove them.
@@ -126,6 +127,7 @@ class SongAttachmentsTab extends ConsumerWidget {
   }
 
   static IconData _iconFor(String kind) => switch (kind) {
+        'score' => LucideIcons.fileAudio,
         'pdf' => LucideIcons.fileText,
         'audio' => LucideIcons.music,
         'midi' => LucideIcons.music2,
@@ -167,28 +169,28 @@ class SongAttachmentsTab extends ConsumerWidget {
   }
 
   Future<void> _pickFile(WidgetRef ref) async {
-    final result = await FilePicker.pickFiles();
-    final file = result?.files.singleOrNull;
-    if (file == null || file.path == null) return;
+    final file = await pickFile();
+    if (file == null) return;
+    var name = file.name;
+    var bytes = file.bytes;
     final kind = _kindFromExtension(file.extension);
-
-    // Compress image attachments to keep storage and (later) sync lean.
-    var path = file.path!;
-    var size = file.size;
+    // Compress image attachments to keep storage and sync lean.
     if (kind == 'image') {
-      final compressed = await ImageCompression.toCompressedFile(path);
-      if (compressed != null) {
-        path = compressed;
-        size = await File(compressed).length();
+      final compressed = await ImageCompression.toUploadBytes(bytes);
+      if (!identical(compressed, bytes)) {
+        bytes = compressed;
+        name = '${file.stem}.jpg';
       }
     }
-
+    final key = FileStore.newKey(FileStore.localSpace, name);
+    await ref.read(fileStoreProvider).write(key, bytes);
     await ref.read(songRepositoryProvider).addAttachment(
           songId: songId,
           kind: kind,
-          title: file.name,
-          localPath: path,
-          sizeBytes: size,
+          title: name,
+          fileKey: key,
+          sha256: sha256Hex(bytes),
+          sizeBytes: bytes.length,
         );
   }
 
@@ -241,6 +243,7 @@ class SongAttachmentsTab extends ConsumerWidget {
 
   static String _kindFromExtension(String? ext) {
     final e = ext?.toLowerCase() ?? '';
+    if (['musicxml', 'xml', 'mxl'].contains(e)) return 'score';
     if (['pdf'].contains(e)) return 'pdf';
     if (['mp3', 'wav', 'm4a', 'aac', 'flac', 'ogg'].contains(e)) return 'audio';
     if (['mid', 'midi'].contains(e)) return 'midi';
@@ -360,10 +363,12 @@ class _AttachmentCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final a = attachment;
-    final localAudio = a.kind == 'audio' && (a.localPath?.isNotEmpty ?? false);
-    final localMidi = a.kind == 'midi' && (a.localPath?.isNotEmpty ?? false);
+    final hasFile =
+        a.fileKey != null || (a.localPath?.trim().isNotEmpty ?? false);
+    final localAudio = a.kind == 'audio' && hasFile;
+    final localMidi = a.kind == 'midi' && hasFile;
     return GlassCard(
-      onTap: () => _open(a),
+      onTap: () => _open(context, ref, a),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -376,7 +381,7 @@ class _AttachmentCard extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(a.title ?? a.remoteUrl ?? a.localPath ?? a.kind,
+                    Text(a.title ?? a.remoteUrl ?? a.kind,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context)
@@ -393,14 +398,17 @@ class _AttachmentCard extends ConsumerWidget {
               ),
               if (voices.isNotEmpty)
                 _VoiceAssignButton(attachment: a, voices: voices),
-              if (localAudio)
+              if (localAudio && !kIsWeb)
                 IconButton(
                   tooltip: l10n.loopOpenAction,
                   icon: const Icon(LucideIcons.repeat, size: 18),
-                  onPressed: () => context.push(
-                    '/songs/$songId/loop',
-                    extra: a.localPath,
-                  ),
+                  onPressed: () async {
+                    final path =
+                        await ref.read(attachmentCacheServiceProvider).pathOf(a);
+                    if (path != null && context.mounted) {
+                      context.push('/songs/$songId/loop', extra: path);
+                    }
+                  },
                 ),
               _AttachmentCacheControl(attachment: a),
               IconButton(
@@ -413,24 +421,39 @@ class _AttachmentCard extends ConsumerWidget {
           ),
           if (localAudio) ...[
             const SizedBox(height: AppTokens.space8),
-            WaveformPlayerView(path: a.localPath!),
+            AttachmentAudioView(attachment: a),
           ],
           if (localMidi) ...[
             const SizedBox(height: AppTokens.space4),
-            _MidiInfoLine(path: a.localPath!),
+            _MidiInfoLine(attachment: a),
           ],
         ],
       ),
     );
   }
 
-  Future<void> _open(SongAttachment a) async {
-    final url = a.remoteUrl;
-    if (url != null && url.isNotEmpty) {
-      final uri = Uri.tryParse(url);
-      if (uri != null) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
+  /// Opens a link in the browser and a file in the app that fits: PDFs and
+  /// images here, everything else through the system's share sheet.
+  Future<void> _open(
+      BuildContext context, WidgetRef ref, SongAttachment a) async {
+    final bytes = await ref.read(attachmentCacheServiceProvider).bytesOf(a);
+    if (bytes != null) {
+      if (!context.mounted) return;
+      if (a.kind == 'pdf' || a.kind == 'image') {
+        await Navigator.of(context, rootNavigator: true).push(
+          MaterialPageRoute<void>(
+            builder: (_) => AttachmentViewerScreen(attachment: a, bytes: bytes),
+          ),
+        );
+      } else if (a.kind != 'audio') {
+        final name = a.title ?? a.kind;
+        await shareBytes(bytes, name: name, mimeType: mimeTypeOf(name));
       }
+      return;
+    }
+    final uri = Uri.tryParse(a.remoteUrl ?? '');
+    if (uri != null && uri.hasScheme) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
   }
 }
@@ -516,11 +539,6 @@ class _AttachmentCacheControlState
     extends ConsumerState<_AttachmentCacheControl> {
   bool _busy = false;
 
-  Future<bool> _exists(String? path) async {
-    if (path == null || path.trim().isEmpty) return false;
-    return File(path).exists();
-  }
-
   Future<void> _download() async {
     setState(() => _busy = true);
     final ok =
@@ -560,10 +578,10 @@ class _AttachmentCacheControlState
 
     final l10n = context.l10n;
     return FutureBuilder<bool>(
-      future: _exists(a.localPath),
+      future: ref.read(attachmentCacheServiceProvider).isLocal(a),
       builder: (context, snap) {
         final state = attachmentCacheState(
-          localPath: a.localPath,
+          localPath: a.fileKey ?? a.localPath,
           remoteUrl: url,
           localExists: snap.data ?? false,
         );
@@ -588,23 +606,25 @@ class _AttachmentCacheControlState
 
 /// Shows parsed metadata (tempo / time signature / track count) for a local
 /// MIDI attachment, read once via the dependency-free [MidiFileInfo] parser.
-class _MidiInfoLine extends StatelessWidget {
-  const _MidiInfoLine({required this.path});
+class _MidiInfoLine extends ConsumerWidget {
+  const _MidiInfoLine({required this.attachment});
 
-  final String path;
+  final SongAttachment attachment;
 
-  Future<MidiFileInfo?> _load() async {
+  Future<MidiFileInfo?> _load(WidgetRef ref) async {
     try {
-      return MidiFileInfo.parse(await File(path).readAsBytes());
+      final bytes =
+          await ref.read(attachmentCacheServiceProvider).bytesOf(attachment);
+      return bytes == null ? null : MidiFileInfo.parse(bytes);
     } catch (_) {
       return null;
     }
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return FutureBuilder<MidiFileInfo?>(
-      future: _load(),
+      future: _load(ref),
       builder: (context, snap) {
         final info = snap.data;
         if (info == null) return const SizedBox.shrink();

@@ -1,8 +1,8 @@
-import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:archive/archive.dart';
 import 'package:xml/xml.dart';
+
+import 'mxl.dart';
 
 /// Converts MusicXML lead sheets into the app's canonical ChordPro format.
 ///
@@ -15,7 +15,7 @@ class MusicXmlImport {
   /// text from [bytes], then converts it. `.mxl` files store the score inside a
   /// zip alongside a `META-INF/container.xml`; we pull the first score part out.
   static String? fromBytes(Uint8List bytes) {
-    final source = _isZip(bytes) ? _scoreFromMxl(bytes) : utf8.decode(bytes, allowMalformed: true);
+    final source = musicXmlText(bytes);
     if (source == null) return null;
     return toChordPro(source);
   }
@@ -182,32 +182,5 @@ class MusicXmlImport {
       }
     }
     return null;
-  }
-
-  static bool _isZip(Uint8List bytes) =>
-      bytes.length >= 2 && bytes[0] == 0x50 && bytes[1] == 0x4B; // 'PK'
-
-  /// Extracts the score XML from an `.mxl` zip: the first entry that looks like
-  /// a MusicXML score (skips the `META-INF/container.xml` manifest).
-  static String? _scoreFromMxl(Uint8List bytes) {
-    final Archive archive;
-    try {
-      archive = ZipDecoder().decodeBytes(bytes);
-    } catch (_) {
-      return null;
-    }
-    ArchiveFile? score;
-    for (final file in archive.files) {
-      if (!file.isFile) continue;
-      final name = file.name.toLowerCase();
-      if (name.startsWith('meta-inf/')) continue;
-      if (name.endsWith('.xml') || name.endsWith('.musicxml')) {
-        score = file;
-        break;
-      }
-    }
-    final content = score?.content;
-    if (content == null) return null;
-    return utf8.decode(content, allowMalformed: true);
   }
 }

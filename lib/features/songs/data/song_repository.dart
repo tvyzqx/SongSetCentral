@@ -1,6 +1,11 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 
+import 'package:songsetcentral/core/files/file_store.dart';
+import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
+import 'package:songsetcentral/core/music/song_score_export_musicxml.dart';
 import 'package:songsetcentral/core/music/song_score_projection.dart';
 import 'package:songsetcentral/core/utils/ids.dart';
 import 'package:songsetcentral/db/app_database.dart';
@@ -12,9 +17,11 @@ import 'package:songsetcentral/features/songs/data/song_score_parts.dart';
 /// versions, attachments, tags). All writes stamp the [SyncColumns] bookkeeping
 /// so the sync engine (Phase 8) can reconcile later.
 class SongRepository {
-  SongRepository(this._db);
+  SongRepository(this._db, {FileStore? files})
+      : _files = files ?? MemoryFileStore();
 
   final AppDatabase _db;
+  final FileStore _files;
 
   // ---- Songs ----
 
@@ -183,27 +190,75 @@ class SongRepository {
   Stream<List<SongVersion>> watchVersions(String songId) {
     return (_db.select(_db.songVersions)
           ..where((t) => t.songId.equals(songId) & t.deleted.equals(false))
-          ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
+          ..orderBy([
+            (t) => OrderingTerm(expression: t.createdAt),
+            (t) => OrderingTerm(expression: t.name),
+          ]))
         .watch();
   }
 
+  Future<List<SongVersion>> getVersions(String songId) =>
+      (_db.select(_db.songVersions)
+            ..where((t) => t.songId.equals(songId) & t.deleted.equals(false)))
+          .get();
+
+  Future<SongVersion?> getVersion(String id) =>
+      (_db.select(_db.songVersions)..where((t) => t.id.equals(id)))
+          .getSingleOrNull();
+
+  /// Creates a version of [songId]: personal, or of the group [workspaceId].
+  /// It starts as the song is; what is changed later is kept in the version.
+  /// With [copyOf] it starts as that version, with its own notes file.
   Future<String> createVersion({
     required String songId,
     required String name,
+    String? workspaceId,
+    String? editPolicy,
+    SongVersion? copyOf,
     String? songKey,
     int? bpm,
     String bodyChordPro = '',
   }) async {
     final id = newId();
     final now = DateTime.now();
+    String? fileKey;
+    if (copyOf?.scoreFileKey case final from?) {
+      final bytes = await _files.read(from);
+      if (bytes != null) {
+        fileKey = FileStore.newKey(
+            from.split('/').first == FileStore.localSpace || workspaceId == null
+                ? FileStore.localSpace
+                : from.split('/').first,
+            from);
+        await _files.write(fileKey, bytes);
+      }
+    }
+    final group = workspaceId == null
+        ? null
+        : await (_db.select(_db.workspaces)
+              ..where((t) => t.id.equals(workspaceId)))
+            .getSingleOrNull();
     await _db.into(_db.songVersions).insert(
           SongVersionsCompanion.insert(
             id: id,
             songId: songId,
             name: name,
-            songKey: Value(songKey),
-            bpm: Value(bpm),
-            bodyChordPro: Value(bodyChordPro),
+            workspaceId: Value(workspaceId),
+            serverId: Value(group?.serverId),
+            editPolicy: Value(editPolicy ?? 'all'),
+            songKey: Value(songKey ?? copyOf?.songKey),
+            bpm: Value(bpm ?? copyOf?.bpm),
+            bodyChordPro:
+                Value(bodyChordPro.isEmpty ? copyOf?.bodyChordPro ?? '' : bodyChordPro),
+            scoreDoc: Value(copyOf?.scoreDoc),
+            scoreFormatVersion: Value(copyOf?.scoreFormatVersion),
+            transpose: Value(copyOf?.transpose ?? 0),
+            timeSignature: Value(copyOf?.timeSignature),
+            style: Value(copyOf?.style),
+            sequenceJson: Value(copyOf?.sequenceJson),
+            sequenceBase: Value(copyOf?.sequenceBase),
+            notes: Value(copyOf?.notes),
+            scoreFileKey: Value(fileKey),
             createdAt: Value(now),
             updatedAt: Value(now),
             dirty: const Value(true),
@@ -212,36 +267,98 @@ class SongRepository {
     return id;
   }
 
-  /// Marks [versionId] active and copies its body into the parent song.
-  Future<void> activateVersion(String songId, String versionId) async {
-    await _db.transaction(() async {
-      await (_db.update(_db.songVersions)
-            ..where((t) => t.songId.equals(songId)))
-          .write(const SongVersionsCompanion(isActive: Value(false)));
-      final version = await (_db.select(_db.songVersions)
-            ..where((t) => t.id.equals(versionId)))
-          .getSingleOrNull();
-      if (version == null) return;
-      await (_db.update(_db.songVersions)..where((t) => t.id.equals(versionId)))
-          .write(const SongVersionsCompanion(isActive: Value(true)));
-      await updateSong(
-        songId,
-        SongsCompanion(
-          bodyChordPro: Value(version.bodyChordPro),
-          songKey: Value(version.songKey),
-          bpm: Value(version.bpm),
-        ),
-      );
-    });
+  /// Applies a partial update to a version. Never touches the song.
+  Future<void> updateVersion(String id, SongVersionsCompanion patch) async {
+    await (_db.update(_db.songVersions)..where((t) => t.id.equals(id))).write(
+      patch.copyWith(
+        updatedAt: Value(DateTime.now()),
+        dirty: const Value(true),
+      ),
+    );
   }
 
-  Future<void> deleteVersion(String id) async {
-    await (_db.update(_db.songVersions)..where((t) => t.id.equals(id)))
-        .write(SongVersionsCompanion(
-      deleted: const Value(true),
-      updatedAt: Value(DateTime.now()),
-      dirty: const Value(true),
-    ));
+  /// Chooses what this device shows: a version, the original
+  /// ([originalVersionId]) or, with null, what the group plays. Only the choice
+  /// changes; song and versions stay as they are.
+  Future<void> setActiveVersion(String songId, String? versionId) async {
+    await (_db.update(_db.songs)..where((t) => t.id.equals(songId)))
+        .write(SongsCompanion(activeVersionId: Value(versionId)));
+  }
+
+  Future<void> deleteVersion(String id) => updateVersion(
+        id,
+        const SongVersionsCompanion(
+          deleted: Value(true),
+          isDefault: Value(false),
+        ),
+      );
+
+  /// Brings a deleted version back (undo).
+  Future<void> restoreVersion(String id) =>
+      updateVersion(id, const SongVersionsCompanion(deleted: Value(false)));
+
+  /// Makes [versionId] the default of its group, or with null leaves the group
+  /// [workspaceId] without one (it then plays the original).
+  Future<void> setDefaultVersion({
+    required String songId,
+    required String workspaceId,
+    required String? versionId,
+  }) =>
+      _db.transaction(() async {
+        for (final v in await getVersions(songId)) {
+          if (v.workspaceId != workspaceId) continue;
+          final wanted = v.id == versionId;
+          if (v.isDefault == wanted) continue;
+          await updateVersion(
+              v.id, SongVersionsCompanion(isDefault: Value(wanted)));
+        }
+      });
+
+  // ---- The original score ----
+
+  /// The song's score file as it was added: the newest `score` attachment.
+  Future<SongAttachment?> originalScore(String songId) =>
+      (_db.select(_db.songAttachments)
+            ..where((t) =>
+                t.songId.equals(songId) &
+                t.kind.equals('score') &
+                t.deleted.equals(false))
+            ..orderBy([
+              (t) => OrderingTerm(
+                  expression: t.createdAt, mode: OrderingMode.desc),
+              (t) => OrderingTerm(expression: t.id),
+            ])
+            ..limit(1))
+          .getSingleOrNull();
+
+  Future<Uint8List?> readFile(String key) => _files.read(key);
+
+  /// Stores [bytes] as the score file of the song, unchanged. A former one is
+  /// deleted: there is one original.
+  Future<void> setOriginalScore(
+    String songId,
+    Uint8List bytes, {
+    required String fileName,
+  }) async {
+    final song = await getSong(songId);
+    final key =
+        FileStore.newKey(song?.serverId ?? FileStore.localSpace, fileName);
+    await _files.write(key, bytes);
+    final before = await originalScore(songId);
+    await addAttachment(
+      songId: songId,
+      kind: 'score',
+      title: fileName,
+      fileKey: key,
+      sha256: sha256Hex(bytes),
+      sizeBytes: bytes.length,
+    );
+    if (before != null) await deleteAttachment(before.id);
+    if (song?.serverId != null) {
+      // The notes shown were made from this file.
+      await (_db.update(_db.songs)..where((t) => t.id.equals(songId)))
+          .write(SongsCompanion(scoreSource: Value(sha256Hex(bytes))));
+    }
   }
 
   // ---- Attachments ----
@@ -257,18 +374,24 @@ class SongRepository {
     required String songId,
     required String kind,
     String? title,
+    String? fileKey,
+    String? sha256,
     String? localPath,
     String? remoteUrl,
     String? voiceId,
     int? sizeBytes,
   }) async {
     final now = DateTime.now();
+    final song = await getSong(songId);
     await _db.into(_db.songAttachments).insert(
           SongAttachmentsCompanion.insert(
             id: newId(),
             songId: songId,
             kind: kind,
             title: Value(title),
+            serverId: Value(song?.serverId),
+            fileKey: Value(fileKey),
+            sha256: Value(sha256),
             localPath: Value(localPath),
             remoteUrl: Value(remoteUrl),
             voiceId: Value(voiceId),
@@ -300,17 +423,18 @@ class SongRepository {
     ));
   }
 
-  /// Records (or clears) the locally cached copy of a remote attachment. Setting
-  /// [localPath] to null marks it evicted; the remote URL is left intact so it
-  /// can be re-downloaded. Not a content edit, so it doesn't mark the row dirty.
+  /// Records (or clears) the downloaded copy of a linked attachment. With
+  /// [fileKey] null it is gone; the URL is left intact so it can be downloaded
+  /// again. Not a content edit, so it doesn't mark the row dirty.
   Future<void> setAttachmentCache(
     String id, {
-    String? localPath,
+    required String? fileKey,
     int? sizeBytes,
   }) async {
     await (_db.update(_db.songAttachments)..where((t) => t.id.equals(id)))
         .write(SongAttachmentsCompanion(
-      localPath: Value(localPath),
+      fileKey: Value(fileKey),
+      localPath: const Value(null),
       sizeBytes: Value(sizeBytes),
       updatedAt: Value(DateTime.now()),
     ));
@@ -324,14 +448,10 @@ class SongRepository {
         .get();
   }
 
-  /// All cached remote attachments whose local copy lives under [pathPrefix]
-  /// (the cache directory) — used when clearing the whole offline cache.
-  Future<List<SongAttachment>> cachedAttachmentsUnder(String pathPrefix) {
+  /// All attachments whose file is in [space] of the file store.
+  Future<List<SongAttachment>> cachedAttachmentsIn(String space) {
     return (_db.select(_db.songAttachments)
-          ..where((t) =>
-              t.deleted.equals(false) &
-              t.remoteUrl.isNotNull() &
-              t.localPath.like('$pathPrefix%')))
+          ..where((t) => t.fileKey.like('$space/%')))
         .get();
   }
 
@@ -421,15 +541,30 @@ class SongRepository {
     });
   }
 
+  /// Makes a MusicXML file from notes that were only written in the app, so the
+  /// song has one like imported songs do.
+  Future<void> keepScoreAsFile(String songId, SongScore score) async {
+    final song = await getSong(songId);
+    await setOriginalScore(
+      songId,
+      Uint8List.fromList(utf8.encode(exportSongScoreToMusicXml(score))),
+      fileName: '${fileStemFor(song?.title ?? '')}.musicxml',
+    );
+  }
+
   // ---- SongScore (§5A canonical model) ----
 
   /// Imports a parsed [score] as a new song: stores the canonical `scoreDoc`
   /// (+ parts mirror) *and* a derived ChordPro body so the existing UI renders it
-  /// immediately. [fallbackTitle] (e.g. the file name) is used when the score
-  /// carries no title. Returns the new song id.
+  /// immediately. The file it came from ([original], called [fileName]) is kept
+  /// unchanged as the song's score; `scoreDoc` is only derived from it.
+  /// [fallbackTitle] (e.g. the file name) is used when the score carries no
+  /// title. Returns the new song id.
   Future<String> importSongScore(
     SongScore score, {
     required String fallbackTitle,
+    Uint8List? original,
+    String? fileName,
   }) async {
     final title = (score.work.title?.trim().isNotEmpty ?? false)
         ? score.work.title!.trim()
@@ -439,10 +574,19 @@ class SongRepository {
       artist: score.work.composer,
       bodyChordPro: songScoreToChordPro(score),
     );
+    await updateSong(
+      id,
+      SongsCompanion(
+        songKey: Value(keyOfScore(score)),
+        bpm: Value(score.global.tempoMap.firstOrNull?.bpm.round()),
+      ),
+    );
     await saveSongScore(id, score);
+    if (original != null) {
+      await setOriginalScore(id, original, fileName: fileName ?? '$title.xml');
+    }
     return id;
   }
-
 
   /// Decodes the stored `scoreDoc` for [songId], or null if the song is
   /// chord-only (no score) or unreadable.
@@ -475,7 +619,8 @@ class SongRepository {
           .go();
       for (final r in songScoreToPartRows(songId, score)) {
         await _db.into(_db.songParts).insert(SongPartsCompanion.insert(
-              id: r.id,
+              // Part ids ("P1") repeat from song to song.
+              id: '$songId/${r.id}',
               songId: r.songId,
               versionId: Value(r.versionId),
               parentId: Value(r.parentId),
@@ -509,6 +654,29 @@ class SongRepository {
             (t) => OrderingTerm(expression: t.name),
           ]))
         .watch();
+  }
+
+  /// Stores [score] as the own notes of a version, with the MusicXML file that
+  /// goes to the group. The song and its original stay untouched.
+  Future<void> saveVersionScore(String versionId, SongScore score) async {
+    final version = await getVersion(versionId);
+    if (version == null) return;
+    final key = FileStore.newKey(
+        version.serverId ?? FileStore.localSpace, 'noten.musicxml');
+    await _files.write(
+      key,
+      Uint8List.fromList(utf8.encode(exportSongScoreToMusicXml(score))),
+    );
+    await updateVersion(
+      versionId,
+      SongVersionsCompanion(
+        scoreDoc: Value(encodeSongScore(score)),
+        scoreFormatVersion: const Value(songScoreFormatVersion),
+        scoreFileKey: Value(key),
+        scoreFileRemoteId: const Value(null),
+      ),
+    );
+    if (version.scoreFileKey case final old?) await _files.delete(old);
   }
 
   // ---- Comments ----

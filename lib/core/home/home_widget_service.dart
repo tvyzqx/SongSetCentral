@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
@@ -19,10 +17,11 @@ class HomeWidgetService {
   static const _androidName = 'SongSetCentralWidgetProvider';
   static const _iOSName = 'SongSetCentralWidget';
 
-  bool get _supported => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+  bool get _supported => !kIsWeb && (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
 
   Future<void> _init() async {
-    if (Platform.isIOS) await HomeWidget.setAppGroupId(_appGroupId);
+    if (defaultTargetPlatform == TargetPlatform.iOS) await HomeWidget.setAppGroupId(_appGroupId);
   }
 
   Future<void> updateNextEvent({String? title, DateTime? startsAt}) async {

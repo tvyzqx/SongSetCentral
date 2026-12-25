@@ -1,13 +1,10 @@
-import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
-import 'package:share_plus/share_plus.dart';
 
+import 'package:songsetcentral/core/files/share_file.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/song_io.dart';
@@ -16,11 +13,10 @@ import 'package:songsetcentral/features/songs/data/song_io.dart';
 /// opens the system share sheet.
 Future<void> shareChordPro(Song song) async {
   final text = songToChordPro(song);
-  final dir = await getTemporaryDirectory();
-  final file = File(p.join(dir.path, '${fileStemFor(song.title)}.cho'));
-  await file.writeAsString(text);
-  await SharePlus.instance.share(
-    ShareParams(files: [XFile(file.path)], subject: song.title),
+  await shareText(
+    text,
+    name: '${fileStemFor(song.title)}.cho',
+    subject: song.title,
   );
 }
 

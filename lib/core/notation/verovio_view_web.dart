@@ -1,7 +1,7 @@
 /// Web Verovio host — direct JS-interop with the Verovio WASM toolkit (no webview).
 ///
 /// The toolkit is the same bundled asset as native, loaded once via an injected
-/// `<script>` tag. A small JS shim (`window.sccWeb`) renders a MusicXML feed into a
+/// `<script>` tag. A small JS shim (`assets/verovio/web-shim.js`) renders a MusicXML feed into a
 /// per-view `<div>` (embedded with [HtmlElementView]) and forwards note taps to a
 /// Dart dispatcher keyed by div id.
 library;
@@ -16,8 +16,8 @@ import 'package:web/web.dart' as web;
 /// Verovio notation rendering is available on web builds.
 const bool verovioViewSupported = true;
 
-/// Asset URL of the bundled toolkit on Flutter web (assets nest under `assets/`).
-const String _kToolkitUrl = 'assets/assets/verovio/verovio-toolkit-wasm.js';
+/// Asset URL of the shim that loads the bundled toolkit on Flutter web (assets nest under `assets/`).
+const String _kShimUrl = 'assets/assets/verovio/web-shim.js';
 
 int _viewSeq = 0;
 bool _bootstrapStarted = false;
@@ -30,6 +30,9 @@ external JSBoolean? get _sccWebReady;
 
 @JS('sccWebRender')
 external void _sccWebRender(JSString divId, JSString xml);
+
+@JS('sccWebScrollTo')
+external void _sccWebScrollTo(JSString divId, JSString id);
 
 @JS('sccWebHighlight')
 external void _sccWebHighlight(JSString divId, JSString id);
@@ -50,69 +53,12 @@ Future<void> _ensureBootstrap() async {
     }).toJS,
   );
 
-  // The shim: defines render/highlight + click wiring, then loads the toolkit.
-  final shim = web.HTMLScriptElement()
-    ..text = '''
-      window.sccWebReady = false;
-      (function () {
-        var tk = null;
-        var queue = [];
-        window.sccWebRender = function (divId, xml) {
-          if (!tk) { queue.push([divId, xml]); return; }
-          var host = document.getElementById(divId);
-          if (!host) return;
-          try {
-            tk.loadData(xml);
-            host.innerHTML = tk.renderToSVG(1);
-            var svg = host.querySelector('svg');
-            if (svg) { svg.style.width = '100%'; svg.style.height = 'auto'; }
-            var nodes = host.querySelectorAll('.note, .rest');
-            for (var i = 0; i < nodes.length; i++) {
-              (function (el) {
-                el.style.cursor = 'pointer';
-                el.addEventListener('click', function (ev) {
-                  ev.stopPropagation();
-                  if (el.id && window.sccWebOnTap) window.sccWebOnTap(divId, el.id);
-                });
-              })(nodes[i]);
-            }
-          } catch (e) { /* swallow render errors */ }
-        };
-        window.sccWebHighlight = function (divId, id) {
-          var host = document.getElementById(divId);
-          if (!host) return;
-          var prev = host.querySelectorAll('.scc-sel');
-          for (var i = 0; i < prev.length; i++) prev[i].classList.remove('scc-sel');
-          if (!id) return;
-          var el = host.querySelector('#' + (window.CSS && CSS.escape ? CSS.escape(id) : id))
-                || host.querySelector('[id^="' + id + '"]');
-          if (el) el.classList.add('scc-sel');
-        };
-        window.__sccInitToolkit = function () {
-          tk = new verovio.toolkit();
-          tk.setOptions({ scale: 40, adjustPageHeight: true, breaks: 'auto',
-                          header: 'none', footer: 'none' });
-          window.sccWebReady = true;
-          for (var i = 0; i < queue.length; i++) window.sccWebRender(queue[i][0], queue[i][1]);
-          queue = [];
-        };
-      })();
-      var style = document.createElement('style');
-      style.textContent = '.scc-sel, .scc-sel * { fill:#6C4DFF !important; stroke:#6C4DFF !important; }';
-      document.head.appendChild(style);
-    ''';
-  web.document.head!.appendChild(shim);
-
-  final toolkit = web.HTMLScriptElement()
-    ..src = _kToolkitUrl
-    ..onload = (() {
-      // verovio.module.onRuntimeInitialized fires once WASM is ready.
-      final init = web.HTMLScriptElement()
-        ..text =
-            'verovio.module.onRuntimeInitialized = function(){ window.__sccInitToolkit(); };';
-      web.document.head!.appendChild(init);
-    }).toJS;
-  web.document.head!.appendChild(toolkit);
+  final style = web.HTMLStyleElement()
+    ..textContent = '.scc-sel, .scc-sel * '
+        '{ fill:#6C4DFF !important; stroke:#6C4DFF !important; } '
+        '[data-scc] .note, [data-scc] .rest { cursor: pointer; }';
+  web.document.head!.appendChild(style);
+  web.document.head!.appendChild(web.HTMLScriptElement()..src = _kShimUrl);
 
   await _waitForReady();
 }
@@ -132,6 +78,7 @@ class VerovioView extends StatefulWidget {
     required this.musicXml,
     this.onElementTap,
     this.selectedElementId,
+    this.scrollTo,
     this.onReady,
     this.onError,
   });
@@ -139,6 +86,9 @@ class VerovioView extends StatefulWidget {
   final String musicXml;
   final ValueChanged<String>? onElementTap;
   final String? selectedElementId;
+
+  /// Jumps to the element with this id whenever the value changes.
+  final ({String id, int request})? scrollTo;
   final VoidCallback? onReady;
   final ValueChanged<String>? onError;
 
@@ -158,7 +108,10 @@ class _VerovioViewState extends State<VerovioView> {
       final host = web.HTMLDivElement()
         ..id = _divId
         ..style.width = '100%'
-        ..style.background = '#ffffff';
+        ..style.height = '100%'
+        ..style.overflowY = 'auto'
+        ..style.background = '#ffffff'
+        ..setAttribute('data-scc', '1');
       return host;
     });
     _tapHandlers[_divId] = (id) => widget.onElementTap?.call(id);
@@ -181,6 +134,10 @@ class _VerovioViewState extends State<VerovioView> {
       _render();
     } else if (oldWidget.selectedElementId != widget.selectedElementId) {
       _highlight();
+    }
+    final jump = widget.scrollTo;
+    if (jump != null && jump != oldWidget.scrollTo) {
+      _sccWebScrollTo(_divId.toJS, jump.id.toJS);
     }
   }
 

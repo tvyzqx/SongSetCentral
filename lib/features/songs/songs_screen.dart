@@ -1,16 +1,16 @@
-import 'dart:io';
+import 'dart:convert';
 
-import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:path/path.dart' as p;
 
 import 'package:songsetcentral/core/ai/ai_client.dart';
 import 'package:songsetcentral/core/ai/ai_providers.dart';
+import 'package:songsetcentral/core/files/pick_file.dart';
 import 'package:songsetcentral/core/media/image_compression.dart';
 import 'package:songsetcentral/core/permissions/permission_service.dart';
 import 'package:songsetcentral/core/music/musicxml.dart';
@@ -21,6 +21,7 @@ import 'package:songsetcentral/core/widgets/motion.dart';
 import 'package:songsetcentral/features/songs/data/score_import.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/collection_bar.dart';
+import 'package:songsetcentral/features/songs/widgets/group_filter_bar.dart';
 import 'package:songsetcentral/features/songs/widgets/song_card.dart';
 import 'package:songsetcentral/features/songs/widgets/song_grid_card.dart';
 import 'package:songsetcentral/features/songs/widgets/tag_filter_bar.dart';
@@ -76,6 +77,7 @@ class SongsScreen extends ConsumerWidget {
       body: Column(
         children: [
           const _SearchField(),
+          const GroupFilterBar(),
           const CollectionBar(),
           const TagFilterBar(),
           Expanded(
@@ -269,30 +271,14 @@ class _ImportMenu extends ConsumerWidget {
   }
 
   Future<void> _importFile(BuildContext context, WidgetRef ref) async {
-    final l10n = context.l10n;
-    final result = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: const [
-        'cho', 'chopro', 'chordpro', 'crd', 'pro', 'txt'
-      ],
+    final file = await pickFile(
+      extensions: const ['cho', 'chopro', 'chordpro', 'crd', 'pro', 'txt'],
     );
-    final picked = result?.files.singleOrNull;
-    final path = picked?.path;
-    if (path == null) return;
-    String content;
-    try {
-      content = await File(path).readAsString();
-    } catch (_) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l10n.songImportFailed)));
-      }
-      return;
-    }
-    final fallback = p.basenameWithoutExtension(picked!.name);
+    if (file == null) return;
+    final content = utf8.decode(file.bytes, allowMalformed: true);
     final id = await ref
         .read(songRepositoryProvider)
-        .importChordPro(content: content, fallbackTitle: fallback);
+        .importChordPro(content: content, fallbackTitle: file.stem);
     if (context.mounted) context.push('/songs/$id');
   }
 
@@ -302,21 +288,21 @@ class _ImportMenu extends ConsumerWidget {
   /// flattening path for MusicXML the score importer can't handle. Fully offline.
   Future<void> _importMusicXml(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
-    final result = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: kScoreImportExtensions,
-    );
-    final picked = result?.files.singleOrNull;
-    final path = picked?.path;
-    if (path == null) return;
-    final bytes = await File(path).readAsBytes();
-    final fallback = p.basenameWithoutExtension(picked!.name);
+    final file = await pickFile(extensions: kScoreImportExtensions);
+    if (file == null) return;
+    final bytes = file.bytes;
+    final fallback = file.stem;
     final repo = ref.read(songRepositoryProvider);
 
     // Preferred: lossless SongScore import.
-    final score = parseMusicScoreFile(bytes, picked.name);
+    final score = parseMusicScoreFile(bytes, file.name);
     if (score != null) {
-      final id = await repo.importSongScore(score, fallbackTitle: fallback);
+      final id = await repo.importSongScore(
+        score,
+        fallbackTitle: fallback,
+        original: bytes,
+        fileName: file.name,
+      );
       if (context.mounted) context.push('/songs/$id');
       return;
     }
@@ -331,7 +317,7 @@ class _ImportMenu extends ConsumerWidget {
     }
 
     if (context.mounted) {
-      final message = isUnsupportedGuitarPro(bytes, picked.name)
+      final message = isUnsupportedGuitarPro(bytes, file.name)
           ? l10n.songImportUnsupportedGuitarPro
           : l10n.songImportFailed;
       ScaffoldMessenger.of(context)
@@ -340,7 +326,9 @@ class _ImportMenu extends ConsumerWidget {
   }
 
   Future<void> _importPhoto(BuildContext context, WidgetRef ref) async {
-    final source = (Platform.isAndroid || Platform.isIOS)
+    final source = (!kIsWeb &&
+            (defaultTargetPlatform == TargetPlatform.android ||
+                defaultTargetPlatform == TargetPlatform.iOS))
         ? ImageSource.camera
         : ImageSource.gallery;
     // Ask for the camera up-front so we can show a clear message on denial.
@@ -375,21 +363,15 @@ class _ImportMenu extends ConsumerWidget {
   }
 
   Future<void> _importPdf(BuildContext context, WidgetRef ref) async {
-    final result = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: const ['pdf'],
-    );
-    final picked = result?.files.singleOrNull;
-    final path = picked?.path;
-    if (path == null) return;
-    final bytes = await File(path).readAsBytes();
+    final file = await pickFile(extensions: const ['pdf']);
+    if (file == null) return;
     final ai = ref.read(aiClientProvider);
     if (context.mounted) {
       await _runAiImport(
         context,
         ref,
-        fallbackTitle: p.basenameWithoutExtension(picked!.name),
-        transcribe: () => ai.pdfToChordPro(bytes: bytes),
+        fallbackTitle: file.stem,
+        transcribe: () => ai.pdfToChordPro(bytes: file.bytes),
       );
     }
   }

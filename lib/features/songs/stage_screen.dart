@@ -107,6 +107,8 @@ class StageScreen extends ConsumerStatefulWidget {
     super.key,
     required this.songId,
     this.transpose = 0,
+    this.versionId,
+    this.keyOverride,
     this.onPrevSong,
     this.onNextSong,
     this.setlistPosition,
@@ -115,6 +117,10 @@ class StageScreen extends ConsumerStatefulWidget {
 
   final String songId;
   final int transpose;
+
+  /// Version and key of a setlist entry; null = as everywhere.
+  final String? versionId;
+  final String? keyOverride;
 
   /// Setlist-runner hooks. When [setlistTotal] is non-null the top bar shows a
   /// "position / total" indicator and prev/next song buttons; a null
@@ -192,6 +198,12 @@ class _StageScreenState extends ConsumerState<StageScreen>
     if (next >= max) setState(() => _playing = false);
   }
 
+  SongRequest get _request => songRequest(
+        widget.songId,
+        version: widget.versionId,
+        keyOverride: widget.keyOverride,
+      );
+
   void _togglePlay() => setState(() => _playing = !_playing);
 
   /// Tempo used by the BPM scroll mode: user override, else the song's tempo,
@@ -236,7 +248,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
   /// and the saved [SongView] hides some parts — then only the visible parts are
   /// projected (a tenor performs just his line). Called within [build].
   String _effectiveBody(Song song) {
-    final score = ref.watch(songScoreProvider(widget.songId)).value;
+    final score = ref.watch(songRequestScoreProvider(_request)).value;
     if (score == null || score.parts.isEmpty) return song.bodyChordPro;
     final view = ref.watch(songViewProvider(widget.songId)).value ??
         const SongView();
@@ -252,7 +264,9 @@ class _StageScreenState extends ConsumerState<StageScreen>
 
   @override
   Widget build(BuildContext context) {
-    final songAsync = ref.watch(songProvider(widget.songId));
+    final songAsync = ref
+        .watch(songVersionViewProvider(_request))
+        .whenData((v) => v?.song);
 
     return Theme(
       data: ThemeData.dark(useMaterial3: true).copyWith(

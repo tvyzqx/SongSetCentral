@@ -1,10 +1,6 @@
-import 'dart:io';
-
 import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 
+import 'connection/connection.dart';
 import 'tables/chat.dart';
 import 'tables/events.dart';
 import 'tables/practice.dart';
@@ -25,11 +21,16 @@ part 'app_database.g.dart';
     SongVoices,
     SongParts,
     SongComments,
+    SongShares,
     Tags,
     SongTags,
     // Collaboration
+    Servers,
+    Organizations,
     Workspaces,
     WorkspaceMembers,
+    MyVoices,
+    StoredFiles,
     ChatChannels,
     ChatMessages,
     AppNotifications,
@@ -52,15 +53,16 @@ part 'app_database.g.dart';
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
+  AppDatabase([QueryExecutor? executor]) : super(executor ?? openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
           await m.createAll();
+          await _createIndexes();
         },
         onUpgrade: (m, from, to) async {
           // v2: choir voices gained `parentId` (divisi: Bass 1 / Bass 2 grouped
@@ -82,14 +84,72 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(songVersions, songVersions.scoreFormatVersion);
             await m.createTable(songParts);
           }
+          if (from <= 3) await _upgradeTo4(m);
         },
       );
-}
 
-LazyDatabase _openConnection() {
-  return LazyDatabase(() async {
-    final dir = await getApplicationDocumentsDirectory();
-    final file = File(p.join(dir.path, 'songsetcentral.sqlite'));
-    return NativeDatabase.createInBackground(file);
-  });
+  /// v4: servers, groups, versions per group, original files. Existing rows
+  /// stay as they are: the song row, which an activated version had
+  /// overwritten, keeps its present content and is the original from now on;
+  /// the versions stay as personal versions. Nothing changes on the screen.
+  Future<void> _upgradeTo4(Migrator m) async {
+    for (final table in <TableInfo>[
+      servers, organizations, storedFiles, myVoices, songShares,
+    ]) {
+      await m.createTable(table);
+    }
+    Future<void> add(TableInfo table, List<GeneratedColumn> columns) async {
+      for (final c in columns) {
+        await m.addColumn(table, c);
+      }
+    }
+
+    await add(songs, [
+      songs.serverId, songs.remoteId, songs.revision, songs.baseJson,
+      songs.conflictJson, songs.syncError, songs.organizationId,
+      songs.activeVersionId, songs.scoreSource,
+    ]);
+    final v = songVersions;
+    await add(v, [
+      v.serverId, v.remoteId, v.revision, v.baseJson, v.conflictJson,
+      v.syncError, v.workspaceId, v.transpose, v.timeSignature, v.style,
+      v.sequenceJson, v.sequenceBase, v.notes, v.editPolicy, v.isDefault,
+      v.createdBy, v.scoreFileKey, v.scoreFileRemoteId,
+    ]);
+    final a = songAttachments;
+    await add(a, [
+      a.serverId, a.remoteId, a.revision, a.baseJson, a.conflictJson,
+      a.syncError, a.fileKey, a.sha256,
+    ]);
+    final w = workspaces;
+    await add(w, [
+      w.serverId, w.remoteId, w.revision, w.baseJson, w.conflictJson,
+      w.syncError, w.organizationId, w.versionPolicy, w.myRole,
+    ]);
+    final wm = workspaceMembers;
+    await add(wm, [
+      wm.serverId, wm.remoteId, wm.revision, wm.baseJson, wm.conflictJson,
+      wm.syncError,
+    ]);
+    final sl = setlists;
+    await add(sl, [
+      sl.serverId, sl.remoteId, sl.revision, sl.baseJson, sl.conflictJson,
+      sl.syncError, sl.gigDate, sl.venue,
+    ]);
+    await add(setlistItems, [setlistItems.songRemoteId, setlistItems.extraJson]);
+    await _createIndexes();
+  }
+
+  /// A record of a server exists once on the device.
+  Future<void> _createIndexes() async {
+    for (final table in [
+      'organizations', 'workspaces', 'workspace_members', 'songs',
+      'song_versions', 'song_attachments', 'song_shares', 'setlists',
+    ]) {
+      await customStatement(
+        'CREATE UNIQUE INDEX IF NOT EXISTS idx_${table}_remote '
+        'ON $table (server_id, remote_id) WHERE server_id IS NOT NULL',
+      );
+    }
+  }
 }

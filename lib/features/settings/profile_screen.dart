@@ -1,18 +1,17 @@
-import 'dart:io';
+import 'dart:convert';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
+import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/core/accessibility/accessibility_settings.dart';
 import 'package:songsetcentral/core/accessibility/accessibility_settings_provider.dart';
 import 'package:songsetcentral/core/ai/ai_config.dart';
 import 'package:songsetcentral/core/ai/ai_providers.dart';
+import 'package:songsetcentral/core/files/pick_file.dart';
+import 'package:songsetcentral/core/files/share_file.dart';
 import 'package:songsetcentral/core/locale/locale_settings.dart';
 import 'package:songsetcentral/core/logging/app_logger.dart';
 import 'package:songsetcentral/core/providers.dart';
@@ -31,6 +30,7 @@ import 'package:songsetcentral/core/sync/webdav_config.dart';
 import 'package:songsetcentral/core/sync/webdav_sync_provider.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/db_backup.dart';
+import 'package:songsetcentral/features/groups/my_voice_card.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
 import 'package:songsetcentral/features/songs/data/library_backup.dart';
 import 'package:songsetcentral/features/songs/data/library_backup_io.dart';
@@ -65,7 +65,7 @@ class ProfileScreen extends ConsumerWidget {
                       ),
                 ),
                 const SizedBox(height: AppTokens.space12),
-                SegmentedButton<ThemeMode>(
+                WrappingChoice<ThemeMode>(
                   segments: [
                     ButtonSegment(
                       value: ThemeMode.system,
@@ -139,6 +139,8 @@ class ProfileScreen extends ConsumerWidget {
           const _AiSettingsCard(),
           const SizedBox(height: AppTokens.space16),
           const _BackupCard(),
+          const SizedBox(height: AppTokens.space16),
+          const MyVoiceCard(groupId: personalSongs),
           const SizedBox(height: AppTokens.space16),
           const _WebDavCard(),
           const SizedBox(height: AppTokens.space16),
@@ -868,27 +870,23 @@ class _BackupCard extends ConsumerWidget {
 
   Future<void> _fullBackup(WidgetRef ref) async {
     final jsonStr = await ref.read(databaseBackupProvider).exportToJson();
-    final dir = await getTemporaryDirectory();
-    final file = File(p.join(dir.path, 'songsetcentral-full-backup.json'));
-    await file.writeAsString(jsonStr);
-    await SharePlus.instance.share(
-      ShareParams(files: [XFile(file.path)], subject: 'SongSetCentral backup'),
+    await shareText(
+      jsonStr,
+      name: 'songsetcentral-full-backup.json',
+      mimeType: 'application/json',
+      subject: 'SongSetCentral backup',
     );
   }
 
   Future<void> _fullRestore(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
-    final result = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: const ['json'],
-    );
-    final path = result?.files.singleOrNull?.path;
-    if (path == null) return;
+    final file = await pickFile(extensions: const ['json']);
+    if (file == null) return;
 
     final DbBackup backup;
     try {
-      backup = decodeDbBackup(await File(path).readAsString());
+      backup = decodeDbBackup(utf8.decode(file.bytes));
     } catch (_) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.settingsBackupInvalid)));
       return;
@@ -931,16 +929,12 @@ class _BackupCard extends ConsumerWidget {
   Future<void> _restore(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
-    final result = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: const ['json'],
-    );
-    final path = result?.files.singleOrNull?.path;
-    if (path == null) return;
+    final file = await pickFile(extensions: const ['json']);
+    if (file == null) return;
 
     int restored;
     try {
-      final text = await File(path).readAsString();
+      final text = utf8.decode(file.bytes);
       final backup = decodeLibraryBackup(text);
       restored = await ref.read(songRepositoryProvider).restoreSongs(backup.songs);
     } on FormatException {

@@ -1,0 +1,251 @@
+import 'dart:typed_data';
+
+/// Why a request to a server failed.
+enum SyncProblem {
+  /// Not reachable, or no answer.
+  offline,
+
+  /// The session ended or the account is gone.
+  signedOut,
+
+  /// The server needs a newer app.
+  appOutdated,
+
+  /// The address answers, but is no SongSetCentral server.
+  notAServer,
+
+  /// Not allowed.
+  forbidden,
+
+  /// Does not exist, or is not visible to the person.
+  notFound,
+
+  /// Someone else changed the same thing.
+  conflict,
+
+  /// Written at the same moment as someone else: send it again.
+  stale,
+
+  /// The server refused the data; [ServerException.code] says why.
+  invalid,
+
+  /// Something else.
+  other,
+}
+
+class ServerException implements Exception {
+  const ServerException(this.problem, {this.status = 0, this.codes = const {}});
+
+  final SyncProblem problem;
+  final int status;
+
+  /// Field → code of the server's answer, e.g. `edit_policy: locked`.
+  final Map<String, String> codes;
+
+  /// The first code, for messages.
+  String? get code => codes.values.firstOrNull;
+
+  bool has(String code) => codes.containsValue(code);
+
+  @override
+  String toString() => 'ServerException(${problem.name}, $status, $codes)';
+}
+
+/// What a server says about itself before signing in.
+class ServerInfo {
+  const ServerInfo({
+    required this.inviteOnly,
+    required this.minAppVersion,
+    this.serverVersion,
+    this.needsSetup = false,
+  });
+
+  final bool inviteOnly;
+  final String minAppVersion;
+  final String? serverVersion;
+
+  /// Nobody has set the server up yet (docs: installation).
+  final bool needsSetup;
+}
+
+class ServerSession {
+  const ServerSession({
+    required this.token,
+    required this.userId,
+    required this.name,
+    required this.email,
+  });
+
+  final String token;
+  final String userId;
+  final String name;
+  final String email;
+
+  Map<String, Object?> toJson() =>
+      {'token': token, 'userId': userId, 'name': name, 'email': email};
+
+  static ServerSession? fromJson(Object? json) => json is Map &&
+          json['token'] is String &&
+          json['userId'] is String
+      ? ServerSession(
+          token: json['token'] as String,
+          userId: json['userId'] as String,
+          name: '${json['name'] ?? ''}',
+          email: '${json['email'] ?? ''}',
+        )
+      : null;
+}
+
+/// An invitation as shown before joining.
+class InvitePreview {
+  const InvitePreview({
+    required this.organization,
+    required this.group,
+    required this.founds,
+    required this.valid,
+    required this.state,
+  });
+
+  final String organization;
+  final String? group;
+
+  /// The invitation creates the organization.
+  final bool founds;
+  final bool valid;
+
+  /// valid|expired|revoked|used
+  final String state;
+}
+
+class CreatedInvite {
+  const CreatedInvite({required this.url, required this.expires});
+
+  final String url;
+  final DateTime? expires;
+}
+
+/// A file to upload.
+class UploadFile {
+  const UploadFile({required this.name, required this.bytes});
+
+  final String name;
+  final Uint8List bytes;
+}
+
+typedef Record = Map<String, Object?>;
+
+/// Everything the app needs from a server. The only implementation talks to
+/// PocketBase; the rest of the app does not know that.
+abstract class ServerApi {
+  String get url;
+  ServerSession? get session;
+
+  Future<ServerInfo> info();
+  Future<ServerSession> signIn(String email, String password);
+  Future<ServerSession> signUp({
+    required String email,
+    required String password,
+    required String firstName,
+    required String lastName,
+    String? invite,
+  });
+
+  /// Checks the session and renews it.
+  Future<ServerSession> refresh();
+  Future<void> requestPasswordReset(String email);
+
+  Future<InvitePreview> invitePreview(String token);
+  Future<void> redeemInvite(String token);
+  Future<CreatedInvite> createInvite({
+    required String organization,
+    String? group,
+  });
+
+  /// One page of [collection], ordered by [sort], without a total.
+  Future<List<Record>> list(
+    String collection, {
+    String? filter,
+    Map<String, Object?> params = const {},
+    String sort = 'revision',
+    int perPage = 200,
+    int page = 1,
+  });
+  Future<Record> view(String collection, String id);
+  Future<Record> create(String collection, Record body, {UploadFile? file});
+  Future<Record> update(String collection, String id, Record body);
+  Future<void> delete(String collection, String id);
+
+  /// Downloads a protected file.
+  Future<Uint8List> download(String collection, String id, String fileName);
+
+  void close();
+}
+
+/// The address as it is stored: with scheme, without path and trailing slash.
+/// Without a scheme it is https, except for addresses in the own network,
+/// where http is usual. Null when it is no address, or plain http across the
+/// internet, where passwords would be readable on the way.
+String? normalizeServerUrl(String input) {
+  var text = input.trim();
+  if (text.isEmpty || text.contains(RegExp(r'\s'))) return null;
+  final hadScheme = RegExp('^[a-zA-Z][a-zA-Z0-9+.-]*://').hasMatch(text);
+  if (!hadScheme) text = 'https://$text';
+  var uri = Uri.tryParse(text);
+  if (uri == null || uri.host.isEmpty || uri.userInfo.isNotEmpty) return null;
+  if (!hadScheme && isPrivateHost(uri.host)) uri = uri.replace(scheme: 'http');
+  if (uri.scheme != 'https' &&
+      !(uri.scheme == 'http' && isPrivateHost(uri.host))) {
+    return null;
+  }
+  return Uri(
+    scheme: uri.scheme,
+    host: uri.host.toLowerCase(),
+    port: uri.hasPort ? uri.port : null,
+  ).toString();
+}
+
+/// Whether [host] is this machine or in a home or office network.
+bool isPrivateHost(String host) {
+  final h = host.toLowerCase();
+  if (h == 'localhost' || h == '::1' || h.endsWith('.local') ||
+      h.endsWith('.lan') || h.endsWith('.home.arpa') || h.endsWith('.fritz.box')) {
+    return true;
+  }
+  final m = RegExp(r'^(\d+)\.(\d+)\.(\d+)\.(\d+)$').firstMatch(h);
+  if (m == null) {
+    return h.startsWith('fd') && h.contains(':') || !h.contains('.') && !h.contains(':');
+  }
+  final a = int.parse(m.group(1)!);
+  final b = int.parse(m.group(2)!);
+  return a == 10 ||
+      a == 127 ||
+      a == 192 && b == 168 ||
+      a == 172 && b >= 16 && b <= 31 ||
+      a == 169 && b == 254 ||
+      // Carrier-grade NAT, used by VPNs such as Tailscale.
+      a == 100 && b >= 64 && b <= 127;
+}
+
+/// An invitation link of any server: `https://server/invite/TOKEN` or
+/// `songsetcentral://invite/TOKEN?server=…`.
+({String server, String token})? parseInviteLink(String text) {
+  final uri = Uri.tryParse(text.trim());
+  if (uri == null) return null;
+  final String? server;
+  final String token;
+  if (uri.scheme == 'songsetcentral') {
+    // The host is "invite", the token the first path segment.
+    if (uri.host != 'invite' || uri.pathSegments.isEmpty) return null;
+    token = uri.pathSegments.first;
+    server = normalizeServerUrl(uri.queryParameters['server'] ?? '');
+  } else {
+    final at = uri.pathSegments.indexOf('invite');
+    if (at < 0 || at + 1 >= uri.pathSegments.length) return null;
+    token = uri.pathSegments[at + 1];
+    server = normalizeServerUrl(uri.replace(path: '', query: '').toString());
+  }
+  if (server == null || !RegExp(r'^[A-Za-z0-9]{16,64}$').hasMatch(token)) {
+    return null;
+  }
+  return (server: server, token: token);
+}

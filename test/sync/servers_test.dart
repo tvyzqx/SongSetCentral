@@ -189,12 +189,17 @@ void main() {
 
   group('invitations', () {
     late Zentrale z;
-    setUp(() async => z = await Zentrale.start(inviteOnly: true));
+    setUp(() async => z = await Zentrale.start(inviteOnly: true, env: {
+          'SSC_IMPRINT_URL': 'https://example.org/impressum',
+        }));
     tearDown(() => z.stop());
 
     test('founding, inviting by link, joining the group', () async {
       final guest = PocketBaseApi(z.url, appVersion: '1.0.0');
-      expect((await guest.info()).inviteOnly, isTrue);
+      final info = await guest.info();
+      expect(info.inviteOnly, isTrue);
+      expect(info.imprint, Uri.parse('https://example.org/impressum'));
+      expect(info.privacy, isNull);
       await expectLater(
         guest.signUp(
             email: 'fremd@example.test',

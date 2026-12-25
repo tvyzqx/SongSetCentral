@@ -79,14 +79,15 @@ class Zentrale {
     throw StateError('server did not start: $log');
   }
 
-  static Future<Zentrale> start({bool inviteOnly = false}) async {
+  static Future<Zentrale> start(
+      {bool inviteOnly = false, Map<String, String> env = const {}}) async {
     final dir = Directory.systemTemp.createTempSync('ssc_zentrale');
     final socket = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
     final port = socket.port;
     await socket.close();
     // The rate limits would slow the tests down.
     final z = Zentrale._(
-        await _start(dir, port, inviteOnly: inviteOnly), dir, port);
+        await _start(dir, port, inviteOnly: inviteOnly, env: env), dir, port);
     await z._noLimits();
     return z;
   }

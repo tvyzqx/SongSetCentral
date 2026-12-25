@@ -58,6 +58,8 @@ class ServerInfo {
     required this.minAppVersion,
     this.serverVersion,
     this.needsSetup = false,
+    this.imprint,
+    this.privacy,
   });
 
   final bool inviteOnly;
@@ -66,6 +68,21 @@ class ServerInfo {
 
   /// Nobody has set the server up yet (docs: installation).
   final bool needsSetup;
+
+  /// The operator's legal notice and privacy policy, if the server names them.
+  final Uri? imprint;
+  final Uri? privacy;
+}
+
+/// A link a server names: only complete web addresses, nothing else is opened.
+Uri? webLink(Object? value) {
+  final uri = value is String ? Uri.tryParse(value) : null;
+  return uri != null &&
+          (uri.scheme == 'https' || uri.scheme == 'http') &&
+          uri.host.isNotEmpty &&
+          uri.userInfo.isEmpty
+      ? uri
+      : null;
 }
 
 class ServerSession {

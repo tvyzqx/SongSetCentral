@@ -2820,4 +2820,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get fieldName => 'Name';
+
+  @override
+  String get legalImprint => 'Impressum';
+
+  @override
+  String get legalPrivacy => 'Datenschutz';
 }

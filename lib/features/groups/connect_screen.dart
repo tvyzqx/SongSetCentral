@@ -12,12 +12,9 @@ import 'package:songsetcentral/core/sync/server_api.dart';
 import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
+import 'package:songsetcentral/features/groups/legal_links.dart';
 import 'package:songsetcentral/features/groups/sync_texts.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
-
-/// The server that delivered the web app; it belongs to that one alone.
-/// Null in the installed apps.
-String? get webServerUrl => kIsWeb ? Uri.base.origin : null;
 
 /// The route the web app was opened with, read before the router changes the
 /// address.
@@ -229,6 +226,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
             padding: AppTokens.pagePadding,
             children: [
               if (_info == null) ..._addressStep(context) else ..._accountStep(context),
+              if (_info case final info?) LegalLinks(info),
               if (_error != null)
                 Padding(
                   padding: const EdgeInsets.only(top: AppTokens.space16),

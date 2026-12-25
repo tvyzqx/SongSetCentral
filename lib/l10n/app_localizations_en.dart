@@ -2799,4 +2799,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldName => 'Name';
+
+  @override
+  String get legalImprint => 'Legal notice';
+
+  @override
+  String get legalPrivacy => 'Privacy policy';
 }

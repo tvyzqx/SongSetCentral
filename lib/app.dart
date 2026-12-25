@@ -14,6 +14,7 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/theme/theme_settings.dart';
 import 'package:songsetcentral/core/widgets/gradient_background.dart';
 import 'package:songsetcentral/features/groups/connect_screen.dart';
+import 'package:songsetcentral/features/groups/legal_links.dart';
 import 'package:songsetcentral/features/onboarding/onboarding_screen.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
 import 'package:songsetcentral/l10n/l10n.dart';

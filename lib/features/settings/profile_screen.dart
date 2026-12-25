@@ -30,6 +30,7 @@ import 'package:songsetcentral/core/sync/webdav_config.dart';
 import 'package:songsetcentral/core/sync/webdav_sync_provider.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/db_backup.dart';
+import 'package:songsetcentral/features/groups/legal_links.dart';
 import 'package:songsetcentral/features/groups/my_voice_card.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
 import 'package:songsetcentral/features/songs/data/library_backup.dart';
@@ -149,6 +150,7 @@ class ProfileScreen extends ConsumerWidget {
           const _HelpCard(),
           const SizedBox(height: AppTokens.space16),
           const _LicensesCard(),
+          const LegalLinksCard(),
           const SizedBox(height: AppTokens.space16),
           const _DiagnosticsCard(),
         ],

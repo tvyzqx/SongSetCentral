@@ -5089,6 +5089,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Name'**
   String get fieldName;
+
+  /// No description provided for @legalImprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal notice'**
+  String get legalImprint;
+
+  /// No description provided for @legalPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get legalPrivacy;
 }
 
 class _AppLocalizationsDelegate

@@ -1016,5 +1016,7 @@
   "@myVoiceAsk": {"placeholders": {"wish": {"type": "String"}}},
   "myVoiceNone": "“{wish}” is not in this score – all parts are shown.",
   "@myVoiceNone": {"placeholders": {"wish": {"type": "String"}}},
-  "fieldName": "Name"
+  "fieldName": "Name",
+  "legalImprint": "Legal notice",
+  "legalPrivacy": "Privacy policy"
 }

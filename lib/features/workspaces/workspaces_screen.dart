@@ -10,7 +10,7 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/app_database.dart';
-import 'package:songsetcentral/features/groups/connect_screen.dart';
+import 'package:songsetcentral/features/groups/legal_links.dart';
 import 'package:songsetcentral/features/groups/group_dialogs.dart';
 import 'package:songsetcentral/features/groups/sync_texts.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';

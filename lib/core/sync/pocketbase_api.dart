@@ -103,6 +103,8 @@ class PocketBaseApi implements ServerApi {
       minAppVersion: '${r['minClientVersion'] ?? '0.0.0'}',
       serverVersion: r['serverVersion'] as String?,
       needsSetup: r['setup'] == true,
+      imprint: webLink(r['imprintUrl']),
+      privacy: webLink(r['privacyUrl']),
     );
   }
 

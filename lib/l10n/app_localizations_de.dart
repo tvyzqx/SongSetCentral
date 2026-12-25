@@ -3257,4 +3257,17 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get importUnknownType =>
       'Diese Art von Datei kann die App nicht lesen.';
+
+  @override
+  String get songTabPdf => 'PDF';
+
+  @override
+  String get pdfFullScreen => 'Ganze Seite';
+
+  @override
+  String get pdfNotHere =>
+      'Die Datei ist noch nicht auf diesem Gerät. Sie kommt mit dem nächsten Abgleich.';
+
+  @override
+  String get pdfDamaged => 'Diese PDF lässt sich nicht anzeigen.';
 }

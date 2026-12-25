@@ -149,7 +149,7 @@ class SongInfoScreen extends ConsumerWidget {
                       onTap: () => open(switch (f) {
                         SongFormat.musicXml => SongTab.score,
                         SongFormat.chordPro => SongTab.sheet,
-                        SongFormat.pdf => SongTab.files,
+                        SongFormat.pdf => SongTab.pdf,
                       }),
                     ),
                   StudioRow(

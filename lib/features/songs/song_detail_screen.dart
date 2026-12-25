@@ -31,13 +31,15 @@ import 'package:songsetcentral/features/songs/widgets/notation_view.dart';
 import 'package:songsetcentral/features/songs/widgets/sectioned_sheet_view.dart';
 import 'package:songsetcentral/features/songs/widgets/song_attachments_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/song_comments_tab.dart';
+import 'package:songsetcentral/features/songs/widgets/song_pdf_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/song_versions_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/song_voices_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/version_banner.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// The tabs of the reader, by the names used in its address.
-enum SongTab { sheet, score, versions, files, voices, comments }
+/// [pdf] is only there when the song has one.
+enum SongTab { sheet, score, pdf, versions, files, voices, comments }
 
 enum InstrumentView { all, guitar, piano, voice, bass, drums }
 
@@ -71,6 +73,9 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
   /// The settings beside the music, on wide screens.
   bool _panel = true;
 
+  /// The tab in front, kept when a PDF is added or removed.
+  SongTab? _tab;
+
   bool get _showChords => _view != InstrumentView.voice;
 
   @override
@@ -84,6 +89,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
     super.didUpdateWidget(old);
     if (old.songId == widget.songId) return;
     _transpose = 0;
+    _tab = null;
     _noteOpened();
   }
 
@@ -160,7 +166,12 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
     final l10n = context.l10n;
     final viewAsync =
         ref.watch(songVersionViewProvider(songRequest(widget.songId)));
-    final songAsync = viewAsync.whenData((v) => v?.song);
+    final attachments = ref.watch(songAttachmentsProvider(widget.songId));
+    // Which tab to begin with depends on the files too.
+    final songAsync = attachments.isLoading && !attachments.hasValue
+        ? const AsyncLoading<Song?>()
+        : viewAsync.whenData((v) => v?.song);
+    final hasPdf = pdfsOf(attachments.value ?? const []).isNotEmpty;
 
     return songAsync.when(
       loading: () => const Scaffold(body: LoadingState()),
@@ -170,19 +181,30 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
           return Scaffold(appBar: AppBar(), body: const SizedBox.shrink());
         }
         final wide = MediaQuery.sizeOf(context).width >= kPanelBreakpoint;
+        final tabs = [
+          for (final t in SongTab.values)
+            if (t != SongTab.pdf || hasPdf) t,
+        ];
+        final first = _tab ??
+            widget.initialTab ??
+            (hasChordProText(song.bodyChordPro)
+                ? SongTab.sheet
+                : (song.scoreDoc ?? '').isNotEmpty
+                    ? SongTab.score
+                    : hasPdf
+                        ? SongTab.pdf
+                        : SongTab.sheet);
         return DefaultTabController(
-          length: SongTab.values.length,
-          initialIndex: (widget.initialTab ??
-                  ((song.scoreDoc ?? '').isNotEmpty &&
-                          !hasChordProText(song.bodyChordPro)
-                      ? SongTab.score
-                      : SongTab.sheet))
-              .index,
+          key: ValueKey(hasPdf),
+          length: tabs.length,
+          // The PDF in front was removed: its file list is next.
+          initialIndex: tabs.indexOf(tabs.contains(first) ? first : SongTab.files),
           child: Scaffold(
             appBar: AppBar(
               title: Text(song.title, overflow: TextOverflow.ellipsis),
               actions: [
                 _ToolsButton(
+                  onTab: (i) => _tab = tabs[i],
                   onPressed: () => wide
                       ? setState(() => _panel = !_panel)
                       : _openTools(song),
@@ -201,16 +223,23 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                 isScrollable: true,
                 tabAlignment: TabAlignment.start,
                 tabs: [
-                  Tab(text: l10n.songTabSheet),
-                  Tab(text: l10n.songTabScore),
-                  Tab(text: l10n.songTabVersions),
-                  Tab(text: l10n.songTabAttachments),
-                  Tab(text: l10n.songTabVoices),
-                  Tab(text: l10n.songTabComments),
+                  for (final t in tabs)
+                    Tab(
+                      text: switch (t) {
+                        SongTab.sheet => l10n.songTabSheet,
+                        SongTab.score => l10n.songTabScore,
+                        SongTab.pdf => l10n.songTabPdf,
+                        SongTab.versions => l10n.songTabVersions,
+                        SongTab.files => l10n.songTabAttachments,
+                        SongTab.voices => l10n.songTabVoices,
+                        SongTab.comments => l10n.songTabComments,
+                      },
+                    ),
                 ],
               ),
             ),
-            body: TabBarView(
+            body: _Tabs(
+              still: hasPdf ? SongTab.pdf.index : null,
               children: [
                 _SheetTab(
                   versionView: viewAsync.value!,
@@ -224,6 +253,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                   panel: wide && _panel ? _tools(song, setState) : null,
                 ),
                 NotationView(songId: song.id),
+                if (hasPdf) SongPdfTab(songId: song.id),
                 SongVersionsTab(songId: song.id),
                 SongAttachmentsTab(songId: song.id),
                 SongVoicesTab(songId: song.id),
@@ -237,24 +267,50 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
   }
 }
 
-/// Opens the settings for text and chords; only on that tab.
-class _ToolsButton extends StatelessWidget {
-  const _ToolsButton({required this.onPressed});
+/// The pages of the tabs. On [still], swiping sideways moves the page of the
+/// PDF instead of changing the tab.
+class _Tabs extends StatelessWidget {
+  const _Tabs({required this.still, required this.children});
 
-  final VoidCallback onPressed;
+  final int? still;
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
     final tabs = DefaultTabController.of(context);
     return ListenableBuilder(
       listenable: tabs,
-      builder: (context, _) => tabs.index != SongTab.sheet.index
-          ? const SizedBox.shrink()
-          : IconButton(
-              tooltip: context.l10n.songTools,
-              icon: const Icon(LucideIcons.slidersHorizontal),
-              onPressed: onPressed,
-            ),
+      builder: (context, _) => TabBarView(
+        physics: tabs.index == still
+            ? const NeverScrollableScrollPhysics()
+            : null,
+        children: children,
+      ),
+    );
+  }
+}
+
+/// Opens the settings for text and chords; only on that tab.
+class _ToolsButton extends StatelessWidget {
+  const _ToolsButton({required this.onPressed, required this.onTab});
+
+  final VoidCallback onPressed;
+  final ValueChanged<int> onTab;
+
+  @override
+  Widget build(BuildContext context) {
+    final tabs = DefaultTabController.of(context);
+    return ListenableBuilder(
+      listenable: tabs,
+      builder: (context, _) {
+        onTab(tabs.index);
+        if (tabs.index != SongTab.sheet.index) return const SizedBox.shrink();
+        return IconButton(
+          tooltip: context.l10n.songTools,
+          icon: const Icon(LucideIcons.slidersHorizontal),
+          onPressed: onPressed,
+        );
+      },
     );
   }
 }

@@ -3232,4 +3232,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importUnknownType => 'The app cannot read this kind of file.';
+
+  @override
+  String get songTabPdf => 'PDF';
+
+  @override
+  String get pdfFullScreen => 'Full page';
+
+  @override
+  String get pdfNotHere =>
+      'The file is not on this device yet. It arrives with the next sync.';
+
+  @override
+  String get pdfDamaged => 'This PDF cannot be shown.';
 }

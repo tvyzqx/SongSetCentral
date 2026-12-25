@@ -5839,6 +5839,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The app cannot read this kind of file.'**
   String get importUnknownType;
+
+  /// No description provided for @songTabPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get songTabPdf;
+
+  /// No description provided for @pdfFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full page'**
+  String get pdfFullScreen;
+
+  /// No description provided for @pdfNotHere.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is not on this device yet. It arrives with the next sync.'**
+  String get pdfNotHere;
+
+  /// No description provided for @pdfDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF cannot be shown.'**
+  String get pdfDamaged;
 }
 
 class _AppLocalizationsDelegate

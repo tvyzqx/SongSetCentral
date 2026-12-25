@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:pdfrx/pdfrx.dart';
 
 import 'package:songsetcentral/core/audio/waveform_player_view.dart';
 import 'package:songsetcentral/core/files/share_file.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
+import 'package:songsetcentral/features/songs/widgets/song_pdf_tab.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// Shows a PDF or an image of a song in full size.
@@ -39,7 +39,7 @@ class AttachmentViewerScreen extends StatelessWidget {
         ],
       ),
       body: attachment.kind == 'pdf'
-          ? PdfViewer.data(bytes, sourceName: attachment.id)
+          ? PdfPages(file: attachment, bytes: bytes)
           : InteractiveViewer(
               child: Center(
                 child: Image.memory(bytes, semanticLabel: name),

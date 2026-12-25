@@ -1156,5 +1156,9 @@
   "importDone": "Imported",
   "importUnreadable": "The file could not be opened.",
   "importEmpty": "The file is empty.",
-  "importUnknownType": "The app cannot read this kind of file."
+  "importUnknownType": "The app cannot read this kind of file.",
+  "songTabPdf": "PDF",
+  "pdfFullScreen": "Full page",
+  "pdfNotHere": "The file is not on this device yet. It arrives with the next sync.",
+  "pdfDamaged": "This PDF cannot be shown."
 }

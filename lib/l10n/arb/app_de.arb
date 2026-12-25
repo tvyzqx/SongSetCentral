@@ -1116,5 +1116,9 @@
   "importDone": "Importiert",
   "importUnreadable": "Die Datei ließ sich nicht öffnen.",
   "importEmpty": "Die Datei ist leer.",
-  "importUnknownType": "Diese Art von Datei kann die App nicht lesen."
+  "importUnknownType": "Diese Art von Datei kann die App nicht lesen.",
+  "songTabPdf": "PDF",
+  "pdfFullScreen": "Ganze Seite",
+  "pdfNotHere": "Die Datei ist noch nicht auf diesem Gerät. Sie kommt mit dem nächsten Abgleich.",
+  "pdfDamaged": "Diese PDF lässt sich nicht anzeigen."
 }

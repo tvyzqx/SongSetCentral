@@ -523,13 +523,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get versionName => 'Version name';
 
   @override
-  String get versionActive => 'Active';
+  String get versionActive => 'Shown';
 
   @override
-  String get versionMakeActive => 'Make active';
+  String get versionMakeActive => 'Show';
 
   @override
-  String get versionsEmpty => 'Only the original version exists.';
+  String get versionsEmpty => 'There is only the original so far.';
 
   @override
   String get versionExamples => 'e.g. Acoustic, Choir, Christmas';
@@ -2090,4 +2090,208 @@ class AppLocalizationsEn extends AppLocalizations {
   String pollTally(int yes, int maybe, int no) {
     return '$yes yes · $maybe maybe · $no no';
   }
+
+  @override
+  String get versionOriginal => 'Original';
+
+  @override
+  String get versionOriginalHint =>
+      'The song as it is stored. Versions never change it.';
+
+  @override
+  String get versionPersonal => 'Only for me';
+
+  @override
+  String get versionDefault => 'Group default';
+
+  @override
+  String get versionMakeDefault => 'Make the group default';
+
+  @override
+  String get versionClearDefault => 'No default (play the original)';
+
+  @override
+  String get versionEdit => 'Edit version';
+
+  @override
+  String get versionCopyOwn => 'Copy as my own version';
+
+  @override
+  String versionCopyTo(String group) {
+    return 'Copy to $group';
+  }
+
+  @override
+  String get versionCopied => 'Copied.';
+
+  @override
+  String versionCopyName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
+  String get versionDeleted => 'Version deleted.';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get versionPolicy => 'Who may edit?';
+
+  @override
+  String get versionPolicyLocked => 'Locked';
+
+  @override
+  String get versionPolicyLockedHint =>
+      'Nobody. Leaders have to unlock it first.';
+
+  @override
+  String get versionPolicyLeaders => 'Leaders only';
+
+  @override
+  String get versionPolicyLeadersHint => 'Group leaders and admins.';
+
+  @override
+  String get versionPolicyAll => 'Everyone';
+
+  @override
+  String get versionPolicyAllHint => 'Every member of the group.';
+
+  @override
+  String get versionReadOnlyLocked =>
+      'This version is locked. You can copy it as your own.';
+
+  @override
+  String get versionReadOnlyLeaders =>
+      'Only leaders change this version. You can copy it as your own.';
+
+  @override
+  String get versionKey => 'Key';
+
+  @override
+  String get versionKeyFromSong => 'as the song';
+
+  @override
+  String get versionTempo => 'Tempo (BPM)';
+
+  @override
+  String get versionTimeSignature => 'Time signature';
+
+  @override
+  String get versionStyle => 'Rhythm / style';
+
+  @override
+  String get versionStyleHint => 'e.g. swing, half-time';
+
+  @override
+  String get versionNotes => 'Notes';
+
+  @override
+  String get versionEmptyMeansSong => 'Whatever is empty comes from the song.';
+
+  @override
+  String get versionOwnText => 'Own text';
+
+  @override
+  String get versionOwnTextHint =>
+      'Only needed when words or chords really differ.';
+
+  @override
+  String get versionOwnTextRemove => 'Use the song\'s text?';
+
+  @override
+  String get versionOwnTextRemoveBody =>
+      'The own text of this version is removed.';
+
+  @override
+  String get versionOwnNotes => 'This version has its own notes.';
+
+  @override
+  String get versionOwnNotesRemove => 'Use the song\'s notes';
+
+  @override
+  String get sequenceTitle => 'Order of parts';
+
+  @override
+  String get sequenceAsWritten => 'as written';
+
+  @override
+  String get sequenceAdd => 'Add part';
+
+  @override
+  String get sequenceReset => 'As written';
+
+  @override
+  String get sequenceArrange => 'Set the order';
+
+  @override
+  String sequenceRepeat(int count) {
+    return '$count×';
+  }
+
+  @override
+  String sequenceBars(int from, int to) {
+    return 'Bars $from–$to';
+  }
+
+  @override
+  String get sequenceBarsFrom => 'from bar';
+
+  @override
+  String get sequenceBarsTo => 'to bar';
+
+  @override
+  String get sequenceLabel => 'Name of the part';
+
+  @override
+  String get sequenceMore => 'More often';
+
+  @override
+  String get sequenceLess => 'Less often';
+
+  @override
+  String get sequenceRemove => 'Remove';
+
+  @override
+  String get sequenceWholeSong => 'Whole song';
+
+  @override
+  String get sequenceOutdated =>
+      'The text or the notes were replaced since this order was made, so it is not applied. Please check it.';
+
+  @override
+  String get sequenceConfirm => 'The order is still right';
+
+  @override
+  String get songEditOriginal => 'Edit original';
+
+  @override
+  String get notationEditCreatesVersion =>
+      'The original notes stay as they are. Your change is saved as your own version.';
+
+  @override
+  String get notationEditedVersionName => 'Edited notes';
+
+  @override
+  String get attachmentShare => 'Share';
+
+  @override
+  String get attachmentKindScore => 'Original notes';
+
+  @override
+  String get songExportOriginalScore => 'Share original notes';
+
+  @override
+  String get songReplaceScore => 'Replace original notes';
+
+  @override
+  String get songReplaceScoreDone => 'Notes replaced.';
+
+  @override
+  String songShowsVersion(String name) {
+    return 'Version: $name';
+  }
+
+  @override
+  String get syncNeedsDecision => 'Needs your decision';
 }

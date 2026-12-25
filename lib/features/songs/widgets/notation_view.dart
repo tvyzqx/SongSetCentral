@@ -7,6 +7,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:songsetcentral/core/audio/playback_schedule.dart';
 import 'package:songsetcentral/core/audio/song_player.dart';
 import 'package:songsetcentral/core/audio/song_player_provider.dart';
+import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/music/song_score_musicxml.dart';
@@ -18,6 +19,7 @@ import 'package:songsetcentral/features/songs/data/song_view.dart';
 import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/sectioned_sheet_view.dart';
+import 'package:songsetcentral/features/songs/widgets/version_banner.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// The Score tab of the song detail: renders the canonical [SongScore] through a
@@ -42,6 +44,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
   bool _loop = false;
   int _loopFrom = 0;
   int? _loopTo; // null = to the end
+  ({String id, int request})? _jump;
 
   int _maxMeasure(SongScore score, Set<String> visible) {
     var max = 0;
@@ -91,6 +94,30 @@ class _NotationViewState extends ConsumerState<NotationView> {
       _snack(e.reason == PlaybackException.noSoundfont
           ? l10n.playbackNoSoundfont
           : l10n.playbackError);
+    }
+  }
+
+  /// Jumps to the first bar of a step of the order: scrolls the notes there
+  /// and marks its first note.
+  void _goTo(SongScore score, Set<String> visible, SequenceStep step) {
+    final bar = (step.from ?? 1) - 1;
+    for (final (p, part) in score.parts.indexed) {
+      if (!visible.contains(part.id)) continue;
+      for (final m in part.measures) {
+        if (m.index != bar || m.voices.every((v) => v.events.isEmpty)) continue;
+        final voice = m.voices.indexWhere((v) => v.events.isNotEmpty);
+        final id = scoreElementId(p, m.index, voice, 0);
+        setState(() {
+          _selectedId = id;
+          _selectedEvent = null;
+          _jump = (id: id, request: (_jump?.request ?? 0) + 1);
+          if (_loop) {
+            _loopFrom = bar;
+            _loopTo = (step.to ?? step.from ?? 1) - 1;
+          }
+        });
+        return;
+      }
     }
   }
 
@@ -183,6 +210,10 @@ class _NotationViewState extends ConsumerState<NotationView> {
                   _loopTo = ((_loopTo ?? mx) + d).clamp(_loopFrom, mx);
                 }),
               ),
+            SequenceBar(
+              songId: widget.songId,
+              onStep: (s) => _goTo(score, visible, s),
+            ),
             const Divider(height: 1),
             Expanded(child: _buildLens(score, view.lens, visible)),
             if (_selectedEvent != null) _SelectionBanner(event: _selectedEvent!),
@@ -217,6 +248,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
     return VerovioView(
       musicXml: xml,
       selectedElementId: _selectedId,
+      scrollTo: _jump,
       onElementTap: (id) => _onTapElement(score, id),
     );
   }

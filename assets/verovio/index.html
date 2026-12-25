@@ -52,12 +52,19 @@
           if (!tk) { pending = xml; return; }
           try {
             tk.loadData(xml);
-            document.getElementById('out').innerHTML = tk.renderToSVG(1);
+            var html = '';
+            for (var page = 1; page <= tk.getPageCount(); page++) html += tk.renderToSVG(page);
+            document.getElementById('out').innerHTML = html;
             attachHandlers();
             if (selId) window.scc.highlight(selId);
           } catch (e) {
             post('onError', '' + e);
           }
+        },
+        scrollTo: function (id) {
+          var el = document.getElementById(id) ||
+                   document.querySelector('[id^="' + id + '"]');
+          if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
         },
         highlight: function (id) {
           selId = id || '';

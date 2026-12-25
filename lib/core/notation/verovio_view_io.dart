@@ -42,6 +42,7 @@ class VerovioView extends StatefulWidget {
     required this.musicXml,
     this.onElementTap,
     this.selectedElementId,
+    this.scrollTo,
     this.onReady,
     this.onError,
   });
@@ -49,6 +50,9 @@ class VerovioView extends StatefulWidget {
   final String musicXml;
   final ValueChanged<String>? onElementTap;
   final String? selectedElementId;
+
+  /// Jumps to the element with this id whenever the value changes.
+  final ({String id, int request})? scrollTo;
   final VoidCallback? onReady;
   final ValueChanged<String>? onError;
 
@@ -68,6 +72,12 @@ class _VerovioViewState extends State<VerovioView> {
       _render();
     } else if (oldWidget.selectedElementId != widget.selectedElementId) {
       _highlight();
+    }
+    final jump = widget.scrollTo;
+    if (jump != null && jump != oldWidget.scrollTo && _pageReady) {
+      _controller?.evaluateJavascript(
+        source: 'window.scc.scrollTo(${jsonEncode(jump.id)});',
+      );
     }
   }
 

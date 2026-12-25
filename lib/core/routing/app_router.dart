@@ -32,6 +32,7 @@ import 'package:songsetcentral/features/songs/song_detail_screen.dart';
 import 'package:songsetcentral/features/songs/song_editor_screen.dart';
 import 'package:songsetcentral/features/songs/songs_screen.dart';
 import 'package:songsetcentral/features/songs/stage_screen.dart';
+import 'package:songsetcentral/features/songs/version_editor_screen.dart';
 import 'package:songsetcentral/features/practice/loop_player_screen.dart';
 import 'package:songsetcentral/features/workspaces/workspaces_screen.dart';
 
@@ -91,6 +92,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                           context,
                           state,
                           SongEditorScreen(songId: state.pathParameters['id']!),
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'version/:version',
+                        pageBuilder: (context, state) => _appPage(
+                          context,
+                          state,
+                          VersionEditorScreen(
+                            songId: state.pathParameters['id']!,
+                            versionId: state.pathParameters['version']!,
+                          ),
                         ),
                       ),
                       GoRoute(

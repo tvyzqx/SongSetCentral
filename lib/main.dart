@@ -8,7 +8,6 @@ import 'package:songsetcentral/core/licenses/third_party_licenses.dart';
 import 'package:songsetcentral/core/logging/app_logger.dart';
 import 'package:songsetcentral/core/observability/crash_reporting.dart';
 import 'package:songsetcentral/core/providers.dart';
-import 'package:songsetcentral/core/supabase/supabase_bootstrap.dart';
 
 Future<void> main() async {
   // Sentry (when a DSN is configured) wraps the whole bootstrap so early errors
@@ -25,12 +24,8 @@ Future<void> main() async {
 
     final sharedPreferences = await SharedPreferences.getInstance();
 
-    // Sync backend is optional — the app is fully usable offline / local-only.
-    await SupabaseBootstrap.initialize(sharedPreferences);
-
     talker.info('SongSetCentral started '
-        '(sync=${SupabaseBootstrap.isInitialized}, '
-        'crashReporting=${CrashReporting.isEnabled})');
+        '(crashReporting=${CrashReporting.isEnabled})');
 
     runApp(
       ProviderScope(

@@ -40,7 +40,7 @@ class AiConfig {
   }
 
   /// Preferences win over compile-time env (lets users point at their own
-  /// proxy without a rebuild), matching the Supabase config strategy.
+  /// proxy without a rebuild).
   static Future<AiConfig> resolved(SharedPreferences prefs) async {
     final fromPrefs = AiConfig.fromPreferences(prefs);
     if (fromPrefs.isConfigured) return fromPrefs;

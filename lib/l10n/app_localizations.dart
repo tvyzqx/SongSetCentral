@@ -1067,19 +1067,19 @@ abstract class AppLocalizations {
   /// No description provided for @versionActive.
   ///
   /// In en, this message translates to:
-  /// **'Active'**
+  /// **'Shown'**
   String get versionActive;
 
   /// No description provided for @versionMakeActive.
   ///
   /// In en, this message translates to:
-  /// **'Make active'**
+  /// **'Show'**
   String get versionMakeActive;
 
   /// No description provided for @versionsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Only the original version exists.'**
+  /// **'There is only the original so far.'**
   String get versionsEmpty;
 
   /// No description provided for @versionExamples.
@@ -3847,6 +3847,378 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{yes} yes · {maybe} maybe · {no} no'**
   String pollTally(int yes, int maybe, int no);
+
+  /// No description provided for @versionOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get versionOriginal;
+
+  /// No description provided for @versionOriginalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The song as it is stored. Versions never change it.'**
+  String get versionOriginalHint;
+
+  /// No description provided for @versionPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for me'**
+  String get versionPersonal;
+
+  /// No description provided for @versionDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Group default'**
+  String get versionDefault;
+
+  /// No description provided for @versionMakeDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Make the group default'**
+  String get versionMakeDefault;
+
+  /// No description provided for @versionClearDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'No default (play the original)'**
+  String get versionClearDefault;
+
+  /// No description provided for @versionEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit version'**
+  String get versionEdit;
+
+  /// No description provided for @versionCopyOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as my own version'**
+  String get versionCopyOwn;
+
+  /// No description provided for @versionCopyTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy to {group}'**
+  String versionCopyTo(String group);
+
+  /// No description provided for @versionCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied.'**
+  String get versionCopied;
+
+  /// No description provided for @versionCopyName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (copy)'**
+  String versionCopyName(String name);
+
+  /// No description provided for @versionDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Version deleted.'**
+  String get versionDeleted;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @versionPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Who may edit?'**
+  String get versionPolicy;
+
+  /// No description provided for @versionPolicyLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get versionPolicyLocked;
+
+  /// No description provided for @versionPolicyLockedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody. Leaders have to unlock it first.'**
+  String get versionPolicyLockedHint;
+
+  /// No description provided for @versionPolicyLeaders.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaders only'**
+  String get versionPolicyLeaders;
+
+  /// No description provided for @versionPolicyLeadersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Group leaders and admins.'**
+  String get versionPolicyLeadersHint;
+
+  /// No description provided for @versionPolicyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get versionPolicyAll;
+
+  /// No description provided for @versionPolicyAllHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every member of the group.'**
+  String get versionPolicyAllHint;
+
+  /// No description provided for @versionReadOnlyLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This version is locked. You can copy it as your own.'**
+  String get versionReadOnlyLocked;
+
+  /// No description provided for @versionReadOnlyLeaders.
+  ///
+  /// In en, this message translates to:
+  /// **'Only leaders change this version. You can copy it as your own.'**
+  String get versionReadOnlyLeaders;
+
+  /// No description provided for @versionKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Key'**
+  String get versionKey;
+
+  /// No description provided for @versionKeyFromSong.
+  ///
+  /// In en, this message translates to:
+  /// **'as the song'**
+  String get versionKeyFromSong;
+
+  /// No description provided for @versionTempo.
+  ///
+  /// In en, this message translates to:
+  /// **'Tempo (BPM)'**
+  String get versionTempo;
+
+  /// No description provided for @versionTimeSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Time signature'**
+  String get versionTimeSignature;
+
+  /// No description provided for @versionStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rhythm / style'**
+  String get versionStyle;
+
+  /// No description provided for @versionStyleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. swing, half-time'**
+  String get versionStyleHint;
+
+  /// No description provided for @versionNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get versionNotes;
+
+  /// No description provided for @versionEmptyMeansSong.
+  ///
+  /// In en, this message translates to:
+  /// **'Whatever is empty comes from the song.'**
+  String get versionEmptyMeansSong;
+
+  /// No description provided for @versionOwnText.
+  ///
+  /// In en, this message translates to:
+  /// **'Own text'**
+  String get versionOwnText;
+
+  /// No description provided for @versionOwnTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only needed when words or chords really differ.'**
+  String get versionOwnTextHint;
+
+  /// No description provided for @versionOwnTextRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the song\'s text?'**
+  String get versionOwnTextRemove;
+
+  /// No description provided for @versionOwnTextRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The own text of this version is removed.'**
+  String get versionOwnTextRemoveBody;
+
+  /// No description provided for @versionOwnNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'This version has its own notes.'**
+  String get versionOwnNotes;
+
+  /// No description provided for @versionOwnNotesRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the song\'s notes'**
+  String get versionOwnNotesRemove;
+
+  /// No description provided for @sequenceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order of parts'**
+  String get sequenceTitle;
+
+  /// No description provided for @sequenceAsWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'as written'**
+  String get sequenceAsWritten;
+
+  /// No description provided for @sequenceAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add part'**
+  String get sequenceAdd;
+
+  /// No description provided for @sequenceReset.
+  ///
+  /// In en, this message translates to:
+  /// **'As written'**
+  String get sequenceReset;
+
+  /// No description provided for @sequenceArrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the order'**
+  String get sequenceArrange;
+
+  /// No description provided for @sequenceRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}×'**
+  String sequenceRepeat(int count);
+
+  /// No description provided for @sequenceBars.
+  ///
+  /// In en, this message translates to:
+  /// **'Bars {from}–{to}'**
+  String sequenceBars(int from, int to);
+
+  /// No description provided for @sequenceBarsFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'from bar'**
+  String get sequenceBarsFrom;
+
+  /// No description provided for @sequenceBarsTo.
+  ///
+  /// In en, this message translates to:
+  /// **'to bar'**
+  String get sequenceBarsTo;
+
+  /// No description provided for @sequenceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the part'**
+  String get sequenceLabel;
+
+  /// No description provided for @sequenceMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More often'**
+  String get sequenceMore;
+
+  /// No description provided for @sequenceLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Less often'**
+  String get sequenceLess;
+
+  /// No description provided for @sequenceRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get sequenceRemove;
+
+  /// No description provided for @sequenceWholeSong.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole song'**
+  String get sequenceWholeSong;
+
+  /// No description provided for @sequenceOutdated.
+  ///
+  /// In en, this message translates to:
+  /// **'The text or the notes were replaced since this order was made, so it is not applied. Please check it.'**
+  String get sequenceOutdated;
+
+  /// No description provided for @sequenceConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The order is still right'**
+  String get sequenceConfirm;
+
+  /// No description provided for @songEditOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit original'**
+  String get songEditOriginal;
+
+  /// No description provided for @notationEditCreatesVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'The original notes stay as they are. Your change is saved as your own version.'**
+  String get notationEditCreatesVersion;
+
+  /// No description provided for @notationEditedVersionName.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited notes'**
+  String get notationEditedVersionName;
+
+  /// No description provided for @attachmentShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get attachmentShare;
+
+  /// No description provided for @attachmentKindScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Original notes'**
+  String get attachmentKindScore;
+
+  /// No description provided for @songExportOriginalScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Share original notes'**
+  String get songExportOriginalScore;
+
+  /// No description provided for @songReplaceScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace original notes'**
+  String get songReplaceScore;
+
+  /// No description provided for @songReplaceScoreDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes replaced.'**
+  String get songReplaceScoreDone;
+
+  /// No description provided for @songShowsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version: {name}'**
+  String songShowsVersion(String name);
+
+  /// No description provided for @syncNeedsDecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your decision'**
+  String get syncNeedsDecision;
 }
 
 class _AppLocalizationsDelegate

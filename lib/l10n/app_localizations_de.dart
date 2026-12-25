@@ -165,7 +165,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get songTabScore => 'Noten';
 
   @override
-  String get songTabVersions => 'Versionen';
+  String get songTabVersions => 'Fassungen';
 
   @override
   String get songTabAttachments => 'Dateien';
@@ -523,22 +523,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get songNoSheet => 'Noch kein Text und keine Akkorde.';
 
   @override
-  String get versionsTitle => 'Versionen';
+  String get versionsTitle => 'Fassungen';
 
   @override
-  String get versionNew => 'Neue Version';
+  String get versionNew => 'Neue Fassung';
 
   @override
-  String get versionName => 'Versionsname';
+  String get versionName => 'Name der Fassung';
 
   @override
-  String get versionActive => 'Aktiv';
+  String get versionActive => 'Wird gezeigt';
 
   @override
-  String get versionMakeActive => 'Aktiv setzen';
+  String get versionMakeActive => 'Zeigen';
 
   @override
-  String get versionsEmpty => 'Es existiert nur die Originalversion.';
+  String get versionsEmpty => 'Bisher gibt es nur das Original.';
 
   @override
   String get versionExamples => 'z.B. Akustik, Chor, Weihnachten';
@@ -2109,4 +2109,208 @@ class AppLocalizationsDe extends AppLocalizations {
   String pollTally(int yes, int maybe, int no) {
     return '$yes Ja · $maybe Vielleicht · $no Nein';
   }
+
+  @override
+  String get versionOriginal => 'Original';
+
+  @override
+  String get versionOriginalHint =>
+      'So, wie das Stück gespeichert ist. Fassungen ändern es nie.';
+
+  @override
+  String get versionPersonal => 'Nur für mich';
+
+  @override
+  String get versionDefault => 'Standard der Gruppe';
+
+  @override
+  String get versionMakeDefault => 'Als Standard der Gruppe wählen';
+
+  @override
+  String get versionClearDefault => 'Kein Standard (Original spielen)';
+
+  @override
+  String get versionEdit => 'Fassung bearbeiten';
+
+  @override
+  String get versionCopyOwn => 'Als eigene Fassung kopieren';
+
+  @override
+  String versionCopyTo(String group) {
+    return 'In $group kopieren';
+  }
+
+  @override
+  String get versionCopied => 'Kopiert.';
+
+  @override
+  String versionCopyName(String name) {
+    return '$name (Kopie)';
+  }
+
+  @override
+  String get versionDeleted => 'Fassung gelöscht.';
+
+  @override
+  String get undo => 'Rückgängig';
+
+  @override
+  String get versionPolicy => 'Wer darf ändern?';
+
+  @override
+  String get versionPolicyLocked => 'Fest';
+
+  @override
+  String get versionPolicyLockedHint =>
+      'Niemand. Auch die Leitung muss erst entsperren.';
+
+  @override
+  String get versionPolicyLeaders => 'Nur Leitung';
+
+  @override
+  String get versionPolicyLeadersHint => 'Gruppenleitung und Admins.';
+
+  @override
+  String get versionPolicyAll => 'Alle';
+
+  @override
+  String get versionPolicyAllHint => 'Jedes Mitglied der Gruppe.';
+
+  @override
+  String get versionReadOnlyLocked =>
+      'Diese Fassung ist fest. Du kannst sie als eigene Fassung kopieren.';
+
+  @override
+  String get versionReadOnlyLeaders =>
+      'Diese Fassung ändert nur die Leitung. Du kannst sie als eigene Fassung kopieren.';
+
+  @override
+  String get versionKey => 'Tonart';
+
+  @override
+  String get versionKeyFromSong => 'wie das Stück';
+
+  @override
+  String get versionTempo => 'Tempo (BPM)';
+
+  @override
+  String get versionTimeSignature => 'Taktart';
+
+  @override
+  String get versionStyle => 'Rhythmus / Stil';
+
+  @override
+  String get versionStyleHint => 'z. B. Swing, Halftime';
+
+  @override
+  String get versionNotes => 'Hinweise';
+
+  @override
+  String get versionEmptyMeansSong => 'Was leer bleibt, kommt vom Stück.';
+
+  @override
+  String get versionOwnText => 'Eigener Text';
+
+  @override
+  String get versionOwnTextHint =>
+      'Nur nötig, wenn Text oder Akkorde wirklich anders sind.';
+
+  @override
+  String get versionOwnTextRemove => 'Text des Stücks verwenden?';
+
+  @override
+  String get versionOwnTextRemoveBody =>
+      'Der eigene Text dieser Fassung wird entfernt.';
+
+  @override
+  String get versionOwnNotes => 'Diese Fassung hat eigene Noten.';
+
+  @override
+  String get versionOwnNotesRemove => 'Noten des Stücks verwenden';
+
+  @override
+  String get sequenceTitle => 'Ablauf';
+
+  @override
+  String get sequenceAsWritten => 'wie notiert';
+
+  @override
+  String get sequenceAdd => 'Passage hinzufügen';
+
+  @override
+  String get sequenceReset => 'Wie notiert';
+
+  @override
+  String get sequenceArrange => 'Ablauf festlegen';
+
+  @override
+  String sequenceRepeat(int count) {
+    return '$count×';
+  }
+
+  @override
+  String sequenceBars(int from, int to) {
+    return 'Takte $from–$to';
+  }
+
+  @override
+  String get sequenceBarsFrom => 'von Takt';
+
+  @override
+  String get sequenceBarsTo => 'bis Takt';
+
+  @override
+  String get sequenceLabel => 'Name der Passage';
+
+  @override
+  String get sequenceMore => 'Öfter';
+
+  @override
+  String get sequenceLess => 'Seltener';
+
+  @override
+  String get sequenceRemove => 'Entfernen';
+
+  @override
+  String get sequenceWholeSong => 'Ganzes Stück';
+
+  @override
+  String get sequenceOutdated =>
+      'Text oder Noten wurden ersetzt, seit dieser Ablauf entstand. Er wird deshalb nicht angewendet – bitte prüfen.';
+
+  @override
+  String get sequenceConfirm => 'Ablauf stimmt noch';
+
+  @override
+  String get songEditOriginal => 'Original bearbeiten';
+
+  @override
+  String get notationEditCreatesVersion =>
+      'Die Originalnoten bleiben unverändert. Deine Änderung wird als eigene Fassung gespeichert.';
+
+  @override
+  String get notationEditedVersionName => 'Bearbeitete Noten';
+
+  @override
+  String get attachmentShare => 'Teilen';
+
+  @override
+  String get attachmentKindScore => 'Originalnoten';
+
+  @override
+  String get songExportOriginalScore => 'Originalnoten teilen';
+
+  @override
+  String get songReplaceScore => 'Originalnoten ersetzen';
+
+  @override
+  String get songReplaceScoreDone => 'Noten ersetzt.';
+
+  @override
+  String songShowsVersion(String name) {
+    return 'Fassung: $name';
+  }
+
+  @override
+  String get syncNeedsDecision => 'Bitte prüfen';
 }

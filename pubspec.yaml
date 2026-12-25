@@ -21,8 +21,8 @@ dependencies:
   drift: ^2.0.0
   sqlite3_flutter_libs: ^0.6.0+eol
 
-  # Sync backend
-  supabase_flutter: ^2.12.2
+  # Sync with the own server ("Zentrale", PocketBase)
+  pocketbase: ^0.24.0
 
   # Storage / files / preferences
   shared_preferences: ^2.2.3
@@ -121,7 +121,7 @@ dependencies:
   talker_flutter: ^5.1.16             # structured logging + in-app log viewer
   sentry_flutter: ^8.14.2             # crash / performance monitoring (opt-in)
 
-  # Codegen models (AI / Supabase JSON payloads)
+  # Codegen models (AI JSON payloads)
   freezed_annotation: ^3.1.0
   json_annotation: ^4.12.0
 

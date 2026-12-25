@@ -1,9 +1,4 @@
-import 'dart:io';
-
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
-
+import 'package:songsetcentral/core/files/share_file.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/library_backup.dart';
 
@@ -28,10 +23,10 @@ SongBackup songToBackup(Song s) => SongBackup(
 /// Writes the whole library to a temp JSON file and opens the share sheet.
 Future<void> shareLibraryBackup(List<Song> songs) async {
   final text = encodeLibraryBackup([for (final s in songs) songToBackup(s)]);
-  final dir = await getTemporaryDirectory();
-  final file = File(p.join(dir.path, 'songsetcentral-backup.json'));
-  await file.writeAsString(text);
-  await SharePlus.instance.share(
-    ShareParams(files: [XFile(file.path)], subject: 'SongSetCentral backup'),
+  await shareText(
+    text,
+    name: 'songsetcentral-backup.json',
+    mimeType: 'application/json',
+    subject: 'SongSetCentral backup',
   );
 }

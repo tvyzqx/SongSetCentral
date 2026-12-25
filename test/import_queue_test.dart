@@ -93,7 +93,7 @@ void main() {
     expect(songs, hasLength(4));
     expect(songs.map((s) => s.title), containsAll(['Mein Lied', 'Noten', 'Spät']));
     final attachments = await db.select(db.songAttachments).get();
-    expect({for (final a in attachments) a.kind}, {'score', 'pdf'});
+    expect({for (final a in attachments) a.kind}, {'score', 'chordpro', 'pdf'});
     final a = attachments.singleWhere((a) => a.kind == 'pdf');
     expect(await files.read(a.fileKey!), pdf);
     expect(a.songId, songs.singleWhere((s) => s.title == 'Noten').id);

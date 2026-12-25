@@ -3,7 +3,7 @@ import 'package:drift/drift.dart';
 import 'sync_columns.dart';
 
 /// A gig, concert, service or other date in a workspace calendar.
-class Events extends Table with SyncColumns {
+class Events extends Table with SyncColumns, RemoteColumns {
   TextColumn get id => text()();
   TextColumn get workspaceId => text()();
   TextColumn get title => text()();
@@ -27,13 +27,16 @@ class Events extends Table with SyncColumns {
   Set<Column> get primaryKey => {id};
 }
 
-class EventRsvps extends Table with SyncColumns {
+class EventRsvps extends Table with SyncColumns, RemoteColumns {
   TextColumn get id => text()();
   TextColumn get eventId => text()();
   @override
   TextColumn get userId => text()();
   TextColumn get status =>
       text().withDefault(const Constant('maybe'))(); // yes|maybe|no
+
+  /// Who it is, as the server says; null = the person on this device.
+  TextColumn get userName => text().nullable()();
   TextColumn get note => text().nullable()();
 
   @override
@@ -51,6 +54,9 @@ class Setlists extends Table with SyncColumns, RemoteColumns {
 
   /// Out of the lists, for the whole group; part of the set on the server.
   BoolColumn get archived => boolean().withDefault(const Constant(false))();
+
+  /// Not played itself, but copied for new sets. Only on this device.
+  BoolColumn get template => boolean().withDefault(const Constant(false))();
 
   /// On top of the lists, for the person on this device only.
   BoolColumn get pinned => boolean().withDefault(const Constant(false))();

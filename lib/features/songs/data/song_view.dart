@@ -8,6 +8,8 @@ library;
 
 import 'dart:convert';
 
+import 'package:songsetcentral/core/music/musicxml_writer.dart' show ScoreLayer;
+
 /// The lens a score/part is read through.
 enum NotationLens {
   staff,
@@ -28,22 +30,33 @@ enum NotationLens {
   String get token => name;
 }
 
+Set<ScoreLayer>? _layers(Object? json) {
+  if (json is! List) return null;
+  final set = {
+    for (final n in json) ?ScoreLayer.values.asNameMap()['$n'],
+  };
+  return set.isEmpty ? null : set;
+}
+
 /// A saved, named selection of visible parts + a lens (a "context").
 class SongViewPreset {
   const SongViewPreset({
     required this.name,
     required this.partIds,
     this.lens = NotationLens.staff,
+    this.layers,
   });
 
   final String name;
   final Set<String> partIds;
   final NotationLens lens;
+  final Set<ScoreLayer>? layers;
 
   Map<String, Object?> toJson() => {
         'name': name,
         'partIds': partIds.toList(),
         'lens': lens.token,
+        if (layers != null) 'layers': [for (final l in layers!) l.name],
       };
 
   factory SongViewPreset.fromJson(Map<String, Object?> json) => SongViewPreset(
@@ -53,6 +66,7 @@ class SongViewPreset {
             if (id != null) id.toString(),
         },
         lens: NotationLens.parse(json['lens']),
+        layers: _layers(json['layers']),
       );
 }
 
@@ -64,13 +78,24 @@ class SongView {
     this.visiblePartIds,
     this.lens = NotationLens.staff,
     this.presets = const [],
+    this.layers,
+    this.capo = 0,
   });
 
   final Set<String>? visiblePartIds;
   final NotationLens lens;
   final List<SongViewPreset> presets;
 
+  /// What is shown of this song; null = as the person reads in its group.
+  final Set<ScoreLayer>? layers;
+
+  /// Chords are shown as gripped with a capo at this fret.
+  final int capo;
+
   SongView copyWith({
+    Set<ScoreLayer>? layers,
+    bool clearLayers = false,
+    int? capo,
     Set<String>? visiblePartIds,
     bool clearVisible = false,
     NotationLens? lens,
@@ -80,6 +105,8 @@ class SongView {
       visiblePartIds: clearVisible ? null : (visiblePartIds ?? this.visiblePartIds),
       lens: lens ?? this.lens,
       presets: presets ?? this.presets,
+      layers: clearLayers ? null : layers ?? this.layers,
+      capo: capo ?? this.capo,
     );
   }
 
@@ -107,6 +134,8 @@ class SongView {
         'lens': lens.token,
         if (presets.isNotEmpty)
           'presets': [for (final p in presets) p.toJson()],
+        if (layers != null) 'layers': [for (final l in layers!) l.name],
+        if (capo != 0) 'capo': capo,
       };
 
   factory SongView.fromJson(Map<String, Object?> json) {
@@ -121,6 +150,8 @@ class SongView {
         for (final p in (json['presets'] as List? ?? const []))
           if (p is Map) SongViewPreset.fromJson(p.cast<String, Object?>()),
       ],
+      layers: _layers(json['layers']),
+      capo: (json['capo'] as num?)?.toInt().clamp(0, 11) ?? 0,
     );
   }
 

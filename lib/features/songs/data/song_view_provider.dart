@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:songsetcentral/core/music/musicxml_writer.dart' show ScoreLayer;
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/features/songs/data/song_view.dart';
 
@@ -49,17 +50,33 @@ class SongViewNotifier extends AsyncNotifier<SongView> {
         visiblePartIds: preset.partIds.isEmpty ? null : preset.partIds,
         clearVisible: preset.partIds.isEmpty,
         lens: preset.lens,
+        layers: preset.layers,
       ));
+
+  /// What is shown; null = as the person reads in the group.
+  Future<void> setLayers(Set<ScoreLayer>? layers) => _save(_current.copyWith(
+        layers: layers,
+        clearLayers: layers == null || layers.isEmpty,
+      ));
+
+  Future<void> setCapo(int fret) =>
+      _save(_current.copyWith(capo: fret.clamp(0, 11)));
 
   /// Saves the current effective visibility + lens as a named preset (replacing
   /// any existing preset of the same name).
-  Future<void> savePreset(String name, Set<String> visible) {
+  Future<void> savePreset(String name, Set<String> visible,
+      {Set<ScoreLayer>? layers}) {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return Future.value();
     final presets = [
       for (final p in _current.presets)
         if (p.name.toLowerCase() != trimmed.toLowerCase()) p,
-      SongViewPreset(name: trimmed, partIds: visible, lens: _current.lens),
+      SongViewPreset(
+        name: trimmed,
+        partIds: visible,
+        lens: _current.lens,
+        layers: layers,
+      ),
     ];
     return _save(_current.copyWith(presets: presets));
   }

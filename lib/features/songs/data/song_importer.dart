@@ -79,7 +79,12 @@ class SongImporter {
     if (content.trim().isEmpty) {
       throw const ImportException(ImportProblem.empty);
     }
-    return _songs.importChordPro(content: content, fallbackTitle: file.stem);
+    final id = await _songs.importChordPro(
+        content: content, fallbackTitle: file.stem);
+    // The file as it was, also after the text was edited or joined with notes.
+    await _songs.addFile(id,
+        kind: 'chordpro', title: file.name, bytes: file.bytes);
+    return id;
   }
 
   /// Preferably with all notes; a MusicXML lead sheet the score importer

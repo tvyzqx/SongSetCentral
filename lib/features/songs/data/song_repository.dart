@@ -403,6 +403,41 @@ class SongRepository {
         );
   }
 
+  /// Stores [bytes] as a file of the song.
+  Future<void> addFile(
+    String songId, {
+    required String kind,
+    required String? title,
+    required Uint8List? bytes,
+    String? remoteUrl,
+  }) async {
+    final song = await getSong(songId);
+    String? key;
+    if (bytes != null) {
+      key = FileStore.newKey(
+          song?.serverId ?? FileStore.localSpace, title ?? 'datei');
+      await _files.write(key, bytes);
+    }
+    await addAttachment(
+      songId: songId,
+      kind: kind,
+      title: title,
+      fileKey: key,
+      sha256: bytes == null ? null : sha256Hex(bytes),
+      sizeBytes: bytes?.length,
+      remoteUrl: remoteUrl,
+    );
+  }
+
+  /// After notes came to a song of a server: says which file they were made
+  /// from, or makes one when they were only written in the app.
+  Future<void> keepOriginal(String songId, SongScore score) async {
+    final file = await originalScore(songId);
+    if (file?.sha256 == null) return keepScoreAsFile(songId, score);
+    await (_db.update(_db.songs)..where((t) => t.id.equals(songId)))
+        .write(SongsCompanion(scoreSource: Value(file!.sha256)));
+  }
+
   /// Assigns an attachment to a choir voice (or clears it with null). A content
   /// edit, so it marks the row dirty for sync.
   Future<void> setAttachmentVoice(String id, String? voiceId) async {

@@ -2,7 +2,7 @@ import 'package:drift/drift.dart';
 
 import 'sync_columns.dart';
 
-class Rehearsals extends Table with SyncColumns {
+class Rehearsals extends Table with SyncColumns, RemoteColumns {
   TextColumn get id => text()();
   TextColumn get workspaceId => text()();
   TextColumn get eventId => text().nullable()();
@@ -33,22 +33,28 @@ class WorkspaceTasks extends Table with SyncColumns {
   Set<Column> get primaryKey => {id};
 }
 
-class AvailabilityPolls extends Table with SyncColumns {
+class AvailabilityPolls extends Table with SyncColumns, RemoteColumns {
   TextColumn get id => text()();
   TextColumn get workspaceId => text()();
   TextColumn get title => text()();
   TextColumn get optionsJson => text()(); // JSON array of candidate datetimes
 
+  /// Nobody can answer any more.
+  BoolColumn get closed => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
 
-class AvailabilityResponses extends Table with SyncColumns {
+class AvailabilityResponses extends Table with SyncColumns, RemoteColumns {
   TextColumn get id => text()();
   TextColumn get pollId => text()();
   @override
   TextColumn get userId => text()();
   TextColumn get answersJson => text()(); // JSON: optionId -> yes|maybe|no
+
+  /// Who answered, as the server says; null = the person on this device.
+  TextColumn get userName => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

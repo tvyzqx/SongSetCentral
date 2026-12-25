@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:songsetcentral/core/music/voice_match.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/songs/data/reading_profile.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
-import 'package:songsetcentral/features/songs/data/version_providers.dart';
 
 /// What the person sings and plays in each group. Never leaves the device.
 class MyVoiceRepository {
@@ -68,13 +68,8 @@ class MyPart {
 /// piece). Null when nothing is set or there are no notes.
 final myPartProvider = Provider.family<MyPart?, String>((ref, songId) {
   final score = ref.watch(songScoreProvider(songId)).value;
-  final song = ref.watch(originalSongProvider(songId)).value;
-  if (score == null || song == null || score.parts.isEmpty) return null;
-  final groups = ref.watch(songGroupsProvider(song)).value ?? const [];
-  final open = ref.watch(currentGroupProvider);
-  final group = groups.any((g) => g.id == open)
-      ? open!
-      : groups.where((g) => g.myRole != null).firstOrNull?.id ?? personalSongs;
+  if (score == null || score.parts.isEmpty) return null;
+  final group = ref.watch(songOpenGroupProvider(songId));
   final voices = ref.watch(myVoicesProvider(group)).value ?? const [];
   if (voices.isEmpty) return null;
   final labels = [for (final p in score.parts) PartLabel.of(p)];

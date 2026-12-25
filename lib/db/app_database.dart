@@ -4,6 +4,7 @@ import 'connection/connection.dart';
 import 'tables/chat.dart';
 import 'tables/events.dart';
 import 'tables/ink.dart';
+import 'tables/merges.dart';
 import 'tables/practice.dart';
 import 'tables/rehearsals.dart';
 import 'tables/songs.dart';
@@ -23,6 +24,7 @@ part 'app_database.g.dart';
     SongParts,
     SongComments,
     SongShares,
+    SongMerges,
     Tags,
     SongTags,
     // Collaboration
@@ -58,13 +60,14 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? openConnection());
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
           await m.createAll();
-          await _createIndexes();
+          await _createIndexes(_remote4);
+          await _createIndexes(_remote7);
         },
         onUpgrade: (m, from, to) async {
           // v2: choir voices gained `parentId` (divisi: Bass 1 / Bass 2 grouped
@@ -97,6 +100,7 @@ class AppDatabase extends _$AppDatabase {
           }
           // v6: pen marks on PDF pages and notes.
           if (from <= 5) await m.createTable(inkLayers);
+          if (from <= 6) await _upgradeTo7(m, inkNew: from <= 5);
         },
       );
 
@@ -149,15 +153,83 @@ class AppDatabase extends _$AppDatabase {
       sl.syncError, sl.gigDate, sl.venue,
     ]);
     await add(setlistItems, [setlistItems.songRemoteId, setlistItems.extraJson]);
-    await _createIndexes();
+    await _createIndexes(_remote4);
   }
 
-  /// A record of a server exists once on the device.
-  Future<void> _createIndexes() async {
-    for (final table in [
-      'organizations', 'workspaces', 'workspace_members', 'songs',
-      'song_versions', 'song_attachments', 'song_shares', 'setlists',
+  /// v7: joined songs; dates, rehearsals and polls of a group on the server;
+  /// pen marks between the own devices; sets as templates.
+  Future<void> _upgradeTo7(Migrator m, {required bool inkNew}) async {
+    await m.createTable(songMerges);
+    for (final (table, columns) in <(TableInfo, List<GeneratedColumn>)>[
+      (
+        events,
+        [
+          events.serverId, events.remoteId, events.revision, events.baseJson,
+          events.conflictJson, events.syncError, //
+        ]
+      ),
+      (
+        eventRsvps,
+        [
+          eventRsvps.serverId, eventRsvps.remoteId, eventRsvps.revision,
+          eventRsvps.baseJson, eventRsvps.conflictJson, eventRsvps.syncError, //
+          eventRsvps.userName,
+        ]
+      ),
+      (
+        rehearsals,
+        [
+          rehearsals.serverId, rehearsals.remoteId, rehearsals.revision,
+          rehearsals.baseJson, rehearsals.conflictJson, rehearsals.syncError, //
+        ]
+      ),
+      (
+        availabilityPolls,
+        [
+          availabilityPolls.serverId, availabilityPolls.remoteId,
+          availabilityPolls.revision, availabilityPolls.baseJson,
+          availabilityPolls.conflictJson, availabilityPolls.syncError,
+          availabilityPolls.closed, //
+        ]
+      ),
+      (
+        availabilityResponses,
+        [
+          availabilityResponses.serverId, availabilityResponses.remoteId,
+          availabilityResponses.revision, availabilityResponses.baseJson,
+          availabilityResponses.conflictJson, availabilityResponses.syncError,
+          availabilityResponses.userName, //
+        ]
+      ),
+      (setlists, [setlists.template]),
+      if (!inkNew)
+        (
+          inkLayers,
+          [
+            inkLayers.serverId, inkLayers.remoteId, inkLayers.revision,
+            inkLayers.dirty, inkLayers.baseJson, //
+          ]
+        ),
     ]) {
+      for (final c in columns) {
+        await m.addColumn(table, c);
+      }
+    }
+    await _createIndexes(_remote7);
+  }
+
+  static const _remote4 = [
+    'organizations', 'workspaces', 'workspace_members', 'songs',
+    'song_versions', 'song_attachments', 'song_shares', 'setlists', //
+  ];
+  static const _remote7 = [
+    'events', 'event_rsvps', 'rehearsals', 'availability_polls',
+    'availability_responses', 'ink_layers', //
+  ];
+
+  /// A record of a server exists once on the device.
+  Future<void> _createIndexes(List<String> tables) async {
+    for (final table in tables) {
       await customStatement(
         'CREATE UNIQUE INDEX IF NOT EXISTS idx_${table}_remote '
         'ON $table (server_id, remote_id) WHERE server_id IS NOT NULL',

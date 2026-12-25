@@ -10094,6 +10094,527 @@ class SongSharesCompanion extends UpdateCompanion<SongShare> {
   }
 }
 
+class $SongMergesTable extends SongMerges
+    with TableInfo<$SongMergesTable, SongMerge> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SongMergesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _songIdMeta = const VerificationMeta('songId');
+  @override
+  late final GeneratedColumn<String> songId = GeneratedColumn<String>(
+    'song_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionIdMeta = const VerificationMeta(
+    'versionId',
+  );
+  @override
+  late final GeneratedColumn<String> versionId = GeneratedColumn<String>(
+    'version_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _stateMeta = const VerificationMeta('state');
+  @override
+  late final GeneratedColumn<String> state = GeneratedColumn<String>(
+    'state',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _marksJsonMeta = const VerificationMeta(
+    'marksJson',
+  );
+  @override
+  late final GeneratedColumn<String> marksJson = GeneratedColumn<String>(
+    'marks_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _shiftMeta = const VerificationMeta('shift');
+  @override
+  late final GeneratedColumn<int> shift = GeneratedColumn<int>(
+    'shift',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _undoJsonMeta = const VerificationMeta(
+    'undoJson',
+  );
+  @override
+  late final GeneratedColumn<String> undoJson = GeneratedColumn<String>(
+    'undo_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    songId,
+    versionId,
+    state,
+    marksJson,
+    shift,
+    undoJson,
+    source,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'song_merges';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SongMerge> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('song_id')) {
+      context.handle(
+        _songIdMeta,
+        songId.isAcceptableOrUnknown(data['song_id']!, _songIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_songIdMeta);
+    }
+    if (data.containsKey('version_id')) {
+      context.handle(
+        _versionIdMeta,
+        versionId.isAcceptableOrUnknown(data['version_id']!, _versionIdMeta),
+      );
+    }
+    if (data.containsKey('state')) {
+      context.handle(
+        _stateMeta,
+        state.isAcceptableOrUnknown(data['state']!, _stateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stateMeta);
+    }
+    if (data.containsKey('marks_json')) {
+      context.handle(
+        _marksJsonMeta,
+        marksJson.isAcceptableOrUnknown(data['marks_json']!, _marksJsonMeta),
+      );
+    }
+    if (data.containsKey('shift')) {
+      context.handle(
+        _shiftMeta,
+        shift.isAcceptableOrUnknown(data['shift']!, _shiftMeta),
+      );
+    }
+    if (data.containsKey('undo_json')) {
+      context.handle(
+        _undoJsonMeta,
+        undoJson.isAcceptableOrUnknown(data['undo_json']!, _undoJsonMeta),
+      );
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {songId};
+  @override
+  SongMerge map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SongMerge(
+      songId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}song_id'],
+      )!,
+      versionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}version_id'],
+      ),
+      state: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}state'],
+      )!,
+      marksJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}marks_json'],
+      )!,
+      shift: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}shift'],
+      )!,
+      undoJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}undo_json'],
+      ),
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SongMergesTable createAlias(String alias) {
+    return $SongMergesTable(attachedDatabase, alias);
+  }
+}
+
+class SongMerge extends DataClass implements Insertable<SongMerge> {
+  final String songId;
+
+  /// The [SongVersions] row that holds the joined notes; null = not joined
+  /// (yet), see [state].
+  final String? versionId;
+
+  /// ready = nothing to look at; review = [marksJson] lists places; failed =
+  /// text and notes do not fit.
+  final String state;
+  final String marksJson;
+
+  /// By how many semitones the chords of the text were moved to the notes.
+  final int shift;
+
+  /// What the song was before, to take it apart again; null = it always was
+  /// one song.
+  final String? undoJson;
+
+  /// Checksum of text and notes it was made from.
+  final String? source;
+  final DateTime updatedAt;
+  const SongMerge({
+    required this.songId,
+    this.versionId,
+    required this.state,
+    required this.marksJson,
+    required this.shift,
+    this.undoJson,
+    this.source,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['song_id'] = Variable<String>(songId);
+    if (!nullToAbsent || versionId != null) {
+      map['version_id'] = Variable<String>(versionId);
+    }
+    map['state'] = Variable<String>(state);
+    map['marks_json'] = Variable<String>(marksJson);
+    map['shift'] = Variable<int>(shift);
+    if (!nullToAbsent || undoJson != null) {
+      map['undo_json'] = Variable<String>(undoJson);
+    }
+    if (!nullToAbsent || source != null) {
+      map['source'] = Variable<String>(source);
+    }
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  SongMergesCompanion toCompanion(bool nullToAbsent) {
+    return SongMergesCompanion(
+      songId: Value(songId),
+      versionId: versionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(versionId),
+      state: Value(state),
+      marksJson: Value(marksJson),
+      shift: Value(shift),
+      undoJson: undoJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(undoJson),
+      source: source == null && nullToAbsent
+          ? const Value.absent()
+          : Value(source),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory SongMerge.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SongMerge(
+      songId: serializer.fromJson<String>(json['songId']),
+      versionId: serializer.fromJson<String?>(json['versionId']),
+      state: serializer.fromJson<String>(json['state']),
+      marksJson: serializer.fromJson<String>(json['marksJson']),
+      shift: serializer.fromJson<int>(json['shift']),
+      undoJson: serializer.fromJson<String?>(json['undoJson']),
+      source: serializer.fromJson<String?>(json['source']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'songId': serializer.toJson<String>(songId),
+      'versionId': serializer.toJson<String?>(versionId),
+      'state': serializer.toJson<String>(state),
+      'marksJson': serializer.toJson<String>(marksJson),
+      'shift': serializer.toJson<int>(shift),
+      'undoJson': serializer.toJson<String?>(undoJson),
+      'source': serializer.toJson<String?>(source),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  SongMerge copyWith({
+    String? songId,
+    Value<String?> versionId = const Value.absent(),
+    String? state,
+    String? marksJson,
+    int? shift,
+    Value<String?> undoJson = const Value.absent(),
+    Value<String?> source = const Value.absent(),
+    DateTime? updatedAt,
+  }) => SongMerge(
+    songId: songId ?? this.songId,
+    versionId: versionId.present ? versionId.value : this.versionId,
+    state: state ?? this.state,
+    marksJson: marksJson ?? this.marksJson,
+    shift: shift ?? this.shift,
+    undoJson: undoJson.present ? undoJson.value : this.undoJson,
+    source: source.present ? source.value : this.source,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  SongMerge copyWithCompanion(SongMergesCompanion data) {
+    return SongMerge(
+      songId: data.songId.present ? data.songId.value : this.songId,
+      versionId: data.versionId.present ? data.versionId.value : this.versionId,
+      state: data.state.present ? data.state.value : this.state,
+      marksJson: data.marksJson.present ? data.marksJson.value : this.marksJson,
+      shift: data.shift.present ? data.shift.value : this.shift,
+      undoJson: data.undoJson.present ? data.undoJson.value : this.undoJson,
+      source: data.source.present ? data.source.value : this.source,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SongMerge(')
+          ..write('songId: $songId, ')
+          ..write('versionId: $versionId, ')
+          ..write('state: $state, ')
+          ..write('marksJson: $marksJson, ')
+          ..write('shift: $shift, ')
+          ..write('undoJson: $undoJson, ')
+          ..write('source: $source, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    songId,
+    versionId,
+    state,
+    marksJson,
+    shift,
+    undoJson,
+    source,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SongMerge &&
+          other.songId == this.songId &&
+          other.versionId == this.versionId &&
+          other.state == this.state &&
+          other.marksJson == this.marksJson &&
+          other.shift == this.shift &&
+          other.undoJson == this.undoJson &&
+          other.source == this.source &&
+          other.updatedAt == this.updatedAt);
+}
+
+class SongMergesCompanion extends UpdateCompanion<SongMerge> {
+  final Value<String> songId;
+  final Value<String?> versionId;
+  final Value<String> state;
+  final Value<String> marksJson;
+  final Value<int> shift;
+  final Value<String?> undoJson;
+  final Value<String?> source;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const SongMergesCompanion({
+    this.songId = const Value.absent(),
+    this.versionId = const Value.absent(),
+    this.state = const Value.absent(),
+    this.marksJson = const Value.absent(),
+    this.shift = const Value.absent(),
+    this.undoJson = const Value.absent(),
+    this.source = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SongMergesCompanion.insert({
+    required String songId,
+    this.versionId = const Value.absent(),
+    required String state,
+    this.marksJson = const Value.absent(),
+    this.shift = const Value.absent(),
+    this.undoJson = const Value.absent(),
+    this.source = const Value.absent(),
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : songId = Value(songId),
+       state = Value(state),
+       updatedAt = Value(updatedAt);
+  static Insertable<SongMerge> custom({
+    Expression<String>? songId,
+    Expression<String>? versionId,
+    Expression<String>? state,
+    Expression<String>? marksJson,
+    Expression<int>? shift,
+    Expression<String>? undoJson,
+    Expression<String>? source,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (songId != null) 'song_id': songId,
+      if (versionId != null) 'version_id': versionId,
+      if (state != null) 'state': state,
+      if (marksJson != null) 'marks_json': marksJson,
+      if (shift != null) 'shift': shift,
+      if (undoJson != null) 'undo_json': undoJson,
+      if (source != null) 'source': source,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SongMergesCompanion copyWith({
+    Value<String>? songId,
+    Value<String?>? versionId,
+    Value<String>? state,
+    Value<String>? marksJson,
+    Value<int>? shift,
+    Value<String?>? undoJson,
+    Value<String?>? source,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return SongMergesCompanion(
+      songId: songId ?? this.songId,
+      versionId: versionId ?? this.versionId,
+      state: state ?? this.state,
+      marksJson: marksJson ?? this.marksJson,
+      shift: shift ?? this.shift,
+      undoJson: undoJson ?? this.undoJson,
+      source: source ?? this.source,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (songId.present) {
+      map['song_id'] = Variable<String>(songId.value);
+    }
+    if (versionId.present) {
+      map['version_id'] = Variable<String>(versionId.value);
+    }
+    if (state.present) {
+      map['state'] = Variable<String>(state.value);
+    }
+    if (marksJson.present) {
+      map['marks_json'] = Variable<String>(marksJson.value);
+    }
+    if (shift.present) {
+      map['shift'] = Variable<int>(shift.value);
+    }
+    if (undoJson.present) {
+      map['undo_json'] = Variable<String>(undoJson.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SongMergesCompanion(')
+          ..write('songId: $songId, ')
+          ..write('versionId: $versionId, ')
+          ..write('state: $state, ')
+          ..write('marksJson: $marksJson, ')
+          ..write('shift: $shift, ')
+          ..write('undoJson: $undoJson, ')
+          ..write('source: $source, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -18624,6 +19145,73 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _serverIdMeta = const VerificationMeta(
+    'serverId',
+  );
+  @override
+  late final GeneratedColumn<String> serverId = GeneratedColumn<String>(
+    'server_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _baseJsonMeta = const VerificationMeta(
+    'baseJson',
+  );
+  @override
+  late final GeneratedColumn<String> baseJson = GeneratedColumn<String>(
+    'base_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conflictJsonMeta = const VerificationMeta(
+    'conflictJson',
+  );
+  @override
+  late final GeneratedColumn<String> conflictJson = GeneratedColumn<String>(
+    'conflict_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncErrorMeta = const VerificationMeta(
+    'syncError',
+  );
+  @override
+  late final GeneratedColumn<String> syncError = GeneratedColumn<String>(
+    'sync_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -18788,6 +19376,12 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
     dirty,
     dirtyFields,
     deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
     id,
     workspaceId,
     title,
@@ -18868,6 +19462,45 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
       context.handle(
         _deletedMeta,
         deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('server_id')) {
+      context.handle(
+        _serverIdMeta,
+        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
+      );
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    }
+    if (data.containsKey('base_json')) {
+      context.handle(
+        _baseJsonMeta,
+        baseJson.isAcceptableOrUnknown(data['base_json']!, _baseJsonMeta),
+      );
+    }
+    if (data.containsKey('conflict_json')) {
+      context.handle(
+        _conflictJsonMeta,
+        conflictJson.isAcceptableOrUnknown(
+          data['conflict_json']!,
+          _conflictJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_error')) {
+      context.handle(
+        _syncErrorMeta,
+        syncError.isAcceptableOrUnknown(data['sync_error']!, _syncErrorMeta),
       );
     }
     if (data.containsKey('id')) {
@@ -19012,6 +19645,30 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
         DriftSqlType.bool,
         data['${effectivePrefix}deleted'],
       )!,
+      serverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_id'],
+      ),
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+      baseJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}base_json'],
+      ),
+      conflictJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflict_json'],
+      ),
+      syncError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_error'],
+      ),
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -19090,6 +19747,12 @@ class Event extends DataClass implements Insertable<Event> {
   final bool dirty;
   final String? dirtyFields;
   final bool deleted;
+  final String? serverId;
+  final String? remoteId;
+  final int revision;
+  final String? baseJson;
+  final String? conflictJson;
+  final String? syncError;
   final String id;
   final String workspaceId;
   final String title;
@@ -19114,6 +19777,12 @@ class Event extends DataClass implements Insertable<Event> {
     required this.dirty,
     this.dirtyFields,
     required this.deleted,
+    this.serverId,
+    this.remoteId,
+    required this.revision,
+    this.baseJson,
+    this.conflictJson,
+    this.syncError,
     required this.id,
     required this.workspaceId,
     required this.title,
@@ -19153,6 +19822,22 @@ class Event extends DataClass implements Insertable<Event> {
       map['dirty_fields'] = Variable<String>(dirtyFields);
     }
     map['deleted'] = Variable<bool>(deleted);
+    if (!nullToAbsent || serverId != null) {
+      map['server_id'] = Variable<String>(serverId);
+    }
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    map['revision'] = Variable<int>(revision);
+    if (!nullToAbsent || baseJson != null) {
+      map['base_json'] = Variable<String>(baseJson);
+    }
+    if (!nullToAbsent || conflictJson != null) {
+      map['conflict_json'] = Variable<String>(conflictJson);
+    }
+    if (!nullToAbsent || syncError != null) {
+      map['sync_error'] = Variable<String>(syncError);
+    }
     map['id'] = Variable<String>(id);
     map['workspace_id'] = Variable<String>(workspaceId);
     map['title'] = Variable<String>(title);
@@ -19213,6 +19898,22 @@ class Event extends DataClass implements Insertable<Event> {
           ? const Value.absent()
           : Value(dirtyFields),
       deleted: Value(deleted),
+      serverId: serverId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverId),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      revision: Value(revision),
+      baseJson: baseJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseJson),
+      conflictJson: conflictJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conflictJson),
+      syncError: syncError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncError),
       id: Value(id),
       workspaceId: Value(workspaceId),
       title: Value(title),
@@ -19265,6 +19966,12 @@ class Event extends DataClass implements Insertable<Event> {
       dirty: serializer.fromJson<bool>(json['dirty']),
       dirtyFields: serializer.fromJson<String?>(json['dirtyFields']),
       deleted: serializer.fromJson<bool>(json['deleted']),
+      serverId: serializer.fromJson<String?>(json['serverId']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      revision: serializer.fromJson<int>(json['revision']),
+      baseJson: serializer.fromJson<String?>(json['baseJson']),
+      conflictJson: serializer.fromJson<String?>(json['conflictJson']),
+      syncError: serializer.fromJson<String?>(json['syncError']),
       id: serializer.fromJson<String>(json['id']),
       workspaceId: serializer.fromJson<String>(json['workspaceId']),
       title: serializer.fromJson<String>(json['title']),
@@ -19294,6 +20001,12 @@ class Event extends DataClass implements Insertable<Event> {
       'dirty': serializer.toJson<bool>(dirty),
       'dirtyFields': serializer.toJson<String?>(dirtyFields),
       'deleted': serializer.toJson<bool>(deleted),
+      'serverId': serializer.toJson<String?>(serverId),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'revision': serializer.toJson<int>(revision),
+      'baseJson': serializer.toJson<String?>(baseJson),
+      'conflictJson': serializer.toJson<String?>(conflictJson),
+      'syncError': serializer.toJson<String?>(syncError),
       'id': serializer.toJson<String>(id),
       'workspaceId': serializer.toJson<String>(workspaceId),
       'title': serializer.toJson<String>(title),
@@ -19321,6 +20034,12 @@ class Event extends DataClass implements Insertable<Event> {
     bool? dirty,
     Value<String?> dirtyFields = const Value.absent(),
     bool? deleted,
+    Value<String?> serverId = const Value.absent(),
+    Value<String?> remoteId = const Value.absent(),
+    int? revision,
+    Value<String?> baseJson = const Value.absent(),
+    Value<String?> conflictJson = const Value.absent(),
+    Value<String?> syncError = const Value.absent(),
     String? id,
     String? workspaceId,
     String? title,
@@ -19347,6 +20066,12 @@ class Event extends DataClass implements Insertable<Event> {
     dirty: dirty ?? this.dirty,
     dirtyFields: dirtyFields.present ? dirtyFields.value : this.dirtyFields,
     deleted: deleted ?? this.deleted,
+    serverId: serverId.present ? serverId.value : this.serverId,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    revision: revision ?? this.revision,
+    baseJson: baseJson.present ? baseJson.value : this.baseJson,
+    conflictJson: conflictJson.present ? conflictJson.value : this.conflictJson,
+    syncError: syncError.present ? syncError.value : this.syncError,
     id: id ?? this.id,
     workspaceId: workspaceId ?? this.workspaceId,
     title: title ?? this.title,
@@ -19377,6 +20102,14 @@ class Event extends DataClass implements Insertable<Event> {
           ? data.dirtyFields.value
           : this.dirtyFields,
       deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      serverId: data.serverId.present ? data.serverId.value : this.serverId,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      baseJson: data.baseJson.present ? data.baseJson.value : this.baseJson,
+      conflictJson: data.conflictJson.present
+          ? data.conflictJson.value
+          : this.conflictJson,
+      syncError: data.syncError.present ? data.syncError.value : this.syncError,
       id: data.id.present ? data.id.value : this.id,
       workspaceId: data.workspaceId.present
           ? data.workspaceId.value
@@ -19410,6 +20143,12 @@ class Event extends DataClass implements Insertable<Event> {
           ..write('dirty: $dirty, ')
           ..write('dirtyFields: $dirtyFields, ')
           ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
           ..write('id: $id, ')
           ..write('workspaceId: $workspaceId, ')
           ..write('title: $title, ')
@@ -19439,6 +20178,12 @@ class Event extends DataClass implements Insertable<Event> {
     dirty,
     dirtyFields,
     deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
     id,
     workspaceId,
     title,
@@ -19467,6 +20212,12 @@ class Event extends DataClass implements Insertable<Event> {
           other.dirty == this.dirty &&
           other.dirtyFields == this.dirtyFields &&
           other.deleted == this.deleted &&
+          other.serverId == this.serverId &&
+          other.remoteId == this.remoteId &&
+          other.revision == this.revision &&
+          other.baseJson == this.baseJson &&
+          other.conflictJson == this.conflictJson &&
+          other.syncError == this.syncError &&
           other.id == this.id &&
           other.workspaceId == this.workspaceId &&
           other.title == this.title &&
@@ -19493,6 +20244,12 @@ class EventsCompanion extends UpdateCompanion<Event> {
   final Value<bool> dirty;
   final Value<String?> dirtyFields;
   final Value<bool> deleted;
+  final Value<String?> serverId;
+  final Value<String?> remoteId;
+  final Value<int> revision;
+  final Value<String?> baseJson;
+  final Value<String?> conflictJson;
+  final Value<String?> syncError;
   final Value<String> id;
   final Value<String> workspaceId;
   final Value<String> title;
@@ -19518,6 +20275,12 @@ class EventsCompanion extends UpdateCompanion<Event> {
     this.dirty = const Value.absent(),
     this.dirtyFields = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
     this.id = const Value.absent(),
     this.workspaceId = const Value.absent(),
     this.title = const Value.absent(),
@@ -19544,6 +20307,12 @@ class EventsCompanion extends UpdateCompanion<Event> {
     this.dirty = const Value.absent(),
     this.dirtyFields = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
     required String id,
     required String workspaceId,
     required String title,
@@ -19573,6 +20342,12 @@ class EventsCompanion extends UpdateCompanion<Event> {
     Expression<bool>? dirty,
     Expression<String>? dirtyFields,
     Expression<bool>? deleted,
+    Expression<String>? serverId,
+    Expression<String>? remoteId,
+    Expression<int>? revision,
+    Expression<String>? baseJson,
+    Expression<String>? conflictJson,
+    Expression<String>? syncError,
     Expression<String>? id,
     Expression<String>? workspaceId,
     Expression<String>? title,
@@ -19599,6 +20374,12 @@ class EventsCompanion extends UpdateCompanion<Event> {
       if (dirty != null) 'dirty': dirty,
       if (dirtyFields != null) 'dirty_fields': dirtyFields,
       if (deleted != null) 'deleted': deleted,
+      if (serverId != null) 'server_id': serverId,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (revision != null) 'revision': revision,
+      if (baseJson != null) 'base_json': baseJson,
+      if (conflictJson != null) 'conflict_json': conflictJson,
+      if (syncError != null) 'sync_error': syncError,
       if (id != null) 'id': id,
       if (workspaceId != null) 'workspace_id': workspaceId,
       if (title != null) 'title': title,
@@ -19627,6 +20408,12 @@ class EventsCompanion extends UpdateCompanion<Event> {
     Value<bool>? dirty,
     Value<String?>? dirtyFields,
     Value<bool>? deleted,
+    Value<String?>? serverId,
+    Value<String?>? remoteId,
+    Value<int>? revision,
+    Value<String?>? baseJson,
+    Value<String?>? conflictJson,
+    Value<String?>? syncError,
     Value<String>? id,
     Value<String>? workspaceId,
     Value<String>? title,
@@ -19653,6 +20440,12 @@ class EventsCompanion extends UpdateCompanion<Event> {
       dirty: dirty ?? this.dirty,
       dirtyFields: dirtyFields ?? this.dirtyFields,
       deleted: deleted ?? this.deleted,
+      serverId: serverId ?? this.serverId,
+      remoteId: remoteId ?? this.remoteId,
+      revision: revision ?? this.revision,
+      baseJson: baseJson ?? this.baseJson,
+      conflictJson: conflictJson ?? this.conflictJson,
+      syncError: syncError ?? this.syncError,
       id: id ?? this.id,
       workspaceId: workspaceId ?? this.workspaceId,
       title: title ?? this.title,
@@ -19698,6 +20491,24 @@ class EventsCompanion extends UpdateCompanion<Event> {
     }
     if (deleted.present) {
       map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (serverId.present) {
+      map['server_id'] = Variable<String>(serverId.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (baseJson.present) {
+      map['base_json'] = Variable<String>(baseJson.value);
+    }
+    if (conflictJson.present) {
+      map['conflict_json'] = Variable<String>(conflictJson.value);
+    }
+    if (syncError.present) {
+      map['sync_error'] = Variable<String>(syncError.value);
     }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
@@ -19761,6 +20572,12 @@ class EventsCompanion extends UpdateCompanion<Event> {
           ..write('dirty: $dirty, ')
           ..write('dirtyFields: $dirtyFields, ')
           ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
           ..write('id: $id, ')
           ..write('workspaceId: $workspaceId, ')
           ..write('title: $title, ')
@@ -19880,6 +20697,73 @@ class $EventRsvpsTable extends EventRsvps
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _serverIdMeta = const VerificationMeta(
+    'serverId',
+  );
+  @override
+  late final GeneratedColumn<String> serverId = GeneratedColumn<String>(
+    'server_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _baseJsonMeta = const VerificationMeta(
+    'baseJson',
+  );
+  @override
+  late final GeneratedColumn<String> baseJson = GeneratedColumn<String>(
+    'base_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conflictJsonMeta = const VerificationMeta(
+    'conflictJson',
+  );
+  @override
+  late final GeneratedColumn<String> conflictJson = GeneratedColumn<String>(
+    'conflict_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncErrorMeta = const VerificationMeta(
+    'syncError',
+  );
+  @override
+  late final GeneratedColumn<String> syncError = GeneratedColumn<String>(
+    'sync_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -19910,6 +20794,17 @@ class $EventRsvpsTable extends EventRsvps
     requiredDuringInsert: false,
     defaultValue: const Constant('maybe'),
   );
+  static const VerificationMeta _userNameMeta = const VerificationMeta(
+    'userName',
+  );
+  @override
+  late final GeneratedColumn<String> userName = GeneratedColumn<String>(
+    'user_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _noteMeta = const VerificationMeta('note');
   @override
   late final GeneratedColumn<String> note = GeneratedColumn<String>(
@@ -19929,9 +20824,16 @@ class $EventRsvpsTable extends EventRsvps
     dirty,
     dirtyFields,
     deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
     id,
     eventId,
     status,
+    userName,
     note,
   ];
   @override
@@ -20002,6 +20904,45 @@ class $EventRsvpsTable extends EventRsvps
         deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
       );
     }
+    if (data.containsKey('server_id')) {
+      context.handle(
+        _serverIdMeta,
+        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
+      );
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    }
+    if (data.containsKey('base_json')) {
+      context.handle(
+        _baseJsonMeta,
+        baseJson.isAcceptableOrUnknown(data['base_json']!, _baseJsonMeta),
+      );
+    }
+    if (data.containsKey('conflict_json')) {
+      context.handle(
+        _conflictJsonMeta,
+        conflictJson.isAcceptableOrUnknown(
+          data['conflict_json']!,
+          _conflictJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_error')) {
+      context.handle(
+        _syncErrorMeta,
+        syncError.isAcceptableOrUnknown(data['sync_error']!, _syncErrorMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -20019,6 +20960,12 @@ class $EventRsvpsTable extends EventRsvps
       context.handle(
         _statusMeta,
         status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('user_name')) {
+      context.handle(
+        _userNameMeta,
+        userName.isAcceptableOrUnknown(data['user_name']!, _userNameMeta),
       );
     }
     if (data.containsKey('note')) {
@@ -20068,6 +21015,30 @@ class $EventRsvpsTable extends EventRsvps
         DriftSqlType.bool,
         data['${effectivePrefix}deleted'],
       )!,
+      serverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_id'],
+      ),
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+      baseJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}base_json'],
+      ),
+      conflictJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflict_json'],
+      ),
+      syncError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_error'],
+      ),
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -20080,6 +21051,10 @@ class $EventRsvpsTable extends EventRsvps
         DriftSqlType.string,
         data['${effectivePrefix}status'],
       )!,
+      userName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_name'],
+      ),
       note: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}note'],
@@ -20102,9 +21077,18 @@ class EventRsvp extends DataClass implements Insertable<EventRsvp> {
   final bool dirty;
   final String? dirtyFields;
   final bool deleted;
+  final String? serverId;
+  final String? remoteId;
+  final int revision;
+  final String? baseJson;
+  final String? conflictJson;
+  final String? syncError;
   final String id;
   final String eventId;
   final String status;
+
+  /// Who it is, as the server says; null = the person on this device.
+  final String? userName;
   final String? note;
   const EventRsvp({
     this.originInstance,
@@ -20115,9 +21099,16 @@ class EventRsvp extends DataClass implements Insertable<EventRsvp> {
     required this.dirty,
     this.dirtyFields,
     required this.deleted,
+    this.serverId,
+    this.remoteId,
+    required this.revision,
+    this.baseJson,
+    this.conflictJson,
+    this.syncError,
     required this.id,
     required this.eventId,
     required this.status,
+    this.userName,
     this.note,
   });
   @override
@@ -20141,9 +21132,28 @@ class EventRsvp extends DataClass implements Insertable<EventRsvp> {
       map['dirty_fields'] = Variable<String>(dirtyFields);
     }
     map['deleted'] = Variable<bool>(deleted);
+    if (!nullToAbsent || serverId != null) {
+      map['server_id'] = Variable<String>(serverId);
+    }
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    map['revision'] = Variable<int>(revision);
+    if (!nullToAbsent || baseJson != null) {
+      map['base_json'] = Variable<String>(baseJson);
+    }
+    if (!nullToAbsent || conflictJson != null) {
+      map['conflict_json'] = Variable<String>(conflictJson);
+    }
+    if (!nullToAbsent || syncError != null) {
+      map['sync_error'] = Variable<String>(syncError);
+    }
     map['id'] = Variable<String>(id);
     map['event_id'] = Variable<String>(eventId);
     map['status'] = Variable<String>(status);
+    if (!nullToAbsent || userName != null) {
+      map['user_name'] = Variable<String>(userName);
+    }
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
@@ -20170,9 +21180,28 @@ class EventRsvp extends DataClass implements Insertable<EventRsvp> {
           ? const Value.absent()
           : Value(dirtyFields),
       deleted: Value(deleted),
+      serverId: serverId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverId),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      revision: Value(revision),
+      baseJson: baseJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseJson),
+      conflictJson: conflictJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conflictJson),
+      syncError: syncError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncError),
       id: Value(id),
       eventId: Value(eventId),
       status: Value(status),
+      userName: userName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userName),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
     );
   }
@@ -20191,9 +21220,16 @@ class EventRsvp extends DataClass implements Insertable<EventRsvp> {
       dirty: serializer.fromJson<bool>(json['dirty']),
       dirtyFields: serializer.fromJson<String?>(json['dirtyFields']),
       deleted: serializer.fromJson<bool>(json['deleted']),
+      serverId: serializer.fromJson<String?>(json['serverId']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      revision: serializer.fromJson<int>(json['revision']),
+      baseJson: serializer.fromJson<String?>(json['baseJson']),
+      conflictJson: serializer.fromJson<String?>(json['conflictJson']),
+      syncError: serializer.fromJson<String?>(json['syncError']),
       id: serializer.fromJson<String>(json['id']),
       eventId: serializer.fromJson<String>(json['eventId']),
       status: serializer.fromJson<String>(json['status']),
+      userName: serializer.fromJson<String?>(json['userName']),
       note: serializer.fromJson<String?>(json['note']),
     );
   }
@@ -20209,9 +21245,16 @@ class EventRsvp extends DataClass implements Insertable<EventRsvp> {
       'dirty': serializer.toJson<bool>(dirty),
       'dirtyFields': serializer.toJson<String?>(dirtyFields),
       'deleted': serializer.toJson<bool>(deleted),
+      'serverId': serializer.toJson<String?>(serverId),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'revision': serializer.toJson<int>(revision),
+      'baseJson': serializer.toJson<String?>(baseJson),
+      'conflictJson': serializer.toJson<String?>(conflictJson),
+      'syncError': serializer.toJson<String?>(syncError),
       'id': serializer.toJson<String>(id),
       'eventId': serializer.toJson<String>(eventId),
       'status': serializer.toJson<String>(status),
+      'userName': serializer.toJson<String?>(userName),
       'note': serializer.toJson<String?>(note),
     };
   }
@@ -20225,9 +21268,16 @@ class EventRsvp extends DataClass implements Insertable<EventRsvp> {
     bool? dirty,
     Value<String?> dirtyFields = const Value.absent(),
     bool? deleted,
+    Value<String?> serverId = const Value.absent(),
+    Value<String?> remoteId = const Value.absent(),
+    int? revision,
+    Value<String?> baseJson = const Value.absent(),
+    Value<String?> conflictJson = const Value.absent(),
+    Value<String?> syncError = const Value.absent(),
     String? id,
     String? eventId,
     String? status,
+    Value<String?> userName = const Value.absent(),
     Value<String?> note = const Value.absent(),
   }) => EventRsvp(
     originInstance: originInstance.present
@@ -20240,9 +21290,16 @@ class EventRsvp extends DataClass implements Insertable<EventRsvp> {
     dirty: dirty ?? this.dirty,
     dirtyFields: dirtyFields.present ? dirtyFields.value : this.dirtyFields,
     deleted: deleted ?? this.deleted,
+    serverId: serverId.present ? serverId.value : this.serverId,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    revision: revision ?? this.revision,
+    baseJson: baseJson.present ? baseJson.value : this.baseJson,
+    conflictJson: conflictJson.present ? conflictJson.value : this.conflictJson,
+    syncError: syncError.present ? syncError.value : this.syncError,
     id: id ?? this.id,
     eventId: eventId ?? this.eventId,
     status: status ?? this.status,
+    userName: userName.present ? userName.value : this.userName,
     note: note.present ? note.value : this.note,
   );
   EventRsvp copyWithCompanion(EventRsvpsCompanion data) {
@@ -20259,9 +21316,18 @@ class EventRsvp extends DataClass implements Insertable<EventRsvp> {
           ? data.dirtyFields.value
           : this.dirtyFields,
       deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      serverId: data.serverId.present ? data.serverId.value : this.serverId,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      baseJson: data.baseJson.present ? data.baseJson.value : this.baseJson,
+      conflictJson: data.conflictJson.present
+          ? data.conflictJson.value
+          : this.conflictJson,
+      syncError: data.syncError.present ? data.syncError.value : this.syncError,
       id: data.id.present ? data.id.value : this.id,
       eventId: data.eventId.present ? data.eventId.value : this.eventId,
       status: data.status.present ? data.status.value : this.status,
+      userName: data.userName.present ? data.userName.value : this.userName,
       note: data.note.present ? data.note.value : this.note,
     );
   }
@@ -20277,9 +21343,16 @@ class EventRsvp extends DataClass implements Insertable<EventRsvp> {
           ..write('dirty: $dirty, ')
           ..write('dirtyFields: $dirtyFields, ')
           ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
           ..write('id: $id, ')
           ..write('eventId: $eventId, ')
           ..write('status: $status, ')
+          ..write('userName: $userName, ')
           ..write('note: $note')
           ..write(')'))
         .toString();
@@ -20295,9 +21368,16 @@ class EventRsvp extends DataClass implements Insertable<EventRsvp> {
     dirty,
     dirtyFields,
     deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
     id,
     eventId,
     status,
+    userName,
     note,
   );
   @override
@@ -20312,9 +21392,16 @@ class EventRsvp extends DataClass implements Insertable<EventRsvp> {
           other.dirty == this.dirty &&
           other.dirtyFields == this.dirtyFields &&
           other.deleted == this.deleted &&
+          other.serverId == this.serverId &&
+          other.remoteId == this.remoteId &&
+          other.revision == this.revision &&
+          other.baseJson == this.baseJson &&
+          other.conflictJson == this.conflictJson &&
+          other.syncError == this.syncError &&
           other.id == this.id &&
           other.eventId == this.eventId &&
           other.status == this.status &&
+          other.userName == this.userName &&
           other.note == this.note);
 }
 
@@ -20327,9 +21414,16 @@ class EventRsvpsCompanion extends UpdateCompanion<EventRsvp> {
   final Value<bool> dirty;
   final Value<String?> dirtyFields;
   final Value<bool> deleted;
+  final Value<String?> serverId;
+  final Value<String?> remoteId;
+  final Value<int> revision;
+  final Value<String?> baseJson;
+  final Value<String?> conflictJson;
+  final Value<String?> syncError;
   final Value<String> id;
   final Value<String> eventId;
   final Value<String> status;
+  final Value<String?> userName;
   final Value<String?> note;
   final Value<int> rowid;
   const EventRsvpsCompanion({
@@ -20341,9 +21435,16 @@ class EventRsvpsCompanion extends UpdateCompanion<EventRsvp> {
     this.dirty = const Value.absent(),
     this.dirtyFields = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
     this.id = const Value.absent(),
     this.eventId = const Value.absent(),
     this.status = const Value.absent(),
+    this.userName = const Value.absent(),
     this.note = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -20356,9 +21457,16 @@ class EventRsvpsCompanion extends UpdateCompanion<EventRsvp> {
     this.dirty = const Value.absent(),
     this.dirtyFields = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
     required String id,
     required String eventId,
     this.status = const Value.absent(),
+    this.userName = const Value.absent(),
     this.note = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : userId = Value(userId),
@@ -20373,9 +21481,16 @@ class EventRsvpsCompanion extends UpdateCompanion<EventRsvp> {
     Expression<bool>? dirty,
     Expression<String>? dirtyFields,
     Expression<bool>? deleted,
+    Expression<String>? serverId,
+    Expression<String>? remoteId,
+    Expression<int>? revision,
+    Expression<String>? baseJson,
+    Expression<String>? conflictJson,
+    Expression<String>? syncError,
     Expression<String>? id,
     Expression<String>? eventId,
     Expression<String>? status,
+    Expression<String>? userName,
     Expression<String>? note,
     Expression<int>? rowid,
   }) {
@@ -20388,9 +21503,16 @@ class EventRsvpsCompanion extends UpdateCompanion<EventRsvp> {
       if (dirty != null) 'dirty': dirty,
       if (dirtyFields != null) 'dirty_fields': dirtyFields,
       if (deleted != null) 'deleted': deleted,
+      if (serverId != null) 'server_id': serverId,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (revision != null) 'revision': revision,
+      if (baseJson != null) 'base_json': baseJson,
+      if (conflictJson != null) 'conflict_json': conflictJson,
+      if (syncError != null) 'sync_error': syncError,
       if (id != null) 'id': id,
       if (eventId != null) 'event_id': eventId,
       if (status != null) 'status': status,
+      if (userName != null) 'user_name': userName,
       if (note != null) 'note': note,
       if (rowid != null) 'rowid': rowid,
     });
@@ -20405,9 +21527,16 @@ class EventRsvpsCompanion extends UpdateCompanion<EventRsvp> {
     Value<bool>? dirty,
     Value<String?>? dirtyFields,
     Value<bool>? deleted,
+    Value<String?>? serverId,
+    Value<String?>? remoteId,
+    Value<int>? revision,
+    Value<String?>? baseJson,
+    Value<String?>? conflictJson,
+    Value<String?>? syncError,
     Value<String>? id,
     Value<String>? eventId,
     Value<String>? status,
+    Value<String?>? userName,
     Value<String?>? note,
     Value<int>? rowid,
   }) {
@@ -20420,9 +21549,16 @@ class EventRsvpsCompanion extends UpdateCompanion<EventRsvp> {
       dirty: dirty ?? this.dirty,
       dirtyFields: dirtyFields ?? this.dirtyFields,
       deleted: deleted ?? this.deleted,
+      serverId: serverId ?? this.serverId,
+      remoteId: remoteId ?? this.remoteId,
+      revision: revision ?? this.revision,
+      baseJson: baseJson ?? this.baseJson,
+      conflictJson: conflictJson ?? this.conflictJson,
+      syncError: syncError ?? this.syncError,
       id: id ?? this.id,
       eventId: eventId ?? this.eventId,
       status: status ?? this.status,
+      userName: userName ?? this.userName,
       note: note ?? this.note,
       rowid: rowid ?? this.rowid,
     );
@@ -20455,6 +21591,24 @@ class EventRsvpsCompanion extends UpdateCompanion<EventRsvp> {
     if (deleted.present) {
       map['deleted'] = Variable<bool>(deleted.value);
     }
+    if (serverId.present) {
+      map['server_id'] = Variable<String>(serverId.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (baseJson.present) {
+      map['base_json'] = Variable<String>(baseJson.value);
+    }
+    if (conflictJson.present) {
+      map['conflict_json'] = Variable<String>(conflictJson.value);
+    }
+    if (syncError.present) {
+      map['sync_error'] = Variable<String>(syncError.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -20463,6 +21617,9 @@ class EventRsvpsCompanion extends UpdateCompanion<EventRsvp> {
     }
     if (status.present) {
       map['status'] = Variable<String>(status.value);
+    }
+    if (userName.present) {
+      map['user_name'] = Variable<String>(userName.value);
     }
     if (note.present) {
       map['note'] = Variable<String>(note.value);
@@ -20484,9 +21641,16 @@ class EventRsvpsCompanion extends UpdateCompanion<EventRsvp> {
           ..write('dirty: $dirty, ')
           ..write('dirtyFields: $dirtyFields, ')
           ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
           ..write('id: $id, ')
           ..write('eventId: $eventId, ')
           ..write('status: $status, ')
+          ..write('userName: $userName, ')
           ..write('note: $note, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -20733,6 +21897,21 @@ class $SetlistsTable extends Setlists with TableInfo<$SetlistsTable, Setlist> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _templateMeta = const VerificationMeta(
+    'template',
+  );
+  @override
+  late final GeneratedColumn<bool> template = GeneratedColumn<bool>(
+    'template',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("template" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _pinnedMeta = const VerificationMeta('pinned');
   @override
   late final GeneratedColumn<bool> pinned = GeneratedColumn<bool>(
@@ -20769,6 +21948,7 @@ class $SetlistsTable extends Setlists with TableInfo<$SetlistsTable, Setlist> {
     gigDate,
     venue,
     archived,
+    template,
     pinned,
   ];
   @override
@@ -20924,6 +22104,12 @@ class $SetlistsTable extends Setlists with TableInfo<$SetlistsTable, Setlist> {
         archived.isAcceptableOrUnknown(data['archived']!, _archivedMeta),
       );
     }
+    if (data.containsKey('template')) {
+      context.handle(
+        _templateMeta,
+        template.isAcceptableOrUnknown(data['template']!, _templateMeta),
+      );
+    }
     if (data.containsKey('pinned')) {
       context.handle(
         _pinnedMeta,
@@ -21023,6 +22209,10 @@ class $SetlistsTable extends Setlists with TableInfo<$SetlistsTable, Setlist> {
         DriftSqlType.bool,
         data['${effectivePrefix}archived'],
       )!,
+      template: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}template'],
+      )!,
       pinned: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}pinned'],
@@ -21061,6 +22251,9 @@ class Setlist extends DataClass implements Insertable<Setlist> {
   /// Out of the lists, for the whole group; part of the set on the server.
   final bool archived;
 
+  /// Not played itself, but copied for new sets. Only on this device.
+  final bool template;
+
   /// On top of the lists, for the person on this device only.
   final bool pinned;
   const Setlist({
@@ -21085,6 +22278,7 @@ class Setlist extends DataClass implements Insertable<Setlist> {
     this.gigDate,
     this.venue,
     required this.archived,
+    required this.template,
     required this.pinned,
   });
   @override
@@ -21139,6 +22333,7 @@ class Setlist extends DataClass implements Insertable<Setlist> {
       map['venue'] = Variable<String>(venue);
     }
     map['archived'] = Variable<bool>(archived);
+    map['template'] = Variable<bool>(template);
     map['pinned'] = Variable<bool>(pinned);
     return map;
   }
@@ -21194,6 +22389,7 @@ class Setlist extends DataClass implements Insertable<Setlist> {
           ? const Value.absent()
           : Value(venue),
       archived: Value(archived),
+      template: Value(template),
       pinned: Value(pinned),
     );
   }
@@ -21225,6 +22421,7 @@ class Setlist extends DataClass implements Insertable<Setlist> {
       gigDate: serializer.fromJson<DateTime?>(json['gigDate']),
       venue: serializer.fromJson<String?>(json['venue']),
       archived: serializer.fromJson<bool>(json['archived']),
+      template: serializer.fromJson<bool>(json['template']),
       pinned: serializer.fromJson<bool>(json['pinned']),
     );
   }
@@ -21253,6 +22450,7 @@ class Setlist extends DataClass implements Insertable<Setlist> {
       'gigDate': serializer.toJson<DateTime?>(gigDate),
       'venue': serializer.toJson<String?>(venue),
       'archived': serializer.toJson<bool>(archived),
+      'template': serializer.toJson<bool>(template),
       'pinned': serializer.toJson<bool>(pinned),
     };
   }
@@ -21279,6 +22477,7 @@ class Setlist extends DataClass implements Insertable<Setlist> {
     Value<DateTime?> gigDate = const Value.absent(),
     Value<String?> venue = const Value.absent(),
     bool? archived,
+    bool? template,
     bool? pinned,
   }) => Setlist(
     originInstance: originInstance.present
@@ -21304,6 +22503,7 @@ class Setlist extends DataClass implements Insertable<Setlist> {
     gigDate: gigDate.present ? gigDate.value : this.gigDate,
     venue: venue.present ? venue.value : this.venue,
     archived: archived ?? this.archived,
+    template: template ?? this.template,
     pinned: pinned ?? this.pinned,
   );
   Setlist copyWithCompanion(SetlistsCompanion data) {
@@ -21337,6 +22537,7 @@ class Setlist extends DataClass implements Insertable<Setlist> {
       gigDate: data.gigDate.present ? data.gigDate.value : this.gigDate,
       venue: data.venue.present ? data.venue.value : this.venue,
       archived: data.archived.present ? data.archived.value : this.archived,
+      template: data.template.present ? data.template.value : this.template,
       pinned: data.pinned.present ? data.pinned.value : this.pinned,
     );
   }
@@ -21365,6 +22566,7 @@ class Setlist extends DataClass implements Insertable<Setlist> {
           ..write('gigDate: $gigDate, ')
           ..write('venue: $venue, ')
           ..write('archived: $archived, ')
+          ..write('template: $template, ')
           ..write('pinned: $pinned')
           ..write(')'))
         .toString();
@@ -21393,6 +22595,7 @@ class Setlist extends DataClass implements Insertable<Setlist> {
     gigDate,
     venue,
     archived,
+    template,
     pinned,
   ]);
   @override
@@ -21420,6 +22623,7 @@ class Setlist extends DataClass implements Insertable<Setlist> {
           other.gigDate == this.gigDate &&
           other.venue == this.venue &&
           other.archived == this.archived &&
+          other.template == this.template &&
           other.pinned == this.pinned);
 }
 
@@ -21445,6 +22649,7 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
   final Value<DateTime?> gigDate;
   final Value<String?> venue;
   final Value<bool> archived;
+  final Value<bool> template;
   final Value<bool> pinned;
   final Value<int> rowid;
   const SetlistsCompanion({
@@ -21469,6 +22674,7 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
     this.gigDate = const Value.absent(),
     this.venue = const Value.absent(),
     this.archived = const Value.absent(),
+    this.template = const Value.absent(),
     this.pinned = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -21494,6 +22700,7 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
     this.gigDate = const Value.absent(),
     this.venue = const Value.absent(),
     this.archived = const Value.absent(),
+    this.template = const Value.absent(),
     this.pinned = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -21521,6 +22728,7 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
     Expression<DateTime>? gigDate,
     Expression<String>? venue,
     Expression<bool>? archived,
+    Expression<bool>? template,
     Expression<bool>? pinned,
     Expression<int>? rowid,
   }) {
@@ -21546,6 +22754,7 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
       if (gigDate != null) 'gig_date': gigDate,
       if (venue != null) 'venue': venue,
       if (archived != null) 'archived': archived,
+      if (template != null) 'template': template,
       if (pinned != null) 'pinned': pinned,
       if (rowid != null) 'rowid': rowid,
     });
@@ -21573,6 +22782,7 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
     Value<DateTime?>? gigDate,
     Value<String?>? venue,
     Value<bool>? archived,
+    Value<bool>? template,
     Value<bool>? pinned,
     Value<int>? rowid,
   }) {
@@ -21598,6 +22808,7 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
       gigDate: gigDate ?? this.gigDate,
       venue: venue ?? this.venue,
       archived: archived ?? this.archived,
+      template: template ?? this.template,
       pinned: pinned ?? this.pinned,
       rowid: rowid ?? this.rowid,
     );
@@ -21669,6 +22880,9 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
     if (archived.present) {
       map['archived'] = Variable<bool>(archived.value);
     }
+    if (template.present) {
+      map['template'] = Variable<bool>(template.value);
+    }
     if (pinned.present) {
       map['pinned'] = Variable<bool>(pinned.value);
     }
@@ -21702,6 +22916,7 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
           ..write('gigDate: $gigDate, ')
           ..write('venue: $venue, ')
           ..write('archived: $archived, ')
+          ..write('template: $template, ')
           ..write('pinned: $pinned, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -23742,6 +24957,73 @@ class $RehearsalsTable extends Rehearsals
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _serverIdMeta = const VerificationMeta(
+    'serverId',
+  );
+  @override
+  late final GeneratedColumn<String> serverId = GeneratedColumn<String>(
+    'server_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _baseJsonMeta = const VerificationMeta(
+    'baseJson',
+  );
+  @override
+  late final GeneratedColumn<String> baseJson = GeneratedColumn<String>(
+    'base_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conflictJsonMeta = const VerificationMeta(
+    'conflictJson',
+  );
+  @override
+  late final GeneratedColumn<String> conflictJson = GeneratedColumn<String>(
+    'conflict_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncErrorMeta = const VerificationMeta(
+    'syncError',
+  );
+  @override
+  late final GeneratedColumn<String> syncError = GeneratedColumn<String>(
+    'sync_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -23832,6 +25114,12 @@ class $RehearsalsTable extends Rehearsals
     dirty,
     dirtyFields,
     deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
     id,
     workspaceId,
     eventId,
@@ -23905,6 +25193,45 @@ class $RehearsalsTable extends Rehearsals
       context.handle(
         _deletedMeta,
         deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('server_id')) {
+      context.handle(
+        _serverIdMeta,
+        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
+      );
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    }
+    if (data.containsKey('base_json')) {
+      context.handle(
+        _baseJsonMeta,
+        baseJson.isAcceptableOrUnknown(data['base_json']!, _baseJsonMeta),
+      );
+    }
+    if (data.containsKey('conflict_json')) {
+      context.handle(
+        _conflictJsonMeta,
+        conflictJson.isAcceptableOrUnknown(
+          data['conflict_json']!,
+          _conflictJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_error')) {
+      context.handle(
+        _syncErrorMeta,
+        syncError.isAcceptableOrUnknown(data['sync_error']!, _syncErrorMeta),
       );
     }
     if (data.containsKey('id')) {
@@ -24002,6 +25329,30 @@ class $RehearsalsTable extends Rehearsals
         DriftSqlType.bool,
         data['${effectivePrefix}deleted'],
       )!,
+      serverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_id'],
+      ),
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+      baseJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}base_json'],
+      ),
+      conflictJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflict_json'],
+      ),
+      syncError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_error'],
+      ),
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -24052,6 +25403,12 @@ class Rehearsal extends DataClass implements Insertable<Rehearsal> {
   final bool dirty;
   final String? dirtyFields;
   final bool deleted;
+  final String? serverId;
+  final String? remoteId;
+  final int revision;
+  final String? baseJson;
+  final String? conflictJson;
+  final String? syncError;
   final String id;
   final String workspaceId;
   final String? eventId;
@@ -24069,6 +25426,12 @@ class Rehearsal extends DataClass implements Insertable<Rehearsal> {
     required this.dirty,
     this.dirtyFields,
     required this.deleted,
+    this.serverId,
+    this.remoteId,
+    required this.revision,
+    this.baseJson,
+    this.conflictJson,
+    this.syncError,
     required this.id,
     required this.workspaceId,
     this.eventId,
@@ -24101,6 +25464,22 @@ class Rehearsal extends DataClass implements Insertable<Rehearsal> {
       map['dirty_fields'] = Variable<String>(dirtyFields);
     }
     map['deleted'] = Variable<bool>(deleted);
+    if (!nullToAbsent || serverId != null) {
+      map['server_id'] = Variable<String>(serverId);
+    }
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    map['revision'] = Variable<int>(revision);
+    if (!nullToAbsent || baseJson != null) {
+      map['base_json'] = Variable<String>(baseJson);
+    }
+    if (!nullToAbsent || conflictJson != null) {
+      map['conflict_json'] = Variable<String>(conflictJson);
+    }
+    if (!nullToAbsent || syncError != null) {
+      map['sync_error'] = Variable<String>(syncError);
+    }
     map['id'] = Variable<String>(id);
     map['workspace_id'] = Variable<String>(workspaceId);
     if (!nullToAbsent || eventId != null) {
@@ -24144,6 +25523,22 @@ class Rehearsal extends DataClass implements Insertable<Rehearsal> {
           ? const Value.absent()
           : Value(dirtyFields),
       deleted: Value(deleted),
+      serverId: serverId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverId),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      revision: Value(revision),
+      baseJson: baseJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseJson),
+      conflictJson: conflictJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conflictJson),
+      syncError: syncError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncError),
       id: Value(id),
       workspaceId: Value(workspaceId),
       eventId: eventId == null && nullToAbsent
@@ -24179,6 +25574,12 @@ class Rehearsal extends DataClass implements Insertable<Rehearsal> {
       dirty: serializer.fromJson<bool>(json['dirty']),
       dirtyFields: serializer.fromJson<String?>(json['dirtyFields']),
       deleted: serializer.fromJson<bool>(json['deleted']),
+      serverId: serializer.fromJson<String?>(json['serverId']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      revision: serializer.fromJson<int>(json['revision']),
+      baseJson: serializer.fromJson<String?>(json['baseJson']),
+      conflictJson: serializer.fromJson<String?>(json['conflictJson']),
+      syncError: serializer.fromJson<String?>(json['syncError']),
       id: serializer.fromJson<String>(json['id']),
       workspaceId: serializer.fromJson<String>(json['workspaceId']),
       eventId: serializer.fromJson<String?>(json['eventId']),
@@ -24201,6 +25602,12 @@ class Rehearsal extends DataClass implements Insertable<Rehearsal> {
       'dirty': serializer.toJson<bool>(dirty),
       'dirtyFields': serializer.toJson<String?>(dirtyFields),
       'deleted': serializer.toJson<bool>(deleted),
+      'serverId': serializer.toJson<String?>(serverId),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'revision': serializer.toJson<int>(revision),
+      'baseJson': serializer.toJson<String?>(baseJson),
+      'conflictJson': serializer.toJson<String?>(conflictJson),
+      'syncError': serializer.toJson<String?>(syncError),
       'id': serializer.toJson<String>(id),
       'workspaceId': serializer.toJson<String>(workspaceId),
       'eventId': serializer.toJson<String?>(eventId),
@@ -24221,6 +25628,12 @@ class Rehearsal extends DataClass implements Insertable<Rehearsal> {
     bool? dirty,
     Value<String?> dirtyFields = const Value.absent(),
     bool? deleted,
+    Value<String?> serverId = const Value.absent(),
+    Value<String?> remoteId = const Value.absent(),
+    int? revision,
+    Value<String?> baseJson = const Value.absent(),
+    Value<String?> conflictJson = const Value.absent(),
+    Value<String?> syncError = const Value.absent(),
     String? id,
     String? workspaceId,
     Value<String?> eventId = const Value.absent(),
@@ -24240,6 +25653,12 @@ class Rehearsal extends DataClass implements Insertable<Rehearsal> {
     dirty: dirty ?? this.dirty,
     dirtyFields: dirtyFields.present ? dirtyFields.value : this.dirtyFields,
     deleted: deleted ?? this.deleted,
+    serverId: serverId.present ? serverId.value : this.serverId,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    revision: revision ?? this.revision,
+    baseJson: baseJson.present ? baseJson.value : this.baseJson,
+    conflictJson: conflictJson.present ? conflictJson.value : this.conflictJson,
+    syncError: syncError.present ? syncError.value : this.syncError,
     id: id ?? this.id,
     workspaceId: workspaceId ?? this.workspaceId,
     eventId: eventId.present ? eventId.value : this.eventId,
@@ -24263,6 +25682,14 @@ class Rehearsal extends DataClass implements Insertable<Rehearsal> {
           ? data.dirtyFields.value
           : this.dirtyFields,
       deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      serverId: data.serverId.present ? data.serverId.value : this.serverId,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      baseJson: data.baseJson.present ? data.baseJson.value : this.baseJson,
+      conflictJson: data.conflictJson.present
+          ? data.conflictJson.value
+          : this.conflictJson,
+      syncError: data.syncError.present ? data.syncError.value : this.syncError,
       id: data.id.present ? data.id.value : this.id,
       workspaceId: data.workspaceId.present
           ? data.workspaceId.value
@@ -24287,6 +25714,12 @@ class Rehearsal extends DataClass implements Insertable<Rehearsal> {
           ..write('dirty: $dirty, ')
           ..write('dirtyFields: $dirtyFields, ')
           ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
           ..write('id: $id, ')
           ..write('workspaceId: $workspaceId, ')
           ..write('eventId: $eventId, ')
@@ -24300,7 +25733,7 @@ class Rehearsal extends DataClass implements Insertable<Rehearsal> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     originInstance,
     userId,
     createdAt,
@@ -24309,6 +25742,12 @@ class Rehearsal extends DataClass implements Insertable<Rehearsal> {
     dirty,
     dirtyFields,
     deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
     id,
     workspaceId,
     eventId,
@@ -24317,7 +25756,7 @@ class Rehearsal extends DataClass implements Insertable<Rehearsal> {
     agenda,
     goals,
     followUp,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -24330,6 +25769,12 @@ class Rehearsal extends DataClass implements Insertable<Rehearsal> {
           other.dirty == this.dirty &&
           other.dirtyFields == this.dirtyFields &&
           other.deleted == this.deleted &&
+          other.serverId == this.serverId &&
+          other.remoteId == this.remoteId &&
+          other.revision == this.revision &&
+          other.baseJson == this.baseJson &&
+          other.conflictJson == this.conflictJson &&
+          other.syncError == this.syncError &&
           other.id == this.id &&
           other.workspaceId == this.workspaceId &&
           other.eventId == this.eventId &&
@@ -24349,6 +25794,12 @@ class RehearsalsCompanion extends UpdateCompanion<Rehearsal> {
   final Value<bool> dirty;
   final Value<String?> dirtyFields;
   final Value<bool> deleted;
+  final Value<String?> serverId;
+  final Value<String?> remoteId;
+  final Value<int> revision;
+  final Value<String?> baseJson;
+  final Value<String?> conflictJson;
+  final Value<String?> syncError;
   final Value<String> id;
   final Value<String> workspaceId;
   final Value<String?> eventId;
@@ -24367,6 +25818,12 @@ class RehearsalsCompanion extends UpdateCompanion<Rehearsal> {
     this.dirty = const Value.absent(),
     this.dirtyFields = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
     this.id = const Value.absent(),
     this.workspaceId = const Value.absent(),
     this.eventId = const Value.absent(),
@@ -24386,6 +25843,12 @@ class RehearsalsCompanion extends UpdateCompanion<Rehearsal> {
     this.dirty = const Value.absent(),
     this.dirtyFields = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
     required String id,
     required String workspaceId,
     this.eventId = const Value.absent(),
@@ -24407,6 +25870,12 @@ class RehearsalsCompanion extends UpdateCompanion<Rehearsal> {
     Expression<bool>? dirty,
     Expression<String>? dirtyFields,
     Expression<bool>? deleted,
+    Expression<String>? serverId,
+    Expression<String>? remoteId,
+    Expression<int>? revision,
+    Expression<String>? baseJson,
+    Expression<String>? conflictJson,
+    Expression<String>? syncError,
     Expression<String>? id,
     Expression<String>? workspaceId,
     Expression<String>? eventId,
@@ -24426,6 +25895,12 @@ class RehearsalsCompanion extends UpdateCompanion<Rehearsal> {
       if (dirty != null) 'dirty': dirty,
       if (dirtyFields != null) 'dirty_fields': dirtyFields,
       if (deleted != null) 'deleted': deleted,
+      if (serverId != null) 'server_id': serverId,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (revision != null) 'revision': revision,
+      if (baseJson != null) 'base_json': baseJson,
+      if (conflictJson != null) 'conflict_json': conflictJson,
+      if (syncError != null) 'sync_error': syncError,
       if (id != null) 'id': id,
       if (workspaceId != null) 'workspace_id': workspaceId,
       if (eventId != null) 'event_id': eventId,
@@ -24447,6 +25922,12 @@ class RehearsalsCompanion extends UpdateCompanion<Rehearsal> {
     Value<bool>? dirty,
     Value<String?>? dirtyFields,
     Value<bool>? deleted,
+    Value<String?>? serverId,
+    Value<String?>? remoteId,
+    Value<int>? revision,
+    Value<String?>? baseJson,
+    Value<String?>? conflictJson,
+    Value<String?>? syncError,
     Value<String>? id,
     Value<String>? workspaceId,
     Value<String?>? eventId,
@@ -24466,6 +25947,12 @@ class RehearsalsCompanion extends UpdateCompanion<Rehearsal> {
       dirty: dirty ?? this.dirty,
       dirtyFields: dirtyFields ?? this.dirtyFields,
       deleted: deleted ?? this.deleted,
+      serverId: serverId ?? this.serverId,
+      remoteId: remoteId ?? this.remoteId,
+      revision: revision ?? this.revision,
+      baseJson: baseJson ?? this.baseJson,
+      conflictJson: conflictJson ?? this.conflictJson,
+      syncError: syncError ?? this.syncError,
       id: id ?? this.id,
       workspaceId: workspaceId ?? this.workspaceId,
       eventId: eventId ?? this.eventId,
@@ -24504,6 +25991,24 @@ class RehearsalsCompanion extends UpdateCompanion<Rehearsal> {
     }
     if (deleted.present) {
       map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (serverId.present) {
+      map['server_id'] = Variable<String>(serverId.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (baseJson.present) {
+      map['base_json'] = Variable<String>(baseJson.value);
+    }
+    if (conflictJson.present) {
+      map['conflict_json'] = Variable<String>(conflictJson.value);
+    }
+    if (syncError.present) {
+      map['sync_error'] = Variable<String>(syncError.value);
     }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
@@ -24546,6 +26051,12 @@ class RehearsalsCompanion extends UpdateCompanion<Rehearsal> {
           ..write('dirty: $dirty, ')
           ..write('dirtyFields: $dirtyFields, ')
           ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
           ..write('id: $id, ')
           ..write('workspaceId: $workspaceId, ')
           ..write('eventId: $eventId, ')
@@ -25635,6 +27146,73 @@ class $AvailabilityPollsTable extends AvailabilityPolls
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _serverIdMeta = const VerificationMeta(
+    'serverId',
+  );
+  @override
+  late final GeneratedColumn<String> serverId = GeneratedColumn<String>(
+    'server_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _baseJsonMeta = const VerificationMeta(
+    'baseJson',
+  );
+  @override
+  late final GeneratedColumn<String> baseJson = GeneratedColumn<String>(
+    'base_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conflictJsonMeta = const VerificationMeta(
+    'conflictJson',
+  );
+  @override
+  late final GeneratedColumn<String> conflictJson = GeneratedColumn<String>(
+    'conflict_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncErrorMeta = const VerificationMeta(
+    'syncError',
+  );
+  @override
+  late final GeneratedColumn<String> syncError = GeneratedColumn<String>(
+    'sync_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -25675,6 +27253,19 @@ class $AvailabilityPollsTable extends AvailabilityPolls
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _closedMeta = const VerificationMeta('closed');
+  @override
+  late final GeneratedColumn<bool> closed = GeneratedColumn<bool>(
+    'closed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("closed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     originInstance,
@@ -25685,10 +27276,17 @@ class $AvailabilityPollsTable extends AvailabilityPolls
     dirty,
     dirtyFields,
     deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
     id,
     workspaceId,
     title,
     optionsJson,
+    closed,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -25756,6 +27354,45 @@ class $AvailabilityPollsTable extends AvailabilityPolls
         deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
       );
     }
+    if (data.containsKey('server_id')) {
+      context.handle(
+        _serverIdMeta,
+        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
+      );
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    }
+    if (data.containsKey('base_json')) {
+      context.handle(
+        _baseJsonMeta,
+        baseJson.isAcceptableOrUnknown(data['base_json']!, _baseJsonMeta),
+      );
+    }
+    if (data.containsKey('conflict_json')) {
+      context.handle(
+        _conflictJsonMeta,
+        conflictJson.isAcceptableOrUnknown(
+          data['conflict_json']!,
+          _conflictJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_error')) {
+      context.handle(
+        _syncErrorMeta,
+        syncError.isAcceptableOrUnknown(data['sync_error']!, _syncErrorMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -25790,6 +27427,12 @@ class $AvailabilityPollsTable extends AvailabilityPolls
       );
     } else if (isInserting) {
       context.missing(_optionsJsonMeta);
+    }
+    if (data.containsKey('closed')) {
+      context.handle(
+        _closedMeta,
+        closed.isAcceptableOrUnknown(data['closed']!, _closedMeta),
+      );
     }
     return context;
   }
@@ -25832,6 +27475,30 @@ class $AvailabilityPollsTable extends AvailabilityPolls
         DriftSqlType.bool,
         data['${effectivePrefix}deleted'],
       )!,
+      serverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_id'],
+      ),
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+      baseJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}base_json'],
+      ),
+      conflictJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflict_json'],
+      ),
+      syncError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_error'],
+      ),
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -25847,6 +27514,10 @@ class $AvailabilityPollsTable extends AvailabilityPolls
       optionsJson: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}options_json'],
+      )!,
+      closed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}closed'],
       )!,
     );
   }
@@ -25867,10 +27538,19 @@ class AvailabilityPoll extends DataClass
   final bool dirty;
   final String? dirtyFields;
   final bool deleted;
+  final String? serverId;
+  final String? remoteId;
+  final int revision;
+  final String? baseJson;
+  final String? conflictJson;
+  final String? syncError;
   final String id;
   final String workspaceId;
   final String title;
   final String optionsJson;
+
+  /// Nobody can answer any more.
+  final bool closed;
   const AvailabilityPoll({
     this.originInstance,
     this.userId,
@@ -25880,10 +27560,17 @@ class AvailabilityPoll extends DataClass
     required this.dirty,
     this.dirtyFields,
     required this.deleted,
+    this.serverId,
+    this.remoteId,
+    required this.revision,
+    this.baseJson,
+    this.conflictJson,
+    this.syncError,
     required this.id,
     required this.workspaceId,
     required this.title,
     required this.optionsJson,
+    required this.closed,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -25908,10 +27595,27 @@ class AvailabilityPoll extends DataClass
       map['dirty_fields'] = Variable<String>(dirtyFields);
     }
     map['deleted'] = Variable<bool>(deleted);
+    if (!nullToAbsent || serverId != null) {
+      map['server_id'] = Variable<String>(serverId);
+    }
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    map['revision'] = Variable<int>(revision);
+    if (!nullToAbsent || baseJson != null) {
+      map['base_json'] = Variable<String>(baseJson);
+    }
+    if (!nullToAbsent || conflictJson != null) {
+      map['conflict_json'] = Variable<String>(conflictJson);
+    }
+    if (!nullToAbsent || syncError != null) {
+      map['sync_error'] = Variable<String>(syncError);
+    }
     map['id'] = Variable<String>(id);
     map['workspace_id'] = Variable<String>(workspaceId);
     map['title'] = Variable<String>(title);
     map['options_json'] = Variable<String>(optionsJson);
+    map['closed'] = Variable<bool>(closed);
     return map;
   }
 
@@ -25937,10 +27641,27 @@ class AvailabilityPoll extends DataClass
           ? const Value.absent()
           : Value(dirtyFields),
       deleted: Value(deleted),
+      serverId: serverId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverId),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      revision: Value(revision),
+      baseJson: baseJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseJson),
+      conflictJson: conflictJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conflictJson),
+      syncError: syncError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncError),
       id: Value(id),
       workspaceId: Value(workspaceId),
       title: Value(title),
       optionsJson: Value(optionsJson),
+      closed: Value(closed),
     );
   }
 
@@ -25958,10 +27679,17 @@ class AvailabilityPoll extends DataClass
       dirty: serializer.fromJson<bool>(json['dirty']),
       dirtyFields: serializer.fromJson<String?>(json['dirtyFields']),
       deleted: serializer.fromJson<bool>(json['deleted']),
+      serverId: serializer.fromJson<String?>(json['serverId']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      revision: serializer.fromJson<int>(json['revision']),
+      baseJson: serializer.fromJson<String?>(json['baseJson']),
+      conflictJson: serializer.fromJson<String?>(json['conflictJson']),
+      syncError: serializer.fromJson<String?>(json['syncError']),
       id: serializer.fromJson<String>(json['id']),
       workspaceId: serializer.fromJson<String>(json['workspaceId']),
       title: serializer.fromJson<String>(json['title']),
       optionsJson: serializer.fromJson<String>(json['optionsJson']),
+      closed: serializer.fromJson<bool>(json['closed']),
     );
   }
   @override
@@ -25976,10 +27704,17 @@ class AvailabilityPoll extends DataClass
       'dirty': serializer.toJson<bool>(dirty),
       'dirtyFields': serializer.toJson<String?>(dirtyFields),
       'deleted': serializer.toJson<bool>(deleted),
+      'serverId': serializer.toJson<String?>(serverId),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'revision': serializer.toJson<int>(revision),
+      'baseJson': serializer.toJson<String?>(baseJson),
+      'conflictJson': serializer.toJson<String?>(conflictJson),
+      'syncError': serializer.toJson<String?>(syncError),
       'id': serializer.toJson<String>(id),
       'workspaceId': serializer.toJson<String>(workspaceId),
       'title': serializer.toJson<String>(title),
       'optionsJson': serializer.toJson<String>(optionsJson),
+      'closed': serializer.toJson<bool>(closed),
     };
   }
 
@@ -25992,10 +27727,17 @@ class AvailabilityPoll extends DataClass
     bool? dirty,
     Value<String?> dirtyFields = const Value.absent(),
     bool? deleted,
+    Value<String?> serverId = const Value.absent(),
+    Value<String?> remoteId = const Value.absent(),
+    int? revision,
+    Value<String?> baseJson = const Value.absent(),
+    Value<String?> conflictJson = const Value.absent(),
+    Value<String?> syncError = const Value.absent(),
     String? id,
     String? workspaceId,
     String? title,
     String? optionsJson,
+    bool? closed,
   }) => AvailabilityPoll(
     originInstance: originInstance.present
         ? originInstance.value
@@ -26007,10 +27749,17 @@ class AvailabilityPoll extends DataClass
     dirty: dirty ?? this.dirty,
     dirtyFields: dirtyFields.present ? dirtyFields.value : this.dirtyFields,
     deleted: deleted ?? this.deleted,
+    serverId: serverId.present ? serverId.value : this.serverId,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    revision: revision ?? this.revision,
+    baseJson: baseJson.present ? baseJson.value : this.baseJson,
+    conflictJson: conflictJson.present ? conflictJson.value : this.conflictJson,
+    syncError: syncError.present ? syncError.value : this.syncError,
     id: id ?? this.id,
     workspaceId: workspaceId ?? this.workspaceId,
     title: title ?? this.title,
     optionsJson: optionsJson ?? this.optionsJson,
+    closed: closed ?? this.closed,
   );
   AvailabilityPoll copyWithCompanion(AvailabilityPollsCompanion data) {
     return AvailabilityPoll(
@@ -26026,6 +27775,14 @@ class AvailabilityPoll extends DataClass
           ? data.dirtyFields.value
           : this.dirtyFields,
       deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      serverId: data.serverId.present ? data.serverId.value : this.serverId,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      baseJson: data.baseJson.present ? data.baseJson.value : this.baseJson,
+      conflictJson: data.conflictJson.present
+          ? data.conflictJson.value
+          : this.conflictJson,
+      syncError: data.syncError.present ? data.syncError.value : this.syncError,
       id: data.id.present ? data.id.value : this.id,
       workspaceId: data.workspaceId.present
           ? data.workspaceId.value
@@ -26034,6 +27791,7 @@ class AvailabilityPoll extends DataClass
       optionsJson: data.optionsJson.present
           ? data.optionsJson.value
           : this.optionsJson,
+      closed: data.closed.present ? data.closed.value : this.closed,
     );
   }
 
@@ -26048,10 +27806,17 @@ class AvailabilityPoll extends DataClass
           ..write('dirty: $dirty, ')
           ..write('dirtyFields: $dirtyFields, ')
           ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
           ..write('id: $id, ')
           ..write('workspaceId: $workspaceId, ')
           ..write('title: $title, ')
-          ..write('optionsJson: $optionsJson')
+          ..write('optionsJson: $optionsJson, ')
+          ..write('closed: $closed')
           ..write(')'))
         .toString();
   }
@@ -26066,10 +27831,17 @@ class AvailabilityPoll extends DataClass
     dirty,
     dirtyFields,
     deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
     id,
     workspaceId,
     title,
     optionsJson,
+    closed,
   );
   @override
   bool operator ==(Object other) =>
@@ -26083,10 +27855,17 @@ class AvailabilityPoll extends DataClass
           other.dirty == this.dirty &&
           other.dirtyFields == this.dirtyFields &&
           other.deleted == this.deleted &&
+          other.serverId == this.serverId &&
+          other.remoteId == this.remoteId &&
+          other.revision == this.revision &&
+          other.baseJson == this.baseJson &&
+          other.conflictJson == this.conflictJson &&
+          other.syncError == this.syncError &&
           other.id == this.id &&
           other.workspaceId == this.workspaceId &&
           other.title == this.title &&
-          other.optionsJson == this.optionsJson);
+          other.optionsJson == this.optionsJson &&
+          other.closed == this.closed);
 }
 
 class AvailabilityPollsCompanion extends UpdateCompanion<AvailabilityPoll> {
@@ -26098,10 +27877,17 @@ class AvailabilityPollsCompanion extends UpdateCompanion<AvailabilityPoll> {
   final Value<bool> dirty;
   final Value<String?> dirtyFields;
   final Value<bool> deleted;
+  final Value<String?> serverId;
+  final Value<String?> remoteId;
+  final Value<int> revision;
+  final Value<String?> baseJson;
+  final Value<String?> conflictJson;
+  final Value<String?> syncError;
   final Value<String> id;
   final Value<String> workspaceId;
   final Value<String> title;
   final Value<String> optionsJson;
+  final Value<bool> closed;
   final Value<int> rowid;
   const AvailabilityPollsCompanion({
     this.originInstance = const Value.absent(),
@@ -26112,10 +27898,17 @@ class AvailabilityPollsCompanion extends UpdateCompanion<AvailabilityPoll> {
     this.dirty = const Value.absent(),
     this.dirtyFields = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
     this.id = const Value.absent(),
     this.workspaceId = const Value.absent(),
     this.title = const Value.absent(),
     this.optionsJson = const Value.absent(),
+    this.closed = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AvailabilityPollsCompanion.insert({
@@ -26127,10 +27920,17 @@ class AvailabilityPollsCompanion extends UpdateCompanion<AvailabilityPoll> {
     this.dirty = const Value.absent(),
     this.dirtyFields = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
     required String id,
     required String workspaceId,
     required String title,
     required String optionsJson,
+    this.closed = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        workspaceId = Value(workspaceId),
@@ -26145,10 +27945,17 @@ class AvailabilityPollsCompanion extends UpdateCompanion<AvailabilityPoll> {
     Expression<bool>? dirty,
     Expression<String>? dirtyFields,
     Expression<bool>? deleted,
+    Expression<String>? serverId,
+    Expression<String>? remoteId,
+    Expression<int>? revision,
+    Expression<String>? baseJson,
+    Expression<String>? conflictJson,
+    Expression<String>? syncError,
     Expression<String>? id,
     Expression<String>? workspaceId,
     Expression<String>? title,
     Expression<String>? optionsJson,
+    Expression<bool>? closed,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -26160,10 +27967,17 @@ class AvailabilityPollsCompanion extends UpdateCompanion<AvailabilityPoll> {
       if (dirty != null) 'dirty': dirty,
       if (dirtyFields != null) 'dirty_fields': dirtyFields,
       if (deleted != null) 'deleted': deleted,
+      if (serverId != null) 'server_id': serverId,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (revision != null) 'revision': revision,
+      if (baseJson != null) 'base_json': baseJson,
+      if (conflictJson != null) 'conflict_json': conflictJson,
+      if (syncError != null) 'sync_error': syncError,
       if (id != null) 'id': id,
       if (workspaceId != null) 'workspace_id': workspaceId,
       if (title != null) 'title': title,
       if (optionsJson != null) 'options_json': optionsJson,
+      if (closed != null) 'closed': closed,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -26177,10 +27991,17 @@ class AvailabilityPollsCompanion extends UpdateCompanion<AvailabilityPoll> {
     Value<bool>? dirty,
     Value<String?>? dirtyFields,
     Value<bool>? deleted,
+    Value<String?>? serverId,
+    Value<String?>? remoteId,
+    Value<int>? revision,
+    Value<String?>? baseJson,
+    Value<String?>? conflictJson,
+    Value<String?>? syncError,
     Value<String>? id,
     Value<String>? workspaceId,
     Value<String>? title,
     Value<String>? optionsJson,
+    Value<bool>? closed,
     Value<int>? rowid,
   }) {
     return AvailabilityPollsCompanion(
@@ -26192,10 +28013,17 @@ class AvailabilityPollsCompanion extends UpdateCompanion<AvailabilityPoll> {
       dirty: dirty ?? this.dirty,
       dirtyFields: dirtyFields ?? this.dirtyFields,
       deleted: deleted ?? this.deleted,
+      serverId: serverId ?? this.serverId,
+      remoteId: remoteId ?? this.remoteId,
+      revision: revision ?? this.revision,
+      baseJson: baseJson ?? this.baseJson,
+      conflictJson: conflictJson ?? this.conflictJson,
+      syncError: syncError ?? this.syncError,
       id: id ?? this.id,
       workspaceId: workspaceId ?? this.workspaceId,
       title: title ?? this.title,
       optionsJson: optionsJson ?? this.optionsJson,
+      closed: closed ?? this.closed,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -26227,6 +28055,24 @@ class AvailabilityPollsCompanion extends UpdateCompanion<AvailabilityPoll> {
     if (deleted.present) {
       map['deleted'] = Variable<bool>(deleted.value);
     }
+    if (serverId.present) {
+      map['server_id'] = Variable<String>(serverId.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (baseJson.present) {
+      map['base_json'] = Variable<String>(baseJson.value);
+    }
+    if (conflictJson.present) {
+      map['conflict_json'] = Variable<String>(conflictJson.value);
+    }
+    if (syncError.present) {
+      map['sync_error'] = Variable<String>(syncError.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -26238,6 +28084,9 @@ class AvailabilityPollsCompanion extends UpdateCompanion<AvailabilityPoll> {
     }
     if (optionsJson.present) {
       map['options_json'] = Variable<String>(optionsJson.value);
+    }
+    if (closed.present) {
+      map['closed'] = Variable<bool>(closed.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -26256,10 +28105,17 @@ class AvailabilityPollsCompanion extends UpdateCompanion<AvailabilityPoll> {
           ..write('dirty: $dirty, ')
           ..write('dirtyFields: $dirtyFields, ')
           ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
           ..write('id: $id, ')
           ..write('workspaceId: $workspaceId, ')
           ..write('title: $title, ')
           ..write('optionsJson: $optionsJson, ')
+          ..write('closed: $closed, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -26364,6 +28220,73 @@ class $AvailabilityResponsesTable extends AvailabilityResponses
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _serverIdMeta = const VerificationMeta(
+    'serverId',
+  );
+  @override
+  late final GeneratedColumn<String> serverId = GeneratedColumn<String>(
+    'server_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _baseJsonMeta = const VerificationMeta(
+    'baseJson',
+  );
+  @override
+  late final GeneratedColumn<String> baseJson = GeneratedColumn<String>(
+    'base_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conflictJsonMeta = const VerificationMeta(
+    'conflictJson',
+  );
+  @override
+  late final GeneratedColumn<String> conflictJson = GeneratedColumn<String>(
+    'conflict_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncErrorMeta = const VerificationMeta(
+    'syncError',
+  );
+  @override
+  late final GeneratedColumn<String> syncError = GeneratedColumn<String>(
+    'sync_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -26393,6 +28316,17 @@ class $AvailabilityResponsesTable extends AvailabilityResponses
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _userNameMeta = const VerificationMeta(
+    'userName',
+  );
+  @override
+  late final GeneratedColumn<String> userName = GeneratedColumn<String>(
+    'user_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     originInstance,
@@ -26403,9 +28337,16 @@ class $AvailabilityResponsesTable extends AvailabilityResponses
     dirty,
     dirtyFields,
     deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
     id,
     pollId,
     answersJson,
+    userName,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -26475,6 +28416,45 @@ class $AvailabilityResponsesTable extends AvailabilityResponses
         deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
       );
     }
+    if (data.containsKey('server_id')) {
+      context.handle(
+        _serverIdMeta,
+        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
+      );
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    }
+    if (data.containsKey('base_json')) {
+      context.handle(
+        _baseJsonMeta,
+        baseJson.isAcceptableOrUnknown(data['base_json']!, _baseJsonMeta),
+      );
+    }
+    if (data.containsKey('conflict_json')) {
+      context.handle(
+        _conflictJsonMeta,
+        conflictJson.isAcceptableOrUnknown(
+          data['conflict_json']!,
+          _conflictJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_error')) {
+      context.handle(
+        _syncErrorMeta,
+        syncError.isAcceptableOrUnknown(data['sync_error']!, _syncErrorMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -26498,6 +28478,12 @@ class $AvailabilityResponsesTable extends AvailabilityResponses
       );
     } else if (isInserting) {
       context.missing(_answersJsonMeta);
+    }
+    if (data.containsKey('user_name')) {
+      context.handle(
+        _userNameMeta,
+        userName.isAcceptableOrUnknown(data['user_name']!, _userNameMeta),
+      );
     }
     return context;
   }
@@ -26540,6 +28526,30 @@ class $AvailabilityResponsesTable extends AvailabilityResponses
         DriftSqlType.bool,
         data['${effectivePrefix}deleted'],
       )!,
+      serverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_id'],
+      ),
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+      baseJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}base_json'],
+      ),
+      conflictJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflict_json'],
+      ),
+      syncError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_error'],
+      ),
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -26552,6 +28562,10 @@ class $AvailabilityResponsesTable extends AvailabilityResponses
         DriftSqlType.string,
         data['${effectivePrefix}answers_json'],
       )!,
+      userName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_name'],
+      ),
     );
   }
 
@@ -26571,9 +28585,18 @@ class AvailabilityResponse extends DataClass
   final bool dirty;
   final String? dirtyFields;
   final bool deleted;
+  final String? serverId;
+  final String? remoteId;
+  final int revision;
+  final String? baseJson;
+  final String? conflictJson;
+  final String? syncError;
   final String id;
   final String pollId;
   final String answersJson;
+
+  /// Who answered, as the server says; null = the person on this device.
+  final String? userName;
   const AvailabilityResponse({
     this.originInstance,
     required this.userId,
@@ -26583,9 +28606,16 @@ class AvailabilityResponse extends DataClass
     required this.dirty,
     this.dirtyFields,
     required this.deleted,
+    this.serverId,
+    this.remoteId,
+    required this.revision,
+    this.baseJson,
+    this.conflictJson,
+    this.syncError,
     required this.id,
     required this.pollId,
     required this.answersJson,
+    this.userName,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -26608,9 +28638,28 @@ class AvailabilityResponse extends DataClass
       map['dirty_fields'] = Variable<String>(dirtyFields);
     }
     map['deleted'] = Variable<bool>(deleted);
+    if (!nullToAbsent || serverId != null) {
+      map['server_id'] = Variable<String>(serverId);
+    }
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    map['revision'] = Variable<int>(revision);
+    if (!nullToAbsent || baseJson != null) {
+      map['base_json'] = Variable<String>(baseJson);
+    }
+    if (!nullToAbsent || conflictJson != null) {
+      map['conflict_json'] = Variable<String>(conflictJson);
+    }
+    if (!nullToAbsent || syncError != null) {
+      map['sync_error'] = Variable<String>(syncError);
+    }
     map['id'] = Variable<String>(id);
     map['poll_id'] = Variable<String>(pollId);
     map['answers_json'] = Variable<String>(answersJson);
+    if (!nullToAbsent || userName != null) {
+      map['user_name'] = Variable<String>(userName);
+    }
     return map;
   }
 
@@ -26634,9 +28683,28 @@ class AvailabilityResponse extends DataClass
           ? const Value.absent()
           : Value(dirtyFields),
       deleted: Value(deleted),
+      serverId: serverId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverId),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      revision: Value(revision),
+      baseJson: baseJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseJson),
+      conflictJson: conflictJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conflictJson),
+      syncError: syncError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncError),
       id: Value(id),
       pollId: Value(pollId),
       answersJson: Value(answersJson),
+      userName: userName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userName),
     );
   }
 
@@ -26654,9 +28722,16 @@ class AvailabilityResponse extends DataClass
       dirty: serializer.fromJson<bool>(json['dirty']),
       dirtyFields: serializer.fromJson<String?>(json['dirtyFields']),
       deleted: serializer.fromJson<bool>(json['deleted']),
+      serverId: serializer.fromJson<String?>(json['serverId']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      revision: serializer.fromJson<int>(json['revision']),
+      baseJson: serializer.fromJson<String?>(json['baseJson']),
+      conflictJson: serializer.fromJson<String?>(json['conflictJson']),
+      syncError: serializer.fromJson<String?>(json['syncError']),
       id: serializer.fromJson<String>(json['id']),
       pollId: serializer.fromJson<String>(json['pollId']),
       answersJson: serializer.fromJson<String>(json['answersJson']),
+      userName: serializer.fromJson<String?>(json['userName']),
     );
   }
   @override
@@ -26671,9 +28746,16 @@ class AvailabilityResponse extends DataClass
       'dirty': serializer.toJson<bool>(dirty),
       'dirtyFields': serializer.toJson<String?>(dirtyFields),
       'deleted': serializer.toJson<bool>(deleted),
+      'serverId': serializer.toJson<String?>(serverId),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'revision': serializer.toJson<int>(revision),
+      'baseJson': serializer.toJson<String?>(baseJson),
+      'conflictJson': serializer.toJson<String?>(conflictJson),
+      'syncError': serializer.toJson<String?>(syncError),
       'id': serializer.toJson<String>(id),
       'pollId': serializer.toJson<String>(pollId),
       'answersJson': serializer.toJson<String>(answersJson),
+      'userName': serializer.toJson<String?>(userName),
     };
   }
 
@@ -26686,9 +28768,16 @@ class AvailabilityResponse extends DataClass
     bool? dirty,
     Value<String?> dirtyFields = const Value.absent(),
     bool? deleted,
+    Value<String?> serverId = const Value.absent(),
+    Value<String?> remoteId = const Value.absent(),
+    int? revision,
+    Value<String?> baseJson = const Value.absent(),
+    Value<String?> conflictJson = const Value.absent(),
+    Value<String?> syncError = const Value.absent(),
     String? id,
     String? pollId,
     String? answersJson,
+    Value<String?> userName = const Value.absent(),
   }) => AvailabilityResponse(
     originInstance: originInstance.present
         ? originInstance.value
@@ -26700,9 +28789,16 @@ class AvailabilityResponse extends DataClass
     dirty: dirty ?? this.dirty,
     dirtyFields: dirtyFields.present ? dirtyFields.value : this.dirtyFields,
     deleted: deleted ?? this.deleted,
+    serverId: serverId.present ? serverId.value : this.serverId,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    revision: revision ?? this.revision,
+    baseJson: baseJson.present ? baseJson.value : this.baseJson,
+    conflictJson: conflictJson.present ? conflictJson.value : this.conflictJson,
+    syncError: syncError.present ? syncError.value : this.syncError,
     id: id ?? this.id,
     pollId: pollId ?? this.pollId,
     answersJson: answersJson ?? this.answersJson,
+    userName: userName.present ? userName.value : this.userName,
   );
   AvailabilityResponse copyWithCompanion(AvailabilityResponsesCompanion data) {
     return AvailabilityResponse(
@@ -26718,11 +28814,20 @@ class AvailabilityResponse extends DataClass
           ? data.dirtyFields.value
           : this.dirtyFields,
       deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      serverId: data.serverId.present ? data.serverId.value : this.serverId,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      baseJson: data.baseJson.present ? data.baseJson.value : this.baseJson,
+      conflictJson: data.conflictJson.present
+          ? data.conflictJson.value
+          : this.conflictJson,
+      syncError: data.syncError.present ? data.syncError.value : this.syncError,
       id: data.id.present ? data.id.value : this.id,
       pollId: data.pollId.present ? data.pollId.value : this.pollId,
       answersJson: data.answersJson.present
           ? data.answersJson.value
           : this.answersJson,
+      userName: data.userName.present ? data.userName.value : this.userName,
     );
   }
 
@@ -26737,9 +28842,16 @@ class AvailabilityResponse extends DataClass
           ..write('dirty: $dirty, ')
           ..write('dirtyFields: $dirtyFields, ')
           ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
           ..write('id: $id, ')
           ..write('pollId: $pollId, ')
-          ..write('answersJson: $answersJson')
+          ..write('answersJson: $answersJson, ')
+          ..write('userName: $userName')
           ..write(')'))
         .toString();
   }
@@ -26754,9 +28866,16 @@ class AvailabilityResponse extends DataClass
     dirty,
     dirtyFields,
     deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
     id,
     pollId,
     answersJson,
+    userName,
   );
   @override
   bool operator ==(Object other) =>
@@ -26770,9 +28889,16 @@ class AvailabilityResponse extends DataClass
           other.dirty == this.dirty &&
           other.dirtyFields == this.dirtyFields &&
           other.deleted == this.deleted &&
+          other.serverId == this.serverId &&
+          other.remoteId == this.remoteId &&
+          other.revision == this.revision &&
+          other.baseJson == this.baseJson &&
+          other.conflictJson == this.conflictJson &&
+          other.syncError == this.syncError &&
           other.id == this.id &&
           other.pollId == this.pollId &&
-          other.answersJson == this.answersJson);
+          other.answersJson == this.answersJson &&
+          other.userName == this.userName);
 }
 
 class AvailabilityResponsesCompanion
@@ -26785,9 +28911,16 @@ class AvailabilityResponsesCompanion
   final Value<bool> dirty;
   final Value<String?> dirtyFields;
   final Value<bool> deleted;
+  final Value<String?> serverId;
+  final Value<String?> remoteId;
+  final Value<int> revision;
+  final Value<String?> baseJson;
+  final Value<String?> conflictJson;
+  final Value<String?> syncError;
   final Value<String> id;
   final Value<String> pollId;
   final Value<String> answersJson;
+  final Value<String?> userName;
   final Value<int> rowid;
   const AvailabilityResponsesCompanion({
     this.originInstance = const Value.absent(),
@@ -26798,9 +28931,16 @@ class AvailabilityResponsesCompanion
     this.dirty = const Value.absent(),
     this.dirtyFields = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
     this.id = const Value.absent(),
     this.pollId = const Value.absent(),
     this.answersJson = const Value.absent(),
+    this.userName = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AvailabilityResponsesCompanion.insert({
@@ -26812,9 +28952,16 @@ class AvailabilityResponsesCompanion
     this.dirty = const Value.absent(),
     this.dirtyFields = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
     required String id,
     required String pollId,
     required String answersJson,
+    this.userName = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : userId = Value(userId),
        id = Value(id),
@@ -26829,9 +28976,16 @@ class AvailabilityResponsesCompanion
     Expression<bool>? dirty,
     Expression<String>? dirtyFields,
     Expression<bool>? deleted,
+    Expression<String>? serverId,
+    Expression<String>? remoteId,
+    Expression<int>? revision,
+    Expression<String>? baseJson,
+    Expression<String>? conflictJson,
+    Expression<String>? syncError,
     Expression<String>? id,
     Expression<String>? pollId,
     Expression<String>? answersJson,
+    Expression<String>? userName,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -26843,9 +28997,16 @@ class AvailabilityResponsesCompanion
       if (dirty != null) 'dirty': dirty,
       if (dirtyFields != null) 'dirty_fields': dirtyFields,
       if (deleted != null) 'deleted': deleted,
+      if (serverId != null) 'server_id': serverId,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (revision != null) 'revision': revision,
+      if (baseJson != null) 'base_json': baseJson,
+      if (conflictJson != null) 'conflict_json': conflictJson,
+      if (syncError != null) 'sync_error': syncError,
       if (id != null) 'id': id,
       if (pollId != null) 'poll_id': pollId,
       if (answersJson != null) 'answers_json': answersJson,
+      if (userName != null) 'user_name': userName,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -26859,9 +29020,16 @@ class AvailabilityResponsesCompanion
     Value<bool>? dirty,
     Value<String?>? dirtyFields,
     Value<bool>? deleted,
+    Value<String?>? serverId,
+    Value<String?>? remoteId,
+    Value<int>? revision,
+    Value<String?>? baseJson,
+    Value<String?>? conflictJson,
+    Value<String?>? syncError,
     Value<String>? id,
     Value<String>? pollId,
     Value<String>? answersJson,
+    Value<String?>? userName,
     Value<int>? rowid,
   }) {
     return AvailabilityResponsesCompanion(
@@ -26873,9 +29041,16 @@ class AvailabilityResponsesCompanion
       dirty: dirty ?? this.dirty,
       dirtyFields: dirtyFields ?? this.dirtyFields,
       deleted: deleted ?? this.deleted,
+      serverId: serverId ?? this.serverId,
+      remoteId: remoteId ?? this.remoteId,
+      revision: revision ?? this.revision,
+      baseJson: baseJson ?? this.baseJson,
+      conflictJson: conflictJson ?? this.conflictJson,
+      syncError: syncError ?? this.syncError,
       id: id ?? this.id,
       pollId: pollId ?? this.pollId,
       answersJson: answersJson ?? this.answersJson,
+      userName: userName ?? this.userName,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -26907,6 +29082,24 @@ class AvailabilityResponsesCompanion
     if (deleted.present) {
       map['deleted'] = Variable<bool>(deleted.value);
     }
+    if (serverId.present) {
+      map['server_id'] = Variable<String>(serverId.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (baseJson.present) {
+      map['base_json'] = Variable<String>(baseJson.value);
+    }
+    if (conflictJson.present) {
+      map['conflict_json'] = Variable<String>(conflictJson.value);
+    }
+    if (syncError.present) {
+      map['sync_error'] = Variable<String>(syncError.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -26915,6 +29108,9 @@ class AvailabilityResponsesCompanion
     }
     if (answersJson.present) {
       map['answers_json'] = Variable<String>(answersJson.value);
+    }
+    if (userName.present) {
+      map['user_name'] = Variable<String>(userName.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -26933,9 +29129,16 @@ class AvailabilityResponsesCompanion
           ..write('dirty: $dirty, ')
           ..write('dirtyFields: $dirtyFields, ')
           ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
           ..write('id: $id, ')
           ..write('pollId: $pollId, ')
           ..write('answersJson: $answersJson, ')
+          ..write('userName: $userName, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -31245,8 +33448,75 @@ class $InkLayersTable extends InkLayers
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _serverIdMeta = const VerificationMeta(
+    'serverId',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, songId, strokesJson, updatedAt];
+  late final GeneratedColumn<String> serverId = GeneratedColumn<String>(
+    'server_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
+  @override
+  late final GeneratedColumn<bool> dirty = GeneratedColumn<bool>(
+    'dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _baseJsonMeta = const VerificationMeta(
+    'baseJson',
+  );
+  @override
+  late final GeneratedColumn<String> baseJson = GeneratedColumn<String>(
+    'base_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    songId,
+    strokesJson,
+    updatedAt,
+    serverId,
+    remoteId,
+    revision,
+    dirty,
+    baseJson,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -31291,6 +33561,36 @@ class $InkLayersTable extends InkLayers
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
+    if (data.containsKey('server_id')) {
+      context.handle(
+        _serverIdMeta,
+        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
+      );
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    }
+    if (data.containsKey('dirty')) {
+      context.handle(
+        _dirtyMeta,
+        dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
+      );
+    }
+    if (data.containsKey('base_json')) {
+      context.handle(
+        _baseJsonMeta,
+        baseJson.isAcceptableOrUnknown(data['base_json']!, _baseJsonMeta),
+      );
+    }
     return context;
   }
 
@@ -31316,6 +33616,26 @@ class $InkLayersTable extends InkLayers
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      serverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_id'],
+      ),
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      ),
+      dirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dirty'],
+      )!,
+      baseJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}base_json'],
+      ),
     );
   }
 
@@ -31333,11 +33653,23 @@ class InkLayer extends DataClass implements Insertable<InkLayer> {
   /// The strokes, see `InkStroke`.
   final String strokesJson;
   final DateTime updatedAt;
+  final String? serverId;
+  final String? remoteId;
+  final int? revision;
+  final bool dirty;
+
+  /// The strokes as last received, to join what two devices drew.
+  final String? baseJson;
   const InkLayer({
     required this.id,
     required this.songId,
     required this.strokesJson,
     required this.updatedAt,
+    this.serverId,
+    this.remoteId,
+    this.revision,
+    required this.dirty,
+    this.baseJson,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -31346,6 +33678,19 @@ class InkLayer extends DataClass implements Insertable<InkLayer> {
     map['song_id'] = Variable<String>(songId);
     map['strokes_json'] = Variable<String>(strokesJson);
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || serverId != null) {
+      map['server_id'] = Variable<String>(serverId);
+    }
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    if (!nullToAbsent || revision != null) {
+      map['revision'] = Variable<int>(revision);
+    }
+    map['dirty'] = Variable<bool>(dirty);
+    if (!nullToAbsent || baseJson != null) {
+      map['base_json'] = Variable<String>(baseJson);
+    }
     return map;
   }
 
@@ -31355,6 +33700,19 @@ class InkLayer extends DataClass implements Insertable<InkLayer> {
       songId: Value(songId),
       strokesJson: Value(strokesJson),
       updatedAt: Value(updatedAt),
+      serverId: serverId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverId),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      revision: revision == null && nullToAbsent
+          ? const Value.absent()
+          : Value(revision),
+      dirty: Value(dirty),
+      baseJson: baseJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseJson),
     );
   }
 
@@ -31368,6 +33726,11 @@ class InkLayer extends DataClass implements Insertable<InkLayer> {
       songId: serializer.fromJson<String>(json['songId']),
       strokesJson: serializer.fromJson<String>(json['strokesJson']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      serverId: serializer.fromJson<String?>(json['serverId']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      revision: serializer.fromJson<int?>(json['revision']),
+      dirty: serializer.fromJson<bool>(json['dirty']),
+      baseJson: serializer.fromJson<String?>(json['baseJson']),
     );
   }
   @override
@@ -31378,6 +33741,11 @@ class InkLayer extends DataClass implements Insertable<InkLayer> {
       'songId': serializer.toJson<String>(songId),
       'strokesJson': serializer.toJson<String>(strokesJson),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'serverId': serializer.toJson<String?>(serverId),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'revision': serializer.toJson<int?>(revision),
+      'dirty': serializer.toJson<bool>(dirty),
+      'baseJson': serializer.toJson<String?>(baseJson),
     };
   }
 
@@ -31386,11 +33754,21 @@ class InkLayer extends DataClass implements Insertable<InkLayer> {
     String? songId,
     String? strokesJson,
     DateTime? updatedAt,
+    Value<String?> serverId = const Value.absent(),
+    Value<String?> remoteId = const Value.absent(),
+    Value<int?> revision = const Value.absent(),
+    bool? dirty,
+    Value<String?> baseJson = const Value.absent(),
   }) => InkLayer(
     id: id ?? this.id,
     songId: songId ?? this.songId,
     strokesJson: strokesJson ?? this.strokesJson,
     updatedAt: updatedAt ?? this.updatedAt,
+    serverId: serverId.present ? serverId.value : this.serverId,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    revision: revision.present ? revision.value : this.revision,
+    dirty: dirty ?? this.dirty,
+    baseJson: baseJson.present ? baseJson.value : this.baseJson,
   );
   InkLayer copyWithCompanion(InkLayersCompanion data) {
     return InkLayer(
@@ -31400,6 +33778,11 @@ class InkLayer extends DataClass implements Insertable<InkLayer> {
           ? data.strokesJson.value
           : this.strokesJson,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      serverId: data.serverId.present ? data.serverId.value : this.serverId,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      dirty: data.dirty.present ? data.dirty.value : this.dirty,
+      baseJson: data.baseJson.present ? data.baseJson.value : this.baseJson,
     );
   }
 
@@ -31409,13 +33792,28 @@ class InkLayer extends DataClass implements Insertable<InkLayer> {
           ..write('id: $id, ')
           ..write('songId: $songId, ')
           ..write('strokesJson: $strokesJson, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('dirty: $dirty, ')
+          ..write('baseJson: $baseJson')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, songId, strokesJson, updatedAt);
+  int get hashCode => Object.hash(
+    id,
+    songId,
+    strokesJson,
+    updatedAt,
+    serverId,
+    remoteId,
+    revision,
+    dirty,
+    baseJson,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -31423,7 +33821,12 @@ class InkLayer extends DataClass implements Insertable<InkLayer> {
           other.id == this.id &&
           other.songId == this.songId &&
           other.strokesJson == this.strokesJson &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.serverId == this.serverId &&
+          other.remoteId == this.remoteId &&
+          other.revision == this.revision &&
+          other.dirty == this.dirty &&
+          other.baseJson == this.baseJson);
 }
 
 class InkLayersCompanion extends UpdateCompanion<InkLayer> {
@@ -31431,12 +33834,22 @@ class InkLayersCompanion extends UpdateCompanion<InkLayer> {
   final Value<String> songId;
   final Value<String> strokesJson;
   final Value<DateTime> updatedAt;
+  final Value<String?> serverId;
+  final Value<String?> remoteId;
+  final Value<int?> revision;
+  final Value<bool> dirty;
+  final Value<String?> baseJson;
   final Value<int> rowid;
   const InkLayersCompanion({
     this.id = const Value.absent(),
     this.songId = const Value.absent(),
     this.strokesJson = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.baseJson = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   InkLayersCompanion.insert({
@@ -31444,6 +33857,11 @@ class InkLayersCompanion extends UpdateCompanion<InkLayer> {
     required String songId,
     required String strokesJson,
     required DateTime updatedAt,
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.baseJson = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        songId = Value(songId),
@@ -31454,6 +33872,11 @@ class InkLayersCompanion extends UpdateCompanion<InkLayer> {
     Expression<String>? songId,
     Expression<String>? strokesJson,
     Expression<DateTime>? updatedAt,
+    Expression<String>? serverId,
+    Expression<String>? remoteId,
+    Expression<int>? revision,
+    Expression<bool>? dirty,
+    Expression<String>? baseJson,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -31461,6 +33884,11 @@ class InkLayersCompanion extends UpdateCompanion<InkLayer> {
       if (songId != null) 'song_id': songId,
       if (strokesJson != null) 'strokes_json': strokesJson,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (serverId != null) 'server_id': serverId,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (revision != null) 'revision': revision,
+      if (dirty != null) 'dirty': dirty,
+      if (baseJson != null) 'base_json': baseJson,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -31470,6 +33898,11 @@ class InkLayersCompanion extends UpdateCompanion<InkLayer> {
     Value<String>? songId,
     Value<String>? strokesJson,
     Value<DateTime>? updatedAt,
+    Value<String?>? serverId,
+    Value<String?>? remoteId,
+    Value<int?>? revision,
+    Value<bool>? dirty,
+    Value<String?>? baseJson,
     Value<int>? rowid,
   }) {
     return InkLayersCompanion(
@@ -31477,6 +33910,11 @@ class InkLayersCompanion extends UpdateCompanion<InkLayer> {
       songId: songId ?? this.songId,
       strokesJson: strokesJson ?? this.strokesJson,
       updatedAt: updatedAt ?? this.updatedAt,
+      serverId: serverId ?? this.serverId,
+      remoteId: remoteId ?? this.remoteId,
+      revision: revision ?? this.revision,
+      dirty: dirty ?? this.dirty,
+      baseJson: baseJson ?? this.baseJson,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -31496,6 +33934,21 @@ class InkLayersCompanion extends UpdateCompanion<InkLayer> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (serverId.present) {
+      map['server_id'] = Variable<String>(serverId.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (dirty.present) {
+      map['dirty'] = Variable<bool>(dirty.value);
+    }
+    if (baseJson.present) {
+      map['base_json'] = Variable<String>(baseJson.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -31509,6 +33962,11 @@ class InkLayersCompanion extends UpdateCompanion<InkLayer> {
           ..write('songId: $songId, ')
           ..write('strokesJson: $strokesJson, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('dirty: $dirty, ')
+          ..write('baseJson: $baseJson, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -31528,6 +33986,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SongPartsTable songParts = $SongPartsTable(this);
   late final $SongCommentsTable songComments = $SongCommentsTable(this);
   late final $SongSharesTable songShares = $SongSharesTable(this);
+  late final $SongMergesTable songMerges = $SongMergesTable(this);
   late final $TagsTable tags = $TagsTable(this);
   late final $SongTagsTable songTags = $SongTagsTable(this);
   late final $ServersTable servers = $ServersTable(this);
@@ -31577,6 +34036,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     songParts,
     songComments,
     songShares,
+    songMerges,
     tags,
     songTags,
     servers,
@@ -35997,6 +38457,260 @@ typedef $$SongSharesTableProcessedTableManager =
       SongShare,
       PrefetchHooks Function()
     >;
+typedef $$SongMergesTableCreateCompanionBuilder =
+    SongMergesCompanion Function({
+      required String songId,
+      Value<String?> versionId,
+      required String state,
+      Value<String> marksJson,
+      Value<int> shift,
+      Value<String?> undoJson,
+      Value<String?> source,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$SongMergesTableUpdateCompanionBuilder =
+    SongMergesCompanion Function({
+      Value<String> songId,
+      Value<String?> versionId,
+      Value<String> state,
+      Value<String> marksJson,
+      Value<int> shift,
+      Value<String?> undoJson,
+      Value<String?> source,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$SongMergesTableFilterComposer
+    extends Composer<_$AppDatabase, $SongMergesTable> {
+  $$SongMergesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get songId => $composableBuilder(
+    column: $table.songId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get versionId => $composableBuilder(
+    column: $table.versionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get marksJson => $composableBuilder(
+    column: $table.marksJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get shift => $composableBuilder(
+    column: $table.shift,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get undoJson => $composableBuilder(
+    column: $table.undoJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SongMergesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SongMergesTable> {
+  $$SongMergesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get songId => $composableBuilder(
+    column: $table.songId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get versionId => $composableBuilder(
+    column: $table.versionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get state => $composableBuilder(
+    column: $table.state,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get marksJson => $composableBuilder(
+    column: $table.marksJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get shift => $composableBuilder(
+    column: $table.shift,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get undoJson => $composableBuilder(
+    column: $table.undoJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SongMergesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SongMergesTable> {
+  $$SongMergesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get songId =>
+      $composableBuilder(column: $table.songId, builder: (column) => column);
+
+  GeneratedColumn<String> get versionId =>
+      $composableBuilder(column: $table.versionId, builder: (column) => column);
+
+  GeneratedColumn<String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => column);
+
+  GeneratedColumn<String> get marksJson =>
+      $composableBuilder(column: $table.marksJson, builder: (column) => column);
+
+  GeneratedColumn<int> get shift =>
+      $composableBuilder(column: $table.shift, builder: (column) => column);
+
+  GeneratedColumn<String> get undoJson =>
+      $composableBuilder(column: $table.undoJson, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$SongMergesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SongMergesTable,
+          SongMerge,
+          $$SongMergesTableFilterComposer,
+          $$SongMergesTableOrderingComposer,
+          $$SongMergesTableAnnotationComposer,
+          $$SongMergesTableCreateCompanionBuilder,
+          $$SongMergesTableUpdateCompanionBuilder,
+          (
+            SongMerge,
+            BaseReferences<_$AppDatabase, $SongMergesTable, SongMerge>,
+          ),
+          SongMerge,
+          PrefetchHooks Function()
+        > {
+  $$SongMergesTableTableManager(_$AppDatabase db, $SongMergesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SongMergesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SongMergesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SongMergesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> songId = const Value.absent(),
+                Value<String?> versionId = const Value.absent(),
+                Value<String> state = const Value.absent(),
+                Value<String> marksJson = const Value.absent(),
+                Value<int> shift = const Value.absent(),
+                Value<String?> undoJson = const Value.absent(),
+                Value<String?> source = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SongMergesCompanion(
+                songId: songId,
+                versionId: versionId,
+                state: state,
+                marksJson: marksJson,
+                shift: shift,
+                undoJson: undoJson,
+                source: source,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String songId,
+                Value<String?> versionId = const Value.absent(),
+                required String state,
+                Value<String> marksJson = const Value.absent(),
+                Value<int> shift = const Value.absent(),
+                Value<String?> undoJson = const Value.absent(),
+                Value<String?> source = const Value.absent(),
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => SongMergesCompanion.insert(
+                songId: songId,
+                versionId: versionId,
+                state: state,
+                marksJson: marksJson,
+                shift: shift,
+                undoJson: undoJson,
+                source: source,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SongMergesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SongMergesTable,
+      SongMerge,
+      $$SongMergesTableFilterComposer,
+      $$SongMergesTableOrderingComposer,
+      $$SongMergesTableAnnotationComposer,
+      $$SongMergesTableCreateCompanionBuilder,
+      $$SongMergesTableUpdateCompanionBuilder,
+      (SongMerge, BaseReferences<_$AppDatabase, $SongMergesTable, SongMerge>),
+      SongMerge,
+      PrefetchHooks Function()
+    >;
 typedef $$TagsTableCreateCompanionBuilder =
     TagsCompanion Function({
       Value<String?> originInstance,
@@ -39922,6 +42636,12 @@ typedef $$EventsTableCreateCompanionBuilder =
       Value<bool> dirty,
       Value<String?> dirtyFields,
       Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
       required String id,
       required String workspaceId,
       required String title,
@@ -39949,6 +42669,12 @@ typedef $$EventsTableUpdateCompanionBuilder =
       Value<bool> dirty,
       Value<String?> dirtyFields,
       Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
       Value<String> id,
       Value<String> workspaceId,
       Value<String> title,
@@ -40013,6 +42739,36 @@ class $$EventsTableFilterComposer
 
   ColumnFilters<bool> get deleted => $composableBuilder(
     column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncError => $composableBuilder(
+    column: $table.syncError,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -40141,6 +42897,36 @@ class $$EventsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -40254,6 +43040,26 @@ class $$EventsTableAnnotationComposer
   GeneratedColumn<bool> get deleted =>
       $composableBuilder(column: $table.deleted, builder: (column) => column);
 
+  GeneratedColumn<String> get serverId =>
+      $composableBuilder(column: $table.serverId, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<String> get baseJson =>
+      $composableBuilder(column: $table.baseJson, builder: (column) => column);
+
+  GeneratedColumn<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncError =>
+      $composableBuilder(column: $table.syncError, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -40340,6 +43146,12 @@ class $$EventsTableTableManager
                 Value<bool> dirty = const Value.absent(),
                 Value<String?> dirtyFields = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> workspaceId = const Value.absent(),
                 Value<String> title = const Value.absent(),
@@ -40365,6 +43177,12 @@ class $$EventsTableTableManager
                 dirty: dirty,
                 dirtyFields: dirtyFields,
                 deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
                 id: id,
                 workspaceId: workspaceId,
                 title: title,
@@ -40392,6 +43210,12 @@ class $$EventsTableTableManager
                 Value<bool> dirty = const Value.absent(),
                 Value<String?> dirtyFields = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
                 required String id,
                 required String workspaceId,
                 required String title,
@@ -40417,6 +43241,12 @@ class $$EventsTableTableManager
                 dirty: dirty,
                 dirtyFields: dirtyFields,
                 deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
                 id: id,
                 workspaceId: workspaceId,
                 title: title,
@@ -40466,9 +43296,16 @@ typedef $$EventRsvpsTableCreateCompanionBuilder =
       Value<bool> dirty,
       Value<String?> dirtyFields,
       Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
       required String id,
       required String eventId,
       Value<String> status,
+      Value<String?> userName,
       Value<String?> note,
       Value<int> rowid,
     });
@@ -40482,9 +43319,16 @@ typedef $$EventRsvpsTableUpdateCompanionBuilder =
       Value<bool> dirty,
       Value<String?> dirtyFields,
       Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
       Value<String> id,
       Value<String> eventId,
       Value<String> status,
+      Value<String?> userName,
       Value<String?> note,
       Value<int> rowid,
     });
@@ -40538,6 +43382,36 @@ class $$EventRsvpsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -40550,6 +43424,11 @@ class $$EventRsvpsTableFilterComposer
 
   ColumnFilters<String> get status => $composableBuilder(
     column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userName => $composableBuilder(
+    column: $table.userName,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -40608,6 +43487,36 @@ class $$EventRsvpsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -40620,6 +43529,11 @@ class $$EventRsvpsTableOrderingComposer
 
   ColumnOrderings<String> get status => $composableBuilder(
     column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userName => $composableBuilder(
+    column: $table.userName,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -40666,6 +43580,26 @@ class $$EventRsvpsTableAnnotationComposer
   GeneratedColumn<bool> get deleted =>
       $composableBuilder(column: $table.deleted, builder: (column) => column);
 
+  GeneratedColumn<String> get serverId =>
+      $composableBuilder(column: $table.serverId, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<String> get baseJson =>
+      $composableBuilder(column: $table.baseJson, builder: (column) => column);
+
+  GeneratedColumn<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncError =>
+      $composableBuilder(column: $table.syncError, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -40674,6 +43608,9 @@ class $$EventRsvpsTableAnnotationComposer
 
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get userName =>
+      $composableBuilder(column: $table.userName, builder: (column) => column);
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
@@ -40718,9 +43655,16 @@ class $$EventRsvpsTableTableManager
                 Value<bool> dirty = const Value.absent(),
                 Value<String?> dirtyFields = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> eventId = const Value.absent(),
                 Value<String> status = const Value.absent(),
+                Value<String?> userName = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EventRsvpsCompanion(
@@ -40732,9 +43676,16 @@ class $$EventRsvpsTableTableManager
                 dirty: dirty,
                 dirtyFields: dirtyFields,
                 deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
                 id: id,
                 eventId: eventId,
                 status: status,
+                userName: userName,
                 note: note,
                 rowid: rowid,
               ),
@@ -40748,9 +43699,16 @@ class $$EventRsvpsTableTableManager
                 Value<bool> dirty = const Value.absent(),
                 Value<String?> dirtyFields = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
                 required String id,
                 required String eventId,
                 Value<String> status = const Value.absent(),
+                Value<String?> userName = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EventRsvpsCompanion.insert(
@@ -40762,9 +43720,16 @@ class $$EventRsvpsTableTableManager
                 dirty: dirty,
                 dirtyFields: dirtyFields,
                 deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
                 id: id,
                 eventId: eventId,
                 status: status,
+                userName: userName,
                 note: note,
                 rowid: rowid,
               ),
@@ -40813,6 +43778,7 @@ typedef $$SetlistsTableCreateCompanionBuilder =
       Value<DateTime?> gigDate,
       Value<String?> venue,
       Value<bool> archived,
+      Value<bool> template,
       Value<bool> pinned,
       Value<int> rowid,
     });
@@ -40839,6 +43805,7 @@ typedef $$SetlistsTableUpdateCompanionBuilder =
       Value<DateTime?> gigDate,
       Value<String?> venue,
       Value<bool> archived,
+      Value<bool> template,
       Value<bool> pinned,
       Value<int> rowid,
     });
@@ -40954,6 +43921,11 @@ class $$SetlistsTableFilterComposer
 
   ColumnFilters<bool> get archived => $composableBuilder(
     column: $table.archived,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get template => $composableBuilder(
+    column: $table.template,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -41077,6 +44049,11 @@ class $$SetlistsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get template => $composableBuilder(
+    column: $table.template,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get pinned => $composableBuilder(
     column: $table.pinned,
     builder: (column) => ColumnOrderings(column),
@@ -41163,6 +44140,9 @@ class $$SetlistsTableAnnotationComposer
   GeneratedColumn<bool> get archived =>
       $composableBuilder(column: $table.archived, builder: (column) => column);
 
+  GeneratedColumn<bool> get template =>
+      $composableBuilder(column: $table.template, builder: (column) => column);
+
   GeneratedColumn<bool> get pinned =>
       $composableBuilder(column: $table.pinned, builder: (column) => column);
 }
@@ -41216,6 +44196,7 @@ class $$SetlistsTableTableManager
                 Value<DateTime?> gigDate = const Value.absent(),
                 Value<String?> venue = const Value.absent(),
                 Value<bool> archived = const Value.absent(),
+                Value<bool> template = const Value.absent(),
                 Value<bool> pinned = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SetlistsCompanion(
@@ -41240,6 +44221,7 @@ class $$SetlistsTableTableManager
                 gigDate: gigDate,
                 venue: venue,
                 archived: archived,
+                template: template,
                 pinned: pinned,
                 rowid: rowid,
               ),
@@ -41266,6 +44248,7 @@ class $$SetlistsTableTableManager
                 Value<DateTime?> gigDate = const Value.absent(),
                 Value<String?> venue = const Value.absent(),
                 Value<bool> archived = const Value.absent(),
+                Value<bool> template = const Value.absent(),
                 Value<bool> pinned = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SetlistsCompanion.insert(
@@ -41290,6 +44273,7 @@ class $$SetlistsTableTableManager
                 gigDate: gigDate,
                 venue: venue,
                 archived: archived,
+                template: template,
                 pinned: pinned,
                 rowid: rowid,
               ),
@@ -42197,6 +45181,12 @@ typedef $$RehearsalsTableCreateCompanionBuilder =
       Value<bool> dirty,
       Value<String?> dirtyFields,
       Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
       required String id,
       required String workspaceId,
       Value<String?> eventId,
@@ -42217,6 +45207,12 @@ typedef $$RehearsalsTableUpdateCompanionBuilder =
       Value<bool> dirty,
       Value<String?> dirtyFields,
       Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
       Value<String> id,
       Value<String> workspaceId,
       Value<String?> eventId,
@@ -42274,6 +45270,36 @@ class $$RehearsalsTableFilterComposer
 
   ColumnFilters<bool> get deleted => $composableBuilder(
     column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncError => $composableBuilder(
+    column: $table.syncError,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -42367,6 +45393,36 @@ class $$RehearsalsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -42445,6 +45501,26 @@ class $$RehearsalsTableAnnotationComposer
   GeneratedColumn<bool> get deleted =>
       $composableBuilder(column: $table.deleted, builder: (column) => column);
 
+  GeneratedColumn<String> get serverId =>
+      $composableBuilder(column: $table.serverId, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<String> get baseJson =>
+      $composableBuilder(column: $table.baseJson, builder: (column) => column);
+
+  GeneratedColumn<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncError =>
+      $composableBuilder(column: $table.syncError, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -42511,6 +45587,12 @@ class $$RehearsalsTableTableManager
                 Value<bool> dirty = const Value.absent(),
                 Value<String?> dirtyFields = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> workspaceId = const Value.absent(),
                 Value<String?> eventId = const Value.absent(),
@@ -42529,6 +45611,12 @@ class $$RehearsalsTableTableManager
                 dirty: dirty,
                 dirtyFields: dirtyFields,
                 deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
                 id: id,
                 workspaceId: workspaceId,
                 eventId: eventId,
@@ -42549,6 +45637,12 @@ class $$RehearsalsTableTableManager
                 Value<bool> dirty = const Value.absent(),
                 Value<String?> dirtyFields = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
                 required String id,
                 required String workspaceId,
                 Value<String?> eventId = const Value.absent(),
@@ -42567,6 +45661,12 @@ class $$RehearsalsTableTableManager
                 dirty: dirty,
                 dirtyFields: dirtyFields,
                 deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
                 id: id,
                 workspaceId: workspaceId,
                 eventId: eventId,
@@ -43051,10 +46151,17 @@ typedef $$AvailabilityPollsTableCreateCompanionBuilder =
       Value<bool> dirty,
       Value<String?> dirtyFields,
       Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
       required String id,
       required String workspaceId,
       required String title,
       required String optionsJson,
+      Value<bool> closed,
       Value<int> rowid,
     });
 typedef $$AvailabilityPollsTableUpdateCompanionBuilder =
@@ -43067,10 +46174,17 @@ typedef $$AvailabilityPollsTableUpdateCompanionBuilder =
       Value<bool> dirty,
       Value<String?> dirtyFields,
       Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
       Value<String> id,
       Value<String> workspaceId,
       Value<String> title,
       Value<String> optionsJson,
+      Value<bool> closed,
       Value<int> rowid,
     });
 
@@ -43123,6 +46237,36 @@ class $$AvailabilityPollsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -43140,6 +46284,11 @@ class $$AvailabilityPollsTableFilterComposer
 
   ColumnFilters<String> get optionsJson => $composableBuilder(
     column: $table.optionsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get closed => $composableBuilder(
+    column: $table.closed,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -43193,6 +46342,36 @@ class $$AvailabilityPollsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -43210,6 +46389,11 @@ class $$AvailabilityPollsTableOrderingComposer
 
   ColumnOrderings<String> get optionsJson => $composableBuilder(
     column: $table.optionsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get closed => $composableBuilder(
+    column: $table.closed,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -43251,6 +46435,26 @@ class $$AvailabilityPollsTableAnnotationComposer
   GeneratedColumn<bool> get deleted =>
       $composableBuilder(column: $table.deleted, builder: (column) => column);
 
+  GeneratedColumn<String> get serverId =>
+      $composableBuilder(column: $table.serverId, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<String> get baseJson =>
+      $composableBuilder(column: $table.baseJson, builder: (column) => column);
+
+  GeneratedColumn<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncError =>
+      $composableBuilder(column: $table.syncError, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -43266,6 +46470,9 @@ class $$AvailabilityPollsTableAnnotationComposer
     column: $table.optionsJson,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get closed =>
+      $composableBuilder(column: $table.closed, builder: (column) => column);
 }
 
 class $$AvailabilityPollsTableTableManager
@@ -43316,10 +46523,17 @@ class $$AvailabilityPollsTableTableManager
                 Value<bool> dirty = const Value.absent(),
                 Value<String?> dirtyFields = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> workspaceId = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<String> optionsJson = const Value.absent(),
+                Value<bool> closed = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AvailabilityPollsCompanion(
                 originInstance: originInstance,
@@ -43330,10 +46544,17 @@ class $$AvailabilityPollsTableTableManager
                 dirty: dirty,
                 dirtyFields: dirtyFields,
                 deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
                 id: id,
                 workspaceId: workspaceId,
                 title: title,
                 optionsJson: optionsJson,
+                closed: closed,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -43346,10 +46567,17 @@ class $$AvailabilityPollsTableTableManager
                 Value<bool> dirty = const Value.absent(),
                 Value<String?> dirtyFields = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
                 required String id,
                 required String workspaceId,
                 required String title,
                 required String optionsJson,
+                Value<bool> closed = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AvailabilityPollsCompanion.insert(
                 originInstance: originInstance,
@@ -43360,10 +46588,17 @@ class $$AvailabilityPollsTableTableManager
                 dirty: dirty,
                 dirtyFields: dirtyFields,
                 deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
                 id: id,
                 workspaceId: workspaceId,
                 title: title,
                 optionsJson: optionsJson,
+                closed: closed,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -43405,9 +46640,16 @@ typedef $$AvailabilityResponsesTableCreateCompanionBuilder =
       Value<bool> dirty,
       Value<String?> dirtyFields,
       Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
       required String id,
       required String pollId,
       required String answersJson,
+      Value<String?> userName,
       Value<int> rowid,
     });
 typedef $$AvailabilityResponsesTableUpdateCompanionBuilder =
@@ -43420,9 +46662,16 @@ typedef $$AvailabilityResponsesTableUpdateCompanionBuilder =
       Value<bool> dirty,
       Value<String?> dirtyFields,
       Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
       Value<String> id,
       Value<String> pollId,
       Value<String> answersJson,
+      Value<String?> userName,
       Value<int> rowid,
     });
 
@@ -43475,6 +46724,36 @@ class $$AvailabilityResponsesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -43487,6 +46766,11 @@ class $$AvailabilityResponsesTableFilterComposer
 
   ColumnFilters<String> get answersJson => $composableBuilder(
     column: $table.answersJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userName => $composableBuilder(
+    column: $table.userName,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -43540,6 +46824,36 @@ class $$AvailabilityResponsesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -43552,6 +46866,11 @@ class $$AvailabilityResponsesTableOrderingComposer
 
   ColumnOrderings<String> get answersJson => $composableBuilder(
     column: $table.answersJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userName => $composableBuilder(
+    column: $table.userName,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -43593,6 +46912,26 @@ class $$AvailabilityResponsesTableAnnotationComposer
   GeneratedColumn<bool> get deleted =>
       $composableBuilder(column: $table.deleted, builder: (column) => column);
 
+  GeneratedColumn<String> get serverId =>
+      $composableBuilder(column: $table.serverId, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<String> get baseJson =>
+      $composableBuilder(column: $table.baseJson, builder: (column) => column);
+
+  GeneratedColumn<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncError =>
+      $composableBuilder(column: $table.syncError, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -43603,6 +46942,9 @@ class $$AvailabilityResponsesTableAnnotationComposer
     column: $table.answersJson,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get userName =>
+      $composableBuilder(column: $table.userName, builder: (column) => column);
 }
 
 class $$AvailabilityResponsesTableTableManager
@@ -43659,9 +47001,16 @@ class $$AvailabilityResponsesTableTableManager
                 Value<bool> dirty = const Value.absent(),
                 Value<String?> dirtyFields = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> pollId = const Value.absent(),
                 Value<String> answersJson = const Value.absent(),
+                Value<String?> userName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AvailabilityResponsesCompanion(
                 originInstance: originInstance,
@@ -43672,9 +47021,16 @@ class $$AvailabilityResponsesTableTableManager
                 dirty: dirty,
                 dirtyFields: dirtyFields,
                 deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
                 id: id,
                 pollId: pollId,
                 answersJson: answersJson,
+                userName: userName,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -43687,9 +47043,16 @@ class $$AvailabilityResponsesTableTableManager
                 Value<bool> dirty = const Value.absent(),
                 Value<String?> dirtyFields = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
                 required String id,
                 required String pollId,
                 required String answersJson,
+                Value<String?> userName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AvailabilityResponsesCompanion.insert(
                 originInstance: originInstance,
@@ -43700,9 +47063,16 @@ class $$AvailabilityResponsesTableTableManager
                 dirty: dirty,
                 dirtyFields: dirtyFields,
                 deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
                 id: id,
                 pollId: pollId,
                 answersJson: answersJson,
+                userName: userName,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -45727,6 +49097,11 @@ typedef $$InkLayersTableCreateCompanionBuilder =
       required String songId,
       required String strokesJson,
       required DateTime updatedAt,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int?> revision,
+      Value<bool> dirty,
+      Value<String?> baseJson,
       Value<int> rowid,
     });
 typedef $$InkLayersTableUpdateCompanionBuilder =
@@ -45735,6 +49110,11 @@ typedef $$InkLayersTableUpdateCompanionBuilder =
       Value<String> songId,
       Value<String> strokesJson,
       Value<DateTime> updatedAt,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int?> revision,
+      Value<bool> dirty,
+      Value<String?> baseJson,
       Value<int> rowid,
     });
 
@@ -45764,6 +49144,31 @@ class $$InkLayersTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -45796,6 +49201,31 @@ class $$InkLayersTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$InkLayersTableAnnotationComposer
@@ -45820,6 +49250,21 @@ class $$InkLayersTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get serverId =>
+      $composableBuilder(column: $table.serverId, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<bool> get dirty =>
+      $composableBuilder(column: $table.dirty, builder: (column) => column);
+
+  GeneratedColumn<String> get baseJson =>
+      $composableBuilder(column: $table.baseJson, builder: (column) => column);
 }
 
 class $$InkLayersTableTableManager
@@ -45854,12 +49299,22 @@ class $$InkLayersTableTableManager
                 Value<String> songId = const Value.absent(),
                 Value<String> strokesJson = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int?> revision = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => InkLayersCompanion(
                 id: id,
                 songId: songId,
                 strokesJson: strokesJson,
                 updatedAt: updatedAt,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                dirty: dirty,
+                baseJson: baseJson,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -45868,12 +49323,22 @@ class $$InkLayersTableTableManager
                 required String songId,
                 required String strokesJson,
                 required DateTime updatedAt,
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int?> revision = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => InkLayersCompanion.insert(
                 id: id,
                 songId: songId,
                 strokesJson: strokesJson,
                 updatedAt: updatedAt,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                dirty: dirty,
+                baseJson: baseJson,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -45918,6 +49383,8 @@ class $AppDatabaseManager {
       $$SongCommentsTableTableManager(_db, _db.songComments);
   $$SongSharesTableTableManager get songShares =>
       $$SongSharesTableTableManager(_db, _db.songShares);
+  $$SongMergesTableTableManager get songMerges =>
+      $$SongMergesTableTableManager(_db, _db.songMerges);
   $$TagsTableTableManager get tags => $$TagsTableTableManager(_db, _db.tags);
   $$SongTagsTableTableManager get songTags =>
       $$SongTagsTableTableManager(_db, _db.songTags);

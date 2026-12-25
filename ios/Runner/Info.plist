@@ -5,6 +5,8 @@
 		<key>CADisableMinimumFrameDurationOnPhone</key>
 		<true/>
 		<!-- Permission usage descriptions (required or iOS terminates the app). -->
+		<key>ITSAppUsesNonExemptEncryption</key>
+		<false/>
 		<key>NSMicrophoneUsageDescription</key>
 		<string>SongSetCentral uses the microphone for the tuner, recording practice takes and live pitch feedback.</string>
 		<key>CFBundleURLTypes</key>

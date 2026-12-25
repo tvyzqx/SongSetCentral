@@ -19,6 +19,7 @@ class LiveLine {
     required this.onChanges,
     required this.onLost,
     Duration? pause,
+    this.steady = const Duration(seconds: 30),
   }) : _pause = pause ??
             Duration(milliseconds: 300 + Random().nextInt(1200)) {
     _start(open);
@@ -33,6 +34,11 @@ class LiveLine {
   /// Gets the changes; false when it has no time yet.
   final Future<bool> Function(List<LiveChange> changes) onChanges;
   final Duration _pause;
+
+  /// A line that was cut sooner is not opened again at once: something in
+  /// between does not let it through, and trying would never end.
+  final Duration steady;
+  final Stopwatch _age = Stopwatch();
 
   /// The line was working and got cut: what happened since then is missing.
   final void Function() onLost;
@@ -58,12 +64,14 @@ class LiveLine {
         return;
       }
       _feed = feed;
+      _age.start();
       feed.changes.listen((c) {
         _changes.add(c);
         _timer ??= Timer(_pause, _tell);
       }, onDone: _lost);
       onOpen();
-    } on ServerException {
+    } catch (_) {
+      // Whatever it is: the sync every minute works without the line.
       close();
     }
   }
@@ -87,7 +95,7 @@ class LiveLine {
     if (!_open) return;
     close();
     await Future<void>.delayed(_pause);
-    onLost();
+    if (_age.elapsed >= steady) onLost();
   }
 
   void close() {

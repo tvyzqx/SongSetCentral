@@ -187,7 +187,10 @@ void main() {
     await sync.sync(id);
     await connected(sync, id);
     await z.halt();
-    await Future<void>.delayed(const Duration(seconds: 2));
+    await until(() => !sync.settled(id), 'the cut line');
+    // Nothing is wrong until a sync says so.
+    expect((await bert.repo.server(id))!.lastError, isNull);
+    await sync.sync(id);
     expect((await bert.repo.server(id))!.lastError, 'offline');
     await z.resume();
     await v.song('Danach');

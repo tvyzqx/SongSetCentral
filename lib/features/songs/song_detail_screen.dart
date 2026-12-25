@@ -66,6 +66,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
   bool _nashville = false;
   bool _simplify = false;
   bool _diagrams = false;
+  double _fontScale = 1;
 
   /// The settings beside the music, on wide screens.
   bool _panel = true;
@@ -94,6 +95,8 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
 
   Widget _tools(Song song, void Function(VoidCallback change) update) =>
       _Toolbar(
+        fontScale: _fontScale,
+        onFontScale: (v) => update(() => _fontScale = v),
         view: _view,
         transpose: _transpose,
         showChords: _showChords,
@@ -120,10 +123,33 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(
                   AppTokens.space16, 0, AppTokens.space16, AppTokens.space16),
-              child: _tools(song, (change) {
-                setState(change);
-                setSheet(() {});
-              }),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          context.l10n.songTools,
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: context.l10n.a11yClose,
+                        icon: const Icon(LucideIcons.x),
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                    ],
+                  ),
+                  _tools(song, (change) {
+                    setState(change);
+                    setSheet(() {});
+                  }),
+                ],
+              ),
             ),
           ),
         ),
@@ -194,6 +220,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                   nashville: _nashville,
                   simplify: _simplify,
                   diagrams: _diagrams,
+                  fontScale: _fontScale,
                   panel: wide && _panel ? _tools(song, setState) : null,
                 ),
                 NotationView(songId: song.id),
@@ -241,6 +268,7 @@ class _SheetTab extends StatelessWidget {
     required this.nashville,
     required this.simplify,
     required this.diagrams,
+    required this.fontScale,
     required this.panel,
   });
 
@@ -251,6 +279,8 @@ class _SheetTab extends StatelessWidget {
   final bool nashville;
   final bool simplify;
   final bool diagrams;
+
+  final double fontScale;
 
   /// The settings, when they are beside the music.
   final Widget? panel;
@@ -291,7 +321,11 @@ class _SheetTab extends StatelessWidget {
                     style: TextStyle(color: context.palette.muted),
                   ),
                 )
-              : SectionedSheetView(document: doc, showChords: showChords),
+              : SectionedSheetView(
+                  document: doc,
+                  showChords: showChords,
+                  fontScale: fontScale,
+                ),
         ),
       ],
     );
@@ -396,6 +430,8 @@ class _MetaHeader extends StatelessWidget {
 
 class _Toolbar extends StatelessWidget {
   const _Toolbar({
+    required this.fontScale,
+    required this.onFontScale,
     required this.view,
     required this.transpose,
     required this.showChords,
@@ -411,6 +447,8 @@ class _Toolbar extends StatelessWidget {
     required this.onToggleDiagrams,
   });
 
+  final double fontScale;
+  final ValueChanged<double> onFontScale;
   final InstrumentView view;
   final int transpose;
   final bool showChords;
@@ -459,6 +497,24 @@ class _Toolbar extends StatelessWidget {
                 selected: view == v,
                 onSelected: (_) => onViewChanged(v),
               ),
+          ],
+        ),
+        const SizedBox(height: AppTokens.space8),
+        Row(
+          children: [
+            Text(l10n.settingsTextSize, style: theme.textTheme.titleSmall),
+            Expanded(
+              child: Slider(
+                value: fontScale,
+                min: 0.8,
+                max: 2,
+                divisions: 12,
+                activeColor: theme.colorScheme.secondary,
+                label: '${(fontScale * 100).round()} %',
+                semanticFormatterCallback: (v) => '${(v * 100).round()} %',
+                onChanged: onFontScale,
+              ),
+            ),
           ],
         ),
         if (showChords) ...[

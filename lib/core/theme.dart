@@ -39,6 +39,7 @@ TextTheme _withEmojiFallback(TextTheme t) {
 class AppColors {
   static const primary = Color(0xFFB62435); // Header, main actions, active tab.
   static const primaryDark = Color(0xFF901B2A); // The current set on Home.
+  static const brand = Color(0xFF8B0E1D); // Behind the logo.
   static const gold = Color(0xFFE8B83D); // Start, continue, favorites.
   static const goldSoft = Color(0xFFF6E3B0); // Selected chips and rows.
   static const goldText = Color(0xFF7A5A00); // Gold that is readable on paper.

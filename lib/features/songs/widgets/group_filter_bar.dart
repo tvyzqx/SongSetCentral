@@ -47,8 +47,8 @@ class GroupFilterBar extends ConsumerWidget {
         isExpanded: true,
         initialValue: options.any((o) => o.$1 == current) ? current : null,
         decoration: InputDecoration(
-          labelText: l10n.libraryScope,
-          prefixIcon: const Icon(LucideIcons.users, size: 18),
+          prefixIcon: Icon(LucideIcons.user,
+              size: 18, semanticLabel: l10n.libraryScope),
         ),
         items: [
           for (final (id, label) in options)

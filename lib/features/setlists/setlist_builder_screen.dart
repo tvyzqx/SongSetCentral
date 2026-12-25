@@ -769,7 +769,7 @@ class _Overview extends StatelessWidget {
           FilledButton.icon(
             style: goldButtonStyle,
             onPressed: onStart,
-            icon: const Icon(LucideIcons.play, size: 18),
+            icon: const Icon(Icons.play_arrow, size: 22),
             label: Text(l10n.setlistRun),
           ),
         ],

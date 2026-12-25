@@ -12,6 +12,7 @@ import 'package:songsetcentral/core/sync/server_api.dart';
 import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/features/groups/legal_links.dart';
 import 'package:songsetcentral/features/groups/sync_texts.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -217,7 +218,10 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.zentraleAdd)),
+      // The web app has its server already: there it is only signing in.
+      appBar: AppBar(
+          title: Text(
+              webServerUrl == null ? l10n.zentraleAdd : l10n.accountSignIn)),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
@@ -225,6 +229,8 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
             shrinkWrap: true,
             padding: AppTokens.pagePadding,
             children: [
+              const Center(child: BrandTile()),
+              const SizedBox(height: AppTokens.space24),
               if (_info == null) ..._addressStep(context) else ..._accountStep(context),
               if (_info case final info?) LegalLinks(info),
               if (_error != null)

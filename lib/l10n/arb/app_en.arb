@@ -1085,5 +1085,7 @@
   "settingsAbout": "About",
   "settingsAboutHint": "Version, licenses, legal",
   "importAiSent": "Is sent to your AI service",
-  "settingsAiUse": "Import from photos and PDFs"
+  "settingsAiUse": "Import from photos and PDFs",
+  "practiceTime": "Practice time",
+  "songNoPeople": "No artist entered"
 }

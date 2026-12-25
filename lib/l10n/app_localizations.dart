@@ -5467,6 +5467,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import from photos and PDFs'**
   String get settingsAiUse;
+
+  /// No description provided for @practiceTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice time'**
+  String get practiceTime;
+
+  /// No description provided for @songNoPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'No artist entered'**
+  String get songNoPeople;
 }
 
 class _AppLocalizationsDelegate

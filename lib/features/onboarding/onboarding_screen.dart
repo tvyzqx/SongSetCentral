@@ -8,6 +8,7 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/app_button.dart';
 import 'package:songsetcentral/core/widgets/motion.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// First-run welcome flow (Phase 8). A few intro slides then an optional name
@@ -181,14 +182,7 @@ class _NameStep extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            padding: const EdgeInsets.all(AppTokens.space24),
-            decoration: BoxDecoration(
-              color: AppColors.primary,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(LucideIcons.userCircle, size: 56, color: Colors.white),
-          ),
+          const BrandTile(size: 120),
           const SizedBox(height: AppTokens.space32),
           Text(
             l10n.onboardingNameTitle,

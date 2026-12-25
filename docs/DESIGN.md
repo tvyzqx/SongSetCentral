@@ -9,6 +9,8 @@ die gemeinsamen Bausteine in `lib/core/widgets/studio.dart`.
 - Der App-Name steht nur auf Home, sonst der Titel der Seite, einmal. Höchstens drei Aktionen in der Kopfzeile, der Rest im Menü.
 - Fünf Bereiche: Home, Songs, Sets, Üben, Gruppen. Der Pfeil und die Zurück-Taste führen von dort zu Home. Alles andere liegt ohne Bereichsleiste darüber (`_page` in `app_router.dart`).
 - Ab 720 dp steht die Bereichsleiste an der Seite, ab 900 dp haben Reader und Setlisten-Ablauf eine ausblendbare Seitenleiste.
+- Das Logo liegt als Vektor in `assets/images/brand_mark.svg` (nachgezeichnet nach der Vorlage von Thomas), immer auf Dunkelrot `AppColors.brand`: `BrandMark` in der Kopfzeile, sonst `BrandTile`. App-Symbole und Startbilder erzeugen `dart run flutter_launcher_icons` und `dart run flutter_native_splash:create` aus `assets/icons/`; die Dateien in `web/icons` sind von Hand abgeleitet.
+- Die Seiten der Zentrale (Einrichtung, Einladung, Passwort) haben dieselben Farben: `server/pb_hooks/lib/page.js` und `setup/setup.css` im Server-Repo.
 - Hell ist die Voreinstellung, dunkel wählbar. Der Bühnenmodus bleibt schwarz.
 - Jede Seite muss bei 320 dp Breite, im Querformat und mit doppelter Schriftgröße passen; neue Seiten in die Liste in `studio_design_test.dart` aufnehmen.
 
@@ -29,5 +31,4 @@ die gemeinsamen Bausteine in `lib/core/widgets/studio.dart`.
 4. PDF direkt als Reiter im Reader; Anmerkungen mit Stift auf Noten und PDF.
 5. Eigenes Zieltempo je Übeliste-Eintrag; heute gilt das Tempo des Songs.
 6. Zurück durch Wischen vom Rand auf dem iPhone (die Seitenübergänge können es noch nicht).
-7. App-Symbol und Startbild in den neuen Farben.
-8. **Konto in der App löschen.** Der Server kann es, die App bietet es nicht an; Apple verlangt es für den App Store.
+7. **Konto in der App löschen.** Der Server kann es, die App bietet es nicht an; Apple verlangt es für den App Store.

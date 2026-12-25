@@ -86,11 +86,21 @@ class SongInfoScreen extends ConsumerWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsets.all(AppTokens.space12),
-                    child: Column(
+                    child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        for (final p in people) Text(p),
-                        VersionBanner(view: view),
+                        const SongTile(size: 56),
+                        const SizedBox(width: AppTokens.space16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (final p in people) Text(p),
+                              if (people.isEmpty) Text(l10n.songNoPeople),
+                              VersionBanner(view: view),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -114,7 +124,12 @@ class SongInfoScreen extends ConsumerWidget {
                         children: [
                           if ((song.genre ?? '').isNotEmpty)
                             InfoPill(label: song.genre!),
-                          for (final t in tags) InfoPill(label: t),
+                          for (final t in tags)
+                            InfoPill(
+                                label: t,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .tertiary),
                         ],
                       ),
                     ),
@@ -129,7 +144,8 @@ class SongInfoScreen extends ConsumerWidget {
                         SongFormat.chordPro => l10n.fieldText,
                         SongFormat.pdf => l10n.attachmentsTitle,
                       },
-                      chevron: true,
+                      // The whole row opens it; the frame only shows that.
+                      trailing: const _OpenLabel(),
                       onTap: () => open(switch (f) {
                         SongFormat.musicXml => SongTab.score,
                         SongFormat.chordPro => SongTab.sheet,
@@ -201,6 +217,34 @@ class SongInfoScreen extends ConsumerWidget {
                 ),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OpenLabel extends StatelessWidget {
+  const _OpenLabel();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return ExcludeSemantics(
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+            horizontal: AppTokens.space12, vertical: AppTokens.space8),
+        decoration: BoxDecoration(
+          color: scheme.secondaryContainer.withValues(alpha: 0.4),
+          border: Border.all(color: scheme.secondary),
+          borderRadius: BorderRadius.circular(AppTokens.radiusM),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(LucideIcons.externalLink, size: 16),
+            const SizedBox(width: AppTokens.space8),
+            Text(context.l10n.songOpen),
           ],
         ),
       ),

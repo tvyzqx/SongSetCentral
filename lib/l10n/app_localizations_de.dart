@@ -3028,4 +3028,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsAiUse => 'Import aus Foto und PDF';
+
+  @override
+  String get practiceTime => 'Übezeit';
+
+  @override
+  String get songNoPeople => 'Kein Künstler eingetragen';
 }

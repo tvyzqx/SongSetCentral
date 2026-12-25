@@ -204,21 +204,23 @@ class SetlistTile extends ConsumerWidget {
                 group, ref.watch(organizationProvider(group.organizationId))));
     final date = setlist.gigDate;
     final info = [
-      l10n.setlistSongCount(count),
-      ?group?.name,
       if (date != null)
         DateFormat.yMMMd(Localizations.localeOf(context).toString())
             .format(date),
+      ?group?.name,
     ].join(' · ');
 
     return StudioRow(
       icon: LucideIcons.listMusic,
       title: setlist.name,
       subtitle: info,
+      subtitleIcon: date == null ? null : LucideIcons.calendar,
       onTap: () => context.push('/setlists/${setlist.id}'),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          Text(l10n.setlistSongCount(count),
+              style: Theme.of(context).textTheme.bodySmall),
           if (setlist.conflictJson != null || setlist.syncError != null)
             Tooltip(
               message: l10n.syncNeedsDecision,

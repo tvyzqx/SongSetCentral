@@ -1054,5 +1054,7 @@
   "settingsAbout": "Über die App",
   "settingsAboutHint": "Version, Lizenzen, Rechtliches",
   "importAiSent": "Wird an deinen KI-Dienst geschickt",
-  "settingsAiUse": "Import aus Foto und PDF"
+  "settingsAiUse": "Import aus Foto und PDF",
+  "practiceTime": "Übezeit",
+  "songNoPeople": "Kein Künstler eingetragen"
 }

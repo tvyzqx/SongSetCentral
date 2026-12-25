@@ -3006,4 +3006,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAiUse => 'Import from photos and PDFs';
+
+  @override
+  String get practiceTime => 'Practice time';
+
+  @override
+  String get songNoPeople => 'No artist entered';
 }

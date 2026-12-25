@@ -23,11 +23,11 @@ class HomeShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final areas = [
-      (LucideIcons.home, l10n.navHome),
-      (LucideIcons.music, l10n.navSongs),
-      (LucideIcons.listMusic, l10n.navSets),
-      (LucideIcons.target, l10n.navPractice),
-      (LucideIcons.users, l10n.navGroups),
+      (Icons.home_outlined, Icons.home, l10n.navHome),
+      (LucideIcons.music, LucideIcons.music, l10n.navSongs),
+      (LucideIcons.listMusic, LucideIcons.listMusic, l10n.navSets),
+      (LucideIcons.target, LucideIcons.target, l10n.navPractice),
+      (Icons.groups_outlined, Icons.groups, l10n.navGroups),
     ];
     final wide = MediaQuery.sizeOf(context).width >= kRailBreakpoint;
     return PopScope(
@@ -62,8 +62,12 @@ class HomeShell extends StatelessWidget {
                   selectedIndex: navigationShell.currentIndex,
                   onDestinationSelected: _open,
                   destinations: [
-                    for (final (icon, label) in areas)
-                      NavigationDestination(icon: Icon(icon), label: label),
+                    for (final (icon, active, label) in areas)
+                      NavigationDestination(
+                        icon: Icon(icon),
+                        selectedIcon: Icon(active),
+                        label: label,
+                      ),
                   ],
                 ),
               ),
@@ -79,7 +83,7 @@ class _Rail extends StatelessWidget {
     required this.onSelected,
   });
 
-  final List<(IconData, String)> areas;
+  final List<(IconData, IconData, String)> areas;
   final int selected;
   final ValueChanged<int> onSelected;
 
@@ -102,9 +106,10 @@ class _Rail extends StatelessWidget {
                 onDestinationSelected: onSelected,
                 labelType: NavigationRailLabelType.all,
                 destinations: [
-                  for (final (icon, label) in areas)
+                  for (final (icon, active, label) in areas)
                     NavigationRailDestination(
                       icon: Icon(icon),
+                      selectedIcon: Icon(active),
                       label: Text(label),
                     ),
                 ],

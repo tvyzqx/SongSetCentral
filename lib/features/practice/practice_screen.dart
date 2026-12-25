@@ -122,7 +122,7 @@ class _PracticeList extends ConsumerWidget {
       children: [
         if (next != null)
           StudioRow(
-            icon: LucideIcons.music,
+            leading: const SongTile(),
             title: next.title,
             subtitle: last == null
                 ? next.artist
@@ -132,7 +132,7 @@ class _PracticeList extends ConsumerWidget {
                   ),
             trailing: FilledButton.icon(
               style: goldButtonStyle,
-              icon: const Icon(LucideIcons.play, size: 16),
+              icon: const Icon(Icons.play_arrow, size: 20),
               label: Text(
                   last == null ? l10n.practiceStart : l10n.practiceContinue),
               onPressed: () => context.push(_sessionPath(next)),
@@ -149,7 +149,7 @@ class _PracticeList extends ConsumerWidget {
           ),
         for (final song in songs)
           StudioRow(
-            icon: LucideIcons.music,
+            leading: const SongTile(),
             title: song.title,
             subtitle: song.artist,
             onTap: () => context.push(_sessionPath(song)),
@@ -220,10 +220,6 @@ class _History extends ConsumerWidget {
     }
 
     final now = DateTime.now();
-    final weekSeconds = practiceSecondsSince(
-      startOfWeek(now),
-      sessions.map((s) => (at: s.startedAt, seconds: s.durationSeconds)),
-    );
     final game = ref.watch(gamificationProvider).value;
     final streak = game?.currentStreak ??
         practiceStreakDays(sessions.map((s) => s.startedAt), today: now);
@@ -232,29 +228,20 @@ class _History extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        _Week(sessions: sessions, now: now),
+        const SizedBox(height: AppTokens.space24),
         _LevelCard(
           xp: xp,
           onTap: () => context.push('/practice/achievements'),
         ),
         const SizedBox(height: AppTokens.space12),
-        Row(
-          children: [
-            Expanded(
-              child: _StatTile(
-                label: l10n.practiceThisWeek,
-                value: formatPracticeDuration(weekSeconds),
-                icon: LucideIcons.clock,
-              ),
-            ),
-            const SizedBox(width: AppTokens.space12),
-            Expanded(
-              child: _StatTile(
-                label: l10n.practiceStreak,
-                value: '$streak',
-                icon: LucideIcons.flame,
-              ),
-            ),
-          ],
+        SizedBox(
+          width: double.infinity,
+          child: _StatTile(
+            label: l10n.practiceStreak,
+            value: '$streak',
+            icon: LucideIcons.flame,
+          ),
         ),
         const SizedBox(height: AppTokens.space12),
         GlassCard(
@@ -279,6 +266,112 @@ class _History extends ConsumerWidget {
             onDelete: () =>
                 ref.read(practiceRepositoryProvider).deleteSession(s.id),
           ),
+      ],
+    );
+  }
+}
+
+/// The current week: time, sessions and the minutes of each day.
+class _Week extends StatelessWidget {
+  const _Week({required this.sessions, required this.now});
+
+  final List<PracticeSession> sessions;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    final monday = startOfWeek(now);
+    final week = sessions.where((s) => !s.startedAt.isBefore(monday)).toList();
+    final minutes = [
+      for (var d = 0; d < 7; d++)
+        week
+                .where((s) => s.startedAt.weekday == d + 1)
+                .fold(0, (sum, s) => sum + s.durationSeconds) /
+            60,
+    ];
+    final most = minutes.reduce((a, b) => a > b ? a : b);
+
+    Widget figure(String value, String label) => Expanded(
+          child: MergeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(value,
+                    style: theme.textTheme.headlineSmall
+                        ?.copyWith(fontWeight: FontWeight.w800)),
+                Text(label, style: theme.textTheme.bodySmall),
+              ],
+            ),
+          ),
+        );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(l10n.practiceThisWeek,
+              style: theme.textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w800)),
+        ),
+        const SizedBox(height: AppTokens.space8),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            figure(
+              formatPracticeDuration(
+                  week.fold(0, (sum, s) => sum + s.durationSeconds)),
+              l10n.practiceTime,
+            ),
+            figure('${week.length}', l10n.progressSessions),
+          ],
+        ),
+        const SizedBox(height: AppTokens.space16),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (final (d, m) in minutes.indexed)
+              Expanded(
+                child: Semantics(
+                  label: '${DateFormat.EEEE(locale).format(
+                      DateTime(monday.year, monday.month, monday.day + d))}: '
+                      '${m.round()} ${l10n.progressMinutes}',
+                  excludeSemantics: true,
+                  child: Column(
+                    children: [
+                      if (m > 0)
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(m < 1 ? '<1' : '${m.round()}',
+                              style: theme.textTheme.labelSmall),
+                        ),
+                      Container(
+                        height: most == 0 ? 2 : 2 + 96 * m / most,
+                        margin: const EdgeInsets.symmetric(
+                            horizontal: AppTokens.space8,
+                            vertical: AppTokens.space4),
+                        decoration: BoxDecoration(
+                          color: m == 0
+                              ? context.palette.border
+                              : AppColors.gold,
+                          borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(AppTokens.radiusS)),
+                        ),
+                      ),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(DateFormat.E(locale).format(DateTime(
+                            monday.year, monday.month, monday.day + d))),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
       ],
     );
   }
@@ -404,7 +497,7 @@ class _SessionTile extends ConsumerWidget {
         .firstOrNull;
     final locale = Localizations.localeOf(context).toString();
     return StudioRow(
-      icon: LucideIcons.music2,
+      leading: const SongTile(),
       title: song?.title ?? l10n.practiceFree,
       subtitle: [
         DateFormat.MMMd(locale).add_Hm().format(session.startedAt),

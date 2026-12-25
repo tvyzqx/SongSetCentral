@@ -393,6 +393,11 @@ void main() {
         page = path.replaceAll(songs[0], 'x').replaceAll(setId, 'x');
         router.go(path);
         await settle(tester);
+        if (path == '/practice') {
+          await tester.tap(find.text('History'));
+          await settle(tester);
+          expect(find.text('1h 01m'), findsWidgets);
+        }
       }
       FlutterError.onError = before;
       await close(tester);

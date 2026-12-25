@@ -171,7 +171,7 @@ class _GroupSongs extends ConsumerWidget {
         }
         final song = songs[i - 1];
         return StudioRow(
-          icon: LucideIcons.music,
+          leading: const SongTile(),
           title: song.title,
           subtitle: [
             if ((song.artist ?? '').isNotEmpty) song.artist!,

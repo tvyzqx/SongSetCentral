@@ -153,7 +153,7 @@ class _VersionCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => GlassCard(
         padding: EdgeInsets.zero,
         child: ListTile(
-          leading: const Icon(LucideIcons.info),
+          leading: const BrandTile(size: 40),
           title: Text(context.l10n.appTitle),
           subtitle: Text(ref.watch(appVersionProvider).value ?? ''),
         ),

@@ -26,14 +26,23 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: Text(
-          l10n.homeBrand,
-          semanticsLabel: l10n.appTitle,
-          style: const TextStyle(
-            fontSize: 21,
-            fontWeight: FontWeight.w800,
-            fontStyle: FontStyle.italic,
-          ),
+        title: Row(
+          children: [
+            const BrandMark(size: 34),
+            const SizedBox(width: AppTokens.space8),
+            Flexible(
+              child: Text(
+                l10n.homeBrand,
+                semanticsLabel: l10n.appTitle,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 21,
+                  fontWeight: FontWeight.w800,
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
+            ),
+          ],
         ),
         actions: [
           IconButton(
@@ -55,9 +64,11 @@ class HomeScreen extends ConsumerWidget {
               const _Areas(),
               SectionTitle(
                 l10n.homeRecent,
-                trailing: TextButton(
+                trailing: TextButton.icon(
                   onPressed: () => context.go('/songs'),
-                  child: Text(l10n.homeAllSongs),
+                  iconAlignment: IconAlignment.end,
+                  icon: const Icon(LucideIcons.chevronRight, size: 16),
+                  label: Text(l10n.homeAllSongs),
                 ),
               ),
               if (recent.isEmpty)
@@ -107,6 +118,15 @@ class _RecentSong extends StatelessWidget {
 class _CurrentSet extends ConsumerWidget {
   const _CurrentSet();
 
+  Widget _fact(IconData icon, String text) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: Colors.white),
+          const SizedBox(width: AppTokens.space4),
+          Flexible(child: Text(text)),
+        ],
+      );
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
@@ -117,13 +137,15 @@ class _CurrentSet extends ConsumerWidget {
             .where((i) => i.songId != null)
             .length;
     final date = set?.gigDate;
+    final day = date == null
+        ? null
+        : DateFormat.yMMMd(Localizations.localeOf(context).toString())
+            .format(date);
     final info = set == null
         ? l10n.homeNoSet
         : [
             l10n.setlistSongCount(songs),
-            if (date != null)
-              DateFormat.yMMMd(Localizations.localeOf(context).toString())
-                  .format(date),
+            ?day,
           ].join(' · ');
     final title = set?.name ?? l10n.setlistsEmptyTitle;
     return ClipPath(
@@ -162,7 +184,18 @@ class _CurrentSet extends ConsumerWidget {
                             ),
                           ),
                           const SizedBox(height: AppTokens.space4),
-                          Text(info),
+                          if (set == null)
+                            Text(info)
+                          else
+                            Wrap(
+                              spacing: AppTokens.space16,
+                              children: [
+                                _fact(LucideIcons.music,
+                                    l10n.setlistSongCount(songs)),
+                                if (day != null)
+                                  _fact(LucideIcons.calendar, day),
+                              ],
+                            ),
                         ],
                       ),
                     ),

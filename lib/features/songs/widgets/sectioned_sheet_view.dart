@@ -14,10 +14,12 @@ class SectionedSheetView extends StatefulWidget {
     super.key,
     required this.document,
     this.showChords = true,
+    this.fontScale = 1,
   });
 
   final ChordProDocument document;
   final bool showChords;
+  final double fontScale;
 
   @override
   State<SectionedSheetView> createState() => _SectionedSheetViewState();
@@ -65,6 +67,7 @@ class _SectionedSheetViewState extends State<SectionedSheetView> {
               return ChordProView(
                 document: single,
                 showChords: widget.showChords,
+                fontScale: widget.fontScale,
               );
             },
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
@@ -47,7 +48,7 @@ class PlayButton extends StatelessWidget {
     super.key,
     required this.tooltip,
     required this.onPressed,
-    this.icon = LucideIcons.play,
+    this.icon = Icons.play_arrow,
     this.size = 48,
   });
 
@@ -64,9 +65,67 @@ class PlayButton extends StatelessWidget {
           foregroundColor: AppColors.ink,
           fixedSize: Size.square(size),
         ),
-        icon: Icon(icon, size: size * 0.45),
+        icon: Icon(icon, size: size * 0.6),
         onPressed: onPressed,
       );
+}
+
+/// The logo of the app.
+class BrandMark extends StatelessWidget {
+  const BrandMark({super.key, this.size = 40});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: SvgPicture.asset(
+          'assets/images/brand_mark.svg',
+          width: size,
+          height: size,
+        ),
+      );
+}
+
+/// The logo on its red tile, like the icon of the app: its white sheet would
+/// not be seen on paper.
+class BrandTile extends StatelessWidget {
+  const BrandTile({super.key, this.size = 96});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: AppColors.brand,
+          borderRadius: BorderRadius.circular(size * 0.22),
+        ),
+        child: BrandMark(size: size * 0.74),
+      );
+}
+
+/// A note on a soft gold tile, for songs in details and in groups.
+class SongTile extends StatelessWidget {
+  const SongTile({super.key, this.size = 40});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(AppTokens.radiusM),
+      ),
+      child: Icon(LucideIcons.music,
+          size: size * 0.5, color: scheme.onSecondaryContainer),
+    );
+  }
 }
 
 /// Whether the text is so large that a row has to break into lines.
@@ -79,6 +138,7 @@ class StudioRow extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.subtitleIcon,
     this.icon,
     this.leading,
     this.trailing,
@@ -90,6 +150,7 @@ class StudioRow extends StatelessWidget {
 
   final String title;
   final String? subtitle;
+  final IconData? subtitleIcon;
   final IconData? icon;
 
   /// Instead of [icon].
@@ -115,12 +176,22 @@ class StudioRow extends StatelessWidget {
               ?.copyWith(fontSize: 15, fontWeight: FontWeight.w700),
         ),
         if (subtitle?.isNotEmpty ?? false)
-          Text(
-            subtitle!,
-            maxLines: large ? 4 : 2,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: context.palette.muted),
+          Row(
+            children: [
+              if (subtitleIcon != null) ...[
+                Icon(subtitleIcon, size: 13, color: context.palette.muted),
+                const SizedBox(width: AppTokens.space4),
+              ],
+              Expanded(
+                child: Text(
+                  subtitle!,
+                  maxLines: large ? 4 : 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: context.palette.muted),
+                ),
+              ),
+            ],
           ),
       ],
     );

@@ -125,8 +125,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               (state) => SongDetailScreen(
                 songId: _id(state),
                 initialTab: SongTab.values
-                        .asNameMap()[state.uri.queryParameters['tab']] ??
-                    SongTab.sheet,
+                    .asNameMap()[state.uri.queryParameters['tab']],
               ),
               routes: [
                 _page('details', (s) => SongInfoScreen(songId: _id(s))),

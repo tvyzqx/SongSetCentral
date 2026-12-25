@@ -155,7 +155,8 @@ class SetlistBuilderScreen extends ConsumerWidget {
                 title: r.song?.title ?? _missing(l10n, r.item),
                 key: r.song?.songKey,
                 bpm: r.song?.bpm,
-                durationSeconds: r.song?.durationSeconds,
+                durationSeconds:
+                    r.song?.durationSeconds ?? r.item.durationSeconds,
               ),
           ]);
 
@@ -165,7 +166,14 @@ class SetlistBuilderScreen extends ConsumerWidget {
               ?conflict,
               _Overview(
                 setlist: setlist,
-                seconds: analysis.totalSeconds,
+                // Only when it is known: a sum without some songs misleads.
+                seconds: resolved.every((r) =>
+                        (isSetlistBreak(r.item)
+                            ? r.item.durationSeconds
+                            : r.song?.durationSeconds) !=
+                        null)
+                    ? analysis.totalSeconds
+                    : null,
                 onStart: resolved.any((r) => r.item.songId != null)
                     ? () => context.push('/setlists/$setlistId/run')
                     : null,
@@ -581,9 +589,11 @@ class _AnalysisCard extends StatelessWidget {
             children: [
               Icon(LucideIcons.activity, color: theme.colorScheme.primary),
               const SizedBox(width: AppTokens.space8),
-              Text(l10n.setlistAnalysisTitle,
-                  style: theme.textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w700)),
+              Flexible(
+                child: Text(l10n.setlistAnalysisTitle,
+                    style: theme.textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w700)),
+              ),
             ],
           ),
           const SizedBox(height: AppTokens.space12),
@@ -716,7 +726,7 @@ class _Overview extends StatelessWidget {
   });
 
   final Setlist? setlist;
-  final int seconds;
+  final int? seconds;
   final VoidCallback? onStart;
 
   @override
@@ -750,8 +760,9 @@ class _Overview extends StatelessWidget {
                       .format(date),
                 ),
               if (venue.isNotEmpty) fact(LucideIcons.mapPin, venue),
-              fact(LucideIcons.clock,
-                  l10n.setlistLength(formatTimerClock(seconds))),
+              if (seconds != null)
+                fact(LucideIcons.clock,
+                    l10n.setlistLength(formatTimerClock(seconds!))),
             ],
           ),
           const SizedBox(height: AppTokens.space12),

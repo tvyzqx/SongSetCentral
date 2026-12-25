@@ -312,7 +312,7 @@ class _MusicState extends State<_Music> {
     final l10n = context.l10n;
     final song = widget.song;
     final notes = (song.scoreDoc ?? '').isNotEmpty;
-    final text = song.bodyChordPro.trim().isNotEmpty;
+    final text = hasChordProText(song.bodyChordPro);
     if (!notes && !text) {
       return Center(
         child: Padding(

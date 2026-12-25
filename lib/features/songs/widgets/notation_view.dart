@@ -15,6 +15,7 @@ import 'package:songsetcentral/core/music/song_score_projection.dart';
 import 'package:songsetcentral/core/notation/verovio_view.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
+import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/features/songs/data/my_voice.dart';
 import 'package:songsetcentral/features/songs/data/song_view.dart';
 import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
@@ -384,7 +385,7 @@ class _Controls extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: SegmentedButton<NotationLens>(
+                child: WrappingChoice<NotationLens>(
                   segments: [
                     ButtonSegment(
                       value: NotationLens.staff,

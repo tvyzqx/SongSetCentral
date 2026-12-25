@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:songsetcentral/core/audio/audio_engine.dart';
 import 'package:songsetcentral/core/audio/metronome_engine.dart';
+import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/routing/app_router.dart';
 import 'package:songsetcentral/core/sync/sync_controller.dart';
@@ -20,6 +21,9 @@ import 'package:songsetcentral/features/practice/data/practice_repository.dart';
 import 'package:songsetcentral/features/setlists/data/current_setlist.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
+import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/song_detail_screen.dart';
+import 'package:songsetcentral/features/songs/stage_screen.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
 
 /// No timers and no network.
@@ -271,6 +275,28 @@ void main() {
     await close(tester);
   });
 
+  test('only directives are no text', () {
+    expect(hasChordProText('{title: A}\n\n# note\n{key: G}'), isFalse);
+    expect(hasChordProText('{title: A}\n[G]Hello'), isTrue);
+  });
+
+  testWidgets('a song with notes only opens with the notes', (tester) async {
+    final id = await SongRepository(db).importSongScore(
+      const SongScore(parts: []),
+      fallbackTitle: 'Notes',
+    );
+    await SongRepository(db).updateSong(
+        id, const SongsCompanion(bodyChordPro: Value('{title: Notes}')));
+    await start(tester);
+    router.go('/songs/$id');
+    await settle(tester);
+    expect(
+      DefaultTabController.of(tester.element(find.byType(TabBarView))).index,
+      SongTab.score.index,
+    );
+    await close(tester);
+  });
+
   testWidgets("a song's menu puts it on the practice list", (tester) async {
     await start(tester);
     await tapNav(tester, 'Songs');
@@ -373,6 +399,20 @@ void main() {
       expect(problems.toSet(), isEmpty);
     });
   }
+
+  testWidgets('the stage fills the screen with a short song', (tester) async {
+    await start(tester, size: const Size(1180, 800));
+    router.go('/setlists/$setId/run');
+    await settle(tester);
+    expect(tester.getRect(find.byType(StageScreen)),
+        const Rect.fromLTRB(264, 0, 1180, 800));
+    expect(tester.getBottomRight(find.byType(Slider)).dy, greaterThan(700));
+    // Another song from the running order at the side.
+    await tester.tap(find.text('City Vibes'));
+    await settle(tester);
+    expect(find.text('2 / 3'), findsOneWidget);
+    await close(tester);
+  });
 
   test('texts have enough contrast in both themes', () {
     double ratio(Color a, Color b) {

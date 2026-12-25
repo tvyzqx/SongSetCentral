@@ -31,7 +31,7 @@ Nach Änderung an drift-Tabellen oder ARB-Dateien build_runner bzw. gen-l10n ern
 
 ## Code-Regeln
 - Feature-first: `lib/features/<name>`, übergreifend `lib/core`, Datenbank `lib/db`.
-- Keine hartkodierten Strings (l10n, mindestens de + en) und keine festen Farben/Abstände (Design-Tokens).
+- Keine hartkodierten Strings (l10n, mindestens de + en) und keine festen Farben/Abstände (Design-Tokens, Regeln in `docs/DESIGN.md`).
 - Neue Logik bekommt Tests; Barrierefreiheit: Semantics-Labels für neue Bedienelemente.
 - Keine neuen Pakete ohne Freigabe.
 - Keine Secrets in Code, Kommentaren oder Logs. Kein Zugriff auf Live-Systeme.

@@ -48,11 +48,13 @@ class SongDetailScreen extends ConsumerStatefulWidget {
   const SongDetailScreen({
     super.key,
     required this.songId,
-    this.initialTab = SongTab.sheet,
+    this.initialTab,
   });
 
   final String songId;
-  final SongTab initialTab;
+
+  /// Null = what there is: the notes when the song has no text.
+  final SongTab? initialTab;
 
   @override
   ConsumerState<SongDetailScreen> createState() => _SongDetailScreenState();
@@ -144,7 +146,12 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
         final wide = MediaQuery.sizeOf(context).width >= kPanelBreakpoint;
         return DefaultTabController(
           length: SongTab.values.length,
-          initialIndex: widget.initialTab.index,
+          initialIndex: (widget.initialTab ??
+                  ((song.scoreDoc ?? '').isNotEmpty &&
+                          !hasChordProText(song.bodyChordPro)
+                      ? SongTab.score
+                      : SongTab.sheet))
+              .index,
           child: Scaffold(
             appBar: AppBar(
               title: Text(song.title, overflow: TextOverflow.ellipsis),
@@ -290,6 +297,7 @@ class _SheetTab extends StatelessWidget {
     );
     if (panel == null) return sheet;
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(
           width: 264,

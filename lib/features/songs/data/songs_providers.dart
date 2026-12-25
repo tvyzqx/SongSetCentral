@@ -295,10 +295,17 @@ final songsWithPdfProvider = StreamProvider<Set<String>>((ref) {
   return query.watch().map((rows) => {for (final r in rows) r.read(a.songId)!});
 });
 
+/// Whether there is anything to read: an imported score may leave nothing but
+/// directives such as the title.
+bool hasChordProText(String body) => body.split('\n').any((line) {
+      final l = line.trim();
+      return l.isNotEmpty && !l.startsWith('{') && !l.startsWith('#');
+    });
+
 /// What [song] is there as, in the order of the reader's tabs.
 Set<SongFormat> songFormats(Song song, {required bool pdf}) => {
       if ((song.scoreDoc ?? '').isNotEmpty) SongFormat.musicXml,
-      if (song.bodyChordPro.trim().isNotEmpty) SongFormat.chordPro,
+      if (hasChordProText(song.bodyChordPro)) SongFormat.chordPro,
       if (pdf) SongFormat.pdf,
     };
 

@@ -161,7 +161,8 @@ class _StageScreenState extends ConsumerState<StageScreen>
   @override
   void initState() {
     super.initState();
-    WakelockPlus.enable();
+    // A browser may refuse it, for example in the background.
+    WakelockPlus.enable().catchError((Object _) {});
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _ticker = createTicker(_onTick)..start();
   }
@@ -170,7 +171,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
   void dispose() {
     _ticker.dispose();
     _scroll.dispose();
-    WakelockPlus.disable();
+    WakelockPlus.disable().catchError((Object _) {});
     StageBrightness.restore();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
@@ -304,6 +305,8 @@ class _StageScreenState extends ConsumerState<StageScreen>
                 autofocus: true,
                 onKeyEvent: _onKey,
                 child: Stack(
+                // A short song fills the screen, too.
+                fit: StackFit.expand,
                 children: [
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,

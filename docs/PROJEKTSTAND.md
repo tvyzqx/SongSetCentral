@@ -19,11 +19,18 @@ Struktur: `lib/core` (übergreifend), `lib/db` (Datenbank), `lib/features/<name>
 | 6 Rollen/Zusammenarbeit, 8 Sync/Offline/Settings | Zentrale in `main`, Gerätetest offen |
 | 10 Polish/QA/Release | offen |
 
-Zuletzt (2026-12-25, in `main`): neues Design nach Vorlage von Thomas.
+Zuletzt (2026-12-25 abends, in `main`, ausgeliefert mit Zentrale 0.1.3):
+- Konto in der App löschen; Zurück durch Wischen auf dem iPhone, Rückfrage bei ungespeicherten Eingaben
+- Setlisten anpinnen und archivieren, Pausen und Ansagen; eigenes Zieltempo in der Übeliste
+- Mehrere Dateien auf einmal importieren; PDF als Reiter; Stift-Anmerkungen auf PDF und Noten (nur auf dem Gerät)
+- Änderungen anderer kommen sofort (Echtzeit), der Minutenabgleich bleibt; Chinesisch, Japanisch, Koreanisch im Browser
+- Datenbank Version 6. Entwürfe für App-Symbol und App Store: `docs/entwuerfe`
+
+Davor (2026-12-25): neues Design nach Vorlage von Thomas.
 - Fünf Bereiche mit Startseite, rote Kopfzeile, ruhige Listen; Übeliste, Songdetails, Import und Einstellungen als eigene Seiten
 - Regeln, Abweichungen und Vorschläge: [`DESIGN.md`](DESIGN.md)
 
-Davor (2026-12-25, PR 3): eigene Zentrale statt Supabase.
+Noch davor (2026-12-25, PR 3): eigene Zentrale statt Supabase.
 - Gruppen, Einladung per Link/QR, mehrere Zentralen in einer App, alles offline nutzbar
 - Stücke mit Originalnoten, Fassungen je Gruppe (Tonart, Tempo, Ablauf, eigene Noten) mit Verlauf und Änderungsrecht, Setlisten mit Fassung und Tonart
 - Zusammenführen je Feld; echte Widersprüche werden gezeigt und entschieden, nichts geht still verloren

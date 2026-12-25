@@ -13,22 +13,21 @@ die gemeinsamen Bausteine in `lib/core/widgets/studio.dart`.
 - Die Seiten der Zentrale (Einrichtung, Einladung, Passwort) haben dieselben Farben: `server/pb_hooks/lib/page.js` und `setup/setup.css` im Server-Repo.
 - Hell ist die Voreinstellung, dunkel wählbar. Der Bühnenmodus bleibt schwarz.
 - Jede Seite muss bei 320 dp Breite, im Querformat und mit doppelter Schriftgröße passen; neue Seiten in die Liste in `studio_design_test.dart` aufnehmen.
+- Auf dem iPhone geht jede Seite über den Bereichen durch Wischen vom linken Rand zurück; das macht `_page` von selbst (`app_transitions.dart`). Seiten mit Eingaben, die erst „Speichern“ übernimmt, bekommen `UnsavedGuard`.
+- Pausen und Ansagen stehen in Setlisten auf der ruhigen Fläche (`surfaceAlt`) mit Symbol und ohne Nummer; gezählt werden nur Songs.
+- Meldungen mit Aktion („Rückgängig“) verschwinden von selbst (`persist: false`).
+- Stiftfarben sind Rot, Blau, Dunkelbraun und Gold als Textmarker; sie stehen in `ink_view.dart` und `assets/verovio/ink.js` und müssen dort gleich sein.
 
 ## Abweichungen von der Vorlage
 | Vorlage | Umsetzung |
 |---|---|
-| Setlist anpinnen, Favorit, Archiv | fehlt in der Datenbank, siehe unten |
 | Songliste mit Menüknopf | schmal: lange drücken oder wischen; ab 560 dp auch als Knopf |
 | Einladungscode | Einladungslink; kurze Codes kennt die Zentrale nicht |
-| Import-Warteschlange | eine Datei nach der anderen |
 | Einstellungen „Gesten“, „Fußpedal & MIDI“ | keine leeren Seiten; Pedale gehen ohne Einstellung im Bühnenmodus |
 | Übefortschritt in Prozent | bewusst nicht: vier Stufen von Neu bis Auftrittsbereit |
 
 ## Vorschläge, noch nicht gebaut
-1. Setlisten anpinnen und archivieren (neue Spalten, Abgleich klären).
-2. Pausen und Ansagen in Setlisten anlegen; angezeigt werden sie schon.
-3. Mehrere Dateien auf einmal importieren, mit Warteschlange.
-4. PDF direkt als Reiter im Reader; Anmerkungen mit Stift auf Noten und PDF.
-5. Eigenes Zieltempo je Übeliste-Eintrag; heute gilt das Tempo des Songs.
-6. Zurück durch Wischen vom Rand auf dem iPhone (die Seitenübergänge können es noch nicht).
-7. **Konto in der App löschen.** Der Server kann es, die App bietet es nicht an; Apple verlangt es für den App Store.
+1. Eines der drei neuen App-Symbole ([`entwuerfe/symbol`](entwuerfe/symbol)) wählen; Texte und Bilder für den App Store liegen unter [`entwuerfe/appstore`](entwuerfe/appstore).
+2. Stift-Anmerkungen zwischen den eigenen Geräten oder in der Gruppe abgleichen.
+3. Silben unter engen Noten auf schmalen Geräten: Verovio setzt sie manchmal zu dicht.
+4. Ablaufplan als PDF auch auf Deutsch; er ist bisher englisch beschriftet.

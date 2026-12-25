@@ -16,10 +16,10 @@ Struktur: `lib/core` (übergreifend), `lib/db` (Datenbank), `lib/features/<name>
 |---|---|
 | 0 Foundation, 1 Song-Verwaltung | fertig |
 | 2 Song-Editor, 3 Import/Export, 4 Stage-Modus, 5 Practice Studio, 7 Events, 9 AI | in Arbeit |
-| 6 Rollen/Zusammenarbeit, 8 Sync/Offline/Settings | Zentrale gebaut (PR offen), Gerätetest offen |
+| 6 Rollen/Zusammenarbeit, 8 Sync/Offline/Settings | Zentrale in `main`, Gerätetest offen |
 | 10 Polish/QA/Release | offen |
 
-Zuletzt (2026-12-25, Zweig `feature/eigene-zentrale`): eigene Zentrale statt Supabase.
+Zuletzt (2026-12-25, PR 3): eigene Zentrale statt Supabase.
 - Gruppen, Einladung per Link/QR, mehrere Zentralen in einer App, alles offline nutzbar
 - Stücke mit Originalnoten, Fassungen je Gruppe (Tonart, Tempo, Ablauf, eigene Noten) mit Verlauf und Änderungsrecht, Setlisten mit Fassung und Tonart
 - Zusammenführen je Feld; echte Widersprüche werden gezeigt und entschieden, nichts geht still verloren
@@ -30,12 +30,17 @@ Zuletzt (2026-12-25, Zweig `feature/eigene-zentrale`): eigene Zentrale statt Sup
 Davor: instrumentunabhängiger Practice-Kern mit Profilen (Gesang, Flöte, Gitarre, Klavier), Loop-Bereich,
 Tab-Griffe, Klaviersystem, MIDI-Eingang; 520 Tests, `flutter analyze` sauber.
 
+## Zuletzt umgesetzt
+- **Akkord-Vereinfachung (Song-Ansicht):** Umschalter „Simplify“/„Vereinfachen“ in der Song-Ansicht (Standard aus, nur Anzeige – gespeicherter Song bleibt unverändert).
+  - `Chord.simplified()` / `ChordProDocument.simplified()` (`lib/core/music/`): Grundakkord mit Dur/Moll, `dim`, `aug`, `sus2/sus4`; Erweiterungen (7, 9, maj7, add9, 6 …) und Bass entfallen. Unbekannte/nicht parsebare Akkorde bleiben unverändert.
+  - Reihenfolge: erst vereinfachen, dann transponieren bzw. Nashville.
+  - Tests: `test/chord_simplify_test.dart` (Regeln, Dokument, Kommutativität mit Transponieren), `test/song_detail_simplify_test.dart` (Widgettest Chip, Transponieren, Nashville, Song unverändert).
+  - Nicht vorhanden: Flutter-Integrationstest/Screenshot auf Gerät (kein `integration_test/` im Repo, Lauf auf VPS ohne Gerät).
+
 ## Qualität und Prozess
 - Prüfkette: pub get → build_runner → gen-l10n → analyze → test (siehe AGENTS.md). CI-Konfiguration vorhanden (`codemagic.yaml`, Workflow `quality`: Analyse + Tests bei Push/PR); ob sie aktiviert ist und läuft, ist unbekannt (GitHub zeigt keine Checks). Nachweis = lokale Ausgabe im Übergabe-Kommentar.
 - Kein Merge auf `main` durch Agenten; nur PR.
 - Pipeline: `codemagic.yaml` (iOS/Store); Store-Metadaten unter `fastlane/metadata/` (falls vorhanden).
 
 ## Als Nächstes
-Gerätetest der Zentrale auf dem iPhone (Checkliste im PR), danach Zusammenführen.
-
-FAM-60: Akkord-Vereinfachung in der Song-Detailansicht (Engine + UI-Chip + l10n + Tests).
+Gerätetest der Zentrale auf dem iPhone (Checkliste `docs/IPHONE-TEST.md` im Server-Repo), danach nächstes Ziel mit Thomas festlegen.

@@ -279,6 +279,8 @@
 
   "songNashville": "Nashville",
   "songNashvilleHint": "Set a key to show Nashville numbers.",
+  "songSimplifyChords": "Simplify",
+  "songSimplifyChordsHint": "Show basic chords only (e.g. Am7 becomes Am)",
   "songCapo": "Capo",
 
   "commentsEmpty": "No comments yet.",

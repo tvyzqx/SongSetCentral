@@ -795,6 +795,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Lege eine Tonart fest, um Nashville-Zahlen anzuzeigen.';
 
   @override
+  String get songSimplifyChords => 'Vereinfachen';
+
+  @override
+  String get songSimplifyChordsHint =>
+      'Nur Grundakkorde anzeigen (z. B. Am7 wird Am)';
+
+  @override
   String get songCapo => 'Kapo';
 
   @override

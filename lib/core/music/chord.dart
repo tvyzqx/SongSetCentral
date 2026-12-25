@@ -58,6 +58,28 @@ class Chord {
     );
   }
 
+  static const _simplifiedQualities = <String, String>{
+    '': '', 'maj': '', 'M': '',
+    '6': '', '7': '', '9': '', '11': '', '13': '', 'maj7': '', 'maj9': '',
+    'M7': '', 'add9': '', 'add11': '', '7b9': '', '7#9': '', '7b5': '',
+    '7#5': '',
+    'm': 'm', 'min': 'm', '-': 'm',
+    'm6': 'm', 'm7': 'm', 'm9': 'm', 'm11': 'm', 'm13': 'm', 'min7': 'm',
+    'madd9': 'm', 'mmaj7': 'm', 'mM7': 'm',
+    'm7b5': 'dim', 'dim': 'dim', 'dim7': 'dim',
+    'aug': 'aug', '+': 'aug',
+    'sus2': 'sus2', 'sus4': 'sus4',
+    'sus': 'sus4', '7sus4': 'sus4', '9sus4': 'sus4', '13sus4': 'sus4',
+  };
+
+  /// Returns a simplified chord (basic triad / sus, no extensions, no slash
+  /// bass). Chords with an unknown quality are returned unchanged.
+  Chord simplified() {
+    final simple = _simplifiedQualities[quality];
+    if (simple == null) return this;
+    return Chord(root: root, quality: simple);
+  }
+
   // Nashville scale degrees for each chromatic step above the tonic, using the
   // major scale as the reference and flats for the non-diatonic steps.
   static const _degrees = [

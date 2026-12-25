@@ -8,6 +8,7 @@ import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/music/musicxml_score.dart';
 import 'package:songsetcentral/core/sync/server_api.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/songs/data/song_version_view.dart';
 
 import 'zentrale.dart';
@@ -299,6 +300,41 @@ void main() {
       expect((await s.bert.songs.getVersion(got.versionId!))!.name, 'Tief');
       // Looking at it changes nothing.
       expect((await s.bert.sync(s.bertId)).sent, 0);
+    });
+
+    test('breaks and announcements arrive, move and change', () async {
+      final s = await withSet();
+      final song = (await s.v.anna.sets.watchItems(s.set).first).single.id;
+      final talk = await s.v.anna.sets.addBreak(s.set,
+          kind: talkKind, label: 'Begrüßung', note: 'Guten Abend');
+      final pause = await s.v.anna.sets
+          .addBreak(s.set, kind: breakKind, label: 'Pause', seconds: 900);
+      await s.v.anna.sets.reorderItems([talk, song, pause]);
+      expect((await s.v.anna.sync(s.v.annaId)).waiting, 0);
+      await s.bert.sync(s.bertId);
+      final set = (await s.bert.sets.watchSetlists().first).single;
+      Future<List<(String?, String?, String?, int?)>> his() async => [
+            for (final i in await s.bert.sets.watchItems(set.id).first)
+              (i.kind, i.label, i.note, i.durationSeconds),
+          ];
+      expect(await his(), [
+        ('talk', 'Begrüßung', 'Guten Abend', null),
+        (null, null, null, null),
+        ('pause', 'Pause', null, 900),
+      ]);
+      expect((await s.bert.sync(s.bertId)).sent, 0);
+
+      final last = (await s.bert.sets.watchItems(set.id).first).last;
+      await s.bert.sets.updateItem(last.id,
+          const SetlistItemsCompanion(durationSeconds: Value(1200)));
+      await s.bert.sets.addBreak(set.id,
+          kind: talkKind, label: 'Dank', after: last.id);
+      await s.bert.sync(s.bertId);
+      await s.v.anna.sync(s.v.annaId);
+      final hers = await s.v.anna.sets.watchItems(s.set).first;
+      expect([for (final i in hers) i.label], ['Begrüßung', null, 'Pause', 'Dank']);
+      expect(hers[2].durationSeconds, 1200);
+      expect(hers.where(isSetlistBreak), hasLength(3));
     });
 
     test('the archive is the group\'s, a pin only one\'s own', () async {

@@ -122,11 +122,17 @@ class SetlistRepository {
 
   // ---- Items ----
 
-  Stream<List<SetlistItem>> watchItems(String setlistId) {
-    final query = _db.select(_db.setlistItems)
+  Stream<List<SetlistItem>> watchItems(String setlistId) =>
+      _items(setlistId).watch();
+
+  Future<List<SetlistItem>> items(String setlistId) =>
+      _items(setlistId).get();
+
+  SimpleSelectStatement<$SetlistItemsTable, SetlistItem> _items(
+      String setlistId) {
+    return _db.select(_db.setlistItems)
       ..where((t) => t.setlistId.equals(setlistId) & t.deleted.equals(false))
       ..orderBy([(t) => OrderingTerm(expression: t.position)]);
-    return query.watch();
   }
 
   /// Marks the set as changed: its entries are sent with it, as one field.
@@ -170,6 +176,39 @@ class SetlistRepository {
     await _changed(setlistId);
     return id;
   }
+
+  /// Adds a break or an announcement at the end, or below [after].
+  Future<String> addBreak(
+    String setlistId, {
+    required String kind,
+    required String label,
+    String? note,
+    int? seconds,
+    String? after,
+  }) =>
+      _db.transaction(() async {
+        final id = newId();
+        final now = DateTime.now();
+        final order = [for (final i in await items(setlistId)) i.id];
+        await _db.into(_db.setlistItems).insert(
+              SetlistItemsCompanion.insert(
+                id: id,
+                setlistId: setlistId,
+                kind: Value(kind),
+                label: Value(label),
+                note: Value(note),
+                durationSeconds: Value(seconds),
+                position: Value(await _nextPosition(setlistId)),
+                createdAt: Value(now),
+                updatedAt: Value(now),
+                dirty: const Value(true),
+              ),
+            );
+        final at = after == null ? -1 : order.indexOf(after);
+        await reorderItems(
+            at < 0 ? [...order, id] : (order..insert(at + 1, id)));
+        return id;
+      });
 
   /// Changes an entry: its version, "today in another key", its note.
   Future<void> updateItem(String itemId, SetlistItemsCompanion patch) async {
@@ -230,9 +269,15 @@ class SetlistRepository {
   }
 }
 
+/// [SetlistItem.kind]: a break, or something that is said.
+const String breakKind = 'pause';
+const String talkKind = 'talk';
+
 /// An entry that is not a song: a break or an announcement.
 bool isSetlistBreak(SetlistItem i) =>
-    i.songId == null && i.songRemoteId == null && i.label != null;
+    i.songId == null &&
+    i.songRemoteId == null &&
+    (i.label != null || i.kind != null);
 
 final setlistRepositoryProvider = Provider<SetlistRepository>(
   (ref) => SetlistRepository(ref.watch(appDatabaseProvider)),

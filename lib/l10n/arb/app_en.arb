@@ -1126,5 +1126,17 @@
   "setlistArchivedNote": "“{name}” is in the archive.",
   "@setlistArchivedNote": {"placeholders": {"name": {"type": "String"}}},
   "setlistArchivedGroupNote": "“{name}” is in the archive for the whole group.",
-  "@setlistArchivedGroupNote": {"placeholders": {"name": {"type": "String"}}}
+  "@setlistArchivedGroupNote": {"placeholders": {"name": {"type": "String"}}},
+  "setlistBreak": "Break",
+  "setlistTalk": "Announcement",
+  "setlistAddBreak": "Break or announcement",
+  "setlistBreakName": "Name",
+  "setlistBreakMinutes": "Length in minutes",
+  "setlistBreakBadLength": "Minutes, for example 15 or 1:30",
+  "setlistBreakNote": "Text or note",
+  "setlistBreakAfter": "Break or announcement below",
+  "setlistMoveUp": "Move up",
+  "setlistMoveDown": "Move down",
+  "setlistRemoveEntry": "Remove entry",
+  "setlistBreakEdit": "Edit"
 }

@@ -5689,6 +5689,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'“{name}” is in the archive for the whole group.'**
   String setlistArchivedGroupNote(String name);
+
+  /// No description provided for @setlistBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Break'**
+  String get setlistBreak;
+
+  /// No description provided for @setlistTalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcement'**
+  String get setlistTalk;
+
+  /// No description provided for @setlistAddBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Break or announcement'**
+  String get setlistAddBreak;
+
+  /// No description provided for @setlistBreakName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get setlistBreakName;
+
+  /// No description provided for @setlistBreakMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Length in minutes'**
+  String get setlistBreakMinutes;
+
+  /// No description provided for @setlistBreakBadLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes, for example 15 or 1:30'**
+  String get setlistBreakBadLength;
+
+  /// No description provided for @setlistBreakNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Text or note'**
+  String get setlistBreakNote;
+
+  /// No description provided for @setlistBreakAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Break or announcement below'**
+  String get setlistBreakAfter;
+
+  /// No description provided for @setlistMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get setlistMoveUp;
+
+  /// No description provided for @setlistMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get setlistMoveDown;
+
+  /// No description provided for @setlistRemoveEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove entry'**
+  String get setlistRemoveEntry;
+
+  /// No description provided for @setlistBreakEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get setlistBreakEdit;
 }
 
 class _AppLocalizationsDelegate

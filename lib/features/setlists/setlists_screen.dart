@@ -321,6 +321,7 @@ List<PopupMenuEntry<VoidCallback>> setlistKeepingItems(
             content: Text(setlist.serverId == null
                 ? l10n.setlistArchivedNote(setlist.name)
                 : l10n.setlistArchivedGroupNote(setlist.name)),
+            persist: false,
             action: SnackBarAction(
               label: l10n.undo,
               onPressed: () => repo.setArchived(setlist.id, false),

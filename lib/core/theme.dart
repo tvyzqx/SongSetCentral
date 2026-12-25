@@ -294,6 +294,7 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: scheme.surface,
         contentTextStyle: textTheme.bodyMedium,
+        actionTextColor: scheme.primary,
         shape: shape.copyWith(side: BorderSide(color: scheme.outline)),
       ),
       extensions: [palette],

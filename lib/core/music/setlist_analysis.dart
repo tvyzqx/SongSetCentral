@@ -68,7 +68,7 @@ class KeyJump {
     required this.awkward,
   });
 
-  /// Index of the *first* song of the pair in the setlist.
+  /// Index of the *first* song of the pair in the setlist, breaks included.
   final int index;
   final String fromTitle;
   final String toTitle;
@@ -91,7 +91,7 @@ class SetlistAnalysis {
 
   final int songCount;
 
-  /// Sum of song durations (known durations only).
+  /// Sum of the durations of songs and breaks (known durations only).
   final int playSeconds;
 
   /// Total changeover buffer added between songs.
@@ -111,37 +111,49 @@ class SetlistAnalysis {
 /// Analyzes [songs]. [changeoverSeconds] is the buffer added between each pair
 /// of songs; a jump is flagged awkward when its circle-of-fifths distance is at
 /// or above [awkwardThreshold].
+///
+/// [breaks] are the indexes of entries that are no songs: they count with
+/// their length only. After one nobody minds a distant key, and one with a
+/// known length takes the place of the buffer.
 SetlistAnalysis analyzeSetlist(
   List<SetlistSong> songs, {
+  Set<int> breaks = const {},
   int changeoverSeconds = 60,
   int awkwardThreshold = 4,
 }) {
   final play = songs.fold<int>(0, (a, s) => a + (s.durationSeconds ?? 0));
-  final changeover =
-      songs.length > 1 ? changeoverSeconds * (songs.length - 1) : 0;
+  final played = [
+    for (var i = 0; i < songs.length; i++)
+      if (!breaks.contains(i)) i,
+  ];
 
+  var changeover = 0;
   final jumps = <KeyJump>[];
-  for (var i = 0; i < songs.length - 1; i++) {
-    final from = songs[i];
-    final to = songs[i + 1];
+  for (var n = 0; n < played.length - 1; n++) {
+    final from = songs[played[n]];
+    final to = songs[played[n + 1]];
+    final between = songs.sublist(played[n] + 1, played[n + 1]);
+    if (between.every((b) => b.durationSeconds == null)) {
+      changeover += changeoverSeconds;
+    }
     final dist = (from.key != null && to.key != null)
         ? keyFifthsDistance(from.key!, to.key!)
         : null;
     jumps.add(KeyJump(
-      index: i,
+      index: played[n],
       fromTitle: from.title,
       toTitle: to.title,
       distance: dist,
-      awkward: dist != null && dist >= awkwardThreshold,
+      awkward: between.isEmpty && dist != null && dist >= awkwardThreshold,
     ));
   }
 
   return SetlistAnalysis(
-    songCount: songs.length,
+    songCount: played.length,
     playSeconds: play,
     changeoverSeconds: changeover,
     totalSeconds: play + changeover,
-    tempoCurve: songs.map((s) => s.bpm).toList(),
+    tempoCurve: [for (final i in played) songs[i].bpm],
     keyJumps: jumps,
   );
 }

@@ -51,5 +51,22 @@ void main() {
       );
       expect(rows[1].startOffsetSeconds, 30); // 0 + 30 changeover
     });
+
+    test('breaks have no number; a length takes the place of the buffer', () {
+      RunSheetEntry e(String title, int? seconds) => (
+            title: title,
+            artist: null,
+            key: null,
+            bpm: null,
+            durationSeconds: seconds,
+          );
+      final rows = buildRunSheet(
+        [e('A', 180), e('Pause', 900), e('B', 100), e('Ansage', null), e('C', 60)],
+        breaks: {1, 3},
+      );
+      expect([for (final r in rows) r.position], [1, null, 2, null, 3]);
+      expect([for (final r in rows) r.startOffsetSeconds],
+          [0, 180, 1080, 1180, 1240]);
+    });
   });
 }

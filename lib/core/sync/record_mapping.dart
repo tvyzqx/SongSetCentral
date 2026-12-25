@@ -206,7 +206,9 @@ Fields setlistFieldsOf(
       'archived': s.archived,
     };
 
-const _itemKeys = {'id', 'type', 'song', 'version', 'key', 'note', 'label', 'duration'};
+const _itemKeys = {
+  'id', 'type', 'song', 'version', 'key', 'note', 'label', 'duration', 'icon', //
+};
 
 /// An entry as stored in the set: which song, which version ('' = the
 /// original, absent = the group's default) and "today in another key".
@@ -226,6 +228,9 @@ Map<String, Object?> setlistItemJson(
       if ((i.note ?? '').isNotEmpty) 'note': i.note,
       if ((i.label ?? '').isNotEmpty) 'label': i.label,
       'duration': ?i.durationSeconds,
+      // Pause or announcement. Under this name the server keeps it when an
+      // earlier app saves the set without it.
+      'icon': ?i.kind,
     };
 
 SetlistItemsCompanion setlistItemCompanion(
@@ -250,6 +255,7 @@ SetlistItemsCompanion setlistItemCompanion(
     keyOverride: Value(textOrNull(json['key'])),
     note: Value(textOrNull(json['note'])),
     label: Value(textOrNull(json['label'])),
+    kind: Value(textOrNull(json['icon'])),
     durationSeconds: Value(number(json['duration'])),
     extraJson: Value(extra.isEmpty ? null : jsonEncode(extra)),
   );

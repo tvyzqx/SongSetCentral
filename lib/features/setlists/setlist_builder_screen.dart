@@ -19,6 +19,7 @@ import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/conflict_card.dart';
 import 'package:songsetcentral/features/practice/data/practice_stats.dart';
+import 'package:songsetcentral/features/setlists/break_dialog.dart';
 import 'package:songsetcentral/features/setlists/data/run_sheet.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_export.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
@@ -148,6 +149,7 @@ class SetlistBuilderScreen extends ConsumerWidget {
             }
             return _EmptyBuilder(
               onAdd: editable ? () => _addSongs(context, ref, setlist) : null,
+              onAddBreak: editable ? () => _addBreak(context, ref) : null,
             );
           }
 
@@ -160,7 +162,12 @@ class SetlistBuilderScreen extends ConsumerWidget {
                 durationSeconds:
                     r.song?.durationSeconds ?? r.item.durationSeconds,
               ),
-          ]);
+          ], breaks: _breaksOf(items));
+          final jumps = {for (final j in analysis.keyJumps) j.index: j};
+          var number = 0;
+          final numbers = [
+            for (final i in items) isSetlistBreak(i) ? 0 : ++number,
+          ];
 
           return ListView(
             padding: const EdgeInsets.symmetric(vertical: AppTokens.space12),
@@ -195,26 +202,43 @@ class SetlistBuilderScreen extends ConsumerWidget {
                 },
                 itemBuilder: (context, i) {
                   final r = resolved[i];
-                  // The key jump that *follows* this song (if any).
-                  final jump = i < analysis.keyJumps.length
-                      ? analysis.keyJumps[i]
-                      : null;
                   return _SongRow(
                     key: ValueKey(r.item.id),
                     index: i,
-                    position: i + 1,
+                    position: numbers[i],
                     title: r.song?.title ?? _missing(l10n, r.item),
                     song: r.song,
-                    jump: jump,
+                    // The key jump that *follows* this song (if any).
+                    jump: jumps[i],
                     version: ref
                         .watch(songVersionsProvider(r.item.songId ?? ''))
                         .value
                         ?.where((v) => v.id == r.item.versionId)
                         .firstOrNull
                         ?.name,
-                    onEdit: editable && r.song != null
-                        ? () => _editItem(context, ref, setlist, r.item)
-                        : null,
+                    onEdit: !editable
+                        ? null
+                        : isSetlistBreak(r.item)
+                            ? () => _editBreak(context, ref, r.item)
+                            : r.song == null
+                                ? null
+                                : () => _editItem(
+                                    context, ref, setlist, r.item),
+                    onMove: !editable
+                        ? null
+                        : (by) {
+                            final ids = [for (final r in resolved) r.item.id];
+                            final to = i + by;
+                            if (to < 0 || to >= ids.length) return;
+                            ids.insert(to, ids.removeAt(i));
+                            ref
+                                .read(setlistRepositoryProvider)
+                                .reorderItems(ids);
+                          },
+                    last: i == resolved.length - 1,
+                    onBreakAfter: !editable
+                        ? null
+                        : () => _addBreak(context, ref, after: r.item.id),
                     onRemove: !editable
                         ? null
                         : () => ref
@@ -223,7 +247,9 @@ class SetlistBuilderScreen extends ConsumerWidget {
                     isBreak: isSetlistBreak(r.item),
                     item: r.item,
                     onOpen: r.item.songId == null
-                        ? null
+                        ? isSetlistBreak(r.item) && editable
+                            ? () => _editBreak(context, ref, r.item)
+                            : null
                         : () => context.push(
                             '/setlists/$setlistId/run?item=${r.item.id}'),
                   );
@@ -239,6 +265,12 @@ class SetlistBuilderScreen extends ConsumerWidget {
                         onPressed: () => _addSongs(context, ref, setlist),
                         icon: const Icon(LucideIcons.plus, size: 18),
                         label: Text(l10n.setlistAddSong),
+                      ),
+                      const SizedBox(height: AppTokens.space8),
+                      OutlinedButton.icon(
+                        onPressed: () => _addBreak(context, ref),
+                        icon: const Icon(LucideIcons.pause, size: 18),
+                        label: Text(l10n.setlistAddBreak),
                       ),
                       const SizedBox(height: AppTokens.space16),
                     ],
@@ -258,6 +290,40 @@ class SetlistBuilderScreen extends ConsumerWidget {
       (item.songRemoteId == null
           ? l10n.setlistUnknownSong
           : l10n.setlistNotShared);
+
+  static Set<int> _breaksOf(List<SetlistItem> items) => {
+        for (final (i, item) in items.indexed)
+          if (isSetlistBreak(item)) i,
+      };
+
+  Future<void> _addBreak(BuildContext context, WidgetRef ref,
+      {String? after}) async {
+    final entry = await breakDialog(context);
+    if (entry == null) return;
+    await ref.read(setlistRepositoryProvider).addBreak(
+          setlistId,
+          kind: entry.kind,
+          label: entry.label,
+          note: entry.note,
+          seconds: entry.seconds,
+          after: after,
+        );
+  }
+
+  Future<void> _editBreak(
+      BuildContext context, WidgetRef ref, SetlistItem item) async {
+    final entry = await breakDialog(context, item: item);
+    if (entry == null) return;
+    await ref.read(setlistRepositoryProvider).updateItem(
+          item.id,
+          SetlistItemsCompanion(
+            kind: Value(entry.kind),
+            label: Value(entry.label),
+            note: Value(entry.note),
+            durationSeconds: Value(entry.seconds),
+          ),
+        );
+  }
 
   Future<void> _editDate(
       BuildContext context, WidgetRef ref, Setlist setlist) async {
@@ -471,11 +537,12 @@ class SetlistBuilderScreen extends ConsumerWidget {
             artist: song?.artist,
             key: song?.songKey,
             bpm: song?.bpm,
-            durationSeconds: song?.durationSeconds,
+            durationSeconds: song?.durationSeconds ?? i.durationSeconds,
           );
         }(),
     ];
-    await shareSetlistRunSheet(name: name, entries: entries);
+    await shareSetlistRunSheet(
+        name: name, entries: entries, breaks: _breaksOf(items));
   }
 
   /// Downloads every remote attachment of the setlist's songs for offline use,
@@ -532,9 +599,10 @@ class SetlistBuilderScreen extends ConsumerWidget {
 }
 
 class _EmptyBuilder extends StatelessWidget {
-  const _EmptyBuilder({required this.onAdd});
+  const _EmptyBuilder({required this.onAdd, required this.onAddBreak});
 
   final VoidCallback? onAdd;
+  final VoidCallback? onAddBreak;
 
   @override
   Widget build(BuildContext context) {
@@ -563,6 +631,11 @@ class _EmptyBuilder extends StatelessWidget {
               icon: const Icon(LucideIcons.plus, size: 18),
               label: Text(l10n.setlistAddSong),
             ),
+            if (onAddBreak != null)
+              TextButton(
+                onPressed: onAddBreak,
+                child: Text(l10n.setlistAddBreak),
+              ),
           ],
         ),
       ),
@@ -795,10 +868,15 @@ class _SongRow extends StatelessWidget {
     required this.onOpen,
     required this.onEdit,
     required this.onRemove,
+    required this.onMove,
+    required this.onBreakAfter,
+    required this.last,
     super.key,
   });
 
   final int index;
+
+  /// The number of the song; breaks have none.
   final int position;
   final String title;
   final Song? song;
@@ -811,6 +889,11 @@ class _SongRow extends StatelessWidget {
   final VoidCallback? onOpen;
   final VoidCallback? onEdit;
   final VoidCallback? onRemove;
+
+  /// Moves the entry by that many places.
+  final ValueChanged<int>? onMove;
+  final VoidCallback? onBreakAfter;
+  final bool last;
 
   @override
   Widget build(BuildContext context) {
@@ -848,7 +931,7 @@ class _SongRow extends StatelessWidget {
                 SizedBox(
                   width: MediaQuery.textScalerOf(context).scale(24),
                   child: isBreak
-                      ? const Icon(LucideIcons.pause, size: 18)
+                      ? Icon(breakIcon(item), size: 18)
                       : Text(
                           '$position',
                           textAlign: TextAlign.center,
@@ -875,11 +958,30 @@ class _SongRow extends StatelessWidget {
                     onSelected: (run) => run(),
                     itemBuilder: (_) => [
                       if (onEdit != null)
-                        menuItem(onEdit!, LucideIcons.slidersHorizontal,
-                            l10n.setlistItemEdit),
+                        menuItem(
+                            onEdit!,
+                            isBreak
+                                ? LucideIcons.pencil
+                                : LucideIcons.slidersHorizontal,
+                            isBreak
+                                ? l10n.setlistBreakEdit
+                                : l10n.setlistItemEdit),
+                      if (onBreakAfter != null)
+                        menuItem(onBreakAfter!, LucideIcons.pause,
+                            l10n.setlistBreakAfter),
+                      if (onMove != null && index > 0)
+                        menuItem(() => onMove!(-1), LucideIcons.arrowUp,
+                            l10n.setlistMoveUp),
+                      if (onMove != null && !last)
+                        menuItem(() => onMove!(1), LucideIcons.arrowDown,
+                            l10n.setlistMoveDown),
                       if (onRemove != null)
-                        menuItem(onRemove!, LucideIcons.trash2,
-                            l10n.setlistRemoveSong),
+                        menuItem(
+                            onRemove!,
+                            LucideIcons.trash2,
+                            isBreak
+                                ? l10n.setlistRemoveEntry
+                                : l10n.setlistRemoveSong),
                     ],
                   ),
               ],

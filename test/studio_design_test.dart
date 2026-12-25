@@ -61,6 +61,11 @@ void main() {
     setId = await sets.createSetlist(name: 'Sommerkonzert');
     await sets.addSong(setId, songs[0]);
     await sets.addSong(setId, songs[1]);
+    await sets.addBreak(setId,
+        kind: talkKind,
+        label: 'Begrüßung durch die Vorsitzende',
+        note: 'Guten Abend',
+        seconds: 90);
     await sets.addSong(setId, songs[0]); // the same song twice
     await db.into(db.servers).insert(ServersCompanion.insert(
           id: 'z',

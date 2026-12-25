@@ -98,5 +98,24 @@ void main() {
       expect(a.totalSeconds, 0);
       expect(a.keyJumps, isEmpty);
     });
+
+    test('breaks count with their length, not as songs', () {
+      SetlistSong e(String title, String? key, int? seconds) =>
+          (title: title, key: key, bpm: null, durationSeconds: seconds);
+      final a = analyzeSetlist(
+        [
+          e('A', 'C', 180),
+          e('Pause', null, 900),
+          e('B', 'F#', 100),
+          e('C', 'C', 60),
+        ],
+        breaks: {1},
+      );
+      expect((a.songCount, a.tempoCurve.length), (3, 3));
+      expect((a.changeoverSeconds, a.totalSeconds), (60, 1300));
+      // C to F# is far, but not after a break.
+      expect([for (final j in a.keyJumps) (j.index, j.awkward)],
+          [(0, false), (2, true)]);
+    });
   });
 }

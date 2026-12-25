@@ -389,6 +389,7 @@ class _VersionMenu extends ConsumerWidget {
               await repo.deleteVersion(version.id);
               messenger.showSnackBar(SnackBar(
                 content: Text(l10n.versionDeleted),
+                persist: false,
                 action: SnackBarAction(
                   label: l10n.undo,
                   onPressed: () => repo.restoreVersion(version.id),

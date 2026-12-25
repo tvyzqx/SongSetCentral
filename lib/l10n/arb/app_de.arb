@@ -1091,5 +1091,17 @@
   "setlistArchive": "Archivieren",
   "setlistUnarchive": "Aus dem Archiv holen",
   "setlistArchivedNote": "„{name}“ liegt im Archiv.",
-  "setlistArchivedGroupNote": "„{name}“ liegt für die ganze Gruppe im Archiv."
+  "setlistArchivedGroupNote": "„{name}“ liegt für die ganze Gruppe im Archiv.",
+  "setlistBreak": "Pause",
+  "setlistTalk": "Ansage",
+  "setlistAddBreak": "Pause oder Ansage",
+  "setlistBreakName": "Bezeichnung",
+  "setlistBreakMinutes": "Dauer in Minuten",
+  "setlistBreakBadLength": "Minuten, zum Beispiel 15 oder 1:30",
+  "setlistBreakNote": "Text oder Notiz",
+  "setlistBreakAfter": "Pause oder Ansage danach",
+  "setlistMoveUp": "Nach oben",
+  "setlistMoveDown": "Nach unten",
+  "setlistRemoveEntry": "Eintrag entfernen",
+  "setlistBreakEdit": "Bearbeiten"
 }

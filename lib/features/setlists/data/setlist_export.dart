@@ -17,11 +17,13 @@ const _warnColor = PdfColors.orange800;
 Future<void> shareSetlistRunSheet({
   required String name,
   required List<RunSheetEntry> entries,
+  Set<int> breaks = const {},
   int changeoverSeconds = 60,
 }) async {
   final bytes = await buildRunSheetPdf(
     name: name,
     entries: entries,
+    breaks: breaks,
     changeoverSeconds: changeoverSeconds,
   );
   await Printing.sharePdf(
@@ -36,9 +38,11 @@ Future<void> shareSetlistRunSheet({
 Future<Uint8List> buildRunSheetPdf({
   required String name,
   required List<RunSheetEntry> entries,
+  Set<int> breaks = const {},
   int changeoverSeconds = 60,
 }) async {
-  final rows = buildRunSheet(entries, changeoverSeconds: changeoverSeconds);
+  final rows = buildRunSheet(entries,
+      changeoverSeconds: changeoverSeconds, breaks: breaks);
   final analysis = analyzeSetlist(
     [
       for (final e in entries)
@@ -50,6 +54,7 @@ Future<Uint8List> buildRunSheetPdf({
         ),
     ],
     changeoverSeconds: changeoverSeconds,
+    breaks: breaks,
   );
   // Index of the song *before* each awkward jump → render a marker after it.
   final awkwardAfter = {
@@ -111,21 +116,25 @@ pw.Widget _table(
     ]),
   ];
 
-  for (final r in rows) {
+  for (final (i, r) in rows.indexed) {
     tableRows.add(pw.TableRow(children: [
-      cell(pw.Text('${r.position}',
+      cell(pw.Text(r.isBreak ? '' : '${r.position}',
           style: pw.TextStyle(font: bold, fontSize: 10))),
       cell(pw.Text(formatTimerClock(r.startOffsetSeconds),
           style: pw.TextStyle(font: mono, fontSize: 10, color: _mutedColor))),
       cell(pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
-        pw.Text(r.title, style: pw.TextStyle(font: sans, fontSize: 11)),
+        pw.Text(r.title,
+            style: pw.TextStyle(
+                font: r.isBreak ? bold : sans,
+                fontSize: 11,
+                color: r.isBreak ? _labelColor : null)),
         if (r.artist != null && r.artist!.isNotEmpty)
           pw.Text(r.artist!,
               style: pw.TextStyle(font: sans, fontSize: 8, color: _mutedColor)),
       ])),
-      cell(pw.Text(r.key ?? '–',
+      cell(pw.Text(r.isBreak ? '' : r.key ?? '–',
           style: pw.TextStyle(font: mono, fontSize: 10))),
-      cell(pw.Text(r.bpm?.toString() ?? '–',
+      cell(pw.Text(r.isBreak ? '' : r.bpm?.toString() ?? '–',
           style: pw.TextStyle(font: mono, fontSize: 10))),
       cell(pw.Text(
           r.durationSeconds == null
@@ -134,7 +143,7 @@ pw.Widget _table(
           style: pw.TextStyle(font: mono, fontSize: 10))),
     ]));
 
-    if (awkwardAfter.contains(r.position - 1)) {
+    if (awkwardAfter.contains(i)) {
       tableRows.add(pw.TableRow(children: [
         pw.SizedBox(),
         pw.SizedBox(),

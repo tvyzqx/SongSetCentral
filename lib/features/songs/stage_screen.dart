@@ -115,6 +115,7 @@ class StageScreen extends ConsumerStatefulWidget {
     this.setlistPosition,
     this.setlistTotal,
     this.onToggleList,
+    this.before = const [],
   });
 
   final String songId;
@@ -131,6 +132,9 @@ class StageScreen extends ConsumerStatefulWidget {
   final VoidCallback? onNextSong;
   final int? setlistPosition; // 1-based
   final int? setlistTotal;
+
+  /// Breaks and announcements before this song, shown until it starts.
+  final List<String> before;
 
   /// Shows or hides the running order beside this view, where there is room.
   final VoidCallback? onToggleList;
@@ -368,8 +372,8 @@ class _StageScreenState extends ConsumerState<StageScreen>
 
   /// Pre-song performance helper: a centered card with the sounding key, a
   /// capo suggestion and the tempo, dismissed before the song starts. Uses only
-  /// existing song metadata (no schema change). Renders nothing when there's no
-  /// key or tempo to show.
+  /// existing song metadata (no schema change), and what the set has before the
+  /// song. Renders nothing when there's nothing to show.
   Widget _reminderOverlay(BuildContext context, Song song) {
     final l10n = context.l10n;
 
@@ -383,7 +387,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
     }
     final capo = soundingKey == null ? null : capoSuggestion(soundingKey);
 
-    if (soundingKey == null && song.bpm == null) {
+    if (soundingKey == null && song.bpm == null && widget.before.isEmpty) {
       return const SizedBox.shrink();
     }
 
@@ -405,6 +409,17 @@ class _StageScreenState extends ConsumerState<StageScreen>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    for (final text in widget.before) ...[
+                      Text(
+                        text,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: AppColorsStage.textStrong,
+                          fontSize: 18,
+                        ),
+                      ),
+                      const SizedBox(height: AppTokens.space20),
+                    ],
                     Text(
                       l10n.stageReminderTitle,
                       style: const TextStyle(

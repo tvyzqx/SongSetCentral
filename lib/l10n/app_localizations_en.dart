@@ -3140,4 +3140,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String setlistArchivedGroupNote(String name) {
     return '“$name” is in the archive for the whole group.';
   }
+
+  @override
+  String get setlistBreak => 'Break';
+
+  @override
+  String get setlistTalk => 'Announcement';
+
+  @override
+  String get setlistAddBreak => 'Break or announcement';
+
+  @override
+  String get setlistBreakName => 'Name';
+
+  @override
+  String get setlistBreakMinutes => 'Length in minutes';
+
+  @override
+  String get setlistBreakBadLength => 'Minutes, for example 15 or 1:30';
+
+  @override
+  String get setlistBreakNote => 'Text or note';
+
+  @override
+  String get setlistBreakAfter => 'Break or announcement below';
+
+  @override
+  String get setlistMoveUp => 'Move up';
+
+  @override
+  String get setlistMoveDown => 'Move down';
+
+  @override
+  String get setlistRemoveEntry => 'Remove entry';
+
+  @override
+  String get setlistBreakEdit => 'Edit';
 }

@@ -5,6 +5,7 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/setlists/break_dialog.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_runner.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
@@ -68,6 +69,21 @@ class _SetlistRunnerScreenState extends ConsumerState<SetlistRunnerScreen> {
         }
 
         final entry = entries[runner.index];
+        // What is said or done before this song.
+        final at = items.indexOf(entry);
+        final before = <String>[
+          for (final i in items
+              .take(at)
+              .toList()
+              .reversed
+              .takeWhile(isSetlistBreak)
+              .toList()
+              .reversed)
+            [
+              i.label ?? '',
+              if ((i.note ?? '').isNotEmpty) i.note!,
+            ].join('\n'),
+        ];
         final wide = MediaQuery.sizeOf(context).width >= kPanelBreakpoint;
         final stage = StageScreen(
           key: ValueKey(entry.id),
@@ -76,6 +92,7 @@ class _SetlistRunnerScreenState extends ConsumerState<SetlistRunnerScreen> {
           keyOverride: entry.keyOverride,
           setlistPosition: runner.position,
           setlistTotal: runner.total,
+          before: before,
           onPrevSong: runner.hasPrev
               ? () => setState(() => _index = runner.prev().index)
               : null,
@@ -90,9 +107,10 @@ class _SetlistRunnerScreenState extends ConsumerState<SetlistRunnerScreen> {
             SizedBox(
               width: 264,
               child: _RunningOrder(
-                entries: entries,
-                current: runner.index,
-                onSelected: (i) => setState(() => _index = i),
+                items: items,
+                current: entry.id,
+                onSelected: (id) => setState(() =>
+                    _index = entries.indexWhere((e) => e.id == id)),
               ),
             ),
             Expanded(child: stage),
@@ -103,34 +121,44 @@ class _SetlistRunnerScreenState extends ConsumerState<SetlistRunnerScreen> {
   }
 }
 
-/// The songs of the set beside the stage view.
+/// The running order beside the stage view; songs can be chosen.
 class _RunningOrder extends ConsumerWidget {
   const _RunningOrder({
-    required this.entries,
+    required this.items,
     required this.current,
     required this.onSelected,
   });
 
-  final List<SetlistItem> entries;
-  final int current;
-  final ValueChanged<int> onSelected;
+  final List<SetlistItem> items;
+  final String current;
+  final ValueChanged<String> onSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final songs = ref.watch(songsStreamProvider).value ?? const <Song>[];
     final titles = {for (final s in songs) s.id: s.title};
+    var number = 0;
     return _StageScaffold(
       child: ListView(
         children: [
-          for (final (i, e) in entries.indexed)
-            ListTile(
-              selected: i == current,
-              selectedColor: AppColors.ink,
-              selectedTileColor: AppColors.gold,
-              leading: Text('${i + 1}'),
-              title: Text(titles[e.songId] ?? context.l10n.setlistUnknownSong),
-              onTap: () => onSelected(i),
-            ),
+          for (final e in items)
+            if (isSetlistBreak(e))
+              ListTile(
+                dense: true,
+                leading: Icon(breakIcon(e), size: 16),
+                title: Text(e.label ?? ''),
+                subtitle: (e.note ?? '').isEmpty ? null : Text(e.note!),
+              )
+            else if (e.songId != null)
+              ListTile(
+                selected: e.id == current,
+                selectedColor: AppColors.ink,
+                selectedTileColor: AppColors.gold,
+                leading: Text('${++number}'),
+                title:
+                    Text(titles[e.songId] ?? context.l10n.setlistUnknownSong),
+                onTap: () => onSelected(e.id),
+              ),
         ],
       ),
     );

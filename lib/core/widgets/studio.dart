@@ -378,7 +378,11 @@ PopupMenuItem<T> menuItem<T>(T value, IconData icon, String label) =>
       value: value,
       child: Row(
         children: [
-          Icon(icon, size: 18),
+          // A menu opened from the app bar would take over its white icons.
+          Builder(
+            builder: (context) => Icon(icon,
+                size: 18, color: Theme.of(context).colorScheme.onSurface),
+          ),
           const SizedBox(width: AppTokens.space12),
           Flexible(child: Text(label)),
         ],

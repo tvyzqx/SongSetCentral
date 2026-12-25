@@ -145,8 +145,20 @@
       if (by > 0) {
         var line = top + height * by;
         var next = systems.filter(function (s) { return s.bottom > line - 4 && s.top > top + 12; })[0];
-        to = next ? next.top - 8 : max;
-        if (to <= top + 8) to = top + height * by;
+        if (next) {
+          to = next.top - 8;
+          // The last page starts with a whole system, too: room below it.
+          if (to > max) {
+            var pad = parseFloat(getComputedStyle(el).paddingBottom) || 0;
+            el.style.paddingBottom = Math.ceil(pad + to - max) + 'px';
+            max = scroller.scrollHeight - height;
+          }
+        } else if (systems.some(function (s) { return s.bottom > top + height + 4; })) {
+          // A system higher than the screen.
+          to = top + height * by;
+        } else {
+          return;
+        }
       } else {
         var from = top + height * by;
         var first = systems.filter(function (s) { return s.top >= from - 4; })[0];

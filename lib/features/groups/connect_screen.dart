@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/core/permissions/permission_service.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/sync/server_api.dart';
@@ -308,7 +309,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
         const SizedBox(height: AppTokens.space16),
       ],
       if (mayRegister) ...[
-        SegmentedButton<bool>(
+        WrappingChoice<bool>(
           segments: [
             ButtonSegment(value: true, label: Text(l10n.accountNew)),
             ButtonSegment(value: false, label: Text(l10n.accountHave)),

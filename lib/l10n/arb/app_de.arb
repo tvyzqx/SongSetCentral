@@ -987,5 +987,6 @@
   "myVoiceShared": "Deine Stimme steht in: {part}",
   "myVoiceNear": "Am nächsten an „{wish}“: {part}",
   "myVoiceAsk": "Welche ist deine Stimme ({wish})?",
-  "myVoiceNone": "„{wish}“ kommt hier nicht vor – alle Stimmen werden gezeigt."
+  "myVoiceNone": "„{wish}“ kommt hier nicht vor – alle Stimmen werden gezeigt.",
+  "fieldName": "Name"
 }

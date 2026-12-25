@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
@@ -522,7 +523,7 @@ class _PolicyCard extends ConsumerWidget {
           children: [
             Text(l10n.versionPolicy),
             const SizedBox(height: AppTokens.space8),
-            SegmentedButton<String>(
+            WrappingChoice<String>(
               segments: [
                 for (final p in [policyLocked, policyLeaders, policyAll])
                   ButtonSegment(value: p, label: Text(policyName(context, p))),

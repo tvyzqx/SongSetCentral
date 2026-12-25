@@ -2789,4 +2789,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String myVoiceNone(String wish) {
     return '“$wish” is not in this score – all parts are shown.';
   }
+
+  @override
+  String get fieldName => 'Name';
 }

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
+import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/core/accessibility/accessibility_settings.dart';
 import 'package:songsetcentral/core/accessibility/accessibility_settings_provider.dart';
 import 'package:songsetcentral/core/ai/ai_config.dart';
@@ -64,7 +65,7 @@ class ProfileScreen extends ConsumerWidget {
                       ),
                 ),
                 const SizedBox(height: AppTokens.space12),
-                SegmentedButton<ThemeMode>(
+                WrappingChoice<ThemeMode>(
                   segments: [
                     ButtonSegment(
                       value: ThemeMode.system,

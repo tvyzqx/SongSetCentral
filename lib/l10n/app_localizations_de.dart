@@ -2810,4 +2810,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String myVoiceNone(String wish) {
     return '„$wish“ kommt hier nicht vor – alle Stimmen werden gezeigt.';
   }
+
+  @override
+  String get fieldName => 'Name';
 }

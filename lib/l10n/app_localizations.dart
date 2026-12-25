@@ -5071,6 +5071,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'“{wish}” is not in this score – all parts are shown.'**
   String myVoiceNone(String wish);
+
+  /// No description provided for @fieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get fieldName;
 }
 
 class _AppLocalizationsDelegate

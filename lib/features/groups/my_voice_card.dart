@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/core/music/voice_match.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
@@ -92,7 +93,7 @@ class MyVoiceCard extends ConsumerWidget {
                   const SizedBox(height: AppTokens.space16),
                   Text(l10n.myVoicePreferred),
                   const SizedBox(height: AppTokens.space8),
-                  SegmentedButton<VoiceKind>(
+                  WrappingChoice<VoiceKind>(
                     segments: [
                       ButtonSegment(
                           value: VoiceKind.vocal,

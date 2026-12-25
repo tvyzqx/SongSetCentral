@@ -5,6 +5,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/sync/server_api.dart';
 import 'package:songsetcentral/core/sync/sync_controller.dart';
@@ -120,7 +121,7 @@ Future<void> createGroupDialog(
                 const SizedBox(height: AppTokens.space16),
                 Text(l10n.groupVersionPolicy),
                 const SizedBox(height: AppTokens.space8),
-                SegmentedButton<String>(
+                WrappingChoice<String>(
                   segments: [
                     ButtonSegment(
                         value: policyLeaders,

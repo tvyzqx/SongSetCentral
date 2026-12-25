@@ -143,7 +143,7 @@ String _fieldName(BuildContext context, String field) {
   final l10n = context.l10n;
   return switch (field) {
     'title' => l10n.fieldTitle,
-    'name' => l10n.versionName,
+    'name' => l10n.fieldName,
     'chordpro' => l10n.fieldText,
     'meta.artist' => l10n.fieldArtist,
     'meta.composer' => l10n.fieldComposer,

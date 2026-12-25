@@ -1013,5 +1013,6 @@
   "myVoiceAsk": "Which one is your part ({wish})?",
   "@myVoiceAsk": {"placeholders": {"wish": {"type": "String"}}},
   "myVoiceNone": "“{wish}” is not in this score – all parts are shown.",
-  "@myVoiceNone": {"placeholders": {"wish": {"type": "String"}}}
+  "@myVoiceNone": {"placeholders": {"wish": {"type": "String"}}},
+  "fieldName": "Name"
 }

@@ -6,7 +6,7 @@
 //   {a: bar, x: where in the bar (0..1), t: tool, p: [x, y, x, y, …]}
 //
 // The points are relative to that place on the top line of the bar's first
-// staff. The app keeps the strokes; here they are only drawn and made.
+// staff, in spaces between its lines, so they fit every size. The app keeps the strokes; here they are only drawn and made.
 (function () {
   var COLORS = { red: '#B62435', blue: '#1F5FA8', black: '#2A1D12', marker: '#F0B93B' };
   var NS = 'http://www.w3.org/2000/svg';
@@ -25,30 +25,34 @@
       var list = [];
       var nodes = content.querySelectorAll('.measure');
       for (var i = 0; i < nodes.length; i++) {
-        var line = nodes[i].querySelector('.staff > path');
-        list.push((line || nodes[i]).getBoundingClientRect());
+        var staff = nodes[i].querySelector('.staff');
+        var lines = staff ? staff.querySelectorAll(':scope > path') : [];
+        var r = (lines[0] || nodes[i]).getBoundingClientRect();
+        var space = lines.length > 1
+          ? (lines[lines.length - 1].getBoundingClientRect().top - r.top) / (lines.length - 1) : 0;
+        list.push({ left: r.left, top: r.top, width: r.width, space: space || 7 });
       }
       return list;
     }
 
     function origin() { return layer.getBoundingClientRect(); }
 
-    function path(points, dx, dy) {
+    function path(points, dx, dy, k) {
       var d = '';
       for (var i = 0; i < points.length; i += 2) {
-        d += (i ? 'L' : 'M') + (points[i] + dx).toFixed(1) + ' ' + (points[i + 1] + dy).toFixed(1);
+        d += (i ? 'L' : 'M') + (points[i] * k + dx).toFixed(1) + ' ' + (points[i + 1] * k + dy).toFixed(1);
       }
       // A dot is a line, too.
       if (points.length === 2) d += 'l0.1 0';
       return d;
     }
 
-    function line(t, d) {
+    function line(t, d, k) {
       var el = document.createElementNS(NS, 'path');
       el.setAttribute('d', d);
       el.setAttribute('fill', 'none');
       el.setAttribute('stroke', COLORS[t] || COLORS.red);
-      el.setAttribute('stroke-width', t === 'marker' ? 12 : 2.4);
+      el.setAttribute('stroke-width', (t === 'marker' ? 1.7 : 0.33) * k);
       if (t === 'marker') el.setAttribute('stroke-opacity', 0.4);
       el.setAttribute('stroke-linecap', 'round');
       el.setAttribute('stroke-linejoin', 'round');
@@ -59,7 +63,7 @@
     // Where a stroke lies now; null when its bar is not there any more.
     function place(s, list, o) {
       var b = list[s.a];
-      return b ? { x: b.left - o.left + s.x * b.width, y: b.top - o.top } : null;
+      return b ? { x: b.left - o.left + s.x * b.width, y: b.top - o.top, k: b.space } : null;
     }
 
     function redraw() {
@@ -84,7 +88,7 @@
       var o = origin();
       strokes.forEach(function (s) {
         var at = place(s, list, o);
-        if (at) line(s.t, path(s.p, at.x, at.y));
+        if (at) line(s.t, path(s.p, at.x, at.y, at.k), at.k);
       });
     }
 
@@ -109,7 +113,8 @@
         current = { id: ev.pointerId, erased: false };
         erase(p);
       } else {
-        current = { id: ev.pointerId, p: p, el: line(tool, path(p, 0, 0)) };
+        var some = bars()[0];
+        current = { id: ev.pointerId, p: p, el: line(tool, path(p, 0, 0, 1), some ? some.space : 7) };
       }
     }
 
@@ -126,7 +131,7 @@
       var n = current.p.length;
       if (Math.hypot(p[0] - current.p[n - 2], p[1] - current.p[n - 1]) < 1.5) return;
       current.p.push(p[0], p[1]);
-      current.el.setAttribute('d', path(current.p, 0, 0));
+      current.el.setAttribute('d', path(current.p, 0, 0, 1));
     }
 
     function up(ev) {
@@ -173,7 +178,7 @@
       var ox = m.left - o.left + ax * m.width, oy = m.top - o.top;
       var q = [];
       for (i = 0; i < p.length; i += 2) {
-        q.push(Math.round((p[i] - ox) * 10) / 10, Math.round((p[i + 1] - oy) * 10) / 10);
+        q.push(Math.round((p[i] - ox) / m.space * 100) / 100, Math.round((p[i + 1] - oy) / m.space * 100) / 100);
       }
       return { a: best, x: Math.round(ax * 1000) / 1000, t: tool, p: q };
     }
@@ -184,7 +189,7 @@
         var w = place(s, list, o);
         if (!w) return true;
         for (var i = 0; i < s.p.length; i += 2) {
-          if (Math.hypot(s.p[i] + w.x - p[0], s.p[i + 1] + w.y - p[1]) < 12) return false;
+          if (Math.hypot(s.p[i] * w.k + w.x - p[0], s.p[i + 1] * w.k + w.y - p[1]) < 12) return false;
         }
         return true;
       });

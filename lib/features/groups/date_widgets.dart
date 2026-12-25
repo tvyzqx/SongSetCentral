@@ -12,6 +12,8 @@ import 'package:songsetcentral/features/setlists/setlists_screen.dart'
     show setlistGroupsProvider;
 import 'package:songsetcentral/features/songs/data/songs_providers.dart'
     show currentGroupProvider;
+import 'package:songsetcentral/features/songs/data/version_providers.dart'
+    show groupsProvider;
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// Asks which group something new is for. '' = only this person, null =
@@ -97,7 +99,11 @@ class RepliesCard extends ConsumerWidget {
     final l10n = context.l10n;
     final replies = ref.watch(repliesProvider((targetId, workspaceId))).value;
     final mine = replies?.mine;
-    final group = ref.watch(groupNameProvider(workspaceId)) != null;
+    final groups = ref.watch(groupsProvider).value ?? const <Workspace>[];
+    final here = groups.where((g) => g.id == workspaceId).firstOrNull;
+    final group = here != null;
+    // Admins see the dates of all groups, but only members are asked.
+    final asked = here == null || here.myRole != null;
     String names(String status) => [
           for (final r in replies?.all ?? const <Reply>[])
             if (r.status == status)
@@ -122,11 +128,11 @@ class RepliesCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.eventRsvpHeading,
+          if (asked) Text(l10n.eventRsvpHeading,
               style: theme.textTheme.titleSmall
                   ?.copyWith(fontWeight: FontWeight.w700)),
-          const SizedBox(height: AppTokens.space12),
-          WrappingChoice<String>(
+          if (asked) const SizedBox(height: AppTokens.space12),
+          if (asked) WrappingChoice<String>(
             emptySelectionAllowed: true,
             segments: [
               ButtonSegment(value: 'yes', label: Text(l10n.eventRsvpYes)),
@@ -141,7 +147,9 @@ class RepliesCard extends ConsumerWidget {
                   .reply(targetId, workspaceId, sel.first);
             },
           ),
-          if (mine == null) ...[
+          if (!asked)
+            const SizedBox.shrink()
+          else if (mine == null) ...[
             const SizedBox(height: AppTokens.space8),
             Text(l10n.eventRsvpNone,
                 style: theme.textTheme.bodySmall

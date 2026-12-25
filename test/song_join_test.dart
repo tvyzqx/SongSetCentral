@@ -174,6 +174,25 @@ void main() {
       expect((await joiner().mergeOf(t))!.state, 'ready');
     });
 
+    test('notes an earlier version read are read again from their file',
+        () async {
+      final s = song('Stille Nacht, heilige Nacht');
+      final id = await notes(s);
+      final repo = c.read(songRepositoryProvider);
+      final now = (await get(id)).scoreDoc!;
+      expect(now, contains('slurStart'));
+      await (db.update(db.songs)..where((t) => t.id.equals(id))).write(
+          SongsCompanion(
+              dirty: const Value(false),
+              scoreDoc: Value(now
+                  .replaceAll('"modelVersion": 2', '"modelVersion": 1')
+                  .replaceAll('"slurStart"', '"weg"'))));
+      await repo.refreshScore(id);
+      final after = await get(id);
+      expect(after.scoreDoc, contains('slurStart'));
+      expect(after.dirty, isFalse);
+    });
+
     test('a changed text is noticed', () async {
       final s = song('Hänschen klein');
       final t = await text(s.title, body(s));

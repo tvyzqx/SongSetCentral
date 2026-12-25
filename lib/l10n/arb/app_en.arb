@@ -1402,5 +1402,8 @@
   "helpStage3": "At the top you switch between text, notes and PDF. A PDF can be turned by half pages.",
   "calendarBack": "One month back",
   "calendarNext": "One month on",
-  "stageScrollStart": "Let the text scroll"
+  "stageScrollStart": "Let the text scroll",
+  "calendarMonth": "Month",
+  "calendarTwoWeeks": "2 weeks",
+  "calendarWeek": "Week"
 }

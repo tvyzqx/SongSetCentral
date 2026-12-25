@@ -559,6 +559,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
     return Positioned.fill(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true, // the button says it
         onTap: () => setState(() => _showReminder = false),
         child: ColoredBox(
           color: Colors.black.withValues(alpha: 0.82),

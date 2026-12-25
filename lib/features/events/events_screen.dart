@@ -98,10 +98,15 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                     lastDay: DateTime.utc(2035, 12, 31),
                     focusedDay: _focusedDay,
                     calendarFormat: _format,
-                    availableCalendarFormats: const {
-                      CalendarFormat.month: 'Month',
-                      CalendarFormat.twoWeeks: '2 weeks',
-                      CalendarFormat.week: 'Week',
+                    startingDayOfWeek:
+                        MaterialLocalizations.of(context).firstDayOfWeekIndex ==
+                                0
+                            ? StartingDayOfWeek.sunday
+                            : StartingDayOfWeek.monday,
+                    availableCalendarFormats: {
+                      CalendarFormat.month: l10n.calendarMonth,
+                      CalendarFormat.twoWeeks: l10n.calendarTwoWeeks,
+                      CalendarFormat.week: l10n.calendarWeek,
                     },
                     selectedDayPredicate: (d) => isSameDay(d, _selectedDay),
                     eventLoader: (day) => events

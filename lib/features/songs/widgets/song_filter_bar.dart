@@ -24,7 +24,8 @@ class SongFilterBar extends ConsumerWidget {
           (final from, final to) => '$from–$to BPM',
         };
     final keys = ref.watch(songKeysProvider);
-    return Padding(
+    return Container(
+      width: double.infinity,
       padding: const EdgeInsets.symmetric(
           horizontal: AppTokens.space12, vertical: AppTokens.space4),
       child: Wrap(

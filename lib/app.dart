@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show Intl;
 
 import 'package:songsetcentral/core/accessibility/accessibility_settings.dart';
 import 'package:songsetcentral/core/accessibility/accessibility_settings_provider.dart';
@@ -72,6 +73,8 @@ class SongSetCentralApp extends ConsumerWidget {
       ],
       routerConfig: router,
       builder: (context, child) {
+        // Dates in the language of the app, also where no locale is given.
+        Intl.defaultLocale = Localizations.localeOf(context).toString();
         final mq = MediaQuery.of(context);
         // First-run gate: until prefs load show nothing but the background (acts
         // as a brief splash); then either the onboarding flow or the app.
@@ -84,10 +87,12 @@ class SongSetCentralApp extends ConsumerWidget {
           content = AppLockGate(child: child ?? const SizedBox.shrink());
         }
         return MediaQuery(
-          // App-level text scale and reduce-motion override the OS values so the
-          // in-app accessibility controls work even where the platform has none.
+          // The in-app controls work even where the platform has none.
           data: mq.copyWith(
-            textScaler: TextScaler.linear(a11y.textScale),
+            // The app's own size comes on top of the system's. Pages are made
+            // for twice the size; beyond that they would break.
+            textScaler: TextScaler.linear(
+                (mq.textScaler.scale(1) * a11y.textScale).clamp(0.8, 2.0)),
             disableAnimations: mq.disableAnimations || a11y.reduceMotion,
           ),
           child: AnnotatedRegion<SystemUiOverlayStyle>(

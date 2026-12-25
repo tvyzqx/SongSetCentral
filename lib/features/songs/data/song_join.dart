@@ -186,7 +186,9 @@ class SongJoiner {
       scoreDoc.contains('"harmonies"') && scoreDoc.contains('"lyrics"');
 
   static String _source(Song s) =>
-      sha1.convert(utf8.encode('${s.bodyChordPro}\n${s.scoreDoc}')).toString();
+      sha1.convert(utf8.encode(
+          // Notes of a server are made anew from their file now and then.
+          '${s.bodyChordPro}\n${s.scoreSource ?? s.scoreDoc}')).toString();
 
   /// Makes one song of a pair and joins text and notes. The song that stays is
   /// the one of the server, else the text. Null = they are two songs after all;
@@ -197,7 +199,8 @@ class SongJoiner {
       return pair.text.id;
     }
     if (!canJoin(pair.text, pair.notes)) return null;
-    final score = _decode(pair.notes.scoreDoc);
+    await _songs.refreshScore(pair.notes.id);
+    final score = _decode((await _songs.getSong(pair.notes.id))?.scoreDoc);
     if (score == null) return null;
     // Try before touching anything.
     final result = await _run(score, pair.text.bodyChordPro);
@@ -274,6 +277,7 @@ class SongJoiner {
     required String versionName,
     SungPart? part,
   }) async {
+    await _songs.refreshScore(songId);
     final song = await _songs.getSong(songId);
     final score = _decode(song?.scoreDoc);
     if (song == null || score == null) return JoinState.failed;

@@ -9,6 +9,7 @@ import 'package:songsetcentral/core/music/song_score_export_musicxml.dart';
 import 'package:songsetcentral/core/music/song_score_projection.dart';
 import 'package:songsetcentral/core/utils/ids.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/songs/data/score_import.dart';
 import 'package:songsetcentral/features/songs/data/title_key.dart';
 import 'package:songsetcentral/features/songs/data/library_backup.dart';
 import 'package:songsetcentral/features/songs/data/song_io.dart';
@@ -736,6 +737,26 @@ class SongRepository {
             ));
       }
     });
+  }
+
+  /// Reads the notes from their file again when an earlier version of the app
+  /// did, which did not know slurs, sections and repeats. The file is the
+  /// original, so nothing of the person's can get lost; the song does not count
+  /// as changed.
+  Future<void> refreshScore(String songId) async {
+    final song = await getSong(songId);
+    final doc = song?.scoreDoc ?? '';
+    if (doc.isEmpty) return;
+    final model = RegExp(r'"modelVersion":\s*(\d+)').firstMatch(doc)?.group(1);
+    if ((int.tryParse(model ?? '') ?? 1) >= songScoreModelVersion) return;
+    final file = await originalScore(songId);
+    final bytes = file?.fileKey == null ? null : await readFile(file!.fileKey!);
+    final score = bytes == null
+        ? null
+        : parseMusicScoreFile(bytes, file!.title ?? 'noten.musicxml');
+    if (score == null || score.parts.isEmpty) return;
+    await (_db.update(_db.songs)..where((t) => t.id.equals(songId)))
+        .write(SongsCompanion(scoreDoc: Value(encodeSongScore(score))));
   }
 
   /// Watches the denormalized part rows for [songId] (for list/toggle UI),

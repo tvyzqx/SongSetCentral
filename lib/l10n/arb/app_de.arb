@@ -331,7 +331,7 @@
     "placeholders": { "count": { "type": "int" } }
   },
   "settingsFullBackup": "Vollsicherung (alle Daten)",
-  "settingsFullBackupHint": "Alle Songs, Setlists, Termine und mehr exportieren",
+  "settingsFullBackupHint": "Alle Songs, Setlisten, Termine und mehr exportieren",
   "settingsFullRestore": "Vollsicherung wiederherstellen",
   "settingsFullRestoreHint": "Ersetzt ALLE aktuellen Daten durch die Sicherung",
   "settingsFullRestoreMismatch": "Diese Sicherung stammt aus einer anderen App-Version.",
@@ -380,7 +380,7 @@
   "onboardingSlide2Title": "Cleverer üben",
   "onboardingSlide2Body": "Stimmgerät, Metronom, A/B-Loops, Speed-Trainer und Fortschritt.",
   "onboardingSlide3Title": "Jeden Gig im Griff",
-  "onboardingSlide3Body": "Setlists, Bühnenmodus, Termine und Proben — für dich und deine Band.",
+  "onboardingSlide3Body": "Setlisten, Bühnenmodus, Termine und Proben — für dich und deine Band.",
   "onboardingNameTitle": "Willkommen!",
   "onboardingNameBody": "Wie sollen wir dich nennen? Du kannst das jederzeit ändern.",
   "onboardingNameLabel": "Dein Name",
@@ -420,7 +420,7 @@
   "stageReminderStart": "Los",
   "stagePrevSong": "Vorheriger Song",
   "stageNextSong": "Nächster Song",
-  "stageSetlistEmpty": "Keine Songs in dieser Setlist",
+  "stageSetlistEmpty": "Keine Songs in dieser Setliste",
 
   "chordDiagramsTitle": "Akkord-Diagramme",
   "chordDiagramsShow": "Akkord-Diagramme anzeigen",
@@ -649,14 +649,14 @@
   "loopHint": "A und B an der aktuellen Position setzen; zum Spulen die Wellenform ziehen.",
   "loopPrepareFailed": "Audiodatei konnte nicht geladen werden.",
 
-  "setlistsTitle": "Setlists",
-  "setlistCreate": "Neue Setlist",
-  "setlistRename": "Setlist umbenennen",
-  "setlistNameLabel": "Setlist-Name",
-  "setlistsEmptyTitle": "Noch keine Setlists",
+  "setlistsTitle": "Setlisten",
+  "setlistCreate": "Neue Setliste",
+  "setlistRename": "Setliste umbenennen",
+  "setlistNameLabel": "Name der Setliste",
+  "setlistsEmptyTitle": "Noch keine Setlisten",
   "setlistsEmptyMessage": "Stelle eine Reihenfolge zusammen und lass Smart Setlist Tonart-Fluss und Timing prüfen.",
   "setlistDelete": "Löschen",
-  "setlistDeleteTitle": "Setlist löschen?",
+  "setlistDeleteTitle": "Setliste löschen?",
   "setlistDeleteBody": "„{name}“ und die Reihenfolge werden entfernt.",
   "@setlistDeleteBody": {
     "placeholders": { "name": { "type": "String" } }
@@ -670,9 +670,9 @@
   "@setlistAddSelected": {
     "placeholders": { "count": { "type": "int" } }
   },
-  "setlistRemoveSong": "Aus Setlist entfernen",
+  "setlistRemoveSong": "Aus Setliste entfernen",
   "setlistUnknownSong": "Unbekannter Song",
-  "setlistBuilderEmptyTitle": "Leere Setlist",
+  "setlistBuilderEmptyTitle": "Leere Setliste",
   "setlistBuilderEmptyMessage": "Füge Songs hinzu, um Laufzeit, Tempokurve und Tonart-Analyse zu sehen.",
   "setlistBpm": "{bpm} BPM",
   "@setlistBpm": {
@@ -706,7 +706,7 @@
     "placeholders": { "succeeded": { "type": "int" }, "requested": { "type": "int" } }
   },
   "offlineDownloadNothing": "Alles ist bereits offline verfügbar.",
-  "setlistRun": "Setlist abspielen",
+  "setlistRun": "Setliste abspielen",
   "rehearsalsTitle": "Proben",
   "rehearsalCreate": "Neue Probe",
   "rehearsalsEmptyTitle": "Noch keine Proben",
@@ -1003,7 +1003,7 @@
   "songOpen": "Öffnen",
   "songTools": "Ansicht und Tonart",
   "songDuration": "Dauer",
-  "songAddToSet": "Zu einer Setlist hinzufügen",
+  "songAddToSet": "Zu einer Setliste hinzufügen",
   "songAddedToSet": "Zu „{name}“ hinzugefügt.",
   "favoriteAdd": "Zu Favoriten",
   "favoriteRemove": "Aus Favoriten entfernen",
@@ -1331,5 +1331,8 @@
   "helpStage3": "Oben wechselst du zwischen Text, Noten und PDF. Ein PDF lässt sich halbseitig blättern.",
   "calendarBack": "Einen Monat zurück",
   "calendarNext": "Einen Monat weiter",
-  "stageScrollStart": "Text laufen lassen"
+  "stageScrollStart": "Text laufen lassen",
+  "calendarMonth": "Monat",
+  "calendarTwoWeeks": "2 Wochen",
+  "calendarWeek": "Woche"
 }

@@ -156,6 +156,9 @@ class ServerRepository {
           .go();
       await (_db.delete(_db.inkLayers)..where((t) => t.songId.isInQuery(songs)))
           .go();
+      await (_db.delete(_db.songMerges)
+            ..where((t) => t.songId.isInQuery(songs)))
+          .go();
       final sets = _db.selectOnly(_db.setlists)
         ..addColumns([_db.setlists.id])
         ..where(_db.setlists.serverId.equals(id));

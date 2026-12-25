@@ -7129,6 +7129,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Let the text scroll'**
   String get stageScrollStart;
+
+  /// No description provided for @calendarMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get calendarMonth;
+
+  /// No description provided for @calendarTwoWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'2 weeks'**
+  String get calendarTwoWeeks;
+
+  /// No description provided for @calendarWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get calendarWeek;
 }
 
 class _AppLocalizationsDelegate

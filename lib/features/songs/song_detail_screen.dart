@@ -100,6 +100,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
   void _noteOpened() => WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           ref.read(recentSongIdsProvider.notifier).opened(widget.songId);
+          ref.read(songRepositoryProvider).refreshScore(widget.songId);
         }
       });
 

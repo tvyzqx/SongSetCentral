@@ -944,7 +944,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsFullBackupHint =>
-      'Alle Songs, Setlists, Termine und mehr exportieren';
+      'Alle Songs, Setlisten, Termine und mehr exportieren';
 
   @override
   String get settingsFullRestore => 'Vollsicherung wiederherstellen';
@@ -1091,7 +1091,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingSlide3Body =>
-      'Setlists, Bühnenmodus, Termine und Proben — für dich und deine Band.';
+      'Setlisten, Bühnenmodus, Termine und Proben — für dich und deine Band.';
 
   @override
   String get onboardingNameTitle => 'Willkommen!';
@@ -1202,7 +1202,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get stageNextSong => 'Nächster Song';
 
   @override
-  String get stageSetlistEmpty => 'Keine Songs in dieser Setlist';
+  String get stageSetlistEmpty => 'Keine Songs in dieser Setliste';
 
   @override
   String get chordDiagramsTitle => 'Akkord-Diagramme';
@@ -1786,19 +1786,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get loopPrepareFailed => 'Audiodatei konnte nicht geladen werden.';
 
   @override
-  String get setlistsTitle => 'Setlists';
+  String get setlistsTitle => 'Setlisten';
 
   @override
-  String get setlistCreate => 'Neue Setlist';
+  String get setlistCreate => 'Neue Setliste';
 
   @override
-  String get setlistRename => 'Setlist umbenennen';
+  String get setlistRename => 'Setliste umbenennen';
 
   @override
-  String get setlistNameLabel => 'Setlist-Name';
+  String get setlistNameLabel => 'Name der Setliste';
 
   @override
-  String get setlistsEmptyTitle => 'Noch keine Setlists';
+  String get setlistsEmptyTitle => 'Noch keine Setlisten';
 
   @override
   String get setlistsEmptyMessage =>
@@ -1808,7 +1808,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get setlistDelete => 'Löschen';
 
   @override
-  String get setlistDeleteTitle => 'Setlist löschen?';
+  String get setlistDeleteTitle => 'Setliste löschen?';
 
   @override
   String setlistDeleteBody(String name) {
@@ -1836,13 +1836,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get setlistRemoveSong => 'Aus Setlist entfernen';
+  String get setlistRemoveSong => 'Aus Setliste entfernen';
 
   @override
   String get setlistUnknownSong => 'Unbekannter Song';
 
   @override
-  String get setlistBuilderEmptyTitle => 'Leere Setlist';
+  String get setlistBuilderEmptyTitle => 'Leere Setliste';
 
   @override
   String get setlistBuilderEmptyMessage =>
@@ -1923,7 +1923,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get offlineDownloadNothing => 'Alles ist bereits offline verfügbar.';
 
   @override
-  String get setlistRun => 'Setlist abspielen';
+  String get setlistRun => 'Setliste abspielen';
 
   @override
   String get rehearsalsTitle => 'Proben';
@@ -2855,7 +2855,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get songDuration => 'Dauer';
 
   @override
-  String get songAddToSet => 'Zu einer Setlist hinzufügen';
+  String get songAddToSet => 'Zu einer Setliste hinzufügen';
 
   @override
   String songAddedToSet(String name) {
@@ -4053,4 +4053,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get stageScrollStart => 'Text laufen lassen';
+
+  @override
+  String get calendarMonth => 'Monat';
+
+  @override
+  String get calendarTwoWeeks => '2 Wochen';
+
+  @override
+  String get calendarWeek => 'Woche';
 }

@@ -204,6 +204,13 @@ void main() {
       await repo.setClosed(id, true);
       await both();
       expect((await other.watchPolls().first).single.closed, isTrue);
+      // An answer that comes too late does not wait forever.
+      await other.setMyVote(pollId: his.id, optionId: 'a', vote: pollMaybe);
+      await both();
+      expect(await pendingChanges(bert.db, bertId), 0);
+      final mine = (await other.watchResponses(his.id).first)
+          .map((r) => decodeAnswers(r.answersJson)['a']);
+      expect(mine.toSet(), {pollYes, pollNo});
     });
 
     test('a set knows its date and that it is a template', () async {

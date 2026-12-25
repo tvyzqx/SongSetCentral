@@ -17,6 +17,7 @@ import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/features/songs/data/song_importer.dart';
 import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/join_screen.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -350,6 +351,9 @@ class _DuplicateButtons extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final existing = index == null
+        ? null
+        : ref.watch(importQueueProvider)[index!].existing;
     Widget button(String label, DuplicateChoice choice) => OutlinedButton(
           onPressed: () => ref
               .read(importQueueProvider.notifier)
@@ -361,7 +365,8 @@ class _DuplicateButtons extends ConsumerWidget {
       runSpacing: AppTokens.space4,
       children: [
         button(l10n.duplicateKeep, DuplicateChoice.keepBoth),
-        button(l10n.duplicateReplace, DuplicateChoice.replace),
+        if (existing == null || ref.watch(songEditableProvider(existing)))
+          button(l10n.duplicateReplace, DuplicateChoice.replace),
         button(l10n.duplicateSkip, DuplicateChoice.skip),
       ],
     );

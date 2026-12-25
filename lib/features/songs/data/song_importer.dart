@@ -14,6 +14,7 @@ import 'package:songsetcentral/features/songs/data/score_import.dart';
 import 'package:songsetcentral/features/songs/data/song_io.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/data/version_providers.dart';
 
 /// Extensions of texts with chords.
 const List<String> kTextImportExtensions = [
@@ -264,16 +265,18 @@ class ImportQueue extends Notifier<List<ImportJob>> {
       final job = state[i];
       done!.complete(await _guard(job.name, () async {
         final importer = ref.read(songImporterProvider);
+        // A song of a group only when the person may change it.
+        final mayReplace = ref.read(songEditableProvider(job.existing!));
         switch (choice) {
           case DuplicateChoice.skip:
             return ImportJob(job.name,
                 state: ImportState.skipped, songId: job.existing!.id);
-          case DuplicateChoice.replace:
+          case DuplicateChoice.replace when mayReplace:
             await importer.replace(job.existing!, job.name, bytes,
                 before: before);
             return ImportJob(job.name,
                 state: ImportState.done, songId: job.existing!.id);
-          case DuplicateChoice.keepBoth:
+          case DuplicateChoice.replace || DuplicateChoice.keepBoth:
             return ImportJob(job.name,
                 state: ImportState.done,
                 songId: await importer.import(job.name, bytes));

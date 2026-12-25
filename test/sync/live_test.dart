@@ -140,10 +140,14 @@ void main() {
     });
     await until(() async => (await bert.allSongs()).length == 2, 'group B');
     expect(sync.log, contains('full'));
+    // The songs come in the middle of a run; one asked for now would only
+    // follow it.
+    await connected(sync, id);
     await v.leave(bert, id, v.a);
     // Without the right to see it, the server may not say that it ended;
     // then the minute does.
     await sync.sync(id);
+    await until(() async => (await bert.allSongs()).length == 1, 'only B left');
     expect((await bert.allSongs()).map((s) => s.title), ['Nur B']);
   });
 

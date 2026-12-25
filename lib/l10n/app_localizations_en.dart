@@ -4026,4 +4026,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stageScrollStart => 'Let the text scroll';
+
+  @override
+  String get calendarMonth => 'Month';
+
+  @override
+  String get calendarTwoWeeks => '2 weeks';
+
+  @override
+  String get calendarWeek => 'Week';
 }

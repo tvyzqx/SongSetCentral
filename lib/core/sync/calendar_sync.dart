@@ -436,7 +436,14 @@ extension _CalendarSync on SyncEngine {
           'dirty': 0,
         });
       } on ServerException catch (e) {
-        if (t.own || !SyncEngine._refused(e) && e.problem != SyncProblem.invalid) rethrow;
+        if (t.own) {
+          // Too late: closed, deleted, or not a member any more.
+          if (!_pointless(e)) rethrow;
+          return _dropPlain(t, id);
+        }
+        if (!SyncEngine._refused(e) && e.problem != SyncProblem.invalid) {
+          rethrow;
+        }
         await _keepPlain(t, row);
       }
       return;
@@ -491,11 +498,15 @@ extension _CalendarSync on SyncEngine {
         await _db.transaction(() => _applyPlain(t, now));
         return;
       }
-      if (!SyncEngine._refused(e)) rethrow;
+      if (!SyncEngine._refused(e) && !(t.own && _pointless(e))) rethrow;
       if (!t.own) await _copyPlain(t, row);
       await _resetPlain(t, id, base);
     }
   }
+
+  /// A reply the server will never take, however often it is sent.
+  static bool _pointless(ServerException e) =>
+      SyncEngine._refused(e) || e.has('closed') || e.has('deleted');
 
   Fields _dates(PlainTable t, Fields fields) => {
         for (final e in fields.entries)
@@ -619,9 +630,15 @@ Future<void> writeRehearsalTasks(
               ..where((t) =>
                   t.serverId.equals(serverId) & t.remoteId.equals(remote)))
             .getSingleOrNull();
-    await db.into(db.workspaceTasks).insertOnConflictUpdate(
+    // An id only counts when it is not one of another rehearsal here.
+    final given = textOrNull(e['id']);
+    final taken = given != null &&
+        await (db.select(db.workspaceTasks)..where((t) => t.id.equals(given)))
+                .getSingleOrNull() !=
+            null;
+    await db.into(db.workspaceTasks).insert(
           WorkspaceTasksCompanion.insert(
-            id: textOrNull(e['id']) ?? newId(),
+            id: given == null || taken ? newId() : given,
             workspaceId: '',
             rehearsalId: Value(rehearsal),
             songId: Value(song?.id),

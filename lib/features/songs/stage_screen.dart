@@ -321,7 +321,8 @@ class _StageScreenState extends ConsumerState<StageScreen>
                       controller: _scroll,
                       padding: const EdgeInsets.fromLTRB(
                         AppTokens.space20,
-                        AppTokens.space16,
+                        // Below the bar at the top.
+                        kToolbarHeight + AppTokens.space8,
                         AppTokens.space20,
                         220,
                       ),

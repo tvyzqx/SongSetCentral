@@ -19,6 +19,8 @@ import 'zentrale.dart';
 class _Quiet extends SyncController {
   final log = <String>[];
 
+  bool busy(String id) => state[id]?.running ?? false;
+
   @override
   Map<String, SyncState> build() => const {};
 
@@ -155,6 +157,9 @@ void main() {
     await connected();
     await v.anna.songs.updateSong(song, textPatch('neu'));
     await sync.sync(v.annaId);
+    // The first look after opening the line may still have been running; then
+    // the sync comes after it.
+    await until(() => !sync.busy(v.annaId), 'quiet');
     final before =
         (await v.anna.repo.server(v.annaId))!.lastSyncAt!;
     final revision = (await v.anna.songs.getSong(song))!.revision;

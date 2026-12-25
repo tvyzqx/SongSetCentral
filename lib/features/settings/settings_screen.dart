@@ -33,7 +33,9 @@ import 'package:songsetcentral/core/sync/webdav_sync_provider.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/db_backup.dart';
+import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/legal_links.dart';
+import 'package:songsetcentral/features/groups/sync_texts.dart';
 import 'package:songsetcentral/features/groups/my_voice_card.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
 import 'package:songsetcentral/features/songs/data/library_backup.dart';
@@ -80,7 +82,7 @@ class SettingsScreen extends ConsumerWidget {
           section(SettingsSection.backup, LucideIcons.archive,
               l10n.settingsBackupHint),
           section(SettingsSection.security, LucideIcons.lock,
-              l10n.settingsAppLock),
+              l10n.settingsSecurityHint),
           section(
               SettingsSection.ai, LucideIcons.sparkles, l10n.settingsAiUse),
           section(
@@ -123,7 +125,10 @@ class SettingsSectionScreen extends StatelessWidget {
               SettingsSection.music => const [
                   MyVoiceCard(groupId: personalSongs),
                 ],
-              SettingsSection.security => const [_SecurityCard()],
+              SettingsSection.security => const [
+                  _SecurityCard(),
+                  _AccountsCard(),
+                ],
               SettingsSection.ai => const [_AiSettingsCard()],
               SettingsSection.backup => const [
                   _BackupCard(),
@@ -345,6 +350,37 @@ class _AccessibilityCard extends ConsumerWidget {
 /// Security (Phase 8): a biometric / device-credential app lock. Enabling first
 /// prompts for authentication (so the user can't lock themselves out) and, when
 /// on, exposes how long the app may stay backgrounded before it re-locks.
+/// The accounts on servers, each with the way to delete it.
+class _AccountsCard extends ConsumerWidget {
+  const _AccountsCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final servers = [
+      for (final s in ref.watch(serversProvider).value ?? const <Server>[])
+        if (!signedOut(s)) s,
+    ];
+    if (servers.isEmpty) return const SizedBox.shrink();
+    return GlassCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          for (final s in servers)
+            ListTile(
+              leading: const Icon(LucideIcons.userX),
+              title: Text(l10n.accountDelete),
+              subtitle: Text(
+                  [s.name, ?s.userEmail].where((t) => t.isNotEmpty).join(' · ')),
+              trailing: const Icon(LucideIcons.chevronRight, size: 18),
+              onTap: () => context.push('/collaborate/account/${s.id}'),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _SecurityCard extends ConsumerWidget {
   const _SecurityCard();
 

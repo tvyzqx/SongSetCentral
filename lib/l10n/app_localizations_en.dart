@@ -3012,4 +3012,83 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get songNoPeople => 'No artist entered';
+
+  @override
+  String get accountDelete => 'Delete account';
+
+  @override
+  String get accountDeleteAndClose => 'Close and delete account';
+
+  @override
+  String get accountDeleteGone =>
+      'Your account on this server is deleted for good: name, email address, password and your memberships. This cannot be undone.';
+
+  @override
+  String get accountDeleteStays =>
+      'Songs, versions and setlists you shared with groups stay there, without your name. Delete what should go first.';
+
+  @override
+  String get accountDeleteUnsent =>
+      'Not sent yet, and afterwards only on this device:';
+
+  @override
+  String get accountDeleteKeep => 'Keep the data on this device';
+
+  @override
+  String get accountDeleteKeepOn =>
+      'Everything stays usable on this device but is no longer synced. A new account on this server replaces it; your own songs stay even then.';
+
+  @override
+  String get accountDeleteKeepOff =>
+      'Songs, versions and setlists of this server are deleted from this device too. Your own songs stay.';
+
+  @override
+  String get accountDeletePasswordHint =>
+      'For safety: the password of this account';
+
+  @override
+  String get accountDeleteNeedsPassword => 'Please enter your password.';
+
+  @override
+  String get accountDeleteWrong =>
+      'The password is wrong. Nothing was deleted.';
+
+  @override
+  String get accountDeleteConfirm =>
+      'The account is deleted immediately and for good.';
+
+  @override
+  String get accountDeleteOnlyAdmin =>
+      'You are the only admin of an organization. Hand it over first, or close the organization together with your account.';
+
+  @override
+  String get accountDeleteAlone => 'Nobody else is in it.';
+
+  @override
+  String accountDeleteOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other people are in it.',
+      one: 'One other person is in it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountDeleteNameAdmin => 'Make somebody else admin';
+
+  @override
+  String accountDeleteCloseBody(String names) {
+    return '$names is closed for everybody: groups, songs, versions and setlists disappear for all members and are deleted for good after 30 days. Your account is deleted immediately.';
+  }
+
+  @override
+  String get accountDeleted => 'Your account was deleted.';
+
+  @override
+  String get syncAccountDeleted => 'Account deleted – data only on this device';
+
+  @override
+  String get settingsSecurityHint => 'App lock, delete account';
 }

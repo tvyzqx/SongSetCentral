@@ -158,6 +158,14 @@ class PocketBaseApi implements ServerApi {
       () => _pb.collection('users').requestPasswordReset(email.trim()));
 
   @override
+  Future<void> deleteAccount(String password) =>
+      _run(() => _pb.send<dynamic>(
+            '/api/collections/users/records/${_session!.userId}',
+            method: 'DELETE',
+            body: {'password': password},
+          ));
+
+  @override
   Future<InvitePreview> invitePreview(String token) async {
     final r = await _run(
         () => _pb.send<Map<String, dynamic>>('/api/ssc/invites/$token'));

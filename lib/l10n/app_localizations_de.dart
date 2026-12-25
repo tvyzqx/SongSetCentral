@@ -3034,4 +3034,84 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get songNoPeople => 'Kein Künstler eingetragen';
+
+  @override
+  String get accountDelete => 'Konto löschen';
+
+  @override
+  String get accountDeleteAndClose => 'Schließen und Konto löschen';
+
+  @override
+  String get accountDeleteGone =>
+      'Dein Konto auf dieser Zentrale wird endgültig gelöscht: Name, E-Mail-Adresse, Passwort und deine Mitgliedschaften. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get accountDeleteStays =>
+      'Stücke, Fassungen und Setlisten, die du mit Gruppen geteilt hast, bleiben dort, aber ohne deinen Namen. Was weg soll, lösche vorher.';
+
+  @override
+  String get accountDeleteUnsent =>
+      'Noch nicht gesendet und danach nur noch auf diesem Gerät:';
+
+  @override
+  String get accountDeleteKeep => 'Daten auf diesem Gerät behalten';
+
+  @override
+  String get accountDeleteKeepOn =>
+      'Alles bleibt auf diesem Gerät nutzbar, wird aber nicht mehr abgeglichen. Mit einem neuen Konto auf dieser Zentrale wird es ersetzt; eigene Songs bleiben auch dann.';
+
+  @override
+  String get accountDeleteKeepOff =>
+      'Stücke, Fassungen und Setlisten dieser Zentrale werden auch von diesem Gerät gelöscht. Eigene Songs bleiben.';
+
+  @override
+  String get accountDeletePasswordHint =>
+      'Zur Sicherheit: das Passwort dieses Kontos';
+
+  @override
+  String get accountDeleteNeedsPassword => 'Bitte gib dein Passwort ein.';
+
+  @override
+  String get accountDeleteWrong =>
+      'Das Passwort stimmt nicht. Es wurde nichts gelöscht.';
+
+  @override
+  String get accountDeleteConfirm =>
+      'Das Konto wird sofort und endgültig gelöscht.';
+
+  @override
+  String get accountDeleteOnlyAdmin =>
+      'Du verwaltest als Einzige oder Einziger eine Organisation. Gib die Verwaltung zuerst ab oder schließe die Organisation mit deinem Konto.';
+
+  @override
+  String get accountDeleteAlone => 'Außer dir ist niemand darin.';
+
+  @override
+  String accountDeleteOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weitere Personen sind darin.',
+      one: 'Eine weitere Person ist darin.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get accountDeleteNameAdmin => 'Jemand anderen zum Admin machen';
+
+  @override
+  String accountDeleteCloseBody(String names) {
+    return '$names wird für alle geschlossen: Gruppen, Stücke, Fassungen und Setlisten verschwinden bei allen Mitgliedern und werden nach 30 Tagen endgültig gelöscht. Dein Konto wird sofort gelöscht.';
+  }
+
+  @override
+  String get accountDeleted => 'Dein Konto wurde gelöscht.';
+
+  @override
+  String get syncAccountDeleted =>
+      'Konto gelöscht – Daten nur noch auf diesem Gerät';
+
+  @override
+  String get settingsSecurityHint => 'App-Sperre, Konto löschen';
 }

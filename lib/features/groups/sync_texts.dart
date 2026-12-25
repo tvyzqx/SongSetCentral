@@ -15,6 +15,7 @@ String problemText(BuildContext context, Object error) {
     SyncProblem.appOutdated => l10n.syncAppOutdated,
     SyncProblem.notAServer => l10n.zentraleNotFound,
     SyncProblem.forbidden || SyncProblem.notFound => l10n.actionRefused,
+    _ when error.has('invalid_password') => l10n.accountDeleteWrong,
     _ when error.has('last_admin') => l10n.lastLeader,
     _ => refusalText(context, error.code ?? error.problem.name),
   };
@@ -32,6 +33,10 @@ String refusalText(BuildContext context, String code) {
   };
 }
 
+/// Nobody is signed in there on this device.
+bool signedOut(Server server) =>
+    server.lastError == 'signedOut' || server.lastError == accountDeletedError;
+
 String serverStatusText(
   BuildContext context,
   Server server, {
@@ -44,6 +49,7 @@ String serverStatusText(
     null => waiting == 0 ? l10n.syncOk : null,
     'offline' => l10n.syncOffline,
     'signedOut' => l10n.syncSignedOut,
+    accountDeletedError => l10n.syncAccountDeleted,
     'appOutdated' => l10n.syncAppOutdated,
     _ => l10n.syncError,
   };

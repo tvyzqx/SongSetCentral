@@ -171,6 +171,11 @@ abstract class ServerApi {
   Future<ServerSession> refresh();
   Future<void> requestPasswordReset(String email);
 
+  /// Deletes the account of the session for good. Refused with
+  /// `invalid_password`, or `last_admin` while the person is the only admin
+  /// of an organization.
+  Future<void> deleteAccount(String password);
+
   Future<InvitePreview> invitePreview(String token);
   Future<void> redeemInvite(String token);
   Future<CreatedInvite> createInvite({

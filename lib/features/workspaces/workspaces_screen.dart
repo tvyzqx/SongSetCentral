@@ -255,7 +255,7 @@ class _ServerSection extends ConsumerWidget {
                   ],
                 ),
               ),
-              if (server.lastError == 'signedOut')
+              if (signedOut(server))
                 TextButton(
                   onPressed: () => context.push(
                       '/collaborate/connect?server=${Uri.encodeQueryComponent(server.url)}'),
@@ -400,11 +400,16 @@ class _ServerMenu extends ConsumerWidget {
         ),
         if (onMoveUp != null)
           PopupMenuItem(value: onMoveUp, child: Text(l10n.zentraleMoveUp)),
-        if (server.lastError != 'signedOut')
+        if (!signedOut(server)) ...[
           PopupMenuItem(
             value: () => repo.signOut(server.id),
             child: Text(l10n.zentraleSignOut),
           ),
+          PopupMenuItem(
+            value: () => context.push('/collaborate/account/${server.id}'),
+            child: Text(l10n.accountDelete),
+          ),
+        ],
         PopupMenuItem(
           value: () => _remove(context, ref),
           child: Text(l10n.zentraleRemove),

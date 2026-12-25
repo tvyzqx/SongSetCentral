@@ -62,6 +62,13 @@ void main() {
     await sets.addSong(setId, songs[0]);
     await sets.addSong(setId, songs[1]);
     await sets.addSong(setId, songs[0]); // the same song twice
+    await db.into(db.servers).insert(ServersCompanion.insert(
+          id: 'z',
+          url: 'https://chor.example.org',
+          name: 'Kammerchor Beispielstadt',
+          userEmail: const Value('anna.mustermann@example.org'),
+          addedAt: DateTime(2026),
+        ));
   });
   tearDown(() => db.close());
 
@@ -385,7 +392,9 @@ void main() {
         '/practice/session',
         '/practice/session?songId=${songs[0]}',
         '/practice/metronome',
+        '/home/settings/security',
         '/collaborate',
+        '/collaborate/account/z',
         '/collaborate/events',
         '/collaborate/polls',
         '/collaborate/rehearsals',

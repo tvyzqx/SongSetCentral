@@ -5479,6 +5479,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No artist entered'**
   String get songNoPeople;
+
+  /// No description provided for @accountDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get accountDelete;
+
+  /// No description provided for @accountDeleteAndClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close and delete account'**
+  String get accountDeleteAndClose;
+
+  /// No description provided for @accountDeleteGone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account on this server is deleted for good: name, email address, password and your memberships. This cannot be undone.'**
+  String get accountDeleteGone;
+
+  /// No description provided for @accountDeleteStays.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs, versions and setlists you shared with groups stay there, without your name. Delete what should go first.'**
+  String get accountDeleteStays;
+
+  /// No description provided for @accountDeleteUnsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent yet, and afterwards only on this device:'**
+  String get accountDeleteUnsent;
+
+  /// No description provided for @accountDeleteKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the data on this device'**
+  String get accountDeleteKeep;
+
+  /// No description provided for @accountDeleteKeepOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything stays usable on this device but is no longer synced. A new account on this server replaces it; your own songs stay even then.'**
+  String get accountDeleteKeepOn;
+
+  /// No description provided for @accountDeleteKeepOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs, versions and setlists of this server are deleted from this device too. Your own songs stay.'**
+  String get accountDeleteKeepOff;
+
+  /// No description provided for @accountDeletePasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For safety: the password of this account'**
+  String get accountDeletePasswordHint;
+
+  /// No description provided for @accountDeleteNeedsPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your password.'**
+  String get accountDeleteNeedsPassword;
+
+  /// No description provided for @accountDeleteWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'The password is wrong. Nothing was deleted.'**
+  String get accountDeleteWrong;
+
+  /// No description provided for @accountDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The account is deleted immediately and for good.'**
+  String get accountDeleteConfirm;
+
+  /// No description provided for @accountDeleteOnlyAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'You are the only admin of an organization. Hand it over first, or close the organization together with your account.'**
+  String get accountDeleteOnlyAdmin;
+
+  /// No description provided for @accountDeleteAlone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody else is in it.'**
+  String get accountDeleteAlone;
+
+  /// No description provided for @accountDeleteOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One other person is in it.} other{{count} other people are in it.}}'**
+  String accountDeleteOthers(int count);
+
+  /// No description provided for @accountDeleteNameAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Make somebody else admin'**
+  String get accountDeleteNameAdmin;
+
+  /// No description provided for @accountDeleteCloseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{names} is closed for everybody: groups, songs, versions and setlists disappear for all members and are deleted for good after 30 days. Your account is deleted immediately.'**
+  String accountDeleteCloseBody(String names);
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was deleted.'**
+  String get accountDeleted;
+
+  /// No description provided for @syncAccountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deleted – data only on this device'**
+  String get syncAccountDeleted;
+
+  /// No description provided for @settingsSecurityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock, delete account'**
+  String get settingsSecurityHint;
 }
 
 class _AppLocalizationsDelegate

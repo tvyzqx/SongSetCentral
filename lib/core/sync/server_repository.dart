@@ -14,6 +14,9 @@ import 'server_api.dart';
 import 'session_store.dart';
 import 'sync_engine.dart';
 
+/// [Server.lastError] after the person deleted their account there.
+const String accountDeletedError = 'accountDeleted';
+
 /// The servers on this device, and what the person does with them locally:
 /// adding, removing, sharing songs, deciding conflicts. Nothing here talks to
 /// a server; the changes are sent by the next sync.
@@ -95,6 +98,13 @@ class ServerRepository {
     await _sessions.write(id, null);
     await (_db.update(_db.servers)..where((t) => t.id.equals(id)))
         .write(const ServersCompanion(lastError: Value('signedOut')));
+  }
+
+  /// The account is gone; the data stays for reading.
+  Future<void> accountDeleted(String id) async {
+    await _sessions.write(id, null);
+    await (_db.update(_db.servers)..where((t) => t.id.equals(id)))
+        .write(const ServersCompanion(lastError: Value(accountDeletedError)));
   }
 
   /// Notes that the last sync ended with an unexpected error.

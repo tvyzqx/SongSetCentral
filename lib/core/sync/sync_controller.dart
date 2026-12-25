@@ -78,6 +78,9 @@ class SyncController extends Notifier<Map<String, SyncState>>
   Timer? _soon;
   final Set<String> _again = {};
 
+  /// Servers that are not synced at the moment, see [deleteAccount].
+  final Set<String> _held = {};
+
   @override
   Map<String, SyncState> build() {
     final db = ref.watch(appDatabaseProvider);
@@ -148,7 +151,7 @@ class SyncController extends Notifier<Map<String, SyncState>>
 
   /// Syncs one server; a second call while it runs makes it run once more.
   Future<SyncReport?> sync(String id) async {
-    if (!ref.mounted) return null;
+    if (!ref.mounted || _held.contains(id)) return null;
     if (state[id]?.running ?? false) {
       _again.add(id);
       return null;
@@ -175,7 +178,10 @@ class SyncController extends Notifier<Map<String, SyncState>>
     if (server == null) return null;
     final session = await ref.read(sessionStoreProvider).read(id);
     if (session == null) {
-      if (server.lastError != 'signedOut') await repo.signOut(id);
+      if (!const {'signedOut', accountDeletedError}
+          .contains(server.lastError)) {
+        await repo.signOut(id);
+      }
       return null;
     }
     final api = await ref.read(apiFactoryProvider)(server.url, session);
@@ -208,13 +214,74 @@ class SyncController extends Notifier<Map<String, SyncState>>
   /// would otherwise write its data once more.
   Future<void> remove(String id) async {
     await ref.read(sessionStoreProvider).write(id, null);
+    await _stopped(id);
+    await ref.read(serverRepositoryProvider).remove(id);
+    state = {...state}..remove(id);
+  }
+
+  Future<void> _stopped(String id) async {
     _again.remove(id);
     while (state[id]?.running ?? false) {
       await Future<void>.delayed(const Duration(milliseconds: 50));
     }
-    await ref.read(serverRepositoryProvider).remove(id);
-    state = {...state}..remove(id);
   }
+
+  /// Deletes the person's account on the server for good, closing
+  /// [closeOrganizations] (remote ids) first. Throws [ServerException] when
+  /// the server refuses it; then nothing changed on this device. With
+  /// [keepData] what is on this device stays readable, otherwise the server
+  /// is removed with its data.
+  Future<void> deleteAccount(
+    String id,
+    String password, {
+    required bool keepData,
+    List<String> closeOrganizations = const [],
+  }) async {
+    // A sync in between would take the closed organizations' songs away.
+    _held.add(id);
+    try {
+      await _stopped(id);
+      await online(id, thenSync: false, (api) async {
+        for (final org in closeOrganizations) {
+          await api.delete('organizations', org);
+        }
+        await api.deleteAccount(password);
+      });
+      final repo = ref.read(serverRepositoryProvider);
+      if (keepData) {
+        await repo.accountDeleted(id);
+      } else {
+        await remove(id);
+      }
+    } finally {
+      _held.remove(id);
+    }
+  }
+
+  /// The organizations whose only admin the person is, with the number of
+  /// other people in them.
+  Future<List<({String id, int others})>> onlyAdminOf(String id) =>
+      online(id, thenSync: false, (api) async {
+        final me = api.session!.userId;
+        final people = <Record>[];
+        for (var page = 1;; page++) {
+          final part = await api.list('org_memberships',
+              filter: 'deleted = false && organization.deleted = false',
+              sort: 'id',
+              page: page);
+          people.addAll(part);
+          if (part.length < 200) break;
+        }
+        bool admin(Record p) => p['role'] == 'admin';
+        return [
+          for (final m in people)
+            if (m['user'] == me && admin(m))
+              if (people.where((p) => p['organization'] == m['organization'])
+                  case final all
+                  when all.where(admin).length == 1)
+                (id: m['organization']! as String, others: all.length - 1),
+        ];
+      });
 
   /// Runs an action that needs the server (inviting, roles, groups), then
   /// syncs. Throws [ServerException].

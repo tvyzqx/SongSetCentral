@@ -100,6 +100,73 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _serverIdMeta = const VerificationMeta(
+    'serverId',
+  );
+  @override
+  late final GeneratedColumn<String> serverId = GeneratedColumn<String>(
+    'server_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _baseJsonMeta = const VerificationMeta(
+    'baseJson',
+  );
+  @override
+  late final GeneratedColumn<String> baseJson = GeneratedColumn<String>(
+    'base_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conflictJsonMeta = const VerificationMeta(
+    'conflictJson',
+  );
+  @override
+  late final GeneratedColumn<String> conflictJson = GeneratedColumn<String>(
+    'conflict_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncErrorMeta = const VerificationMeta(
+    'syncError',
+  );
+  @override
+  late final GeneratedColumn<String> syncError = GeneratedColumn<String>(
+    'sync_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -115,6 +182,17 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
   @override
   late final GeneratedColumn<String> workspaceId = GeneratedColumn<String>(
     'workspace_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _organizationIdMeta = const VerificationMeta(
+    'organizationId',
+  );
+  @override
+  late final GeneratedColumn<String> organizationId = GeneratedColumn<String>(
+    'organization_id',
     aliasedName,
     true,
     type: DriftSqlType.string,
@@ -244,6 +322,17 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _activeVersionIdMeta = const VerificationMeta(
+    'activeVersionId',
+  );
+  @override
+  late final GeneratedColumn<String> activeVersionId = GeneratedColumn<String>(
+    'active_version_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _bodyChordProMeta = const VerificationMeta(
     'bodyChordPro',
   );
@@ -275,6 +364,17 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
     aliasedName,
     true,
     type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _scoreSourceMeta = const VerificationMeta(
+    'scoreSource',
+  );
+  @override
+  late final GeneratedColumn<String> scoreSource = GeneratedColumn<String>(
+    'score_source',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
   static const VerificationMeta _masteryLevelMeta = const VerificationMeta(
@@ -329,8 +429,15 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
     dirty,
     dirtyFields,
     deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
     id,
     workspaceId,
+    organizationId,
     ownerUserId,
     title,
     artist,
@@ -343,9 +450,11 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
     genre,
     difficulty,
     durationSeconds,
+    activeVersionId,
     bodyChordPro,
     scoreDoc,
     scoreFormatVersion,
+    scoreSource,
     masteryLevel,
     isFavorite,
     isArchived,
@@ -416,6 +525,45 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
         deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
       );
     }
+    if (data.containsKey('server_id')) {
+      context.handle(
+        _serverIdMeta,
+        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
+      );
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    }
+    if (data.containsKey('base_json')) {
+      context.handle(
+        _baseJsonMeta,
+        baseJson.isAcceptableOrUnknown(data['base_json']!, _baseJsonMeta),
+      );
+    }
+    if (data.containsKey('conflict_json')) {
+      context.handle(
+        _conflictJsonMeta,
+        conflictJson.isAcceptableOrUnknown(
+          data['conflict_json']!,
+          _conflictJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_error')) {
+      context.handle(
+        _syncErrorMeta,
+        syncError.isAcceptableOrUnknown(data['sync_error']!, _syncErrorMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -427,6 +575,15 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
         workspaceId.isAcceptableOrUnknown(
           data['workspace_id']!,
           _workspaceIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('organization_id')) {
+      context.handle(
+        _organizationIdMeta,
+        organizationId.isAcceptableOrUnknown(
+          data['organization_id']!,
+          _organizationIdMeta,
         ),
       );
     }
@@ -510,6 +667,15 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
         ),
       );
     }
+    if (data.containsKey('active_version_id')) {
+      context.handle(
+        _activeVersionIdMeta,
+        activeVersionId.isAcceptableOrUnknown(
+          data['active_version_id']!,
+          _activeVersionIdMeta,
+        ),
+      );
+    }
     if (data.containsKey('body_chord_pro')) {
       context.handle(
         _bodyChordProMeta,
@@ -531,6 +697,15 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
         scoreFormatVersion.isAcceptableOrUnknown(
           data['score_format_version']!,
           _scoreFormatVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('score_source')) {
+      context.handle(
+        _scoreSourceMeta,
+        scoreSource.isAcceptableOrUnknown(
+          data['score_source']!,
+          _scoreSourceMeta,
         ),
       );
     }
@@ -596,6 +771,30 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
         DriftSqlType.bool,
         data['${effectivePrefix}deleted'],
       )!,
+      serverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_id'],
+      ),
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+      baseJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}base_json'],
+      ),
+      conflictJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflict_json'],
+      ),
+      syncError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_error'],
+      ),
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -603,6 +802,10 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
       workspaceId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}workspace_id'],
+      ),
+      organizationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}organization_id'],
       ),
       ownerUserId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -652,6 +855,10 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
         DriftSqlType.int,
         data['${effectivePrefix}duration_seconds'],
       ),
+      activeVersionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}active_version_id'],
+      ),
       bodyChordPro: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}body_chord_pro'],
@@ -663,6 +870,10 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
       scoreFormatVersion: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}score_format_version'],
+      ),
+      scoreSource: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}score_source'],
       ),
       masteryLevel: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -694,8 +905,18 @@ class Song extends DataClass implements Insertable<Song> {
   final bool dirty;
   final String? dirtyFields;
   final bool deleted;
+  final String? serverId;
+  final String? remoteId;
+  final int revision;
+  final String? baseJson;
+  final String? conflictJson;
+  final String? syncError;
   final String id;
   final String? workspaceId;
+
+  /// The organization on the server the song belongs to (local id); null for
+  /// personal songs. Which groups see it is in [SongShares].
+  final String? organizationId;
   final String? ownerUserId;
   final String title;
   final String? artist;
@@ -709,14 +930,22 @@ class Song extends DataClass implements Insertable<Song> {
   final int? difficulty;
   final int? durationSeconds;
 
-  /// Canonical ChordPro source for the active version.
+  /// The version shown on this device: null = the group's default, else the
+  /// original; '' = the original; otherwise a [SongVersions] id. The song row
+  /// itself always holds the original.
+  final String? activeVersionId;
+
+  /// ChordPro source of the original.
   final String bodyChordPro;
 
-  /// Serialized canonical `SongScore` (§5A) for the active version — the
+  /// Serialized canonical `SongScore` (§5A) of the original — the
   /// note-level model from which notation/tab/chord views derive. Null for
   /// chord-only songs that only carry [bodyChordPro].
   final String? scoreDoc;
   final int? scoreFormatVersion;
+
+  /// Checksum of the score file [scoreDoc] was made from (songs of a server).
+  final String? scoreSource;
   final String masteryLevel;
   final bool isFavorite;
   final bool isArchived;
@@ -729,8 +958,15 @@ class Song extends DataClass implements Insertable<Song> {
     required this.dirty,
     this.dirtyFields,
     required this.deleted,
+    this.serverId,
+    this.remoteId,
+    required this.revision,
+    this.baseJson,
+    this.conflictJson,
+    this.syncError,
     required this.id,
     this.workspaceId,
+    this.organizationId,
     this.ownerUserId,
     required this.title,
     this.artist,
@@ -743,9 +979,11 @@ class Song extends DataClass implements Insertable<Song> {
     this.genre,
     this.difficulty,
     this.durationSeconds,
+    this.activeVersionId,
     required this.bodyChordPro,
     this.scoreDoc,
     this.scoreFormatVersion,
+    this.scoreSource,
     required this.masteryLevel,
     required this.isFavorite,
     required this.isArchived,
@@ -773,9 +1011,28 @@ class Song extends DataClass implements Insertable<Song> {
       map['dirty_fields'] = Variable<String>(dirtyFields);
     }
     map['deleted'] = Variable<bool>(deleted);
+    if (!nullToAbsent || serverId != null) {
+      map['server_id'] = Variable<String>(serverId);
+    }
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    map['revision'] = Variable<int>(revision);
+    if (!nullToAbsent || baseJson != null) {
+      map['base_json'] = Variable<String>(baseJson);
+    }
+    if (!nullToAbsent || conflictJson != null) {
+      map['conflict_json'] = Variable<String>(conflictJson);
+    }
+    if (!nullToAbsent || syncError != null) {
+      map['sync_error'] = Variable<String>(syncError);
+    }
     map['id'] = Variable<String>(id);
     if (!nullToAbsent || workspaceId != null) {
       map['workspace_id'] = Variable<String>(workspaceId);
+    }
+    if (!nullToAbsent || organizationId != null) {
+      map['organization_id'] = Variable<String>(organizationId);
     }
     if (!nullToAbsent || ownerUserId != null) {
       map['owner_user_id'] = Variable<String>(ownerUserId);
@@ -811,12 +1068,18 @@ class Song extends DataClass implements Insertable<Song> {
     if (!nullToAbsent || durationSeconds != null) {
       map['duration_seconds'] = Variable<int>(durationSeconds);
     }
+    if (!nullToAbsent || activeVersionId != null) {
+      map['active_version_id'] = Variable<String>(activeVersionId);
+    }
     map['body_chord_pro'] = Variable<String>(bodyChordPro);
     if (!nullToAbsent || scoreDoc != null) {
       map['score_doc'] = Variable<String>(scoreDoc);
     }
     if (!nullToAbsent || scoreFormatVersion != null) {
       map['score_format_version'] = Variable<int>(scoreFormatVersion);
+    }
+    if (!nullToAbsent || scoreSource != null) {
+      map['score_source'] = Variable<String>(scoreSource);
     }
     map['mastery_level'] = Variable<String>(masteryLevel);
     map['is_favorite'] = Variable<bool>(isFavorite);
@@ -846,10 +1109,29 @@ class Song extends DataClass implements Insertable<Song> {
           ? const Value.absent()
           : Value(dirtyFields),
       deleted: Value(deleted),
+      serverId: serverId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverId),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      revision: Value(revision),
+      baseJson: baseJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseJson),
+      conflictJson: conflictJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conflictJson),
+      syncError: syncError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncError),
       id: Value(id),
       workspaceId: workspaceId == null && nullToAbsent
           ? const Value.absent()
           : Value(workspaceId),
+      organizationId: organizationId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(organizationId),
       ownerUserId: ownerUserId == null && nullToAbsent
           ? const Value.absent()
           : Value(ownerUserId),
@@ -882,6 +1164,9 @@ class Song extends DataClass implements Insertable<Song> {
       durationSeconds: durationSeconds == null && nullToAbsent
           ? const Value.absent()
           : Value(durationSeconds),
+      activeVersionId: activeVersionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(activeVersionId),
       bodyChordPro: Value(bodyChordPro),
       scoreDoc: scoreDoc == null && nullToAbsent
           ? const Value.absent()
@@ -889,6 +1174,9 @@ class Song extends DataClass implements Insertable<Song> {
       scoreFormatVersion: scoreFormatVersion == null && nullToAbsent
           ? const Value.absent()
           : Value(scoreFormatVersion),
+      scoreSource: scoreSource == null && nullToAbsent
+          ? const Value.absent()
+          : Value(scoreSource),
       masteryLevel: Value(masteryLevel),
       isFavorite: Value(isFavorite),
       isArchived: Value(isArchived),
@@ -909,8 +1197,15 @@ class Song extends DataClass implements Insertable<Song> {
       dirty: serializer.fromJson<bool>(json['dirty']),
       dirtyFields: serializer.fromJson<String?>(json['dirtyFields']),
       deleted: serializer.fromJson<bool>(json['deleted']),
+      serverId: serializer.fromJson<String?>(json['serverId']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      revision: serializer.fromJson<int>(json['revision']),
+      baseJson: serializer.fromJson<String?>(json['baseJson']),
+      conflictJson: serializer.fromJson<String?>(json['conflictJson']),
+      syncError: serializer.fromJson<String?>(json['syncError']),
       id: serializer.fromJson<String>(json['id']),
       workspaceId: serializer.fromJson<String?>(json['workspaceId']),
+      organizationId: serializer.fromJson<String?>(json['organizationId']),
       ownerUserId: serializer.fromJson<String?>(json['ownerUserId']),
       title: serializer.fromJson<String>(json['title']),
       artist: serializer.fromJson<String?>(json['artist']),
@@ -923,9 +1218,11 @@ class Song extends DataClass implements Insertable<Song> {
       genre: serializer.fromJson<String?>(json['genre']),
       difficulty: serializer.fromJson<int?>(json['difficulty']),
       durationSeconds: serializer.fromJson<int?>(json['durationSeconds']),
+      activeVersionId: serializer.fromJson<String?>(json['activeVersionId']),
       bodyChordPro: serializer.fromJson<String>(json['bodyChordPro']),
       scoreDoc: serializer.fromJson<String?>(json['scoreDoc']),
       scoreFormatVersion: serializer.fromJson<int?>(json['scoreFormatVersion']),
+      scoreSource: serializer.fromJson<String?>(json['scoreSource']),
       masteryLevel: serializer.fromJson<String>(json['masteryLevel']),
       isFavorite: serializer.fromJson<bool>(json['isFavorite']),
       isArchived: serializer.fromJson<bool>(json['isArchived']),
@@ -943,8 +1240,15 @@ class Song extends DataClass implements Insertable<Song> {
       'dirty': serializer.toJson<bool>(dirty),
       'dirtyFields': serializer.toJson<String?>(dirtyFields),
       'deleted': serializer.toJson<bool>(deleted),
+      'serverId': serializer.toJson<String?>(serverId),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'revision': serializer.toJson<int>(revision),
+      'baseJson': serializer.toJson<String?>(baseJson),
+      'conflictJson': serializer.toJson<String?>(conflictJson),
+      'syncError': serializer.toJson<String?>(syncError),
       'id': serializer.toJson<String>(id),
       'workspaceId': serializer.toJson<String?>(workspaceId),
+      'organizationId': serializer.toJson<String?>(organizationId),
       'ownerUserId': serializer.toJson<String?>(ownerUserId),
       'title': serializer.toJson<String>(title),
       'artist': serializer.toJson<String?>(artist),
@@ -957,9 +1261,11 @@ class Song extends DataClass implements Insertable<Song> {
       'genre': serializer.toJson<String?>(genre),
       'difficulty': serializer.toJson<int?>(difficulty),
       'durationSeconds': serializer.toJson<int?>(durationSeconds),
+      'activeVersionId': serializer.toJson<String?>(activeVersionId),
       'bodyChordPro': serializer.toJson<String>(bodyChordPro),
       'scoreDoc': serializer.toJson<String?>(scoreDoc),
       'scoreFormatVersion': serializer.toJson<int?>(scoreFormatVersion),
+      'scoreSource': serializer.toJson<String?>(scoreSource),
       'masteryLevel': serializer.toJson<String>(masteryLevel),
       'isFavorite': serializer.toJson<bool>(isFavorite),
       'isArchived': serializer.toJson<bool>(isArchived),
@@ -975,8 +1281,15 @@ class Song extends DataClass implements Insertable<Song> {
     bool? dirty,
     Value<String?> dirtyFields = const Value.absent(),
     bool? deleted,
+    Value<String?> serverId = const Value.absent(),
+    Value<String?> remoteId = const Value.absent(),
+    int? revision,
+    Value<String?> baseJson = const Value.absent(),
+    Value<String?> conflictJson = const Value.absent(),
+    Value<String?> syncError = const Value.absent(),
     String? id,
     Value<String?> workspaceId = const Value.absent(),
+    Value<String?> organizationId = const Value.absent(),
     Value<String?> ownerUserId = const Value.absent(),
     String? title,
     Value<String?> artist = const Value.absent(),
@@ -989,9 +1302,11 @@ class Song extends DataClass implements Insertable<Song> {
     Value<String?> genre = const Value.absent(),
     Value<int?> difficulty = const Value.absent(),
     Value<int?> durationSeconds = const Value.absent(),
+    Value<String?> activeVersionId = const Value.absent(),
     String? bodyChordPro,
     Value<String?> scoreDoc = const Value.absent(),
     Value<int?> scoreFormatVersion = const Value.absent(),
+    Value<String?> scoreSource = const Value.absent(),
     String? masteryLevel,
     bool? isFavorite,
     bool? isArchived,
@@ -1006,8 +1321,17 @@ class Song extends DataClass implements Insertable<Song> {
     dirty: dirty ?? this.dirty,
     dirtyFields: dirtyFields.present ? dirtyFields.value : this.dirtyFields,
     deleted: deleted ?? this.deleted,
+    serverId: serverId.present ? serverId.value : this.serverId,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    revision: revision ?? this.revision,
+    baseJson: baseJson.present ? baseJson.value : this.baseJson,
+    conflictJson: conflictJson.present ? conflictJson.value : this.conflictJson,
+    syncError: syncError.present ? syncError.value : this.syncError,
     id: id ?? this.id,
     workspaceId: workspaceId.present ? workspaceId.value : this.workspaceId,
+    organizationId: organizationId.present
+        ? organizationId.value
+        : this.organizationId,
     ownerUserId: ownerUserId.present ? ownerUserId.value : this.ownerUserId,
     title: title ?? this.title,
     artist: artist.present ? artist.value : this.artist,
@@ -1022,11 +1346,15 @@ class Song extends DataClass implements Insertable<Song> {
     durationSeconds: durationSeconds.present
         ? durationSeconds.value
         : this.durationSeconds,
+    activeVersionId: activeVersionId.present
+        ? activeVersionId.value
+        : this.activeVersionId,
     bodyChordPro: bodyChordPro ?? this.bodyChordPro,
     scoreDoc: scoreDoc.present ? scoreDoc.value : this.scoreDoc,
     scoreFormatVersion: scoreFormatVersion.present
         ? scoreFormatVersion.value
         : this.scoreFormatVersion,
+    scoreSource: scoreSource.present ? scoreSource.value : this.scoreSource,
     masteryLevel: masteryLevel ?? this.masteryLevel,
     isFavorite: isFavorite ?? this.isFavorite,
     isArchived: isArchived ?? this.isArchived,
@@ -1045,10 +1373,21 @@ class Song extends DataClass implements Insertable<Song> {
           ? data.dirtyFields.value
           : this.dirtyFields,
       deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      serverId: data.serverId.present ? data.serverId.value : this.serverId,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      baseJson: data.baseJson.present ? data.baseJson.value : this.baseJson,
+      conflictJson: data.conflictJson.present
+          ? data.conflictJson.value
+          : this.conflictJson,
+      syncError: data.syncError.present ? data.syncError.value : this.syncError,
       id: data.id.present ? data.id.value : this.id,
       workspaceId: data.workspaceId.present
           ? data.workspaceId.value
           : this.workspaceId,
+      organizationId: data.organizationId.present
+          ? data.organizationId.value
+          : this.organizationId,
       ownerUserId: data.ownerUserId.present
           ? data.ownerUserId.value
           : this.ownerUserId,
@@ -1067,6 +1406,9 @@ class Song extends DataClass implements Insertable<Song> {
       durationSeconds: data.durationSeconds.present
           ? data.durationSeconds.value
           : this.durationSeconds,
+      activeVersionId: data.activeVersionId.present
+          ? data.activeVersionId.value
+          : this.activeVersionId,
       bodyChordPro: data.bodyChordPro.present
           ? data.bodyChordPro.value
           : this.bodyChordPro,
@@ -1074,6 +1416,9 @@ class Song extends DataClass implements Insertable<Song> {
       scoreFormatVersion: data.scoreFormatVersion.present
           ? data.scoreFormatVersion.value
           : this.scoreFormatVersion,
+      scoreSource: data.scoreSource.present
+          ? data.scoreSource.value
+          : this.scoreSource,
       masteryLevel: data.masteryLevel.present
           ? data.masteryLevel.value
           : this.masteryLevel,
@@ -1097,8 +1442,15 @@ class Song extends DataClass implements Insertable<Song> {
           ..write('dirty: $dirty, ')
           ..write('dirtyFields: $dirtyFields, ')
           ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
           ..write('id: $id, ')
           ..write('workspaceId: $workspaceId, ')
+          ..write('organizationId: $organizationId, ')
           ..write('ownerUserId: $ownerUserId, ')
           ..write('title: $title, ')
           ..write('artist: $artist, ')
@@ -1111,9 +1463,11 @@ class Song extends DataClass implements Insertable<Song> {
           ..write('genre: $genre, ')
           ..write('difficulty: $difficulty, ')
           ..write('durationSeconds: $durationSeconds, ')
+          ..write('activeVersionId: $activeVersionId, ')
           ..write('bodyChordPro: $bodyChordPro, ')
           ..write('scoreDoc: $scoreDoc, ')
           ..write('scoreFormatVersion: $scoreFormatVersion, ')
+          ..write('scoreSource: $scoreSource, ')
           ..write('masteryLevel: $masteryLevel, ')
           ..write('isFavorite: $isFavorite, ')
           ..write('isArchived: $isArchived')
@@ -1131,8 +1485,15 @@ class Song extends DataClass implements Insertable<Song> {
     dirty,
     dirtyFields,
     deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
     id,
     workspaceId,
+    organizationId,
     ownerUserId,
     title,
     artist,
@@ -1145,9 +1506,11 @@ class Song extends DataClass implements Insertable<Song> {
     genre,
     difficulty,
     durationSeconds,
+    activeVersionId,
     bodyChordPro,
     scoreDoc,
     scoreFormatVersion,
+    scoreSource,
     masteryLevel,
     isFavorite,
     isArchived,
@@ -1164,8 +1527,15 @@ class Song extends DataClass implements Insertable<Song> {
           other.dirty == this.dirty &&
           other.dirtyFields == this.dirtyFields &&
           other.deleted == this.deleted &&
+          other.serverId == this.serverId &&
+          other.remoteId == this.remoteId &&
+          other.revision == this.revision &&
+          other.baseJson == this.baseJson &&
+          other.conflictJson == this.conflictJson &&
+          other.syncError == this.syncError &&
           other.id == this.id &&
           other.workspaceId == this.workspaceId &&
+          other.organizationId == this.organizationId &&
           other.ownerUserId == this.ownerUserId &&
           other.title == this.title &&
           other.artist == this.artist &&
@@ -1178,9 +1548,11 @@ class Song extends DataClass implements Insertable<Song> {
           other.genre == this.genre &&
           other.difficulty == this.difficulty &&
           other.durationSeconds == this.durationSeconds &&
+          other.activeVersionId == this.activeVersionId &&
           other.bodyChordPro == this.bodyChordPro &&
           other.scoreDoc == this.scoreDoc &&
           other.scoreFormatVersion == this.scoreFormatVersion &&
+          other.scoreSource == this.scoreSource &&
           other.masteryLevel == this.masteryLevel &&
           other.isFavorite == this.isFavorite &&
           other.isArchived == this.isArchived);
@@ -1195,8 +1567,15 @@ class SongsCompanion extends UpdateCompanion<Song> {
   final Value<bool> dirty;
   final Value<String?> dirtyFields;
   final Value<bool> deleted;
+  final Value<String?> serverId;
+  final Value<String?> remoteId;
+  final Value<int> revision;
+  final Value<String?> baseJson;
+  final Value<String?> conflictJson;
+  final Value<String?> syncError;
   final Value<String> id;
   final Value<String?> workspaceId;
+  final Value<String?> organizationId;
   final Value<String?> ownerUserId;
   final Value<String> title;
   final Value<String?> artist;
@@ -1209,9 +1588,11 @@ class SongsCompanion extends UpdateCompanion<Song> {
   final Value<String?> genre;
   final Value<int?> difficulty;
   final Value<int?> durationSeconds;
+  final Value<String?> activeVersionId;
   final Value<String> bodyChordPro;
   final Value<String?> scoreDoc;
   final Value<int?> scoreFormatVersion;
+  final Value<String?> scoreSource;
   final Value<String> masteryLevel;
   final Value<bool> isFavorite;
   final Value<bool> isArchived;
@@ -1225,8 +1606,15 @@ class SongsCompanion extends UpdateCompanion<Song> {
     this.dirty = const Value.absent(),
     this.dirtyFields = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
     this.id = const Value.absent(),
     this.workspaceId = const Value.absent(),
+    this.organizationId = const Value.absent(),
     this.ownerUserId = const Value.absent(),
     this.title = const Value.absent(),
     this.artist = const Value.absent(),
@@ -1239,9 +1627,11 @@ class SongsCompanion extends UpdateCompanion<Song> {
     this.genre = const Value.absent(),
     this.difficulty = const Value.absent(),
     this.durationSeconds = const Value.absent(),
+    this.activeVersionId = const Value.absent(),
     this.bodyChordPro = const Value.absent(),
     this.scoreDoc = const Value.absent(),
     this.scoreFormatVersion = const Value.absent(),
+    this.scoreSource = const Value.absent(),
     this.masteryLevel = const Value.absent(),
     this.isFavorite = const Value.absent(),
     this.isArchived = const Value.absent(),
@@ -1256,8 +1646,15 @@ class SongsCompanion extends UpdateCompanion<Song> {
     this.dirty = const Value.absent(),
     this.dirtyFields = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
     required String id,
     this.workspaceId = const Value.absent(),
+    this.organizationId = const Value.absent(),
     this.ownerUserId = const Value.absent(),
     required String title,
     this.artist = const Value.absent(),
@@ -1270,9 +1667,11 @@ class SongsCompanion extends UpdateCompanion<Song> {
     this.genre = const Value.absent(),
     this.difficulty = const Value.absent(),
     this.durationSeconds = const Value.absent(),
+    this.activeVersionId = const Value.absent(),
     this.bodyChordPro = const Value.absent(),
     this.scoreDoc = const Value.absent(),
     this.scoreFormatVersion = const Value.absent(),
+    this.scoreSource = const Value.absent(),
     this.masteryLevel = const Value.absent(),
     this.isFavorite = const Value.absent(),
     this.isArchived = const Value.absent(),
@@ -1288,8 +1687,15 @@ class SongsCompanion extends UpdateCompanion<Song> {
     Expression<bool>? dirty,
     Expression<String>? dirtyFields,
     Expression<bool>? deleted,
+    Expression<String>? serverId,
+    Expression<String>? remoteId,
+    Expression<int>? revision,
+    Expression<String>? baseJson,
+    Expression<String>? conflictJson,
+    Expression<String>? syncError,
     Expression<String>? id,
     Expression<String>? workspaceId,
+    Expression<String>? organizationId,
     Expression<String>? ownerUserId,
     Expression<String>? title,
     Expression<String>? artist,
@@ -1302,9 +1708,11 @@ class SongsCompanion extends UpdateCompanion<Song> {
     Expression<String>? genre,
     Expression<int>? difficulty,
     Expression<int>? durationSeconds,
+    Expression<String>? activeVersionId,
     Expression<String>? bodyChordPro,
     Expression<String>? scoreDoc,
     Expression<int>? scoreFormatVersion,
+    Expression<String>? scoreSource,
     Expression<String>? masteryLevel,
     Expression<bool>? isFavorite,
     Expression<bool>? isArchived,
@@ -1319,8 +1727,15 @@ class SongsCompanion extends UpdateCompanion<Song> {
       if (dirty != null) 'dirty': dirty,
       if (dirtyFields != null) 'dirty_fields': dirtyFields,
       if (deleted != null) 'deleted': deleted,
+      if (serverId != null) 'server_id': serverId,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (revision != null) 'revision': revision,
+      if (baseJson != null) 'base_json': baseJson,
+      if (conflictJson != null) 'conflict_json': conflictJson,
+      if (syncError != null) 'sync_error': syncError,
       if (id != null) 'id': id,
       if (workspaceId != null) 'workspace_id': workspaceId,
+      if (organizationId != null) 'organization_id': organizationId,
       if (ownerUserId != null) 'owner_user_id': ownerUserId,
       if (title != null) 'title': title,
       if (artist != null) 'artist': artist,
@@ -1333,10 +1748,12 @@ class SongsCompanion extends UpdateCompanion<Song> {
       if (genre != null) 'genre': genre,
       if (difficulty != null) 'difficulty': difficulty,
       if (durationSeconds != null) 'duration_seconds': durationSeconds,
+      if (activeVersionId != null) 'active_version_id': activeVersionId,
       if (bodyChordPro != null) 'body_chord_pro': bodyChordPro,
       if (scoreDoc != null) 'score_doc': scoreDoc,
       if (scoreFormatVersion != null)
         'score_format_version': scoreFormatVersion,
+      if (scoreSource != null) 'score_source': scoreSource,
       if (masteryLevel != null) 'mastery_level': masteryLevel,
       if (isFavorite != null) 'is_favorite': isFavorite,
       if (isArchived != null) 'is_archived': isArchived,
@@ -1353,8 +1770,15 @@ class SongsCompanion extends UpdateCompanion<Song> {
     Value<bool>? dirty,
     Value<String?>? dirtyFields,
     Value<bool>? deleted,
+    Value<String?>? serverId,
+    Value<String?>? remoteId,
+    Value<int>? revision,
+    Value<String?>? baseJson,
+    Value<String?>? conflictJson,
+    Value<String?>? syncError,
     Value<String>? id,
     Value<String?>? workspaceId,
+    Value<String?>? organizationId,
     Value<String?>? ownerUserId,
     Value<String>? title,
     Value<String?>? artist,
@@ -1367,9 +1791,11 @@ class SongsCompanion extends UpdateCompanion<Song> {
     Value<String?>? genre,
     Value<int?>? difficulty,
     Value<int?>? durationSeconds,
+    Value<String?>? activeVersionId,
     Value<String>? bodyChordPro,
     Value<String?>? scoreDoc,
     Value<int?>? scoreFormatVersion,
+    Value<String?>? scoreSource,
     Value<String>? masteryLevel,
     Value<bool>? isFavorite,
     Value<bool>? isArchived,
@@ -1384,8 +1810,15 @@ class SongsCompanion extends UpdateCompanion<Song> {
       dirty: dirty ?? this.dirty,
       dirtyFields: dirtyFields ?? this.dirtyFields,
       deleted: deleted ?? this.deleted,
+      serverId: serverId ?? this.serverId,
+      remoteId: remoteId ?? this.remoteId,
+      revision: revision ?? this.revision,
+      baseJson: baseJson ?? this.baseJson,
+      conflictJson: conflictJson ?? this.conflictJson,
+      syncError: syncError ?? this.syncError,
       id: id ?? this.id,
       workspaceId: workspaceId ?? this.workspaceId,
+      organizationId: organizationId ?? this.organizationId,
       ownerUserId: ownerUserId ?? this.ownerUserId,
       title: title ?? this.title,
       artist: artist ?? this.artist,
@@ -1398,9 +1831,11 @@ class SongsCompanion extends UpdateCompanion<Song> {
       genre: genre ?? this.genre,
       difficulty: difficulty ?? this.difficulty,
       durationSeconds: durationSeconds ?? this.durationSeconds,
+      activeVersionId: activeVersionId ?? this.activeVersionId,
       bodyChordPro: bodyChordPro ?? this.bodyChordPro,
       scoreDoc: scoreDoc ?? this.scoreDoc,
       scoreFormatVersion: scoreFormatVersion ?? this.scoreFormatVersion,
+      scoreSource: scoreSource ?? this.scoreSource,
       masteryLevel: masteryLevel ?? this.masteryLevel,
       isFavorite: isFavorite ?? this.isFavorite,
       isArchived: isArchived ?? this.isArchived,
@@ -1435,11 +1870,32 @@ class SongsCompanion extends UpdateCompanion<Song> {
     if (deleted.present) {
       map['deleted'] = Variable<bool>(deleted.value);
     }
+    if (serverId.present) {
+      map['server_id'] = Variable<String>(serverId.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (baseJson.present) {
+      map['base_json'] = Variable<String>(baseJson.value);
+    }
+    if (conflictJson.present) {
+      map['conflict_json'] = Variable<String>(conflictJson.value);
+    }
+    if (syncError.present) {
+      map['sync_error'] = Variable<String>(syncError.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
     if (workspaceId.present) {
       map['workspace_id'] = Variable<String>(workspaceId.value);
+    }
+    if (organizationId.present) {
+      map['organization_id'] = Variable<String>(organizationId.value);
     }
     if (ownerUserId.present) {
       map['owner_user_id'] = Variable<String>(ownerUserId.value);
@@ -1477,6 +1933,9 @@ class SongsCompanion extends UpdateCompanion<Song> {
     if (durationSeconds.present) {
       map['duration_seconds'] = Variable<int>(durationSeconds.value);
     }
+    if (activeVersionId.present) {
+      map['active_version_id'] = Variable<String>(activeVersionId.value);
+    }
     if (bodyChordPro.present) {
       map['body_chord_pro'] = Variable<String>(bodyChordPro.value);
     }
@@ -1485,6 +1944,9 @@ class SongsCompanion extends UpdateCompanion<Song> {
     }
     if (scoreFormatVersion.present) {
       map['score_format_version'] = Variable<int>(scoreFormatVersion.value);
+    }
+    if (scoreSource.present) {
+      map['score_source'] = Variable<String>(scoreSource.value);
     }
     if (masteryLevel.present) {
       map['mastery_level'] = Variable<String>(masteryLevel.value);
@@ -1512,8 +1974,15 @@ class SongsCompanion extends UpdateCompanion<Song> {
           ..write('dirty: $dirty, ')
           ..write('dirtyFields: $dirtyFields, ')
           ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
           ..write('id: $id, ')
           ..write('workspaceId: $workspaceId, ')
+          ..write('organizationId: $organizationId, ')
           ..write('ownerUserId: $ownerUserId, ')
           ..write('title: $title, ')
           ..write('artist: $artist, ')
@@ -1526,9 +1995,11 @@ class SongsCompanion extends UpdateCompanion<Song> {
           ..write('genre: $genre, ')
           ..write('difficulty: $difficulty, ')
           ..write('durationSeconds: $durationSeconds, ')
+          ..write('activeVersionId: $activeVersionId, ')
           ..write('bodyChordPro: $bodyChordPro, ')
           ..write('scoreDoc: $scoreDoc, ')
           ..write('scoreFormatVersion: $scoreFormatVersion, ')
+          ..write('scoreSource: $scoreSource, ')
           ..write('masteryLevel: $masteryLevel, ')
           ..write('isFavorite: $isFavorite, ')
           ..write('isArchived: $isArchived, ')
@@ -1636,6 +2107,73 @@ class $SongVersionsTable extends SongVersions
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _serverIdMeta = const VerificationMeta(
+    'serverId',
+  );
+  @override
+  late final GeneratedColumn<String> serverId = GeneratedColumn<String>(
+    'server_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _baseJsonMeta = const VerificationMeta(
+    'baseJson',
+  );
+  @override
+  late final GeneratedColumn<String> baseJson = GeneratedColumn<String>(
+    'base_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conflictJsonMeta = const VerificationMeta(
+    'conflictJson',
+  );
+  @override
+  late final GeneratedColumn<String> conflictJson = GeneratedColumn<String>(
+    'conflict_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncErrorMeta = const VerificationMeta(
+    'syncError',
+  );
+  @override
+  late final GeneratedColumn<String> syncError = GeneratedColumn<String>(
+    'sync_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -1731,6 +2269,141 @@ class $SongVersionsTable extends SongVersions
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _workspaceIdMeta = const VerificationMeta(
+    'workspaceId',
+  );
+  @override
+  late final GeneratedColumn<String> workspaceId = GeneratedColumn<String>(
+    'workspace_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _transposeMeta = const VerificationMeta(
+    'transpose',
+  );
+  @override
+  late final GeneratedColumn<int> transpose = GeneratedColumn<int>(
+    'transpose',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _timeSignatureMeta = const VerificationMeta(
+    'timeSignature',
+  );
+  @override
+  late final GeneratedColumn<String> timeSignature = GeneratedColumn<String>(
+    'time_signature',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _styleMeta = const VerificationMeta('style');
+  @override
+  late final GeneratedColumn<String> style = GeneratedColumn<String>(
+    'style',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sequenceJsonMeta = const VerificationMeta(
+    'sequenceJson',
+  );
+  @override
+  late final GeneratedColumn<String> sequenceJson = GeneratedColumn<String>(
+    'sequence_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sequenceBaseMeta = const VerificationMeta(
+    'sequenceBase',
+  );
+  @override
+  late final GeneratedColumn<String> sequenceBase = GeneratedColumn<String>(
+    'sequence_base',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _editPolicyMeta = const VerificationMeta(
+    'editPolicy',
+  );
+  @override
+  late final GeneratedColumn<String> editPolicy = GeneratedColumn<String>(
+    'edit_policy',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('all'),
+  );
+  static const VerificationMeta _isDefaultMeta = const VerificationMeta(
+    'isDefault',
+  );
+  @override
+  late final GeneratedColumn<bool> isDefault = GeneratedColumn<bool>(
+    'is_default',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_default" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _scoreFileKeyMeta = const VerificationMeta(
+    'scoreFileKey',
+  );
+  @override
+  late final GeneratedColumn<String> scoreFileKey = GeneratedColumn<String>(
+    'score_file_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _scoreFileRemoteIdMeta = const VerificationMeta(
+    'scoreFileRemoteId',
+  );
+  @override
+  late final GeneratedColumn<String> scoreFileRemoteId =
+      GeneratedColumn<String>(
+        'score_file_remote_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     originInstance,
@@ -1741,6 +2414,12 @@ class $SongVersionsTable extends SongVersions
     dirty,
     dirtyFields,
     deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
     id,
     songId,
     name,
@@ -1750,6 +2429,18 @@ class $SongVersionsTable extends SongVersions
     scoreDoc,
     scoreFormatVersion,
     isActive,
+    workspaceId,
+    transpose,
+    timeSignature,
+    style,
+    sequenceJson,
+    sequenceBase,
+    notes,
+    editPolicy,
+    isDefault,
+    createdBy,
+    scoreFileKey,
+    scoreFileRemoteId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1817,6 +2508,45 @@ class $SongVersionsTable extends SongVersions
         deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
       );
     }
+    if (data.containsKey('server_id')) {
+      context.handle(
+        _serverIdMeta,
+        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
+      );
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    }
+    if (data.containsKey('base_json')) {
+      context.handle(
+        _baseJsonMeta,
+        baseJson.isAcceptableOrUnknown(data['base_json']!, _baseJsonMeta),
+      );
+    }
+    if (data.containsKey('conflict_json')) {
+      context.handle(
+        _conflictJsonMeta,
+        conflictJson.isAcceptableOrUnknown(
+          data['conflict_json']!,
+          _conflictJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_error')) {
+      context.handle(
+        _syncErrorMeta,
+        syncError.isAcceptableOrUnknown(data['sync_error']!, _syncErrorMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -1880,6 +2610,96 @@ class $SongVersionsTable extends SongVersions
         isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
       );
     }
+    if (data.containsKey('workspace_id')) {
+      context.handle(
+        _workspaceIdMeta,
+        workspaceId.isAcceptableOrUnknown(
+          data['workspace_id']!,
+          _workspaceIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('transpose')) {
+      context.handle(
+        _transposeMeta,
+        transpose.isAcceptableOrUnknown(data['transpose']!, _transposeMeta),
+      );
+    }
+    if (data.containsKey('time_signature')) {
+      context.handle(
+        _timeSignatureMeta,
+        timeSignature.isAcceptableOrUnknown(
+          data['time_signature']!,
+          _timeSignatureMeta,
+        ),
+      );
+    }
+    if (data.containsKey('style')) {
+      context.handle(
+        _styleMeta,
+        style.isAcceptableOrUnknown(data['style']!, _styleMeta),
+      );
+    }
+    if (data.containsKey('sequence_json')) {
+      context.handle(
+        _sequenceJsonMeta,
+        sequenceJson.isAcceptableOrUnknown(
+          data['sequence_json']!,
+          _sequenceJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sequence_base')) {
+      context.handle(
+        _sequenceBaseMeta,
+        sequenceBase.isAcceptableOrUnknown(
+          data['sequence_base']!,
+          _sequenceBaseMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('edit_policy')) {
+      context.handle(
+        _editPolicyMeta,
+        editPolicy.isAcceptableOrUnknown(data['edit_policy']!, _editPolicyMeta),
+      );
+    }
+    if (data.containsKey('is_default')) {
+      context.handle(
+        _isDefaultMeta,
+        isDefault.isAcceptableOrUnknown(data['is_default']!, _isDefaultMeta),
+      );
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    }
+    if (data.containsKey('score_file_key')) {
+      context.handle(
+        _scoreFileKeyMeta,
+        scoreFileKey.isAcceptableOrUnknown(
+          data['score_file_key']!,
+          _scoreFileKeyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('score_file_remote_id')) {
+      context.handle(
+        _scoreFileRemoteIdMeta,
+        scoreFileRemoteId.isAcceptableOrUnknown(
+          data['score_file_remote_id']!,
+          _scoreFileRemoteIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1921,6 +2741,30 @@ class $SongVersionsTable extends SongVersions
         DriftSqlType.bool,
         data['${effectivePrefix}deleted'],
       )!,
+      serverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_id'],
+      ),
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+      baseJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}base_json'],
+      ),
+      conflictJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflict_json'],
+      ),
+      syncError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_error'],
+      ),
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -1957,6 +2801,54 @@ class $SongVersionsTable extends SongVersions
         DriftSqlType.bool,
         data['${effectivePrefix}is_active'],
       )!,
+      workspaceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}workspace_id'],
+      ),
+      transpose: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}transpose'],
+      )!,
+      timeSignature: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}time_signature'],
+      ),
+      style: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}style'],
+      ),
+      sequenceJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sequence_json'],
+      ),
+      sequenceBase: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sequence_base'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      editPolicy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}edit_policy'],
+      )!,
+      isDefault: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_default'],
+      )!,
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      ),
+      scoreFileKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}score_file_key'],
+      ),
+      scoreFileRemoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}score_file_remote_id'],
+      ),
     );
   }
 
@@ -1975,15 +2867,46 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
   final bool dirty;
   final String? dirtyFields;
   final bool deleted;
+  final String? serverId;
+  final String? remoteId;
+  final int revision;
+  final String? baseJson;
+  final String? conflictJson;
+  final String? syncError;
   final String id;
   final String songId;
   final String name;
   final String? songKey;
   final int? bpm;
+
+  /// Own text; empty = the song's.
   final String bodyChordPro;
+
+  /// Own notes (derived from [scoreFileKey] when that is set); null = the song's.
   final String? scoreDoc;
   final int? scoreFormatVersion;
+
+  /// Unused since schema 4 (see [Songs.activeVersionId]); kept so older data
+  /// stays readable.
   final bool isActive;
+  final String? workspaceId;
+  final int transpose;
+  final String? timeSignature;
+  final String? style;
+
+  /// JSON list of [SequenceStep]s; null = as written.
+  final String? sequenceJson;
+
+  /// The score the bar numbers in [sequenceJson] were made for (checksum).
+  final String? sequenceBase;
+  final String? notes;
+  final String editPolicy;
+  final bool isDefault;
+  final String? createdBy;
+
+  /// Key of the own MusicXML file in the file store, and its id on the server.
+  final String? scoreFileKey;
+  final String? scoreFileRemoteId;
   const SongVersion({
     this.originInstance,
     this.userId,
@@ -1993,6 +2916,12 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
     required this.dirty,
     this.dirtyFields,
     required this.deleted,
+    this.serverId,
+    this.remoteId,
+    required this.revision,
+    this.baseJson,
+    this.conflictJson,
+    this.syncError,
     required this.id,
     required this.songId,
     required this.name,
@@ -2002,6 +2931,18 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
     this.scoreDoc,
     this.scoreFormatVersion,
     required this.isActive,
+    this.workspaceId,
+    required this.transpose,
+    this.timeSignature,
+    this.style,
+    this.sequenceJson,
+    this.sequenceBase,
+    this.notes,
+    required this.editPolicy,
+    required this.isDefault,
+    this.createdBy,
+    this.scoreFileKey,
+    this.scoreFileRemoteId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2026,6 +2967,22 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
       map['dirty_fields'] = Variable<String>(dirtyFields);
     }
     map['deleted'] = Variable<bool>(deleted);
+    if (!nullToAbsent || serverId != null) {
+      map['server_id'] = Variable<String>(serverId);
+    }
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    map['revision'] = Variable<int>(revision);
+    if (!nullToAbsent || baseJson != null) {
+      map['base_json'] = Variable<String>(baseJson);
+    }
+    if (!nullToAbsent || conflictJson != null) {
+      map['conflict_json'] = Variable<String>(conflictJson);
+    }
+    if (!nullToAbsent || syncError != null) {
+      map['sync_error'] = Variable<String>(syncError);
+    }
     map['id'] = Variable<String>(id);
     map['song_id'] = Variable<String>(songId);
     map['name'] = Variable<String>(name);
@@ -2043,6 +3000,36 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
       map['score_format_version'] = Variable<int>(scoreFormatVersion);
     }
     map['is_active'] = Variable<bool>(isActive);
+    if (!nullToAbsent || workspaceId != null) {
+      map['workspace_id'] = Variable<String>(workspaceId);
+    }
+    map['transpose'] = Variable<int>(transpose);
+    if (!nullToAbsent || timeSignature != null) {
+      map['time_signature'] = Variable<String>(timeSignature);
+    }
+    if (!nullToAbsent || style != null) {
+      map['style'] = Variable<String>(style);
+    }
+    if (!nullToAbsent || sequenceJson != null) {
+      map['sequence_json'] = Variable<String>(sequenceJson);
+    }
+    if (!nullToAbsent || sequenceBase != null) {
+      map['sequence_base'] = Variable<String>(sequenceBase);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['edit_policy'] = Variable<String>(editPolicy);
+    map['is_default'] = Variable<bool>(isDefault);
+    if (!nullToAbsent || createdBy != null) {
+      map['created_by'] = Variable<String>(createdBy);
+    }
+    if (!nullToAbsent || scoreFileKey != null) {
+      map['score_file_key'] = Variable<String>(scoreFileKey);
+    }
+    if (!nullToAbsent || scoreFileRemoteId != null) {
+      map['score_file_remote_id'] = Variable<String>(scoreFileRemoteId);
+    }
     return map;
   }
 
@@ -2068,6 +3055,22 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
           ? const Value.absent()
           : Value(dirtyFields),
       deleted: Value(deleted),
+      serverId: serverId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverId),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      revision: Value(revision),
+      baseJson: baseJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseJson),
+      conflictJson: conflictJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conflictJson),
+      syncError: syncError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncError),
       id: Value(id),
       songId: Value(songId),
       name: Value(name),
@@ -2083,6 +3086,36 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
           ? const Value.absent()
           : Value(scoreFormatVersion),
       isActive: Value(isActive),
+      workspaceId: workspaceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(workspaceId),
+      transpose: Value(transpose),
+      timeSignature: timeSignature == null && nullToAbsent
+          ? const Value.absent()
+          : Value(timeSignature),
+      style: style == null && nullToAbsent
+          ? const Value.absent()
+          : Value(style),
+      sequenceJson: sequenceJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sequenceJson),
+      sequenceBase: sequenceBase == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sequenceBase),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      editPolicy: Value(editPolicy),
+      isDefault: Value(isDefault),
+      createdBy: createdBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdBy),
+      scoreFileKey: scoreFileKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(scoreFileKey),
+      scoreFileRemoteId: scoreFileRemoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(scoreFileRemoteId),
     );
   }
 
@@ -2100,6 +3133,12 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
       dirty: serializer.fromJson<bool>(json['dirty']),
       dirtyFields: serializer.fromJson<String?>(json['dirtyFields']),
       deleted: serializer.fromJson<bool>(json['deleted']),
+      serverId: serializer.fromJson<String?>(json['serverId']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      revision: serializer.fromJson<int>(json['revision']),
+      baseJson: serializer.fromJson<String?>(json['baseJson']),
+      conflictJson: serializer.fromJson<String?>(json['conflictJson']),
+      syncError: serializer.fromJson<String?>(json['syncError']),
       id: serializer.fromJson<String>(json['id']),
       songId: serializer.fromJson<String>(json['songId']),
       name: serializer.fromJson<String>(json['name']),
@@ -2109,6 +3148,20 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
       scoreDoc: serializer.fromJson<String?>(json['scoreDoc']),
       scoreFormatVersion: serializer.fromJson<int?>(json['scoreFormatVersion']),
       isActive: serializer.fromJson<bool>(json['isActive']),
+      workspaceId: serializer.fromJson<String?>(json['workspaceId']),
+      transpose: serializer.fromJson<int>(json['transpose']),
+      timeSignature: serializer.fromJson<String?>(json['timeSignature']),
+      style: serializer.fromJson<String?>(json['style']),
+      sequenceJson: serializer.fromJson<String?>(json['sequenceJson']),
+      sequenceBase: serializer.fromJson<String?>(json['sequenceBase']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      editPolicy: serializer.fromJson<String>(json['editPolicy']),
+      isDefault: serializer.fromJson<bool>(json['isDefault']),
+      createdBy: serializer.fromJson<String?>(json['createdBy']),
+      scoreFileKey: serializer.fromJson<String?>(json['scoreFileKey']),
+      scoreFileRemoteId: serializer.fromJson<String?>(
+        json['scoreFileRemoteId'],
+      ),
     );
   }
   @override
@@ -2123,6 +3176,12 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
       'dirty': serializer.toJson<bool>(dirty),
       'dirtyFields': serializer.toJson<String?>(dirtyFields),
       'deleted': serializer.toJson<bool>(deleted),
+      'serverId': serializer.toJson<String?>(serverId),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'revision': serializer.toJson<int>(revision),
+      'baseJson': serializer.toJson<String?>(baseJson),
+      'conflictJson': serializer.toJson<String?>(conflictJson),
+      'syncError': serializer.toJson<String?>(syncError),
       'id': serializer.toJson<String>(id),
       'songId': serializer.toJson<String>(songId),
       'name': serializer.toJson<String>(name),
@@ -2132,6 +3191,18 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
       'scoreDoc': serializer.toJson<String?>(scoreDoc),
       'scoreFormatVersion': serializer.toJson<int?>(scoreFormatVersion),
       'isActive': serializer.toJson<bool>(isActive),
+      'workspaceId': serializer.toJson<String?>(workspaceId),
+      'transpose': serializer.toJson<int>(transpose),
+      'timeSignature': serializer.toJson<String?>(timeSignature),
+      'style': serializer.toJson<String?>(style),
+      'sequenceJson': serializer.toJson<String?>(sequenceJson),
+      'sequenceBase': serializer.toJson<String?>(sequenceBase),
+      'notes': serializer.toJson<String?>(notes),
+      'editPolicy': serializer.toJson<String>(editPolicy),
+      'isDefault': serializer.toJson<bool>(isDefault),
+      'createdBy': serializer.toJson<String?>(createdBy),
+      'scoreFileKey': serializer.toJson<String?>(scoreFileKey),
+      'scoreFileRemoteId': serializer.toJson<String?>(scoreFileRemoteId),
     };
   }
 
@@ -2144,6 +3215,12 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
     bool? dirty,
     Value<String?> dirtyFields = const Value.absent(),
     bool? deleted,
+    Value<String?> serverId = const Value.absent(),
+    Value<String?> remoteId = const Value.absent(),
+    int? revision,
+    Value<String?> baseJson = const Value.absent(),
+    Value<String?> conflictJson = const Value.absent(),
+    Value<String?> syncError = const Value.absent(),
     String? id,
     String? songId,
     String? name,
@@ -2153,6 +3230,18 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
     Value<String?> scoreDoc = const Value.absent(),
     Value<int?> scoreFormatVersion = const Value.absent(),
     bool? isActive,
+    Value<String?> workspaceId = const Value.absent(),
+    int? transpose,
+    Value<String?> timeSignature = const Value.absent(),
+    Value<String?> style = const Value.absent(),
+    Value<String?> sequenceJson = const Value.absent(),
+    Value<String?> sequenceBase = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    String? editPolicy,
+    bool? isDefault,
+    Value<String?> createdBy = const Value.absent(),
+    Value<String?> scoreFileKey = const Value.absent(),
+    Value<String?> scoreFileRemoteId = const Value.absent(),
   }) => SongVersion(
     originInstance: originInstance.present
         ? originInstance.value
@@ -2164,6 +3253,12 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
     dirty: dirty ?? this.dirty,
     dirtyFields: dirtyFields.present ? dirtyFields.value : this.dirtyFields,
     deleted: deleted ?? this.deleted,
+    serverId: serverId.present ? serverId.value : this.serverId,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    revision: revision ?? this.revision,
+    baseJson: baseJson.present ? baseJson.value : this.baseJson,
+    conflictJson: conflictJson.present ? conflictJson.value : this.conflictJson,
+    syncError: syncError.present ? syncError.value : this.syncError,
     id: id ?? this.id,
     songId: songId ?? this.songId,
     name: name ?? this.name,
@@ -2175,6 +3270,22 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
         ? scoreFormatVersion.value
         : this.scoreFormatVersion,
     isActive: isActive ?? this.isActive,
+    workspaceId: workspaceId.present ? workspaceId.value : this.workspaceId,
+    transpose: transpose ?? this.transpose,
+    timeSignature: timeSignature.present
+        ? timeSignature.value
+        : this.timeSignature,
+    style: style.present ? style.value : this.style,
+    sequenceJson: sequenceJson.present ? sequenceJson.value : this.sequenceJson,
+    sequenceBase: sequenceBase.present ? sequenceBase.value : this.sequenceBase,
+    notes: notes.present ? notes.value : this.notes,
+    editPolicy: editPolicy ?? this.editPolicy,
+    isDefault: isDefault ?? this.isDefault,
+    createdBy: createdBy.present ? createdBy.value : this.createdBy,
+    scoreFileKey: scoreFileKey.present ? scoreFileKey.value : this.scoreFileKey,
+    scoreFileRemoteId: scoreFileRemoteId.present
+        ? scoreFileRemoteId.value
+        : this.scoreFileRemoteId,
   );
   SongVersion copyWithCompanion(SongVersionsCompanion data) {
     return SongVersion(
@@ -2190,6 +3301,14 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
           ? data.dirtyFields.value
           : this.dirtyFields,
       deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      serverId: data.serverId.present ? data.serverId.value : this.serverId,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      baseJson: data.baseJson.present ? data.baseJson.value : this.baseJson,
+      conflictJson: data.conflictJson.present
+          ? data.conflictJson.value
+          : this.conflictJson,
+      syncError: data.syncError.present ? data.syncError.value : this.syncError,
       id: data.id.present ? data.id.value : this.id,
       songId: data.songId.present ? data.songId.value : this.songId,
       name: data.name.present ? data.name.value : this.name,
@@ -2203,6 +3322,32 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
           ? data.scoreFormatVersion.value
           : this.scoreFormatVersion,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      workspaceId: data.workspaceId.present
+          ? data.workspaceId.value
+          : this.workspaceId,
+      transpose: data.transpose.present ? data.transpose.value : this.transpose,
+      timeSignature: data.timeSignature.present
+          ? data.timeSignature.value
+          : this.timeSignature,
+      style: data.style.present ? data.style.value : this.style,
+      sequenceJson: data.sequenceJson.present
+          ? data.sequenceJson.value
+          : this.sequenceJson,
+      sequenceBase: data.sequenceBase.present
+          ? data.sequenceBase.value
+          : this.sequenceBase,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      editPolicy: data.editPolicy.present
+          ? data.editPolicy.value
+          : this.editPolicy,
+      isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      scoreFileKey: data.scoreFileKey.present
+          ? data.scoreFileKey.value
+          : this.scoreFileKey,
+      scoreFileRemoteId: data.scoreFileRemoteId.present
+          ? data.scoreFileRemoteId.value
+          : this.scoreFileRemoteId,
     );
   }
 
@@ -2217,6 +3362,12 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
           ..write('dirty: $dirty, ')
           ..write('dirtyFields: $dirtyFields, ')
           ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
           ..write('id: $id, ')
           ..write('songId: $songId, ')
           ..write('name: $name, ')
@@ -2225,13 +3376,25 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
           ..write('bodyChordPro: $bodyChordPro, ')
           ..write('scoreDoc: $scoreDoc, ')
           ..write('scoreFormatVersion: $scoreFormatVersion, ')
-          ..write('isActive: $isActive')
+          ..write('isActive: $isActive, ')
+          ..write('workspaceId: $workspaceId, ')
+          ..write('transpose: $transpose, ')
+          ..write('timeSignature: $timeSignature, ')
+          ..write('style: $style, ')
+          ..write('sequenceJson: $sequenceJson, ')
+          ..write('sequenceBase: $sequenceBase, ')
+          ..write('notes: $notes, ')
+          ..write('editPolicy: $editPolicy, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('scoreFileKey: $scoreFileKey, ')
+          ..write('scoreFileRemoteId: $scoreFileRemoteId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     originInstance,
     userId,
     createdAt,
@@ -2240,6 +3403,12 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
     dirty,
     dirtyFields,
     deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
     id,
     songId,
     name,
@@ -2249,7 +3418,19 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
     scoreDoc,
     scoreFormatVersion,
     isActive,
-  );
+    workspaceId,
+    transpose,
+    timeSignature,
+    style,
+    sequenceJson,
+    sequenceBase,
+    notes,
+    editPolicy,
+    isDefault,
+    createdBy,
+    scoreFileKey,
+    scoreFileRemoteId,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2262,6 +3443,12 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
           other.dirty == this.dirty &&
           other.dirtyFields == this.dirtyFields &&
           other.deleted == this.deleted &&
+          other.serverId == this.serverId &&
+          other.remoteId == this.remoteId &&
+          other.revision == this.revision &&
+          other.baseJson == this.baseJson &&
+          other.conflictJson == this.conflictJson &&
+          other.syncError == this.syncError &&
           other.id == this.id &&
           other.songId == this.songId &&
           other.name == this.name &&
@@ -2270,7 +3457,19 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
           other.bodyChordPro == this.bodyChordPro &&
           other.scoreDoc == this.scoreDoc &&
           other.scoreFormatVersion == this.scoreFormatVersion &&
-          other.isActive == this.isActive);
+          other.isActive == this.isActive &&
+          other.workspaceId == this.workspaceId &&
+          other.transpose == this.transpose &&
+          other.timeSignature == this.timeSignature &&
+          other.style == this.style &&
+          other.sequenceJson == this.sequenceJson &&
+          other.sequenceBase == this.sequenceBase &&
+          other.notes == this.notes &&
+          other.editPolicy == this.editPolicy &&
+          other.isDefault == this.isDefault &&
+          other.createdBy == this.createdBy &&
+          other.scoreFileKey == this.scoreFileKey &&
+          other.scoreFileRemoteId == this.scoreFileRemoteId);
 }
 
 class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
@@ -2282,6 +3481,12 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
   final Value<bool> dirty;
   final Value<String?> dirtyFields;
   final Value<bool> deleted;
+  final Value<String?> serverId;
+  final Value<String?> remoteId;
+  final Value<int> revision;
+  final Value<String?> baseJson;
+  final Value<String?> conflictJson;
+  final Value<String?> syncError;
   final Value<String> id;
   final Value<String> songId;
   final Value<String> name;
@@ -2291,6 +3496,18 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
   final Value<String?> scoreDoc;
   final Value<int?> scoreFormatVersion;
   final Value<bool> isActive;
+  final Value<String?> workspaceId;
+  final Value<int> transpose;
+  final Value<String?> timeSignature;
+  final Value<String?> style;
+  final Value<String?> sequenceJson;
+  final Value<String?> sequenceBase;
+  final Value<String?> notes;
+  final Value<String> editPolicy;
+  final Value<bool> isDefault;
+  final Value<String?> createdBy;
+  final Value<String?> scoreFileKey;
+  final Value<String?> scoreFileRemoteId;
   final Value<int> rowid;
   const SongVersionsCompanion({
     this.originInstance = const Value.absent(),
@@ -2301,6 +3518,12 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
     this.dirty = const Value.absent(),
     this.dirtyFields = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
     this.id = const Value.absent(),
     this.songId = const Value.absent(),
     this.name = const Value.absent(),
@@ -2310,6 +3533,18 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
     this.scoreDoc = const Value.absent(),
     this.scoreFormatVersion = const Value.absent(),
     this.isActive = const Value.absent(),
+    this.workspaceId = const Value.absent(),
+    this.transpose = const Value.absent(),
+    this.timeSignature = const Value.absent(),
+    this.style = const Value.absent(),
+    this.sequenceJson = const Value.absent(),
+    this.sequenceBase = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.editPolicy = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.scoreFileKey = const Value.absent(),
+    this.scoreFileRemoteId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SongVersionsCompanion.insert({
@@ -2321,6 +3556,12 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
     this.dirty = const Value.absent(),
     this.dirtyFields = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
     required String id,
     required String songId,
     required String name,
@@ -2330,6 +3571,18 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
     this.scoreDoc = const Value.absent(),
     this.scoreFormatVersion = const Value.absent(),
     this.isActive = const Value.absent(),
+    this.workspaceId = const Value.absent(),
+    this.transpose = const Value.absent(),
+    this.timeSignature = const Value.absent(),
+    this.style = const Value.absent(),
+    this.sequenceJson = const Value.absent(),
+    this.sequenceBase = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.editPolicy = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.scoreFileKey = const Value.absent(),
+    this.scoreFileRemoteId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        songId = Value(songId),
@@ -2343,6 +3596,12 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
     Expression<bool>? dirty,
     Expression<String>? dirtyFields,
     Expression<bool>? deleted,
+    Expression<String>? serverId,
+    Expression<String>? remoteId,
+    Expression<int>? revision,
+    Expression<String>? baseJson,
+    Expression<String>? conflictJson,
+    Expression<String>? syncError,
     Expression<String>? id,
     Expression<String>? songId,
     Expression<String>? name,
@@ -2352,6 +3611,18 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
     Expression<String>? scoreDoc,
     Expression<int>? scoreFormatVersion,
     Expression<bool>? isActive,
+    Expression<String>? workspaceId,
+    Expression<int>? transpose,
+    Expression<String>? timeSignature,
+    Expression<String>? style,
+    Expression<String>? sequenceJson,
+    Expression<String>? sequenceBase,
+    Expression<String>? notes,
+    Expression<String>? editPolicy,
+    Expression<bool>? isDefault,
+    Expression<String>? createdBy,
+    Expression<String>? scoreFileKey,
+    Expression<String>? scoreFileRemoteId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2363,6 +3634,12 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
       if (dirty != null) 'dirty': dirty,
       if (dirtyFields != null) 'dirty_fields': dirtyFields,
       if (deleted != null) 'deleted': deleted,
+      if (serverId != null) 'server_id': serverId,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (revision != null) 'revision': revision,
+      if (baseJson != null) 'base_json': baseJson,
+      if (conflictJson != null) 'conflict_json': conflictJson,
+      if (syncError != null) 'sync_error': syncError,
       if (id != null) 'id': id,
       if (songId != null) 'song_id': songId,
       if (name != null) 'name': name,
@@ -2373,6 +3650,18 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
       if (scoreFormatVersion != null)
         'score_format_version': scoreFormatVersion,
       if (isActive != null) 'is_active': isActive,
+      if (workspaceId != null) 'workspace_id': workspaceId,
+      if (transpose != null) 'transpose': transpose,
+      if (timeSignature != null) 'time_signature': timeSignature,
+      if (style != null) 'style': style,
+      if (sequenceJson != null) 'sequence_json': sequenceJson,
+      if (sequenceBase != null) 'sequence_base': sequenceBase,
+      if (notes != null) 'notes': notes,
+      if (editPolicy != null) 'edit_policy': editPolicy,
+      if (isDefault != null) 'is_default': isDefault,
+      if (createdBy != null) 'created_by': createdBy,
+      if (scoreFileKey != null) 'score_file_key': scoreFileKey,
+      if (scoreFileRemoteId != null) 'score_file_remote_id': scoreFileRemoteId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2386,6 +3675,12 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
     Value<bool>? dirty,
     Value<String?>? dirtyFields,
     Value<bool>? deleted,
+    Value<String?>? serverId,
+    Value<String?>? remoteId,
+    Value<int>? revision,
+    Value<String?>? baseJson,
+    Value<String?>? conflictJson,
+    Value<String?>? syncError,
     Value<String>? id,
     Value<String>? songId,
     Value<String>? name,
@@ -2395,6 +3690,18 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
     Value<String?>? scoreDoc,
     Value<int?>? scoreFormatVersion,
     Value<bool>? isActive,
+    Value<String?>? workspaceId,
+    Value<int>? transpose,
+    Value<String?>? timeSignature,
+    Value<String?>? style,
+    Value<String?>? sequenceJson,
+    Value<String?>? sequenceBase,
+    Value<String?>? notes,
+    Value<String>? editPolicy,
+    Value<bool>? isDefault,
+    Value<String?>? createdBy,
+    Value<String?>? scoreFileKey,
+    Value<String?>? scoreFileRemoteId,
     Value<int>? rowid,
   }) {
     return SongVersionsCompanion(
@@ -2406,6 +3713,12 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
       dirty: dirty ?? this.dirty,
       dirtyFields: dirtyFields ?? this.dirtyFields,
       deleted: deleted ?? this.deleted,
+      serverId: serverId ?? this.serverId,
+      remoteId: remoteId ?? this.remoteId,
+      revision: revision ?? this.revision,
+      baseJson: baseJson ?? this.baseJson,
+      conflictJson: conflictJson ?? this.conflictJson,
+      syncError: syncError ?? this.syncError,
       id: id ?? this.id,
       songId: songId ?? this.songId,
       name: name ?? this.name,
@@ -2415,6 +3728,18 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
       scoreDoc: scoreDoc ?? this.scoreDoc,
       scoreFormatVersion: scoreFormatVersion ?? this.scoreFormatVersion,
       isActive: isActive ?? this.isActive,
+      workspaceId: workspaceId ?? this.workspaceId,
+      transpose: transpose ?? this.transpose,
+      timeSignature: timeSignature ?? this.timeSignature,
+      style: style ?? this.style,
+      sequenceJson: sequenceJson ?? this.sequenceJson,
+      sequenceBase: sequenceBase ?? this.sequenceBase,
+      notes: notes ?? this.notes,
+      editPolicy: editPolicy ?? this.editPolicy,
+      isDefault: isDefault ?? this.isDefault,
+      createdBy: createdBy ?? this.createdBy,
+      scoreFileKey: scoreFileKey ?? this.scoreFileKey,
+      scoreFileRemoteId: scoreFileRemoteId ?? this.scoreFileRemoteId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2446,6 +3771,24 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
     if (deleted.present) {
       map['deleted'] = Variable<bool>(deleted.value);
     }
+    if (serverId.present) {
+      map['server_id'] = Variable<String>(serverId.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (baseJson.present) {
+      map['base_json'] = Variable<String>(baseJson.value);
+    }
+    if (conflictJson.present) {
+      map['conflict_json'] = Variable<String>(conflictJson.value);
+    }
+    if (syncError.present) {
+      map['sync_error'] = Variable<String>(syncError.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -2473,6 +3816,42 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
     if (isActive.present) {
       map['is_active'] = Variable<bool>(isActive.value);
     }
+    if (workspaceId.present) {
+      map['workspace_id'] = Variable<String>(workspaceId.value);
+    }
+    if (transpose.present) {
+      map['transpose'] = Variable<int>(transpose.value);
+    }
+    if (timeSignature.present) {
+      map['time_signature'] = Variable<String>(timeSignature.value);
+    }
+    if (style.present) {
+      map['style'] = Variable<String>(style.value);
+    }
+    if (sequenceJson.present) {
+      map['sequence_json'] = Variable<String>(sequenceJson.value);
+    }
+    if (sequenceBase.present) {
+      map['sequence_base'] = Variable<String>(sequenceBase.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (editPolicy.present) {
+      map['edit_policy'] = Variable<String>(editPolicy.value);
+    }
+    if (isDefault.present) {
+      map['is_default'] = Variable<bool>(isDefault.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (scoreFileKey.present) {
+      map['score_file_key'] = Variable<String>(scoreFileKey.value);
+    }
+    if (scoreFileRemoteId.present) {
+      map['score_file_remote_id'] = Variable<String>(scoreFileRemoteId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2490,6 +3869,12 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
           ..write('dirty: $dirty, ')
           ..write('dirtyFields: $dirtyFields, ')
           ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
           ..write('id: $id, ')
           ..write('songId: $songId, ')
           ..write('name: $name, ')
@@ -2499,6 +3884,18 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
           ..write('scoreDoc: $scoreDoc, ')
           ..write('scoreFormatVersion: $scoreFormatVersion, ')
           ..write('isActive: $isActive, ')
+          ..write('workspaceId: $workspaceId, ')
+          ..write('transpose: $transpose, ')
+          ..write('timeSignature: $timeSignature, ')
+          ..write('style: $style, ')
+          ..write('sequenceJson: $sequenceJson, ')
+          ..write('sequenceBase: $sequenceBase, ')
+          ..write('notes: $notes, ')
+          ..write('editPolicy: $editPolicy, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('scoreFileKey: $scoreFileKey, ')
+          ..write('scoreFileRemoteId: $scoreFileRemoteId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3467,6 +4864,73 @@ class $SongAttachmentsTable extends SongAttachments
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _serverIdMeta = const VerificationMeta(
+    'serverId',
+  );
+  @override
+  late final GeneratedColumn<String> serverId = GeneratedColumn<String>(
+    'server_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _baseJsonMeta = const VerificationMeta(
+    'baseJson',
+  );
+  @override
+  late final GeneratedColumn<String> baseJson = GeneratedColumn<String>(
+    'base_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conflictJsonMeta = const VerificationMeta(
+    'conflictJson',
+  );
+  @override
+  late final GeneratedColumn<String> conflictJson = GeneratedColumn<String>(
+    'conflict_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncErrorMeta = const VerificationMeta(
+    'syncError',
+  );
+  @override
+  late final GeneratedColumn<String> syncError = GeneratedColumn<String>(
+    'sync_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -3509,6 +4973,26 @@ class $SongAttachmentsTable extends SongAttachments
   @override
   late final GeneratedColumn<String> localPath = GeneratedColumn<String>(
     'local_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fileKeyMeta = const VerificationMeta(
+    'fileKey',
+  );
+  @override
+  late final GeneratedColumn<String> fileKey = GeneratedColumn<String>(
+    'file_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sha256Meta = const VerificationMeta('sha256');
+  @override
+  late final GeneratedColumn<String> sha256 = GeneratedColumn<String>(
+    'sha256',
     aliasedName,
     true,
     type: DriftSqlType.string,
@@ -3557,11 +5041,19 @@ class $SongAttachmentsTable extends SongAttachments
     dirty,
     dirtyFields,
     deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
     id,
     songId,
     kind,
     title,
     localPath,
+    fileKey,
+    sha256,
     remoteUrl,
     voiceId,
     sizeBytes,
@@ -3632,6 +5124,45 @@ class $SongAttachmentsTable extends SongAttachments
         deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
       );
     }
+    if (data.containsKey('server_id')) {
+      context.handle(
+        _serverIdMeta,
+        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
+      );
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    }
+    if (data.containsKey('base_json')) {
+      context.handle(
+        _baseJsonMeta,
+        baseJson.isAcceptableOrUnknown(data['base_json']!, _baseJsonMeta),
+      );
+    }
+    if (data.containsKey('conflict_json')) {
+      context.handle(
+        _conflictJsonMeta,
+        conflictJson.isAcceptableOrUnknown(
+          data['conflict_json']!,
+          _conflictJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_error')) {
+      context.handle(
+        _syncErrorMeta,
+        syncError.isAcceptableOrUnknown(data['sync_error']!, _syncErrorMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -3663,6 +5194,18 @@ class $SongAttachmentsTable extends SongAttachments
       context.handle(
         _localPathMeta,
         localPath.isAcceptableOrUnknown(data['local_path']!, _localPathMeta),
+      );
+    }
+    if (data.containsKey('file_key')) {
+      context.handle(
+        _fileKeyMeta,
+        fileKey.isAcceptableOrUnknown(data['file_key']!, _fileKeyMeta),
+      );
+    }
+    if (data.containsKey('sha256')) {
+      context.handle(
+        _sha256Meta,
+        sha256.isAcceptableOrUnknown(data['sha256']!, _sha256Meta),
       );
     }
     if (data.containsKey('remote_url')) {
@@ -3724,6 +5267,30 @@ class $SongAttachmentsTable extends SongAttachments
         DriftSqlType.bool,
         data['${effectivePrefix}deleted'],
       )!,
+      serverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_id'],
+      ),
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+      baseJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}base_json'],
+      ),
+      conflictJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflict_json'],
+      ),
+      syncError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_error'],
+      ),
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -3743,6 +5310,14 @@ class $SongAttachmentsTable extends SongAttachments
       localPath: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}local_path'],
+      ),
+      fileKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file_key'],
+      ),
+      sha256: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sha256'],
       ),
       remoteUrl: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -3774,11 +5349,22 @@ class SongAttachment extends DataClass implements Insertable<SongAttachment> {
   final bool dirty;
   final String? dirtyFields;
   final bool deleted;
+  final String? serverId;
+  final String? remoteId;
+  final int revision;
+  final String? baseJson;
+  final String? conflictJson;
+  final String? syncError;
   final String id;
   final String songId;
   final String kind;
   final String? title;
+
+  /// Absolute path of files added before schema 4. New files are in the file
+  /// store under [fileKey]: absolute paths change on iOS with every update.
   final String? localPath;
+  final String? fileKey;
+  final String? sha256;
   final String? remoteUrl;
   final String? voiceId;
   final int? sizeBytes;
@@ -3791,11 +5377,19 @@ class SongAttachment extends DataClass implements Insertable<SongAttachment> {
     required this.dirty,
     this.dirtyFields,
     required this.deleted,
+    this.serverId,
+    this.remoteId,
+    required this.revision,
+    this.baseJson,
+    this.conflictJson,
+    this.syncError,
     required this.id,
     required this.songId,
     required this.kind,
     this.title,
     this.localPath,
+    this.fileKey,
+    this.sha256,
     this.remoteUrl,
     this.voiceId,
     this.sizeBytes,
@@ -3823,6 +5417,22 @@ class SongAttachment extends DataClass implements Insertable<SongAttachment> {
       map['dirty_fields'] = Variable<String>(dirtyFields);
     }
     map['deleted'] = Variable<bool>(deleted);
+    if (!nullToAbsent || serverId != null) {
+      map['server_id'] = Variable<String>(serverId);
+    }
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    map['revision'] = Variable<int>(revision);
+    if (!nullToAbsent || baseJson != null) {
+      map['base_json'] = Variable<String>(baseJson);
+    }
+    if (!nullToAbsent || conflictJson != null) {
+      map['conflict_json'] = Variable<String>(conflictJson);
+    }
+    if (!nullToAbsent || syncError != null) {
+      map['sync_error'] = Variable<String>(syncError);
+    }
     map['id'] = Variable<String>(id);
     map['song_id'] = Variable<String>(songId);
     map['kind'] = Variable<String>(kind);
@@ -3831,6 +5441,12 @@ class SongAttachment extends DataClass implements Insertable<SongAttachment> {
     }
     if (!nullToAbsent || localPath != null) {
       map['local_path'] = Variable<String>(localPath);
+    }
+    if (!nullToAbsent || fileKey != null) {
+      map['file_key'] = Variable<String>(fileKey);
+    }
+    if (!nullToAbsent || sha256 != null) {
+      map['sha256'] = Variable<String>(sha256);
     }
     if (!nullToAbsent || remoteUrl != null) {
       map['remote_url'] = Variable<String>(remoteUrl);
@@ -3866,6 +5482,22 @@ class SongAttachment extends DataClass implements Insertable<SongAttachment> {
           ? const Value.absent()
           : Value(dirtyFields),
       deleted: Value(deleted),
+      serverId: serverId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverId),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      revision: Value(revision),
+      baseJson: baseJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseJson),
+      conflictJson: conflictJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conflictJson),
+      syncError: syncError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncError),
       id: Value(id),
       songId: Value(songId),
       kind: Value(kind),
@@ -3875,6 +5507,12 @@ class SongAttachment extends DataClass implements Insertable<SongAttachment> {
       localPath: localPath == null && nullToAbsent
           ? const Value.absent()
           : Value(localPath),
+      fileKey: fileKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fileKey),
+      sha256: sha256 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sha256),
       remoteUrl: remoteUrl == null && nullToAbsent
           ? const Value.absent()
           : Value(remoteUrl),
@@ -3901,11 +5539,19 @@ class SongAttachment extends DataClass implements Insertable<SongAttachment> {
       dirty: serializer.fromJson<bool>(json['dirty']),
       dirtyFields: serializer.fromJson<String?>(json['dirtyFields']),
       deleted: serializer.fromJson<bool>(json['deleted']),
+      serverId: serializer.fromJson<String?>(json['serverId']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      revision: serializer.fromJson<int>(json['revision']),
+      baseJson: serializer.fromJson<String?>(json['baseJson']),
+      conflictJson: serializer.fromJson<String?>(json['conflictJson']),
+      syncError: serializer.fromJson<String?>(json['syncError']),
       id: serializer.fromJson<String>(json['id']),
       songId: serializer.fromJson<String>(json['songId']),
       kind: serializer.fromJson<String>(json['kind']),
       title: serializer.fromJson<String?>(json['title']),
       localPath: serializer.fromJson<String?>(json['localPath']),
+      fileKey: serializer.fromJson<String?>(json['fileKey']),
+      sha256: serializer.fromJson<String?>(json['sha256']),
       remoteUrl: serializer.fromJson<String?>(json['remoteUrl']),
       voiceId: serializer.fromJson<String?>(json['voiceId']),
       sizeBytes: serializer.fromJson<int?>(json['sizeBytes']),
@@ -3923,11 +5569,19 @@ class SongAttachment extends DataClass implements Insertable<SongAttachment> {
       'dirty': serializer.toJson<bool>(dirty),
       'dirtyFields': serializer.toJson<String?>(dirtyFields),
       'deleted': serializer.toJson<bool>(deleted),
+      'serverId': serializer.toJson<String?>(serverId),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'revision': serializer.toJson<int>(revision),
+      'baseJson': serializer.toJson<String?>(baseJson),
+      'conflictJson': serializer.toJson<String?>(conflictJson),
+      'syncError': serializer.toJson<String?>(syncError),
       'id': serializer.toJson<String>(id),
       'songId': serializer.toJson<String>(songId),
       'kind': serializer.toJson<String>(kind),
       'title': serializer.toJson<String?>(title),
       'localPath': serializer.toJson<String?>(localPath),
+      'fileKey': serializer.toJson<String?>(fileKey),
+      'sha256': serializer.toJson<String?>(sha256),
       'remoteUrl': serializer.toJson<String?>(remoteUrl),
       'voiceId': serializer.toJson<String?>(voiceId),
       'sizeBytes': serializer.toJson<int?>(sizeBytes),
@@ -3943,11 +5597,19 @@ class SongAttachment extends DataClass implements Insertable<SongAttachment> {
     bool? dirty,
     Value<String?> dirtyFields = const Value.absent(),
     bool? deleted,
+    Value<String?> serverId = const Value.absent(),
+    Value<String?> remoteId = const Value.absent(),
+    int? revision,
+    Value<String?> baseJson = const Value.absent(),
+    Value<String?> conflictJson = const Value.absent(),
+    Value<String?> syncError = const Value.absent(),
     String? id,
     String? songId,
     String? kind,
     Value<String?> title = const Value.absent(),
     Value<String?> localPath = const Value.absent(),
+    Value<String?> fileKey = const Value.absent(),
+    Value<String?> sha256 = const Value.absent(),
     Value<String?> remoteUrl = const Value.absent(),
     Value<String?> voiceId = const Value.absent(),
     Value<int?> sizeBytes = const Value.absent(),
@@ -3962,11 +5624,19 @@ class SongAttachment extends DataClass implements Insertable<SongAttachment> {
     dirty: dirty ?? this.dirty,
     dirtyFields: dirtyFields.present ? dirtyFields.value : this.dirtyFields,
     deleted: deleted ?? this.deleted,
+    serverId: serverId.present ? serverId.value : this.serverId,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    revision: revision ?? this.revision,
+    baseJson: baseJson.present ? baseJson.value : this.baseJson,
+    conflictJson: conflictJson.present ? conflictJson.value : this.conflictJson,
+    syncError: syncError.present ? syncError.value : this.syncError,
     id: id ?? this.id,
     songId: songId ?? this.songId,
     kind: kind ?? this.kind,
     title: title.present ? title.value : this.title,
     localPath: localPath.present ? localPath.value : this.localPath,
+    fileKey: fileKey.present ? fileKey.value : this.fileKey,
+    sha256: sha256.present ? sha256.value : this.sha256,
     remoteUrl: remoteUrl.present ? remoteUrl.value : this.remoteUrl,
     voiceId: voiceId.present ? voiceId.value : this.voiceId,
     sizeBytes: sizeBytes.present ? sizeBytes.value : this.sizeBytes,
@@ -3985,11 +5655,21 @@ class SongAttachment extends DataClass implements Insertable<SongAttachment> {
           ? data.dirtyFields.value
           : this.dirtyFields,
       deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      serverId: data.serverId.present ? data.serverId.value : this.serverId,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      baseJson: data.baseJson.present ? data.baseJson.value : this.baseJson,
+      conflictJson: data.conflictJson.present
+          ? data.conflictJson.value
+          : this.conflictJson,
+      syncError: data.syncError.present ? data.syncError.value : this.syncError,
       id: data.id.present ? data.id.value : this.id,
       songId: data.songId.present ? data.songId.value : this.songId,
       kind: data.kind.present ? data.kind.value : this.kind,
       title: data.title.present ? data.title.value : this.title,
       localPath: data.localPath.present ? data.localPath.value : this.localPath,
+      fileKey: data.fileKey.present ? data.fileKey.value : this.fileKey,
+      sha256: data.sha256.present ? data.sha256.value : this.sha256,
       remoteUrl: data.remoteUrl.present ? data.remoteUrl.value : this.remoteUrl,
       voiceId: data.voiceId.present ? data.voiceId.value : this.voiceId,
       sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
@@ -4007,11 +5687,19 @@ class SongAttachment extends DataClass implements Insertable<SongAttachment> {
           ..write('dirty: $dirty, ')
           ..write('dirtyFields: $dirtyFields, ')
           ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
           ..write('id: $id, ')
           ..write('songId: $songId, ')
           ..write('kind: $kind, ')
           ..write('title: $title, ')
           ..write('localPath: $localPath, ')
+          ..write('fileKey: $fileKey, ')
+          ..write('sha256: $sha256, ')
           ..write('remoteUrl: $remoteUrl, ')
           ..write('voiceId: $voiceId, ')
           ..write('sizeBytes: $sizeBytes')
@@ -4020,7 +5708,7 @@ class SongAttachment extends DataClass implements Insertable<SongAttachment> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     originInstance,
     userId,
     createdAt,
@@ -4029,15 +5717,23 @@ class SongAttachment extends DataClass implements Insertable<SongAttachment> {
     dirty,
     dirtyFields,
     deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
     id,
     songId,
     kind,
     title,
     localPath,
+    fileKey,
+    sha256,
     remoteUrl,
     voiceId,
     sizeBytes,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4050,11 +5746,19 @@ class SongAttachment extends DataClass implements Insertable<SongAttachment> {
           other.dirty == this.dirty &&
           other.dirtyFields == this.dirtyFields &&
           other.deleted == this.deleted &&
+          other.serverId == this.serverId &&
+          other.remoteId == this.remoteId &&
+          other.revision == this.revision &&
+          other.baseJson == this.baseJson &&
+          other.conflictJson == this.conflictJson &&
+          other.syncError == this.syncError &&
           other.id == this.id &&
           other.songId == this.songId &&
           other.kind == this.kind &&
           other.title == this.title &&
           other.localPath == this.localPath &&
+          other.fileKey == this.fileKey &&
+          other.sha256 == this.sha256 &&
           other.remoteUrl == this.remoteUrl &&
           other.voiceId == this.voiceId &&
           other.sizeBytes == this.sizeBytes);
@@ -4069,11 +5773,19 @@ class SongAttachmentsCompanion extends UpdateCompanion<SongAttachment> {
   final Value<bool> dirty;
   final Value<String?> dirtyFields;
   final Value<bool> deleted;
+  final Value<String?> serverId;
+  final Value<String?> remoteId;
+  final Value<int> revision;
+  final Value<String?> baseJson;
+  final Value<String?> conflictJson;
+  final Value<String?> syncError;
   final Value<String> id;
   final Value<String> songId;
   final Value<String> kind;
   final Value<String?> title;
   final Value<String?> localPath;
+  final Value<String?> fileKey;
+  final Value<String?> sha256;
   final Value<String?> remoteUrl;
   final Value<String?> voiceId;
   final Value<int?> sizeBytes;
@@ -4087,11 +5799,19 @@ class SongAttachmentsCompanion extends UpdateCompanion<SongAttachment> {
     this.dirty = const Value.absent(),
     this.dirtyFields = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
     this.id = const Value.absent(),
     this.songId = const Value.absent(),
     this.kind = const Value.absent(),
     this.title = const Value.absent(),
     this.localPath = const Value.absent(),
+    this.fileKey = const Value.absent(),
+    this.sha256 = const Value.absent(),
     this.remoteUrl = const Value.absent(),
     this.voiceId = const Value.absent(),
     this.sizeBytes = const Value.absent(),
@@ -4106,11 +5826,19 @@ class SongAttachmentsCompanion extends UpdateCompanion<SongAttachment> {
     this.dirty = const Value.absent(),
     this.dirtyFields = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
     required String id,
     required String songId,
     required String kind,
     this.title = const Value.absent(),
     this.localPath = const Value.absent(),
+    this.fileKey = const Value.absent(),
+    this.sha256 = const Value.absent(),
     this.remoteUrl = const Value.absent(),
     this.voiceId = const Value.absent(),
     this.sizeBytes = const Value.absent(),
@@ -4127,11 +5855,19 @@ class SongAttachmentsCompanion extends UpdateCompanion<SongAttachment> {
     Expression<bool>? dirty,
     Expression<String>? dirtyFields,
     Expression<bool>? deleted,
+    Expression<String>? serverId,
+    Expression<String>? remoteId,
+    Expression<int>? revision,
+    Expression<String>? baseJson,
+    Expression<String>? conflictJson,
+    Expression<String>? syncError,
     Expression<String>? id,
     Expression<String>? songId,
     Expression<String>? kind,
     Expression<String>? title,
     Expression<String>? localPath,
+    Expression<String>? fileKey,
+    Expression<String>? sha256,
     Expression<String>? remoteUrl,
     Expression<String>? voiceId,
     Expression<int>? sizeBytes,
@@ -4146,11 +5882,19 @@ class SongAttachmentsCompanion extends UpdateCompanion<SongAttachment> {
       if (dirty != null) 'dirty': dirty,
       if (dirtyFields != null) 'dirty_fields': dirtyFields,
       if (deleted != null) 'deleted': deleted,
+      if (serverId != null) 'server_id': serverId,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (revision != null) 'revision': revision,
+      if (baseJson != null) 'base_json': baseJson,
+      if (conflictJson != null) 'conflict_json': conflictJson,
+      if (syncError != null) 'sync_error': syncError,
       if (id != null) 'id': id,
       if (songId != null) 'song_id': songId,
       if (kind != null) 'kind': kind,
       if (title != null) 'title': title,
       if (localPath != null) 'local_path': localPath,
+      if (fileKey != null) 'file_key': fileKey,
+      if (sha256 != null) 'sha256': sha256,
       if (remoteUrl != null) 'remote_url': remoteUrl,
       if (voiceId != null) 'voice_id': voiceId,
       if (sizeBytes != null) 'size_bytes': sizeBytes,
@@ -4167,11 +5911,19 @@ class SongAttachmentsCompanion extends UpdateCompanion<SongAttachment> {
     Value<bool>? dirty,
     Value<String?>? dirtyFields,
     Value<bool>? deleted,
+    Value<String?>? serverId,
+    Value<String?>? remoteId,
+    Value<int>? revision,
+    Value<String?>? baseJson,
+    Value<String?>? conflictJson,
+    Value<String?>? syncError,
     Value<String>? id,
     Value<String>? songId,
     Value<String>? kind,
     Value<String?>? title,
     Value<String?>? localPath,
+    Value<String?>? fileKey,
+    Value<String?>? sha256,
     Value<String?>? remoteUrl,
     Value<String?>? voiceId,
     Value<int?>? sizeBytes,
@@ -4186,11 +5938,19 @@ class SongAttachmentsCompanion extends UpdateCompanion<SongAttachment> {
       dirty: dirty ?? this.dirty,
       dirtyFields: dirtyFields ?? this.dirtyFields,
       deleted: deleted ?? this.deleted,
+      serverId: serverId ?? this.serverId,
+      remoteId: remoteId ?? this.remoteId,
+      revision: revision ?? this.revision,
+      baseJson: baseJson ?? this.baseJson,
+      conflictJson: conflictJson ?? this.conflictJson,
+      syncError: syncError ?? this.syncError,
       id: id ?? this.id,
       songId: songId ?? this.songId,
       kind: kind ?? this.kind,
       title: title ?? this.title,
       localPath: localPath ?? this.localPath,
+      fileKey: fileKey ?? this.fileKey,
+      sha256: sha256 ?? this.sha256,
       remoteUrl: remoteUrl ?? this.remoteUrl,
       voiceId: voiceId ?? this.voiceId,
       sizeBytes: sizeBytes ?? this.sizeBytes,
@@ -4225,6 +5985,24 @@ class SongAttachmentsCompanion extends UpdateCompanion<SongAttachment> {
     if (deleted.present) {
       map['deleted'] = Variable<bool>(deleted.value);
     }
+    if (serverId.present) {
+      map['server_id'] = Variable<String>(serverId.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (baseJson.present) {
+      map['base_json'] = Variable<String>(baseJson.value);
+    }
+    if (conflictJson.present) {
+      map['conflict_json'] = Variable<String>(conflictJson.value);
+    }
+    if (syncError.present) {
+      map['sync_error'] = Variable<String>(syncError.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -4239,6 +6017,12 @@ class SongAttachmentsCompanion extends UpdateCompanion<SongAttachment> {
     }
     if (localPath.present) {
       map['local_path'] = Variable<String>(localPath.value);
+    }
+    if (fileKey.present) {
+      map['file_key'] = Variable<String>(fileKey.value);
+    }
+    if (sha256.present) {
+      map['sha256'] = Variable<String>(sha256.value);
     }
     if (remoteUrl.present) {
       map['remote_url'] = Variable<String>(remoteUrl.value);
@@ -4266,11 +6050,19 @@ class SongAttachmentsCompanion extends UpdateCompanion<SongAttachment> {
           ..write('dirty: $dirty, ')
           ..write('dirtyFields: $dirtyFields, ')
           ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
           ..write('id: $id, ')
           ..write('songId: $songId, ')
           ..write('kind: $kind, ')
           ..write('title: $title, ')
           ..write('localPath: $localPath, ')
+          ..write('fileKey: $fileKey, ')
+          ..write('sha256: $sha256, ')
           ..write('remoteUrl: $remoteUrl, ')
           ..write('voiceId: $voiceId, ')
           ..write('sizeBytes: $sizeBytes, ')
@@ -7221,6 +9013,1087 @@ class SongCommentsCompanion extends UpdateCompanion<SongComment> {
   }
 }
 
+class $SongSharesTable extends SongShares
+    with TableInfo<$SongSharesTable, SongShare> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SongSharesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _originInstanceMeta = const VerificationMeta(
+    'originInstance',
+  );
+  @override
+  late final GeneratedColumn<String> originInstance = GeneratedColumn<String>(
+    'origin_instance',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncedAtMeta = const VerificationMeta(
+    'syncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> syncedAt = GeneratedColumn<DateTime>(
+    'synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
+  @override
+  late final GeneratedColumn<bool> dirty = GeneratedColumn<bool>(
+    'dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _dirtyFieldsMeta = const VerificationMeta(
+    'dirtyFields',
+  );
+  @override
+  late final GeneratedColumn<String> dirtyFields = GeneratedColumn<String>(
+    'dirty_fields',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _serverIdMeta = const VerificationMeta(
+    'serverId',
+  );
+  @override
+  late final GeneratedColumn<String> serverId = GeneratedColumn<String>(
+    'server_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _baseJsonMeta = const VerificationMeta(
+    'baseJson',
+  );
+  @override
+  late final GeneratedColumn<String> baseJson = GeneratedColumn<String>(
+    'base_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conflictJsonMeta = const VerificationMeta(
+    'conflictJson',
+  );
+  @override
+  late final GeneratedColumn<String> conflictJson = GeneratedColumn<String>(
+    'conflict_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncErrorMeta = const VerificationMeta(
+    'syncError',
+  );
+  @override
+  late final GeneratedColumn<String> syncError = GeneratedColumn<String>(
+    'sync_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _organizationIdMeta = const VerificationMeta(
+    'organizationId',
+  );
+  @override
+  late final GeneratedColumn<String> organizationId = GeneratedColumn<String>(
+    'organization_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _songRemoteIdMeta = const VerificationMeta(
+    'songRemoteId',
+  );
+  @override
+  late final GeneratedColumn<String> songRemoteId = GeneratedColumn<String>(
+    'song_remote_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _workspaceIdMeta = const VerificationMeta(
+    'workspaceId',
+  );
+  @override
+  late final GeneratedColumn<String> workspaceId = GeneratedColumn<String>(
+    'workspace_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _allGroupsMeta = const VerificationMeta(
+    'allGroups',
+  );
+  @override
+  late final GeneratedColumn<bool> allGroups = GeneratedColumn<bool>(
+    'all_groups',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("all_groups" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    originInstance,
+    userId,
+    createdAt,
+    updatedAt,
+    syncedAt,
+    dirty,
+    dirtyFields,
+    deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
+    id,
+    organizationId,
+    songRemoteId,
+    workspaceId,
+    allGroups,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'song_shares';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SongShare> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('origin_instance')) {
+      context.handle(
+        _originInstanceMeta,
+        originInstance.isAcceptableOrUnknown(
+          data['origin_instance']!,
+          _originInstanceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('synced_at')) {
+      context.handle(
+        _syncedAtMeta,
+        syncedAt.isAcceptableOrUnknown(data['synced_at']!, _syncedAtMeta),
+      );
+    }
+    if (data.containsKey('dirty')) {
+      context.handle(
+        _dirtyMeta,
+        dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
+      );
+    }
+    if (data.containsKey('dirty_fields')) {
+      context.handle(
+        _dirtyFieldsMeta,
+        dirtyFields.isAcceptableOrUnknown(
+          data['dirty_fields']!,
+          _dirtyFieldsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('server_id')) {
+      context.handle(
+        _serverIdMeta,
+        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
+      );
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    }
+    if (data.containsKey('base_json')) {
+      context.handle(
+        _baseJsonMeta,
+        baseJson.isAcceptableOrUnknown(data['base_json']!, _baseJsonMeta),
+      );
+    }
+    if (data.containsKey('conflict_json')) {
+      context.handle(
+        _conflictJsonMeta,
+        conflictJson.isAcceptableOrUnknown(
+          data['conflict_json']!,
+          _conflictJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_error')) {
+      context.handle(
+        _syncErrorMeta,
+        syncError.isAcceptableOrUnknown(data['sync_error']!, _syncErrorMeta),
+      );
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('organization_id')) {
+      context.handle(
+        _organizationIdMeta,
+        organizationId.isAcceptableOrUnknown(
+          data['organization_id']!,
+          _organizationIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_organizationIdMeta);
+    }
+    if (data.containsKey('song_remote_id')) {
+      context.handle(
+        _songRemoteIdMeta,
+        songRemoteId.isAcceptableOrUnknown(
+          data['song_remote_id']!,
+          _songRemoteIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_songRemoteIdMeta);
+    }
+    if (data.containsKey('workspace_id')) {
+      context.handle(
+        _workspaceIdMeta,
+        workspaceId.isAcceptableOrUnknown(
+          data['workspace_id']!,
+          _workspaceIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('all_groups')) {
+      context.handle(
+        _allGroupsMeta,
+        allGroups.isAcceptableOrUnknown(data['all_groups']!, _allGroupsMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SongShare map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SongShare(
+      originInstance: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origin_instance'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+      syncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}synced_at'],
+      ),
+      dirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dirty'],
+      )!,
+      dirtyFields: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dirty_fields'],
+      ),
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      serverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_id'],
+      ),
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+      baseJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}base_json'],
+      ),
+      conflictJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflict_json'],
+      ),
+      syncError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_error'],
+      ),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      organizationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}organization_id'],
+      )!,
+      songRemoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}song_remote_id'],
+      )!,
+      workspaceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}workspace_id'],
+      ),
+      allGroups: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}all_groups'],
+      )!,
+    );
+  }
+
+  @override
+  $SongSharesTable createAlias(String alias) {
+    return $SongSharesTable(attachedDatabase, alias);
+  }
+}
+
+class SongShare extends DataClass implements Insertable<SongShare> {
+  final String? originInstance;
+  final String? userId;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+  final DateTime? syncedAt;
+  final bool dirty;
+  final String? dirtyFields;
+  final bool deleted;
+  final String? serverId;
+  final String? remoteId;
+  final int revision;
+  final String? baseJson;
+  final String? conflictJson;
+  final String? syncError;
+  final String id;
+  final String organizationId;
+  final String songRemoteId;
+  final String? workspaceId;
+  final bool allGroups;
+  const SongShare({
+    this.originInstance,
+    this.userId,
+    this.createdAt,
+    this.updatedAt,
+    this.syncedAt,
+    required this.dirty,
+    this.dirtyFields,
+    required this.deleted,
+    this.serverId,
+    this.remoteId,
+    required this.revision,
+    this.baseJson,
+    this.conflictJson,
+    this.syncError,
+    required this.id,
+    required this.organizationId,
+    required this.songRemoteId,
+    this.workspaceId,
+    required this.allGroups,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (!nullToAbsent || originInstance != null) {
+      map['origin_instance'] = Variable<String>(originInstance);
+    }
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
+    if (!nullToAbsent || createdAt != null) {
+      map['created_at'] = Variable<DateTime>(createdAt);
+    }
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    if (!nullToAbsent || syncedAt != null) {
+      map['synced_at'] = Variable<DateTime>(syncedAt);
+    }
+    map['dirty'] = Variable<bool>(dirty);
+    if (!nullToAbsent || dirtyFields != null) {
+      map['dirty_fields'] = Variable<String>(dirtyFields);
+    }
+    map['deleted'] = Variable<bool>(deleted);
+    if (!nullToAbsent || serverId != null) {
+      map['server_id'] = Variable<String>(serverId);
+    }
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    map['revision'] = Variable<int>(revision);
+    if (!nullToAbsent || baseJson != null) {
+      map['base_json'] = Variable<String>(baseJson);
+    }
+    if (!nullToAbsent || conflictJson != null) {
+      map['conflict_json'] = Variable<String>(conflictJson);
+    }
+    if (!nullToAbsent || syncError != null) {
+      map['sync_error'] = Variable<String>(syncError);
+    }
+    map['id'] = Variable<String>(id);
+    map['organization_id'] = Variable<String>(organizationId);
+    map['song_remote_id'] = Variable<String>(songRemoteId);
+    if (!nullToAbsent || workspaceId != null) {
+      map['workspace_id'] = Variable<String>(workspaceId);
+    }
+    map['all_groups'] = Variable<bool>(allGroups);
+    return map;
+  }
+
+  SongSharesCompanion toCompanion(bool nullToAbsent) {
+    return SongSharesCompanion(
+      originInstance: originInstance == null && nullToAbsent
+          ? const Value.absent()
+          : Value(originInstance),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      createdAt: createdAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdAt),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      syncedAt: syncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncedAt),
+      dirty: Value(dirty),
+      dirtyFields: dirtyFields == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dirtyFields),
+      deleted: Value(deleted),
+      serverId: serverId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverId),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      revision: Value(revision),
+      baseJson: baseJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseJson),
+      conflictJson: conflictJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conflictJson),
+      syncError: syncError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncError),
+      id: Value(id),
+      organizationId: Value(organizationId),
+      songRemoteId: Value(songRemoteId),
+      workspaceId: workspaceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(workspaceId),
+      allGroups: Value(allGroups),
+    );
+  }
+
+  factory SongShare.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SongShare(
+      originInstance: serializer.fromJson<String?>(json['originInstance']),
+      userId: serializer.fromJson<String?>(json['userId']),
+      createdAt: serializer.fromJson<DateTime?>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      syncedAt: serializer.fromJson<DateTime?>(json['syncedAt']),
+      dirty: serializer.fromJson<bool>(json['dirty']),
+      dirtyFields: serializer.fromJson<String?>(json['dirtyFields']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      serverId: serializer.fromJson<String?>(json['serverId']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      revision: serializer.fromJson<int>(json['revision']),
+      baseJson: serializer.fromJson<String?>(json['baseJson']),
+      conflictJson: serializer.fromJson<String?>(json['conflictJson']),
+      syncError: serializer.fromJson<String?>(json['syncError']),
+      id: serializer.fromJson<String>(json['id']),
+      organizationId: serializer.fromJson<String>(json['organizationId']),
+      songRemoteId: serializer.fromJson<String>(json['songRemoteId']),
+      workspaceId: serializer.fromJson<String?>(json['workspaceId']),
+      allGroups: serializer.fromJson<bool>(json['allGroups']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'originInstance': serializer.toJson<String?>(originInstance),
+      'userId': serializer.toJson<String?>(userId),
+      'createdAt': serializer.toJson<DateTime?>(createdAt),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'syncedAt': serializer.toJson<DateTime?>(syncedAt),
+      'dirty': serializer.toJson<bool>(dirty),
+      'dirtyFields': serializer.toJson<String?>(dirtyFields),
+      'deleted': serializer.toJson<bool>(deleted),
+      'serverId': serializer.toJson<String?>(serverId),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'revision': serializer.toJson<int>(revision),
+      'baseJson': serializer.toJson<String?>(baseJson),
+      'conflictJson': serializer.toJson<String?>(conflictJson),
+      'syncError': serializer.toJson<String?>(syncError),
+      'id': serializer.toJson<String>(id),
+      'organizationId': serializer.toJson<String>(organizationId),
+      'songRemoteId': serializer.toJson<String>(songRemoteId),
+      'workspaceId': serializer.toJson<String?>(workspaceId),
+      'allGroups': serializer.toJson<bool>(allGroups),
+    };
+  }
+
+  SongShare copyWith({
+    Value<String?> originInstance = const Value.absent(),
+    Value<String?> userId = const Value.absent(),
+    Value<DateTime?> createdAt = const Value.absent(),
+    Value<DateTime?> updatedAt = const Value.absent(),
+    Value<DateTime?> syncedAt = const Value.absent(),
+    bool? dirty,
+    Value<String?> dirtyFields = const Value.absent(),
+    bool? deleted,
+    Value<String?> serverId = const Value.absent(),
+    Value<String?> remoteId = const Value.absent(),
+    int? revision,
+    Value<String?> baseJson = const Value.absent(),
+    Value<String?> conflictJson = const Value.absent(),
+    Value<String?> syncError = const Value.absent(),
+    String? id,
+    String? organizationId,
+    String? songRemoteId,
+    Value<String?> workspaceId = const Value.absent(),
+    bool? allGroups,
+  }) => SongShare(
+    originInstance: originInstance.present
+        ? originInstance.value
+        : this.originInstance,
+    userId: userId.present ? userId.value : this.userId,
+    createdAt: createdAt.present ? createdAt.value : this.createdAt,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    syncedAt: syncedAt.present ? syncedAt.value : this.syncedAt,
+    dirty: dirty ?? this.dirty,
+    dirtyFields: dirtyFields.present ? dirtyFields.value : this.dirtyFields,
+    deleted: deleted ?? this.deleted,
+    serverId: serverId.present ? serverId.value : this.serverId,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    revision: revision ?? this.revision,
+    baseJson: baseJson.present ? baseJson.value : this.baseJson,
+    conflictJson: conflictJson.present ? conflictJson.value : this.conflictJson,
+    syncError: syncError.present ? syncError.value : this.syncError,
+    id: id ?? this.id,
+    organizationId: organizationId ?? this.organizationId,
+    songRemoteId: songRemoteId ?? this.songRemoteId,
+    workspaceId: workspaceId.present ? workspaceId.value : this.workspaceId,
+    allGroups: allGroups ?? this.allGroups,
+  );
+  SongShare copyWithCompanion(SongSharesCompanion data) {
+    return SongShare(
+      originInstance: data.originInstance.present
+          ? data.originInstance.value
+          : this.originInstance,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      syncedAt: data.syncedAt.present ? data.syncedAt.value : this.syncedAt,
+      dirty: data.dirty.present ? data.dirty.value : this.dirty,
+      dirtyFields: data.dirtyFields.present
+          ? data.dirtyFields.value
+          : this.dirtyFields,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      serverId: data.serverId.present ? data.serverId.value : this.serverId,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      baseJson: data.baseJson.present ? data.baseJson.value : this.baseJson,
+      conflictJson: data.conflictJson.present
+          ? data.conflictJson.value
+          : this.conflictJson,
+      syncError: data.syncError.present ? data.syncError.value : this.syncError,
+      id: data.id.present ? data.id.value : this.id,
+      organizationId: data.organizationId.present
+          ? data.organizationId.value
+          : this.organizationId,
+      songRemoteId: data.songRemoteId.present
+          ? data.songRemoteId.value
+          : this.songRemoteId,
+      workspaceId: data.workspaceId.present
+          ? data.workspaceId.value
+          : this.workspaceId,
+      allGroups: data.allGroups.present ? data.allGroups.value : this.allGroups,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SongShare(')
+          ..write('originInstance: $originInstance, ')
+          ..write('userId: $userId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncedAt: $syncedAt, ')
+          ..write('dirty: $dirty, ')
+          ..write('dirtyFields: $dirtyFields, ')
+          ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
+          ..write('id: $id, ')
+          ..write('organizationId: $organizationId, ')
+          ..write('songRemoteId: $songRemoteId, ')
+          ..write('workspaceId: $workspaceId, ')
+          ..write('allGroups: $allGroups')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    originInstance,
+    userId,
+    createdAt,
+    updatedAt,
+    syncedAt,
+    dirty,
+    dirtyFields,
+    deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
+    id,
+    organizationId,
+    songRemoteId,
+    workspaceId,
+    allGroups,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SongShare &&
+          other.originInstance == this.originInstance &&
+          other.userId == this.userId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.syncedAt == this.syncedAt &&
+          other.dirty == this.dirty &&
+          other.dirtyFields == this.dirtyFields &&
+          other.deleted == this.deleted &&
+          other.serverId == this.serverId &&
+          other.remoteId == this.remoteId &&
+          other.revision == this.revision &&
+          other.baseJson == this.baseJson &&
+          other.conflictJson == this.conflictJson &&
+          other.syncError == this.syncError &&
+          other.id == this.id &&
+          other.organizationId == this.organizationId &&
+          other.songRemoteId == this.songRemoteId &&
+          other.workspaceId == this.workspaceId &&
+          other.allGroups == this.allGroups);
+}
+
+class SongSharesCompanion extends UpdateCompanion<SongShare> {
+  final Value<String?> originInstance;
+  final Value<String?> userId;
+  final Value<DateTime?> createdAt;
+  final Value<DateTime?> updatedAt;
+  final Value<DateTime?> syncedAt;
+  final Value<bool> dirty;
+  final Value<String?> dirtyFields;
+  final Value<bool> deleted;
+  final Value<String?> serverId;
+  final Value<String?> remoteId;
+  final Value<int> revision;
+  final Value<String?> baseJson;
+  final Value<String?> conflictJson;
+  final Value<String?> syncError;
+  final Value<String> id;
+  final Value<String> organizationId;
+  final Value<String> songRemoteId;
+  final Value<String?> workspaceId;
+  final Value<bool> allGroups;
+  final Value<int> rowid;
+  const SongSharesCompanion({
+    this.originInstance = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.syncedAt = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.dirtyFields = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
+    this.id = const Value.absent(),
+    this.organizationId = const Value.absent(),
+    this.songRemoteId = const Value.absent(),
+    this.workspaceId = const Value.absent(),
+    this.allGroups = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SongSharesCompanion.insert({
+    this.originInstance = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.syncedAt = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.dirtyFields = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
+    required String id,
+    required String organizationId,
+    required String songRemoteId,
+    this.workspaceId = const Value.absent(),
+    this.allGroups = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       organizationId = Value(organizationId),
+       songRemoteId = Value(songRemoteId);
+  static Insertable<SongShare> custom({
+    Expression<String>? originInstance,
+    Expression<String>? userId,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? syncedAt,
+    Expression<bool>? dirty,
+    Expression<String>? dirtyFields,
+    Expression<bool>? deleted,
+    Expression<String>? serverId,
+    Expression<String>? remoteId,
+    Expression<int>? revision,
+    Expression<String>? baseJson,
+    Expression<String>? conflictJson,
+    Expression<String>? syncError,
+    Expression<String>? id,
+    Expression<String>? organizationId,
+    Expression<String>? songRemoteId,
+    Expression<String>? workspaceId,
+    Expression<bool>? allGroups,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (originInstance != null) 'origin_instance': originInstance,
+      if (userId != null) 'user_id': userId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (syncedAt != null) 'synced_at': syncedAt,
+      if (dirty != null) 'dirty': dirty,
+      if (dirtyFields != null) 'dirty_fields': dirtyFields,
+      if (deleted != null) 'deleted': deleted,
+      if (serverId != null) 'server_id': serverId,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (revision != null) 'revision': revision,
+      if (baseJson != null) 'base_json': baseJson,
+      if (conflictJson != null) 'conflict_json': conflictJson,
+      if (syncError != null) 'sync_error': syncError,
+      if (id != null) 'id': id,
+      if (organizationId != null) 'organization_id': organizationId,
+      if (songRemoteId != null) 'song_remote_id': songRemoteId,
+      if (workspaceId != null) 'workspace_id': workspaceId,
+      if (allGroups != null) 'all_groups': allGroups,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SongSharesCompanion copyWith({
+    Value<String?>? originInstance,
+    Value<String?>? userId,
+    Value<DateTime?>? createdAt,
+    Value<DateTime?>? updatedAt,
+    Value<DateTime?>? syncedAt,
+    Value<bool>? dirty,
+    Value<String?>? dirtyFields,
+    Value<bool>? deleted,
+    Value<String?>? serverId,
+    Value<String?>? remoteId,
+    Value<int>? revision,
+    Value<String?>? baseJson,
+    Value<String?>? conflictJson,
+    Value<String?>? syncError,
+    Value<String>? id,
+    Value<String>? organizationId,
+    Value<String>? songRemoteId,
+    Value<String?>? workspaceId,
+    Value<bool>? allGroups,
+    Value<int>? rowid,
+  }) {
+    return SongSharesCompanion(
+      originInstance: originInstance ?? this.originInstance,
+      userId: userId ?? this.userId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      syncedAt: syncedAt ?? this.syncedAt,
+      dirty: dirty ?? this.dirty,
+      dirtyFields: dirtyFields ?? this.dirtyFields,
+      deleted: deleted ?? this.deleted,
+      serverId: serverId ?? this.serverId,
+      remoteId: remoteId ?? this.remoteId,
+      revision: revision ?? this.revision,
+      baseJson: baseJson ?? this.baseJson,
+      conflictJson: conflictJson ?? this.conflictJson,
+      syncError: syncError ?? this.syncError,
+      id: id ?? this.id,
+      organizationId: organizationId ?? this.organizationId,
+      songRemoteId: songRemoteId ?? this.songRemoteId,
+      workspaceId: workspaceId ?? this.workspaceId,
+      allGroups: allGroups ?? this.allGroups,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (originInstance.present) {
+      map['origin_instance'] = Variable<String>(originInstance.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (syncedAt.present) {
+      map['synced_at'] = Variable<DateTime>(syncedAt.value);
+    }
+    if (dirty.present) {
+      map['dirty'] = Variable<bool>(dirty.value);
+    }
+    if (dirtyFields.present) {
+      map['dirty_fields'] = Variable<String>(dirtyFields.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (serverId.present) {
+      map['server_id'] = Variable<String>(serverId.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (baseJson.present) {
+      map['base_json'] = Variable<String>(baseJson.value);
+    }
+    if (conflictJson.present) {
+      map['conflict_json'] = Variable<String>(conflictJson.value);
+    }
+    if (syncError.present) {
+      map['sync_error'] = Variable<String>(syncError.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (organizationId.present) {
+      map['organization_id'] = Variable<String>(organizationId.value);
+    }
+    if (songRemoteId.present) {
+      map['song_remote_id'] = Variable<String>(songRemoteId.value);
+    }
+    if (workspaceId.present) {
+      map['workspace_id'] = Variable<String>(workspaceId.value);
+    }
+    if (allGroups.present) {
+      map['all_groups'] = Variable<bool>(allGroups.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SongSharesCompanion(')
+          ..write('originInstance: $originInstance, ')
+          ..write('userId: $userId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncedAt: $syncedAt, ')
+          ..write('dirty: $dirty, ')
+          ..write('dirtyFields: $dirtyFields, ')
+          ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
+          ..write('id: $id, ')
+          ..write('organizationId: $organizationId, ')
+          ..write('songRemoteId: $songRemoteId, ')
+          ..write('workspaceId: $workspaceId, ')
+          ..write('allGroups: $allGroups, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $TagsTable extends Tags with TableInfo<$TagsTable, Tag> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -8610,6 +11483,1637 @@ class SongTagsCompanion extends UpdateCompanion<SongTag> {
   }
 }
 
+class $ServersTable extends Servers with TableInfo<$ServersTable, Server> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ServersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _urlMeta = const VerificationMeta('url');
+  @override
+  late final GeneratedColumn<String> url = GeneratedColumn<String>(
+    'url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userNameMeta = const VerificationMeta(
+    'userName',
+  );
+  @override
+  late final GeneratedColumn<String> userName = GeneratedColumn<String>(
+    'user_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userEmailMeta = const VerificationMeta(
+    'userEmail',
+  );
+  @override
+  late final GeneratedColumn<String> userEmail = GeneratedColumn<String>(
+    'user_email',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _addedAtMeta = const VerificationMeta(
+    'addedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> addedAt = GeneratedColumn<DateTime>(
+    'added_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastSyncAtMeta = const VerificationMeta(
+    'lastSyncAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncAt = GeneratedColumn<DateTime>(
+    'last_sync_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastErrorMeta = const VerificationMeta(
+    'lastError',
+  );
+  @override
+  late final GeneratedColumn<String> lastError = GeneratedColumn<String>(
+    'last_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cursorsJsonMeta = const VerificationMeta(
+    'cursorsJson',
+  );
+  @override
+  late final GeneratedColumn<String> cursorsJson = GeneratedColumn<String>(
+    'cursors_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    url,
+    name,
+    position,
+    userId,
+    userName,
+    userEmail,
+    addedAt,
+    lastSyncAt,
+    lastError,
+    cursorsJson,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'servers';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Server> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('url')) {
+      context.handle(
+        _urlMeta,
+        url.isAcceptableOrUnknown(data['url']!, _urlMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_urlMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('user_name')) {
+      context.handle(
+        _userNameMeta,
+        userName.isAcceptableOrUnknown(data['user_name']!, _userNameMeta),
+      );
+    }
+    if (data.containsKey('user_email')) {
+      context.handle(
+        _userEmailMeta,
+        userEmail.isAcceptableOrUnknown(data['user_email']!, _userEmailMeta),
+      );
+    }
+    if (data.containsKey('added_at')) {
+      context.handle(
+        _addedAtMeta,
+        addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_addedAtMeta);
+    }
+    if (data.containsKey('last_sync_at')) {
+      context.handle(
+        _lastSyncAtMeta,
+        lastSyncAt.isAcceptableOrUnknown(
+          data['last_sync_at']!,
+          _lastSyncAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_error')) {
+      context.handle(
+        _lastErrorMeta,
+        lastError.isAcceptableOrUnknown(data['last_error']!, _lastErrorMeta),
+      );
+    }
+    if (data.containsKey('cursors_json')) {
+      context.handle(
+        _cursorsJsonMeta,
+        cursorsJson.isAcceptableOrUnknown(
+          data['cursors_json']!,
+          _cursorsJsonMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Server map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Server(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      url: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}url'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
+      userName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_name'],
+      ),
+      userEmail: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_email'],
+      ),
+      addedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}added_at'],
+      )!,
+      lastSyncAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_sync_at'],
+      ),
+      lastError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_error'],
+      ),
+      cursorsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cursors_json'],
+      )!,
+    );
+  }
+
+  @override
+  $ServersTable createAlias(String alias) {
+    return $ServersTable(attachedDatabase, alias);
+  }
+}
+
+class Server extends DataClass implements Insertable<Server> {
+  final String id;
+  final String url;
+  final String name;
+  final int position;
+  final String? userId;
+  final String? userName;
+  final String? userEmail;
+  final DateTime addedAt;
+  final DateTime? lastSyncAt;
+
+  /// Why the last sync failed: offline|signedOut|appOutdated|error; null = ok.
+  final String? lastError;
+
+  /// Per collection the highest revision that was received completely.
+  final String cursorsJson;
+  const Server({
+    required this.id,
+    required this.url,
+    required this.name,
+    required this.position,
+    this.userId,
+    this.userName,
+    this.userEmail,
+    required this.addedAt,
+    this.lastSyncAt,
+    this.lastError,
+    required this.cursorsJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['url'] = Variable<String>(url);
+    map['name'] = Variable<String>(name);
+    map['position'] = Variable<int>(position);
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
+    if (!nullToAbsent || userName != null) {
+      map['user_name'] = Variable<String>(userName);
+    }
+    if (!nullToAbsent || userEmail != null) {
+      map['user_email'] = Variable<String>(userEmail);
+    }
+    map['added_at'] = Variable<DateTime>(addedAt);
+    if (!nullToAbsent || lastSyncAt != null) {
+      map['last_sync_at'] = Variable<DateTime>(lastSyncAt);
+    }
+    if (!nullToAbsent || lastError != null) {
+      map['last_error'] = Variable<String>(lastError);
+    }
+    map['cursors_json'] = Variable<String>(cursorsJson);
+    return map;
+  }
+
+  ServersCompanion toCompanion(bool nullToAbsent) {
+    return ServersCompanion(
+      id: Value(id),
+      url: Value(url),
+      name: Value(name),
+      position: Value(position),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      userName: userName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userName),
+      userEmail: userEmail == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userEmail),
+      addedAt: Value(addedAt),
+      lastSyncAt: lastSyncAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncAt),
+      lastError: lastError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastError),
+      cursorsJson: Value(cursorsJson),
+    );
+  }
+
+  factory Server.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Server(
+      id: serializer.fromJson<String>(json['id']),
+      url: serializer.fromJson<String>(json['url']),
+      name: serializer.fromJson<String>(json['name']),
+      position: serializer.fromJson<int>(json['position']),
+      userId: serializer.fromJson<String?>(json['userId']),
+      userName: serializer.fromJson<String?>(json['userName']),
+      userEmail: serializer.fromJson<String?>(json['userEmail']),
+      addedAt: serializer.fromJson<DateTime>(json['addedAt']),
+      lastSyncAt: serializer.fromJson<DateTime?>(json['lastSyncAt']),
+      lastError: serializer.fromJson<String?>(json['lastError']),
+      cursorsJson: serializer.fromJson<String>(json['cursorsJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'url': serializer.toJson<String>(url),
+      'name': serializer.toJson<String>(name),
+      'position': serializer.toJson<int>(position),
+      'userId': serializer.toJson<String?>(userId),
+      'userName': serializer.toJson<String?>(userName),
+      'userEmail': serializer.toJson<String?>(userEmail),
+      'addedAt': serializer.toJson<DateTime>(addedAt),
+      'lastSyncAt': serializer.toJson<DateTime?>(lastSyncAt),
+      'lastError': serializer.toJson<String?>(lastError),
+      'cursorsJson': serializer.toJson<String>(cursorsJson),
+    };
+  }
+
+  Server copyWith({
+    String? id,
+    String? url,
+    String? name,
+    int? position,
+    Value<String?> userId = const Value.absent(),
+    Value<String?> userName = const Value.absent(),
+    Value<String?> userEmail = const Value.absent(),
+    DateTime? addedAt,
+    Value<DateTime?> lastSyncAt = const Value.absent(),
+    Value<String?> lastError = const Value.absent(),
+    String? cursorsJson,
+  }) => Server(
+    id: id ?? this.id,
+    url: url ?? this.url,
+    name: name ?? this.name,
+    position: position ?? this.position,
+    userId: userId.present ? userId.value : this.userId,
+    userName: userName.present ? userName.value : this.userName,
+    userEmail: userEmail.present ? userEmail.value : this.userEmail,
+    addedAt: addedAt ?? this.addedAt,
+    lastSyncAt: lastSyncAt.present ? lastSyncAt.value : this.lastSyncAt,
+    lastError: lastError.present ? lastError.value : this.lastError,
+    cursorsJson: cursorsJson ?? this.cursorsJson,
+  );
+  Server copyWithCompanion(ServersCompanion data) {
+    return Server(
+      id: data.id.present ? data.id.value : this.id,
+      url: data.url.present ? data.url.value : this.url,
+      name: data.name.present ? data.name.value : this.name,
+      position: data.position.present ? data.position.value : this.position,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      userName: data.userName.present ? data.userName.value : this.userName,
+      userEmail: data.userEmail.present ? data.userEmail.value : this.userEmail,
+      addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
+      lastSyncAt: data.lastSyncAt.present
+          ? data.lastSyncAt.value
+          : this.lastSyncAt,
+      lastError: data.lastError.present ? data.lastError.value : this.lastError,
+      cursorsJson: data.cursorsJson.present
+          ? data.cursorsJson.value
+          : this.cursorsJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Server(')
+          ..write('id: $id, ')
+          ..write('url: $url, ')
+          ..write('name: $name, ')
+          ..write('position: $position, ')
+          ..write('userId: $userId, ')
+          ..write('userName: $userName, ')
+          ..write('userEmail: $userEmail, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('lastSyncAt: $lastSyncAt, ')
+          ..write('lastError: $lastError, ')
+          ..write('cursorsJson: $cursorsJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    url,
+    name,
+    position,
+    userId,
+    userName,
+    userEmail,
+    addedAt,
+    lastSyncAt,
+    lastError,
+    cursorsJson,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Server &&
+          other.id == this.id &&
+          other.url == this.url &&
+          other.name == this.name &&
+          other.position == this.position &&
+          other.userId == this.userId &&
+          other.userName == this.userName &&
+          other.userEmail == this.userEmail &&
+          other.addedAt == this.addedAt &&
+          other.lastSyncAt == this.lastSyncAt &&
+          other.lastError == this.lastError &&
+          other.cursorsJson == this.cursorsJson);
+}
+
+class ServersCompanion extends UpdateCompanion<Server> {
+  final Value<String> id;
+  final Value<String> url;
+  final Value<String> name;
+  final Value<int> position;
+  final Value<String?> userId;
+  final Value<String?> userName;
+  final Value<String?> userEmail;
+  final Value<DateTime> addedAt;
+  final Value<DateTime?> lastSyncAt;
+  final Value<String?> lastError;
+  final Value<String> cursorsJson;
+  final Value<int> rowid;
+  const ServersCompanion({
+    this.id = const Value.absent(),
+    this.url = const Value.absent(),
+    this.name = const Value.absent(),
+    this.position = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.userName = const Value.absent(),
+    this.userEmail = const Value.absent(),
+    this.addedAt = const Value.absent(),
+    this.lastSyncAt = const Value.absent(),
+    this.lastError = const Value.absent(),
+    this.cursorsJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ServersCompanion.insert({
+    required String id,
+    required String url,
+    required String name,
+    this.position = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.userName = const Value.absent(),
+    this.userEmail = const Value.absent(),
+    required DateTime addedAt,
+    this.lastSyncAt = const Value.absent(),
+    this.lastError = const Value.absent(),
+    this.cursorsJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       url = Value(url),
+       name = Value(name),
+       addedAt = Value(addedAt);
+  static Insertable<Server> custom({
+    Expression<String>? id,
+    Expression<String>? url,
+    Expression<String>? name,
+    Expression<int>? position,
+    Expression<String>? userId,
+    Expression<String>? userName,
+    Expression<String>? userEmail,
+    Expression<DateTime>? addedAt,
+    Expression<DateTime>? lastSyncAt,
+    Expression<String>? lastError,
+    Expression<String>? cursorsJson,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (url != null) 'url': url,
+      if (name != null) 'name': name,
+      if (position != null) 'position': position,
+      if (userId != null) 'user_id': userId,
+      if (userName != null) 'user_name': userName,
+      if (userEmail != null) 'user_email': userEmail,
+      if (addedAt != null) 'added_at': addedAt,
+      if (lastSyncAt != null) 'last_sync_at': lastSyncAt,
+      if (lastError != null) 'last_error': lastError,
+      if (cursorsJson != null) 'cursors_json': cursorsJson,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ServersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? url,
+    Value<String>? name,
+    Value<int>? position,
+    Value<String?>? userId,
+    Value<String?>? userName,
+    Value<String?>? userEmail,
+    Value<DateTime>? addedAt,
+    Value<DateTime?>? lastSyncAt,
+    Value<String?>? lastError,
+    Value<String>? cursorsJson,
+    Value<int>? rowid,
+  }) {
+    return ServersCompanion(
+      id: id ?? this.id,
+      url: url ?? this.url,
+      name: name ?? this.name,
+      position: position ?? this.position,
+      userId: userId ?? this.userId,
+      userName: userName ?? this.userName,
+      userEmail: userEmail ?? this.userEmail,
+      addedAt: addedAt ?? this.addedAt,
+      lastSyncAt: lastSyncAt ?? this.lastSyncAt,
+      lastError: lastError ?? this.lastError,
+      cursorsJson: cursorsJson ?? this.cursorsJson,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (url.present) {
+      map['url'] = Variable<String>(url.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (userName.present) {
+      map['user_name'] = Variable<String>(userName.value);
+    }
+    if (userEmail.present) {
+      map['user_email'] = Variable<String>(userEmail.value);
+    }
+    if (addedAt.present) {
+      map['added_at'] = Variable<DateTime>(addedAt.value);
+    }
+    if (lastSyncAt.present) {
+      map['last_sync_at'] = Variable<DateTime>(lastSyncAt.value);
+    }
+    if (lastError.present) {
+      map['last_error'] = Variable<String>(lastError.value);
+    }
+    if (cursorsJson.present) {
+      map['cursors_json'] = Variable<String>(cursorsJson.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ServersCompanion(')
+          ..write('id: $id, ')
+          ..write('url: $url, ')
+          ..write('name: $name, ')
+          ..write('position: $position, ')
+          ..write('userId: $userId, ')
+          ..write('userName: $userName, ')
+          ..write('userEmail: $userEmail, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('lastSyncAt: $lastSyncAt, ')
+          ..write('lastError: $lastError, ')
+          ..write('cursorsJson: $cursorsJson, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $OrganizationsTable extends Organizations
+    with TableInfo<$OrganizationsTable, Organization> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $OrganizationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _originInstanceMeta = const VerificationMeta(
+    'originInstance',
+  );
+  @override
+  late final GeneratedColumn<String> originInstance = GeneratedColumn<String>(
+    'origin_instance',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncedAtMeta = const VerificationMeta(
+    'syncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> syncedAt = GeneratedColumn<DateTime>(
+    'synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
+  @override
+  late final GeneratedColumn<bool> dirty = GeneratedColumn<bool>(
+    'dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _dirtyFieldsMeta = const VerificationMeta(
+    'dirtyFields',
+  );
+  @override
+  late final GeneratedColumn<String> dirtyFields = GeneratedColumn<String>(
+    'dirty_fields',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _serverIdMeta = const VerificationMeta(
+    'serverId',
+  );
+  @override
+  late final GeneratedColumn<String> serverId = GeneratedColumn<String>(
+    'server_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _baseJsonMeta = const VerificationMeta(
+    'baseJson',
+  );
+  @override
+  late final GeneratedColumn<String> baseJson = GeneratedColumn<String>(
+    'base_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conflictJsonMeta = const VerificationMeta(
+    'conflictJson',
+  );
+  @override
+  late final GeneratedColumn<String> conflictJson = GeneratedColumn<String>(
+    'conflict_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncErrorMeta = const VerificationMeta(
+    'syncError',
+  );
+  @override
+  late final GeneratedColumn<String> syncError = GeneratedColumn<String>(
+    'sync_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _myRoleMeta = const VerificationMeta('myRole');
+  @override
+  late final GeneratedColumn<String> myRole = GeneratedColumn<String>(
+    'my_role',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    originInstance,
+    userId,
+    createdAt,
+    updatedAt,
+    syncedAt,
+    dirty,
+    dirtyFields,
+    deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
+    id,
+    name,
+    myRole,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'organizations';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Organization> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('origin_instance')) {
+      context.handle(
+        _originInstanceMeta,
+        originInstance.isAcceptableOrUnknown(
+          data['origin_instance']!,
+          _originInstanceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('synced_at')) {
+      context.handle(
+        _syncedAtMeta,
+        syncedAt.isAcceptableOrUnknown(data['synced_at']!, _syncedAtMeta),
+      );
+    }
+    if (data.containsKey('dirty')) {
+      context.handle(
+        _dirtyMeta,
+        dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
+      );
+    }
+    if (data.containsKey('dirty_fields')) {
+      context.handle(
+        _dirtyFieldsMeta,
+        dirtyFields.isAcceptableOrUnknown(
+          data['dirty_fields']!,
+          _dirtyFieldsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('server_id')) {
+      context.handle(
+        _serverIdMeta,
+        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
+      );
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    }
+    if (data.containsKey('base_json')) {
+      context.handle(
+        _baseJsonMeta,
+        baseJson.isAcceptableOrUnknown(data['base_json']!, _baseJsonMeta),
+      );
+    }
+    if (data.containsKey('conflict_json')) {
+      context.handle(
+        _conflictJsonMeta,
+        conflictJson.isAcceptableOrUnknown(
+          data['conflict_json']!,
+          _conflictJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_error')) {
+      context.handle(
+        _syncErrorMeta,
+        syncError.isAcceptableOrUnknown(data['sync_error']!, _syncErrorMeta),
+      );
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('my_role')) {
+      context.handle(
+        _myRoleMeta,
+        myRole.isAcceptableOrUnknown(data['my_role']!, _myRoleMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Organization map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Organization(
+      originInstance: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origin_instance'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+      syncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}synced_at'],
+      ),
+      dirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dirty'],
+      )!,
+      dirtyFields: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dirty_fields'],
+      ),
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      serverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_id'],
+      ),
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+      baseJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}base_json'],
+      ),
+      conflictJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflict_json'],
+      ),
+      syncError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_error'],
+      ),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      myRole: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}my_role'],
+      ),
+    );
+  }
+
+  @override
+  $OrganizationsTable createAlias(String alias) {
+    return $OrganizationsTable(attachedDatabase, alias);
+  }
+}
+
+class Organization extends DataClass implements Insertable<Organization> {
+  final String? originInstance;
+  final String? userId;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+  final DateTime? syncedAt;
+  final bool dirty;
+  final String? dirtyFields;
+  final bool deleted;
+  final String? serverId;
+  final String? remoteId;
+  final int revision;
+  final String? baseJson;
+  final String? conflictJson;
+  final String? syncError;
+  final String id;
+  final String name;
+
+  /// The own role: admin|librarian|member.
+  final String? myRole;
+  const Organization({
+    this.originInstance,
+    this.userId,
+    this.createdAt,
+    this.updatedAt,
+    this.syncedAt,
+    required this.dirty,
+    this.dirtyFields,
+    required this.deleted,
+    this.serverId,
+    this.remoteId,
+    required this.revision,
+    this.baseJson,
+    this.conflictJson,
+    this.syncError,
+    required this.id,
+    required this.name,
+    this.myRole,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (!nullToAbsent || originInstance != null) {
+      map['origin_instance'] = Variable<String>(originInstance);
+    }
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
+    if (!nullToAbsent || createdAt != null) {
+      map['created_at'] = Variable<DateTime>(createdAt);
+    }
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    if (!nullToAbsent || syncedAt != null) {
+      map['synced_at'] = Variable<DateTime>(syncedAt);
+    }
+    map['dirty'] = Variable<bool>(dirty);
+    if (!nullToAbsent || dirtyFields != null) {
+      map['dirty_fields'] = Variable<String>(dirtyFields);
+    }
+    map['deleted'] = Variable<bool>(deleted);
+    if (!nullToAbsent || serverId != null) {
+      map['server_id'] = Variable<String>(serverId);
+    }
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    map['revision'] = Variable<int>(revision);
+    if (!nullToAbsent || baseJson != null) {
+      map['base_json'] = Variable<String>(baseJson);
+    }
+    if (!nullToAbsent || conflictJson != null) {
+      map['conflict_json'] = Variable<String>(conflictJson);
+    }
+    if (!nullToAbsent || syncError != null) {
+      map['sync_error'] = Variable<String>(syncError);
+    }
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || myRole != null) {
+      map['my_role'] = Variable<String>(myRole);
+    }
+    return map;
+  }
+
+  OrganizationsCompanion toCompanion(bool nullToAbsent) {
+    return OrganizationsCompanion(
+      originInstance: originInstance == null && nullToAbsent
+          ? const Value.absent()
+          : Value(originInstance),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      createdAt: createdAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdAt),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      syncedAt: syncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncedAt),
+      dirty: Value(dirty),
+      dirtyFields: dirtyFields == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dirtyFields),
+      deleted: Value(deleted),
+      serverId: serverId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverId),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      revision: Value(revision),
+      baseJson: baseJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseJson),
+      conflictJson: conflictJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conflictJson),
+      syncError: syncError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncError),
+      id: Value(id),
+      name: Value(name),
+      myRole: myRole == null && nullToAbsent
+          ? const Value.absent()
+          : Value(myRole),
+    );
+  }
+
+  factory Organization.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Organization(
+      originInstance: serializer.fromJson<String?>(json['originInstance']),
+      userId: serializer.fromJson<String?>(json['userId']),
+      createdAt: serializer.fromJson<DateTime?>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      syncedAt: serializer.fromJson<DateTime?>(json['syncedAt']),
+      dirty: serializer.fromJson<bool>(json['dirty']),
+      dirtyFields: serializer.fromJson<String?>(json['dirtyFields']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      serverId: serializer.fromJson<String?>(json['serverId']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      revision: serializer.fromJson<int>(json['revision']),
+      baseJson: serializer.fromJson<String?>(json['baseJson']),
+      conflictJson: serializer.fromJson<String?>(json['conflictJson']),
+      syncError: serializer.fromJson<String?>(json['syncError']),
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      myRole: serializer.fromJson<String?>(json['myRole']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'originInstance': serializer.toJson<String?>(originInstance),
+      'userId': serializer.toJson<String?>(userId),
+      'createdAt': serializer.toJson<DateTime?>(createdAt),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'syncedAt': serializer.toJson<DateTime?>(syncedAt),
+      'dirty': serializer.toJson<bool>(dirty),
+      'dirtyFields': serializer.toJson<String?>(dirtyFields),
+      'deleted': serializer.toJson<bool>(deleted),
+      'serverId': serializer.toJson<String?>(serverId),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'revision': serializer.toJson<int>(revision),
+      'baseJson': serializer.toJson<String?>(baseJson),
+      'conflictJson': serializer.toJson<String?>(conflictJson),
+      'syncError': serializer.toJson<String?>(syncError),
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'myRole': serializer.toJson<String?>(myRole),
+    };
+  }
+
+  Organization copyWith({
+    Value<String?> originInstance = const Value.absent(),
+    Value<String?> userId = const Value.absent(),
+    Value<DateTime?> createdAt = const Value.absent(),
+    Value<DateTime?> updatedAt = const Value.absent(),
+    Value<DateTime?> syncedAt = const Value.absent(),
+    bool? dirty,
+    Value<String?> dirtyFields = const Value.absent(),
+    bool? deleted,
+    Value<String?> serverId = const Value.absent(),
+    Value<String?> remoteId = const Value.absent(),
+    int? revision,
+    Value<String?> baseJson = const Value.absent(),
+    Value<String?> conflictJson = const Value.absent(),
+    Value<String?> syncError = const Value.absent(),
+    String? id,
+    String? name,
+    Value<String?> myRole = const Value.absent(),
+  }) => Organization(
+    originInstance: originInstance.present
+        ? originInstance.value
+        : this.originInstance,
+    userId: userId.present ? userId.value : this.userId,
+    createdAt: createdAt.present ? createdAt.value : this.createdAt,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    syncedAt: syncedAt.present ? syncedAt.value : this.syncedAt,
+    dirty: dirty ?? this.dirty,
+    dirtyFields: dirtyFields.present ? dirtyFields.value : this.dirtyFields,
+    deleted: deleted ?? this.deleted,
+    serverId: serverId.present ? serverId.value : this.serverId,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    revision: revision ?? this.revision,
+    baseJson: baseJson.present ? baseJson.value : this.baseJson,
+    conflictJson: conflictJson.present ? conflictJson.value : this.conflictJson,
+    syncError: syncError.present ? syncError.value : this.syncError,
+    id: id ?? this.id,
+    name: name ?? this.name,
+    myRole: myRole.present ? myRole.value : this.myRole,
+  );
+  Organization copyWithCompanion(OrganizationsCompanion data) {
+    return Organization(
+      originInstance: data.originInstance.present
+          ? data.originInstance.value
+          : this.originInstance,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      syncedAt: data.syncedAt.present ? data.syncedAt.value : this.syncedAt,
+      dirty: data.dirty.present ? data.dirty.value : this.dirty,
+      dirtyFields: data.dirtyFields.present
+          ? data.dirtyFields.value
+          : this.dirtyFields,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      serverId: data.serverId.present ? data.serverId.value : this.serverId,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      baseJson: data.baseJson.present ? data.baseJson.value : this.baseJson,
+      conflictJson: data.conflictJson.present
+          ? data.conflictJson.value
+          : this.conflictJson,
+      syncError: data.syncError.present ? data.syncError.value : this.syncError,
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      myRole: data.myRole.present ? data.myRole.value : this.myRole,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Organization(')
+          ..write('originInstance: $originInstance, ')
+          ..write('userId: $userId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncedAt: $syncedAt, ')
+          ..write('dirty: $dirty, ')
+          ..write('dirtyFields: $dirtyFields, ')
+          ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('myRole: $myRole')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    originInstance,
+    userId,
+    createdAt,
+    updatedAt,
+    syncedAt,
+    dirty,
+    dirtyFields,
+    deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
+    id,
+    name,
+    myRole,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Organization &&
+          other.originInstance == this.originInstance &&
+          other.userId == this.userId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.syncedAt == this.syncedAt &&
+          other.dirty == this.dirty &&
+          other.dirtyFields == this.dirtyFields &&
+          other.deleted == this.deleted &&
+          other.serverId == this.serverId &&
+          other.remoteId == this.remoteId &&
+          other.revision == this.revision &&
+          other.baseJson == this.baseJson &&
+          other.conflictJson == this.conflictJson &&
+          other.syncError == this.syncError &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.myRole == this.myRole);
+}
+
+class OrganizationsCompanion extends UpdateCompanion<Organization> {
+  final Value<String?> originInstance;
+  final Value<String?> userId;
+  final Value<DateTime?> createdAt;
+  final Value<DateTime?> updatedAt;
+  final Value<DateTime?> syncedAt;
+  final Value<bool> dirty;
+  final Value<String?> dirtyFields;
+  final Value<bool> deleted;
+  final Value<String?> serverId;
+  final Value<String?> remoteId;
+  final Value<int> revision;
+  final Value<String?> baseJson;
+  final Value<String?> conflictJson;
+  final Value<String?> syncError;
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String?> myRole;
+  final Value<int> rowid;
+  const OrganizationsCompanion({
+    this.originInstance = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.syncedAt = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.dirtyFields = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.myRole = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  OrganizationsCompanion.insert({
+    this.originInstance = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.syncedAt = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.dirtyFields = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
+    required String id,
+    required String name,
+    this.myRole = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name);
+  static Insertable<Organization> custom({
+    Expression<String>? originInstance,
+    Expression<String>? userId,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? syncedAt,
+    Expression<bool>? dirty,
+    Expression<String>? dirtyFields,
+    Expression<bool>? deleted,
+    Expression<String>? serverId,
+    Expression<String>? remoteId,
+    Expression<int>? revision,
+    Expression<String>? baseJson,
+    Expression<String>? conflictJson,
+    Expression<String>? syncError,
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? myRole,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (originInstance != null) 'origin_instance': originInstance,
+      if (userId != null) 'user_id': userId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (syncedAt != null) 'synced_at': syncedAt,
+      if (dirty != null) 'dirty': dirty,
+      if (dirtyFields != null) 'dirty_fields': dirtyFields,
+      if (deleted != null) 'deleted': deleted,
+      if (serverId != null) 'server_id': serverId,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (revision != null) 'revision': revision,
+      if (baseJson != null) 'base_json': baseJson,
+      if (conflictJson != null) 'conflict_json': conflictJson,
+      if (syncError != null) 'sync_error': syncError,
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (myRole != null) 'my_role': myRole,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  OrganizationsCompanion copyWith({
+    Value<String?>? originInstance,
+    Value<String?>? userId,
+    Value<DateTime?>? createdAt,
+    Value<DateTime?>? updatedAt,
+    Value<DateTime?>? syncedAt,
+    Value<bool>? dirty,
+    Value<String?>? dirtyFields,
+    Value<bool>? deleted,
+    Value<String?>? serverId,
+    Value<String?>? remoteId,
+    Value<int>? revision,
+    Value<String?>? baseJson,
+    Value<String?>? conflictJson,
+    Value<String?>? syncError,
+    Value<String>? id,
+    Value<String>? name,
+    Value<String?>? myRole,
+    Value<int>? rowid,
+  }) {
+    return OrganizationsCompanion(
+      originInstance: originInstance ?? this.originInstance,
+      userId: userId ?? this.userId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      syncedAt: syncedAt ?? this.syncedAt,
+      dirty: dirty ?? this.dirty,
+      dirtyFields: dirtyFields ?? this.dirtyFields,
+      deleted: deleted ?? this.deleted,
+      serverId: serverId ?? this.serverId,
+      remoteId: remoteId ?? this.remoteId,
+      revision: revision ?? this.revision,
+      baseJson: baseJson ?? this.baseJson,
+      conflictJson: conflictJson ?? this.conflictJson,
+      syncError: syncError ?? this.syncError,
+      id: id ?? this.id,
+      name: name ?? this.name,
+      myRole: myRole ?? this.myRole,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (originInstance.present) {
+      map['origin_instance'] = Variable<String>(originInstance.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (syncedAt.present) {
+      map['synced_at'] = Variable<DateTime>(syncedAt.value);
+    }
+    if (dirty.present) {
+      map['dirty'] = Variable<bool>(dirty.value);
+    }
+    if (dirtyFields.present) {
+      map['dirty_fields'] = Variable<String>(dirtyFields.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (serverId.present) {
+      map['server_id'] = Variable<String>(serverId.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (baseJson.present) {
+      map['base_json'] = Variable<String>(baseJson.value);
+    }
+    if (conflictJson.present) {
+      map['conflict_json'] = Variable<String>(conflictJson.value);
+    }
+    if (syncError.present) {
+      map['sync_error'] = Variable<String>(syncError.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (myRole.present) {
+      map['my_role'] = Variable<String>(myRole.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OrganizationsCompanion(')
+          ..write('originInstance: $originInstance, ')
+          ..write('userId: $userId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncedAt: $syncedAt, ')
+          ..write('dirty: $dirty, ')
+          ..write('dirtyFields: $dirtyFields, ')
+          ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('myRole: $myRole, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $WorkspacesTable extends Workspaces
     with TableInfo<$WorkspacesTable, Workspace> {
   @override
@@ -8708,6 +13212,73 @@ class $WorkspacesTable extends Workspaces
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _serverIdMeta = const VerificationMeta(
+    'serverId',
+  );
+  @override
+  late final GeneratedColumn<String> serverId = GeneratedColumn<String>(
+    'server_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _baseJsonMeta = const VerificationMeta(
+    'baseJson',
+  );
+  @override
+  late final GeneratedColumn<String> baseJson = GeneratedColumn<String>(
+    'base_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conflictJsonMeta = const VerificationMeta(
+    'conflictJson',
+  );
+  @override
+  late final GeneratedColumn<String> conflictJson = GeneratedColumn<String>(
+    'conflict_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncErrorMeta = const VerificationMeta(
+    'syncError',
+  );
+  @override
+  late final GeneratedColumn<String> syncError = GeneratedColumn<String>(
+    'sync_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -8776,6 +13347,37 @@ class $WorkspacesTable extends Workspaces
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _organizationIdMeta = const VerificationMeta(
+    'organizationId',
+  );
+  @override
+  late final GeneratedColumn<String> organizationId = GeneratedColumn<String>(
+    'organization_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionPolicyMeta = const VerificationMeta(
+    'versionPolicy',
+  );
+  @override
+  late final GeneratedColumn<String> versionPolicy = GeneratedColumn<String>(
+    'version_policy',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _myRoleMeta = const VerificationMeta('myRole');
+  @override
+  late final GeneratedColumn<String> myRole = GeneratedColumn<String>(
+    'my_role',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     originInstance,
@@ -8786,6 +13388,12 @@ class $WorkspacesTable extends Workspaces
     dirty,
     dirtyFields,
     deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
     id,
     name,
     kind,
@@ -8793,6 +13401,9 @@ class $WorkspacesTable extends Workspaces
     color,
     emoji,
     joinToken,
+    organizationId,
+    versionPolicy,
+    myRole,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -8860,6 +13471,45 @@ class $WorkspacesTable extends Workspaces
         deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
       );
     }
+    if (data.containsKey('server_id')) {
+      context.handle(
+        _serverIdMeta,
+        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
+      );
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    }
+    if (data.containsKey('base_json')) {
+      context.handle(
+        _baseJsonMeta,
+        baseJson.isAcceptableOrUnknown(data['base_json']!, _baseJsonMeta),
+      );
+    }
+    if (data.containsKey('conflict_json')) {
+      context.handle(
+        _conflictJsonMeta,
+        conflictJson.isAcceptableOrUnknown(
+          data['conflict_json']!,
+          _conflictJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_error')) {
+      context.handle(
+        _syncErrorMeta,
+        syncError.isAcceptableOrUnknown(data['sync_error']!, _syncErrorMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -8906,6 +13556,30 @@ class $WorkspacesTable extends Workspaces
         joinToken.isAcceptableOrUnknown(data['join_token']!, _joinTokenMeta),
       );
     }
+    if (data.containsKey('organization_id')) {
+      context.handle(
+        _organizationIdMeta,
+        organizationId.isAcceptableOrUnknown(
+          data['organization_id']!,
+          _organizationIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('version_policy')) {
+      context.handle(
+        _versionPolicyMeta,
+        versionPolicy.isAcceptableOrUnknown(
+          data['version_policy']!,
+          _versionPolicyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('my_role')) {
+      context.handle(
+        _myRoleMeta,
+        myRole.isAcceptableOrUnknown(data['my_role']!, _myRoleMeta),
+      );
+    }
     return context;
   }
 
@@ -8947,6 +13621,30 @@ class $WorkspacesTable extends Workspaces
         DriftSqlType.bool,
         data['${effectivePrefix}deleted'],
       )!,
+      serverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_id'],
+      ),
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+      baseJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}base_json'],
+      ),
+      conflictJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflict_json'],
+      ),
+      syncError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_error'],
+      ),
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -8975,6 +13673,18 @@ class $WorkspacesTable extends Workspaces
         DriftSqlType.string,
         data['${effectivePrefix}join_token'],
       ),
+      organizationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}organization_id'],
+      ),
+      versionPolicy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}version_policy'],
+      ),
+      myRole: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}my_role'],
+      ),
     );
   }
 
@@ -8993,6 +13703,12 @@ class Workspace extends DataClass implements Insertable<Workspace> {
   final bool dirty;
   final String? dirtyFields;
   final bool deleted;
+  final String? serverId;
+  final String? remoteId;
+  final int revision;
+  final String? baseJson;
+  final String? conflictJson;
+  final String? syncError;
   final String id;
   final String name;
   final String kind;
@@ -9000,6 +13716,13 @@ class Workspace extends DataClass implements Insertable<Workspace> {
   final String? color;
   final String? emoji;
   final String? joinToken;
+  final String? organizationId;
+
+  /// Edit policy of new versions: leaders|all; null = by [kind].
+  final String? versionPolicy;
+
+  /// The own role: admin (leader)|planner|member; null = not a member.
+  final String? myRole;
   const Workspace({
     this.originInstance,
     this.userId,
@@ -9009,6 +13732,12 @@ class Workspace extends DataClass implements Insertable<Workspace> {
     required this.dirty,
     this.dirtyFields,
     required this.deleted,
+    this.serverId,
+    this.remoteId,
+    required this.revision,
+    this.baseJson,
+    this.conflictJson,
+    this.syncError,
     required this.id,
     required this.name,
     required this.kind,
@@ -9016,6 +13745,9 @@ class Workspace extends DataClass implements Insertable<Workspace> {
     this.color,
     this.emoji,
     this.joinToken,
+    this.organizationId,
+    this.versionPolicy,
+    this.myRole,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -9040,6 +13772,22 @@ class Workspace extends DataClass implements Insertable<Workspace> {
       map['dirty_fields'] = Variable<String>(dirtyFields);
     }
     map['deleted'] = Variable<bool>(deleted);
+    if (!nullToAbsent || serverId != null) {
+      map['server_id'] = Variable<String>(serverId);
+    }
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    map['revision'] = Variable<int>(revision);
+    if (!nullToAbsent || baseJson != null) {
+      map['base_json'] = Variable<String>(baseJson);
+    }
+    if (!nullToAbsent || conflictJson != null) {
+      map['conflict_json'] = Variable<String>(conflictJson);
+    }
+    if (!nullToAbsent || syncError != null) {
+      map['sync_error'] = Variable<String>(syncError);
+    }
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
     map['kind'] = Variable<String>(kind);
@@ -9054,6 +13802,15 @@ class Workspace extends DataClass implements Insertable<Workspace> {
     }
     if (!nullToAbsent || joinToken != null) {
       map['join_token'] = Variable<String>(joinToken);
+    }
+    if (!nullToAbsent || organizationId != null) {
+      map['organization_id'] = Variable<String>(organizationId);
+    }
+    if (!nullToAbsent || versionPolicy != null) {
+      map['version_policy'] = Variable<String>(versionPolicy);
+    }
+    if (!nullToAbsent || myRole != null) {
+      map['my_role'] = Variable<String>(myRole);
     }
     return map;
   }
@@ -9080,6 +13837,22 @@ class Workspace extends DataClass implements Insertable<Workspace> {
           ? const Value.absent()
           : Value(dirtyFields),
       deleted: Value(deleted),
+      serverId: serverId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverId),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      revision: Value(revision),
+      baseJson: baseJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseJson),
+      conflictJson: conflictJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conflictJson),
+      syncError: syncError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncError),
       id: Value(id),
       name: Value(name),
       kind: Value(kind),
@@ -9095,6 +13868,15 @@ class Workspace extends DataClass implements Insertable<Workspace> {
       joinToken: joinToken == null && nullToAbsent
           ? const Value.absent()
           : Value(joinToken),
+      organizationId: organizationId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(organizationId),
+      versionPolicy: versionPolicy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(versionPolicy),
+      myRole: myRole == null && nullToAbsent
+          ? const Value.absent()
+          : Value(myRole),
     );
   }
 
@@ -9112,6 +13894,12 @@ class Workspace extends DataClass implements Insertable<Workspace> {
       dirty: serializer.fromJson<bool>(json['dirty']),
       dirtyFields: serializer.fromJson<String?>(json['dirtyFields']),
       deleted: serializer.fromJson<bool>(json['deleted']),
+      serverId: serializer.fromJson<String?>(json['serverId']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      revision: serializer.fromJson<int>(json['revision']),
+      baseJson: serializer.fromJson<String?>(json['baseJson']),
+      conflictJson: serializer.fromJson<String?>(json['conflictJson']),
+      syncError: serializer.fromJson<String?>(json['syncError']),
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       kind: serializer.fromJson<String>(json['kind']),
@@ -9119,6 +13907,9 @@ class Workspace extends DataClass implements Insertable<Workspace> {
       color: serializer.fromJson<String?>(json['color']),
       emoji: serializer.fromJson<String?>(json['emoji']),
       joinToken: serializer.fromJson<String?>(json['joinToken']),
+      organizationId: serializer.fromJson<String?>(json['organizationId']),
+      versionPolicy: serializer.fromJson<String?>(json['versionPolicy']),
+      myRole: serializer.fromJson<String?>(json['myRole']),
     );
   }
   @override
@@ -9133,6 +13924,12 @@ class Workspace extends DataClass implements Insertable<Workspace> {
       'dirty': serializer.toJson<bool>(dirty),
       'dirtyFields': serializer.toJson<String?>(dirtyFields),
       'deleted': serializer.toJson<bool>(deleted),
+      'serverId': serializer.toJson<String?>(serverId),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'revision': serializer.toJson<int>(revision),
+      'baseJson': serializer.toJson<String?>(baseJson),
+      'conflictJson': serializer.toJson<String?>(conflictJson),
+      'syncError': serializer.toJson<String?>(syncError),
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
       'kind': serializer.toJson<String>(kind),
@@ -9140,6 +13937,9 @@ class Workspace extends DataClass implements Insertable<Workspace> {
       'color': serializer.toJson<String?>(color),
       'emoji': serializer.toJson<String?>(emoji),
       'joinToken': serializer.toJson<String?>(joinToken),
+      'organizationId': serializer.toJson<String?>(organizationId),
+      'versionPolicy': serializer.toJson<String?>(versionPolicy),
+      'myRole': serializer.toJson<String?>(myRole),
     };
   }
 
@@ -9152,6 +13952,12 @@ class Workspace extends DataClass implements Insertable<Workspace> {
     bool? dirty,
     Value<String?> dirtyFields = const Value.absent(),
     bool? deleted,
+    Value<String?> serverId = const Value.absent(),
+    Value<String?> remoteId = const Value.absent(),
+    int? revision,
+    Value<String?> baseJson = const Value.absent(),
+    Value<String?> conflictJson = const Value.absent(),
+    Value<String?> syncError = const Value.absent(),
     String? id,
     String? name,
     String? kind,
@@ -9159,6 +13965,9 @@ class Workspace extends DataClass implements Insertable<Workspace> {
     Value<String?> color = const Value.absent(),
     Value<String?> emoji = const Value.absent(),
     Value<String?> joinToken = const Value.absent(),
+    Value<String?> organizationId = const Value.absent(),
+    Value<String?> versionPolicy = const Value.absent(),
+    Value<String?> myRole = const Value.absent(),
   }) => Workspace(
     originInstance: originInstance.present
         ? originInstance.value
@@ -9170,6 +13979,12 @@ class Workspace extends DataClass implements Insertable<Workspace> {
     dirty: dirty ?? this.dirty,
     dirtyFields: dirtyFields.present ? dirtyFields.value : this.dirtyFields,
     deleted: deleted ?? this.deleted,
+    serverId: serverId.present ? serverId.value : this.serverId,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    revision: revision ?? this.revision,
+    baseJson: baseJson.present ? baseJson.value : this.baseJson,
+    conflictJson: conflictJson.present ? conflictJson.value : this.conflictJson,
+    syncError: syncError.present ? syncError.value : this.syncError,
     id: id ?? this.id,
     name: name ?? this.name,
     kind: kind ?? this.kind,
@@ -9177,6 +13992,13 @@ class Workspace extends DataClass implements Insertable<Workspace> {
     color: color.present ? color.value : this.color,
     emoji: emoji.present ? emoji.value : this.emoji,
     joinToken: joinToken.present ? joinToken.value : this.joinToken,
+    organizationId: organizationId.present
+        ? organizationId.value
+        : this.organizationId,
+    versionPolicy: versionPolicy.present
+        ? versionPolicy.value
+        : this.versionPolicy,
+    myRole: myRole.present ? myRole.value : this.myRole,
   );
   Workspace copyWithCompanion(WorkspacesCompanion data) {
     return Workspace(
@@ -9192,6 +14014,14 @@ class Workspace extends DataClass implements Insertable<Workspace> {
           ? data.dirtyFields.value
           : this.dirtyFields,
       deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      serverId: data.serverId.present ? data.serverId.value : this.serverId,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      baseJson: data.baseJson.present ? data.baseJson.value : this.baseJson,
+      conflictJson: data.conflictJson.present
+          ? data.conflictJson.value
+          : this.conflictJson,
+      syncError: data.syncError.present ? data.syncError.value : this.syncError,
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       kind: data.kind.present ? data.kind.value : this.kind,
@@ -9201,6 +14031,13 @@ class Workspace extends DataClass implements Insertable<Workspace> {
       color: data.color.present ? data.color.value : this.color,
       emoji: data.emoji.present ? data.emoji.value : this.emoji,
       joinToken: data.joinToken.present ? data.joinToken.value : this.joinToken,
+      organizationId: data.organizationId.present
+          ? data.organizationId.value
+          : this.organizationId,
+      versionPolicy: data.versionPolicy.present
+          ? data.versionPolicy.value
+          : this.versionPolicy,
+      myRole: data.myRole.present ? data.myRole.value : this.myRole,
     );
   }
 
@@ -9215,19 +14052,28 @@ class Workspace extends DataClass implements Insertable<Workspace> {
           ..write('dirty: $dirty, ')
           ..write('dirtyFields: $dirtyFields, ')
           ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('kind: $kind, ')
           ..write('description: $description, ')
           ..write('color: $color, ')
           ..write('emoji: $emoji, ')
-          ..write('joinToken: $joinToken')
+          ..write('joinToken: $joinToken, ')
+          ..write('organizationId: $organizationId, ')
+          ..write('versionPolicy: $versionPolicy, ')
+          ..write('myRole: $myRole')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     originInstance,
     userId,
     createdAt,
@@ -9236,6 +14082,12 @@ class Workspace extends DataClass implements Insertable<Workspace> {
     dirty,
     dirtyFields,
     deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
     id,
     name,
     kind,
@@ -9243,7 +14095,10 @@ class Workspace extends DataClass implements Insertable<Workspace> {
     color,
     emoji,
     joinToken,
-  );
+    organizationId,
+    versionPolicy,
+    myRole,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -9256,13 +14111,22 @@ class Workspace extends DataClass implements Insertable<Workspace> {
           other.dirty == this.dirty &&
           other.dirtyFields == this.dirtyFields &&
           other.deleted == this.deleted &&
+          other.serverId == this.serverId &&
+          other.remoteId == this.remoteId &&
+          other.revision == this.revision &&
+          other.baseJson == this.baseJson &&
+          other.conflictJson == this.conflictJson &&
+          other.syncError == this.syncError &&
           other.id == this.id &&
           other.name == this.name &&
           other.kind == this.kind &&
           other.description == this.description &&
           other.color == this.color &&
           other.emoji == this.emoji &&
-          other.joinToken == this.joinToken);
+          other.joinToken == this.joinToken &&
+          other.organizationId == this.organizationId &&
+          other.versionPolicy == this.versionPolicy &&
+          other.myRole == this.myRole);
 }
 
 class WorkspacesCompanion extends UpdateCompanion<Workspace> {
@@ -9274,6 +14138,12 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
   final Value<bool> dirty;
   final Value<String?> dirtyFields;
   final Value<bool> deleted;
+  final Value<String?> serverId;
+  final Value<String?> remoteId;
+  final Value<int> revision;
+  final Value<String?> baseJson;
+  final Value<String?> conflictJson;
+  final Value<String?> syncError;
   final Value<String> id;
   final Value<String> name;
   final Value<String> kind;
@@ -9281,6 +14151,9 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
   final Value<String?> color;
   final Value<String?> emoji;
   final Value<String?> joinToken;
+  final Value<String?> organizationId;
+  final Value<String?> versionPolicy;
+  final Value<String?> myRole;
   final Value<int> rowid;
   const WorkspacesCompanion({
     this.originInstance = const Value.absent(),
@@ -9291,6 +14164,12 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
     this.dirty = const Value.absent(),
     this.dirtyFields = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.kind = const Value.absent(),
@@ -9298,6 +14177,9 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
     this.color = const Value.absent(),
     this.emoji = const Value.absent(),
     this.joinToken = const Value.absent(),
+    this.organizationId = const Value.absent(),
+    this.versionPolicy = const Value.absent(),
+    this.myRole = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   WorkspacesCompanion.insert({
@@ -9309,6 +14191,12 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
     this.dirty = const Value.absent(),
     this.dirtyFields = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
     required String id,
     required String name,
     this.kind = const Value.absent(),
@@ -9316,6 +14204,9 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
     this.color = const Value.absent(),
     this.emoji = const Value.absent(),
     this.joinToken = const Value.absent(),
+    this.organizationId = const Value.absent(),
+    this.versionPolicy = const Value.absent(),
+    this.myRole = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name);
@@ -9328,6 +14219,12 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
     Expression<bool>? dirty,
     Expression<String>? dirtyFields,
     Expression<bool>? deleted,
+    Expression<String>? serverId,
+    Expression<String>? remoteId,
+    Expression<int>? revision,
+    Expression<String>? baseJson,
+    Expression<String>? conflictJson,
+    Expression<String>? syncError,
     Expression<String>? id,
     Expression<String>? name,
     Expression<String>? kind,
@@ -9335,6 +14232,9 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
     Expression<String>? color,
     Expression<String>? emoji,
     Expression<String>? joinToken,
+    Expression<String>? organizationId,
+    Expression<String>? versionPolicy,
+    Expression<String>? myRole,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -9346,6 +14246,12 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
       if (dirty != null) 'dirty': dirty,
       if (dirtyFields != null) 'dirty_fields': dirtyFields,
       if (deleted != null) 'deleted': deleted,
+      if (serverId != null) 'server_id': serverId,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (revision != null) 'revision': revision,
+      if (baseJson != null) 'base_json': baseJson,
+      if (conflictJson != null) 'conflict_json': conflictJson,
+      if (syncError != null) 'sync_error': syncError,
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (kind != null) 'kind': kind,
@@ -9353,6 +14259,9 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
       if (color != null) 'color': color,
       if (emoji != null) 'emoji': emoji,
       if (joinToken != null) 'join_token': joinToken,
+      if (organizationId != null) 'organization_id': organizationId,
+      if (versionPolicy != null) 'version_policy': versionPolicy,
+      if (myRole != null) 'my_role': myRole,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -9366,6 +14275,12 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
     Value<bool>? dirty,
     Value<String?>? dirtyFields,
     Value<bool>? deleted,
+    Value<String?>? serverId,
+    Value<String?>? remoteId,
+    Value<int>? revision,
+    Value<String?>? baseJson,
+    Value<String?>? conflictJson,
+    Value<String?>? syncError,
     Value<String>? id,
     Value<String>? name,
     Value<String>? kind,
@@ -9373,6 +14288,9 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
     Value<String?>? color,
     Value<String?>? emoji,
     Value<String?>? joinToken,
+    Value<String?>? organizationId,
+    Value<String?>? versionPolicy,
+    Value<String?>? myRole,
     Value<int>? rowid,
   }) {
     return WorkspacesCompanion(
@@ -9384,6 +14302,12 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
       dirty: dirty ?? this.dirty,
       dirtyFields: dirtyFields ?? this.dirtyFields,
       deleted: deleted ?? this.deleted,
+      serverId: serverId ?? this.serverId,
+      remoteId: remoteId ?? this.remoteId,
+      revision: revision ?? this.revision,
+      baseJson: baseJson ?? this.baseJson,
+      conflictJson: conflictJson ?? this.conflictJson,
+      syncError: syncError ?? this.syncError,
       id: id ?? this.id,
       name: name ?? this.name,
       kind: kind ?? this.kind,
@@ -9391,6 +14315,9 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
       color: color ?? this.color,
       emoji: emoji ?? this.emoji,
       joinToken: joinToken ?? this.joinToken,
+      organizationId: organizationId ?? this.organizationId,
+      versionPolicy: versionPolicy ?? this.versionPolicy,
+      myRole: myRole ?? this.myRole,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -9422,6 +14349,24 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
     if (deleted.present) {
       map['deleted'] = Variable<bool>(deleted.value);
     }
+    if (serverId.present) {
+      map['server_id'] = Variable<String>(serverId.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (baseJson.present) {
+      map['base_json'] = Variable<String>(baseJson.value);
+    }
+    if (conflictJson.present) {
+      map['conflict_json'] = Variable<String>(conflictJson.value);
+    }
+    if (syncError.present) {
+      map['sync_error'] = Variable<String>(syncError.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -9443,6 +14388,15 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
     if (joinToken.present) {
       map['join_token'] = Variable<String>(joinToken.value);
     }
+    if (organizationId.present) {
+      map['organization_id'] = Variable<String>(organizationId.value);
+    }
+    if (versionPolicy.present) {
+      map['version_policy'] = Variable<String>(versionPolicy.value);
+    }
+    if (myRole.present) {
+      map['my_role'] = Variable<String>(myRole.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -9460,6 +14414,12 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
           ..write('dirty: $dirty, ')
           ..write('dirtyFields: $dirtyFields, ')
           ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('kind: $kind, ')
@@ -9467,6 +14427,9 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
           ..write('color: $color, ')
           ..write('emoji: $emoji, ')
           ..write('joinToken: $joinToken, ')
+          ..write('organizationId: $organizationId, ')
+          ..write('versionPolicy: $versionPolicy, ')
+          ..write('myRole: $myRole, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -9571,6 +14534,73 @@ class $WorkspaceMembersTable extends WorkspaceMembers
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _serverIdMeta = const VerificationMeta(
+    'serverId',
+  );
+  @override
+  late final GeneratedColumn<String> serverId = GeneratedColumn<String>(
+    'server_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _baseJsonMeta = const VerificationMeta(
+    'baseJson',
+  );
+  @override
+  late final GeneratedColumn<String> baseJson = GeneratedColumn<String>(
+    'base_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conflictJsonMeta = const VerificationMeta(
+    'conflictJson',
+  );
+  @override
+  late final GeneratedColumn<String> conflictJson = GeneratedColumn<String>(
+    'conflict_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncErrorMeta = const VerificationMeta(
+    'syncError',
+  );
+  @override
+  late final GeneratedColumn<String> syncError = GeneratedColumn<String>(
+    'sync_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -9644,6 +14674,12 @@ class $WorkspaceMembersTable extends WorkspaceMembers
     dirty,
     dirtyFields,
     deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
     id,
     workspaceId,
     displayName,
@@ -9717,6 +14753,45 @@ class $WorkspaceMembersTable extends WorkspaceMembers
       context.handle(
         _deletedMeta,
         deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('server_id')) {
+      context.handle(
+        _serverIdMeta,
+        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
+      );
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    }
+    if (data.containsKey('base_json')) {
+      context.handle(
+        _baseJsonMeta,
+        baseJson.isAcceptableOrUnknown(data['base_json']!, _baseJsonMeta),
+      );
+    }
+    if (data.containsKey('conflict_json')) {
+      context.handle(
+        _conflictJsonMeta,
+        conflictJson.isAcceptableOrUnknown(
+          data['conflict_json']!,
+          _conflictJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_error')) {
+      context.handle(
+        _syncErrorMeta,
+        syncError.isAcceptableOrUnknown(data['sync_error']!, _syncErrorMeta),
       );
     }
     if (data.containsKey('id')) {
@@ -9803,6 +14878,30 @@ class $WorkspaceMembersTable extends WorkspaceMembers
         DriftSqlType.bool,
         data['${effectivePrefix}deleted'],
       )!,
+      serverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_id'],
+      ),
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+      baseJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}base_json'],
+      ),
+      conflictJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflict_json'],
+      ),
+      syncError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_error'],
+      ),
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -9845,6 +14944,12 @@ class WorkspaceMember extends DataClass implements Insertable<WorkspaceMember> {
   final bool dirty;
   final String? dirtyFields;
   final bool deleted;
+  final String? serverId;
+  final String? remoteId;
+  final int revision;
+  final String? baseJson;
+  final String? conflictJson;
+  final String? syncError;
   final String id;
   final String workspaceId;
   final String? displayName;
@@ -9860,6 +14965,12 @@ class WorkspaceMember extends DataClass implements Insertable<WorkspaceMember> {
     required this.dirty,
     this.dirtyFields,
     required this.deleted,
+    this.serverId,
+    this.remoteId,
+    required this.revision,
+    this.baseJson,
+    this.conflictJson,
+    this.syncError,
     required this.id,
     required this.workspaceId,
     this.displayName,
@@ -9888,6 +14999,22 @@ class WorkspaceMember extends DataClass implements Insertable<WorkspaceMember> {
       map['dirty_fields'] = Variable<String>(dirtyFields);
     }
     map['deleted'] = Variable<bool>(deleted);
+    if (!nullToAbsent || serverId != null) {
+      map['server_id'] = Variable<String>(serverId);
+    }
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    map['revision'] = Variable<int>(revision);
+    if (!nullToAbsent || baseJson != null) {
+      map['base_json'] = Variable<String>(baseJson);
+    }
+    if (!nullToAbsent || conflictJson != null) {
+      map['conflict_json'] = Variable<String>(conflictJson);
+    }
+    if (!nullToAbsent || syncError != null) {
+      map['sync_error'] = Variable<String>(syncError);
+    }
     map['id'] = Variable<String>(id);
     map['workspace_id'] = Variable<String>(workspaceId);
     if (!nullToAbsent || displayName != null) {
@@ -9923,6 +15050,22 @@ class WorkspaceMember extends DataClass implements Insertable<WorkspaceMember> {
           ? const Value.absent()
           : Value(dirtyFields),
       deleted: Value(deleted),
+      serverId: serverId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverId),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      revision: Value(revision),
+      baseJson: baseJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseJson),
+      conflictJson: conflictJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conflictJson),
+      syncError: syncError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncError),
       id: Value(id),
       workspaceId: Value(workspaceId),
       displayName: displayName == null && nullToAbsent
@@ -9952,6 +15095,12 @@ class WorkspaceMember extends DataClass implements Insertable<WorkspaceMember> {
       dirty: serializer.fromJson<bool>(json['dirty']),
       dirtyFields: serializer.fromJson<String?>(json['dirtyFields']),
       deleted: serializer.fromJson<bool>(json['deleted']),
+      serverId: serializer.fromJson<String?>(json['serverId']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      revision: serializer.fromJson<int>(json['revision']),
+      baseJson: serializer.fromJson<String?>(json['baseJson']),
+      conflictJson: serializer.fromJson<String?>(json['conflictJson']),
+      syncError: serializer.fromJson<String?>(json['syncError']),
       id: serializer.fromJson<String>(json['id']),
       workspaceId: serializer.fromJson<String>(json['workspaceId']),
       displayName: serializer.fromJson<String?>(json['displayName']),
@@ -9972,6 +15121,12 @@ class WorkspaceMember extends DataClass implements Insertable<WorkspaceMember> {
       'dirty': serializer.toJson<bool>(dirty),
       'dirtyFields': serializer.toJson<String?>(dirtyFields),
       'deleted': serializer.toJson<bool>(deleted),
+      'serverId': serializer.toJson<String?>(serverId),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'revision': serializer.toJson<int>(revision),
+      'baseJson': serializer.toJson<String?>(baseJson),
+      'conflictJson': serializer.toJson<String?>(conflictJson),
+      'syncError': serializer.toJson<String?>(syncError),
       'id': serializer.toJson<String>(id),
       'workspaceId': serializer.toJson<String>(workspaceId),
       'displayName': serializer.toJson<String?>(displayName),
@@ -9990,6 +15145,12 @@ class WorkspaceMember extends DataClass implements Insertable<WorkspaceMember> {
     bool? dirty,
     Value<String?> dirtyFields = const Value.absent(),
     bool? deleted,
+    Value<String?> serverId = const Value.absent(),
+    Value<String?> remoteId = const Value.absent(),
+    int? revision,
+    Value<String?> baseJson = const Value.absent(),
+    Value<String?> conflictJson = const Value.absent(),
+    Value<String?> syncError = const Value.absent(),
     String? id,
     String? workspaceId,
     Value<String?> displayName = const Value.absent(),
@@ -10007,6 +15168,12 @@ class WorkspaceMember extends DataClass implements Insertable<WorkspaceMember> {
     dirty: dirty ?? this.dirty,
     dirtyFields: dirtyFields.present ? dirtyFields.value : this.dirtyFields,
     deleted: deleted ?? this.deleted,
+    serverId: serverId.present ? serverId.value : this.serverId,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    revision: revision ?? this.revision,
+    baseJson: baseJson.present ? baseJson.value : this.baseJson,
+    conflictJson: conflictJson.present ? conflictJson.value : this.conflictJson,
+    syncError: syncError.present ? syncError.value : this.syncError,
     id: id ?? this.id,
     workspaceId: workspaceId ?? this.workspaceId,
     displayName: displayName.present ? displayName.value : this.displayName,
@@ -10028,6 +15195,14 @@ class WorkspaceMember extends DataClass implements Insertable<WorkspaceMember> {
           ? data.dirtyFields.value
           : this.dirtyFields,
       deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      serverId: data.serverId.present ? data.serverId.value : this.serverId,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      baseJson: data.baseJson.present ? data.baseJson.value : this.baseJson,
+      conflictJson: data.conflictJson.present
+          ? data.conflictJson.value
+          : this.conflictJson,
+      syncError: data.syncError.present ? data.syncError.value : this.syncError,
       id: data.id.present ? data.id.value : this.id,
       workspaceId: data.workspaceId.present
           ? data.workspaceId.value
@@ -10054,6 +15229,12 @@ class WorkspaceMember extends DataClass implements Insertable<WorkspaceMember> {
           ..write('dirty: $dirty, ')
           ..write('dirtyFields: $dirtyFields, ')
           ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
           ..write('id: $id, ')
           ..write('workspaceId: $workspaceId, ')
           ..write('displayName: $displayName, ')
@@ -10074,6 +15255,12 @@ class WorkspaceMember extends DataClass implements Insertable<WorkspaceMember> {
     dirty,
     dirtyFields,
     deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
     id,
     workspaceId,
     displayName,
@@ -10093,6 +15280,12 @@ class WorkspaceMember extends DataClass implements Insertable<WorkspaceMember> {
           other.dirty == this.dirty &&
           other.dirtyFields == this.dirtyFields &&
           other.deleted == this.deleted &&
+          other.serverId == this.serverId &&
+          other.remoteId == this.remoteId &&
+          other.revision == this.revision &&
+          other.baseJson == this.baseJson &&
+          other.conflictJson == this.conflictJson &&
+          other.syncError == this.syncError &&
           other.id == this.id &&
           other.workspaceId == this.workspaceId &&
           other.displayName == this.displayName &&
@@ -10110,6 +15303,12 @@ class WorkspaceMembersCompanion extends UpdateCompanion<WorkspaceMember> {
   final Value<bool> dirty;
   final Value<String?> dirtyFields;
   final Value<bool> deleted;
+  final Value<String?> serverId;
+  final Value<String?> remoteId;
+  final Value<int> revision;
+  final Value<String?> baseJson;
+  final Value<String?> conflictJson;
+  final Value<String?> syncError;
   final Value<String> id;
   final Value<String> workspaceId;
   final Value<String?> displayName;
@@ -10126,6 +15325,12 @@ class WorkspaceMembersCompanion extends UpdateCompanion<WorkspaceMember> {
     this.dirty = const Value.absent(),
     this.dirtyFields = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
     this.id = const Value.absent(),
     this.workspaceId = const Value.absent(),
     this.displayName = const Value.absent(),
@@ -10143,6 +15348,12 @@ class WorkspaceMembersCompanion extends UpdateCompanion<WorkspaceMember> {
     this.dirty = const Value.absent(),
     this.dirtyFields = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
     required String id,
     required String workspaceId,
     this.displayName = const Value.absent(),
@@ -10162,6 +15373,12 @@ class WorkspaceMembersCompanion extends UpdateCompanion<WorkspaceMember> {
     Expression<bool>? dirty,
     Expression<String>? dirtyFields,
     Expression<bool>? deleted,
+    Expression<String>? serverId,
+    Expression<String>? remoteId,
+    Expression<int>? revision,
+    Expression<String>? baseJson,
+    Expression<String>? conflictJson,
+    Expression<String>? syncError,
     Expression<String>? id,
     Expression<String>? workspaceId,
     Expression<String>? displayName,
@@ -10179,6 +15396,12 @@ class WorkspaceMembersCompanion extends UpdateCompanion<WorkspaceMember> {
       if (dirty != null) 'dirty': dirty,
       if (dirtyFields != null) 'dirty_fields': dirtyFields,
       if (deleted != null) 'deleted': deleted,
+      if (serverId != null) 'server_id': serverId,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (revision != null) 'revision': revision,
+      if (baseJson != null) 'base_json': baseJson,
+      if (conflictJson != null) 'conflict_json': conflictJson,
+      if (syncError != null) 'sync_error': syncError,
       if (id != null) 'id': id,
       if (workspaceId != null) 'workspace_id': workspaceId,
       if (displayName != null) 'display_name': displayName,
@@ -10198,6 +15421,12 @@ class WorkspaceMembersCompanion extends UpdateCompanion<WorkspaceMember> {
     Value<bool>? dirty,
     Value<String?>? dirtyFields,
     Value<bool>? deleted,
+    Value<String?>? serverId,
+    Value<String?>? remoteId,
+    Value<int>? revision,
+    Value<String?>? baseJson,
+    Value<String?>? conflictJson,
+    Value<String?>? syncError,
     Value<String>? id,
     Value<String>? workspaceId,
     Value<String?>? displayName,
@@ -10215,6 +15444,12 @@ class WorkspaceMembersCompanion extends UpdateCompanion<WorkspaceMember> {
       dirty: dirty ?? this.dirty,
       dirtyFields: dirtyFields ?? this.dirtyFields,
       deleted: deleted ?? this.deleted,
+      serverId: serverId ?? this.serverId,
+      remoteId: remoteId ?? this.remoteId,
+      revision: revision ?? this.revision,
+      baseJson: baseJson ?? this.baseJson,
+      conflictJson: conflictJson ?? this.conflictJson,
+      syncError: syncError ?? this.syncError,
       id: id ?? this.id,
       workspaceId: workspaceId ?? this.workspaceId,
       displayName: displayName ?? this.displayName,
@@ -10252,6 +15487,24 @@ class WorkspaceMembersCompanion extends UpdateCompanion<WorkspaceMember> {
     if (deleted.present) {
       map['deleted'] = Variable<bool>(deleted.value);
     }
+    if (serverId.present) {
+      map['server_id'] = Variable<String>(serverId.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (baseJson.present) {
+      map['base_json'] = Variable<String>(baseJson.value);
+    }
+    if (conflictJson.present) {
+      map['conflict_json'] = Variable<String>(conflictJson.value);
+    }
+    if (syncError.present) {
+      map['sync_error'] = Variable<String>(syncError.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -10287,12 +15540,589 @@ class WorkspaceMembersCompanion extends UpdateCompanion<WorkspaceMember> {
           ..write('dirty: $dirty, ')
           ..write('dirtyFields: $dirtyFields, ')
           ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
           ..write('id: $id, ')
           ..write('workspaceId: $workspaceId, ')
           ..write('displayName: $displayName, ')
           ..write('role: $role, ')
           ..write('voiceId: $voiceId, ')
           ..write('instrument: $instrument, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MyVoicesTable extends MyVoices with TableInfo<$MyVoicesTable, MyVoice> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MyVoicesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _workspaceIdMeta = const VerificationMeta(
+    'workspaceId',
+  );
+  @override
+  late final GeneratedColumn<String> workspaceId = GeneratedColumn<String>(
+    'workspace_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _wishMeta = const VerificationMeta('wish');
+  @override
+  late final GeneratedColumn<String> wish = GeneratedColumn<String>(
+    'wish',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _preferredMeta = const VerificationMeta(
+    'preferred',
+  );
+  @override
+  late final GeneratedColumn<bool> preferred = GeneratedColumn<bool>(
+    'preferred',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("preferred" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    workspaceId,
+    kind,
+    wish,
+    preferred,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'my_voices';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MyVoice> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('workspace_id')) {
+      context.handle(
+        _workspaceIdMeta,
+        workspaceId.isAcceptableOrUnknown(
+          data['workspace_id']!,
+          _workspaceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_workspaceIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('wish')) {
+      context.handle(
+        _wishMeta,
+        wish.isAcceptableOrUnknown(data['wish']!, _wishMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_wishMeta);
+    }
+    if (data.containsKey('preferred')) {
+      context.handle(
+        _preferredMeta,
+        preferred.isAcceptableOrUnknown(data['preferred']!, _preferredMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MyVoice map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MyVoice(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      workspaceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}workspace_id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      wish: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}wish'],
+      )!,
+      preferred: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}preferred'],
+      )!,
+    );
+  }
+
+  @override
+  $MyVoicesTable createAlias(String alias) {
+    return $MyVoicesTable(attachedDatabase, alias);
+  }
+}
+
+class MyVoice extends DataClass implements Insertable<MyVoice> {
+  final String id;
+  final String workspaceId;
+  final String kind;
+  final String wish;
+  final bool preferred;
+  const MyVoice({
+    required this.id,
+    required this.workspaceId,
+    required this.kind,
+    required this.wish,
+    required this.preferred,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['workspace_id'] = Variable<String>(workspaceId);
+    map['kind'] = Variable<String>(kind);
+    map['wish'] = Variable<String>(wish);
+    map['preferred'] = Variable<bool>(preferred);
+    return map;
+  }
+
+  MyVoicesCompanion toCompanion(bool nullToAbsent) {
+    return MyVoicesCompanion(
+      id: Value(id),
+      workspaceId: Value(workspaceId),
+      kind: Value(kind),
+      wish: Value(wish),
+      preferred: Value(preferred),
+    );
+  }
+
+  factory MyVoice.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MyVoice(
+      id: serializer.fromJson<String>(json['id']),
+      workspaceId: serializer.fromJson<String>(json['workspaceId']),
+      kind: serializer.fromJson<String>(json['kind']),
+      wish: serializer.fromJson<String>(json['wish']),
+      preferred: serializer.fromJson<bool>(json['preferred']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'workspaceId': serializer.toJson<String>(workspaceId),
+      'kind': serializer.toJson<String>(kind),
+      'wish': serializer.toJson<String>(wish),
+      'preferred': serializer.toJson<bool>(preferred),
+    };
+  }
+
+  MyVoice copyWith({
+    String? id,
+    String? workspaceId,
+    String? kind,
+    String? wish,
+    bool? preferred,
+  }) => MyVoice(
+    id: id ?? this.id,
+    workspaceId: workspaceId ?? this.workspaceId,
+    kind: kind ?? this.kind,
+    wish: wish ?? this.wish,
+    preferred: preferred ?? this.preferred,
+  );
+  MyVoice copyWithCompanion(MyVoicesCompanion data) {
+    return MyVoice(
+      id: data.id.present ? data.id.value : this.id,
+      workspaceId: data.workspaceId.present
+          ? data.workspaceId.value
+          : this.workspaceId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      wish: data.wish.present ? data.wish.value : this.wish,
+      preferred: data.preferred.present ? data.preferred.value : this.preferred,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MyVoice(')
+          ..write('id: $id, ')
+          ..write('workspaceId: $workspaceId, ')
+          ..write('kind: $kind, ')
+          ..write('wish: $wish, ')
+          ..write('preferred: $preferred')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, workspaceId, kind, wish, preferred);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MyVoice &&
+          other.id == this.id &&
+          other.workspaceId == this.workspaceId &&
+          other.kind == this.kind &&
+          other.wish == this.wish &&
+          other.preferred == this.preferred);
+}
+
+class MyVoicesCompanion extends UpdateCompanion<MyVoice> {
+  final Value<String> id;
+  final Value<String> workspaceId;
+  final Value<String> kind;
+  final Value<String> wish;
+  final Value<bool> preferred;
+  final Value<int> rowid;
+  const MyVoicesCompanion({
+    this.id = const Value.absent(),
+    this.workspaceId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.wish = const Value.absent(),
+    this.preferred = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MyVoicesCompanion.insert({
+    required String id,
+    required String workspaceId,
+    required String kind,
+    required String wish,
+    this.preferred = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       workspaceId = Value(workspaceId),
+       kind = Value(kind),
+       wish = Value(wish);
+  static Insertable<MyVoice> custom({
+    Expression<String>? id,
+    Expression<String>? workspaceId,
+    Expression<String>? kind,
+    Expression<String>? wish,
+    Expression<bool>? preferred,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (workspaceId != null) 'workspace_id': workspaceId,
+      if (kind != null) 'kind': kind,
+      if (wish != null) 'wish': wish,
+      if (preferred != null) 'preferred': preferred,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MyVoicesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? workspaceId,
+    Value<String>? kind,
+    Value<String>? wish,
+    Value<bool>? preferred,
+    Value<int>? rowid,
+  }) {
+    return MyVoicesCompanion(
+      id: id ?? this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
+      kind: kind ?? this.kind,
+      wish: wish ?? this.wish,
+      preferred: preferred ?? this.preferred,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (workspaceId.present) {
+      map['workspace_id'] = Variable<String>(workspaceId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (wish.present) {
+      map['wish'] = Variable<String>(wish.value);
+    }
+    if (preferred.present) {
+      map['preferred'] = Variable<bool>(preferred.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MyVoicesCompanion(')
+          ..write('id: $id, ')
+          ..write('workspaceId: $workspaceId, ')
+          ..write('kind: $kind, ')
+          ..write('wish: $wish, ')
+          ..write('preferred: $preferred, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StoredFilesTable extends StoredFiles
+    with TableInfo<$StoredFilesTable, StoredFile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StoredFilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bytesMeta = const VerificationMeta('bytes');
+  @override
+  late final GeneratedColumn<Uint8List> bytes = GeneratedColumn<Uint8List>(
+    'bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [key, bytes];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stored_files';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StoredFile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('bytes')) {
+      context.handle(
+        _bytesMeta,
+        bytes.isAcceptableOrUnknown(data['bytes']!, _bytesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bytesMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  StoredFile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StoredFile(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      bytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}bytes'],
+      )!,
+    );
+  }
+
+  @override
+  $StoredFilesTable createAlias(String alias) {
+    return $StoredFilesTable(attachedDatabase, alias);
+  }
+}
+
+class StoredFile extends DataClass implements Insertable<StoredFile> {
+  final String key;
+  final Uint8List bytes;
+  const StoredFile({required this.key, required this.bytes});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['bytes'] = Variable<Uint8List>(bytes);
+    return map;
+  }
+
+  StoredFilesCompanion toCompanion(bool nullToAbsent) {
+    return StoredFilesCompanion(key: Value(key), bytes: Value(bytes));
+  }
+
+  factory StoredFile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StoredFile(
+      key: serializer.fromJson<String>(json['key']),
+      bytes: serializer.fromJson<Uint8List>(json['bytes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'bytes': serializer.toJson<Uint8List>(bytes),
+    };
+  }
+
+  StoredFile copyWith({String? key, Uint8List? bytes}) =>
+      StoredFile(key: key ?? this.key, bytes: bytes ?? this.bytes);
+  StoredFile copyWithCompanion(StoredFilesCompanion data) {
+    return StoredFile(
+      key: data.key.present ? data.key.value : this.key,
+      bytes: data.bytes.present ? data.bytes.value : this.bytes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StoredFile(')
+          ..write('key: $key, ')
+          ..write('bytes: $bytes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, $driftBlobEquality.hash(bytes));
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StoredFile &&
+          other.key == this.key &&
+          $driftBlobEquality.equals(other.bytes, this.bytes));
+}
+
+class StoredFilesCompanion extends UpdateCompanion<StoredFile> {
+  final Value<String> key;
+  final Value<Uint8List> bytes;
+  final Value<int> rowid;
+  const StoredFilesCompanion({
+    this.key = const Value.absent(),
+    this.bytes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StoredFilesCompanion.insert({
+    required String key,
+    required Uint8List bytes,
+    this.rowid = const Value.absent(),
+  }) : key = Value(key),
+       bytes = Value(bytes);
+  static Insertable<StoredFile> custom({
+    Expression<String>? key,
+    Expression<Uint8List>? bytes,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (bytes != null) 'bytes': bytes,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StoredFilesCompanion copyWith({
+    Value<String>? key,
+    Value<Uint8List>? bytes,
+    Value<int>? rowid,
+  }) {
+    return StoredFilesCompanion(
+      key: key ?? this.key,
+      bytes: bytes ?? this.bytes,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (bytes.present) {
+      map['bytes'] = Variable<Uint8List>(bytes.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StoredFilesCompanion(')
+          ..write('key: $key, ')
+          ..write('bytes: $bytes, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -14761,6 +20591,73 @@ class $SetlistsTable extends Setlists with TableInfo<$SetlistsTable, Setlist> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _serverIdMeta = const VerificationMeta(
+    'serverId',
+  );
+  @override
+  late final GeneratedColumn<String> serverId = GeneratedColumn<String>(
+    'server_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _revisionMeta = const VerificationMeta(
+    'revision',
+  );
+  @override
+  late final GeneratedColumn<int> revision = GeneratedColumn<int>(
+    'revision',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _baseJsonMeta = const VerificationMeta(
+    'baseJson',
+  );
+  @override
+  late final GeneratedColumn<String> baseJson = GeneratedColumn<String>(
+    'base_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conflictJsonMeta = const VerificationMeta(
+    'conflictJson',
+  );
+  @override
+  late final GeneratedColumn<String> conflictJson = GeneratedColumn<String>(
+    'conflict_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncErrorMeta = const VerificationMeta(
+    'syncError',
+  );
+  @override
+  late final GeneratedColumn<String> syncError = GeneratedColumn<String>(
+    'sync_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -14801,6 +20698,26 @@ class $SetlistsTable extends Setlists with TableInfo<$SetlistsTable, Setlist> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _gigDateMeta = const VerificationMeta(
+    'gigDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> gigDate = GeneratedColumn<DateTime>(
+    'gig_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _venueMeta = const VerificationMeta('venue');
+  @override
+  late final GeneratedColumn<String> venue = GeneratedColumn<String>(
+    'venue',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     originInstance,
@@ -14811,10 +20728,18 @@ class $SetlistsTable extends Setlists with TableInfo<$SetlistsTable, Setlist> {
     dirty,
     dirtyFields,
     deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
     id,
     workspaceId,
     eventId,
     name,
+    gigDate,
+    venue,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -14882,6 +20807,45 @@ class $SetlistsTable extends Setlists with TableInfo<$SetlistsTable, Setlist> {
         deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
       );
     }
+    if (data.containsKey('server_id')) {
+      context.handle(
+        _serverIdMeta,
+        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
+      );
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    }
+    if (data.containsKey('revision')) {
+      context.handle(
+        _revisionMeta,
+        revision.isAcceptableOrUnknown(data['revision']!, _revisionMeta),
+      );
+    }
+    if (data.containsKey('base_json')) {
+      context.handle(
+        _baseJsonMeta,
+        baseJson.isAcceptableOrUnknown(data['base_json']!, _baseJsonMeta),
+      );
+    }
+    if (data.containsKey('conflict_json')) {
+      context.handle(
+        _conflictJsonMeta,
+        conflictJson.isAcceptableOrUnknown(
+          data['conflict_json']!,
+          _conflictJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_error')) {
+      context.handle(
+        _syncErrorMeta,
+        syncError.isAcceptableOrUnknown(data['sync_error']!, _syncErrorMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
@@ -14911,6 +20875,18 @@ class $SetlistsTable extends Setlists with TableInfo<$SetlistsTable, Setlist> {
       );
     } else if (isInserting) {
       context.missing(_nameMeta);
+    }
+    if (data.containsKey('gig_date')) {
+      context.handle(
+        _gigDateMeta,
+        gigDate.isAcceptableOrUnknown(data['gig_date']!, _gigDateMeta),
+      );
+    }
+    if (data.containsKey('venue')) {
+      context.handle(
+        _venueMeta,
+        venue.isAcceptableOrUnknown(data['venue']!, _venueMeta),
+      );
     }
     return context;
   }
@@ -14953,6 +20929,30 @@ class $SetlistsTable extends Setlists with TableInfo<$SetlistsTable, Setlist> {
         DriftSqlType.bool,
         data['${effectivePrefix}deleted'],
       )!,
+      serverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_id'],
+      ),
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      ),
+      revision: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}revision'],
+      )!,
+      baseJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}base_json'],
+      ),
+      conflictJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflict_json'],
+      ),
+      syncError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_error'],
+      ),
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -14969,6 +20969,14 @@ class $SetlistsTable extends Setlists with TableInfo<$SetlistsTable, Setlist> {
         DriftSqlType.string,
         data['${effectivePrefix}name'],
       )!,
+      gigDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}gig_date'],
+      ),
+      venue: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}venue'],
+      ),
     );
   }
 
@@ -14987,10 +20995,18 @@ class Setlist extends DataClass implements Insertable<Setlist> {
   final bool dirty;
   final String? dirtyFields;
   final bool deleted;
+  final String? serverId;
+  final String? remoteId;
+  final int revision;
+  final String? baseJson;
+  final String? conflictJson;
+  final String? syncError;
   final String id;
   final String workspaceId;
   final String? eventId;
   final String name;
+  final DateTime? gigDate;
+  final String? venue;
   const Setlist({
     this.originInstance,
     this.userId,
@@ -15000,10 +21016,18 @@ class Setlist extends DataClass implements Insertable<Setlist> {
     required this.dirty,
     this.dirtyFields,
     required this.deleted,
+    this.serverId,
+    this.remoteId,
+    required this.revision,
+    this.baseJson,
+    this.conflictJson,
+    this.syncError,
     required this.id,
     required this.workspaceId,
     this.eventId,
     required this.name,
+    this.gigDate,
+    this.venue,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -15028,12 +21052,34 @@ class Setlist extends DataClass implements Insertable<Setlist> {
       map['dirty_fields'] = Variable<String>(dirtyFields);
     }
     map['deleted'] = Variable<bool>(deleted);
+    if (!nullToAbsent || serverId != null) {
+      map['server_id'] = Variable<String>(serverId);
+    }
+    if (!nullToAbsent || remoteId != null) {
+      map['remote_id'] = Variable<String>(remoteId);
+    }
+    map['revision'] = Variable<int>(revision);
+    if (!nullToAbsent || baseJson != null) {
+      map['base_json'] = Variable<String>(baseJson);
+    }
+    if (!nullToAbsent || conflictJson != null) {
+      map['conflict_json'] = Variable<String>(conflictJson);
+    }
+    if (!nullToAbsent || syncError != null) {
+      map['sync_error'] = Variable<String>(syncError);
+    }
     map['id'] = Variable<String>(id);
     map['workspace_id'] = Variable<String>(workspaceId);
     if (!nullToAbsent || eventId != null) {
       map['event_id'] = Variable<String>(eventId);
     }
     map['name'] = Variable<String>(name);
+    if (!nullToAbsent || gigDate != null) {
+      map['gig_date'] = Variable<DateTime>(gigDate);
+    }
+    if (!nullToAbsent || venue != null) {
+      map['venue'] = Variable<String>(venue);
+    }
     return map;
   }
 
@@ -15059,12 +21105,34 @@ class Setlist extends DataClass implements Insertable<Setlist> {
           ? const Value.absent()
           : Value(dirtyFields),
       deleted: Value(deleted),
+      serverId: serverId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverId),
+      remoteId: remoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteId),
+      revision: Value(revision),
+      baseJson: baseJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(baseJson),
+      conflictJson: conflictJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(conflictJson),
+      syncError: syncError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncError),
       id: Value(id),
       workspaceId: Value(workspaceId),
       eventId: eventId == null && nullToAbsent
           ? const Value.absent()
           : Value(eventId),
       name: Value(name),
+      gigDate: gigDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(gigDate),
+      venue: venue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(venue),
     );
   }
 
@@ -15082,10 +21150,18 @@ class Setlist extends DataClass implements Insertable<Setlist> {
       dirty: serializer.fromJson<bool>(json['dirty']),
       dirtyFields: serializer.fromJson<String?>(json['dirtyFields']),
       deleted: serializer.fromJson<bool>(json['deleted']),
+      serverId: serializer.fromJson<String?>(json['serverId']),
+      remoteId: serializer.fromJson<String?>(json['remoteId']),
+      revision: serializer.fromJson<int>(json['revision']),
+      baseJson: serializer.fromJson<String?>(json['baseJson']),
+      conflictJson: serializer.fromJson<String?>(json['conflictJson']),
+      syncError: serializer.fromJson<String?>(json['syncError']),
       id: serializer.fromJson<String>(json['id']),
       workspaceId: serializer.fromJson<String>(json['workspaceId']),
       eventId: serializer.fromJson<String?>(json['eventId']),
       name: serializer.fromJson<String>(json['name']),
+      gigDate: serializer.fromJson<DateTime?>(json['gigDate']),
+      venue: serializer.fromJson<String?>(json['venue']),
     );
   }
   @override
@@ -15100,10 +21176,18 @@ class Setlist extends DataClass implements Insertable<Setlist> {
       'dirty': serializer.toJson<bool>(dirty),
       'dirtyFields': serializer.toJson<String?>(dirtyFields),
       'deleted': serializer.toJson<bool>(deleted),
+      'serverId': serializer.toJson<String?>(serverId),
+      'remoteId': serializer.toJson<String?>(remoteId),
+      'revision': serializer.toJson<int>(revision),
+      'baseJson': serializer.toJson<String?>(baseJson),
+      'conflictJson': serializer.toJson<String?>(conflictJson),
+      'syncError': serializer.toJson<String?>(syncError),
       'id': serializer.toJson<String>(id),
       'workspaceId': serializer.toJson<String>(workspaceId),
       'eventId': serializer.toJson<String?>(eventId),
       'name': serializer.toJson<String>(name),
+      'gigDate': serializer.toJson<DateTime?>(gigDate),
+      'venue': serializer.toJson<String?>(venue),
     };
   }
 
@@ -15116,10 +21200,18 @@ class Setlist extends DataClass implements Insertable<Setlist> {
     bool? dirty,
     Value<String?> dirtyFields = const Value.absent(),
     bool? deleted,
+    Value<String?> serverId = const Value.absent(),
+    Value<String?> remoteId = const Value.absent(),
+    int? revision,
+    Value<String?> baseJson = const Value.absent(),
+    Value<String?> conflictJson = const Value.absent(),
+    Value<String?> syncError = const Value.absent(),
     String? id,
     String? workspaceId,
     Value<String?> eventId = const Value.absent(),
     String? name,
+    Value<DateTime?> gigDate = const Value.absent(),
+    Value<String?> venue = const Value.absent(),
   }) => Setlist(
     originInstance: originInstance.present
         ? originInstance.value
@@ -15131,10 +21223,18 @@ class Setlist extends DataClass implements Insertable<Setlist> {
     dirty: dirty ?? this.dirty,
     dirtyFields: dirtyFields.present ? dirtyFields.value : this.dirtyFields,
     deleted: deleted ?? this.deleted,
+    serverId: serverId.present ? serverId.value : this.serverId,
+    remoteId: remoteId.present ? remoteId.value : this.remoteId,
+    revision: revision ?? this.revision,
+    baseJson: baseJson.present ? baseJson.value : this.baseJson,
+    conflictJson: conflictJson.present ? conflictJson.value : this.conflictJson,
+    syncError: syncError.present ? syncError.value : this.syncError,
     id: id ?? this.id,
     workspaceId: workspaceId ?? this.workspaceId,
     eventId: eventId.present ? eventId.value : this.eventId,
     name: name ?? this.name,
+    gigDate: gigDate.present ? gigDate.value : this.gigDate,
+    venue: venue.present ? venue.value : this.venue,
   );
   Setlist copyWithCompanion(SetlistsCompanion data) {
     return Setlist(
@@ -15150,12 +21250,22 @@ class Setlist extends DataClass implements Insertable<Setlist> {
           ? data.dirtyFields.value
           : this.dirtyFields,
       deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      serverId: data.serverId.present ? data.serverId.value : this.serverId,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      revision: data.revision.present ? data.revision.value : this.revision,
+      baseJson: data.baseJson.present ? data.baseJson.value : this.baseJson,
+      conflictJson: data.conflictJson.present
+          ? data.conflictJson.value
+          : this.conflictJson,
+      syncError: data.syncError.present ? data.syncError.value : this.syncError,
       id: data.id.present ? data.id.value : this.id,
       workspaceId: data.workspaceId.present
           ? data.workspaceId.value
           : this.workspaceId,
       eventId: data.eventId.present ? data.eventId.value : this.eventId,
       name: data.name.present ? data.name.value : this.name,
+      gigDate: data.gigDate.present ? data.gigDate.value : this.gigDate,
+      venue: data.venue.present ? data.venue.value : this.venue,
     );
   }
 
@@ -15170,10 +21280,18 @@ class Setlist extends DataClass implements Insertable<Setlist> {
           ..write('dirty: $dirty, ')
           ..write('dirtyFields: $dirtyFields, ')
           ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
           ..write('id: $id, ')
           ..write('workspaceId: $workspaceId, ')
           ..write('eventId: $eventId, ')
-          ..write('name: $name')
+          ..write('name: $name, ')
+          ..write('gigDate: $gigDate, ')
+          ..write('venue: $venue')
           ..write(')'))
         .toString();
   }
@@ -15188,10 +21306,18 @@ class Setlist extends DataClass implements Insertable<Setlist> {
     dirty,
     dirtyFields,
     deleted,
+    serverId,
+    remoteId,
+    revision,
+    baseJson,
+    conflictJson,
+    syncError,
     id,
     workspaceId,
     eventId,
     name,
+    gigDate,
+    venue,
   );
   @override
   bool operator ==(Object other) =>
@@ -15205,10 +21331,18 @@ class Setlist extends DataClass implements Insertable<Setlist> {
           other.dirty == this.dirty &&
           other.dirtyFields == this.dirtyFields &&
           other.deleted == this.deleted &&
+          other.serverId == this.serverId &&
+          other.remoteId == this.remoteId &&
+          other.revision == this.revision &&
+          other.baseJson == this.baseJson &&
+          other.conflictJson == this.conflictJson &&
+          other.syncError == this.syncError &&
           other.id == this.id &&
           other.workspaceId == this.workspaceId &&
           other.eventId == this.eventId &&
-          other.name == this.name);
+          other.name == this.name &&
+          other.gigDate == this.gigDate &&
+          other.venue == this.venue);
 }
 
 class SetlistsCompanion extends UpdateCompanion<Setlist> {
@@ -15220,10 +21354,18 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
   final Value<bool> dirty;
   final Value<String?> dirtyFields;
   final Value<bool> deleted;
+  final Value<String?> serverId;
+  final Value<String?> remoteId;
+  final Value<int> revision;
+  final Value<String?> baseJson;
+  final Value<String?> conflictJson;
+  final Value<String?> syncError;
   final Value<String> id;
   final Value<String> workspaceId;
   final Value<String?> eventId;
   final Value<String> name;
+  final Value<DateTime?> gigDate;
+  final Value<String?> venue;
   final Value<int> rowid;
   const SetlistsCompanion({
     this.originInstance = const Value.absent(),
@@ -15234,10 +21376,18 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
     this.dirty = const Value.absent(),
     this.dirtyFields = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
     this.id = const Value.absent(),
     this.workspaceId = const Value.absent(),
     this.eventId = const Value.absent(),
     this.name = const Value.absent(),
+    this.gigDate = const Value.absent(),
+    this.venue = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SetlistsCompanion.insert({
@@ -15249,10 +21399,18 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
     this.dirty = const Value.absent(),
     this.dirtyFields = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.revision = const Value.absent(),
+    this.baseJson = const Value.absent(),
+    this.conflictJson = const Value.absent(),
+    this.syncError = const Value.absent(),
     required String id,
     required String workspaceId,
     this.eventId = const Value.absent(),
     required String name,
+    this.gigDate = const Value.absent(),
+    this.venue = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        workspaceId = Value(workspaceId),
@@ -15266,10 +21424,18 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
     Expression<bool>? dirty,
     Expression<String>? dirtyFields,
     Expression<bool>? deleted,
+    Expression<String>? serverId,
+    Expression<String>? remoteId,
+    Expression<int>? revision,
+    Expression<String>? baseJson,
+    Expression<String>? conflictJson,
+    Expression<String>? syncError,
     Expression<String>? id,
     Expression<String>? workspaceId,
     Expression<String>? eventId,
     Expression<String>? name,
+    Expression<DateTime>? gigDate,
+    Expression<String>? venue,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -15281,10 +21447,18 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
       if (dirty != null) 'dirty': dirty,
       if (dirtyFields != null) 'dirty_fields': dirtyFields,
       if (deleted != null) 'deleted': deleted,
+      if (serverId != null) 'server_id': serverId,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (revision != null) 'revision': revision,
+      if (baseJson != null) 'base_json': baseJson,
+      if (conflictJson != null) 'conflict_json': conflictJson,
+      if (syncError != null) 'sync_error': syncError,
       if (id != null) 'id': id,
       if (workspaceId != null) 'workspace_id': workspaceId,
       if (eventId != null) 'event_id': eventId,
       if (name != null) 'name': name,
+      if (gigDate != null) 'gig_date': gigDate,
+      if (venue != null) 'venue': venue,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -15298,10 +21472,18 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
     Value<bool>? dirty,
     Value<String?>? dirtyFields,
     Value<bool>? deleted,
+    Value<String?>? serverId,
+    Value<String?>? remoteId,
+    Value<int>? revision,
+    Value<String?>? baseJson,
+    Value<String?>? conflictJson,
+    Value<String?>? syncError,
     Value<String>? id,
     Value<String>? workspaceId,
     Value<String?>? eventId,
     Value<String>? name,
+    Value<DateTime?>? gigDate,
+    Value<String?>? venue,
     Value<int>? rowid,
   }) {
     return SetlistsCompanion(
@@ -15313,10 +21495,18 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
       dirty: dirty ?? this.dirty,
       dirtyFields: dirtyFields ?? this.dirtyFields,
       deleted: deleted ?? this.deleted,
+      serverId: serverId ?? this.serverId,
+      remoteId: remoteId ?? this.remoteId,
+      revision: revision ?? this.revision,
+      baseJson: baseJson ?? this.baseJson,
+      conflictJson: conflictJson ?? this.conflictJson,
+      syncError: syncError ?? this.syncError,
       id: id ?? this.id,
       workspaceId: workspaceId ?? this.workspaceId,
       eventId: eventId ?? this.eventId,
       name: name ?? this.name,
+      gigDate: gigDate ?? this.gigDate,
+      venue: venue ?? this.venue,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -15348,6 +21538,24 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
     if (deleted.present) {
       map['deleted'] = Variable<bool>(deleted.value);
     }
+    if (serverId.present) {
+      map['server_id'] = Variable<String>(serverId.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (revision.present) {
+      map['revision'] = Variable<int>(revision.value);
+    }
+    if (baseJson.present) {
+      map['base_json'] = Variable<String>(baseJson.value);
+    }
+    if (conflictJson.present) {
+      map['conflict_json'] = Variable<String>(conflictJson.value);
+    }
+    if (syncError.present) {
+      map['sync_error'] = Variable<String>(syncError.value);
+    }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
@@ -15359,6 +21567,12 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
+    }
+    if (gigDate.present) {
+      map['gig_date'] = Variable<DateTime>(gigDate.value);
+    }
+    if (venue.present) {
+      map['venue'] = Variable<String>(venue.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -15377,10 +21591,18 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
           ..write('dirty: $dirty, ')
           ..write('dirtyFields: $dirtyFields, ')
           ..write('deleted: $deleted, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('revision: $revision, ')
+          ..write('baseJson: $baseJson, ')
+          ..write('conflictJson: $conflictJson, ')
+          ..write('syncError: $syncError, ')
           ..write('id: $id, ')
           ..write('workspaceId: $workspaceId, ')
           ..write('eventId: $eventId, ')
           ..write('name: $name, ')
+          ..write('gigDate: $gigDate, ')
+          ..write('venue: $venue, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -15514,6 +21736,28 @@ class $SetlistItemsTable extends SetlistItems
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _songRemoteIdMeta = const VerificationMeta(
+    'songRemoteId',
+  );
+  @override
+  late final GeneratedColumn<String> songRemoteId = GeneratedColumn<String>(
+    'song_remote_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _extraJsonMeta = const VerificationMeta(
+    'extraJson',
+  );
+  @override
+  late final GeneratedColumn<String> extraJson = GeneratedColumn<String>(
+    'extra_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _versionIdMeta = const VerificationMeta(
     'versionId',
   );
@@ -15590,6 +21834,8 @@ class $SetlistItemsTable extends SetlistItems
     id,
     setlistId,
     songId,
+    songRemoteId,
+    extraJson,
     versionId,
     label,
     position,
@@ -15680,6 +21926,21 @@ class $SetlistItemsTable extends SetlistItems
       context.handle(
         _songIdMeta,
         songId.isAcceptableOrUnknown(data['song_id']!, _songIdMeta),
+      );
+    }
+    if (data.containsKey('song_remote_id')) {
+      context.handle(
+        _songRemoteIdMeta,
+        songRemoteId.isAcceptableOrUnknown(
+          data['song_remote_id']!,
+          _songRemoteIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('extra_json')) {
+      context.handle(
+        _extraJsonMeta,
+        extraJson.isAcceptableOrUnknown(data['extra_json']!, _extraJsonMeta),
       );
     }
     if (data.containsKey('version_id')) {
@@ -15777,6 +22038,14 @@ class $SetlistItemsTable extends SetlistItems
         DriftSqlType.string,
         data['${effectivePrefix}song_id'],
       ),
+      songRemoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}song_remote_id'],
+      ),
+      extraJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}extra_json'],
+      ),
       versionId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}version_id'],
@@ -15822,6 +22091,13 @@ class SetlistItem extends DataClass implements Insertable<SetlistItem> {
   final String id;
   final String setlistId;
   final String? songId;
+
+  /// The song on the server, kept when this device may not see the song.
+  final String? songRemoteId;
+
+  /// Fields of the item another app version or server wrote and this one does
+  /// not know; sent back unchanged.
+  final String? extraJson;
   final String? versionId;
   final String? label;
   final int position;
@@ -15840,6 +22116,8 @@ class SetlistItem extends DataClass implements Insertable<SetlistItem> {
     required this.id,
     required this.setlistId,
     this.songId,
+    this.songRemoteId,
+    this.extraJson,
     this.versionId,
     this.label,
     required this.position,
@@ -15874,6 +22152,12 @@ class SetlistItem extends DataClass implements Insertable<SetlistItem> {
     map['setlist_id'] = Variable<String>(setlistId);
     if (!nullToAbsent || songId != null) {
       map['song_id'] = Variable<String>(songId);
+    }
+    if (!nullToAbsent || songRemoteId != null) {
+      map['song_remote_id'] = Variable<String>(songRemoteId);
+    }
+    if (!nullToAbsent || extraJson != null) {
+      map['extra_json'] = Variable<String>(extraJson);
     }
     if (!nullToAbsent || versionId != null) {
       map['version_id'] = Variable<String>(versionId);
@@ -15921,6 +22205,12 @@ class SetlistItem extends DataClass implements Insertable<SetlistItem> {
       songId: songId == null && nullToAbsent
           ? const Value.absent()
           : Value(songId),
+      songRemoteId: songRemoteId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(songRemoteId),
+      extraJson: extraJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(extraJson),
       versionId: versionId == null && nullToAbsent
           ? const Value.absent()
           : Value(versionId),
@@ -15955,6 +22245,8 @@ class SetlistItem extends DataClass implements Insertable<SetlistItem> {
       id: serializer.fromJson<String>(json['id']),
       setlistId: serializer.fromJson<String>(json['setlistId']),
       songId: serializer.fromJson<String?>(json['songId']),
+      songRemoteId: serializer.fromJson<String?>(json['songRemoteId']),
+      extraJson: serializer.fromJson<String?>(json['extraJson']),
       versionId: serializer.fromJson<String?>(json['versionId']),
       label: serializer.fromJson<String?>(json['label']),
       position: serializer.fromJson<int>(json['position']),
@@ -15978,6 +22270,8 @@ class SetlistItem extends DataClass implements Insertable<SetlistItem> {
       'id': serializer.toJson<String>(id),
       'setlistId': serializer.toJson<String>(setlistId),
       'songId': serializer.toJson<String?>(songId),
+      'songRemoteId': serializer.toJson<String?>(songRemoteId),
+      'extraJson': serializer.toJson<String?>(extraJson),
       'versionId': serializer.toJson<String?>(versionId),
       'label': serializer.toJson<String?>(label),
       'position': serializer.toJson<int>(position),
@@ -15999,6 +22293,8 @@ class SetlistItem extends DataClass implements Insertable<SetlistItem> {
     String? id,
     String? setlistId,
     Value<String?> songId = const Value.absent(),
+    Value<String?> songRemoteId = const Value.absent(),
+    Value<String?> extraJson = const Value.absent(),
     Value<String?> versionId = const Value.absent(),
     Value<String?> label = const Value.absent(),
     int? position,
@@ -16019,6 +22315,8 @@ class SetlistItem extends DataClass implements Insertable<SetlistItem> {
     id: id ?? this.id,
     setlistId: setlistId ?? this.setlistId,
     songId: songId.present ? songId.value : this.songId,
+    songRemoteId: songRemoteId.present ? songRemoteId.value : this.songRemoteId,
+    extraJson: extraJson.present ? extraJson.value : this.extraJson,
     versionId: versionId.present ? versionId.value : this.versionId,
     label: label.present ? label.value : this.label,
     position: position ?? this.position,
@@ -16045,6 +22343,10 @@ class SetlistItem extends DataClass implements Insertable<SetlistItem> {
       id: data.id.present ? data.id.value : this.id,
       setlistId: data.setlistId.present ? data.setlistId.value : this.setlistId,
       songId: data.songId.present ? data.songId.value : this.songId,
+      songRemoteId: data.songRemoteId.present
+          ? data.songRemoteId.value
+          : this.songRemoteId,
+      extraJson: data.extraJson.present ? data.extraJson.value : this.extraJson,
       versionId: data.versionId.present ? data.versionId.value : this.versionId,
       label: data.label.present ? data.label.value : this.label,
       position: data.position.present ? data.position.value : this.position,
@@ -16072,6 +22374,8 @@ class SetlistItem extends DataClass implements Insertable<SetlistItem> {
           ..write('id: $id, ')
           ..write('setlistId: $setlistId, ')
           ..write('songId: $songId, ')
+          ..write('songRemoteId: $songRemoteId, ')
+          ..write('extraJson: $extraJson, ')
           ..write('versionId: $versionId, ')
           ..write('label: $label, ')
           ..write('position: $position, ')
@@ -16095,6 +22399,8 @@ class SetlistItem extends DataClass implements Insertable<SetlistItem> {
     id,
     setlistId,
     songId,
+    songRemoteId,
+    extraJson,
     versionId,
     label,
     position,
@@ -16117,6 +22423,8 @@ class SetlistItem extends DataClass implements Insertable<SetlistItem> {
           other.id == this.id &&
           other.setlistId == this.setlistId &&
           other.songId == this.songId &&
+          other.songRemoteId == this.songRemoteId &&
+          other.extraJson == this.extraJson &&
           other.versionId == this.versionId &&
           other.label == this.label &&
           other.position == this.position &&
@@ -16137,6 +22445,8 @@ class SetlistItemsCompanion extends UpdateCompanion<SetlistItem> {
   final Value<String> id;
   final Value<String> setlistId;
   final Value<String?> songId;
+  final Value<String?> songRemoteId;
+  final Value<String?> extraJson;
   final Value<String?> versionId;
   final Value<String?> label;
   final Value<int> position;
@@ -16156,6 +22466,8 @@ class SetlistItemsCompanion extends UpdateCompanion<SetlistItem> {
     this.id = const Value.absent(),
     this.setlistId = const Value.absent(),
     this.songId = const Value.absent(),
+    this.songRemoteId = const Value.absent(),
+    this.extraJson = const Value.absent(),
     this.versionId = const Value.absent(),
     this.label = const Value.absent(),
     this.position = const Value.absent(),
@@ -16176,6 +22488,8 @@ class SetlistItemsCompanion extends UpdateCompanion<SetlistItem> {
     required String id,
     required String setlistId,
     this.songId = const Value.absent(),
+    this.songRemoteId = const Value.absent(),
+    this.extraJson = const Value.absent(),
     this.versionId = const Value.absent(),
     this.label = const Value.absent(),
     this.position = const Value.absent(),
@@ -16197,6 +22511,8 @@ class SetlistItemsCompanion extends UpdateCompanion<SetlistItem> {
     Expression<String>? id,
     Expression<String>? setlistId,
     Expression<String>? songId,
+    Expression<String>? songRemoteId,
+    Expression<String>? extraJson,
     Expression<String>? versionId,
     Expression<String>? label,
     Expression<int>? position,
@@ -16217,6 +22533,8 @@ class SetlistItemsCompanion extends UpdateCompanion<SetlistItem> {
       if (id != null) 'id': id,
       if (setlistId != null) 'setlist_id': setlistId,
       if (songId != null) 'song_id': songId,
+      if (songRemoteId != null) 'song_remote_id': songRemoteId,
+      if (extraJson != null) 'extra_json': extraJson,
       if (versionId != null) 'version_id': versionId,
       if (label != null) 'label': label,
       if (position != null) 'position': position,
@@ -16239,6 +22557,8 @@ class SetlistItemsCompanion extends UpdateCompanion<SetlistItem> {
     Value<String>? id,
     Value<String>? setlistId,
     Value<String?>? songId,
+    Value<String?>? songRemoteId,
+    Value<String?>? extraJson,
     Value<String?>? versionId,
     Value<String?>? label,
     Value<int>? position,
@@ -16259,6 +22579,8 @@ class SetlistItemsCompanion extends UpdateCompanion<SetlistItem> {
       id: id ?? this.id,
       setlistId: setlistId ?? this.setlistId,
       songId: songId ?? this.songId,
+      songRemoteId: songRemoteId ?? this.songRemoteId,
+      extraJson: extraJson ?? this.extraJson,
       versionId: versionId ?? this.versionId,
       label: label ?? this.label,
       position: position ?? this.position,
@@ -16305,6 +22627,12 @@ class SetlistItemsCompanion extends UpdateCompanion<SetlistItem> {
     if (songId.present) {
       map['song_id'] = Variable<String>(songId.value);
     }
+    if (songRemoteId.present) {
+      map['song_remote_id'] = Variable<String>(songRemoteId.value);
+    }
+    if (extraJson.present) {
+      map['extra_json'] = Variable<String>(extraJson.value);
+    }
     if (versionId.present) {
       map['version_id'] = Variable<String>(versionId.value);
     }
@@ -16343,6 +22671,8 @@ class SetlistItemsCompanion extends UpdateCompanion<SetlistItem> {
           ..write('id: $id, ')
           ..write('setlistId: $setlistId, ')
           ..write('songId: $songId, ')
+          ..write('songRemoteId: $songRemoteId, ')
+          ..write('extraJson: $extraJson, ')
           ..write('versionId: $versionId, ')
           ..write('label: $label, ')
           ..write('position: $position, ')
@@ -24683,12 +31013,17 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SongVoicesTable songVoices = $SongVoicesTable(this);
   late final $SongPartsTable songParts = $SongPartsTable(this);
   late final $SongCommentsTable songComments = $SongCommentsTable(this);
+  late final $SongSharesTable songShares = $SongSharesTable(this);
   late final $TagsTable tags = $TagsTable(this);
   late final $SongTagsTable songTags = $SongTagsTable(this);
+  late final $ServersTable servers = $ServersTable(this);
+  late final $OrganizationsTable organizations = $OrganizationsTable(this);
   late final $WorkspacesTable workspaces = $WorkspacesTable(this);
   late final $WorkspaceMembersTable workspaceMembers = $WorkspaceMembersTable(
     this,
   );
+  late final $MyVoicesTable myVoices = $MyVoicesTable(this);
+  late final $StoredFilesTable storedFiles = $StoredFilesTable(this);
   late final $ChatChannelsTable chatChannels = $ChatChannelsTable(this);
   late final $ChatMessagesTable chatMessages = $ChatMessagesTable(this);
   late final $AppNotificationsTable appNotifications = $AppNotificationsTable(
@@ -24726,10 +31061,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     songVoices,
     songParts,
     songComments,
+    songShares,
     tags,
     songTags,
+    servers,
+    organizations,
     workspaces,
     workspaceMembers,
+    myVoices,
+    storedFiles,
     chatChannels,
     chatMessages,
     appNotifications,
@@ -24760,8 +31100,15 @@ typedef $$SongsTableCreateCompanionBuilder =
       Value<bool> dirty,
       Value<String?> dirtyFields,
       Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
       required String id,
       Value<String?> workspaceId,
+      Value<String?> organizationId,
       Value<String?> ownerUserId,
       required String title,
       Value<String?> artist,
@@ -24774,9 +31121,11 @@ typedef $$SongsTableCreateCompanionBuilder =
       Value<String?> genre,
       Value<int?> difficulty,
       Value<int?> durationSeconds,
+      Value<String?> activeVersionId,
       Value<String> bodyChordPro,
       Value<String?> scoreDoc,
       Value<int?> scoreFormatVersion,
+      Value<String?> scoreSource,
       Value<String> masteryLevel,
       Value<bool> isFavorite,
       Value<bool> isArchived,
@@ -24792,8 +31141,15 @@ typedef $$SongsTableUpdateCompanionBuilder =
       Value<bool> dirty,
       Value<String?> dirtyFields,
       Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
       Value<String> id,
       Value<String?> workspaceId,
+      Value<String?> organizationId,
       Value<String?> ownerUserId,
       Value<String> title,
       Value<String?> artist,
@@ -24806,9 +31162,11 @@ typedef $$SongsTableUpdateCompanionBuilder =
       Value<String?> genre,
       Value<int?> difficulty,
       Value<int?> durationSeconds,
+      Value<String?> activeVersionId,
       Value<String> bodyChordPro,
       Value<String?> scoreDoc,
       Value<int?> scoreFormatVersion,
+      Value<String?> scoreSource,
       Value<String> masteryLevel,
       Value<bool> isFavorite,
       Value<bool> isArchived,
@@ -24863,6 +31221,36 @@ class $$SongsTableFilterComposer extends Composer<_$AppDatabase, $SongsTable> {
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -24870,6 +31258,11 @@ class $$SongsTableFilterComposer extends Composer<_$AppDatabase, $SongsTable> {
 
   ColumnFilters<String> get workspaceId => $composableBuilder(
     column: $table.workspaceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get organizationId => $composableBuilder(
+    column: $table.organizationId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -24933,6 +31326,11 @@ class $$SongsTableFilterComposer extends Composer<_$AppDatabase, $SongsTable> {
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get activeVersionId => $composableBuilder(
+    column: $table.activeVersionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get bodyChordPro => $composableBuilder(
     column: $table.bodyChordPro,
     builder: (column) => ColumnFilters(column),
@@ -24945,6 +31343,11 @@ class $$SongsTableFilterComposer extends Composer<_$AppDatabase, $SongsTable> {
 
   ColumnFilters<int> get scoreFormatVersion => $composableBuilder(
     column: $table.scoreFormatVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scoreSource => $composableBuilder(
+    column: $table.scoreSource,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -25013,6 +31416,36 @@ class $$SongsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -25020,6 +31453,11 @@ class $$SongsTableOrderingComposer
 
   ColumnOrderings<String> get workspaceId => $composableBuilder(
     column: $table.workspaceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get organizationId => $composableBuilder(
+    column: $table.organizationId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -25083,6 +31521,11 @@ class $$SongsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get activeVersionId => $composableBuilder(
+    column: $table.activeVersionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get bodyChordPro => $composableBuilder(
     column: $table.bodyChordPro,
     builder: (column) => ColumnOrderings(column),
@@ -25095,6 +31538,11 @@ class $$SongsTableOrderingComposer
 
   ColumnOrderings<int> get scoreFormatVersion => $composableBuilder(
     column: $table.scoreFormatVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get scoreSource => $composableBuilder(
+    column: $table.scoreSource,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -25151,11 +31599,36 @@ class $$SongsTableAnnotationComposer
   GeneratedColumn<bool> get deleted =>
       $composableBuilder(column: $table.deleted, builder: (column) => column);
 
+  GeneratedColumn<String> get serverId =>
+      $composableBuilder(column: $table.serverId, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<String> get baseJson =>
+      $composableBuilder(column: $table.baseJson, builder: (column) => column);
+
+  GeneratedColumn<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncError =>
+      $composableBuilder(column: $table.syncError, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
   GeneratedColumn<String> get workspaceId => $composableBuilder(
     column: $table.workspaceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get organizationId => $composableBuilder(
+    column: $table.organizationId,
     builder: (column) => column,
   );
 
@@ -25201,6 +31674,11 @@ class $$SongsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get activeVersionId => $composableBuilder(
+    column: $table.activeVersionId,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get bodyChordPro => $composableBuilder(
     column: $table.bodyChordPro,
     builder: (column) => column,
@@ -25211,6 +31689,11 @@ class $$SongsTableAnnotationComposer
 
   GeneratedColumn<int> get scoreFormatVersion => $composableBuilder(
     column: $table.scoreFormatVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get scoreSource => $composableBuilder(
+    column: $table.scoreSource,
     builder: (column) => column,
   );
 
@@ -25266,8 +31749,15 @@ class $$SongsTableTableManager
                 Value<bool> dirty = const Value.absent(),
                 Value<String?> dirtyFields = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String?> workspaceId = const Value.absent(),
+                Value<String?> organizationId = const Value.absent(),
                 Value<String?> ownerUserId = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<String?> artist = const Value.absent(),
@@ -25280,9 +31770,11 @@ class $$SongsTableTableManager
                 Value<String?> genre = const Value.absent(),
                 Value<int?> difficulty = const Value.absent(),
                 Value<int?> durationSeconds = const Value.absent(),
+                Value<String?> activeVersionId = const Value.absent(),
                 Value<String> bodyChordPro = const Value.absent(),
                 Value<String?> scoreDoc = const Value.absent(),
                 Value<int?> scoreFormatVersion = const Value.absent(),
+                Value<String?> scoreSource = const Value.absent(),
                 Value<String> masteryLevel = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
@@ -25296,8 +31788,15 @@ class $$SongsTableTableManager
                 dirty: dirty,
                 dirtyFields: dirtyFields,
                 deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
                 id: id,
                 workspaceId: workspaceId,
+                organizationId: organizationId,
                 ownerUserId: ownerUserId,
                 title: title,
                 artist: artist,
@@ -25310,9 +31809,11 @@ class $$SongsTableTableManager
                 genre: genre,
                 difficulty: difficulty,
                 durationSeconds: durationSeconds,
+                activeVersionId: activeVersionId,
                 bodyChordPro: bodyChordPro,
                 scoreDoc: scoreDoc,
                 scoreFormatVersion: scoreFormatVersion,
+                scoreSource: scoreSource,
                 masteryLevel: masteryLevel,
                 isFavorite: isFavorite,
                 isArchived: isArchived,
@@ -25328,8 +31829,15 @@ class $$SongsTableTableManager
                 Value<bool> dirty = const Value.absent(),
                 Value<String?> dirtyFields = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
                 required String id,
                 Value<String?> workspaceId = const Value.absent(),
+                Value<String?> organizationId = const Value.absent(),
                 Value<String?> ownerUserId = const Value.absent(),
                 required String title,
                 Value<String?> artist = const Value.absent(),
@@ -25342,9 +31850,11 @@ class $$SongsTableTableManager
                 Value<String?> genre = const Value.absent(),
                 Value<int?> difficulty = const Value.absent(),
                 Value<int?> durationSeconds = const Value.absent(),
+                Value<String?> activeVersionId = const Value.absent(),
                 Value<String> bodyChordPro = const Value.absent(),
                 Value<String?> scoreDoc = const Value.absent(),
                 Value<int?> scoreFormatVersion = const Value.absent(),
+                Value<String?> scoreSource = const Value.absent(),
                 Value<String> masteryLevel = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
@@ -25358,8 +31868,15 @@ class $$SongsTableTableManager
                 dirty: dirty,
                 dirtyFields: dirtyFields,
                 deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
                 id: id,
                 workspaceId: workspaceId,
+                organizationId: organizationId,
                 ownerUserId: ownerUserId,
                 title: title,
                 artist: artist,
@@ -25372,9 +31889,11 @@ class $$SongsTableTableManager
                 genre: genre,
                 difficulty: difficulty,
                 durationSeconds: durationSeconds,
+                activeVersionId: activeVersionId,
                 bodyChordPro: bodyChordPro,
                 scoreDoc: scoreDoc,
                 scoreFormatVersion: scoreFormatVersion,
+                scoreSource: scoreSource,
                 masteryLevel: masteryLevel,
                 isFavorite: isFavorite,
                 isArchived: isArchived,
@@ -25412,6 +31931,12 @@ typedef $$SongVersionsTableCreateCompanionBuilder =
       Value<bool> dirty,
       Value<String?> dirtyFields,
       Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
       required String id,
       required String songId,
       required String name,
@@ -25421,6 +31946,18 @@ typedef $$SongVersionsTableCreateCompanionBuilder =
       Value<String?> scoreDoc,
       Value<int?> scoreFormatVersion,
       Value<bool> isActive,
+      Value<String?> workspaceId,
+      Value<int> transpose,
+      Value<String?> timeSignature,
+      Value<String?> style,
+      Value<String?> sequenceJson,
+      Value<String?> sequenceBase,
+      Value<String?> notes,
+      Value<String> editPolicy,
+      Value<bool> isDefault,
+      Value<String?> createdBy,
+      Value<String?> scoreFileKey,
+      Value<String?> scoreFileRemoteId,
       Value<int> rowid,
     });
 typedef $$SongVersionsTableUpdateCompanionBuilder =
@@ -25433,6 +31970,12 @@ typedef $$SongVersionsTableUpdateCompanionBuilder =
       Value<bool> dirty,
       Value<String?> dirtyFields,
       Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
       Value<String> id,
       Value<String> songId,
       Value<String> name,
@@ -25442,6 +31985,18 @@ typedef $$SongVersionsTableUpdateCompanionBuilder =
       Value<String?> scoreDoc,
       Value<int?> scoreFormatVersion,
       Value<bool> isActive,
+      Value<String?> workspaceId,
+      Value<int> transpose,
+      Value<String?> timeSignature,
+      Value<String?> style,
+      Value<String?> sequenceJson,
+      Value<String?> sequenceBase,
+      Value<String?> notes,
+      Value<String> editPolicy,
+      Value<bool> isDefault,
+      Value<String?> createdBy,
+      Value<String?> scoreFileKey,
+      Value<String?> scoreFileRemoteId,
       Value<int> rowid,
     });
 
@@ -25494,6 +32049,36 @@ class $$SongVersionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -25536,6 +32121,66 @@ class $$SongVersionsTableFilterComposer
 
   ColumnFilters<bool> get isActive => $composableBuilder(
     column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get workspaceId => $composableBuilder(
+    column: $table.workspaceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get transpose => $composableBuilder(
+    column: $table.transpose,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get timeSignature => $composableBuilder(
+    column: $table.timeSignature,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get style => $composableBuilder(
+    column: $table.style,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sequenceJson => $composableBuilder(
+    column: $table.sequenceJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sequenceBase => $composableBuilder(
+    column: $table.sequenceBase,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get editPolicy => $composableBuilder(
+    column: $table.editPolicy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scoreFileKey => $composableBuilder(
+    column: $table.scoreFileKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scoreFileRemoteId => $composableBuilder(
+    column: $table.scoreFileRemoteId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -25589,6 +32234,36 @@ class $$SongVersionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -25633,6 +32308,66 @@ class $$SongVersionsTableOrderingComposer
     column: $table.isActive,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get workspaceId => $composableBuilder(
+    column: $table.workspaceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get transpose => $composableBuilder(
+    column: $table.transpose,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get timeSignature => $composableBuilder(
+    column: $table.timeSignature,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get style => $composableBuilder(
+    column: $table.style,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sequenceJson => $composableBuilder(
+    column: $table.sequenceJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sequenceBase => $composableBuilder(
+    column: $table.sequenceBase,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get editPolicy => $composableBuilder(
+    column: $table.editPolicy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get scoreFileKey => $composableBuilder(
+    column: $table.scoreFileKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get scoreFileRemoteId => $composableBuilder(
+    column: $table.scoreFileRemoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SongVersionsTableAnnotationComposer
@@ -25672,6 +32407,26 @@ class $$SongVersionsTableAnnotationComposer
   GeneratedColumn<bool> get deleted =>
       $composableBuilder(column: $table.deleted, builder: (column) => column);
 
+  GeneratedColumn<String> get serverId =>
+      $composableBuilder(column: $table.serverId, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<String> get baseJson =>
+      $composableBuilder(column: $table.baseJson, builder: (column) => column);
+
+  GeneratedColumn<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncError =>
+      $composableBuilder(column: $table.syncError, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -25702,6 +32457,56 @@ class $$SongVersionsTableAnnotationComposer
 
   GeneratedColumn<bool> get isActive =>
       $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<String> get workspaceId => $composableBuilder(
+    column: $table.workspaceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get transpose =>
+      $composableBuilder(column: $table.transpose, builder: (column) => column);
+
+  GeneratedColumn<String> get timeSignature => $composableBuilder(
+    column: $table.timeSignature,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get style =>
+      $composableBuilder(column: $table.style, builder: (column) => column);
+
+  GeneratedColumn<String> get sequenceJson => $composableBuilder(
+    column: $table.sequenceJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sequenceBase => $composableBuilder(
+    column: $table.sequenceBase,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get editPolicy => $composableBuilder(
+    column: $table.editPolicy,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isDefault =>
+      $composableBuilder(column: $table.isDefault, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<String> get scoreFileKey => $composableBuilder(
+    column: $table.scoreFileKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get scoreFileRemoteId => $composableBuilder(
+    column: $table.scoreFileRemoteId,
+    builder: (column) => column,
+  );
 }
 
 class $$SongVersionsTableTableManager
@@ -25743,6 +32548,12 @@ class $$SongVersionsTableTableManager
                 Value<bool> dirty = const Value.absent(),
                 Value<String?> dirtyFields = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> songId = const Value.absent(),
                 Value<String> name = const Value.absent(),
@@ -25752,6 +32563,18 @@ class $$SongVersionsTableTableManager
                 Value<String?> scoreDoc = const Value.absent(),
                 Value<int?> scoreFormatVersion = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
+                Value<String?> workspaceId = const Value.absent(),
+                Value<int> transpose = const Value.absent(),
+                Value<String?> timeSignature = const Value.absent(),
+                Value<String?> style = const Value.absent(),
+                Value<String?> sequenceJson = const Value.absent(),
+                Value<String?> sequenceBase = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String> editPolicy = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                Value<String?> scoreFileKey = const Value.absent(),
+                Value<String?> scoreFileRemoteId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SongVersionsCompanion(
                 originInstance: originInstance,
@@ -25762,6 +32585,12 @@ class $$SongVersionsTableTableManager
                 dirty: dirty,
                 dirtyFields: dirtyFields,
                 deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
                 id: id,
                 songId: songId,
                 name: name,
@@ -25771,6 +32600,18 @@ class $$SongVersionsTableTableManager
                 scoreDoc: scoreDoc,
                 scoreFormatVersion: scoreFormatVersion,
                 isActive: isActive,
+                workspaceId: workspaceId,
+                transpose: transpose,
+                timeSignature: timeSignature,
+                style: style,
+                sequenceJson: sequenceJson,
+                sequenceBase: sequenceBase,
+                notes: notes,
+                editPolicy: editPolicy,
+                isDefault: isDefault,
+                createdBy: createdBy,
+                scoreFileKey: scoreFileKey,
+                scoreFileRemoteId: scoreFileRemoteId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -25783,6 +32624,12 @@ class $$SongVersionsTableTableManager
                 Value<bool> dirty = const Value.absent(),
                 Value<String?> dirtyFields = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
                 required String id,
                 required String songId,
                 required String name,
@@ -25792,6 +32639,18 @@ class $$SongVersionsTableTableManager
                 Value<String?> scoreDoc = const Value.absent(),
                 Value<int?> scoreFormatVersion = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
+                Value<String?> workspaceId = const Value.absent(),
+                Value<int> transpose = const Value.absent(),
+                Value<String?> timeSignature = const Value.absent(),
+                Value<String?> style = const Value.absent(),
+                Value<String?> sequenceJson = const Value.absent(),
+                Value<String?> sequenceBase = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String> editPolicy = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                Value<String?> scoreFileKey = const Value.absent(),
+                Value<String?> scoreFileRemoteId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SongVersionsCompanion.insert(
                 originInstance: originInstance,
@@ -25802,6 +32661,12 @@ class $$SongVersionsTableTableManager
                 dirty: dirty,
                 dirtyFields: dirtyFields,
                 deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
                 id: id,
                 songId: songId,
                 name: name,
@@ -25811,6 +32676,18 @@ class $$SongVersionsTableTableManager
                 scoreDoc: scoreDoc,
                 scoreFormatVersion: scoreFormatVersion,
                 isActive: isActive,
+                workspaceId: workspaceId,
+                transpose: transpose,
+                timeSignature: timeSignature,
+                style: style,
+                sequenceJson: sequenceJson,
+                sequenceBase: sequenceBase,
+                notes: notes,
+                editPolicy: editPolicy,
+                isDefault: isDefault,
+                createdBy: createdBy,
+                scoreFileKey: scoreFileKey,
+                scoreFileRemoteId: scoreFileRemoteId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -26244,11 +33121,19 @@ typedef $$SongAttachmentsTableCreateCompanionBuilder =
       Value<bool> dirty,
       Value<String?> dirtyFields,
       Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
       required String id,
       required String songId,
       required String kind,
       Value<String?> title,
       Value<String?> localPath,
+      Value<String?> fileKey,
+      Value<String?> sha256,
       Value<String?> remoteUrl,
       Value<String?> voiceId,
       Value<int?> sizeBytes,
@@ -26264,11 +33149,19 @@ typedef $$SongAttachmentsTableUpdateCompanionBuilder =
       Value<bool> dirty,
       Value<String?> dirtyFields,
       Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
       Value<String> id,
       Value<String> songId,
       Value<String> kind,
       Value<String?> title,
       Value<String?> localPath,
+      Value<String?> fileKey,
+      Value<String?> sha256,
       Value<String?> remoteUrl,
       Value<String?> voiceId,
       Value<int?> sizeBytes,
@@ -26324,6 +33217,36 @@ class $$SongAttachmentsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -26346,6 +33269,16 @@ class $$SongAttachmentsTableFilterComposer
 
   ColumnFilters<String> get localPath => $composableBuilder(
     column: $table.localPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fileKey => $composableBuilder(
+    column: $table.fileKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sha256 => $composableBuilder(
+    column: $table.sha256,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -26414,6 +33347,36 @@ class $$SongAttachmentsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -26436,6 +33399,16 @@ class $$SongAttachmentsTableOrderingComposer
 
   ColumnOrderings<String> get localPath => $composableBuilder(
     column: $table.localPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fileKey => $composableBuilder(
+    column: $table.fileKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sha256 => $composableBuilder(
+    column: $table.sha256,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -26492,6 +33465,26 @@ class $$SongAttachmentsTableAnnotationComposer
   GeneratedColumn<bool> get deleted =>
       $composableBuilder(column: $table.deleted, builder: (column) => column);
 
+  GeneratedColumn<String> get serverId =>
+      $composableBuilder(column: $table.serverId, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<String> get baseJson =>
+      $composableBuilder(column: $table.baseJson, builder: (column) => column);
+
+  GeneratedColumn<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncError =>
+      $composableBuilder(column: $table.syncError, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -26506,6 +33499,12 @@ class $$SongAttachmentsTableAnnotationComposer
 
   GeneratedColumn<String> get localPath =>
       $composableBuilder(column: $table.localPath, builder: (column) => column);
+
+  GeneratedColumn<String> get fileKey =>
+      $composableBuilder(column: $table.fileKey, builder: (column) => column);
+
+  GeneratedColumn<String> get sha256 =>
+      $composableBuilder(column: $table.sha256, builder: (column) => column);
 
   GeneratedColumn<String> get remoteUrl =>
       $composableBuilder(column: $table.remoteUrl, builder: (column) => column);
@@ -26562,11 +33561,19 @@ class $$SongAttachmentsTableTableManager
                 Value<bool> dirty = const Value.absent(),
                 Value<String?> dirtyFields = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> songId = const Value.absent(),
                 Value<String> kind = const Value.absent(),
                 Value<String?> title = const Value.absent(),
                 Value<String?> localPath = const Value.absent(),
+                Value<String?> fileKey = const Value.absent(),
+                Value<String?> sha256 = const Value.absent(),
                 Value<String?> remoteUrl = const Value.absent(),
                 Value<String?> voiceId = const Value.absent(),
                 Value<int?> sizeBytes = const Value.absent(),
@@ -26580,11 +33587,19 @@ class $$SongAttachmentsTableTableManager
                 dirty: dirty,
                 dirtyFields: dirtyFields,
                 deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
                 id: id,
                 songId: songId,
                 kind: kind,
                 title: title,
                 localPath: localPath,
+                fileKey: fileKey,
+                sha256: sha256,
                 remoteUrl: remoteUrl,
                 voiceId: voiceId,
                 sizeBytes: sizeBytes,
@@ -26600,11 +33615,19 @@ class $$SongAttachmentsTableTableManager
                 Value<bool> dirty = const Value.absent(),
                 Value<String?> dirtyFields = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
                 required String id,
                 required String songId,
                 required String kind,
                 Value<String?> title = const Value.absent(),
                 Value<String?> localPath = const Value.absent(),
+                Value<String?> fileKey = const Value.absent(),
+                Value<String?> sha256 = const Value.absent(),
                 Value<String?> remoteUrl = const Value.absent(),
                 Value<String?> voiceId = const Value.absent(),
                 Value<int?> sizeBytes = const Value.absent(),
@@ -26618,11 +33641,19 @@ class $$SongAttachmentsTableTableManager
                 dirty: dirty,
                 dirtyFields: dirtyFields,
                 deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
                 id: id,
                 songId: songId,
                 kind: kind,
                 title: title,
                 localPath: localPath,
+                fileKey: fileKey,
+                sha256: sha256,
                 remoteUrl: remoteUrl,
                 voiceId: voiceId,
                 sizeBytes: sizeBytes,
@@ -27975,6 +35006,481 @@ typedef $$SongCommentsTableProcessedTableManager =
       SongComment,
       PrefetchHooks Function()
     >;
+typedef $$SongSharesTableCreateCompanionBuilder =
+    SongSharesCompanion Function({
+      Value<String?> originInstance,
+      Value<String?> userId,
+      Value<DateTime?> createdAt,
+      Value<DateTime?> updatedAt,
+      Value<DateTime?> syncedAt,
+      Value<bool> dirty,
+      Value<String?> dirtyFields,
+      Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
+      required String id,
+      required String organizationId,
+      required String songRemoteId,
+      Value<String?> workspaceId,
+      Value<bool> allGroups,
+      Value<int> rowid,
+    });
+typedef $$SongSharesTableUpdateCompanionBuilder =
+    SongSharesCompanion Function({
+      Value<String?> originInstance,
+      Value<String?> userId,
+      Value<DateTime?> createdAt,
+      Value<DateTime?> updatedAt,
+      Value<DateTime?> syncedAt,
+      Value<bool> dirty,
+      Value<String?> dirtyFields,
+      Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
+      Value<String> id,
+      Value<String> organizationId,
+      Value<String> songRemoteId,
+      Value<String?> workspaceId,
+      Value<bool> allGroups,
+      Value<int> rowid,
+    });
+
+class $$SongSharesTableFilterComposer
+    extends Composer<_$AppDatabase, $SongSharesTable> {
+  $$SongSharesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get originInstance => $composableBuilder(
+    column: $table.originInstance,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dirtyFields => $composableBuilder(
+    column: $table.dirtyFields,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get organizationId => $composableBuilder(
+    column: $table.organizationId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get songRemoteId => $composableBuilder(
+    column: $table.songRemoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get workspaceId => $composableBuilder(
+    column: $table.workspaceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get allGroups => $composableBuilder(
+    column: $table.allGroups,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SongSharesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SongSharesTable> {
+  $$SongSharesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get originInstance => $composableBuilder(
+    column: $table.originInstance,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dirtyFields => $composableBuilder(
+    column: $table.dirtyFields,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get organizationId => $composableBuilder(
+    column: $table.organizationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get songRemoteId => $composableBuilder(
+    column: $table.songRemoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get workspaceId => $composableBuilder(
+    column: $table.workspaceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get allGroups => $composableBuilder(
+    column: $table.allGroups,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SongSharesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SongSharesTable> {
+  $$SongSharesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get originInstance => $composableBuilder(
+    column: $table.originInstance,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get syncedAt =>
+      $composableBuilder(column: $table.syncedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get dirty =>
+      $composableBuilder(column: $table.dirty, builder: (column) => column);
+
+  GeneratedColumn<String> get dirtyFields => $composableBuilder(
+    column: $table.dirtyFields,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<String> get serverId =>
+      $composableBuilder(column: $table.serverId, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<String> get baseJson =>
+      $composableBuilder(column: $table.baseJson, builder: (column) => column);
+
+  GeneratedColumn<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncError =>
+      $composableBuilder(column: $table.syncError, builder: (column) => column);
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get organizationId => $composableBuilder(
+    column: $table.organizationId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get songRemoteId => $composableBuilder(
+    column: $table.songRemoteId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get workspaceId => $composableBuilder(
+    column: $table.workspaceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get allGroups =>
+      $composableBuilder(column: $table.allGroups, builder: (column) => column);
+}
+
+class $$SongSharesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SongSharesTable,
+          SongShare,
+          $$SongSharesTableFilterComposer,
+          $$SongSharesTableOrderingComposer,
+          $$SongSharesTableAnnotationComposer,
+          $$SongSharesTableCreateCompanionBuilder,
+          $$SongSharesTableUpdateCompanionBuilder,
+          (
+            SongShare,
+            BaseReferences<_$AppDatabase, $SongSharesTable, SongShare>,
+          ),
+          SongShare,
+          PrefetchHooks Function()
+        > {
+  $$SongSharesTableTableManager(_$AppDatabase db, $SongSharesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SongSharesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SongSharesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SongSharesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String?> originInstance = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<DateTime?> syncedAt = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<String?> dirtyFields = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> organizationId = const Value.absent(),
+                Value<String> songRemoteId = const Value.absent(),
+                Value<String?> workspaceId = const Value.absent(),
+                Value<bool> allGroups = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SongSharesCompanion(
+                originInstance: originInstance,
+                userId: userId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                syncedAt: syncedAt,
+                dirty: dirty,
+                dirtyFields: dirtyFields,
+                deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
+                id: id,
+                organizationId: organizationId,
+                songRemoteId: songRemoteId,
+                workspaceId: workspaceId,
+                allGroups: allGroups,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String?> originInstance = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<DateTime?> syncedAt = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<String?> dirtyFields = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
+                required String id,
+                required String organizationId,
+                required String songRemoteId,
+                Value<String?> workspaceId = const Value.absent(),
+                Value<bool> allGroups = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SongSharesCompanion.insert(
+                originInstance: originInstance,
+                userId: userId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                syncedAt: syncedAt,
+                dirty: dirty,
+                dirtyFields: dirtyFields,
+                deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
+                id: id,
+                organizationId: organizationId,
+                songRemoteId: songRemoteId,
+                workspaceId: workspaceId,
+                allGroups: allGroups,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SongSharesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SongSharesTable,
+      SongShare,
+      $$SongSharesTableFilterComposer,
+      $$SongSharesTableOrderingComposer,
+      $$SongSharesTableAnnotationComposer,
+      $$SongSharesTableCreateCompanionBuilder,
+      $$SongSharesTableUpdateCompanionBuilder,
+      (SongShare, BaseReferences<_$AppDatabase, $SongSharesTable, SongShare>),
+      SongShare,
+      PrefetchHooks Function()
+    >;
 typedef $$TagsTableCreateCompanionBuilder =
     TagsCompanion Function({
       Value<String?> originInstance,
@@ -28618,6 +36124,752 @@ typedef $$SongTagsTableProcessedTableManager =
       SongTag,
       PrefetchHooks Function()
     >;
+typedef $$ServersTableCreateCompanionBuilder =
+    ServersCompanion Function({
+      required String id,
+      required String url,
+      required String name,
+      Value<int> position,
+      Value<String?> userId,
+      Value<String?> userName,
+      Value<String?> userEmail,
+      required DateTime addedAt,
+      Value<DateTime?> lastSyncAt,
+      Value<String?> lastError,
+      Value<String> cursorsJson,
+      Value<int> rowid,
+    });
+typedef $$ServersTableUpdateCompanionBuilder =
+    ServersCompanion Function({
+      Value<String> id,
+      Value<String> url,
+      Value<String> name,
+      Value<int> position,
+      Value<String?> userId,
+      Value<String?> userName,
+      Value<String?> userEmail,
+      Value<DateTime> addedAt,
+      Value<DateTime?> lastSyncAt,
+      Value<String?> lastError,
+      Value<String> cursorsJson,
+      Value<int> rowid,
+    });
+
+class $$ServersTableFilterComposer
+    extends Composer<_$AppDatabase, $ServersTable> {
+  $$ServersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get url => $composableBuilder(
+    column: $table.url,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userName => $composableBuilder(
+    column: $table.userName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userEmail => $composableBuilder(
+    column: $table.userEmail,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncAt => $composableBuilder(
+    column: $table.lastSyncAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastError => $composableBuilder(
+    column: $table.lastError,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cursorsJson => $composableBuilder(
+    column: $table.cursorsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ServersTableOrderingComposer
+    extends Composer<_$AppDatabase, $ServersTable> {
+  $$ServersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get url => $composableBuilder(
+    column: $table.url,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userName => $composableBuilder(
+    column: $table.userName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userEmail => $composableBuilder(
+    column: $table.userEmail,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncAt => $composableBuilder(
+    column: $table.lastSyncAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastError => $composableBuilder(
+    column: $table.lastError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cursorsJson => $composableBuilder(
+    column: $table.cursorsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ServersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ServersTable> {
+  $$ServersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get url =>
+      $composableBuilder(column: $table.url, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get userName =>
+      $composableBuilder(column: $table.userName, builder: (column) => column);
+
+  GeneratedColumn<String> get userEmail =>
+      $composableBuilder(column: $table.userEmail, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get addedAt =>
+      $composableBuilder(column: $table.addedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSyncAt => $composableBuilder(
+    column: $table.lastSyncAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lastError =>
+      $composableBuilder(column: $table.lastError, builder: (column) => column);
+
+  GeneratedColumn<String> get cursorsJson => $composableBuilder(
+    column: $table.cursorsJson,
+    builder: (column) => column,
+  );
+}
+
+class $$ServersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ServersTable,
+          Server,
+          $$ServersTableFilterComposer,
+          $$ServersTableOrderingComposer,
+          $$ServersTableAnnotationComposer,
+          $$ServersTableCreateCompanionBuilder,
+          $$ServersTableUpdateCompanionBuilder,
+          (Server, BaseReferences<_$AppDatabase, $ServersTable, Server>),
+          Server,
+          PrefetchHooks Function()
+        > {
+  $$ServersTableTableManager(_$AppDatabase db, $ServersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ServersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ServersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ServersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> url = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<String?> userName = const Value.absent(),
+                Value<String?> userEmail = const Value.absent(),
+                Value<DateTime> addedAt = const Value.absent(),
+                Value<DateTime?> lastSyncAt = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
+                Value<String> cursorsJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ServersCompanion(
+                id: id,
+                url: url,
+                name: name,
+                position: position,
+                userId: userId,
+                userName: userName,
+                userEmail: userEmail,
+                addedAt: addedAt,
+                lastSyncAt: lastSyncAt,
+                lastError: lastError,
+                cursorsJson: cursorsJson,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String url,
+                required String name,
+                Value<int> position = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<String?> userName = const Value.absent(),
+                Value<String?> userEmail = const Value.absent(),
+                required DateTime addedAt,
+                Value<DateTime?> lastSyncAt = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
+                Value<String> cursorsJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ServersCompanion.insert(
+                id: id,
+                url: url,
+                name: name,
+                position: position,
+                userId: userId,
+                userName: userName,
+                userEmail: userEmail,
+                addedAt: addedAt,
+                lastSyncAt: lastSyncAt,
+                lastError: lastError,
+                cursorsJson: cursorsJson,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ServersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ServersTable,
+      Server,
+      $$ServersTableFilterComposer,
+      $$ServersTableOrderingComposer,
+      $$ServersTableAnnotationComposer,
+      $$ServersTableCreateCompanionBuilder,
+      $$ServersTableUpdateCompanionBuilder,
+      (Server, BaseReferences<_$AppDatabase, $ServersTable, Server>),
+      Server,
+      PrefetchHooks Function()
+    >;
+typedef $$OrganizationsTableCreateCompanionBuilder =
+    OrganizationsCompanion Function({
+      Value<String?> originInstance,
+      Value<String?> userId,
+      Value<DateTime?> createdAt,
+      Value<DateTime?> updatedAt,
+      Value<DateTime?> syncedAt,
+      Value<bool> dirty,
+      Value<String?> dirtyFields,
+      Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
+      required String id,
+      required String name,
+      Value<String?> myRole,
+      Value<int> rowid,
+    });
+typedef $$OrganizationsTableUpdateCompanionBuilder =
+    OrganizationsCompanion Function({
+      Value<String?> originInstance,
+      Value<String?> userId,
+      Value<DateTime?> createdAt,
+      Value<DateTime?> updatedAt,
+      Value<DateTime?> syncedAt,
+      Value<bool> dirty,
+      Value<String?> dirtyFields,
+      Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
+      Value<String> id,
+      Value<String> name,
+      Value<String?> myRole,
+      Value<int> rowid,
+    });
+
+class $$OrganizationsTableFilterComposer
+    extends Composer<_$AppDatabase, $OrganizationsTable> {
+  $$OrganizationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get originInstance => $composableBuilder(
+    column: $table.originInstance,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dirtyFields => $composableBuilder(
+    column: $table.dirtyFields,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get myRole => $composableBuilder(
+    column: $table.myRole,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$OrganizationsTableOrderingComposer
+    extends Composer<_$AppDatabase, $OrganizationsTable> {
+  $$OrganizationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get originInstance => $composableBuilder(
+    column: $table.originInstance,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dirtyFields => $composableBuilder(
+    column: $table.dirtyFields,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get myRole => $composableBuilder(
+    column: $table.myRole,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$OrganizationsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $OrganizationsTable> {
+  $$OrganizationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get originInstance => $composableBuilder(
+    column: $table.originInstance,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get syncedAt =>
+      $composableBuilder(column: $table.syncedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get dirty =>
+      $composableBuilder(column: $table.dirty, builder: (column) => column);
+
+  GeneratedColumn<String> get dirtyFields => $composableBuilder(
+    column: $table.dirtyFields,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<String> get serverId =>
+      $composableBuilder(column: $table.serverId, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<String> get baseJson =>
+      $composableBuilder(column: $table.baseJson, builder: (column) => column);
+
+  GeneratedColumn<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncError =>
+      $composableBuilder(column: $table.syncError, builder: (column) => column);
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get myRole =>
+      $composableBuilder(column: $table.myRole, builder: (column) => column);
+}
+
+class $$OrganizationsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $OrganizationsTable,
+          Organization,
+          $$OrganizationsTableFilterComposer,
+          $$OrganizationsTableOrderingComposer,
+          $$OrganizationsTableAnnotationComposer,
+          $$OrganizationsTableCreateCompanionBuilder,
+          $$OrganizationsTableUpdateCompanionBuilder,
+          (
+            Organization,
+            BaseReferences<_$AppDatabase, $OrganizationsTable, Organization>,
+          ),
+          Organization,
+          PrefetchHooks Function()
+        > {
+  $$OrganizationsTableTableManager(_$AppDatabase db, $OrganizationsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$OrganizationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$OrganizationsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$OrganizationsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String?> originInstance = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<DateTime?> syncedAt = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<String?> dirtyFields = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> myRole = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => OrganizationsCompanion(
+                originInstance: originInstance,
+                userId: userId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                syncedAt: syncedAt,
+                dirty: dirty,
+                dirtyFields: dirtyFields,
+                deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
+                id: id,
+                name: name,
+                myRole: myRole,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String?> originInstance = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<DateTime?> syncedAt = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<String?> dirtyFields = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
+                required String id,
+                required String name,
+                Value<String?> myRole = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => OrganizationsCompanion.insert(
+                originInstance: originInstance,
+                userId: userId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                syncedAt: syncedAt,
+                dirty: dirty,
+                dirtyFields: dirtyFields,
+                deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
+                id: id,
+                name: name,
+                myRole: myRole,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$OrganizationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $OrganizationsTable,
+      Organization,
+      $$OrganizationsTableFilterComposer,
+      $$OrganizationsTableOrderingComposer,
+      $$OrganizationsTableAnnotationComposer,
+      $$OrganizationsTableCreateCompanionBuilder,
+      $$OrganizationsTableUpdateCompanionBuilder,
+      (
+        Organization,
+        BaseReferences<_$AppDatabase, $OrganizationsTable, Organization>,
+      ),
+      Organization,
+      PrefetchHooks Function()
+    >;
 typedef $$WorkspacesTableCreateCompanionBuilder =
     WorkspacesCompanion Function({
       Value<String?> originInstance,
@@ -28628,6 +36880,12 @@ typedef $$WorkspacesTableCreateCompanionBuilder =
       Value<bool> dirty,
       Value<String?> dirtyFields,
       Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
       required String id,
       required String name,
       Value<String> kind,
@@ -28635,6 +36893,9 @@ typedef $$WorkspacesTableCreateCompanionBuilder =
       Value<String?> color,
       Value<String?> emoji,
       Value<String?> joinToken,
+      Value<String?> organizationId,
+      Value<String?> versionPolicy,
+      Value<String?> myRole,
       Value<int> rowid,
     });
 typedef $$WorkspacesTableUpdateCompanionBuilder =
@@ -28647,6 +36908,12 @@ typedef $$WorkspacesTableUpdateCompanionBuilder =
       Value<bool> dirty,
       Value<String?> dirtyFields,
       Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
       Value<String> id,
       Value<String> name,
       Value<String> kind,
@@ -28654,6 +36921,9 @@ typedef $$WorkspacesTableUpdateCompanionBuilder =
       Value<String?> color,
       Value<String?> emoji,
       Value<String?> joinToken,
+      Value<String?> organizationId,
+      Value<String?> versionPolicy,
+      Value<String?> myRole,
       Value<int> rowid,
     });
 
@@ -28706,6 +36976,36 @@ class $$WorkspacesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -28738,6 +37038,21 @@ class $$WorkspacesTableFilterComposer
 
   ColumnFilters<String> get joinToken => $composableBuilder(
     column: $table.joinToken,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get organizationId => $composableBuilder(
+    column: $table.organizationId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get versionPolicy => $composableBuilder(
+    column: $table.versionPolicy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get myRole => $composableBuilder(
+    column: $table.myRole,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -28791,6 +37106,36 @@ class $$WorkspacesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -28823,6 +37168,21 @@ class $$WorkspacesTableOrderingComposer
 
   ColumnOrderings<String> get joinToken => $composableBuilder(
     column: $table.joinToken,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get organizationId => $composableBuilder(
+    column: $table.organizationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get versionPolicy => $composableBuilder(
+    column: $table.versionPolicy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get myRole => $composableBuilder(
+    column: $table.myRole,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -28864,6 +37224,26 @@ class $$WorkspacesTableAnnotationComposer
   GeneratedColumn<bool> get deleted =>
       $composableBuilder(column: $table.deleted, builder: (column) => column);
 
+  GeneratedColumn<String> get serverId =>
+      $composableBuilder(column: $table.serverId, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<String> get baseJson =>
+      $composableBuilder(column: $table.baseJson, builder: (column) => column);
+
+  GeneratedColumn<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncError =>
+      $composableBuilder(column: $table.syncError, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -28886,6 +37266,19 @@ class $$WorkspacesTableAnnotationComposer
 
   GeneratedColumn<String> get joinToken =>
       $composableBuilder(column: $table.joinToken, builder: (column) => column);
+
+  GeneratedColumn<String> get organizationId => $composableBuilder(
+    column: $table.organizationId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get versionPolicy => $composableBuilder(
+    column: $table.versionPolicy,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get myRole =>
+      $composableBuilder(column: $table.myRole, builder: (column) => column);
 }
 
 class $$WorkspacesTableTableManager
@@ -28927,6 +37320,12 @@ class $$WorkspacesTableTableManager
                 Value<bool> dirty = const Value.absent(),
                 Value<String?> dirtyFields = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String> kind = const Value.absent(),
@@ -28934,6 +37333,9 @@ class $$WorkspacesTableTableManager
                 Value<String?> color = const Value.absent(),
                 Value<String?> emoji = const Value.absent(),
                 Value<String?> joinToken = const Value.absent(),
+                Value<String?> organizationId = const Value.absent(),
+                Value<String?> versionPolicy = const Value.absent(),
+                Value<String?> myRole = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WorkspacesCompanion(
                 originInstance: originInstance,
@@ -28944,6 +37346,12 @@ class $$WorkspacesTableTableManager
                 dirty: dirty,
                 dirtyFields: dirtyFields,
                 deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
                 id: id,
                 name: name,
                 kind: kind,
@@ -28951,6 +37359,9 @@ class $$WorkspacesTableTableManager
                 color: color,
                 emoji: emoji,
                 joinToken: joinToken,
+                organizationId: organizationId,
+                versionPolicy: versionPolicy,
+                myRole: myRole,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -28963,6 +37374,12 @@ class $$WorkspacesTableTableManager
                 Value<bool> dirty = const Value.absent(),
                 Value<String?> dirtyFields = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
                 required String id,
                 required String name,
                 Value<String> kind = const Value.absent(),
@@ -28970,6 +37387,9 @@ class $$WorkspacesTableTableManager
                 Value<String?> color = const Value.absent(),
                 Value<String?> emoji = const Value.absent(),
                 Value<String?> joinToken = const Value.absent(),
+                Value<String?> organizationId = const Value.absent(),
+                Value<String?> versionPolicy = const Value.absent(),
+                Value<String?> myRole = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WorkspacesCompanion.insert(
                 originInstance: originInstance,
@@ -28980,6 +37400,12 @@ class $$WorkspacesTableTableManager
                 dirty: dirty,
                 dirtyFields: dirtyFields,
                 deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
                 id: id,
                 name: name,
                 kind: kind,
@@ -28987,6 +37413,9 @@ class $$WorkspacesTableTableManager
                 color: color,
                 emoji: emoji,
                 joinToken: joinToken,
+                organizationId: organizationId,
+                versionPolicy: versionPolicy,
+                myRole: myRole,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -29021,6 +37450,12 @@ typedef $$WorkspaceMembersTableCreateCompanionBuilder =
       Value<bool> dirty,
       Value<String?> dirtyFields,
       Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
       required String id,
       required String workspaceId,
       Value<String?> displayName,
@@ -29039,6 +37474,12 @@ typedef $$WorkspaceMembersTableUpdateCompanionBuilder =
       Value<bool> dirty,
       Value<String?> dirtyFields,
       Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
       Value<String> id,
       Value<String> workspaceId,
       Value<String?> displayName,
@@ -29094,6 +37535,36 @@ class $$WorkspaceMembersTableFilterComposer
 
   ColumnFilters<bool> get deleted => $composableBuilder(
     column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncError => $composableBuilder(
+    column: $table.syncError,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -29177,6 +37648,36 @@ class $$WorkspaceMembersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -29244,6 +37745,26 @@ class $$WorkspaceMembersTableAnnotationComposer
 
   GeneratedColumn<bool> get deleted =>
       $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<String> get serverId =>
+      $composableBuilder(column: $table.serverId, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<String> get baseJson =>
+      $composableBuilder(column: $table.baseJson, builder: (column) => column);
+
+  GeneratedColumn<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncError =>
+      $composableBuilder(column: $table.syncError, builder: (column) => column);
 
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
@@ -29315,6 +37836,12 @@ class $$WorkspaceMembersTableTableManager
                 Value<bool> dirty = const Value.absent(),
                 Value<String?> dirtyFields = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> workspaceId = const Value.absent(),
                 Value<String?> displayName = const Value.absent(),
@@ -29331,6 +37858,12 @@ class $$WorkspaceMembersTableTableManager
                 dirty: dirty,
                 dirtyFields: dirtyFields,
                 deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
                 id: id,
                 workspaceId: workspaceId,
                 displayName: displayName,
@@ -29349,6 +37882,12 @@ class $$WorkspaceMembersTableTableManager
                 Value<bool> dirty = const Value.absent(),
                 Value<String?> dirtyFields = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
                 required String id,
                 required String workspaceId,
                 Value<String?> displayName = const Value.absent(),
@@ -29365,6 +37904,12 @@ class $$WorkspaceMembersTableTableManager
                 dirty: dirty,
                 dirtyFields: dirtyFields,
                 deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
                 id: id,
                 workspaceId: workspaceId,
                 displayName: displayName,
@@ -29396,6 +37941,341 @@ typedef $$WorkspaceMembersTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $WorkspaceMembersTable, WorkspaceMember>,
       ),
       WorkspaceMember,
+      PrefetchHooks Function()
+    >;
+typedef $$MyVoicesTableCreateCompanionBuilder =
+    MyVoicesCompanion Function({
+      required String id,
+      required String workspaceId,
+      required String kind,
+      required String wish,
+      Value<bool> preferred,
+      Value<int> rowid,
+    });
+typedef $$MyVoicesTableUpdateCompanionBuilder =
+    MyVoicesCompanion Function({
+      Value<String> id,
+      Value<String> workspaceId,
+      Value<String> kind,
+      Value<String> wish,
+      Value<bool> preferred,
+      Value<int> rowid,
+    });
+
+class $$MyVoicesTableFilterComposer
+    extends Composer<_$AppDatabase, $MyVoicesTable> {
+  $$MyVoicesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get workspaceId => $composableBuilder(
+    column: $table.workspaceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get wish => $composableBuilder(
+    column: $table.wish,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get preferred => $composableBuilder(
+    column: $table.preferred,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MyVoicesTableOrderingComposer
+    extends Composer<_$AppDatabase, $MyVoicesTable> {
+  $$MyVoicesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get workspaceId => $composableBuilder(
+    column: $table.workspaceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get wish => $composableBuilder(
+    column: $table.wish,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get preferred => $composableBuilder(
+    column: $table.preferred,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MyVoicesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MyVoicesTable> {
+  $$MyVoicesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get workspaceId => $composableBuilder(
+    column: $table.workspaceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get wish =>
+      $composableBuilder(column: $table.wish, builder: (column) => column);
+
+  GeneratedColumn<bool> get preferred =>
+      $composableBuilder(column: $table.preferred, builder: (column) => column);
+}
+
+class $$MyVoicesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MyVoicesTable,
+          MyVoice,
+          $$MyVoicesTableFilterComposer,
+          $$MyVoicesTableOrderingComposer,
+          $$MyVoicesTableAnnotationComposer,
+          $$MyVoicesTableCreateCompanionBuilder,
+          $$MyVoicesTableUpdateCompanionBuilder,
+          (MyVoice, BaseReferences<_$AppDatabase, $MyVoicesTable, MyVoice>),
+          MyVoice,
+          PrefetchHooks Function()
+        > {
+  $$MyVoicesTableTableManager(_$AppDatabase db, $MyVoicesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MyVoicesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MyVoicesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MyVoicesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> workspaceId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> wish = const Value.absent(),
+                Value<bool> preferred = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MyVoicesCompanion(
+                id: id,
+                workspaceId: workspaceId,
+                kind: kind,
+                wish: wish,
+                preferred: preferred,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String workspaceId,
+                required String kind,
+                required String wish,
+                Value<bool> preferred = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MyVoicesCompanion.insert(
+                id: id,
+                workspaceId: workspaceId,
+                kind: kind,
+                wish: wish,
+                preferred: preferred,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MyVoicesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MyVoicesTable,
+      MyVoice,
+      $$MyVoicesTableFilterComposer,
+      $$MyVoicesTableOrderingComposer,
+      $$MyVoicesTableAnnotationComposer,
+      $$MyVoicesTableCreateCompanionBuilder,
+      $$MyVoicesTableUpdateCompanionBuilder,
+      (MyVoice, BaseReferences<_$AppDatabase, $MyVoicesTable, MyVoice>),
+      MyVoice,
+      PrefetchHooks Function()
+    >;
+typedef $$StoredFilesTableCreateCompanionBuilder =
+    StoredFilesCompanion Function({
+      required String key,
+      required Uint8List bytes,
+      Value<int> rowid,
+    });
+typedef $$StoredFilesTableUpdateCompanionBuilder =
+    StoredFilesCompanion Function({
+      Value<String> key,
+      Value<Uint8List> bytes,
+      Value<int> rowid,
+    });
+
+class $$StoredFilesTableFilterComposer
+    extends Composer<_$AppDatabase, $StoredFilesTable> {
+  $$StoredFilesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$StoredFilesTableOrderingComposer
+    extends Composer<_$AppDatabase, $StoredFilesTable> {
+  $$StoredFilesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StoredFilesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StoredFilesTable> {
+  $$StoredFilesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get bytes =>
+      $composableBuilder(column: $table.bytes, builder: (column) => column);
+}
+
+class $$StoredFilesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StoredFilesTable,
+          StoredFile,
+          $$StoredFilesTableFilterComposer,
+          $$StoredFilesTableOrderingComposer,
+          $$StoredFilesTableAnnotationComposer,
+          $$StoredFilesTableCreateCompanionBuilder,
+          $$StoredFilesTableUpdateCompanionBuilder,
+          (
+            StoredFile,
+            BaseReferences<_$AppDatabase, $StoredFilesTable, StoredFile>,
+          ),
+          StoredFile,
+          PrefetchHooks Function()
+        > {
+  $$StoredFilesTableTableManager(_$AppDatabase db, $StoredFilesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StoredFilesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StoredFilesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StoredFilesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<Uint8List> bytes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StoredFilesCompanion(key: key, bytes: bytes, rowid: rowid),
+          createCompanionCallback:
+              ({
+                required String key,
+                required Uint8List bytes,
+                Value<int> rowid = const Value.absent(),
+              }) => StoredFilesCompanion.insert(
+                key: key,
+                bytes: bytes,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$StoredFilesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StoredFilesTable,
+      StoredFile,
+      $$StoredFilesTableFilterComposer,
+      $$StoredFilesTableOrderingComposer,
+      $$StoredFilesTableAnnotationComposer,
+      $$StoredFilesTableCreateCompanionBuilder,
+      $$StoredFilesTableUpdateCompanionBuilder,
+      (
+        StoredFile,
+        BaseReferences<_$AppDatabase, $StoredFilesTable, StoredFile>,
+      ),
+      StoredFile,
       PrefetchHooks Function()
     >;
 typedef $$ChatChannelsTableCreateCompanionBuilder =
@@ -31404,10 +40284,18 @@ typedef $$SetlistsTableCreateCompanionBuilder =
       Value<bool> dirty,
       Value<String?> dirtyFields,
       Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
       required String id,
       required String workspaceId,
       Value<String?> eventId,
       required String name,
+      Value<DateTime?> gigDate,
+      Value<String?> venue,
       Value<int> rowid,
     });
 typedef $$SetlistsTableUpdateCompanionBuilder =
@@ -31420,10 +40308,18 @@ typedef $$SetlistsTableUpdateCompanionBuilder =
       Value<bool> dirty,
       Value<String?> dirtyFields,
       Value<bool> deleted,
+      Value<String?> serverId,
+      Value<String?> remoteId,
+      Value<int> revision,
+      Value<String?> baseJson,
+      Value<String?> conflictJson,
+      Value<String?> syncError,
       Value<String> id,
       Value<String> workspaceId,
       Value<String?> eventId,
       Value<String> name,
+      Value<DateTime?> gigDate,
+      Value<String?> venue,
       Value<int> rowid,
     });
 
@@ -31476,6 +40372,36 @@ class $$SetlistsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -31493,6 +40419,16 @@ class $$SetlistsTableFilterComposer
 
   ColumnFilters<String> get name => $composableBuilder(
     column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get gigDate => $composableBuilder(
+    column: $table.gigDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get venue => $composableBuilder(
+    column: $table.venue,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -31546,6 +40482,36 @@ class $$SetlistsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get revision => $composableBuilder(
+    column: $table.revision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get baseJson => $composableBuilder(
+    column: $table.baseJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -31563,6 +40529,16 @@ class $$SetlistsTableOrderingComposer
 
   ColumnOrderings<String> get name => $composableBuilder(
     column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get gigDate => $composableBuilder(
+    column: $table.gigDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get venue => $composableBuilder(
+    column: $table.venue,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -31604,6 +40580,26 @@ class $$SetlistsTableAnnotationComposer
   GeneratedColumn<bool> get deleted =>
       $composableBuilder(column: $table.deleted, builder: (column) => column);
 
+  GeneratedColumn<String> get serverId =>
+      $composableBuilder(column: $table.serverId, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<int> get revision =>
+      $composableBuilder(column: $table.revision, builder: (column) => column);
+
+  GeneratedColumn<String> get baseJson =>
+      $composableBuilder(column: $table.baseJson, builder: (column) => column);
+
+  GeneratedColumn<String> get conflictJson => $composableBuilder(
+    column: $table.conflictJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncError =>
+      $composableBuilder(column: $table.syncError, builder: (column) => column);
+
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -31617,6 +40613,12 @@ class $$SetlistsTableAnnotationComposer
 
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get gigDate =>
+      $composableBuilder(column: $table.gigDate, builder: (column) => column);
+
+  GeneratedColumn<String> get venue =>
+      $composableBuilder(column: $table.venue, builder: (column) => column);
 }
 
 class $$SetlistsTableTableManager
@@ -31655,10 +40657,18 @@ class $$SetlistsTableTableManager
                 Value<bool> dirty = const Value.absent(),
                 Value<String?> dirtyFields = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> workspaceId = const Value.absent(),
                 Value<String?> eventId = const Value.absent(),
                 Value<String> name = const Value.absent(),
+                Value<DateTime?> gigDate = const Value.absent(),
+                Value<String?> venue = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SetlistsCompanion(
                 originInstance: originInstance,
@@ -31669,10 +40679,18 @@ class $$SetlistsTableTableManager
                 dirty: dirty,
                 dirtyFields: dirtyFields,
                 deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
                 id: id,
                 workspaceId: workspaceId,
                 eventId: eventId,
                 name: name,
+                gigDate: gigDate,
+                venue: venue,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -31685,10 +40703,18 @@ class $$SetlistsTableTableManager
                 Value<bool> dirty = const Value.absent(),
                 Value<String?> dirtyFields = const Value.absent(),
                 Value<bool> deleted = const Value.absent(),
+                Value<String?> serverId = const Value.absent(),
+                Value<String?> remoteId = const Value.absent(),
+                Value<int> revision = const Value.absent(),
+                Value<String?> baseJson = const Value.absent(),
+                Value<String?> conflictJson = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
                 required String id,
                 required String workspaceId,
                 Value<String?> eventId = const Value.absent(),
                 required String name,
+                Value<DateTime?> gigDate = const Value.absent(),
+                Value<String?> venue = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SetlistsCompanion.insert(
                 originInstance: originInstance,
@@ -31699,10 +40725,18 @@ class $$SetlistsTableTableManager
                 dirty: dirty,
                 dirtyFields: dirtyFields,
                 deleted: deleted,
+                serverId: serverId,
+                remoteId: remoteId,
+                revision: revision,
+                baseJson: baseJson,
+                conflictJson: conflictJson,
+                syncError: syncError,
                 id: id,
                 workspaceId: workspaceId,
                 eventId: eventId,
                 name: name,
+                gigDate: gigDate,
+                venue: venue,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -31740,6 +40774,8 @@ typedef $$SetlistItemsTableCreateCompanionBuilder =
       required String id,
       required String setlistId,
       Value<String?> songId,
+      Value<String?> songRemoteId,
+      Value<String?> extraJson,
       Value<String?> versionId,
       Value<String?> label,
       Value<int> position,
@@ -31761,6 +40797,8 @@ typedef $$SetlistItemsTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> setlistId,
       Value<String?> songId,
+      Value<String?> songRemoteId,
+      Value<String?> extraJson,
       Value<String?> versionId,
       Value<String?> label,
       Value<int> position,
@@ -31831,6 +40869,16 @@ class $$SetlistItemsTableFilterComposer
 
   ColumnFilters<String> get songId => $composableBuilder(
     column: $table.songId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get songRemoteId => $composableBuilder(
+    column: $table.songRemoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get extraJson => $composableBuilder(
+    column: $table.extraJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -31929,6 +40977,16 @@ class $$SetlistItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get songRemoteId => $composableBuilder(
+    column: $table.songRemoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get extraJson => $composableBuilder(
+    column: $table.extraJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get versionId => $composableBuilder(
     column: $table.versionId,
     builder: (column) => ColumnOrderings(column),
@@ -32006,6 +41064,14 @@ class $$SetlistItemsTableAnnotationComposer
   GeneratedColumn<String> get songId =>
       $composableBuilder(column: $table.songId, builder: (column) => column);
 
+  GeneratedColumn<String> get songRemoteId => $composableBuilder(
+    column: $table.songRemoteId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get extraJson =>
+      $composableBuilder(column: $table.extraJson, builder: (column) => column);
+
   GeneratedColumn<String> get versionId =>
       $composableBuilder(column: $table.versionId, builder: (column) => column);
 
@@ -32071,6 +41137,8 @@ class $$SetlistItemsTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> setlistId = const Value.absent(),
                 Value<String?> songId = const Value.absent(),
+                Value<String?> songRemoteId = const Value.absent(),
+                Value<String?> extraJson = const Value.absent(),
                 Value<String?> versionId = const Value.absent(),
                 Value<String?> label = const Value.absent(),
                 Value<int> position = const Value.absent(),
@@ -32090,6 +41158,8 @@ class $$SetlistItemsTableTableManager
                 id: id,
                 setlistId: setlistId,
                 songId: songId,
+                songRemoteId: songRemoteId,
+                extraJson: extraJson,
                 versionId: versionId,
                 label: label,
                 position: position,
@@ -32111,6 +41181,8 @@ class $$SetlistItemsTableTableManager
                 required String id,
                 required String setlistId,
                 Value<String?> songId = const Value.absent(),
+                Value<String?> songRemoteId = const Value.absent(),
+                Value<String?> extraJson = const Value.absent(),
                 Value<String?> versionId = const Value.absent(),
                 Value<String?> label = const Value.absent(),
                 Value<int> position = const Value.absent(),
@@ -32130,6 +41202,8 @@ class $$SetlistItemsTableTableManager
                 id: id,
                 setlistId: setlistId,
                 songId: songId,
+                songRemoteId: songRemoteId,
+                extraJson: extraJson,
                 versionId: versionId,
                 label: label,
                 position: position,
@@ -36073,13 +45147,23 @@ class $AppDatabaseManager {
       $$SongPartsTableTableManager(_db, _db.songParts);
   $$SongCommentsTableTableManager get songComments =>
       $$SongCommentsTableTableManager(_db, _db.songComments);
+  $$SongSharesTableTableManager get songShares =>
+      $$SongSharesTableTableManager(_db, _db.songShares);
   $$TagsTableTableManager get tags => $$TagsTableTableManager(_db, _db.tags);
   $$SongTagsTableTableManager get songTags =>
       $$SongTagsTableTableManager(_db, _db.songTags);
+  $$ServersTableTableManager get servers =>
+      $$ServersTableTableManager(_db, _db.servers);
+  $$OrganizationsTableTableManager get organizations =>
+      $$OrganizationsTableTableManager(_db, _db.organizations);
   $$WorkspacesTableTableManager get workspaces =>
       $$WorkspacesTableTableManager(_db, _db.workspaces);
   $$WorkspaceMembersTableTableManager get workspaceMembers =>
       $$WorkspaceMembersTableTableManager(_db, _db.workspaceMembers);
+  $$MyVoicesTableTableManager get myVoices =>
+      $$MyVoicesTableTableManager(_db, _db.myVoices);
+  $$StoredFilesTableTableManager get storedFiles =>
+      $$StoredFilesTableTableManager(_db, _db.storedFiles);
   $$ChatChannelsTableTableManager get chatChannels =>
       $$ChatChannelsTableTableManager(_db, _db.chatChannels);
   $$ChatMessagesTableTableManager get chatMessages =>

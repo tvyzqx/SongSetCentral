@@ -1,9 +1,8 @@
-import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:archive/archive.dart';
 import 'package:xml/xml.dart';
 
+import 'mxl.dart';
 import 'song_score.dart';
 
 /// Lossless-leaning MusicXML → [SongScore] importer (§5A).
@@ -17,9 +16,7 @@ import 'song_score.dart';
 class MusicXmlScoreImport {
   /// Parses a `.mxl` (zipped) container or plain `.musicxml`/`.xml` [bytes].
   static SongScore? fromBytes(Uint8List bytes) {
-    final source = _isZip(bytes)
-        ? _scoreFromMxl(bytes)
-        : utf8.decode(bytes, allowMalformed: true);
+    final source = musicXmlText(bytes);
     if (source == null) return null;
     return parse(source);
   }
@@ -411,27 +408,6 @@ class MusicXmlScoreImport {
       if (type != null && types.contains(type)) {
         final text = creator.innerText.trim();
         if (text.isNotEmpty) return text;
-      }
-    }
-    return null;
-  }
-
-  static bool _isZip(Uint8List bytes) =>
-      bytes.length >= 2 && bytes[0] == 0x50 && bytes[1] == 0x4B; // 'PK'
-
-  static String? _scoreFromMxl(Uint8List bytes) {
-    final Archive archive;
-    try {
-      archive = ZipDecoder().decodeBytes(bytes);
-    } catch (_) {
-      return null;
-    }
-    for (final file in archive.files) {
-      if (!file.isFile) continue;
-      final name = file.name.toLowerCase();
-      if (name.startsWith('meta-inf/')) continue;
-      if (name.endsWith('.xml') || name.endsWith('.musicxml')) {
-        return utf8.decode(file.content as List<int>, allowMalformed: true);
       }
     }
     return null;

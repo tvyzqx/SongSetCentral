@@ -34,7 +34,7 @@ Mirrors the proven stack of the sibling app `packalong` (same monorepo).
 | State management | `flutter_riverpod` ^3 |
 | Routing | `go_router` ^17 |
 | Local DB (offline-first) | `drift` (SQLite) + `SyncColumns` mixin |
-| Multi-user sync | `supabase_flutter` (realtime, RLS, roles) |
+| Multi-user sync | own server on PocketBase (`tvyzqx/songsetcentral-server`), replaces Supabase since 2026-12-25 |
 | Single-user sync | WebDAV + Files app / Storage Access Framework |
 | Localization | Flutter `gen-l10n` via ARB (`de`, `en`) |
 | Typography | `google_fonts` |
@@ -526,7 +526,7 @@ names/trademarks (no "powered by Ultimate Guitar" / implied partnership).
 - [x] go_router skeleton with shell + bottom nav (Songs / Practice / Collaborate / Profile)
 - [x] drift database skeleton + `SyncColumns` mixin + 26 tables across all domains
 - [x] l10n setup (de/en) + `l10n.yaml`
-- [x] Supabase config + bootstrap (env + prefs)
+- [x] Supabase config + bootstrap (env + prefs) — removed 2026-12-25, see `docs/PROJEKTSTAND.md`
 - [x] `main.dart` / `app.dart` wired (riverpod scope, theme, locale, router)
 - [x] `flutter analyze` clean (0 issues) + smoke test passing + first commit pushed
 
@@ -677,7 +677,7 @@ names/trademarks (no "powered by Ultimate Guitar" / implied partnership).
   Google two-way sync / ICS subscribe URL still pending.
 
 ### Phase 8 — Sync, Offline & Settings  `[ ]`
-- [ ] Supabase realtime sync + conflict resolution + outbox
+- [x] Sync with the group's own server, conflict resolution per field (no realtime)
 - [x] WebDAV single-user sync (Nextcloud/ownCloud/Synology/NAS) — user-supplied
   endpoint (infra-free): push/pull the whole-DB backup JSON. Pure
   `core/sync/webdav_config.dart` (URL/dir/path normalization) + `WebDavSyncService`
@@ -1872,5 +1872,5 @@ Added & wired a curated set of packages across design/UX/perf/infra. All
 
 **Open questions for the user**
 - Confirm brand/color direction ("Spotlight": violet→cyan, dark-first). Easy to change.
-- Supabase project: needs URL + anon key (or self-host) before sync phases.
+- ~~Supabase project~~: not needed any more; groups run their own server.
 - AI: confirm Anthropic Claude as provider + that a server proxy is acceptable.

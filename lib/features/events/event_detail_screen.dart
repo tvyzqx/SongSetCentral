@@ -1,4 +1,3 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +7,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/calendar/ics.dart';
+import 'package:songsetcentral/core/files/file_store.dart';
+import 'package:songsetcentral/core/files/pick_file.dart';
+import 'package:songsetcentral/core/files/share_file.dart';
 import 'package:songsetcentral/core/notifications/notification_service.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
@@ -566,7 +568,7 @@ class _DocumentsCard extends ConsumerWidget {
                             .read(eventsRepositoryProvider)
                             .deleteDocument(d.id),
                       ),
-                      onTap: () => _open(d),
+                      onTap: () => _open(ref, d),
                     ),
                 const SizedBox(height: AppTokens.space8),
                 TextButton.icon(
@@ -582,7 +584,19 @@ class _DocumentsCard extends ConsumerWidget {
     );
   }
 
-  Future<void> _open(EventDocument d) async {
+  Future<void> _open(WidgetRef ref, EventDocument d) async {
+    // A key of the file store, or a path from before it.
+    final path = d.localPath;
+    if (path != null && path.isNotEmpty) {
+      final files = ref.read(fileStoreProvider);
+      final bytes = path.startsWith('/') || path.contains(':')
+          ? await files.readPath(path)
+          : await files.read(path);
+      if (bytes != null) {
+        await shareBytes(bytes, name: d.title, mimeType: mimeTypeOf(d.title));
+        return;
+      }
+    }
     if (d.remoteUrl != null && d.remoteUrl!.isNotEmpty) {
       final uri = Uri.tryParse(d.remoteUrl!);
       if (uri != null) {
@@ -639,14 +653,15 @@ class _DocumentsCard extends ConsumerWidget {
   }
 
   Future<void> _pickFile(WidgetRef ref, String kind) async {
-    final result = await FilePicker.pickFiles();
-    final file = result?.files.singleOrNull;
-    if (file == null || file.path == null) return;
+    final file = await pickFile();
+    if (file == null) return;
+    final key = FileStore.newKey(FileStore.localSpace, file.name);
+    await ref.read(fileStoreProvider).write(key, file.bytes);
     await ref.read(eventsRepositoryProvider).addDocument(
           eventId: eventId,
           title: file.name,
           kind: kind,
-          localPath: file.path,
+          localPath: key,
         );
   }
 

@@ -7,7 +7,7 @@ import 'package:songsetcentral/core/widgets/gradient_text.dart';
 import 'package:songsetcentral/core/widgets/info_pill.dart';
 
 // Note: full-app boot is covered by integration tests (Phase 10) — unit-testing
-// it pulls in google_fonts network fetches and drift stream timers that don't
+// it pulls in drift stream timers that don't
 // settle cleanly under the widget-test harness. Here we cover the self-contained
 // core widgets instead.
 

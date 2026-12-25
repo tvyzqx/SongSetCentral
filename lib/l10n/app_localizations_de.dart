@@ -165,7 +165,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get songTabScore => 'Noten';
 
   @override
-  String get songTabVersions => 'Versionen';
+  String get songTabVersions => 'Fassungen';
 
   @override
   String get songTabAttachments => 'Dateien';
@@ -523,22 +523,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get songNoSheet => 'Noch kein Text und keine Akkorde.';
 
   @override
-  String get versionsTitle => 'Versionen';
+  String get versionsTitle => 'Fassungen';
 
   @override
-  String get versionNew => 'Neue Version';
+  String get versionNew => 'Neue Fassung';
 
   @override
-  String get versionName => 'Versionsname';
+  String get versionName => 'Name der Fassung';
 
   @override
-  String get versionActive => 'Aktiv';
+  String get versionActive => 'Wird gezeigt';
 
   @override
-  String get versionMakeActive => 'Aktiv setzen';
+  String get versionMakeActive => 'Zeigen';
 
   @override
-  String get versionsEmpty => 'Es existiert nur die Originalversion.';
+  String get versionsEmpty => 'Bisher gibt es nur das Original.';
 
   @override
   String get versionExamples => 'z.B. Akustik, Chor, Weihnachten';
@@ -2109,4 +2109,708 @@ class AppLocalizationsDe extends AppLocalizations {
   String pollTally(int yes, int maybe, int no) {
     return '$yes Ja · $maybe Vielleicht · $no Nein';
   }
+
+  @override
+  String get versionOriginal => 'Original';
+
+  @override
+  String get versionOriginalHint =>
+      'So, wie das Stück gespeichert ist. Fassungen ändern es nie.';
+
+  @override
+  String get versionPersonal => 'Nur für mich';
+
+  @override
+  String get versionDefault => 'Standard der Gruppe';
+
+  @override
+  String get versionMakeDefault => 'Als Standard der Gruppe wählen';
+
+  @override
+  String get versionClearDefault => 'Kein Standard (Original spielen)';
+
+  @override
+  String get versionEdit => 'Fassung bearbeiten';
+
+  @override
+  String get versionCopyOwn => 'Als eigene Fassung kopieren';
+
+  @override
+  String versionCopyTo(String group) {
+    return 'In $group kopieren';
+  }
+
+  @override
+  String get versionCopied => 'Kopiert.';
+
+  @override
+  String versionCopyName(String name) {
+    return '$name (Kopie)';
+  }
+
+  @override
+  String get versionDeleted => 'Fassung gelöscht.';
+
+  @override
+  String get undo => 'Rückgängig';
+
+  @override
+  String get versionPolicy => 'Wer darf ändern?';
+
+  @override
+  String get versionPolicyLocked => 'Fest';
+
+  @override
+  String get versionPolicyLockedHint =>
+      'Niemand. Auch die Leitung muss erst entsperren.';
+
+  @override
+  String get versionPolicyLeaders => 'Nur Leitung';
+
+  @override
+  String get versionPolicyLeadersHint => 'Gruppenleitung und Admins.';
+
+  @override
+  String get versionPolicyAll => 'Alle';
+
+  @override
+  String get versionPolicyAllHint => 'Jedes Mitglied der Gruppe.';
+
+  @override
+  String get versionReadOnlyLocked =>
+      'Diese Fassung ist fest. Du kannst sie als eigene Fassung kopieren.';
+
+  @override
+  String get versionReadOnlyLeaders =>
+      'Diese Fassung ändert nur die Leitung. Du kannst sie als eigene Fassung kopieren.';
+
+  @override
+  String get versionKey => 'Tonart';
+
+  @override
+  String get versionKeyFromSong => 'wie das Stück';
+
+  @override
+  String get versionTempo => 'Tempo (BPM)';
+
+  @override
+  String get versionTimeSignature => 'Taktart';
+
+  @override
+  String get versionStyle => 'Rhythmus / Stil';
+
+  @override
+  String get versionStyleHint => 'z. B. Swing, Halftime';
+
+  @override
+  String get versionNotes => 'Hinweise';
+
+  @override
+  String get versionEmptyMeansSong => 'Was leer bleibt, kommt vom Stück.';
+
+  @override
+  String get versionOwnText => 'Eigener Text';
+
+  @override
+  String get versionOwnTextHint =>
+      'Nur nötig, wenn Text oder Akkorde wirklich anders sind.';
+
+  @override
+  String get versionOwnTextRemove => 'Text des Stücks verwenden?';
+
+  @override
+  String get versionOwnTextRemoveBody =>
+      'Der eigene Text dieser Fassung wird entfernt.';
+
+  @override
+  String get versionOwnNotes => 'Diese Fassung hat eigene Noten.';
+
+  @override
+  String get versionOwnNotesRemove => 'Noten des Stücks verwenden';
+
+  @override
+  String get sequenceTitle => 'Ablauf';
+
+  @override
+  String get sequenceAsWritten => 'wie notiert';
+
+  @override
+  String get sequenceAdd => 'Passage hinzufügen';
+
+  @override
+  String get sequenceReset => 'Wie notiert';
+
+  @override
+  String get sequenceArrange => 'Ablauf festlegen';
+
+  @override
+  String sequenceRepeat(int count) {
+    return '$count×';
+  }
+
+  @override
+  String sequenceBars(int from, int to) {
+    return 'Takte $from–$to';
+  }
+
+  @override
+  String get sequenceBarsFrom => 'von Takt';
+
+  @override
+  String get sequenceBarsTo => 'bis Takt';
+
+  @override
+  String get sequenceLabel => 'Name der Passage';
+
+  @override
+  String get sequenceMore => 'Öfter';
+
+  @override
+  String get sequenceLess => 'Seltener';
+
+  @override
+  String get sequenceRemove => 'Entfernen';
+
+  @override
+  String get sequenceWholeSong => 'Ganzes Stück';
+
+  @override
+  String get sequenceOutdated =>
+      'Text oder Noten wurden ersetzt, seit dieser Ablauf entstand. Er wird deshalb nicht angewendet – bitte prüfen.';
+
+  @override
+  String get sequenceConfirm => 'Ablauf stimmt noch';
+
+  @override
+  String get songEditOriginal => 'Original bearbeiten';
+
+  @override
+  String get notationEditCreatesVersion =>
+      'Die Originalnoten bleiben unverändert. Deine Änderung wird als eigene Fassung gespeichert.';
+
+  @override
+  String get notationEditedVersionName => 'Bearbeitete Noten';
+
+  @override
+  String get attachmentShare => 'Teilen';
+
+  @override
+  String get attachmentKindScore => 'Originalnoten';
+
+  @override
+  String get songExportOriginalScore => 'Originalnoten teilen';
+
+  @override
+  String get songReplaceScore => 'Originalnoten ersetzen';
+
+  @override
+  String get songReplaceScoreDone => 'Noten ersetzt.';
+
+  @override
+  String songShowsVersion(String name) {
+    return 'Fassung: $name';
+  }
+
+  @override
+  String get syncNeedsDecision => 'Bitte prüfen';
+
+  @override
+  String get zentraleTitle => 'Zentralen';
+
+  @override
+  String get zentraleIntroTitle => 'Gemeinsam mit deiner Gruppe';
+
+  @override
+  String get zentraleIntroBody =>
+      'Stücke, Fassungen und Setlisten liegen auf der Zentrale deiner Gruppe und bleiben offline nutzbar. Ohne Zentrale läuft die App wie gewohnt nur auf diesem Gerät.';
+
+  @override
+  String get zentraleConnect => 'Verbinden';
+
+  @override
+  String get zentraleAdd => 'Zentrale hinzufügen';
+
+  @override
+  String get zentraleLinkOrAddress => 'Einladungslink oder Adresse';
+
+  @override
+  String get zentraleLinkHint => 'https://…';
+
+  @override
+  String get zentraleScan => 'QR-Code scannen';
+
+  @override
+  String get zentraleNext => 'Weiter';
+
+  @override
+  String get zentraleBadAddress =>
+      'Das ist kein Einladungslink und keine gültige Adresse. Außerhalb deines Heimnetzes geht nur https.';
+
+  @override
+  String get zentraleNotFound =>
+      'Unter dieser Adresse antwortet keine SongSetCentral-Zentrale.';
+
+  @override
+  String get zentraleOffline => 'Keine Verbindung. Prüfe Adresse und Netz.';
+
+  @override
+  String get zentraleNeedsSetup =>
+      'Diese Zentrale ist noch nicht eingerichtet. Öffne die Einrichtungsseite im Browser.';
+
+  @override
+  String inviteJoins(String name) {
+    return 'Du bist eingeladen: $name';
+  }
+
+  @override
+  String inviteFounds(String name) {
+    return 'Mit dieser Einladung gründest du $name.';
+  }
+
+  @override
+  String get inviteInvalid =>
+      'Diese Einladung gilt nicht mehr. Bitte um einen neuen Link.';
+
+  @override
+  String get accountHave => 'Ich habe ein Konto';
+
+  @override
+  String get accountNew => 'Neu hier';
+
+  @override
+  String accountOn(String server) {
+    return 'Konto auf $server';
+  }
+
+  @override
+  String get accountEmail => 'E-Mail';
+
+  @override
+  String get accountPassword => 'Passwort';
+
+  @override
+  String get accountPasswordHint => 'mindestens 8 Zeichen';
+
+  @override
+  String get accountFirstName => 'Vorname';
+
+  @override
+  String get accountLastName => 'Nachname';
+
+  @override
+  String get accountSignIn => 'Anmelden';
+
+  @override
+  String get accountSignUp => 'Konto anlegen';
+
+  @override
+  String get accountForgot => 'Passwort vergessen?';
+
+  @override
+  String get accountForgotSent =>
+      'Wenn es das Konto gibt, ist eine E-Mail unterwegs.';
+
+  @override
+  String get accountWrong => 'E-Mail oder Passwort stimmt nicht.';
+
+  @override
+  String get accountExists =>
+      'Zu dieser E-Mail gibt es schon ein Konto. Melde dich an.';
+
+  @override
+  String get accountInviteNeeded =>
+      'Auf dieser Zentrale braucht man eine Einladung.';
+
+  @override
+  String get accountInvalid => 'Bitte prüfe deine Angaben.';
+
+  @override
+  String get syncNow => 'Jetzt abgleichen';
+
+  @override
+  String get syncRunning => 'Wird abgeglichen …';
+
+  @override
+  String get syncOk => 'Aktuell';
+
+  @override
+  String syncWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Änderungen warten',
+      one: '1 Änderung wartet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncOffline => 'Nicht erreichbar – alles bleibt offline nutzbar';
+
+  @override
+  String get syncSignedOut => 'Bitte neu anmelden';
+
+  @override
+  String get syncAppOutdated =>
+      'Diese Zentrale braucht eine neuere App. Deine Änderungen bleiben gespeichert.';
+
+  @override
+  String get syncError => 'Abgleich fehlgeschlagen';
+
+  @override
+  String get zentraleRename => 'Umbenennen';
+
+  @override
+  String get zentraleMoveUp => 'Nach oben';
+
+  @override
+  String get zentraleSignOut => 'Abmelden';
+
+  @override
+  String get zentraleRemove => 'Von diesem Gerät entfernen';
+
+  @override
+  String zentraleRemoveTitle(String name) {
+    return '$name entfernen?';
+  }
+
+  @override
+  String get zentraleRemoveBody =>
+      'Du wirst abgemeldet und alle Stücke, Fassungen und Setlisten dieser Zentrale werden von diesem Gerät gelöscht. Auf der Zentrale bleibt alles.';
+
+  @override
+  String get zentraleRemoveUnsent => 'Noch nicht gesendet und dann verloren:';
+
+  @override
+  String get groupCreate => 'Neue Gruppe';
+
+  @override
+  String get groupName => 'Name der Gruppe';
+
+  @override
+  String get groupKind => 'Art';
+
+  @override
+  String get groupKindBand => 'Band';
+
+  @override
+  String get groupKindChoir => 'Chor';
+
+  @override
+  String get groupKindOrchestra => 'Orchester';
+
+  @override
+  String get groupKindClub => 'Verein';
+
+  @override
+  String get groupKindSchool => 'Musikschule';
+
+  @override
+  String get groupKindOther => 'Andere';
+
+  @override
+  String get groupMembers => 'Mitglieder';
+
+  @override
+  String get groupSettings => 'Einstellungen';
+
+  @override
+  String get groupVersionPolicy => 'Neue Fassungen ändern dürfen';
+
+  @override
+  String get groupInvite => 'Einladen';
+
+  @override
+  String groupInviteBody(String group) {
+    return 'Wer diesen Link öffnet, tritt $group bei. Er gilt 7 Tage und für mehrere Personen.';
+  }
+
+  @override
+  String get groupInviteCopied => 'Link kopiert.';
+
+  @override
+  String get copyLink => 'Link kopieren';
+
+  @override
+  String get groupLeave => 'Gruppe verlassen';
+
+  @override
+  String get groupLeaveBody =>
+      'Die Stücke dieser Gruppe verschwinden von deinem Gerät.';
+
+  @override
+  String get groupRemoveMember => 'Aus der Gruppe entfernen';
+
+  @override
+  String get roleLeader => 'Leitung';
+
+  @override
+  String get rolePlanner => 'Planer (Setlisten)';
+
+  @override
+  String get roleMember => 'Mitglied';
+
+  @override
+  String get roleAdmin => 'Admin';
+
+  @override
+  String get roleLibrarian => 'Bibliothekar (Stücke)';
+
+  @override
+  String get roleChange => 'Rolle ändern';
+
+  @override
+  String get organizationPeople => 'Personen und Rollen';
+
+  @override
+  String get organizationCreate => 'Organisation gründen';
+
+  @override
+  String get organizationName => 'Name (Verein, Band, Schule …)';
+
+  @override
+  String get organizationRights =>
+      'Du oder deine Organisation seid dafür verantwortlich, dass ihr die Noten und Texte nutzen dürft.';
+
+  @override
+  String organizationStorage(String used, String limit) {
+    return 'Speicher: $used von $limit';
+  }
+
+  @override
+  String get needsOnline => 'Dafür brauchst du eine Verbindung zur Zentrale.';
+
+  @override
+  String get actionRefused => 'Das ist hier nicht erlaubt.';
+
+  @override
+  String get lastLeader => 'Es muss mindestens eine Leitung bleiben.';
+
+  @override
+  String get shareTitle => 'Für wen?';
+
+  @override
+  String get shareWithGroup => 'Einer Gruppe geben';
+
+  @override
+  String get shareChange => 'Gruppen wählen';
+
+  @override
+  String get shareAllGroups => 'Alle Gruppen';
+
+  @override
+  String get shareNone =>
+      'Keine Gruppe: Nur Admins und Bibliothekare sehen das Stück.';
+
+  @override
+  String get shareHint =>
+      'Noten, PDFs und Bilder gehen mit. Deine Stimme, Vermerke und eigene Fassungen bleiben bei dir.';
+
+  @override
+  String get shareDone => 'Wird gesendet, sobald die Zentrale erreichbar ist.';
+
+  @override
+  String get shareNoRight =>
+      'Stücke einstellen können Leitungen, Bibliothekare und Admins.';
+
+  @override
+  String get copyToPersonal => 'In meine Bibliothek kopieren';
+
+  @override
+  String get filterAll => 'Alles';
+
+  @override
+  String get filterPersonal => 'Meine';
+
+  @override
+  String get conflictTitle => 'Zwei Änderungen';
+
+  @override
+  String get conflictBody =>
+      'Das wurde hier und auf der Zentrale verschieden geändert. Was soll gelten?';
+
+  @override
+  String get conflictMine => 'Meine';
+
+  @override
+  String get conflictTheirs => 'Von der Zentrale';
+
+  @override
+  String get conflictApply => 'Übernehmen';
+
+  @override
+  String get conflictEmpty => '(leer)';
+
+  @override
+  String get conflictOwnScore => 'Eigene Noten';
+
+  @override
+  String conflictSongs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge',
+      one: '1 Eintrag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fieldText => 'Text und Akkorde';
+
+  @override
+  String get fieldGigDate => 'Datum';
+
+  @override
+  String get fieldVenue => 'Ort';
+
+  @override
+  String get fieldItems => 'Reihenfolge';
+
+  @override
+  String noticeVersionKept(String name) {
+    return '„$name“ konnte nicht gesendet werden, weil die Fassung inzwischen gesperrt oder geändert wurde. Deine Änderung ist jetzt eine eigene Fassung.';
+  }
+
+  @override
+  String noticeSongKept(String name) {
+    return '„$name“ darfst du nicht ändern. Deine Änderung ist jetzt eine eigene Fassung.';
+  }
+
+  @override
+  String noticeSetKept(String name) {
+    return '„$name“ wurde gelöscht oder darf von dir nicht geändert werden. Deine Änderung ist jetzt eine eigene Setliste.';
+  }
+
+  @override
+  String noticeDeletionUndone(String name) {
+    return '„$name“ wurde nicht gelöscht: Jemand hat es inzwischen geändert.';
+  }
+
+  @override
+  String noticeDeletionRefused(String name) {
+    return '„$name“ darfst du nicht löschen.';
+  }
+
+  @override
+  String noticeSongWithdrawn(String name) {
+    return '„$name“ ist nicht mehr für dich freigegeben. Deine letzte Änderung wurde nicht mehr gesendet.';
+  }
+
+  @override
+  String get dismiss => 'Verstanden';
+
+  @override
+  String get problemStorage => 'Der Speicher der Organisation ist voll.';
+
+  @override
+  String get problemTooLarge => 'Die Datei ist größer als 10 MB.';
+
+  @override
+  String get problemType => 'Diese Dateiart nimmt die Zentrale nicht an.';
+
+  @override
+  String problemOther(String code) {
+    return 'Die Zentrale hat das nicht angenommen ($code).';
+  }
+
+  @override
+  String get historyTitle => 'Verlauf';
+
+  @override
+  String get historyEmpty => 'Noch kein Verlauf.';
+
+  @override
+  String historyBy(String when, String who) {
+    return '$when · $who';
+  }
+
+  @override
+  String get historyRestore => 'Diesen Stand wiederherstellen';
+
+  @override
+  String get historyRestored => 'Wiederhergestellt.';
+
+  @override
+  String get historyNow => 'Jetzt';
+
+  @override
+  String get setlistFor => 'Für welche Gruppe?';
+
+  @override
+  String get setlistPersonal => 'Nur für mich';
+
+  @override
+  String get setlistVersion => 'Fassung';
+
+  @override
+  String get setlistVersionDefault => 'Standard der Gruppe';
+
+  @override
+  String get setlistKeyToday => 'Heute in anderer Tonart';
+
+  @override
+  String get setlistKeyAsVersion => 'wie die Fassung';
+
+  @override
+  String get setlistItemEdit => 'Fassung und Tonart';
+
+  @override
+  String get setlistNotShared => 'Nicht für dich freigegeben';
+
+  @override
+  String get setlistDate => 'Datum und Ort';
+
+  @override
+  String get close => 'Schließen';
+
+  @override
+  String get myVoiceTitle => 'Meine Stimme';
+
+  @override
+  String get myVoiceHint =>
+      'Noten öffnen sich dann gleich mit deiner Zeile. Das bleibt auf diesem Gerät.';
+
+  @override
+  String get myVoiceVocal => 'Ich singe';
+
+  @override
+  String get myVoiceVocalHint => 'z. B. Alt 2, Tenor, Bass 1';
+
+  @override
+  String get myVoiceInstrument => 'Ich spiele';
+
+  @override
+  String get myVoiceInstrumentHint => 'z. B. Klarinette in A, Violine 2';
+
+  @override
+  String get myVoicePreferred => 'Zuerst zeigen';
+
+  @override
+  String myVoiceShown(String part) {
+    return 'Deine Stimme: $part';
+  }
+
+  @override
+  String myVoiceShared(String part) {
+    return 'Deine Stimme steht in: $part';
+  }
+
+  @override
+  String myVoiceNear(String wish, String part) {
+    return 'Am nächsten an „$wish“: $part';
+  }
+
+  @override
+  String myVoiceAsk(String wish) {
+    return 'Welche ist deine Stimme ($wish)?';
+  }
+
+  @override
+  String myVoiceNone(String wish) {
+    return '„$wish“ kommt hier nicht vor – alle Stimmen werden gezeigt.';
+  }
+
+  @override
+  String get fieldName => 'Name';
 }

@@ -7,6 +7,8 @@ import 'package:songsetcentral/core/logging/app_logger.dart';
 import 'package:songsetcentral/core/routing/app_transitions.dart';
 import 'package:songsetcentral/features/events/event_detail_screen.dart';
 import 'package:songsetcentral/features/events/events_screen.dart';
+import 'package:songsetcentral/features/groups/connect_screen.dart';
+import 'package:songsetcentral/features/groups/group_screen.dart';
 import 'package:songsetcentral/features/home/home_shell.dart';
 import 'package:songsetcentral/features/metronome/metronome_screen.dart';
 import 'package:songsetcentral/features/tuner/tuner_screen.dart';
@@ -32,6 +34,7 @@ import 'package:songsetcentral/features/songs/song_detail_screen.dart';
 import 'package:songsetcentral/features/songs/song_editor_screen.dart';
 import 'package:songsetcentral/features/songs/songs_screen.dart';
 import 'package:songsetcentral/features/songs/stage_screen.dart';
+import 'package:songsetcentral/features/songs/version_editor_screen.dart';
 import 'package:songsetcentral/features/practice/loop_player_screen.dart';
 import 'package:songsetcentral/features/workspaces/workspaces_screen.dart';
 
@@ -67,6 +70,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     initialLocation: '/songs',
     observers: [TalkerRouteObserver(talker)],
     routes: [
+      // The invitation page of a server opens its web app here; the part after
+      // "#" never reaches the server's log.
+      GoRoute(
+        path: '/join/:token',
+        redirect: (_, state) => Uri(
+          path: '/collaborate/connect',
+          queryParameters: {'link': state.pathParameters['token']},
+        ).toString(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             HomeShell(navigationShell: navigationShell),
@@ -91,6 +103,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                           context,
                           state,
                           SongEditorScreen(songId: state.pathParameters['id']!),
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'version/:version',
+                        pageBuilder: (context, state) => _appPage(
+                          context,
+                          state,
+                          VersionEditorScreen(
+                            songId: state.pathParameters['id']!,
+                            versionId: state.pathParameters['version']!,
+                          ),
                         ),
                       ),
                       GoRoute(
@@ -200,6 +223,30 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: '/collaborate',
                 builder: (context, state) => const WorkspacesScreen(),
                 routes: [
+                  GoRoute(
+                    path: 'connect',
+                    pageBuilder: (context, state) => _appPage(
+                      context,
+                      state,
+                      ConnectScreen(
+                        link: state.uri.queryParameters['link'],
+                        server: state.uri.queryParameters['server'],
+                      ),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'group/:id',
+                    pageBuilder: (context, state) => _appPage(context, state,
+                        GroupScreen(groupId: state.pathParameters['id']!)),
+                  ),
+                  GoRoute(
+                    path: 'organization/:id',
+                    pageBuilder: (context, state) => _appPage(
+                        context,
+                        state,
+                        OrganizationScreen(
+                            organizationId: state.pathParameters['id']!)),
+                  ),
                   GoRoute(
                     path: 'events',
                     pageBuilder: (context, state) =>

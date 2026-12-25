@@ -1,50 +1,72 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 
 import 'package:songsetcentral/core/cache/attachment_cache.dart';
 import 'package:songsetcentral/core/cache/bundle_prefetch.dart';
+import 'package:songsetcentral/core/files/file_store.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 
-/// Downloads remote attachments to a local cache directory so they are usable
-/// offline (Phase 8). The pure decisions (state, filenames, sizes) live in
-/// `core/cache/attachment_cache.dart`; this handles the disk + network + DB IO.
+/// The files behind attachments: reads them wherever they are, and downloads
+/// linked files so they are usable offline. The pure decisions (state, names,
+/// sizes) live in `core/cache/attachment_cache.dart`.
 class AttachmentCacheService {
-  AttachmentCacheService(this._repo, {http.Client? client})
+  AttachmentCacheService(this._repo, this._files, {http.Client? client})
       : _client = client ?? http.Client();
 
   final SongRepository _repo;
+  final FileStore _files;
   final http.Client _client;
 
-  static const _dirName = 'attachment_cache';
+  /// Space of downloaded links; everything in it can be downloaded again.
+  static const space = 'cache';
 
-  Future<Directory> cacheDir() async {
-    final base = await getApplicationDocumentsDirectory();
-    final dir = Directory(p.join(base.path, _dirName));
-    if (!await dir.exists()) await dir.create(recursive: true);
-    return dir;
+  /// The content of [a], or null when it is not on this device.
+  Future<Uint8List?> bytesOf(SongAttachment a) async {
+    if (a.fileKey case final key?) {
+      final bytes = await _files.read(key);
+      if (bytes != null) return bytes;
+    }
+    final path = a.localPath?.trim() ?? '';
+    return path.isEmpty ? null : _files.readPath(path);
   }
 
-  /// Downloads [a]'s remote URL into the cache and records its local path.
-  /// Returns true on success, false for a non-cacheable URL or any IO/network
-  /// failure (callers surface a snackbar).
+  /// A path to [a] for players that need one; null in the browser or when the
+  /// file is not on this device.
+  Future<String?> pathOf(SongAttachment a) async {
+    if (a.fileKey case final key?) {
+      final path = await _files.pathOf(key);
+      if (path != null) return path;
+    }
+    final path = a.localPath?.trim() ?? '';
+    return path.isNotEmpty && await _files.pathExists(path) ? path : null;
+  }
+
+  Future<bool> isLocal(SongAttachment a) async {
+    if (a.fileKey case final key?) {
+      if (await _files.exists(key)) return true;
+    }
+    final path = a.localPath?.trim() ?? '';
+    return path.isNotEmpty && await _files.pathExists(path);
+  }
+
+  /// Downloads [a]'s remote URL and records it. Returns true on success, false
+  /// for a non-cacheable URL or any IO/network failure (callers surface a
+  /// snackbar).
   Future<bool> cache(SongAttachment a) async {
     final url = a.remoteUrl;
     if (url == null || !isCacheableUrl(url)) return false;
     try {
       final res = await _client.get(Uri.parse(url.trim()));
       if (res.statusCode != 200 || res.bodyBytes.isEmpty) return false;
-      final dir = await cacheDir();
-      final file = File(p.join(dir.path, cacheFileName(a.id, url)));
-      await file.writeAsBytes(res.bodyBytes);
+      final key = '$space/${cacheFileName(a.id, url)}';
+      await _files.write(key, res.bodyBytes);
       await _repo.setAttachmentCache(
         a.id,
-        localPath: file.path,
+        fileKey: key,
         sizeBytes: res.bodyBytes.length,
       );
       return true;
@@ -63,11 +85,7 @@ class AttachmentCacheService {
     for (final a in attachments) {
       final url = a.remoteUrl;
       if (url == null || !isCacheableUrl(url)) continue;
-      final path = a.localPath;
-      final exists = path != null &&
-          path.trim().isNotEmpty &&
-          await File(path).exists();
-      if (!exists) targets.add(a);
+      if (!await isLocal(a)) targets.add(a);
     }
     var done = 0;
     var ok = 0;
@@ -84,56 +102,29 @@ class AttachmentCacheService {
     );
   }
 
-  /// Deletes the cached file and clears the DB pointer, keeping the remote URL
-  /// so the attachment can be re-downloaded later.
+  /// Deletes the downloaded file and clears the pointer, keeping the remote URL
+  /// so the attachment can be downloaded again.
   Future<void> evict(SongAttachment a) async {
-    final path = a.localPath;
-    if (path != null && path.trim().isNotEmpty) {
-      try {
-        final f = File(path);
-        if (await f.exists()) await f.delete();
-      } catch (_) {
-        // Best-effort: still clear the pointer below.
-      }
-    }
-    await _repo.setAttachmentCache(a.id, localPath: null);
+    final key = a.fileKey;
+    if (key != null && key.startsWith('$space/')) await _files.delete(key);
+    await _repo.setAttachmentCache(a.id, fileKey: null);
   }
 
-  /// Total bytes currently held in the cache directory.
-  Future<int> totalSize() async {
-    final dir = await cacheDir();
-    if (!await dir.exists()) return 0;
-    var total = 0;
-    await for (final entity in dir.list()) {
-      if (entity is File) {
-        try {
-          total += await entity.length();
-        } catch (_) {
-          // Skip unreadable entries.
-        }
-      }
-    }
-    return total;
-  }
+  /// Bytes of all downloaded links.
+  Future<int> totalSize() => _files.size(space);
 
-  /// Evicts the entire cache: clears the DB pointers of attachments cached under
-  /// the cache dir, then removes the directory.
+  /// Removes all downloaded links from the device.
   Future<void> clearAll() async {
-    final dir = await cacheDir();
-    final cached = await _repo.cachedAttachmentsUnder(dir.path);
-    for (final a in cached) {
-      await _repo.setAttachmentCache(a.id, localPath: null);
+    for (final a in await _repo.cachedAttachmentsIn(space)) {
+      await _repo.setAttachmentCache(a.id, fileKey: null);
     }
-    if (await dir.exists()) {
-      try {
-        await dir.delete(recursive: true);
-      } catch (_) {
-        // Best-effort.
-      }
-    }
+    await _files.deleteSpace(space);
   }
 }
 
 final attachmentCacheServiceProvider = Provider<AttachmentCacheService>(
-  (ref) => AttachmentCacheService(ref.watch(songRepositoryProvider)),
+  (ref) => AttachmentCacheService(
+    ref.watch(songRepositoryProvider),
+    ref.watch(fileStoreProvider),
+  ),
 );

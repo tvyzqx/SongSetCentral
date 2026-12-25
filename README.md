@@ -15,15 +15,16 @@ app. It accompanies a piece of music through its full lifecycle:
 - **Flutter 3.41 / Dart 3.11**
 - **State:** `flutter_riverpod` · **Routing:** `go_router`
 - **Local DB (offline-first):** `drift` (SQLite) with a shared `SyncColumns` mixin
-- **Sync:** `supabase_flutter` (multi-user) + WebDAV (single-user/own cloud)
+- **Sync:** the group's own server, [songsetcentral-server](https://github.com/tvyzqx/songsetcentral-server)
+  (PocketBase, several at a time), and WebDAV backup (single-user/own cloud)
 - **Design system:** "Spotlight" — dark-first, glassmorphism, gradient accents
-  (`google_fonts`, `lucide_icons`, `flutter_animate`, `fl_chart`)
+  (bundled fonts, `lucide_icons`, `flutter_animate`, `fl_chart`)
 - **AI:** Anthropic Claude (server-proxied)
 
 ## Architecture
 
 Feature-first. `lib/core` holds cross-cutting concerns (theme, tokens, routing,
-models, widgets, supabase, locale), `lib/db` the offline-first database, and
+models, widgets, sync, files, music, locale), `lib/db` the offline-first database, and
 `lib/features/<name>` one folder per domain.
 
 ## Getting started
@@ -35,11 +36,14 @@ flutter gen-l10n                 # generate localizations
 flutter run
 ```
 
-Optional sync backend (Supabase) via dart-define:
+Sharing with a group needs a server; the app works entirely without one. To set
+one up, see the [guide](https://github.com/tvyzqx/songsetcentral-server/blob/main/docs/anleitung/installation.en.md).
+The tests in `test/sync` start real servers from a checkout of that repository
+(`SSC_SERVER_DIR`, default `/opt/songsetcentral-server`) and are skipped without it.
 
-```bash
-flutter run --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
-```
+Web build: `tool/web_database.sh` builds the database worker, `tool/web_fonts.py` fetches the
+fallback fonts (both only after an update of Flutter or drift), then
+`flutter build web --release --no-web-resources-cdn --no-wasm-dry-run`.
 
 - **Bundle ID:** `app.tvelope.songsetcentral`
 - **Platforms:** iOS, iPadOS, Android, Web, macOS, Windows, Linux

@@ -17,20 +17,25 @@
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="SongSetCentral – the all-in-one platform for musicians, bands and choirs.">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="songsetcentral">
+  <meta name="apple-mobile-web-app-title" content="SongSetCentral">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>songsetcentral</title>
+  <title>SongSetCentral</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- Audio engine (metronome, tuner, practice); files of its own because the
+       server allows no inline scripts. -->
+  <script src="assets/packages/flutter_soloud/web/libflutter_soloud_plugin.js" defer></script>
+  <script src="assets/packages/flutter_soloud/web/init_module.dart.js" defer></script>
 </head>
 <body>
   <!--

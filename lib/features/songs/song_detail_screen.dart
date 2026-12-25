@@ -5,15 +5,23 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/music/chord.dart';
+import 'package:songsetcentral/core/files/pick_file.dart';
+import 'package:songsetcentral/core/files/share_file.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
+import 'package:songsetcentral/core/music/musicxml_score.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/info_pill.dart';
+import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/conflict_card.dart';
+import 'package:songsetcentral/features/groups/share_song_dialog.dart';
 import 'package:songsetcentral/features/songs/data/song_export.dart';
 import 'package:songsetcentral/features/songs/data/song_midi_export.dart';
 import 'package:songsetcentral/features/songs/data/song_score_export.dart';
+import 'package:songsetcentral/features/songs/data/song_version_view.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/chord_diagrams_bar.dart';
 import 'package:songsetcentral/features/songs/widgets/notation_view.dart';
 import 'package:songsetcentral/features/songs/widgets/sectioned_sheet_view.dart';
@@ -21,6 +29,7 @@ import 'package:songsetcentral/features/songs/widgets/song_attachments_tab.dart'
 import 'package:songsetcentral/features/songs/widgets/song_comments_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/song_versions_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/song_voices_tab.dart';
+import 'package:songsetcentral/features/songs/widgets/version_banner.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 enum InstrumentView { all, guitar, piano, voice, bass, drums }
@@ -45,7 +54,10 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final songAsync = ref.watch(songProvider(widget.songId));
+    final viewAsync =
+        ref.watch(songVersionViewProvider(songRequest(widget.songId)));
+    final songAsync = viewAsync.whenData((v) => v?.song);
+    final version = viewAsync.value?.version;
 
     return songAsync.when(
       loading: () => const Scaffold(body: LoadingState()),
@@ -69,6 +81,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                   ),
                 ),
                 IconButton(
+                  tooltip: l10n.songsFavoritesOnly,
                   icon: Icon(
                     LucideIcons.heart,
                     color: song.isFavorite
@@ -82,7 +95,17 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                 IconButton(
                   tooltip: context.l10n.a11yEdit,
                   icon: const Icon(LucideIcons.pencil),
-                  onPressed: () => context.push('/songs/${song.id}/edit'),
+                  onPressed: () {
+                    final original = viewAsync.value!.original;
+                    if (version != null) {
+                      context.push('/songs/${song.id}/version/${version.id}');
+                    } else if (ref.read(songEditableProvider(original))) {
+                      context.push('/songs/${song.id}/edit');
+                    } else {
+                      // The song belongs to the group: a version of one's own.
+                      createVersionDialog(context, ref, original);
+                    }
+                  },
                 ),
                 _OverflowMenu(songId: song.id),
               ],
@@ -102,6 +125,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
             body: TabBarView(
               children: [
                 _SheetTab(
+                  versionView: viewAsync.value!,
                   song: song,
                   view: _view,
                   transpose: _transpose,
@@ -132,6 +156,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
 
 class _SheetTab extends StatelessWidget {
   const _SheetTab({
+    required this.versionView,
     required this.song,
     required this.view,
     required this.transpose,
@@ -145,6 +170,7 @@ class _SheetTab extends StatelessWidget {
     required this.onToggleDiagrams,
   });
 
+  final SongVersionView versionView;
   final Song song;
   final InstrumentView view;
   final int transpose;
@@ -181,6 +207,8 @@ class _SheetTab extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _MetaHeader(song: song, transpose: transpose),
+              VersionBanner(view: versionView),
+              _Conflicts(view: versionView),
               const SizedBox(height: AppTokens.space12),
               _Toolbar(
                 view: view,
@@ -211,6 +239,41 @@ class _SheetTab extends StatelessWidget {
               : SectionedSheetView(document: doc, showChords: showChords),
         ),
       ],
+    );
+  }
+}
+
+/// Changes of the song or its version that wait for a decision.
+class _Conflicts extends ConsumerWidget {
+  const _Conflicts({required this.view});
+
+  final SongVersionView view;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final song = view.original;
+    final version = view.version;
+    bool open(String? conflict, String? error) =>
+        conflict != null || error != null;
+    if (!open(song.conflictJson, song.syncError) &&
+        !open(version?.conflictJson, version?.syncError)) {
+      return const SizedBox.shrink();
+    }
+    final repo = ref.read(serverRepositoryProvider);
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.5),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.only(top: AppTokens.space12),
+        child: Column(
+          children: [
+            ConflictCard.song(song, repo, key: ValueKey(song.conflictJson)),
+            if (version != null)
+              ConflictCard.version(version, repo,
+                  key: ValueKey(version.conflictJson)),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -410,6 +473,10 @@ class _OverflowMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final song = ref.watch(originalSongProvider(songId)).value;
+    final editable = song == null || ref.watch(songEditableProvider(song));
+    final targets = ref.watch(songTargetsProvider);
+    final shared = song?.serverId != null;
     return PopupMenuButton<String>(
       icon: const Icon(LucideIcons.moreVertical),
       onSelected: (value) async {
@@ -419,8 +486,11 @@ class _OverflowMenu extends ConsumerWidget {
             value == 'export_midi' ||
             value == 'export_musicxml') {
           final repo = ref.read(songRepositoryProvider);
-          final song = await repo.getSong(songId);
-          if (song == null) return;
+          // What is on the screen: the version in use, in its key.
+          final view =
+              ref.read(songVersionViewProvider(songRequest(songId))).value;
+          if (view == null) return;
+          final song = view.song;
           switch (value) {
             case 'export_cho':
               await shareChordPro(song);
@@ -436,7 +506,24 @@ class _OverflowMenu extends ConsumerWidget {
                 );
               }
             case 'export_musicxml':
-              final score = await repo.loadSongScore(songId);
+              final original = await repo.originalScore(songId);
+              final bytes = original?.fileKey == null ||
+                      view.scoreDoc != view.original.scoreDoc ||
+                      view.scoreTranspose != 0
+                  ? null
+                  : await repo.readFile(original!.fileKey!);
+              if (bytes != null) {
+                // The notes as they were added, byte for byte.
+                final name = original!.title ?? '${song.title}.musicxml';
+                await shareBytes(
+                  bytes,
+                  name: name,
+                  mimeType: mimeTypeOf(name),
+                  subject: song.title,
+                );
+                return;
+              }
+              final score = ref.read(songScoreProvider(songId)).value;
               if (score == null) {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -447,6 +534,44 @@ class _OverflowMenu extends ConsumerWidget {
                 await shareSongScoreMusicXml(score, title: song.title);
               }
           }
+          return;
+        }
+        if (value == 'share') {
+          final song = ref.read(originalSongProvider(songId)).value;
+          if (song != null && context.mounted) {
+            await shareSongDialog(context, ref, song);
+          }
+          return;
+        }
+        if (value == 'copy_personal') {
+          final messenger = ScaffoldMessenger.of(context);
+          final id =
+              await ref.read(serverRepositoryProvider).copyToPersonal(songId);
+          messenger
+              .showSnackBar(SnackBar(content: Text(l10n.versionCopied)));
+          if (context.mounted) context.push('/songs/$id');
+          return;
+        }
+        if (value == 'edit_original') {
+          if (context.mounted) context.push('/songs/$songId/edit');
+          return;
+        }
+        if (value == 'replace_score') {
+          final messenger = ScaffoldMessenger.of(context);
+          final file = await pickFile(
+              extensions: const ['musicxml', 'xml', 'mxl']);
+          if (file == null) return;
+          final score = MusicXmlScoreImport.fromBytes(file.bytes);
+          if (score == null) {
+            messenger
+                .showSnackBar(SnackBar(content: Text(l10n.songImportFailed)));
+            return;
+          }
+          final repo = ref.read(songRepositoryProvider);
+          await repo.saveSongScore(songId, score);
+          await repo.setOriginalScore(songId, file.bytes, fileName: file.name);
+          messenger.showSnackBar(
+              SnackBar(content: Text(l10n.songReplaceScoreDone)));
           return;
         }
         if (value == 'delete') {
@@ -474,6 +599,29 @@ class _OverflowMenu extends ConsumerWidget {
         }
       },
       itemBuilder: (context) => [
+        if (shared ? editable : targets.isNotEmpty)
+          PopupMenuItem(
+            value: 'share',
+            child: Row(
+              children: [
+                const Icon(LucideIcons.users, size: 18),
+                const SizedBox(width: 8),
+                Text(shared ? l10n.shareChange : l10n.shareWithGroup),
+              ],
+            ),
+          ),
+        if (shared)
+          PopupMenuItem(
+            value: 'copy_personal',
+            child: Row(
+              children: [
+                const Icon(LucideIcons.copy, size: 18),
+                const SizedBox(width: 8),
+                Text(l10n.copyToPersonal),
+              ],
+            ),
+          ),
+        const PopupMenuDivider(),
         PopupMenuItem(
           value: 'export_cho',
           child: Row(
@@ -524,8 +672,31 @@ class _OverflowMenu extends ConsumerWidget {
             ],
           ),
         ),
-        const PopupMenuDivider(),
-        PopupMenuItem(
+        if (editable) const PopupMenuDivider(),
+        if (editable)
+          PopupMenuItem(
+          value: 'edit_original',
+          child: Row(
+            children: [
+              const Icon(LucideIcons.pencil, size: 18),
+              const SizedBox(width: 8),
+              Text(l10n.songEditOriginal),
+            ],
+          ),
+        ),
+        if (editable)
+          PopupMenuItem(
+          value: 'replace_score',
+          child: Row(
+            children: [
+              const Icon(LucideIcons.fileInput, size: 18),
+              const SizedBox(width: 8),
+              Text(l10n.songReplaceScore),
+            ],
+          ),
+        ),
+        if (editable)
+          PopupMenuItem(
           value: 'delete',
           child: Row(
             children: [

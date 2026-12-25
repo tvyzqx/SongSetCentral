@@ -38,10 +38,14 @@ class SetlistRepository {
   }) async {
     final id = newId();
     final now = DateTime.now();
+    final group = await (_db.select(_db.workspaces)
+          ..where((t) => t.id.equals(workspaceId)))
+        .getSingleOrNull();
     await _db.into(_db.setlists).insert(
           SetlistsCompanion.insert(
             id: id,
             workspaceId: workspaceId,
+            serverId: Value(group?.serverId),
             eventId: Value(eventId),
             name: name,
             createdAt: Value(now),
@@ -112,24 +116,63 @@ class SetlistRepository {
     return query.watch();
   }
 
+  /// Marks the set as changed: its entries are sent with it, as one field.
+  Future<void> _changed(String setlistId) async {
+    await (_db.update(_db.setlists)..where((t) => t.id.equals(setlistId))).write(
+      SetlistsCompanion(
+        dirty: const Value(true),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  Future<void> _changedByItem(String itemId) async {
+    final item = await (_db.select(_db.setlistItems)
+          ..where((t) => t.id.equals(itemId)))
+        .getSingleOrNull();
+    if (item != null) await _changed(item.setlistId);
+  }
+
   /// Appends a song to the end of the setlist. Song metadata (key, duration)
   /// stays referenced by [songId]; per-setlist overrides can be set later.
   Future<String> addSong(String setlistId, String songId) async {
     final id = newId();
     final now = DateTime.now();
     final nextPos = await _nextPosition(setlistId);
+    final song = await (_db.select(_db.songs)
+          ..where((t) => t.id.equals(songId)))
+        .getSingleOrNull();
     await _db.into(_db.setlistItems).insert(
           SetlistItemsCompanion.insert(
             id: id,
             setlistId: setlistId,
             songId: Value(songId),
+            songRemoteId: Value(song?.remoteId),
             position: Value(nextPos),
             createdAt: Value(now),
             updatedAt: Value(now),
             dirty: const Value(true),
           ),
         );
+    await _changed(setlistId);
     return id;
+  }
+
+  /// Changes an entry: its version, "today in another key", its note.
+  Future<void> updateItem(String itemId, SetlistItemsCompanion patch) async {
+    await (_db.update(_db.setlistItems)..where((t) => t.id.equals(itemId)))
+        .write(patch.copyWith(updatedAt: Value(DateTime.now())));
+    await _changedByItem(itemId);
+  }
+
+  /// Changes date and place.
+  Future<void> updateSetlist(String id, SetlistsCompanion patch) async {
+    await (_db.update(_db.setlists)..where((t) => t.id.equals(id))).write(
+      patch.copyWith(
+        dirty: const Value(true),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
   }
 
   Future<void> removeItem(String itemId) async {
@@ -141,6 +184,7 @@ class SetlistRepository {
         updatedAt: Value(DateTime.now()),
       ),
     );
+    await _changedByItem(itemId);
   }
 
   /// Persists a new ordering. [orderedIds] is the full item list in the new
@@ -159,6 +203,7 @@ class SetlistRepository {
           ),
         );
       }
+      if (orderedIds.isNotEmpty) await _changedByItem(orderedIds.first);
     });
   }
 

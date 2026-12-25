@@ -7,10 +7,13 @@ import 'package:songsetcentral/core/accessibility/accessibility_settings_provide
 import 'package:songsetcentral/core/locale/locale_settings.dart';
 import 'package:songsetcentral/core/profile/profile_settings_provider.dart';
 import 'package:songsetcentral/core/routing/app_router.dart';
+import 'package:songsetcentral/core/routing/invite_links.dart';
 import 'package:songsetcentral/core/security/app_lock_gate.dart';
+import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/theme/theme_settings.dart';
 import 'package:songsetcentral/core/widgets/gradient_background.dart';
+import 'package:songsetcentral/features/groups/connect_screen.dart';
 import 'package:songsetcentral/features/onboarding/onboarding_screen.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -26,6 +29,25 @@ class SongSetCentralApp extends ConsumerWidget {
     final a11y = ref.watch(accessibilityProvider).value ??
         const AccessibilitySettings();
     final profile = ref.watch(profileSettingsProvider).value;
+    // Keeps the sync running as long as the app is open.
+    ref.listen(syncControllerProvider, (_, _) {});
+    // The web app is the server's: without an account there is nothing to see
+    // yet, so it starts with signing in.
+    ref.listen(serversProvider, (before, now) {
+      if (webServerUrl == null || before?.value != null) return;
+      if (now.value?.isNotEmpty ?? true) return;
+      // An invitation link leads there by itself.
+      if (webOpenedWith.startsWith('/join/')) return;
+      router.go('/collaborate/connect');
+    });
+    ref.listen(inviteLinksProvider, (_, link) {
+      if (link.value case final link?) {
+        router.go(Uri(
+          path: '/collaborate/connect',
+          queryParameters: {'link': link},
+        ).toString());
+      }
+    });
 
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appTitle,

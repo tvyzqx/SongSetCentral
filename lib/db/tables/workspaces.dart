@@ -2,23 +2,30 @@ import 'package:drift/drift.dart';
 
 import 'sync_columns.dart';
 
-/// A collaborative org unit: band, choir, ensemble, school, project group.
-class Workspaces extends Table with SyncColumns {
+/// A group: band, choir, ensemble, school, project group.
+class Workspaces extends Table with SyncColumns, RemoteColumns {
   TextColumn get id => text()();
   TextColumn get name => text()();
   TextColumn get kind =>
-      text().withDefault(const Constant('band'))(); // band|choir|ensemble|school|project
+      text().withDefault(const Constant('band'))(); // band|choir|orchestra|club|school|other
   TextColumn get description => text().nullable()();
   TextColumn get color => text().nullable()();
   TextColumn get emoji => text().nullable()();
   TextColumn get joinToken => text().nullable()();
+  TextColumn get organizationId => text().nullable()();
+
+  /// Edit policy of new versions: leaders|all; null = by [kind].
+  TextColumn get versionPolicy => text().nullable()();
+
+  /// The own role: admin (leader)|planner|member; null = not a member.
+  TextColumn get myRole => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
 }
 
 /// Membership linking a user to a workspace with a role.
-class WorkspaceMembers extends Table with SyncColumns {
+class WorkspaceMembers extends Table with SyncColumns, RemoteColumns {
   TextColumn get id => text()();
   TextColumn get workspaceId => text()();
   @override
@@ -28,6 +35,64 @@ class WorkspaceMembers extends Table with SyncColumns {
       text().withDefault(const Constant('member'))(); // admin|leader|editor|member|guest
   TextColumn get voiceId => text().nullable()(); // default choir voice
   TextColumn get instrument => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// A server ("Zentrale") this device is connected to, with one account. The
+/// session is in the secure storage, not here.
+class Servers extends Table {
+  TextColumn get id => text()();
+  TextColumn get url => text()();
+  TextColumn get name => text()();
+  IntColumn get position => integer().withDefault(const Constant(0))();
+  TextColumn get userId => text().nullable()();
+  TextColumn get userName => text().nullable()();
+  TextColumn get userEmail => text().nullable()();
+  DateTimeColumn get addedAt => dateTime()();
+  DateTimeColumn get lastSyncAt => dateTime().nullable()();
+
+  /// Why the last sync failed: offline|signedOut|appOutdated|error; null = ok.
+  TextColumn get lastError => text().nullable()();
+
+  /// Per collection the highest revision that was received completely.
+  TextColumn get cursorsJson => text().withDefault(const Constant('{}'))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// An organization on a server: a club, a school or just one band.
+class Organizations extends Table with SyncColumns, RemoteColumns {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+
+  /// The own role: admin|librarian|member.
+  TextColumn get myRole => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Files on the web, where there is no file system the app can use; other
+/// platforms keep them as files (core/files).
+class StoredFiles extends Table {
+  TextColumn get key => text()();
+  BlobColumn get bytes => blob()();
+
+  @override
+  Set<Column> get primaryKey => {key};
+}
+
+/// "My voice" in a group: what the person sings or plays there, once for
+/// singing and once for an instrument. Stays on the device.
+class MyVoices extends Table {
+  TextColumn get id => text()();
+  TextColumn get workspaceId => text()(); // 'local' = personal library
+  TextColumn get kind => text()(); // vocal|instrument
+  TextColumn get wish => text()(); // e.g. "Bass 2", "Klarinette in A"
+  BoolColumn get preferred => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};

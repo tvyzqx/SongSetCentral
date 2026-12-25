@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// SongSetCentral "Spotlight" design system.
 ///
@@ -204,14 +203,22 @@ class AppTheme {
       scheme = scheme.copyWith(onSurface: textStrong);
     }
 
+    // Selected chips, segments and the current tab: without these the text and
+    // icons would be the page's colour on nearly the same colour.
+    scheme = scheme.copyWith(
+      secondaryContainer: Color.alphaBlend(
+        scheme.primary.withValues(alpha: 0.28),
+        surface,
+      ),
+      onSecondaryContainer: textStrong,
+    );
+
     final base = brightness == Brightness.dark
         ? ThemeData.dark(useMaterial3: true)
         : ThemeData.light(useMaterial3: true);
-    final googleTextTheme = readableFont
-        ? GoogleFonts.lexendTextTheme(base.textTheme)
-        : GoogleFonts.plusJakartaSansTextTheme(base.textTheme);
     final textTheme = _withEmojiFallback(
-      googleTextTheme.apply(
+      base.textTheme.apply(
+        fontFamily: readableFont ? 'Lexend' : 'Plus Jakarta Sans',
         bodyColor: textStrong,
         displayColor: textStrong,
       ),

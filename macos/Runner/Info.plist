@@ -14,6 +14,12 @@
 	<string>6.0</string>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundleDisplayName</key>
+	<string>SongSet Central</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>SongSet Central uses the microphone for the tuner, recording practice takes and live pitch feedback.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>SongSet Central uses the camera to scan sheet-music photos and QR codes for joining a workspace.</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

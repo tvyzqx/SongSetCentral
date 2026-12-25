@@ -138,10 +138,17 @@ class _StageScreenState extends ConsumerState<StageScreen>
   bool _playing = false;
   bool _bright = false;
   bool _showReminder = true; // pre-song key/capo/BPM helper
+  bool _userDragging = false; // user is hand-scrolling; pause auto-advance
+  final Map<int, Offset> _pointers = {}; // live touch points (for pinch)
+  bool _pinching = false; // a 2-finger zoom is in progress
+  double _gestureScale = 1.0; // live pinch multiplier (preview only)
+  double _pinchStartDist = 0; // finger spread when the pinch began
+  double _pinchBaseFont = 1.6; // font scale when the pinch began
   double _fontScale = 1.6;
   double _manualPxPerSec = 24;
   StageScrollMode _mode = StageScrollMode.manual;
   int _timedSeconds = 180;
+  bool _timedUserSet = false; // true once the user moves the Timed slider
   int? _bpm; // user override; falls back to the song's tempo
   int? _songBpm; // cached from the loaded song for the ticker
 
@@ -178,7 +185,9 @@ class _StageScreenState extends ConsumerState<StageScreen>
   void _onTick(Duration elapsed) {
     final dt = (elapsed - _lastTick).inMicroseconds / 1e6;
     _lastTick = elapsed;
-    if (!_playing || !_scroll.hasClients) return;
+    // While the user is hand-scrolling, suspend auto-advance and resume from
+    // wherever they let go (no need to pause/restart).
+    if (!_playing || _userDragging || !_scroll.hasClients) return;
     final max = _scroll.position.maxScrollExtent;
     final speed = stageScrollSpeed(
       mode: _mode,
@@ -200,6 +209,53 @@ class _StageScreenState extends ConsumerState<StageScreen>
 
   void _adjustFont(double delta) {
     setState(() => _fontScale = (_fontScale + delta).clamp(_minFont, _maxFont));
+  }
+
+  // --- Pinch-to-zoom, driven by raw pointer events ---------------------------
+  // Using a Listener (which doesn't enter the gesture arena) means single-finger
+  // scrolling is never stolen, so the pinch is consistent. While two fingers are
+  // down the scroll is frozen and the sheet is scaled live via a Transform; the
+  // new font size is committed once on lift, avoiding per-frame relayout jank.
+
+  double get _pointerSpread {
+    final pts = _pointers.values.toList();
+    return (pts[0] - pts[1]).distance;
+  }
+
+  void _onPointerDown(PointerDownEvent e) {
+    _pointers[e.pointer] = e.position;
+    if (_pointers.length == 2) {
+      _pinchBaseFont = _fontScale;
+      _pinchStartDist = _pointerSpread;
+      setState(() {
+        _pinching = true;
+        _gestureScale = 1.0;
+      });
+    } else {
+      setState(() {}); // refresh scroll physics
+    }
+  }
+
+  void _onPointerMove(PointerMoveEvent e) {
+    if (!_pointers.containsKey(e.pointer)) return;
+    _pointers[e.pointer] = e.position;
+    if (_pinching && _pointers.length >= 2 && _pinchStartDist > 0) {
+      setState(() => _gestureScale = _pointerSpread / _pinchStartDist);
+    }
+  }
+
+  void _onPointerUp(int pointer) {
+    if (_pointers.remove(pointer) == null) return;
+    if (_pinching && _pointers.length < 2) {
+      setState(() {
+        _fontScale =
+            (_pinchBaseFont * _gestureScale).clamp(_minFont, _maxFont);
+        _pinching = false;
+        _gestureScale = 1.0;
+      });
+    } else {
+      setState(() {}); // refresh scroll physics
+    }
   }
 
   /// Animates the sheet by [fraction] of the viewport (foot-pedal page turn).
@@ -275,6 +331,14 @@ class _StageScreenState extends ConsumerState<StageScreen>
                 );
               }
               _songBpm = song.bpm; // cache for the auto-scroll ticker
+              // Seed the Timed-scroll target from the song's own length so the
+              // sheet reaches the bottom as the song ends — until the user dials
+              // their own pace.
+              if (!_timedUserSet &&
+                  song.durationSeconds != null &&
+                  song.durationSeconds! > 0) {
+                _timedSeconds = song.durationSeconds!;
+              }
               // Part isolation flows into Stage: when the song has a SongScore and
               // the saved view hides parts, perform only the visible parts.
               final base = ChordProDocument.parse(_effectiveBody(song));
@@ -287,18 +351,43 @@ class _StageScreenState extends ConsumerState<StageScreen>
                 onKeyEvent: _onKey,
                 child: Stack(
                 children: [
-                  GestureDetector(
+                  Listener(
+                    onPointerDown: _onPointerDown,
+                    onPointerMove: _onPointerMove,
+                    onPointerUp: (e) => _onPointerUp(e.pointer),
+                    onPointerCancel: (e) => _onPointerUp(e.pointer),
+                    child: NotificationListener<ScrollNotification>(
+                    onNotification: (n) {
+                      // dragDetails is non-null only for finger drags; the
+                      // ticker's jumpTo emits notifications with null details,
+                      // so this never false-triggers on auto-scroll.
+                      if (n is ScrollStartNotification &&
+                          n.dragDetails != null) {
+                        _userDragging = true;
+                      } else if (n is ScrollEndNotification) {
+                        _userDragging = false;
+                      }
+                      return false;
+                    },
+                    child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () =>
                         setState(() => _controlsVisible = !_controlsVisible),
                     child: SingleChildScrollView(
                       controller: _scroll,
+                      // Freeze scrolling while two fingers pinch-zoom.
+                      physics: _pointers.length >= 2
+                          ? const NeverScrollableScrollPhysics()
+                          : null,
                       padding: const EdgeInsets.fromLTRB(
                         AppTokens.space20,
                         AppTokens.space16,
                         AppTokens.space20,
                         220,
                       ),
+                      child: Transform.scale(
+                      scale: _pinching ? _gestureScale : 1.0,
+                      alignment: Alignment.topCenter,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -326,10 +415,19 @@ class _StageScreenState extends ConsumerState<StageScreen>
                             document: doc,
                             stageMode: true,
                             fontScale: _fontScale,
+                            // On a wide tablet with small-enough type, flow the
+                            // sheet into two columns so the whole song fits.
+                            columns: (MediaQuery.sizeOf(context).width >= 820 &&
+                                    _fontScale <= 1.4)
+                                ? 2
+                                : 1,
                           ),
                         ],
                       ),
+                      ),
                     ),
+                  ),
+                  ),
                   ),
                   if (_controlsVisible) _topBar(context, song.title),
                   if (_controlsVisible) _controls(),
@@ -359,9 +457,17 @@ class _StageScreenState extends ConsumerState<StageScreen>
           ? song.songKey
           : k.transpose(widget.transpose).toString();
     }
-    final capo = soundingKey == null ? null : capoSuggestion(soundingKey);
+    // Prefer the capo the user entered on the song; otherwise fall back to a
+    // suggestion derived from the (transposed) key.
+    String? capoText;
+    if (song.capo != null && song.capo! > 0) {
+      capoText = '${song.capo}';
+    } else if (soundingKey != null) {
+      final s = capoSuggestion(soundingKey);
+      if (s != null) capoText = '${s.fret} · ${s.shape}';
+    }
 
-    if (soundingKey == null && song.bpm == null) {
+    if (soundingKey == null && song.bpm == null && capoText == null) {
       return const SizedBox.shrink();
     }
 
@@ -408,11 +514,8 @@ class _StageScreenState extends ConsumerState<StageScreen>
                     children: [
                       if (soundingKey != null)
                         _reminderChip(l10n.stageReminderKey, soundingKey),
-                      if (capo != null)
-                        _reminderChip(
-                          l10n.stageReminderCapo,
-                          '${capo.fret} · ${capo.shape}',
-                        ),
+                      if (capoText != null)
+                        _reminderChip(l10n.stageReminderCapo, capoText),
                       if (song.bpm != null)
                         _reminderChip(
                           l10n.stageReminderTempo,
@@ -643,14 +746,17 @@ class _StageScreenState extends ConsumerState<StageScreen>
         );
       case StageScrollMode.timed:
         return Slider(
-          value: _timedSeconds.toDouble(),
+          value: _timedSeconds.toDouble().clamp(30, 1200),
           min: 30,
-          max: 600,
+          max: 1200,
           activeColor: AppColorsStage.accent,
           label: _formatDuration(_timedSeconds),
           semanticFormatterCallback: (v) => _formatDuration(v.round()),
-          divisions: 38,
-          onChanged: (v) => setState(() => _timedSeconds = v.round()),
+          divisions: 78,
+          onChanged: (v) => setState(() {
+            _timedSeconds = v.round();
+            _timedUserSet = true;
+          }),
         );
       case StageScrollMode.bpm:
         return Slider(

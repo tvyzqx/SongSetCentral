@@ -312,14 +312,69 @@ class AppLocalizationsDe extends AppLocalizations {
   String get vocalSingRange => 'Range einsingen';
 
   @override
-  String get vocalSectionNormal => 'Aufwärmen & Beweglichkeit';
+  String get exerciseSectionExercises => 'Übungen';
 
   @override
-  String get vocalSectionRange => 'Range erweitern';
+  String get exerciseSessionTitle => 'Einheit';
 
   @override
-  String get vocalSectionRangeHint =>
-      'Diese gehen bewusst etwas über deine Range hinaus — taste dich heran.';
+  String get exerciseModeTrain => 'Üben';
+
+  @override
+  String get exerciseModeDevelop => 'Entwickeln';
+
+  @override
+  String exerciseModeDevelopHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Geht $count Halbtöne über beide Enden deiner Range hinaus.',
+      one: 'Geht 1 Halbton über beide Enden deiner Range hinaus.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exerciseDevelopAmount(int count) {
+    return '+$count';
+  }
+
+  @override
+  String get exerciseDirectionUp => 'Aufwärts';
+
+  @override
+  String get exerciseDirectionDown => 'Abwärts';
+
+  @override
+  String get exerciseDirectionBoth => 'Auf & ab';
+
+  @override
+  String get exerciseOrderUpFirst => 'Erst aufwärts';
+
+  @override
+  String get exerciseOrderDownFirst => 'Erst abwärts';
+
+  @override
+  String get exerciseReferenceTone => 'Startton';
+
+  @override
+  String get exercisePauseOff => 'Keine Pause';
+
+  @override
+  String exercisePauseMeasures(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Takte Pause',
+      one: '1 Takt Pause',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rangeHistorySince(String date, String low, String high) {
+    return 'Seit $date: $low–$high';
+  }
 
   @override
   String vocalReaches(String low, String high) {
@@ -402,20 +457,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Eine Oktave hoch und zurück für saubere Intervalle.';
 
   @override
-  String get vocalExStretchTopName => 'Höher kommen';
-
-  @override
-  String get vocalExStretchTopDesc =>
-      'Arpeggien, die etwas über deinen höchsten Ton gehen.';
-
-  @override
-  String get vocalExStretchBottomName => 'Tiefer kommen';
-
-  @override
-  String get vocalExStretchBottomDesc =>
-      'Sanfte Figuren, die unter deinen tiefsten Ton tauchen.';
-
-  @override
   String get vocalExSirenOctaveName => 'Oktav-Sirenen';
 
   @override
@@ -482,18 +523,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Eine Oktave hoch und zurück für saubere Intervalle.';
 
   @override
-  String get exReachUpName => 'Höher kommen';
+  String get exScale3Name => 'Dreiton-Tonleiter';
 
   @override
-  String get exReachUpDesc =>
-      'Arpeggien, die etwas über deinen höchsten Ton gehen.';
-
-  @override
-  String get exReachDownName => 'Tiefer kommen';
-
-  @override
-  String get exReachDownDesc =>
-      'Sanfte Figuren, die unter deinen tiefsten Ton tauchen.';
+  String get exScale3Desc =>
+      'Kurze Tonleiter hoch und zurück — überall leicht zu platzieren.';
 
   @override
   String get instrumentView => 'Ansicht für';
@@ -686,6 +720,36 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsAppearance => 'Darstellung';
+
+  @override
+  String get settingsSheetColors => 'Notenblatt-Farben';
+
+  @override
+  String get settingsSheetColorsChords => 'Akkorde';
+
+  @override
+  String get settingsSheetColorsHeadings => 'Überschriften';
+
+  @override
+  String get settingsColorDefault => 'Standard';
+
+  @override
+  String get annotateTitle => 'Notizen';
+
+  @override
+  String get annotatePen => 'Stift';
+
+  @override
+  String get annotateEraser => 'Radierer';
+
+  @override
+  String get annotateScroll => 'Blättern';
+
+  @override
+  String get annotateUndo => 'Rückgängig';
+
+  @override
+  String get annotateClear => 'Alles löschen';
 
   @override
   String get settingsLanguage => 'Sprache';
@@ -1628,6 +1692,111 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get intonationMicDenied =>
+      'Für Live-Feedback wird Mikrofonzugriff benötigt.';
+
+  @override
+  String get liveFeedbackTitle => 'Live-Feedback';
+
+  @override
+  String get liveFeedbackTapToSkip => 'Tippen, um sofort zu starten';
+
+  @override
+  String get liveFeedbackPracticeButton => 'Mit Live-Feedback üben';
+
+  @override
+  String get liveFeedbackModeTime => 'Nach Zeit';
+
+  @override
+  String get liveFeedbackModeNoteByNote => 'Note für Note';
+
+  @override
+  String get liveFeedbackClefTreble => 'Violin';
+
+  @override
+  String get liveFeedbackClefBass => 'Bass';
+
+  @override
+  String get liveFeedbackKey => 'Tonart';
+
+  @override
+  String get liveFeedbackKeyMajor => 'Dur';
+
+  @override
+  String get liveFeedbackTarget => 'Zielnote';
+
+  @override
+  String get liveFeedbackListening => 'Höre zu …';
+
+  @override
+  String get liveFeedbackSkip => 'Überspringen';
+
+  @override
+  String get liveFeedbackStart => 'Start';
+
+  @override
+  String get liveFeedbackStop => 'Stopp';
+
+  @override
+  String get liveFeedbackDone => 'Fertig';
+
+  @override
+  String get liveFeedbackOnPitch => 'Passt';
+
+  @override
+  String get liveFeedbackHigher => 'Höher';
+
+  @override
+  String get liveFeedbackLower => 'Tiefer';
+
+  @override
+  String get liveFeedbackSettings => 'Einstellungen';
+
+  @override
+  String get liveFeedbackCue => 'Referenzton abspielen';
+
+  @override
+  String get liveFeedbackCueHint =>
+      'Die Zielmelodie beim Singen hören (Zeit-Modus).';
+
+  @override
+  String get liveFeedbackCueHeadphones =>
+      'Kopfhörer nutzen, damit der Ton nicht ins Mikrofon kommt.';
+
+  @override
+  String liveFeedbackLatency(int ms) {
+    return 'Mikrofon-Latenz: $ms ms';
+  }
+
+  @override
+  String get liveFeedbackSummaryTitle => 'Durchgang fertig';
+
+  @override
+  String liveFeedbackSummaryBody(int hits, int total, int pct) {
+    return 'Du hast $hits von $total Noten getroffen ($pct%).';
+  }
+
+  @override
+  String get rangeCaptureLow =>
+      'Singe deinen tiefsten bequemen Ton und halte ihn.';
+
+  @override
+  String get rangeCaptureHigh =>
+      'Singe nun deinen höchsten bequemen Ton und halte ihn.';
+
+  @override
+  String get rangeCaptureDone => 'Umfang erfasst. Übernehmen oder neu starten.';
+
+  @override
+  String get rangeCaptureLockLow => 'Tiefsten Ton übernehmen';
+
+  @override
+  String get rangeCaptureLockHigh => 'Höchsten Ton übernehmen';
+
+  @override
+  String get rangeCaptureRedo => 'Neu';
+
+  @override
+  String get liveFeedbackMicDenied =>
       'Für Live-Feedback wird Mikrofonzugriff benötigt.';
 
   @override

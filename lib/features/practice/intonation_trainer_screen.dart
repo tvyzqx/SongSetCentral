@@ -8,6 +8,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:pitch_detector_dart/pitch_detector.dart';
 import 'package:record/record.dart';
 
+import 'package:songsetcentral/core/audio/mic_pitch_stream.dart';
 import 'package:songsetcentral/core/music/pitch.dart';
 import 'package:songsetcentral/core/permissions/permission_service.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
@@ -94,7 +95,8 @@ class _IntonationTrainerScreenState
   }
 
   Future<void> _detect(Uint8List frame) async {
-    final result = await _detector.getPitchFromIntBuffer(frame);
+    final result =
+        await _detector.getPitchFromFloatBuffer(pcm16leToFloat(frame));
     if (!mounted) return;
     if (!result.pitched || result.pitch <= 0) {
       if (DateTime.now().difference(_lastPitchAt).inMilliseconds > 900) {

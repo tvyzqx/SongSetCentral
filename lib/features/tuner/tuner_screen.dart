@@ -7,6 +7,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:pitch_detector_dart/pitch_detector.dart';
 import 'package:record/record.dart';
 
+import 'package:songsetcentral/core/audio/mic_pitch_stream.dart';
 import 'package:songsetcentral/core/music/instrument_tuning.dart';
 import 'package:songsetcentral/core/music/pitch.dart';
 import 'package:songsetcentral/core/permissions/permission_service.dart';
@@ -88,7 +89,8 @@ class _TunerScreenState extends ConsumerState<TunerScreen> {
   }
 
   Future<void> _detect(Uint8List frame) async {
-    final result = await _detector.getPitchFromIntBuffer(frame);
+    final result =
+        await _detector.getPitchFromFloatBuffer(pcm16leToFloat(frame));
     if (!mounted) return;
     if (!result.pitched || result.pitch <= 0) {
       // Let a held note linger briefly before clearing on silence.

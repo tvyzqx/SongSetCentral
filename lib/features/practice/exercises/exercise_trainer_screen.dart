@@ -1,15 +1,14 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_midi_command/flutter_midi_command.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:pitch_detector_dart/pitch_detector.dart';
-import 'package:record/record.dart';
 
+import 'package:songsetcentral/core/audio/mic_pitch_stream.dart';
 import 'package:songsetcentral/core/audio/playback_schedule.dart';
 import 'package:songsetcentral/core/audio/song_player.dart';
 import 'package:songsetcentral/core/audio/song_player_provider.dart';
@@ -19,22 +18,29 @@ import 'package:songsetcentral/core/music/song_score_projection.dart';
 import 'package:songsetcentral/core/notation/verovio_view.dart';
 import 'package:songsetcentral/core/permissions/permission_service.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
+import 'package:songsetcentral/features/practice/core/exercise_run_config.dart';
+import 'package:songsetcentral/features/practice/core/live_feedback.dart'
+    show keyTonicName;
 import 'package:songsetcentral/features/practice/core/pitch_range.dart';
 import 'package:songsetcentral/features/practice/core/practice_exercise.dart';
 import 'package:songsetcentral/features/practice/core/practice_exercise_generator.dart';
 import 'package:songsetcentral/features/practice/core/practice_profile.dart';
 import 'package:songsetcentral/features/practice/core/practice_range_provider.dart';
+import 'package:songsetcentral/features/practice/data/exercise_run_config_prefs.dart';
+import 'package:songsetcentral/features/practice/data/range_history.dart';
+import 'package:songsetcentral/features/practice/live_feedback_screen.dart';
 import 'package:songsetcentral/features/songs/data/song_view.dart' show NotationLens;
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
-/// Range-oriented practice exercises for one [PracticeProfile] (voice today;
-/// instruments later). Pick an exercise → it's generated as a [SongScore] that
-/// follows the user's stored range (normal patterns stay inside it,
-/// range-builders push past it), rendered with Verovio and played through the
-/// per-part synth. The range is set with steppers or — when the profile captures
-/// by ear — by singing (mic + pitch detection).
+/// Range-oriented practice exercises for one [PracticeProfile]. Pick an
+/// exercise → it's generated as a [SongScore] sweeping from the middle of the
+/// user's stored range to the chosen extreme(s) and back, rendered with Verovio
+/// and played through the per-part synth. The session card shapes generation:
+/// Üben (stay in range) vs. Entwickeln (+1/+2 semitones past both ends), sweep
+/// direction/order, clef, reference tone and breathing pauses. The range is set
+/// with steppers or — when the profile captures by ear — by singing/playing in.
 class ExerciseTrainerScreen extends ConsumerStatefulWidget {
   const ExerciseTrainerScreen({super.key, required this.profile});
 
@@ -48,12 +54,16 @@ class ExerciseTrainerScreen extends ConsumerStatefulWidget {
 class _ExerciseTrainerScreenState extends ConsumerState<ExerciseTrainerScreen> {
   PracticeExercise? _selected;
   double _tempoFactor = 1.0;
+  int _fifths = 0; // key the exercise is generated in (0 = C major)
+  int _transpose = 0; // semitone shift derived from [_fifths]
   late String _profileId = widget.profile.id;
+  final _scrollController = ScrollController();
 
   PracticeProfile get _profile => profileById(_profileId);
 
   @override
   void dispose() {
+    _scrollController.dispose();
     ref.read(songPlayerProvider).stop();
     super.dispose();
   }
@@ -67,12 +77,62 @@ class _ExerciseTrainerScreenState extends ConsumerState<ExerciseTrainerScreen> {
     });
   }
 
-  SongScore _generate(PitchRange range) => generateExercise(
-        _selected!,
-        range,
-        voicing: _profile.voicing,
-        bpm: _profile.bpm,
-      );
+  /// Picks an exercise and reveals its preview (so it's obvious the tap worked
+  /// even when the list is long — the preview sits below the tiles).
+  void _select(PracticeExercise e) {
+    setState(() => _selected = e);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 350),
+          curve: Curves.easeOutCubic,
+        );
+      }
+    });
+  }
+
+  /// Maps a chosen key signature (circle-of-fifths) to a semitone shift, folded
+  /// to the nearest octave so the exercise stays close to the captured range.
+  void _setKey(int fifths) {
+    final pc = (7 * fifths) % 12;
+    var t = (pc + 12) % 12;
+    if (t > 6) t -= 12;
+    setState(() {
+      _fifths = fifths;
+      _transpose = t;
+    });
+  }
+
+  ExerciseRunConfig get _config =>
+      ref.read(exerciseRunConfigProvider(_profileId)).value ??
+      const ExerciseRunConfig();
+
+  void _saveConfig(ExerciseRunConfig config) =>
+      ref.read(exerciseRunConfigProvider(_profileId).notifier).save(config);
+
+  /// Whether the profile's single staff allows the treble/bass override
+  /// (guitar renders tab, piano keeps its fixed grand staff).
+  bool get _clefSelectable =>
+      !_profile.voicing.isFretted && !_profile.voicing.isGrandStaff;
+
+  SongScore _generate(PitchRange range, ExerciseRunConfig config) {
+    var voicing = _profile.voicing;
+    if (config.clef != null && _clefSelectable) {
+      voicing = config.clef == StaffClef.bass
+          ? voicing.withClef(sign: 'F', line: 4)
+          : voicing.withClef(sign: 'G', line: 2);
+    }
+    return generateExercise(
+      _selected!,
+      range,
+      voicing: voicing,
+      config: config,
+      bpm: _profile.bpm,
+      transpose: _transpose,
+      keyFifths: _fifths,
+    );
+  }
 
   Future<void> _togglePlay(SongScore score) async {
     final l10n = context.l10n;
@@ -82,7 +142,12 @@ class _ExerciseTrainerScreenState extends ConsumerState<ExerciseTrainerScreen> {
       await player.stop();
       return;
     }
-    final schedule = buildPlaybackSchedule(score, tempoFactor: _tempoFactor);
+    // The reference tone is a playback-only lead-in; notation, live practice
+    // and save keep the plain score.
+    final playScore = _config.referenceTone
+        ? withLeadInTone(score, midi: firstMidiNote(score) ?? 60)
+        : score;
+    final schedule = buildPlaybackSchedule(playScore, tempoFactor: _tempoFactor);
     if (schedule.isEmpty) return;
     try {
       await player.play(schedule);
@@ -91,6 +156,18 @@ class _ExerciseTrainerScreenState extends ConsumerState<ExerciseTrainerScreen> {
           ? l10n.playbackNoSoundfont
           : l10n.playbackError);
     }
+  }
+
+  void _practiceLive(SongScore score, String name) {
+    context.push(
+      '/practice/live',
+      extra: LiveFeedbackArgs(
+        score: score,
+        partId: score.parts.isNotEmpty ? score.parts.first.id : null,
+        fifths: _fifths,
+        title: name,
+      ),
+    );
   }
 
   Future<void> _save(SongScore score, String name) async {
@@ -134,6 +211,13 @@ class _ExerciseTrainerScreenState extends ConsumerState<ExerciseTrainerScreen> {
     final rangeAsync = ref.watch(practiceRangeProvider(_profile.id));
     final range = rangeAsync.value ?? PitchRange.defaultRange;
     final rangeCtl = ref.read(practiceRangeProvider(_profile.id).notifier);
+    final config = ref.watch(exerciseRunConfigProvider(_profileId)).value ??
+        const ExerciseRunConfig();
+    final history =
+        ref.watch(rangeHistoryProvider(_profileId)).value ?? const [];
+    final score = _selected == null ? null : _generate(range, config);
+    final selectedName =
+        _selected == null ? '' : _exName(l10n, _selected!.id);
 
     return Scaffold(
       appBar: AppBar(
@@ -163,10 +247,12 @@ class _ExerciseTrainerScreenState extends ConsumerState<ExerciseTrainerScreen> {
         ],
       ),
       body: ListView(
+        controller: _scrollController,
         padding: AppTokens.pagePadding,
         children: [
           _RangeCard(
             range: range,
+            history: history,
             canCapture: _profile.rangeCapture == RangeCapture.micPitch ||
                 _profile.rangeCapture == RangeCapture.midiIn,
             captureLabel: _profile.id == 'voice'
@@ -177,29 +263,23 @@ class _ExerciseTrainerScreenState extends ConsumerState<ExerciseTrainerScreen> {
             onCapture: _captureRange,
           ),
           const SizedBox(height: AppTokens.space16),
-          _SectionHeader(title: l10n.vocalSectionNormal),
-          for (final e in _profile.normalExercises)
+          _SessionCard(
+            config: config,
+            showClef: _clefSelectable,
+            onChanged: _saveConfig,
+          ),
+          const SizedBox(height: AppTokens.space16),
+          _SectionHeader(title: l10n.exerciseSectionExercises),
+          for (final e in _profile.exercises)
             _ExerciseTile(
               name: _exName(l10n, e.id),
               description: _exDesc(l10n, e.id),
               icon: _shapeIcon(e.shape),
               selected: _selected?.id == e.id,
-              onTap: () => setState(() => _selected = e),
+              onTap: () => _select(e),
             ),
           const SizedBox(height: AppTokens.space16),
-          _SectionHeader(
-              title: l10n.vocalSectionRange, hint: l10n.vocalSectionRangeHint),
-          for (final e in _profile.rangeBuilders)
-            _ExerciseTile(
-              name: _exName(l10n, e.id),
-              description: _exDesc(l10n, e.id),
-              icon: _shapeIcon(e.shape),
-              selected: _selected?.id == e.id,
-              accent: true,
-              onTap: () => setState(() => _selected = e),
-            ),
-          const SizedBox(height: AppTokens.space16),
-          if (_selected == null)
+          if (score == null)
             Padding(
               padding: const EdgeInsets.all(AppTokens.space16),
               child: Text(
@@ -212,18 +292,83 @@ class _ExerciseTrainerScreenState extends ConsumerState<ExerciseTrainerScreen> {
             )
           else
             _PreviewCard(
-              key: ValueKey(
-                  '${_selected!.id}_${range.lowMidi}_${range.highMidi}'),
-              score: _generate(range),
-              exerciseName: _exName(l10n, _selected!.id),
+              key: ValueKey('${_selected!.id}_${range.lowMidi}_'
+                  '${range.highMidi}_${_transpose}_${config.hashCode}'),
+              score: score,
+              exerciseName: selectedName,
               lens: _profile.defaultLens,
               tempoFactor: _tempoFactor,
+              fifths: _fifths,
+              onKey: _setKey,
               playStatus: ref.watch(songPlayerProvider).status,
               onTempo: (v) => setState(() => _tempoFactor = v),
               onPlayStop: _togglePlay,
               onSave: _save,
             ),
         ],
+      ),
+      bottomNavigationBar: score == null
+          ? null
+          : _StartBar(
+              playStatus: ref.watch(songPlayerProvider).status,
+              onPlayStop: () => _togglePlay(score),
+              onPracticeLive: () => _practiceLive(score, selectedName),
+            ),
+    );
+  }
+}
+
+/// Sticky bottom bar shown once an exercise is selected, so practice can start
+/// without scrolling down to the preview.
+class _StartBar extends StatelessWidget {
+  const _StartBar({
+    required this.playStatus,
+    required this.onPlayStop,
+    required this.onPracticeLive,
+  });
+
+  final ValueListenable<PlaybackStatus> playStatus;
+  final VoidCallback onPlayStop;
+  final VoidCallback onPracticeLive;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return Material(
+      elevation: 8,
+      color: theme.colorScheme.surface,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+              horizontal: AppTokens.space16, vertical: AppTokens.space8),
+          child: Row(
+            children: [
+              ValueListenableBuilder<PlaybackStatus>(
+                valueListenable: playStatus,
+                builder: (context, status, _) {
+                  final busy = status == PlaybackStatus.playing ||
+                      status == PlaybackStatus.loading;
+                  return OutlinedButton.icon(
+                    onPressed: onPlayStop,
+                    icon: Icon(
+                        busy ? Icons.stop_rounded : Icons.play_arrow_rounded),
+                    label: Text(busy ? l10n.playbackStop : l10n.playbackPlay),
+                  );
+                },
+              ),
+              const SizedBox(width: AppTokens.space8),
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: onPracticeLive,
+                  icon: const Icon(LucideIcons.activity, size: 18),
+                  label: Text(l10n.liveFeedbackPracticeButton),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -234,6 +379,7 @@ class _ExerciseTrainerScreenState extends ConsumerState<ExerciseTrainerScreen> {
 class _RangeCard extends StatelessWidget {
   const _RangeCard({
     required this.range,
+    required this.history,
     required this.canCapture,
     required this.captureLabel,
     required this.onLow,
@@ -242,6 +388,7 @@ class _RangeCard extends StatelessWidget {
   });
 
   final PitchRange range;
+  final List<RangeHistoryEntry> history;
   final bool canCapture;
   final String captureLabel;
   final ValueChanged<int> onLow; // delta in semitones
@@ -287,6 +434,274 @@ class _RangeCard extends StatelessWidget {
                 label: Text(captureLabel),
               ),
             ],
+            if (_distinctDays(history) >= 2) ...[
+              const SizedBox(height: AppTokens.space12),
+              _RangeHistoryStrip(history: history),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  static int _distinctDays(List<RangeHistoryEntry> entries) => {
+        for (final e in entries) (e.date.year, e.date.month, e.date.day),
+      }.length;
+}
+
+/// Tiny low/high-over-time sparkline showing how the stored range has grown.
+class _RangeHistoryStrip extends StatelessWidget {
+  const _RangeHistoryStrip({required this.history});
+
+  final List<RangeHistoryEntry> history;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final first = history.first;
+    final since = MaterialLocalizations.of(context)
+        .formatShortDate(first.date);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          height: 40,
+          child: CustomPaint(
+            size: Size.infinite,
+            painter: _RangeHistoryPainter(
+              history: history,
+              lowColor: theme.colorScheme.tertiary,
+              highColor: theme.colorScheme.primary,
+            ),
+          ),
+        ),
+        const SizedBox(height: AppTokens.space4),
+        Text(
+          l10n.rangeHistorySince(
+              since, noteName(first.lowMidi), noteName(first.highMidi)),
+          style: theme.textTheme.bodySmall
+              ?.copyWith(color: theme.colorScheme.outline),
+        ),
+      ],
+    );
+  }
+}
+
+class _RangeHistoryPainter extends CustomPainter {
+  const _RangeHistoryPainter({
+    required this.history,
+    required this.lowColor,
+    required this.highColor,
+  });
+
+  final List<RangeHistoryEntry> history;
+  final Color lowColor;
+  final Color highColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (history.length < 2) return;
+    var min = history.first.lowMidi;
+    var max = history.first.highMidi;
+    for (final e in history) {
+      if (e.lowMidi < min) min = e.lowMidi;
+      if (e.highMidi > max) max = e.highMidi;
+    }
+    final span = (max - min).clamp(1, 127);
+    double x(int i) => i / (history.length - 1) * size.width;
+    double y(int midi) => size.height - (midi - min) / span * size.height;
+
+    void polyline(int Function(RangeHistoryEntry) value, Color color) {
+      final path = Path()..moveTo(x(0), y(value(history.first)));
+      for (var i = 1; i < history.length; i++) {
+        path.lineTo(x(i), y(value(history[i])));
+      }
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..strokeCap = StrokeCap.round
+          ..color = color,
+      );
+    }
+
+    polyline((e) => e.lowMidi, lowColor);
+    polyline((e) => e.highMidi, highColor);
+  }
+
+  @override
+  bool shouldRepaint(_RangeHistoryPainter old) =>
+      old.history != history ||
+      old.lowColor != lowColor ||
+      old.highColor != highColor;
+}
+
+// ── session settings ─────────────────────────────────────────────────────────
+
+/// Everything that shapes generation for the whole session: Üben/Entwickeln,
+/// sweep direction/order, clef override, reference tone and breathing pauses.
+class _SessionCard extends StatelessWidget {
+  const _SessionCard({
+    required this.config,
+    required this.showClef,
+    required this.onChanged,
+  });
+
+  final ExerciseRunConfig config;
+  final bool showClef;
+  final ValueChanged<ExerciseRunConfig> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final develop = config.mode == PracticeMode.develop;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppTokens.space16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.exerciseSessionTitle, style: theme.textTheme.titleMedium),
+            const SizedBox(height: AppTokens.space12),
+            Row(
+              children: [
+                SegmentedButton<PracticeMode>(
+                  segments: [
+                    ButtonSegment(
+                      value: PracticeMode.train,
+                      label: Text(l10n.exerciseModeTrain),
+                    ),
+                    ButtonSegment(
+                      value: PracticeMode.develop,
+                      label: Text(l10n.exerciseModeDevelop),
+                    ),
+                  ],
+                  selected: {config.mode},
+                  onSelectionChanged: (s) =>
+                      onChanged(config.copyWith(mode: s.first)),
+                ),
+                if (develop) ...[
+                  const SizedBox(width: AppTokens.space8),
+                  SegmentedButton<int>(
+                    segments: [
+                      for (final n in const [1, 2])
+                        ButtonSegment(
+                          value: n,
+                          label: Text(l10n.exerciseDevelopAmount(n)),
+                        ),
+                    ],
+                    selected: {config.developSemitones},
+                    onSelectionChanged: (s) =>
+                        onChanged(config.copyWith(developSemitones: s.first)),
+                  ),
+                ],
+              ],
+            ),
+            if (develop)
+              Padding(
+                padding: const EdgeInsets.only(top: AppTokens.space4),
+                child: Text(
+                  l10n.exerciseModeDevelopHint(config.developSemitones),
+                  style: theme.textTheme.bodySmall
+                      ?.copyWith(color: theme.colorScheme.outline),
+                ),
+              ),
+            const SizedBox(height: AppTokens.space8),
+            SegmentedButton<SweepDirection>(
+              segments: [
+                ButtonSegment(
+                  value: SweepDirection.up,
+                  icon: const Icon(LucideIcons.arrowUp, size: 16),
+                  label: Text(l10n.exerciseDirectionUp),
+                ),
+                ButtonSegment(
+                  value: SweepDirection.down,
+                  icon: const Icon(LucideIcons.arrowDown, size: 16),
+                  label: Text(l10n.exerciseDirectionDown),
+                ),
+                ButtonSegment(
+                  value: SweepDirection.both,
+                  icon: const Icon(LucideIcons.arrowUpDown, size: 16),
+                  label: Text(l10n.exerciseDirectionBoth),
+                ),
+              ],
+              selected: {config.direction},
+              onSelectionChanged: (s) =>
+                  onChanged(config.copyWith(direction: s.first)),
+            ),
+            const SizedBox(height: AppTokens.space8),
+            Wrap(
+              spacing: AppTokens.space8,
+              runSpacing: AppTokens.space8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (config.direction == SweepDirection.both)
+                  SegmentedButton<SweepOrder>(
+                    segments: [
+                      ButtonSegment(
+                        value: SweepOrder.upFirst,
+                        label: Text(l10n.exerciseOrderUpFirst),
+                      ),
+                      ButtonSegment(
+                        value: SweepOrder.downFirst,
+                        label: Text(l10n.exerciseOrderDownFirst),
+                      ),
+                    ],
+                    selected: {config.order},
+                    onSelectionChanged: (s) =>
+                        onChanged(config.copyWith(order: s.first)),
+                  ),
+                if (showClef)
+                  SegmentedButton<StaffClef>(
+                    segments: [
+                      ButtonSegment(
+                        value: StaffClef.treble,
+                        label: Text(l10n.liveFeedbackClefTreble),
+                      ),
+                      ButtonSegment(
+                        value: StaffClef.bass,
+                        label: Text(l10n.liveFeedbackClefBass),
+                      ),
+                    ],
+                    selected: {config.clef ?? StaffClef.treble},
+                    onSelectionChanged: (s) =>
+                        onChanged(config.copyWith(clef: s.first)),
+                  ),
+                FilterChip(
+                  avatar: config.referenceTone
+                      ? null
+                      : const Icon(LucideIcons.music2, size: 16),
+                  label: Text(l10n.exerciseReferenceTone),
+                  selected: config.referenceTone,
+                  onSelected: (v) =>
+                      onChanged(config.copyWith(referenceTone: v)),
+                ),
+                PopupMenuButton<int>(
+                  tooltip: l10n.exercisePauseOff,
+                  initialValue: config.pauseMeasures,
+                  onSelected: (v) =>
+                      onChanged(config.copyWith(pauseMeasures: v)),
+                  itemBuilder: (context) => [
+                    for (final n in const [0, 1, 2])
+                      PopupMenuItem<int>(
+                        value: n,
+                        child: Text(n == 0
+                            ? l10n.exercisePauseOff
+                            : l10n.exercisePauseMeasures(n)),
+                      ),
+                  ],
+                  child: Chip(
+                    avatar: const Icon(LucideIcons.pause, size: 16),
+                    label: Text(config.pauseMeasures == 0
+                        ? l10n.exercisePauseOff
+                        : l10n.exercisePauseMeasures(config.pauseMeasures)),
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),
@@ -341,28 +756,15 @@ class _NoteStepper extends StatelessWidget {
 // ── exercise list ────────────────────────────────────────────────────────────
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.title, this.hint});
+  const _SectionHeader({required this.title});
   final String title;
-  final String? hint;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: AppTokens.space8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: theme.textTheme.titleMedium),
-          if (hint != null)
-            Padding(
-              padding: const EdgeInsets.only(top: AppTokens.space4),
-              child: Text(hint!,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.outline)),
-            ),
-        ],
-      ),
+      child: Text(title, style: theme.textTheme.titleMedium),
     );
   }
 }
@@ -374,21 +776,18 @@ class _ExerciseTile extends StatelessWidget {
     required this.icon,
     required this.selected,
     required this.onTap,
-    this.accent = false,
   });
 
   final String name;
   final String description;
   final IconData icon;
   final bool selected;
-  final bool accent;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final color =
-        accent ? theme.colorScheme.tertiary : theme.colorScheme.primary;
+    final color = theme.colorScheme.primary;
     return Card(
       margin: const EdgeInsets.only(bottom: AppTokens.space8),
       color: selected ? color.withValues(alpha: 0.12) : null,
@@ -420,6 +819,8 @@ class _PreviewCard extends StatelessWidget {
     required this.exerciseName,
     required this.lens,
     required this.tempoFactor,
+    required this.fifths,
+    required this.onKey,
     required this.playStatus,
     required this.onTempo,
     required this.onPlayStop,
@@ -430,6 +831,8 @@ class _PreviewCard extends StatelessWidget {
   final String exerciseName;
   final NotationLens lens;
   final double tempoFactor;
+  final int fifths;
+  final ValueChanged<int> onKey;
   final ValueListenable<PlaybackStatus> playStatus;
   final ValueChanged<double> onTempo;
   final Future<void> Function(SongScore) onPlayStop;
@@ -487,7 +890,10 @@ class _PreviewCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppTokens.space12),
-            Row(
+            Wrap(
+              spacing: AppTokens.space8,
+              runSpacing: AppTokens.space8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 ValueListenableBuilder<PlaybackStatus>(
                   valueListenable: playStatus,
@@ -508,7 +914,6 @@ class _PreviewCard extends StatelessWidget {
                     );
                   },
                 ),
-                const SizedBox(width: AppTokens.space8),
                 PopupMenuButton<double>(
                   tooltip: l10n.playbackTempo,
                   initialValue: tempoFactor,
@@ -526,7 +931,24 @@ class _PreviewCard extends StatelessWidget {
                         l10n.playbackTempoValue((tempoFactor * 100).round())),
                   ),
                 ),
-                const Spacer(),
+                PopupMenuButton<int>(
+                  tooltip: l10n.liveFeedbackKey,
+                  initialValue: fifths,
+                  onSelected: onKey,
+                  itemBuilder: (context) => [
+                    for (var f = -7; f <= 7; f++)
+                      PopupMenuItem<int>(
+                        value: f,
+                        child: Text(
+                            '${keyTonicName(f)} ${l10n.liveFeedbackKeyMajor}'),
+                      ),
+                  ],
+                  child: Chip(
+                    avatar: const Icon(LucideIcons.music, size: 16),
+                    label: Text(
+                        '${keyTonicName(fifths)} ${l10n.liveFeedbackKeyMajor}'),
+                  ),
+                ),
                 TextButton.icon(
                   onPressed: () => onSave(score, exerciseName),
                   icon: const Icon(Icons.library_add_outlined),
@@ -553,23 +975,22 @@ class _CaptureRangeSheet extends ConsumerStatefulWidget {
 }
 
 class _CaptureRangeSheetState extends ConsumerState<_CaptureRangeSheet> {
-  static const _sampleRate = 44100;
-  static const _bufferSize = 2048;
-  static const _windowBytes = _bufferSize * 2;
   static const _minMidi = 35; // B1
   static const _maxMidi = 84; // C6
+  static const _holdDuration = Duration(milliseconds: 900);
 
-  final _recorder = AudioRecorder();
-  final _detector =
-      PitchDetector(audioSampleRate: _sampleRate * 1.0, bufferSize: _bufferSize);
-  StreamSubscription<Uint8List>? _sub;
-  final _window = BytesBuilder(copy: false);
-  bool _processing = false;
+  final _tracker = MicPitchTracker();
 
+  // Which end we're currently singing toward (null = both captured, idle).
+  _RangeEnd? _capturing = _RangeEnd.low;
   int? _low;
   int? _high;
-  int? _current;
+  double? _currentMidi; // live readout
   bool _micDenied = false;
+
+  double? _candidate; // pitch we're holding toward a lock
+  DateTime? _stableSince;
+  double _holdProgress = 0;
 
   @override
   void initState() {
@@ -579,8 +1000,7 @@ class _CaptureRangeSheetState extends ConsumerState<_CaptureRangeSheet> {
 
   @override
   void dispose() {
-    _sub?.cancel();
-    _recorder.dispose();
+    _tracker.dispose();
     super.dispose();
   }
 
@@ -591,40 +1011,100 @@ class _CaptureRangeSheetState extends ConsumerState<_CaptureRangeSheet> {
       if (mounted) setState(() => _micDenied = true);
       return;
     }
-    final stream = await _recorder.startStream(const RecordConfig(
-      encoder: AudioEncoder.pcm16bits,
-      sampleRate: _sampleRate,
-      numChannels: 1,
-    ));
-    _sub = stream.listen(_onChunk);
+    await _tracker.start(_onPitch);
   }
 
-  void _onChunk(Uint8List chunk) {
-    _window.add(chunk);
-    if (_window.length < _windowBytes || _processing) return;
-    final bytes = _window.takeBytes();
-    final start = bytes.length - _windowBytes;
-    final frame = Uint8List.sublistView(bytes, start < 0 ? 0 : start);
-    _processing = true;
-    _detect(frame).whenComplete(() => _processing = false);
-  }
-
-  Future<void> _detect(Uint8List frame) async {
-    final result = await _detector.getPitchFromIntBuffer(frame);
-    if (!mounted || !result.pitched || result.pitch <= 0) return;
-    final midi = (69 + 12 * (math.log(result.pitch / 440.0) / math.ln2)).round();
+  void _onPitch(MicPitch pitch) {
+    if (!mounted) return;
+    if (!pitch.voiced) {
+      setState(() {
+        _currentMidi = null;
+        _candidate = null;
+        _stableSince = null;
+        _holdProgress = 0;
+      });
+      return;
+    }
+    final midi = 69 + 12 * (math.log(pitch.hz / 440.0) / math.ln2);
     if (midi < _minMidi || midi > _maxMidi) return;
+    final now = DateTime.now();
     setState(() {
-      _current = midi;
-      _low = (_low == null || midi < _low!) ? midi : _low;
-      _high = (_high == null || midi > _high!) ? midi : _high;
+      _currentMidi = midi;
+      // When both ends are locked we keep showing the readout but don't
+      // auto-lock — the user re-arms a specific end by tapping its chip.
+      if (_capturing == null) {
+        _candidate = null;
+        _stableSince = null;
+        _holdProgress = 0;
+        return;
+      }
+      if (_candidate == null || (midi - _candidate!).abs() > 0.7) {
+        _candidate = midi;
+        _stableSince = now;
+        _holdProgress = 0;
+      } else {
+        final held = now.difference(_stableSince!);
+        _holdProgress =
+            (held.inMilliseconds / _holdDuration.inMilliseconds).clamp(0.0, 1.0);
+        if (held >= _holdDuration) _lock(midi.round());
+      }
     });
   }
+
+  void _lock(int midi) {
+    _candidate = null;
+    _stableSince = null;
+    _holdProgress = 0;
+    if (_capturing == _RangeEnd.low) {
+      _low = midi;
+    } else if (_capturing == _RangeEnd.high) {
+      _high = midi;
+    }
+    // First pass captures the other end next; re-singing a single end goes idle.
+    if (_low == null) {
+      _capturing = _RangeEnd.low;
+    } else if (_high == null) {
+      _capturing = _RangeEnd.high;
+    } else {
+      _capturing = null;
+    }
+  }
+
+  void _lockNow() {
+    final m = _currentMidi;
+    if (m != null && _capturing != null) setState(() => _lock(m.round()));
+  }
+
+  /// Re-arms one end for a fresh take, keeping the other as captured.
+  void _recapture(_RangeEnd end) => setState(() {
+        _capturing = end;
+        _candidate = null;
+        _stableSince = null;
+        _holdProgress = 0;
+      });
+
+  void _redo() => setState(() {
+        _low = null;
+        _high = null;
+        _capturing = _RangeEnd.low;
+        _candidate = null;
+        _stableSince = null;
+        _holdProgress = 0;
+      });
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final bothSet = _low != null && _high != null;
+    final instruction = _micDenied
+        ? l10n.vocalMicDenied
+        : switch (_capturing) {
+            _RangeEnd.low => l10n.rangeCaptureLow,
+            _RangeEnd.high => l10n.rangeCaptureHigh,
+            null => l10n.rangeCaptureDone,
+          };
+
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppTokens.space24,
@@ -636,49 +1116,83 @@ class _CaptureRangeSheetState extends ConsumerState<_CaptureRangeSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(widget.bySinging ? l10n.vocalSingRange : l10n.vocalPlayRange,
-              style: theme.textTheme.titleLarge),
+          Text(l10n.vocalSingRange, style: theme.textTheme.titleLarge),
           const SizedBox(height: AppTokens.space8),
-          Text(
-            _micDenied
-                ? l10n.vocalMicDenied
-                : (widget.bySinging ? l10n.vocalSingHint : l10n.vocalPlayHint),
-            style: theme.textTheme.bodyMedium,
-          ),
+          Text(instruction, style: theme.textTheme.bodyMedium),
           const SizedBox(height: AppTokens.space24),
           if (!_micDenied) ...[
             Center(
               child: Text(
-                _current == null ? '—' : noteName(_current!),
-                style: theme.textTheme.displaySmall,
+                _currentMidi == null ? '—' : noteName(_currentMidi!.round()),
+                style: theme.textTheme.displaySmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: _holdProgress > 0
+                      ? theme.colorScheme.primary
+                      : theme.textTheme.displaySmall?.color,
+                ),
               ),
             ),
             const SizedBox(height: AppTokens.space8),
-            Center(
-              child: Text(
-                (_low == null || _high == null)
-                    ? l10n.vocalSingNothing
-                    : l10n.vocalSingCaptured(noteName(_low!), noteName(_high!)),
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(color: theme.colorScheme.primary),
+            // Hold-to-lock progress.
+            ClipRRect(
+              borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+              child: LinearProgressIndicator(
+                value: _capturing == null ? 1 : _holdProgress,
+                minHeight: 6,
+                backgroundColor: theme.colorScheme.surfaceContainerHighest,
               ),
             ),
+            const SizedBox(height: AppTokens.space12),
+            // Tap a chip to re-sing just that end without resetting the other.
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _CapturedChip(
+                  label: l10n.vocalRangeLow,
+                  midi: _low,
+                  active: _capturing == _RangeEnd.low,
+                  onTap: () => _recapture(_RangeEnd.low),
+                ),
+                _CapturedChip(
+                  label: l10n.vocalRangeHigh,
+                  midi: _high,
+                  active: _capturing == _RangeEnd.high,
+                  onTap: () => _recapture(_RangeEnd.high),
+                ),
+              ],
+            ),
+            if (_capturing != null) ...[
+              const SizedBox(height: AppTokens.space12),
+              OutlinedButton.icon(
+                onPressed: _currentMidi == null ? null : _lockNow,
+                icon: const Icon(LucideIcons.check, size: 18),
+                label: Text(_capturing == _RangeEnd.high
+                    ? l10n.rangeCaptureLockHigh
+                    : l10n.rangeCaptureLockLow),
+              ),
+            ],
           ],
           const SizedBox(height: AppTokens.space24),
           Row(
             children: [
               Expanded(
                 child: OutlinedButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(l10n.songCancel),
+                  onPressed: bothSet ? _redo : () => Navigator.pop(context),
+                  child:
+                      Text(bothSet ? l10n.rangeCaptureRedo : l10n.songCancel),
                 ),
               ),
               const SizedBox(width: AppTokens.space12),
               Expanded(
                 child: FilledButton(
-                  onPressed: (_low != null && _high != null)
+                  onPressed: bothSet
                       ? () => Navigator.pop(
-                          context, PitchRange(lowMidi: _low!, highMidi: _high!))
+                            context,
+                            PitchRange(
+                              lowMidi: math.min(_low!, _high!),
+                              highMidi: math.max(_low!, _high!),
+                            ),
+                          )
                       : null,
                   child: Text(l10n.vocalSingUse),
                 ),
@@ -686,6 +1200,61 @@ class _CaptureRangeSheetState extends ConsumerState<_CaptureRangeSheet> {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Which end of the vocal range a capture take is aimed at.
+enum _RangeEnd { low, high }
+
+class _CapturedChip extends StatelessWidget {
+  const _CapturedChip({
+    required this.label,
+    required this.midi,
+    this.active = false,
+    this.onTap,
+  });
+
+  final String label;
+  final int? midi;
+  final bool active;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppTokens.radiusM),
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+            horizontal: AppTokens.space16, vertical: AppTokens.space8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppTokens.radiusM),
+          border: Border.all(
+            color: active ? theme.colorScheme.primary : Colors.transparent,
+            width: 1.5,
+          ),
+          color: active
+              ? theme.colorScheme.primary.withValues(alpha: 0.10)
+              : null,
+        ),
+        child: Column(
+          children: [
+            Text(label, style: theme.textTheme.labelMedium),
+            const SizedBox(height: AppTokens.space4),
+            Text(
+              midi == null ? '—' : noteName(midi!),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: midi == null
+                    ? theme.colorScheme.outline
+                    : theme.colorScheme.primary,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -835,16 +1404,13 @@ String _exName(AppLocalizations l10n, String id) => switch (id) {
       'agility_run' => l10n.vocalExAgilityRunName,
       'sustain' => l10n.vocalExSustainName,
       'octave_leap' => l10n.vocalExOctaveLeapName,
-      'stretch_top' => l10n.vocalExStretchTopName,
-      'stretch_bottom' => l10n.vocalExStretchBottomName,
       'siren_octave' => l10n.vocalExSirenOctaveName,
       'scale_5' => l10n.exScale5Name,
       'scale_8' => l10n.exScale8Name,
       'arpeggio' => l10n.exArpeggioName,
       'agility' => l10n.exAgilityName,
       'octave' => l10n.exOctaveName,
-      'reach_up' => l10n.exReachUpName,
-      'reach_down' => l10n.exReachDownName,
+      'scale_3' => l10n.exScale3Name,
       _ => id,
     };
 
@@ -855,16 +1421,13 @@ String _exDesc(AppLocalizations l10n, String id) => switch (id) {
       'agility_run' => l10n.vocalExAgilityRunDesc,
       'sustain' => l10n.vocalExSustainDesc,
       'octave_leap' => l10n.vocalExOctaveLeapDesc,
-      'stretch_top' => l10n.vocalExStretchTopDesc,
-      'stretch_bottom' => l10n.vocalExStretchBottomDesc,
       'siren_octave' => l10n.vocalExSirenOctaveDesc,
       'scale_5' => l10n.exScale5Desc,
       'scale_8' => l10n.exScale8Desc,
       'arpeggio' => l10n.exArpeggioDesc,
       'agility' => l10n.exAgilityDesc,
       'octave' => l10n.exOctaveDesc,
-      'reach_up' => l10n.exReachUpDesc,
-      'reach_down' => l10n.exReachDownDesc,
+      'scale_3' => l10n.exScale3Desc,
       _ => '',
     };
 

@@ -40,11 +40,12 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     _c('composer').text = song.composer ?? '';
     _c('lyricist').text = song.lyricist ?? '';
     _c('key').text = song.songKey ?? '';
+    _c('capo').text = song.capo?.toString() ?? '';
     _c('bpm').text = song.bpm?.toString() ?? '';
     _c('genre').text = song.genre ?? '';
     _c('language').text = song.language ?? '';
     _c('duration').text =
-        song.durationSeconds == null ? '' : (song.durationSeconds! ~/ 60).toString();
+        song.durationSeconds == null ? '' : _fmtDuration(song.durationSeconds!);
     _c('copyright').text = song.copyright ?? '';
     _c('body').text = song.bodyChordPro;
     _difficulty = song.difficulty ?? 0;
@@ -60,6 +61,30 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   }
 
   int? _intOrNull(String key) => int.tryParse(_c(key).text.trim());
+
+  /// Formats a stored second-count as `m:ss` (e.g. 210 -> "3:30").
+  static String _fmtDuration(int seconds) {
+    final m = seconds ~/ 60;
+    final s = seconds % 60;
+    return '$m:${s.toString().padLeft(2, '0')}';
+  }
+
+  /// Parses `m:ss`, `mm:ss` or a bare minute count into seconds. Returns null
+  /// when the field is empty or unparseable.
+  static int? _parseDuration(String raw) {
+    final text = raw.trim();
+    if (text.isEmpty) return null;
+    if (text.contains(':')) {
+      final parts = text.split(':');
+      final m = int.tryParse(parts[0].trim());
+      final s = int.tryParse(parts[1].trim());
+      if (m == null || s == null) return null;
+      return m * 60 + s;
+    }
+    // No colon: keep the legacy meaning — a bare number is minutes.
+    final m = int.tryParse(text);
+    return m == null ? null : m * 60;
+  }
   String? _strOrNull(String key) {
     final v = _c(key).text.trim();
     return v.isEmpty ? null : v;
@@ -68,7 +93,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     setState(() => _saving = true);
-    final minutes = _intOrNull('duration');
+    final durationSeconds = _parseDuration(_c('duration').text);
     await ref.read(songRepositoryProvider).updateSong(
           widget.songId,
           SongsCompanion(
@@ -77,10 +102,11 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
             composer: Value(_strOrNull('composer')),
             lyricist: Value(_strOrNull('lyricist')),
             songKey: Value(_strOrNull('key')),
+            capo: Value(_intOrNull('capo')),
             bpm: Value(_intOrNull('bpm')),
             genre: Value(_strOrNull('genre')),
             language: Value(_strOrNull('language')),
-            durationSeconds: Value(minutes == null ? null : minutes * 60),
+            durationSeconds: Value(durationSeconds),
             copyright: Value(_strOrNull('copyright')),
             difficulty: Value(_difficulty == 0 ? null : _difficulty),
             bodyChordPro: Value(_c('body').text),
@@ -163,6 +189,11 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
                           ),
                           const SizedBox(width: AppTokens.space12),
                           Expanded(
+                            child: _field('capo', l10n.songCapo,
+                                number: true, icon: LucideIcons.minus),
+                          ),
+                          const SizedBox(width: AppTokens.space12),
+                          Expanded(
                             child: _field('bpm', l10n.fieldBpm,
                                 number: true, icon: LucideIcons.activity),
                           ),
@@ -174,7 +205,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
                           const SizedBox(width: AppTokens.space12),
                           Expanded(
                             child: _field('duration', l10n.fieldDuration,
-                                number: true),
+                                duration: true, hint: 'm:ss'),
                           ),
                         ],
                       ),
@@ -212,15 +243,22 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     String label, {
     bool required = false,
     bool number = false,
+    bool duration = false,
+    String? hint,
     IconData? icon,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: TextFormField(
         controller: _c(key),
-        keyboardType: number ? TextInputType.number : null,
+        keyboardType: duration
+            ? const TextInputType.numberWithOptions(decimal: true)
+            : number
+                ? TextInputType.number
+                : null,
         decoration: InputDecoration(
           labelText: label,
+          hintText: hint,
           prefixIcon: icon == null ? null : Icon(icon, size: 18),
         ),
         validator: required

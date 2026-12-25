@@ -18,6 +18,7 @@ import 'package:songsetcentral/core/logging/app_logger.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
+import 'package:songsetcentral/core/theme/sheet_color_settings.dart';
 import 'package:songsetcentral/core/theme/theme_settings.dart';
 import 'package:songsetcentral/core/backup/db_backup_codec.dart';
 import 'package:songsetcentral/core/cache/attachment_cache.dart';
@@ -91,6 +92,8 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppTokens.space16),
+          const _SheetColorsCard(),
+          const SizedBox(height: AppTokens.space16),
           GlassCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,6 +154,106 @@ class ProfileScreen extends ConsumerWidget {
           const _DiagnosticsCard(),
         ],
       ),
+    );
+  }
+}
+
+/// Lets the user recolour the song sheet's chord symbols and section headings
+/// from a curated palette. Persists via [sheetColorSettingsProvider] and applies
+/// instantly everywhere [ChordProView] renders (library, detail, stage).
+class _SheetColorsCard extends ConsumerWidget {
+  const _SheetColorsCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final colors = ref.watch(sheetColorSettingsProvider);
+    final notifier = ref.read(sheetColorSettingsProvider.notifier);
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.settingsSheetColors,
+            style: Theme.of(context)
+                .textTheme
+                .titleMedium
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: AppTokens.space12),
+          _SwatchRow(
+            label: l10n.settingsSheetColorsChords,
+            selected: colors.chord,
+            onPick: notifier.setChord,
+          ),
+          const SizedBox(height: AppTokens.space12),
+          _SwatchRow(
+            label: l10n.settingsSheetColorsHeadings,
+            selected: colors.heading,
+            onPick: notifier.setHeading,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A labelled row of selectable colour swatches plus a "default" (clear) chip.
+class _SwatchRow extends StatelessWidget {
+  const _SwatchRow({
+    required this.label,
+    required this.selected,
+    required this.onPick,
+  });
+
+  final String label;
+  final Color? selected;
+  final ValueChanged<Color?> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: theme.textTheme.labelLarge),
+        const SizedBox(height: AppTokens.space8),
+        Wrap(
+          spacing: AppTokens.space8,
+          runSpacing: AppTokens.space8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            // "Default" / clear chip.
+            ChoiceChip(
+              label: Text(context.l10n.settingsColorDefault),
+              selected: selected == null,
+              onSelected: (_) => onPick(null),
+            ),
+            for (final color in kSheetAccentSwatches)
+              GestureDetector(
+                onTap: () => onPick(color),
+                child: Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: selected?.toARGB32() == color.toARGB32()
+                          ? theme.colorScheme.onSurface
+                          : Colors.transparent,
+                      width: 3,
+                    ),
+                  ),
+                  child: selected?.toARGB32() == color.toARGB32()
+                      ? const Icon(LucideIcons.check,
+                          size: 16, color: Colors.black)
+                      : null,
+                ),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

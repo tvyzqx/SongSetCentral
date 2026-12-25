@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:songsetcentral/core/providers.dart';
+import 'package:songsetcentral/features/practice/data/range_history.dart';
 import 'pitch_range.dart';
 
 String _key(String profileId) => 'practice_range_$profileId';
@@ -31,6 +32,9 @@ class PracticeRangeNotifier extends AsyncNotifier<PitchRange> {
     final prefs = await ref.read(sharedPreferencesProvider.future);
     await prefs.setString(_key(profileId), jsonEncode(range.toJson()));
     state = AsyncData(range);
+    // One dated snapshot per day feeds the range-progress view; coalescing in
+    // [RangeHistoryNotifier] makes stepper tapping harmless.
+    await ref.read(rangeHistoryProvider(profileId).notifier).record(range);
   }
 
   PitchRange get _current => state.value ?? PitchRange.defaultRange;

@@ -17,6 +17,7 @@ class Songs extends Table with SyncColumns {
   TextColumn get language => text().nullable()();
 
   TextColumn get songKey => text().nullable()(); // e.g. "G", "Am"
+  IntColumn get capo => integer().nullable()(); // fret of the capo, null = none
   IntColumn get bpm => integer().nullable()();
   TextColumn get genre => text().nullable()();
   IntColumn get difficulty => integer().nullable()(); // 1..5
@@ -93,6 +94,18 @@ class SongSections extends Table with SyncColumns {
   TextColumn get label => text().nullable()();
   IntColumn get position => integer().withDefault(const Constant(0))();
   IntColumn get repeatCount => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Freehand ink annotations a performer draws over a song's sheet (handwritten
+/// notes, highlights, strike-throughs). One row per song; [strokes] is a JSON
+/// document of strokes in normalized-x / content-pixel-y coordinates.
+class SongAnnotations extends Table with SyncColumns {
+  TextColumn get id => text()(); // == songId (one annotation doc per song)
+  TextColumn get songId => text()();
+  TextColumn get strokes => text().withDefault(const Constant('[]'))();
 
   @override
   Set<Column> get primaryKey => {id};

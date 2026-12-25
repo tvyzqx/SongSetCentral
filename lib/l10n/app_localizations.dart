@@ -674,23 +674,95 @@ abstract class AppLocalizations {
   /// **'Sing your range'**
   String get vocalSingRange;
 
-  /// No description provided for @vocalSectionNormal.
+  /// No description provided for @exerciseSectionExercises.
   ///
   /// In en, this message translates to:
-  /// **'Warm-ups & agility'**
-  String get vocalSectionNormal;
+  /// **'Exercises'**
+  String get exerciseSectionExercises;
 
-  /// No description provided for @vocalSectionRange.
+  /// No description provided for @exerciseSessionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Extend your range'**
-  String get vocalSectionRange;
+  /// **'Session'**
+  String get exerciseSessionTitle;
 
-  /// No description provided for @vocalSectionRangeHint.
+  /// No description provided for @exerciseModeTrain.
   ///
   /// In en, this message translates to:
-  /// **'These push just past your range to grow it — ease in.'**
-  String get vocalSectionRangeHint;
+  /// **'Practice'**
+  String get exerciseModeTrain;
+
+  /// No description provided for @exerciseModeDevelop.
+  ///
+  /// In en, this message translates to:
+  /// **'Develop'**
+  String get exerciseModeDevelop;
+
+  /// No description provided for @exerciseModeDevelopHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Pushes 1 semitone past both ends of your range.} other{Pushes {count} semitones past both ends of your range.}}'**
+  String exerciseModeDevelopHint(int count);
+
+  /// No description provided for @exerciseDevelopAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count}'**
+  String exerciseDevelopAmount(int count);
+
+  /// No description provided for @exerciseDirectionUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Up'**
+  String get exerciseDirectionUp;
+
+  /// No description provided for @exerciseDirectionDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Down'**
+  String get exerciseDirectionDown;
+
+  /// No description provided for @exerciseDirectionBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Up & down'**
+  String get exerciseDirectionBoth;
+
+  /// No description provided for @exerciseOrderUpFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Up first'**
+  String get exerciseOrderUpFirst;
+
+  /// No description provided for @exerciseOrderDownFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Down first'**
+  String get exerciseOrderDownFirst;
+
+  /// No description provided for @exerciseReferenceTone.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting note'**
+  String get exerciseReferenceTone;
+
+  /// No description provided for @exercisePauseOff.
+  ///
+  /// In en, this message translates to:
+  /// **'No pause'**
+  String get exercisePauseOff;
+
+  /// No description provided for @exercisePauseMeasures.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 measure pause} other{{count} measures pause}}'**
+  String exercisePauseMeasures(int count);
+
+  /// No description provided for @rangeHistorySince.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {date}: {low}–{high}'**
+  String rangeHistorySince(String date, String low, String high);
 
   /// No description provided for @vocalReaches.
   ///
@@ -824,30 +896,6 @@ abstract class AppLocalizations {
   /// **'Jump an octave and back to train clean intervals.'**
   String get vocalExOctaveLeapDesc;
 
-  /// No description provided for @vocalExStretchTopName.
-  ///
-  /// In en, this message translates to:
-  /// **'Reach higher'**
-  String get vocalExStretchTopName;
-
-  /// No description provided for @vocalExStretchTopDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Arpeggios that nudge above your top note.'**
-  String get vocalExStretchTopDesc;
-
-  /// No description provided for @vocalExStretchBottomName.
-  ///
-  /// In en, this message translates to:
-  /// **'Reach lower'**
-  String get vocalExStretchBottomName;
-
-  /// No description provided for @vocalExStretchBottomDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Gentle figures that dip below your bottom note.'**
-  String get vocalExStretchBottomDesc;
-
   /// No description provided for @vocalExSirenOctaveName.
   ///
   /// In en, this message translates to:
@@ -968,29 +1016,17 @@ abstract class AppLocalizations {
   /// **'Jump an octave and back for clean intervals.'**
   String get exOctaveDesc;
 
-  /// No description provided for @exReachUpName.
+  /// No description provided for @exScale3Name.
   ///
   /// In en, this message translates to:
-  /// **'Reach higher'**
-  String get exReachUpName;
+  /// **'Three-note scale'**
+  String get exScale3Name;
 
-  /// No description provided for @exReachUpDesc.
+  /// No description provided for @exScale3Desc.
   ///
   /// In en, this message translates to:
-  /// **'Arpeggios that nudge above your top note.'**
-  String get exReachUpDesc;
-
-  /// No description provided for @exReachDownName.
-  ///
-  /// In en, this message translates to:
-  /// **'Reach lower'**
-  String get exReachDownName;
-
-  /// No description provided for @exReachDownDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Gentle figures that dip below your bottom note.'**
-  String get exReachDownDesc;
+  /// **'A short scale up and back — easy to place anywhere.'**
+  String get exScale3Desc;
 
   /// No description provided for @instrumentView.
   ///
@@ -1327,6 +1363,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Appearance'**
   String get settingsAppearance;
+
+  /// No description provided for @settingsSheetColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheet colours'**
+  String get settingsSheetColors;
+
+  /// No description provided for @settingsSheetColorsChords.
+  ///
+  /// In en, this message translates to:
+  /// **'Chords'**
+  String get settingsSheetColorsChords;
+
+  /// No description provided for @settingsSheetColorsHeadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Headings'**
+  String get settingsSheetColorsHeadings;
+
+  /// No description provided for @settingsColorDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get settingsColorDefault;
+
+  /// No description provided for @annotateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Annotate'**
+  String get annotateTitle;
+
+  /// No description provided for @annotatePen.
+  ///
+  /// In en, this message translates to:
+  /// **'Pen'**
+  String get annotatePen;
+
+  /// No description provided for @annotateEraser.
+  ///
+  /// In en, this message translates to:
+  /// **'Eraser'**
+  String get annotateEraser;
+
+  /// No description provided for @annotateScroll.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll'**
+  String get annotateScroll;
+
+  /// No description provided for @annotateUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get annotateUndo;
+
+  /// No description provided for @annotateClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get annotateClear;
 
   /// No description provided for @settingsLanguage.
   ///
@@ -3055,6 +3151,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Microphone access is needed for live feedback.'**
   String get intonationMicDenied;
+
+  /// No description provided for @liveFeedbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live feedback'**
+  String get liveFeedbackTitle;
+
+  /// No description provided for @liveFeedbackTapToSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to start now'**
+  String get liveFeedbackTapToSkip;
+
+  /// No description provided for @liveFeedbackPracticeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice with live feedback'**
+  String get liveFeedbackPracticeButton;
+
+  /// No description provided for @liveFeedbackModeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'By time'**
+  String get liveFeedbackModeTime;
+
+  /// No description provided for @liveFeedbackModeNoteByNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note by note'**
+  String get liveFeedbackModeNoteByNote;
+
+  /// No description provided for @liveFeedbackClefTreble.
+  ///
+  /// In en, this message translates to:
+  /// **'Treble'**
+  String get liveFeedbackClefTreble;
+
+  /// No description provided for @liveFeedbackClefBass.
+  ///
+  /// In en, this message translates to:
+  /// **'Bass'**
+  String get liveFeedbackClefBass;
+
+  /// No description provided for @liveFeedbackKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Key'**
+  String get liveFeedbackKey;
+
+  /// No description provided for @liveFeedbackKeyMajor.
+  ///
+  /// In en, this message translates to:
+  /// **'major'**
+  String get liveFeedbackKeyMajor;
+
+  /// No description provided for @liveFeedbackTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target note'**
+  String get liveFeedbackTarget;
+
+  /// No description provided for @liveFeedbackListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get liveFeedbackListening;
+
+  /// No description provided for @liveFeedbackSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get liveFeedbackSkip;
+
+  /// No description provided for @liveFeedbackStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get liveFeedbackStart;
+
+  /// No description provided for @liveFeedbackStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get liveFeedbackStop;
+
+  /// No description provided for @liveFeedbackDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get liveFeedbackDone;
+
+  /// No description provided for @liveFeedbackOnPitch.
+  ///
+  /// In en, this message translates to:
+  /// **'On pitch'**
+  String get liveFeedbackOnPitch;
+
+  /// No description provided for @liveFeedbackHigher.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher'**
+  String get liveFeedbackHigher;
+
+  /// No description provided for @liveFeedbackLower.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower'**
+  String get liveFeedbackLower;
+
+  /// No description provided for @liveFeedbackSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get liveFeedbackSettings;
+
+  /// No description provided for @liveFeedbackCue.
+  ///
+  /// In en, this message translates to:
+  /// **'Play reference cue'**
+  String get liveFeedbackCue;
+
+  /// No description provided for @liveFeedbackCueHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear the target line while you sing (time mode).'**
+  String get liveFeedbackCueHint;
+
+  /// No description provided for @liveFeedbackCueHeadphones.
+  ///
+  /// In en, this message translates to:
+  /// **'Use headphones so the cue isn\'t picked up by the mic.'**
+  String get liveFeedbackCueHeadphones;
+
+  /// No description provided for @liveFeedbackLatency.
+  ///
+  /// In en, this message translates to:
+  /// **'Mic latency: {ms} ms'**
+  String liveFeedbackLatency(int ms);
+
+  /// No description provided for @liveFeedbackSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Run complete'**
+  String get liveFeedbackSummaryTitle;
+
+  /// No description provided for @liveFeedbackSummaryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You hit {hits} of {total} notes ({pct}%).'**
+  String liveFeedbackSummaryBody(int hits, int total, int pct);
+
+  /// No description provided for @rangeCaptureLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sing your lowest comfortable note and hold it.'**
+  String get rangeCaptureLow;
+
+  /// No description provided for @rangeCaptureHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Now sing your highest comfortable note and hold it.'**
+  String get rangeCaptureHigh;
+
+  /// No description provided for @rangeCaptureDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Range captured. Use it or redo.'**
+  String get rangeCaptureDone;
+
+  /// No description provided for @rangeCaptureLockLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock lowest note'**
+  String get rangeCaptureLockLow;
+
+  /// No description provided for @rangeCaptureLockHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock highest note'**
+  String get rangeCaptureLockHigh;
+
+  /// No description provided for @rangeCaptureRedo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get rangeCaptureRedo;
+
+  /// No description provided for @liveFeedbackMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access is needed for live feedback.'**
+  String get liveFeedbackMicDenied;
 
   /// No description provided for @progressTitle.
   ///

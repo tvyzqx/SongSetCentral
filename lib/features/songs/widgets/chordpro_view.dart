@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/performance_markup.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
+import 'package:songsetcentral/core/theme/sheet_color_settings.dart';
 
 /// Renders a [ChordProDocument] as chords sitting above their lyrics, grouped
 /// by section. [showChords] is toggled off for the singer (voice) view.
-class ChordProView extends StatelessWidget {
+class ChordProView extends ConsumerWidget {
   const ChordProView({
     super.key,
     required this.document,
@@ -15,6 +17,7 @@ class ChordProView extends StatelessWidget {
     this.chordColor,
     this.fontScale = 1.0,
     this.stageMode = false,
+    this.columns = 1,
   });
 
   final ChordProDocument document;
@@ -23,11 +26,20 @@ class ChordProView extends StatelessWidget {
   final double fontScale;
   final bool stageMode;
 
+  /// How many side-by-side columns to flow the sections into. 2 lets a wide
+  /// tablet show the whole song without scrolling; sections keep their reading
+  /// order, split at the half-way point by line weight.
+  final int columns;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final custom = ref.watch(sheetColorSettingsProvider);
     final cColor = chordColor ??
+        custom.chord ??
         (stageMode ? AppColorsStage.chord : theme.colorScheme.secondary);
+    final headingColor = custom.heading ??
+        (stageMode ? AppColorsStage.accent : theme.colorScheme.primary);
     final lyricColor =
         stageMode ? AppColorsStage.textStrong : theme.colorScheme.onSurface;
 
@@ -44,11 +56,19 @@ class ChordProView extends StatelessWidget {
       fontWeight: FontWeight.w800,
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final section in document.sections) ...[
-          _SectionHeader(section: section, stageMode: stageMode),
+    // Build each section as a self-contained block plus a rough height weight
+    // (header + its lines) so a two-column layout can balance them.
+    final blocks = <({int weight, Widget widget})>[];
+    for (final section in document.sections) {
+      final block = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _SectionHeader(
+            section: section,
+            stageMode: stageMode,
+            color: headingColor,
+          ),
           const SizedBox(height: AppTokens.space4),
           if (section.kind == 'tab')
             _TabSection(
@@ -69,24 +89,69 @@ class ChordProView extends StatelessWidget {
               ),
           const SizedBox(height: AppTokens.space16),
         ],
+      );
+      blocks.add((weight: 2 + section.lines.length, widget: block));
+    }
+
+    if (columns < 2 || blocks.length < 2) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [for (final b in blocks) b.widget],
+      );
+    }
+
+    // Sequential split: fill the left column until it holds ~half the total
+    // weight, the rest goes right — preserving top-to-bottom reading order.
+    final total = blocks.fold<int>(0, (s, b) => s + b.weight);
+    var acc = 0;
+    var split = blocks.length;
+    for (var i = 0; i < blocks.length; i++) {
+      acc += blocks[i].weight;
+      if (acc * 2 >= total) {
+        split = i + 1;
+        break;
+      }
+    }
+    final left = blocks.sublist(0, split);
+    final right = blocks.sublist(split);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [for (final b in left) b.widget],
+          ),
+        ),
+        const SizedBox(width: AppTokens.space24),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [for (final b in right) b.widget],
+          ),
+        ),
       ],
     );
   }
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.section, required this.stageMode});
+  const _SectionHeader({
+    required this.section,
+    required this.stageMode,
+    required this.color,
+  });
 
   final ChordProSection section;
   final bool stageMode;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     final label = section.label ?? _kindLabel(section.kind);
     if (label == null) return const SizedBox.shrink();
-    final color = stageMode
-        ? AppColorsStage.accent
-        : Theme.of(context).colorScheme.primary;
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: Text(

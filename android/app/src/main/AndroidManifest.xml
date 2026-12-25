@@ -39,7 +39,7 @@
         android:required="false"/>
 
     <application
-        android:label="songsetcentral"
+        android:label="SongSet Central"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

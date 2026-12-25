@@ -8,9 +8,6 @@ library;
 
 import '../../../core/music/song_score.dart' show PartKind;
 
-/// Whether/where an exercise pushes beyond the stored range to grow it.
-enum RangeExtend { none, top, bottom, both }
-
 /// Visual/semantic grouping (drives the list icon only).
 enum ExerciseShape { scale, arpeggio, sustain, agility, leap }
 
@@ -21,8 +18,6 @@ class PracticeExercise {
     required this.shape,
     this.noteBase = 'quarter',
     this.stepSemitones = 1,
-    this.roundTrip = true,
-    this.extend = RangeExtend.none,
     this.syllable,
   });
 
@@ -42,19 +37,12 @@ class PracticeExercise {
   /// Transpose increment between repetitions (1 = chromatic, 2 = whole steps).
   final int stepSemitones;
 
-  /// Ascend through the range then descend back (a full sweep) vs. ascend only.
-  final bool roundTrip;
-
-  /// Range-building behaviour.
-  final RangeExtend extend;
-
   /// Optional vowel/syllable sung on each note (voice profiles attach it as a
   /// lyric; instrument profiles ignore it).
   final String? syllable;
 
   int get patternMin => pattern.reduce((a, b) => a < b ? a : b);
   int get patternMax => pattern.reduce((a, b) => a > b ? a : b);
-  bool get isRangeBuilder => extend != RangeExtend.none;
 }
 
 /// How a generated exercise should be voiced for a given instrument/voice: the
@@ -93,4 +81,20 @@ class ExerciseVoicing {
 
   bool get isFretted => stringTuning != null;
   bool get isGrandStaff => staffCount >= 2;
+
+  /// A copy of this voicing with the clef replaced (the trainer's treble/bass
+  /// override for single-staff voicings).
+  ExerciseVoicing withClef({required String sign, required int line}) =>
+      ExerciseVoicing(
+        partName: partName,
+        midiProgram: midiProgram,
+        clefSign: sign,
+        clefLine: line,
+        kind: kind,
+        attachLyrics: attachLyrics,
+        stringTuning: stringTuning,
+        stringCount: stringCount,
+        staffCount: staffCount,
+        secondVoiceShift: secondVoiceShift,
+      );
 }

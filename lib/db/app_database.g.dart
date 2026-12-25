@@ -204,6 +204,15 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _capoMeta = const VerificationMeta('capo');
+  @override
+  late final GeneratedColumn<int> capo = GeneratedColumn<int>(
+    'capo',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _bpmMeta = const VerificationMeta('bpm');
   @override
   late final GeneratedColumn<int> bpm = GeneratedColumn<int>(
@@ -339,6 +348,7 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
     copyright,
     language,
     songKey,
+    capo,
     bpm,
     genre,
     difficulty,
@@ -481,6 +491,12 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
       context.handle(
         _songKeyMeta,
         songKey.isAcceptableOrUnknown(data['song_key']!, _songKeyMeta),
+      );
+    }
+    if (data.containsKey('capo')) {
+      context.handle(
+        _capoMeta,
+        capo.isAcceptableOrUnknown(data['capo']!, _capoMeta),
       );
     }
     if (data.containsKey('bpm')) {
@@ -636,6 +652,10 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
         DriftSqlType.string,
         data['${effectivePrefix}song_key'],
       ),
+      capo: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}capo'],
+      ),
       bpm: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}bpm'],
@@ -704,6 +724,7 @@ class Song extends DataClass implements Insertable<Song> {
   final String? copyright;
   final String? language;
   final String? songKey;
+  final int? capo;
   final int? bpm;
   final String? genre;
   final int? difficulty;
@@ -739,6 +760,7 @@ class Song extends DataClass implements Insertable<Song> {
     this.copyright,
     this.language,
     this.songKey,
+    this.capo,
     this.bpm,
     this.genre,
     this.difficulty,
@@ -798,6 +820,9 @@ class Song extends DataClass implements Insertable<Song> {
     }
     if (!nullToAbsent || songKey != null) {
       map['song_key'] = Variable<String>(songKey);
+    }
+    if (!nullToAbsent || capo != null) {
+      map['capo'] = Variable<int>(capo);
     }
     if (!nullToAbsent || bpm != null) {
       map['bpm'] = Variable<int>(bpm);
@@ -872,6 +897,7 @@ class Song extends DataClass implements Insertable<Song> {
       songKey: songKey == null && nullToAbsent
           ? const Value.absent()
           : Value(songKey),
+      capo: capo == null && nullToAbsent ? const Value.absent() : Value(capo),
       bpm: bpm == null && nullToAbsent ? const Value.absent() : Value(bpm),
       genre: genre == null && nullToAbsent
           ? const Value.absent()
@@ -919,6 +945,7 @@ class Song extends DataClass implements Insertable<Song> {
       copyright: serializer.fromJson<String?>(json['copyright']),
       language: serializer.fromJson<String?>(json['language']),
       songKey: serializer.fromJson<String?>(json['songKey']),
+      capo: serializer.fromJson<int?>(json['capo']),
       bpm: serializer.fromJson<int?>(json['bpm']),
       genre: serializer.fromJson<String?>(json['genre']),
       difficulty: serializer.fromJson<int?>(json['difficulty']),
@@ -953,6 +980,7 @@ class Song extends DataClass implements Insertable<Song> {
       'copyright': serializer.toJson<String?>(copyright),
       'language': serializer.toJson<String?>(language),
       'songKey': serializer.toJson<String?>(songKey),
+      'capo': serializer.toJson<int?>(capo),
       'bpm': serializer.toJson<int?>(bpm),
       'genre': serializer.toJson<String?>(genre),
       'difficulty': serializer.toJson<int?>(difficulty),
@@ -985,6 +1013,7 @@ class Song extends DataClass implements Insertable<Song> {
     Value<String?> copyright = const Value.absent(),
     Value<String?> language = const Value.absent(),
     Value<String?> songKey = const Value.absent(),
+    Value<int?> capo = const Value.absent(),
     Value<int?> bpm = const Value.absent(),
     Value<String?> genre = const Value.absent(),
     Value<int?> difficulty = const Value.absent(),
@@ -1016,6 +1045,7 @@ class Song extends DataClass implements Insertable<Song> {
     copyright: copyright.present ? copyright.value : this.copyright,
     language: language.present ? language.value : this.language,
     songKey: songKey.present ? songKey.value : this.songKey,
+    capo: capo.present ? capo.value : this.capo,
     bpm: bpm.present ? bpm.value : this.bpm,
     genre: genre.present ? genre.value : this.genre,
     difficulty: difficulty.present ? difficulty.value : this.difficulty,
@@ -1059,6 +1089,7 @@ class Song extends DataClass implements Insertable<Song> {
       copyright: data.copyright.present ? data.copyright.value : this.copyright,
       language: data.language.present ? data.language.value : this.language,
       songKey: data.songKey.present ? data.songKey.value : this.songKey,
+      capo: data.capo.present ? data.capo.value : this.capo,
       bpm: data.bpm.present ? data.bpm.value : this.bpm,
       genre: data.genre.present ? data.genre.value : this.genre,
       difficulty: data.difficulty.present
@@ -1107,6 +1138,7 @@ class Song extends DataClass implements Insertable<Song> {
           ..write('copyright: $copyright, ')
           ..write('language: $language, ')
           ..write('songKey: $songKey, ')
+          ..write('capo: $capo, ')
           ..write('bpm: $bpm, ')
           ..write('genre: $genre, ')
           ..write('difficulty: $difficulty, ')
@@ -1141,6 +1173,7 @@ class Song extends DataClass implements Insertable<Song> {
     copyright,
     language,
     songKey,
+    capo,
     bpm,
     genre,
     difficulty,
@@ -1174,6 +1207,7 @@ class Song extends DataClass implements Insertable<Song> {
           other.copyright == this.copyright &&
           other.language == this.language &&
           other.songKey == this.songKey &&
+          other.capo == this.capo &&
           other.bpm == this.bpm &&
           other.genre == this.genre &&
           other.difficulty == this.difficulty &&
@@ -1205,6 +1239,7 @@ class SongsCompanion extends UpdateCompanion<Song> {
   final Value<String?> copyright;
   final Value<String?> language;
   final Value<String?> songKey;
+  final Value<int?> capo;
   final Value<int?> bpm;
   final Value<String?> genre;
   final Value<int?> difficulty;
@@ -1235,6 +1270,7 @@ class SongsCompanion extends UpdateCompanion<Song> {
     this.copyright = const Value.absent(),
     this.language = const Value.absent(),
     this.songKey = const Value.absent(),
+    this.capo = const Value.absent(),
     this.bpm = const Value.absent(),
     this.genre = const Value.absent(),
     this.difficulty = const Value.absent(),
@@ -1266,6 +1302,7 @@ class SongsCompanion extends UpdateCompanion<Song> {
     this.copyright = const Value.absent(),
     this.language = const Value.absent(),
     this.songKey = const Value.absent(),
+    this.capo = const Value.absent(),
     this.bpm = const Value.absent(),
     this.genre = const Value.absent(),
     this.difficulty = const Value.absent(),
@@ -1298,6 +1335,7 @@ class SongsCompanion extends UpdateCompanion<Song> {
     Expression<String>? copyright,
     Expression<String>? language,
     Expression<String>? songKey,
+    Expression<int>? capo,
     Expression<int>? bpm,
     Expression<String>? genre,
     Expression<int>? difficulty,
@@ -1329,6 +1367,7 @@ class SongsCompanion extends UpdateCompanion<Song> {
       if (copyright != null) 'copyright': copyright,
       if (language != null) 'language': language,
       if (songKey != null) 'song_key': songKey,
+      if (capo != null) 'capo': capo,
       if (bpm != null) 'bpm': bpm,
       if (genre != null) 'genre': genre,
       if (difficulty != null) 'difficulty': difficulty,
@@ -1363,6 +1402,7 @@ class SongsCompanion extends UpdateCompanion<Song> {
     Value<String?>? copyright,
     Value<String?>? language,
     Value<String?>? songKey,
+    Value<int?>? capo,
     Value<int?>? bpm,
     Value<String?>? genre,
     Value<int?>? difficulty,
@@ -1394,6 +1434,7 @@ class SongsCompanion extends UpdateCompanion<Song> {
       copyright: copyright ?? this.copyright,
       language: language ?? this.language,
       songKey: songKey ?? this.songKey,
+      capo: capo ?? this.capo,
       bpm: bpm ?? this.bpm,
       genre: genre ?? this.genre,
       difficulty: difficulty ?? this.difficulty,
@@ -1465,6 +1506,9 @@ class SongsCompanion extends UpdateCompanion<Song> {
     if (songKey.present) {
       map['song_key'] = Variable<String>(songKey.value);
     }
+    if (capo.present) {
+      map['capo'] = Variable<int>(capo.value);
+    }
     if (bpm.present) {
       map['bpm'] = Variable<int>(bpm.value);
     }
@@ -1522,6 +1566,7 @@ class SongsCompanion extends UpdateCompanion<Song> {
           ..write('copyright: $copyright, ')
           ..write('language: $language, ')
           ..write('songKey: $songKey, ')
+          ..write('capo: $capo, ')
           ..write('bpm: $bpm, ')
           ..write('genre: $genre, ')
           ..write('difficulty: $difficulty, ')
@@ -7215,6 +7260,674 @@ class SongCommentsCompanion extends UpdateCompanion<SongComment> {
           ..write('anchorLine: $anchorLine, ')
           ..write('body: $body, ')
           ..write('resolved: $resolved, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SongAnnotationsTable extends SongAnnotations
+    with TableInfo<$SongAnnotationsTable, SongAnnotation> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SongAnnotationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _originInstanceMeta = const VerificationMeta(
+    'originInstance',
+  );
+  @override
+  late final GeneratedColumn<String> originInstance = GeneratedColumn<String>(
+    'origin_instance',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncedAtMeta = const VerificationMeta(
+    'syncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> syncedAt = GeneratedColumn<DateTime>(
+    'synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dirtyMeta = const VerificationMeta('dirty');
+  @override
+  late final GeneratedColumn<bool> dirty = GeneratedColumn<bool>(
+    'dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _dirtyFieldsMeta = const VerificationMeta(
+    'dirtyFields',
+  );
+  @override
+  late final GeneratedColumn<String> dirtyFields = GeneratedColumn<String>(
+    'dirty_fields',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  @override
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _songIdMeta = const VerificationMeta('songId');
+  @override
+  late final GeneratedColumn<String> songId = GeneratedColumn<String>(
+    'song_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _strokesMeta = const VerificationMeta(
+    'strokes',
+  );
+  @override
+  late final GeneratedColumn<String> strokes = GeneratedColumn<String>(
+    'strokes',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    originInstance,
+    userId,
+    createdAt,
+    updatedAt,
+    syncedAt,
+    dirty,
+    dirtyFields,
+    deleted,
+    id,
+    songId,
+    strokes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'song_annotations';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SongAnnotation> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('origin_instance')) {
+      context.handle(
+        _originInstanceMeta,
+        originInstance.isAcceptableOrUnknown(
+          data['origin_instance']!,
+          _originInstanceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('synced_at')) {
+      context.handle(
+        _syncedAtMeta,
+        syncedAt.isAcceptableOrUnknown(data['synced_at']!, _syncedAtMeta),
+      );
+    }
+    if (data.containsKey('dirty')) {
+      context.handle(
+        _dirtyMeta,
+        dirty.isAcceptableOrUnknown(data['dirty']!, _dirtyMeta),
+      );
+    }
+    if (data.containsKey('dirty_fields')) {
+      context.handle(
+        _dirtyFieldsMeta,
+        dirtyFields.isAcceptableOrUnknown(
+          data['dirty_fields']!,
+          _dirtyFieldsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('song_id')) {
+      context.handle(
+        _songIdMeta,
+        songId.isAcceptableOrUnknown(data['song_id']!, _songIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_songIdMeta);
+    }
+    if (data.containsKey('strokes')) {
+      context.handle(
+        _strokesMeta,
+        strokes.isAcceptableOrUnknown(data['strokes']!, _strokesMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SongAnnotation map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SongAnnotation(
+      originInstance: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origin_instance'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+      syncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}synced_at'],
+      ),
+      dirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dirty'],
+      )!,
+      dirtyFields: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dirty_fields'],
+      ),
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      songId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}song_id'],
+      )!,
+      strokes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}strokes'],
+      )!,
+    );
+  }
+
+  @override
+  $SongAnnotationsTable createAlias(String alias) {
+    return $SongAnnotationsTable(attachedDatabase, alias);
+  }
+}
+
+class SongAnnotation extends DataClass implements Insertable<SongAnnotation> {
+  final String? originInstance;
+  final String? userId;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+  final DateTime? syncedAt;
+  final bool dirty;
+  final String? dirtyFields;
+  final bool deleted;
+  final String id;
+  final String songId;
+  final String strokes;
+  const SongAnnotation({
+    this.originInstance,
+    this.userId,
+    this.createdAt,
+    this.updatedAt,
+    this.syncedAt,
+    required this.dirty,
+    this.dirtyFields,
+    required this.deleted,
+    required this.id,
+    required this.songId,
+    required this.strokes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (!nullToAbsent || originInstance != null) {
+      map['origin_instance'] = Variable<String>(originInstance);
+    }
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
+    if (!nullToAbsent || createdAt != null) {
+      map['created_at'] = Variable<DateTime>(createdAt);
+    }
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    if (!nullToAbsent || syncedAt != null) {
+      map['synced_at'] = Variable<DateTime>(syncedAt);
+    }
+    map['dirty'] = Variable<bool>(dirty);
+    if (!nullToAbsent || dirtyFields != null) {
+      map['dirty_fields'] = Variable<String>(dirtyFields);
+    }
+    map['deleted'] = Variable<bool>(deleted);
+    map['id'] = Variable<String>(id);
+    map['song_id'] = Variable<String>(songId);
+    map['strokes'] = Variable<String>(strokes);
+    return map;
+  }
+
+  SongAnnotationsCompanion toCompanion(bool nullToAbsent) {
+    return SongAnnotationsCompanion(
+      originInstance: originInstance == null && nullToAbsent
+          ? const Value.absent()
+          : Value(originInstance),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      createdAt: createdAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdAt),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      syncedAt: syncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncedAt),
+      dirty: Value(dirty),
+      dirtyFields: dirtyFields == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dirtyFields),
+      deleted: Value(deleted),
+      id: Value(id),
+      songId: Value(songId),
+      strokes: Value(strokes),
+    );
+  }
+
+  factory SongAnnotation.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SongAnnotation(
+      originInstance: serializer.fromJson<String?>(json['originInstance']),
+      userId: serializer.fromJson<String?>(json['userId']),
+      createdAt: serializer.fromJson<DateTime?>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      syncedAt: serializer.fromJson<DateTime?>(json['syncedAt']),
+      dirty: serializer.fromJson<bool>(json['dirty']),
+      dirtyFields: serializer.fromJson<String?>(json['dirtyFields']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      id: serializer.fromJson<String>(json['id']),
+      songId: serializer.fromJson<String>(json['songId']),
+      strokes: serializer.fromJson<String>(json['strokes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'originInstance': serializer.toJson<String?>(originInstance),
+      'userId': serializer.toJson<String?>(userId),
+      'createdAt': serializer.toJson<DateTime?>(createdAt),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'syncedAt': serializer.toJson<DateTime?>(syncedAt),
+      'dirty': serializer.toJson<bool>(dirty),
+      'dirtyFields': serializer.toJson<String?>(dirtyFields),
+      'deleted': serializer.toJson<bool>(deleted),
+      'id': serializer.toJson<String>(id),
+      'songId': serializer.toJson<String>(songId),
+      'strokes': serializer.toJson<String>(strokes),
+    };
+  }
+
+  SongAnnotation copyWith({
+    Value<String?> originInstance = const Value.absent(),
+    Value<String?> userId = const Value.absent(),
+    Value<DateTime?> createdAt = const Value.absent(),
+    Value<DateTime?> updatedAt = const Value.absent(),
+    Value<DateTime?> syncedAt = const Value.absent(),
+    bool? dirty,
+    Value<String?> dirtyFields = const Value.absent(),
+    bool? deleted,
+    String? id,
+    String? songId,
+    String? strokes,
+  }) => SongAnnotation(
+    originInstance: originInstance.present
+        ? originInstance.value
+        : this.originInstance,
+    userId: userId.present ? userId.value : this.userId,
+    createdAt: createdAt.present ? createdAt.value : this.createdAt,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    syncedAt: syncedAt.present ? syncedAt.value : this.syncedAt,
+    dirty: dirty ?? this.dirty,
+    dirtyFields: dirtyFields.present ? dirtyFields.value : this.dirtyFields,
+    deleted: deleted ?? this.deleted,
+    id: id ?? this.id,
+    songId: songId ?? this.songId,
+    strokes: strokes ?? this.strokes,
+  );
+  SongAnnotation copyWithCompanion(SongAnnotationsCompanion data) {
+    return SongAnnotation(
+      originInstance: data.originInstance.present
+          ? data.originInstance.value
+          : this.originInstance,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      syncedAt: data.syncedAt.present ? data.syncedAt.value : this.syncedAt,
+      dirty: data.dirty.present ? data.dirty.value : this.dirty,
+      dirtyFields: data.dirtyFields.present
+          ? data.dirtyFields.value
+          : this.dirtyFields,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      id: data.id.present ? data.id.value : this.id,
+      songId: data.songId.present ? data.songId.value : this.songId,
+      strokes: data.strokes.present ? data.strokes.value : this.strokes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SongAnnotation(')
+          ..write('originInstance: $originInstance, ')
+          ..write('userId: $userId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncedAt: $syncedAt, ')
+          ..write('dirty: $dirty, ')
+          ..write('dirtyFields: $dirtyFields, ')
+          ..write('deleted: $deleted, ')
+          ..write('id: $id, ')
+          ..write('songId: $songId, ')
+          ..write('strokes: $strokes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    originInstance,
+    userId,
+    createdAt,
+    updatedAt,
+    syncedAt,
+    dirty,
+    dirtyFields,
+    deleted,
+    id,
+    songId,
+    strokes,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SongAnnotation &&
+          other.originInstance == this.originInstance &&
+          other.userId == this.userId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.syncedAt == this.syncedAt &&
+          other.dirty == this.dirty &&
+          other.dirtyFields == this.dirtyFields &&
+          other.deleted == this.deleted &&
+          other.id == this.id &&
+          other.songId == this.songId &&
+          other.strokes == this.strokes);
+}
+
+class SongAnnotationsCompanion extends UpdateCompanion<SongAnnotation> {
+  final Value<String?> originInstance;
+  final Value<String?> userId;
+  final Value<DateTime?> createdAt;
+  final Value<DateTime?> updatedAt;
+  final Value<DateTime?> syncedAt;
+  final Value<bool> dirty;
+  final Value<String?> dirtyFields;
+  final Value<bool> deleted;
+  final Value<String> id;
+  final Value<String> songId;
+  final Value<String> strokes;
+  final Value<int> rowid;
+  const SongAnnotationsCompanion({
+    this.originInstance = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.syncedAt = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.dirtyFields = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.id = const Value.absent(),
+    this.songId = const Value.absent(),
+    this.strokes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SongAnnotationsCompanion.insert({
+    this.originInstance = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.syncedAt = const Value.absent(),
+    this.dirty = const Value.absent(),
+    this.dirtyFields = const Value.absent(),
+    this.deleted = const Value.absent(),
+    required String id,
+    required String songId,
+    this.strokes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       songId = Value(songId);
+  static Insertable<SongAnnotation> custom({
+    Expression<String>? originInstance,
+    Expression<String>? userId,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? syncedAt,
+    Expression<bool>? dirty,
+    Expression<String>? dirtyFields,
+    Expression<bool>? deleted,
+    Expression<String>? id,
+    Expression<String>? songId,
+    Expression<String>? strokes,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (originInstance != null) 'origin_instance': originInstance,
+      if (userId != null) 'user_id': userId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (syncedAt != null) 'synced_at': syncedAt,
+      if (dirty != null) 'dirty': dirty,
+      if (dirtyFields != null) 'dirty_fields': dirtyFields,
+      if (deleted != null) 'deleted': deleted,
+      if (id != null) 'id': id,
+      if (songId != null) 'song_id': songId,
+      if (strokes != null) 'strokes': strokes,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SongAnnotationsCompanion copyWith({
+    Value<String?>? originInstance,
+    Value<String?>? userId,
+    Value<DateTime?>? createdAt,
+    Value<DateTime?>? updatedAt,
+    Value<DateTime?>? syncedAt,
+    Value<bool>? dirty,
+    Value<String?>? dirtyFields,
+    Value<bool>? deleted,
+    Value<String>? id,
+    Value<String>? songId,
+    Value<String>? strokes,
+    Value<int>? rowid,
+  }) {
+    return SongAnnotationsCompanion(
+      originInstance: originInstance ?? this.originInstance,
+      userId: userId ?? this.userId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      syncedAt: syncedAt ?? this.syncedAt,
+      dirty: dirty ?? this.dirty,
+      dirtyFields: dirtyFields ?? this.dirtyFields,
+      deleted: deleted ?? this.deleted,
+      id: id ?? this.id,
+      songId: songId ?? this.songId,
+      strokes: strokes ?? this.strokes,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (originInstance.present) {
+      map['origin_instance'] = Variable<String>(originInstance.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (syncedAt.present) {
+      map['synced_at'] = Variable<DateTime>(syncedAt.value);
+    }
+    if (dirty.present) {
+      map['dirty'] = Variable<bool>(dirty.value);
+    }
+    if (dirtyFields.present) {
+      map['dirty_fields'] = Variable<String>(dirtyFields.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (songId.present) {
+      map['song_id'] = Variable<String>(songId.value);
+    }
+    if (strokes.present) {
+      map['strokes'] = Variable<String>(strokes.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SongAnnotationsCompanion(')
+          ..write('originInstance: $originInstance, ')
+          ..write('userId: $userId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('syncedAt: $syncedAt, ')
+          ..write('dirty: $dirty, ')
+          ..write('dirtyFields: $dirtyFields, ')
+          ..write('deleted: $deleted, ')
+          ..write('id: $id, ')
+          ..write('songId: $songId, ')
+          ..write('strokes: $strokes, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -24683,6 +25396,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SongVoicesTable songVoices = $SongVoicesTable(this);
   late final $SongPartsTable songParts = $SongPartsTable(this);
   late final $SongCommentsTable songComments = $SongCommentsTable(this);
+  late final $SongAnnotationsTable songAnnotations = $SongAnnotationsTable(
+    this,
+  );
   late final $TagsTable tags = $TagsTable(this);
   late final $SongTagsTable songTags = $SongTagsTable(this);
   late final $WorkspacesTable workspaces = $WorkspacesTable(this);
@@ -24726,6 +25442,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     songVoices,
     songParts,
     songComments,
+    songAnnotations,
     tags,
     songTags,
     workspaces,
@@ -24770,6 +25487,7 @@ typedef $$SongsTableCreateCompanionBuilder =
       Value<String?> copyright,
       Value<String?> language,
       Value<String?> songKey,
+      Value<int?> capo,
       Value<int?> bpm,
       Value<String?> genre,
       Value<int?> difficulty,
@@ -24802,6 +25520,7 @@ typedef $$SongsTableUpdateCompanionBuilder =
       Value<String?> copyright,
       Value<String?> language,
       Value<String?> songKey,
+      Value<int?> capo,
       Value<int?> bpm,
       Value<String?> genre,
       Value<int?> difficulty,
@@ -24910,6 +25629,11 @@ class $$SongsTableFilterComposer extends Composer<_$AppDatabase, $SongsTable> {
 
   ColumnFilters<String> get songKey => $composableBuilder(
     column: $table.songKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get capo => $composableBuilder(
+    column: $table.capo,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -25063,6 +25787,11 @@ class $$SongsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get capo => $composableBuilder(
+    column: $table.capo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get bpm => $composableBuilder(
     column: $table.bpm,
     builder: (column) => ColumnOrderings(column),
@@ -25185,6 +25914,9 @@ class $$SongsTableAnnotationComposer
   GeneratedColumn<String> get songKey =>
       $composableBuilder(column: $table.songKey, builder: (column) => column);
 
+  GeneratedColumn<int> get capo =>
+      $composableBuilder(column: $table.capo, builder: (column) => column);
+
   GeneratedColumn<int> get bpm =>
       $composableBuilder(column: $table.bpm, builder: (column) => column);
 
@@ -25276,6 +26008,7 @@ class $$SongsTableTableManager
                 Value<String?> copyright = const Value.absent(),
                 Value<String?> language = const Value.absent(),
                 Value<String?> songKey = const Value.absent(),
+                Value<int?> capo = const Value.absent(),
                 Value<int?> bpm = const Value.absent(),
                 Value<String?> genre = const Value.absent(),
                 Value<int?> difficulty = const Value.absent(),
@@ -25306,6 +26039,7 @@ class $$SongsTableTableManager
                 copyright: copyright,
                 language: language,
                 songKey: songKey,
+                capo: capo,
                 bpm: bpm,
                 genre: genre,
                 difficulty: difficulty,
@@ -25338,6 +26072,7 @@ class $$SongsTableTableManager
                 Value<String?> copyright = const Value.absent(),
                 Value<String?> language = const Value.absent(),
                 Value<String?> songKey = const Value.absent(),
+                Value<int?> capo = const Value.absent(),
                 Value<int?> bpm = const Value.absent(),
                 Value<String?> genre = const Value.absent(),
                 Value<int?> difficulty = const Value.absent(),
@@ -25368,6 +26103,7 @@ class $$SongsTableTableManager
                 copyright: copyright,
                 language: language,
                 songKey: songKey,
+                capo: capo,
                 bpm: bpm,
                 genre: genre,
                 difficulty: difficulty,
@@ -27973,6 +28709,330 @@ typedef $$SongCommentsTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $SongCommentsTable, SongComment>,
       ),
       SongComment,
+      PrefetchHooks Function()
+    >;
+typedef $$SongAnnotationsTableCreateCompanionBuilder =
+    SongAnnotationsCompanion Function({
+      Value<String?> originInstance,
+      Value<String?> userId,
+      Value<DateTime?> createdAt,
+      Value<DateTime?> updatedAt,
+      Value<DateTime?> syncedAt,
+      Value<bool> dirty,
+      Value<String?> dirtyFields,
+      Value<bool> deleted,
+      required String id,
+      required String songId,
+      Value<String> strokes,
+      Value<int> rowid,
+    });
+typedef $$SongAnnotationsTableUpdateCompanionBuilder =
+    SongAnnotationsCompanion Function({
+      Value<String?> originInstance,
+      Value<String?> userId,
+      Value<DateTime?> createdAt,
+      Value<DateTime?> updatedAt,
+      Value<DateTime?> syncedAt,
+      Value<bool> dirty,
+      Value<String?> dirtyFields,
+      Value<bool> deleted,
+      Value<String> id,
+      Value<String> songId,
+      Value<String> strokes,
+      Value<int> rowid,
+    });
+
+class $$SongAnnotationsTableFilterComposer
+    extends Composer<_$AppDatabase, $SongAnnotationsTable> {
+  $$SongAnnotationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get originInstance => $composableBuilder(
+    column: $table.originInstance,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dirtyFields => $composableBuilder(
+    column: $table.dirtyFields,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get songId => $composableBuilder(
+    column: $table.songId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get strokes => $composableBuilder(
+    column: $table.strokes,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SongAnnotationsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SongAnnotationsTable> {
+  $$SongAnnotationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get originInstance => $composableBuilder(
+    column: $table.originInstance,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get dirty => $composableBuilder(
+    column: $table.dirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dirtyFields => $composableBuilder(
+    column: $table.dirtyFields,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get deleted => $composableBuilder(
+    column: $table.deleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get songId => $composableBuilder(
+    column: $table.songId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get strokes => $composableBuilder(
+    column: $table.strokes,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SongAnnotationsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SongAnnotationsTable> {
+  $$SongAnnotationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get originInstance => $composableBuilder(
+    column: $table.originInstance,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get syncedAt =>
+      $composableBuilder(column: $table.syncedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get dirty =>
+      $composableBuilder(column: $table.dirty, builder: (column) => column);
+
+  GeneratedColumn<String> get dirtyFields => $composableBuilder(
+    column: $table.dirtyFields,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get deleted =>
+      $composableBuilder(column: $table.deleted, builder: (column) => column);
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get songId =>
+      $composableBuilder(column: $table.songId, builder: (column) => column);
+
+  GeneratedColumn<String> get strokes =>
+      $composableBuilder(column: $table.strokes, builder: (column) => column);
+}
+
+class $$SongAnnotationsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SongAnnotationsTable,
+          SongAnnotation,
+          $$SongAnnotationsTableFilterComposer,
+          $$SongAnnotationsTableOrderingComposer,
+          $$SongAnnotationsTableAnnotationComposer,
+          $$SongAnnotationsTableCreateCompanionBuilder,
+          $$SongAnnotationsTableUpdateCompanionBuilder,
+          (
+            SongAnnotation,
+            BaseReferences<
+              _$AppDatabase,
+              $SongAnnotationsTable,
+              SongAnnotation
+            >,
+          ),
+          SongAnnotation,
+          PrefetchHooks Function()
+        > {
+  $$SongAnnotationsTableTableManager(
+    _$AppDatabase db,
+    $SongAnnotationsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SongAnnotationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SongAnnotationsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SongAnnotationsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String?> originInstance = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<DateTime?> syncedAt = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<String?> dirtyFields = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> songId = const Value.absent(),
+                Value<String> strokes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SongAnnotationsCompanion(
+                originInstance: originInstance,
+                userId: userId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                syncedAt: syncedAt,
+                dirty: dirty,
+                dirtyFields: dirtyFields,
+                deleted: deleted,
+                id: id,
+                songId: songId,
+                strokes: strokes,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String?> originInstance = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<DateTime?> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<DateTime?> syncedAt = const Value.absent(),
+                Value<bool> dirty = const Value.absent(),
+                Value<String?> dirtyFields = const Value.absent(),
+                Value<bool> deleted = const Value.absent(),
+                required String id,
+                required String songId,
+                Value<String> strokes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SongAnnotationsCompanion.insert(
+                originInstance: originInstance,
+                userId: userId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                syncedAt: syncedAt,
+                dirty: dirty,
+                dirtyFields: dirtyFields,
+                deleted: deleted,
+                id: id,
+                songId: songId,
+                strokes: strokes,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SongAnnotationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SongAnnotationsTable,
+      SongAnnotation,
+      $$SongAnnotationsTableFilterComposer,
+      $$SongAnnotationsTableOrderingComposer,
+      $$SongAnnotationsTableAnnotationComposer,
+      $$SongAnnotationsTableCreateCompanionBuilder,
+      $$SongAnnotationsTableUpdateCompanionBuilder,
+      (
+        SongAnnotation,
+        BaseReferences<_$AppDatabase, $SongAnnotationsTable, SongAnnotation>,
+      ),
+      SongAnnotation,
       PrefetchHooks Function()
     >;
 typedef $$TagsTableCreateCompanionBuilder =
@@ -36073,6 +37133,8 @@ class $AppDatabaseManager {
       $$SongPartsTableTableManager(_db, _db.songParts);
   $$SongCommentsTableTableManager get songComments =>
       $$SongCommentsTableTableManager(_db, _db.songComments);
+  $$SongAnnotationsTableTableManager get songAnnotations =>
+      $$SongAnnotationsTableTableManager(_db, _db.songAnnotations);
   $$TagsTableTableManager get tags => $$TagsTableTableManager(_db, _db.tags);
   $$SongTagsTableTableManager get songTags =>
       $$SongTagsTableTableManager(_db, _db.songTags);

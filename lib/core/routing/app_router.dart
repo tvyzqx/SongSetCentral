@@ -33,6 +33,7 @@ import 'package:songsetcentral/features/songs/song_editor_screen.dart';
 import 'package:songsetcentral/features/songs/songs_screen.dart';
 import 'package:songsetcentral/features/songs/stage_screen.dart';
 import 'package:songsetcentral/features/practice/loop_player_screen.dart';
+import 'package:songsetcentral/features/practice/live_feedback_screen.dart';
 import 'package:songsetcentral/features/workspaces/workspaces_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
@@ -179,6 +180,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: 'vocal',
                     pageBuilder: (context, state) => _appPage(context, state,
                         const ExerciseTrainerScreen(profile: voiceProfile)),
+                  ),
+                  GoRoute(
+                    path: 'live',
+                    pageBuilder: (context, state) => _appPage(
+                      context,
+                      state,
+                      LiveFeedbackScreen(args: state.extra as LiveFeedbackArgs),
+                    ),
                   ),
                   GoRoute(
                     path: 'progress',

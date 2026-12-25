@@ -6,6 +6,12 @@
 	<true/>
 	<key>com.apple.security.cs.allow-jit</key>
 	<true/>
+	<!-- Tuner, practice recording and live pitch feedback need mic access. -->
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
+	<!-- Sheet-photo import and QR workspace join. -->
+	<key>com.apple.security.device.camera</key>
+	<true/>
 	<key>com.apple.security.network.server</key>
 	<true/>
 	<!-- Verovio notation webview connects to the bundled loopback asset server. -->

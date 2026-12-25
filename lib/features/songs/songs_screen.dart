@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:path/path.dart' as p;
+import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import 'package:songsetcentral/core/ai/ai_client.dart';
 import 'package:songsetcentral/core/ai/ai_providers.dart';
@@ -26,11 +27,19 @@ import 'package:songsetcentral/features/songs/widgets/song_grid_card.dart';
 import 'package:songsetcentral/features/songs/widgets/tag_filter_bar.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
-class SongsScreen extends ConsumerWidget {
+class SongsScreen extends ConsumerStatefulWidget {
   const SongsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SongsScreen> createState() => _SongsScreenState();
+}
+
+class _SongsScreenState extends ConsumerState<SongsScreen> {
+  /// Drives the alphabet quick-nav jumps over the (variable-height) list.
+  final ItemScrollController _itemScrollController = ItemScrollController();
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final songsAsync = ref.watch(filteredSongsProvider);
     final favoritesOnly = ref.watch(songFavoritesOnlyProvider);
@@ -130,49 +139,78 @@ class SongsScreen extends ConsumerWidget {
                     },
                   );
                 }
-                return ListView.separated(
+                Widget itemAt(BuildContext context, int i) {
+                  final song = songs[i];
+                  return Slidable(
+                    key: ValueKey(song.id),
+                    endActionPane: ActionPane(
+                      motion: const DrawerMotion(),
+                      extentRatio: 0.5,
+                      children: [
+                        SlidableAction(
+                          onPressed: (_) => fav(song.id, song.isFavorite),
+                          backgroundColor:
+                              Theme.of(context).colorScheme.tertiary,
+                          foregroundColor: Colors.white,
+                          icon: LucideIcons.heart,
+                          label: l10n.songsFavoritesOnly,
+                          borderRadius:
+                              BorderRadius.circular(AppTokens.radiusM),
+                        ),
+                        SlidableAction(
+                          onPressed: (_) => _confirmDelete(context, ref, song),
+                          backgroundColor:
+                              Theme.of(context).colorScheme.error,
+                          foregroundColor: Colors.white,
+                          icon: LucideIcons.trash2,
+                          label: l10n.songDelete,
+                          borderRadius:
+                              BorderRadius.circular(AppTokens.radiusM),
+                        ),
+                      ],
+                    ),
+                    child: SongCard(
+                      song: song,
+                      onTap: () => open(song.id),
+                      onToggleFavorite: () => fav(song.id, song.isFavorite),
+                    ),
+                  );
+                }
+
+                final list = ScrollablePositionedList.separated(
+                  itemScrollController: _itemScrollController,
                   padding: padding,
                   itemCount: songs.length,
                   separatorBuilder: (_, _) =>
                       const SizedBox(height: AppTokens.space12),
-                  itemBuilder: (context, i) {
-                    final song = songs[i];
-                    return Slidable(
-                      key: ValueKey(song.id),
-                      endActionPane: ActionPane(
-                        motion: const DrawerMotion(),
-                        extentRatio: 0.5,
-                        children: [
-                          SlidableAction(
-                            onPressed: (_) => fav(song.id, song.isFavorite),
-                            backgroundColor:
-                                Theme.of(context).colorScheme.tertiary,
-                            foregroundColor: Colors.white,
-                            icon: LucideIcons.heart,
-                            label: l10n.songsFavoritesOnly,
-                            borderRadius:
-                                BorderRadius.circular(AppTokens.radiusM),
-                          ),
-                          SlidableAction(
-                            onPressed: (_) =>
-                                _confirmDelete(context, ref, song),
-                            backgroundColor:
-                                Theme.of(context).colorScheme.error,
-                            foregroundColor: Colors.white,
-                            icon: LucideIcons.trash2,
-                            label: l10n.songDelete,
-                            borderRadius:
-                                BorderRadius.circular(AppTokens.radiusM),
-                          ),
-                        ],
+                  itemBuilder: itemAt,
+                );
+
+                // Alphabet quick-nav only makes sense for alphabetic sorts and
+                // a list long enough to warrant it.
+                final sort = ref.watch(songSortProvider);
+                final alphabetical =
+                    sort == SongSort.titleAsc || sort == SongSort.artistAsc;
+                if (!alphabetical || songs.length < 12) return list;
+                final letterIndex = _letterIndex(songs, sort);
+                return Stack(
+                  children: [
+                    list,
+                    Positioned(
+                      top: 0,
+                      bottom: 0,
+                      right: 0,
+                      child: _AlphabetRail(
+                        letters: letterIndex.keys.toList(),
+                        onTap: (letter) => _itemScrollController.scrollTo(
+                          index: letterIndex[letter]!,
+                          alignment: 0,
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeOut,
+                        ),
                       ),
-                      child: SongCard(
-                        song: song,
-                        onTap: () => open(song.id),
-                        onToggleFavorite: () => fav(song.id, song.isFavorite),
-                      ),
-                    );
-                  },
+                    ),
+                  ],
                 );
               },
             ),
@@ -215,6 +253,78 @@ class SongsScreen extends ConsumerWidget {
     if (confirmed == true) {
       await ref.read(songRepositoryProvider).deleteSong(song.id);
     }
+  }
+}
+
+/// The bucket letter a song falls under for the alphabet rail: its title's first
+/// A–Z letter (or its artist's, when sorting by artist); anything else (digits,
+/// symbols, non-Latin) buckets under '#'.
+String _letterFor(Song song, SongSort sort) {
+  final src = sort == SongSort.artistAsc &&
+          (song.artist?.trim().isNotEmpty ?? false)
+      ? song.artist!
+      : song.title;
+  for (final rune in src.trim().runes) {
+    final ch = String.fromCharCode(rune).toUpperCase();
+    final code = ch.codeUnitAt(0);
+    if (code >= 0x41 && code <= 0x5A) return ch; // A–Z
+    if (code >= 0x30 && code <= 0x39) return '#'; // 0–9
+    // Skip leading punctuation/quotes and keep scanning.
+  }
+  return '#';
+}
+
+/// Ordered map of bucket letter -> index of its first song. Relies on [songs]
+/// already being sorted, so iteration yields the letters in display order.
+Map<String, int> _letterIndex(List<Song> songs, SongSort sort) {
+  final map = <String, int>{};
+  for (var i = 0; i < songs.length; i++) {
+    map.putIfAbsent(_letterFor(songs[i], sort), () => i);
+  }
+  return map;
+}
+
+/// Vertical A–Z rail (iOS Contacts style) showing only the letters present;
+/// tapping one jumps the list to that letter. Scales down if too tall to fit.
+class _AlphabetRail extends StatelessWidget {
+  const _AlphabetRail({required this.letters, required this.onTap});
+
+  final List<String> letters;
+  final ValueChanged<String> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppTokens.space4),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final letter in letters)
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onTap(letter),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 1.5,
+                    horizontal: AppTokens.space4,
+                  ),
+                  child: Text(
+                    letter,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

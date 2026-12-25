@@ -37,11 +37,6 @@ class PracticeProfile {
   final ExerciseVoicing voicing;
   final List<PracticeExercise> exercises;
   final int bpm;
-
-  List<PracticeExercise> get normalExercises =>
-      [for (final e in exercises) if (!e.isRangeBuilder) e];
-  List<PracticeExercise> get rangeBuilders =>
-      [for (final e in exercises) if (e.isRangeBuilder) e];
 }
 
 /// The reference profile: singing. A piano cue (default GM program) carries the
@@ -117,7 +112,6 @@ PracticeProfile profileById(String id) =>
     kPracticeProfiles.firstWhere((p) => p.id == id, orElse: () => voiceProfile);
 
 const List<PracticeExercise> _voiceExercises = [
-  // ── Normal (stay within the range) ──────────────────────────────────────
   PracticeExercise(
     id: 'five_note',
     pattern: [0, 2, 4, 5, 7, 5, 4, 2, 0], // do-re-mi-fa-sol-fa-mi-re-do
@@ -151,7 +145,6 @@ const List<PracticeExercise> _voiceExercises = [
     shape: ExerciseShape.sustain,
     noteBase: 'whole',
     stepSemitones: 2,
-    roundTrip: false,
     syllable: 'oo',
   ),
   PracticeExercise(
@@ -161,28 +154,12 @@ const List<PracticeExercise> _voiceExercises = [
     noteBase: 'half',
     syllable: 'yah',
   ),
-  // ── Range-builders (push deliberately past the range) ───────────────────
-  PracticeExercise(
-    id: 'stretch_top',
-    pattern: [0, 4, 7, 12, 7, 4, 0],
-    shape: ExerciseShape.arpeggio,
-    extend: RangeExtend.top,
-    syllable: 'mi',
-  ),
-  PracticeExercise(
-    id: 'stretch_bottom',
-    pattern: [0, 2, 4, 2, 0],
-    shape: ExerciseShape.scale,
-    extend: RangeExtend.bottom,
-    syllable: 'mo',
-  ),
   PracticeExercise(
     id: 'siren_octave',
     pattern: [0, 12],
     shape: ExerciseShape.leap,
     noteBase: 'half',
     stepSemitones: 2,
-    extend: RangeExtend.both,
     syllable: 'wee',
   ),
 ];
@@ -220,15 +197,8 @@ const List<PracticeExercise> _instrumentExercises = [
     noteBase: 'half',
   ),
   PracticeExercise(
-    id: 'reach_up',
-    pattern: [0, 4, 7, 12, 7, 4, 0],
-    shape: ExerciseShape.arpeggio,
-    extend: RangeExtend.top,
-  ),
-  PracticeExercise(
-    id: 'reach_down',
+    id: 'scale_3',
     pattern: [0, 2, 4, 2, 0],
     shape: ExerciseShape.scale,
-    extend: RangeExtend.bottom,
   ),
 ];

@@ -6,51 +6,58 @@ library;
 
 import '../../../core/music/song_score.dart';
 import '../../../core/music/song_score_edit.dart' show pitchFromMidi;
+import 'exercise_run_config.dart';
 import 'pitch_range.dart';
 import 'practice_exercise.dart';
 
-/// Generates the exercise across [range]: the pattern is transposed up by
-/// [PracticeExercise.stepSemitones] each repetition until it reaches the top of
-/// the (optionally extended) window, then back down for a round trip.
-/// Range-builders push [stretchSemitones] past the stored top/bottom. Each
-/// repetition is one measure; the result is a single [voicing] part ready to
-/// render and play.
+/// Generates the exercise as a sweep over [range] that starts in the *middle*,
+/// walks (by [PracticeExercise.stepSemitones]) to an extreme and returns to the
+/// middle — one or both extremes depending on [ExerciseRunConfig.direction]/
+/// [ExerciseRunConfig.order]. In [PracticeMode.develop] the sweep pushes
+/// [ExerciseRunConfig.developSemitones] past both stored extremes. Each
+/// repetition is one measure (optionally separated by
+/// [ExerciseRunConfig.pauseMeasures] rest measures); the result is a single
+/// [voicing] part ready to render and play.
 SongScore generateExercise(
   PracticeExercise ex,
   PitchRange range, {
   required ExerciseVoicing voicing,
+  ExerciseRunConfig config = const ExerciseRunConfig(),
   int bpm = 96,
-  int stretchSemitones = 3,
   int maxRepetitions = 80,
+  int transpose = 0,
+  int keyFifths = 0,
 }) {
-  final patternMin = ex.patternMin;
-  final patternMax = ex.patternMax;
-
-  final topExtend =
-      (ex.extend == RangeExtend.top || ex.extend == RangeExtend.both)
-          ? stretchSemitones
-          : 0;
-  final bottomExtend =
-      (ex.extend == RangeExtend.bottom || ex.extend == RangeExtend.both)
-          ? stretchSemitones
-          : 0;
-
   // The window of valid *starting* notes so every pattern note lands inside the
-  // (extended) range.
-  final startLow = (range.lowMidi - patternMin - bottomExtend).clamp(0, 127);
-  var startHigh = (range.highMidi - patternMax + topExtend).clamp(0, 127);
+  // (possibly develop-extended) range.
+  final ext = config.extension;
+  final startLow = (range.lowMidi - ext - ex.patternMin).clamp(0, 127);
+  var startHigh = (range.highMidi + ext - ex.patternMax).clamp(0, 127);
   if (startHigh < startLow) startHigh = startLow; // range narrower than pattern
 
   final step = ex.stepSemitones < 1 ? 1 : ex.stepSemitones;
+  final mid =
+      ((range.lowMidi + range.highMidi) / 2).round().clamp(startLow, startHigh);
 
-  final starts = <int>[];
-  for (var s = startLow; s <= startHigh && starts.length < maxRepetitions; s += step) {
-    starts.add(s);
-  }
-  if (ex.roundTrip && starts.length > 1) {
-    for (var i = starts.length - 2; i >= 0 && starts.length < maxRepetitions; i--) {
-      starts.add(starts[i]);
+  // Middle → extreme → middle, without doubling the extreme.
+  List<int> leg(int extreme, int dir) {
+    final out = <int>[];
+    for (var s = mid; dir > 0 ? s <= extreme : s >= extreme; s += dir * step) {
+      out.add(s);
     }
+    return [...out, ...out.reversed.skip(1)];
+  }
+
+  var starts = switch (config.direction) {
+    SweepDirection.up => leg(startHigh, 1),
+    SweepDirection.down => leg(startLow, -1),
+    // Both legs share the middle at the junction — dedupe it.
+    SweepDirection.both => config.order == SweepOrder.upFirst
+        ? [...leg(startHigh, 1), ...leg(startLow, -1).skip(1)]
+        : [...leg(startLow, -1), ...leg(startHigh, 1).skip(1)],
+  };
+  if (starts.length > maxRepetitions) {
+    starts = starts.sublist(0, maxRepetitions);
   }
 
   final attach = voicing.attachLyrics && ex.syllable != null;
@@ -60,7 +67,7 @@ SongScore generateExercise(
         events: [
           for (final off in ex.pattern)
             () {
-              final midi = (start + off + shift).clamp(0, 127);
+              final midi = (start + off + shift + transpose).clamp(0, 127);
               return MusicEvent(
                 duration: NoteDuration(base: ex.noteBase),
                 pitches: [pitchFromMidi(midi)],
@@ -73,12 +80,31 @@ SongScore generateExercise(
         ],
       );
 
+  // One full-measure rest per pattern slot, so the pause keeps the meter.
+  Voice restVoice() => Voice(
+        events: [
+          for (var i = 0; i < ex.pattern.length; i++)
+            MusicEvent(
+              type: EventType.rest,
+              duration: NoteDuration(base: ex.noteBase),
+            ),
+        ],
+      );
+
   final measures = <Measure>[];
   for (var i = 0; i < starts.length; i++) {
+    // Breathing pause between repetitions (not before the first).
+    if (i > 0) {
+      for (var p = 0; p < config.pauseMeasures; p++) {
+        final voices = <Voice>[restVoice()];
+        if (voicing.isGrandStaff) voices.add(restVoice());
+        measures.add(Measure(index: measures.length, voices: voices));
+      }
+    }
     final start = starts[i];
     final voices = <Voice>[voiceFor(start, 0)];
     if (voicing.isGrandStaff) voices.add(voiceFor(start, voicing.secondVoiceShift));
-    measures.add(Measure(index: i, voices: voices));
+    measures.add(Measure(index: measures.length, voices: voices));
   }
 
   final clefs = voicing.isGrandStaff
@@ -95,7 +121,7 @@ SongScore generateExercise(
           beatType: _denominator(ex.noteBase),
         ),
       ],
-      keySignatures: const [KeySignatureChange(measureIndex: 0, fifths: 0)],
+      keySignatures: [KeySignatureChange(measureIndex: 0, fifths: keyFifths)],
     ),
     parts: [
       Part(
@@ -155,6 +181,67 @@ FretPosition? assignFret(
     }
   }
   return low == null ? null : (low: low, high: high!);
+}
+
+/// The first sounding MIDI note in [score] (reading order), or null.
+int? firstMidiNote(SongScore score) {
+  for (final part in score.parts) {
+    for (final m in part.measures) {
+      for (final v in m.voices) {
+        for (final e in v.events) {
+          for (final p in e.pitches) {
+            final n = p.midiNote;
+            if (n != null) return n + part.transposeSemitones;
+          }
+        }
+      }
+    }
+  }
+  return null;
+}
+
+/// A copy of [score] with one lead-in measure prepended to every part: the
+/// reference tone [midi] on the first beat, rests for the remainder (secondary
+/// voices get a full rest measure). Playback-only helper — the trainer feeds
+/// the result to the player while notation/save keep the plain score. Global
+/// timeline changes at measure 0 still cover the lead-in; only [Measure.index]
+/// is re-numbered.
+SongScore withLeadInTone(SongScore score, {required int midi}) {
+  Voice leadVoice(Voice template, {required bool sounding}) => Voice(
+        id: template.id,
+        events: [
+          for (var i = 0; i < template.events.length; i++)
+            MusicEvent(
+              type: sounding && i == 0 ? EventType.note : EventType.rest,
+              duration: template.events[i].duration,
+              pitches: sounding && i == 0 ? [pitchFromMidi(midi)] : const [],
+            ),
+        ],
+      );
+
+  return score.copyWith(
+    parts: [
+      for (final part in score.parts)
+        if (part.measures.isEmpty)
+          part
+        else
+          part.copyWith(
+            measures: [
+              Measure(
+                index: 0,
+                voices: [
+                  for (var vi = 0;
+                      vi < part.measures.first.voices.length;
+                      vi++)
+                    leadVoice(part.measures.first.voices[vi],
+                        sounding: vi == 0),
+                ],
+              ),
+              for (final m in part.measures) m.copyWith(index: m.index + 1),
+            ],
+          ),
+    ],
+  );
 }
 
 int _denominator(String base) => switch (base) {

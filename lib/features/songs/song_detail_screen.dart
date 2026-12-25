@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/widgets/empty_state.dart';
+import 'package:songsetcentral/features/songs/annotation_screen.dart';
 import 'package:songsetcentral/core/music/chord.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
@@ -66,6 +67,15 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                   onPressed: () => context.push(
                     '/songs/${song.id}/stage'
                     '${_transpose == 0 ? '' : '?t=$_transpose'}',
+                  ),
+                ),
+                IconButton(
+                  tooltip: l10n.annotateTitle,
+                  icon: const Icon(LucideIcons.highlighter),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => AnnotationScreen(songId: song.id),
+                    ),
                   ),
                 ),
                 IconButton(

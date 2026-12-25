@@ -25,6 +25,7 @@ part 'app_database.g.dart';
     SongVoices,
     SongParts,
     SongComments,
+    SongAnnotations,
     Tags,
     SongTags,
     // Collaboration
@@ -55,7 +56,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -81,6 +82,14 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(songVersions, songVersions.scoreDoc);
             await m.addColumn(songVersions, songVersions.scoreFormatVersion);
             await m.createTable(songParts);
+          }
+          if (from <= 3) {
+            // v4: song-level capo fret entered by the user.
+            await m.addColumn(songs, songs.capo);
+          }
+          if (from <= 4) {
+            // v5: freehand ink annotations over a song's sheet.
+            await m.createTable(songAnnotations);
           }
         },
       );

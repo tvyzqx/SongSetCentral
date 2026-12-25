@@ -14,6 +14,7 @@ import 'package:songsetcentral/core/music/song_score_projection.dart';
 import 'package:songsetcentral/core/notation/verovio_view.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
+import 'package:songsetcentral/features/practice/live_feedback_screen.dart';
 import 'package:songsetcentral/features/songs/data/song_view.dart';
 import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
@@ -100,6 +101,38 @@ class _NotationViewState extends ConsumerState<NotationView> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
+  /// Opens the live-feedback practice view for the current passage: the first
+  /// visible part, the active loop region (if any), seeded with the song's
+  /// clef and key so it reads the same as the score.
+  void _practiceLive(SongScore score, Set<String> visible) {
+    final part = score.parts.firstWhere(
+      (p) => visible.contains(p.id),
+      orElse: () => score.parts.first,
+    );
+    final clefSign = part.clefs.isNotEmpty ? part.clefs.first.sign : 'G';
+    final fifths = score.global.keySignatures.isNotEmpty
+        ? score.global.keySignatures.first.fifths
+        : 0;
+    final max = _maxMeasure(score, visible);
+    final region = _loop
+        ? (
+            fromMeasure: _loopFrom.clamp(0, max),
+            toMeasure: (_loopTo ?? max).clamp(_loopFrom, max),
+          )
+        : null;
+    context.push(
+      '/practice/live',
+      extra: LiveFeedbackArgs(
+        score: score,
+        partId: part.id,
+        region: region,
+        treble: clefSign != 'F',
+        fifths: fifths,
+        title: score.work.title,
+      ),
+    );
+  }
+
   void _onTapElement(SongScore score, String svgId) {
     final address = parseScoreElementId(svgId);
     final event = address?.resolve(score);
@@ -164,6 +197,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
               onTempo: (v) => setState(() => _tempoFactor = v),
               loop: _loop,
               onLoopToggle: () => setState(() => _loop = !_loop),
+              onPractice: () => _practiceLive(score, visible),
             ),
             if (_loop)
               _LoopRangeBar(
@@ -271,6 +305,7 @@ class _Controls extends StatelessWidget {
     required this.onTempo,
     required this.loop,
     required this.onLoopToggle,
+    required this.onPractice,
   });
 
   final NotationLens lens;
@@ -290,6 +325,7 @@ class _Controls extends StatelessWidget {
   final ValueChanged<double> onTempo;
   final bool loop;
   final VoidCallback onLoopToggle;
+  final VoidCallback onPractice;
 
   static const List<double> _tempoSteps = [0.5, 0.75, 1.0, 1.25, 1.5];
 
@@ -422,6 +458,12 @@ class _Controls extends StatelessWidget {
                             Theme.of(context).colorScheme.primaryContainer,
                       )
                     : null,
+              ),
+              const Spacer(),
+              IconButton.filledTonal(
+                tooltip: l10n.liveFeedbackPracticeButton,
+                onPressed: onPractice,
+                icon: const Icon(LucideIcons.activity),
               ),
             ],
           ),

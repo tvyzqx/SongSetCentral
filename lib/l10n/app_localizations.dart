@@ -5599,6 +5599,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'App lock, delete account'**
   String get settingsSecurityHint;
+
+  /// No description provided for @unsavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get unsavedTitle;
+
+  /// No description provided for @unsavedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you changed here is not saved yet.'**
+  String get unsavedBody;
+
+  /// No description provided for @unsavedDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get unsavedDiscard;
+
+  /// No description provided for @unsavedStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get unsavedStay;
+
+  /// No description provided for @stageScrollSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get stageScrollSpeed;
+
+  /// No description provided for @stageScrollTimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed'**
+  String get stageScrollTimed;
 }
 
 class _AppLocalizationsDelegate

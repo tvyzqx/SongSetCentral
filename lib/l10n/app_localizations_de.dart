@@ -3114,4 +3114,23 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsSecurityHint => 'App-Sperre, Konto löschen';
+
+  @override
+  String get unsavedTitle => 'Änderungen verwerfen?';
+
+  @override
+  String get unsavedBody =>
+      'Was du hier geändert hast, ist noch nicht gespeichert.';
+
+  @override
+  String get unsavedDiscard => 'Verwerfen';
+
+  @override
+  String get unsavedStay => 'Weiter bearbeiten';
+
+  @override
+  String get stageScrollSpeed => 'Tempo';
+
+  @override
+  String get stageScrollTimed => 'Dauer';
 }

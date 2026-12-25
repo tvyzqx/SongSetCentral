@@ -29,8 +29,9 @@ class AchievementsScreen extends ConsumerWidget {
         children: [
           const _WeeklyGoalCard(),
           const SizedBox(height: AppTokens.space16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
                 l10n.achievementsTitle,
@@ -86,17 +87,24 @@ class _WeeklyGoalCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Icon(LucideIcons.target,
-                  size: 18, color: theme.colorScheme.primary),
-              const SizedBox(width: AppTokens.space8),
-              Expanded(
-                child: Text(
-                  l10n.weeklyGoalTitle,
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700),
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(LucideIcons.target,
+                      size: 18, color: theme.colorScheme.primary),
+                  const SizedBox(width: AppTokens.space8),
+                  Flexible(
+                    child: Text(
+                      l10n.weeklyGoalTitle,
+                      style: theme.textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ],
               ),
               TextButton(
                 onPressed: () => _editGoal(context, ref, goal),

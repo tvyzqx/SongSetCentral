@@ -7,6 +7,7 @@ import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
+import 'package:songsetcentral/core/widgets/unsaved_guard.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/chordpro_editor.dart';
@@ -50,7 +51,16 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     _c('body').text = song.bodyChordPro;
     _difficulty = song.difficulty ?? 0;
     _selectedTags = {...ref.read(songTagIdsProvider(widget.songId))};
+    _saved = _state();
   }
+
+  /// Everything that can be changed here, to notice unsaved input.
+  String _saved = '';
+  String _state() => [
+        for (final c in _ctrls.values) c.text,
+        _difficulty,
+        ...[..._selectedTags]..sort(),
+      ].join('\u0000');
 
   @override
   void dispose() {
@@ -112,7 +122,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
           );
         }
         _hydrate(song);
-        return Scaffold(
+        final page = Scaffold(
           appBar: AppBar(
             title: Text(l10n.songEditTitle),
             actions: [
@@ -204,6 +214,11 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
               ],
             ),
           ),
+        );
+        return UnsavedGuard(
+          fields: [..._ctrls.values],
+          changed: () => _state() != _saved,
+          child: page,
         );
       },
     );
@@ -323,23 +338,29 @@ class _DifficultyPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(label, style: Theme.of(context).textTheme.bodyMedium),
-        const Spacer(),
-        for (var i = 1; i <= 5; i++)
-          IconButton(
-            tooltip: context.l10n.a11yDifficulty,
-            visualDensity: VisualDensity.compact,
-            onPressed: () => onChanged(i == value ? 0 : i),
-            icon: Icon(
-              i <= value ? LucideIcons.star : LucideIcons.star,
-              size: 20,
-              color: i <= value
-                  ? Theme.of(context).colorScheme.tertiary
-                  : Theme.of(context).disabledColor,
-            ),
-          ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 1; i <= 5; i++)
+              IconButton(
+                tooltip: '${context.l10n.a11yDifficulty} $i',
+                visualDensity: VisualDensity.compact,
+                onPressed: () => onChanged(i == value ? 0 : i),
+                icon: Icon(
+                  LucideIcons.star,
+                  size: 20,
+                  color: i <= value
+                      ? Theme.of(context).colorScheme.tertiary
+                      : Theme.of(context).disabledColor,
+                ),
+              ),
+          ],
+        ),
       ],
     );
   }

@@ -12,8 +12,7 @@ void main() {
       key: key,
       reduceMotion: true,
       child: child,
-    );
-    expect(page, isA<CustomTransitionPage<void>>());
+    ) as CustomTransitionPage<void>;
     expect(page.transitionDuration, Duration.zero);
     expect(page.reverseTransitionDuration, Duration.zero);
     expect(page.child, same(child));
@@ -24,7 +23,7 @@ void main() {
       key: key,
       reduceMotion: false,
       child: child,
-    );
+    ) as CustomTransitionPage<void>;
     expect(page.transitionDuration, greaterThan(Duration.zero));
     expect(page.reverseTransitionDuration, greaterThan(Duration.zero));
   });

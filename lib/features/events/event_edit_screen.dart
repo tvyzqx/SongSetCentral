@@ -6,6 +6,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:songsetcentral/core/notifications/notification_service.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
+import 'package:songsetcentral/core/widgets/unsaved_guard.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/events/data/events_repository.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
@@ -58,22 +59,22 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
     _type = _types.contains(e.type) ? e.type : 'gig';
     _startsAt = e.startsAt;
     _endsAt = e.endsAt;
+    _saved = _state();
   }
+
+  List<TextEditingController> get _fields => [
+        _title, _location, _meetingPoint, _contact, _clothing, _equipment, //
+        _travel, _parking, _catering, _notes,
+      ];
+
+  /// Everything that can be changed here, to notice unsaved input.
+  late final String _saved;
+  String _state() =>
+      [for (final c in _fields) c.text, _type, _startsAt, _endsAt].join('\u0000');
 
   @override
   void dispose() {
-    for (final c in [
-      _title,
-      _location,
-      _meetingPoint,
-      _contact,
-      _clothing,
-      _equipment,
-      _travel,
-      _parking,
-      _catering,
-      _notes,
-    ]) {
+    for (final c in _fields) {
       c.dispose();
     }
     super.dispose();
@@ -138,7 +139,7 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Scaffold(
+    final page = Scaffold(
       appBar: AppBar(
         title: Text(l10n.eventEdit),
         actions: [
@@ -211,6 +212,11 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
               maxLines: 3),
         ],
       ),
+    );
+    return UnsavedGuard(
+      fields: _fields,
+      changed: () => _state() != _saved,
+      child: page,
     );
   }
 

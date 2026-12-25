@@ -1109,5 +1109,11 @@
   "@accountDeleteCloseBody": {"placeholders": {"names": {"type": "String"}}},
   "accountDeleted": "Your account was deleted.",
   "syncAccountDeleted": "Account deleted – data only on this device",
-  "settingsSecurityHint": "App lock, delete account"
+  "settingsSecurityHint": "App lock, delete account",
+  "unsavedTitle": "Discard changes?",
+  "unsavedBody": "What you changed here is not saved yet.",
+  "unsavedDiscard": "Discard",
+  "unsavedStay": "Keep editing",
+  "stageScrollSpeed": "Speed",
+  "stageScrollTimed": "Timed"
 }

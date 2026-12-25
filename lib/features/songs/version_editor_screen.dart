@@ -13,6 +13,7 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/core/sync/sync_controller.dart';
+import 'package:songsetcentral/core/widgets/unsaved_guard.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/conflict_card.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
@@ -58,7 +59,7 @@ class _VersionEditorScreenState extends ConsumerState<VersionEditorScreen> {
 
   @override
   void dispose() {
-    for (final c in [_name, _key, _tempo, _time, _style, _notes, _text]) {
+    for (final c in _fields) {
       c.dispose();
     }
     super.dispose();
@@ -78,7 +79,20 @@ class _VersionEditorScreenState extends ConsumerState<VersionEditorScreen> {
     _ownText = v.bodyChordPro.trim().isNotEmpty;
     _steps = decodeSequence(v.sequenceJson);
     _stepsBase = v.sequenceBase;
+    _saved = _state();
   }
+
+  List<TextEditingController> get _fields =>
+      [_name, _key, _tempo, _time, _style, _notes, _text];
+
+  /// Everything that can be changed here, to notice unsaved input.
+  String _saved = '';
+  String _state() => [
+        for (final c in _fields) c.text,
+        _transpose,
+        _ownText,
+        encodeSequence(_steps),
+      ].join('\u0000');
 
   String? _orNull(TextEditingController c) {
     final t = c.text.trim();
@@ -140,7 +154,7 @@ class _VersionEditorScreenState extends ConsumerState<VersionEditorScreen> {
     final songKey = song.songKey?.trim() ?? '';
     final score = ref.watch(songScoreProvider(widget.songId)).value;
 
-    return Scaffold(
+    final page = Scaffold(
       appBar: AppBar(
         title: Text(version.name, overflow: TextOverflow.ellipsis),
         actions: [
@@ -308,6 +322,11 @@ class _VersionEditorScreenState extends ConsumerState<VersionEditorScreen> {
         ],
       ),
     );
+    return UnsavedGuard(
+      fields: _fields,
+      changed: () => _state() != _saved,
+      child: page,
+    );
   }
 
   String? _scoreBase(SongVersion version) {
@@ -413,9 +432,9 @@ class _KeyRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final sign = transpose > 0 ? '+$transpose' : '$transpose';
-    return Row(
+    final controls = Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Expanded(child: Text(label)),
         IconButton.filledTonal(
           tooltip: l10n.a11yTransposeDown,
           onPressed: onChanged == null || transpose <= -11
@@ -423,8 +442,8 @@ class _KeyRow extends StatelessWidget {
               : () => onChanged!(transpose - 1),
           icon: const Icon(LucideIcons.minus, size: 16),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppTokens.space12),
+        const SizedBox(width: AppTokens.space12),
+        Flexible(
           child: Semantics(
             liveRegion: true,
             child: Text(
@@ -437,6 +456,7 @@ class _KeyRow extends StatelessWidget {
             ),
           ),
         ),
+        const SizedBox(width: AppTokens.space12),
         IconButton.filledTonal(
           tooltip: l10n.a11yTransposeUp,
           onPressed: onChanged == null || transpose >= 11
@@ -445,6 +465,11 @@ class _KeyRow extends StatelessWidget {
           icon: const Icon(LucideIcons.plus, size: 16),
         ),
       ],
+    );
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [Text(label), controls],
     );
   }
 }

@@ -198,7 +198,7 @@ class _PracticeSessionScreenState
     final l10n = context.l10n;
     final songId = widget.songId;
     final song = songId == null ? null : ref.watch(songProvider(songId)).value;
-    return Scaffold(
+    final page = Scaffold(
       appBar: AppBar(
         title: Text(song?.title ?? l10n.practiceSessionTitle,
             overflow: TextOverflow.ellipsis),
@@ -212,6 +212,13 @@ class _PracticeSessionScreenState
         ],
       ),
       body: song == null ? _timerOnly() : _withSong(song),
+    );
+    return PopScope(
+      canPop: !_hasStarted,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_saving) _discard();
+      },
+      child: page,
     );
   }
 

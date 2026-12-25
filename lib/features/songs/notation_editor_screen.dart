@@ -11,6 +11,7 @@ import 'package:songsetcentral/core/music/song_score_musicxml.dart';
 import 'package:songsetcentral/core/notation/verovio_view.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
+import 'package:songsetcentral/core/widgets/unsaved_guard.dart';
 import 'package:songsetcentral/features/songs/data/song_version_view.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
@@ -219,7 +220,7 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Scaffold(
+    final page = Scaffold(
       appBar: AppBar(
         title: Text(l10n.notationEditTitle),
         actions: [
@@ -270,6 +271,10 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
                 ),
               ],
             ),
+    );
+    return UnsavedGuard(
+      changed: () => _dirty,
+      child: page,
     );
   }
 

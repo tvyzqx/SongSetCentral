@@ -13,6 +13,7 @@ import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/song_score_projection.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/song_view.dart';
 import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
@@ -400,57 +401,59 @@ class _StageScreenState extends ConsumerState<StageScreen>
                 color: AppColorsStage.surface,
                 borderRadius: BorderRadius.circular(AppTokens.radiusL),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    l10n.stageReminderTitle,
-                    style: const TextStyle(
-                      color: AppColorsStage.accent,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 2,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.stageReminderTitle,
+                      style: const TextStyle(
+                        color: AppColorsStage.accent,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 2,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: AppTokens.space8),
-                  Text(
-                    song.title,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: AppColorsStage.textStrong,
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
+                    const SizedBox(height: AppTokens.space8),
+                    Text(
+                      song.title,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: AppColorsStage.textStrong,
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: AppTokens.space20),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: AppTokens.space12,
-                    runSpacing: AppTokens.space12,
-                    children: [
-                      if (soundingKey != null)
-                        _reminderChip(l10n.stageReminderKey, soundingKey),
-                      if (capo != null)
-                        _reminderChip(
-                          l10n.stageReminderCapo,
-                          '${capo.fret} · ${capo.shape}',
-                        ),
-                      if (song.bpm != null)
-                        _reminderChip(
-                          l10n.stageReminderTempo,
-                          '${song.bpm} BPM',
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: AppTokens.space24),
-                  FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColorsStage.accent,
-                      foregroundColor: Colors.black,
+                    const SizedBox(height: AppTokens.space20),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: AppTokens.space12,
+                      runSpacing: AppTokens.space12,
+                      children: [
+                        if (soundingKey != null)
+                          _reminderChip(l10n.stageReminderKey, soundingKey),
+                        if (capo != null)
+                          _reminderChip(
+                            l10n.stageReminderCapo,
+                            '${capo.fret} · ${capo.shape}',
+                          ),
+                        if (song.bpm != null)
+                          _reminderChip(
+                            l10n.stageReminderTempo,
+                            '${song.bpm} BPM',
+                          ),
+                      ],
                     ),
-                    onPressed: () => setState(() => _showReminder = false),
-                    child: Text(l10n.stageReminderStart),
-                  ),
-                ],
+                    const SizedBox(height: AppTokens.space24),
+                    FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColorsStage.accent,
+                        foregroundColor: Colors.black,
+                      ),
+                      onPressed: () => setState(() => _showReminder = false),
+                      child: Text(l10n.stageReminderStart),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -619,40 +622,55 @@ class _StageScreenState extends ConsumerState<StageScreen>
               ],
             ),
             const SizedBox(height: AppTokens.space8),
-            Row(
-              children: [
-                SegmentedButton<StageScrollMode>(
-                  showSelectedIcon: false,
-                  style: ButtonStyle(
-                    visualDensity: VisualDensity.compact,
-                    foregroundColor: WidgetStateProperty.all(
-                        AppColorsStage.textStrong),
-                  ),
-                  segments: const [
-                    ButtonSegment(
-                      value: StageScrollMode.manual,
-                      label: Text('Speed'),
-                    ),
-                    ButtonSegment(
-                      value: StageScrollMode.timed,
-                      label: Text('Timed'),
-                    ),
-                    ButtonSegment(
-                      value: StageScrollMode.bpm,
-                      label: Text('BPM'),
-                    ),
-                  ],
-                  selected: {_mode},
-                  onSelectionChanged: (s) =>
-                      setState(() => _mode = s.first),
-                ),
-                const SizedBox(width: AppTokens.space12),
-                Expanded(child: _speedSlider()),
-              ],
-            ),
+            _scrollControls(),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _scrollControls() {
+    final l10n = context.l10n;
+    final modes = SegmentedButton<StageScrollMode>(
+          showSelectedIcon: false,
+          style: ButtonStyle(
+            visualDensity: VisualDensity.compact,
+            foregroundColor: WidgetStateProperty.all(
+                AppColorsStage.textStrong),
+          ),
+          segments: [
+            ButtonSegment(
+              value: StageScrollMode.manual,
+              label: Text(l10n.stageScrollSpeed),
+            ),
+            ButtonSegment(
+              value: StageScrollMode.timed,
+              label: Text(l10n.stageScrollTimed),
+            ),
+            ButtonSegment(
+              value: StageScrollMode.bpm,
+              label: const Text('BPM'),
+            ),
+          ],
+          selected: {_mode},
+          onSelectionChanged: (s) =>
+              setState(() => _mode = s.first),
+        );
+    // Large text or a narrow phone: the slider gets its own line.
+    if (largeText(context) || MediaQuery.sizeOf(context).width < 360) {
+      return Column(
+        children: [
+          FittedBox(fit: BoxFit.scaleDown, child: modes),
+          _speedSlider(),
+        ],
+      );
+    }
+    return Row(
+      children: [
+        modes,
+        const SizedBox(width: AppTokens.space12),
+        Expanded(child: _speedSlider()),
+      ],
     );
   }
 

@@ -1076,5 +1076,11 @@
   "accountDeleteCloseBody": "{names} wird für alle geschlossen: Gruppen, Stücke, Fassungen und Setlisten verschwinden bei allen Mitgliedern und werden nach 30 Tagen endgültig gelöscht. Dein Konto wird sofort gelöscht.",
   "accountDeleted": "Dein Konto wurde gelöscht.",
   "syncAccountDeleted": "Konto gelöscht – Daten nur noch auf diesem Gerät",
-  "settingsSecurityHint": "App-Sperre, Konto löschen"
+  "settingsSecurityHint": "App-Sperre, Konto löschen",
+  "unsavedTitle": "Änderungen verwerfen?",
+  "unsavedBody": "Was du hier geändert hast, ist noch nicht gespeichert.",
+  "unsavedDiscard": "Verwerfen",
+  "unsavedStay": "Weiter bearbeiten",
+  "stageScrollSpeed": "Tempo",
+  "stageScrollTimed": "Dauer"
 }

@@ -294,7 +294,7 @@ class _ServerSection extends ConsumerWidget {
                       !state.running &&
                       state.waiting == 0,
                 ),
-            if (o.myRole == 'admin')
+            if (o.myRole == 'admin' && !signedOut(server))
               Wrap(
                 spacing: AppTokens.space8,
                 children: [

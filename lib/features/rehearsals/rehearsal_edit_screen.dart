@@ -5,6 +5,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
+import 'package:songsetcentral/core/widgets/unsaved_guard.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/rehearsals/data/rehearsal_repository.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -38,11 +39,20 @@ class _RehearsalEditScreenState extends ConsumerState<RehearsalEditScreen> {
     _goals = TextEditingController(text: r.goals ?? '');
     _followUp = TextEditingController(text: r.followUp ?? '');
     _startsAt = r.startsAt;
+    _saved = _state();
   }
+
+  List<TextEditingController> get _fields =>
+      [_title, _agenda, _goals, _followUp];
+
+  /// Everything that can be changed here, to notice unsaved input.
+  late final String _saved;
+  String _state() =>
+      [for (final c in _fields) c.text, _startsAt].join('\u0000');
 
   @override
   void dispose() {
-    for (final c in [_title, _agenda, _goals, _followUp]) {
+    for (final c in _fields) {
       c.dispose();
     }
     super.dispose();
@@ -83,7 +93,7 @@ class _RehearsalEditScreenState extends ConsumerState<RehearsalEditScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Scaffold(
+    final page = Scaffold(
       appBar: AppBar(
         title: Text(l10n.rehearsalEdit),
         actions: [
@@ -132,6 +142,11 @@ class _RehearsalEditScreenState extends ConsumerState<RehearsalEditScreen> {
               maxLines: 3),
         ],
       ),
+    );
+    return UnsavedGuard(
+      fields: _fields,
+      changed: () => _state() != _saved,
+      child: page,
     );
   }
 

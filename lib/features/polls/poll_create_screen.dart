@@ -8,6 +8,7 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/utils/ids.dart';
+import 'package:songsetcentral/core/widgets/unsaved_guard.dart';
 import 'package:songsetcentral/features/polls/data/availability_poll.dart';
 import 'package:songsetcentral/features/polls/data/poll_repository.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -72,7 +73,7 @@ class _PollCreateScreenState extends ConsumerState<PollCreateScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final canSave = _title.text.trim().isNotEmpty && _options.isNotEmpty;
-    return Scaffold(
+    final page = Scaffold(
       appBar: AppBar(
         title: Text(l10n.pollCreate),
         actions: [
@@ -135,6 +136,11 @@ class _PollCreateScreenState extends ConsumerState<PollCreateScreen> {
           ),
         ],
       ),
+    );
+    return UnsavedGuard(
+      fields: [_title],
+      changed: () => _title.text.trim().isNotEmpty || _options.isNotEmpty,
+      child: page,
     );
   }
 }

@@ -3091,4 +3091,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSecurityHint => 'App lock, delete account';
+
+  @override
+  String get unsavedTitle => 'Discard changes?';
+
+  @override
+  String get unsavedBody => 'What you changed here is not saved yet.';
+
+  @override
+  String get unsavedDiscard => 'Discard';
+
+  @override
+  String get unsavedStay => 'Keep editing';
+
+  @override
+  String get stageScrollSpeed => 'Speed';
+
+  @override
+  String get stageScrollTimed => 'Timed';
 }

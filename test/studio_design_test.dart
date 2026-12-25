@@ -369,6 +369,8 @@ void main() {
       await PracticeListRepository(db).add(songs);
       await PracticeRepository(db).logSession(
           startedAt: DateTime.now(), durationSeconds: 3700, songId: songs[0]);
+      final version = await SongRepository(db)
+          .createVersion(songId: songs[0], name: 'Gottesdienst');
       await start(tester, size: size, text: text, mode: mode);
       final problems = <String>[];
       final before = FlutterError.onError;
@@ -386,20 +388,30 @@ void main() {
         '/songs/import',
         '/songs/${songs[0]}',
         '/songs/${songs[0]}/details',
+        '/songs/${songs[0]}/edit',
+        '/songs/${songs[0]}/version/$version',
+        '/songs/${songs[0]}/stage',
         '/setlists',
         '/setlists/$setId',
         '/practice',
         '/practice/session',
         '/practice/session?songId=${songs[0]}',
         '/practice/metronome',
+        '/practice/progress',
+        '/practice/achievements',
         '/home/settings/security',
         '/collaborate',
         '/collaborate/account/z',
         '/collaborate/events',
+        '/collaborate/connect',
         '/collaborate/polls',
+        '/collaborate/polls/new',
         '/collaborate/rehearsals',
       ]) {
-        page = path.replaceAll(songs[0], 'x').replaceAll(setId, 'x');
+        page = path
+            .replaceAll(songs[0], 'x')
+            .replaceAll(setId, 'x')
+            .replaceAll(version, 'v');
         router.go(path);
         await settle(tester);
         if (path == '/practice') {

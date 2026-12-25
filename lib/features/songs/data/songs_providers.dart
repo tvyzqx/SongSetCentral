@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/legacy.dart';
 
 import 'package:songsetcentral/core/files/file_store.dart';
 import 'package:songsetcentral/core/music/arrangement.dart';
+import 'package:songsetcentral/core/music/chord.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
@@ -44,6 +45,82 @@ final songFavoritesOnlyProvider = StateProvider<bool>((ref) => false);
 
 /// Tag ids the library is currently filtered by (a song must carry all of them).
 final selectedTagIdsProvider = StateProvider<Set<String>>((ref) => {});
+
+/// More ways to narrow the library down.
+class SongFilter {
+  const SongFilter({this.key, this.slowest, this.fastest, this.format});
+
+  /// The key; C also finds nothing in A minor.
+  final String? key;
+  final int? slowest;
+  final int? fastest;
+  final SongFormat? format;
+
+  bool get isEmpty =>
+      key == null && slowest == null && fastest == null && format == null;
+
+  bool matches(Song s, Set<String> withPdf) {
+    if (key != null && !_sameKey(s.songKey, key!)) return false;
+    if (slowest != null && (s.bpm == null || s.bpm! < slowest!)) return false;
+    if (fastest != null && (s.bpm == null || s.bpm! > fastest!)) return false;
+    return format == null ||
+        songFormats(s, pdf: withPdf.contains(s.id)).contains(format);
+  }
+
+  /// "Bb" and "A#" are one key.
+  static bool _sameKey(String? a, String b) =>
+      a != null &&
+      a.trim().isNotEmpty &&
+      (a.trim() == b ||
+          semitonesBetween(a, b) == 0 &&
+              Chord.tryParse(a)?.simplified().quality ==
+                  Chord.tryParse(b)?.simplified().quality);
+}
+
+final songFilterProvider =
+    StateProvider<SongFilter>((ref) => const SongFilter());
+
+/// The keys that occur in the library, in the order of the notes.
+final songKeysProvider = Provider<List<String>>((ref) {
+  final keys = {
+    for (final s in ref.watch(songsStreamProvider).value ?? const <Song>[])
+      if ((s.songKey ?? '').trim().isNotEmpty) s.songKey!.trim(),
+  }.toList();
+  int at(String k) => semitonesBetween('C', k);
+  return keys
+    ..sort((a, b) => at(a) != at(b) ? at(a) - at(b) : a.compareTo(b));
+});
+
+/// What is searched, by song: made once and again only for songs that changed,
+/// so typing stays quick with a large library.
+final songHaystacksProvider = Provider<Map<String, String>>((ref) {
+  final cache = ref.watch(_haystackCacheProvider);
+  final songs = ref.watch(songsStreamProvider).value ?? const <Song>[];
+  final out = <String, String>{};
+  for (final s in songs) {
+    final before = cache[s.id];
+    out[s.id] = (before != null && _sameText(before.$1, s))
+        ? before.$2
+        : songHaystack(s);
+    if (before == null || !identical(before.$1, s)) {
+      cache[s.id] = (s, out[s.id]!);
+    }
+  }
+  return out;
+});
+
+final _haystackCacheProvider =
+    Provider<Map<String, (Song, String)>>((ref) => {});
+
+bool _sameText(Song a, Song b) =>
+    a.updatedAt == b.updatedAt &&
+    a.title == b.title &&
+    a.artist == b.artist &&
+    a.songKey == b.songKey &&
+    a.bodyChordPro.length == b.bodyChordPro.length;
+
+/// The chosen songs while several are chosen; null = none are.
+final songSelectionProvider = StateProvider<Set<String>?>((ref) => null);
 
 /// All available tags.
 final tagsStreamProvider = StreamProvider<List<Tag>>((ref) {
@@ -104,6 +181,7 @@ final filteredSongsProvider = Provider<AsyncValue<List<Song>>>((ref) {
   final collection = ref.watch(songCollectionProvider);
   final selectedTags = ref.watch(selectedTagIdsProvider);
   final tagMap = ref.watch(songTagMapProvider).value ?? const {};
+  final filter = ref.watch(songFilterProvider);
   final group = ref.watch(currentGroupProvider);
   final groupSongs = group == null || group == personalSongs
       ? null
@@ -130,13 +208,21 @@ final filteredSongsProvider = Provider<AsyncValue<List<Song>>>((ref) {
         return selectedTags.every(tags.contains);
       }).toList();
     }
+    if (!filter.isEmpty) {
+      final pdf = ref.watch(songsWithPdfProvider).value ?? const <String>{};
+      list = list.where((s) => filter.matches(s, pdf)).toList();
+    }
     if (query.isNotEmpty) {
-      list = list.where((s) => matchesQuery(songHaystack(s), query)).toList();
+      final texts = ref.watch(songHaystacksProvider);
+      list = list
+          .where((s) => matchesQuery(texts[s.id] ?? songHaystack(s), query))
+          .toList();
     }
     final sorted = [...list];
     switch (sort) {
       case SongSort.titleAsc:
-        sorted.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+        final keys = {for (final s in sorted) s.id: s.title.toLowerCase()};
+        sorted.sort((a, b) => keys[a.id]!.compareTo(keys[b.id]!));
       case SongSort.artistAsc:
         sorted.sort((a, b) =>
             (a.artist ?? '').toLowerCase().compareTo((b.artist ?? '').toLowerCase()));
@@ -323,7 +409,7 @@ Set<SongFormat> songFormats(Song song, {required bool pdf}) => {
       if (pdf) SongFormat.pdf,
     };
 
-final songFormatsProvider = Provider.family<Set<SongFormat>, Song>(
+final songFormatsProvider = Provider.autoDispose.family<Set<SongFormat>, Song>(
   (ref, song) => songFormats(
     song,
     pdf: ref.watch(songsWithPdfProvider

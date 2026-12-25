@@ -2730,7 +2730,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get setlistNotShared => 'Nicht für dich freigegeben';
 
   @override
-  String get setlistDate => 'Datum und Ort';
+  String get setlistDate => 'Mit einem Termin verbinden';
 
   @override
   String get close => 'Schließen';
@@ -3719,4 +3719,338 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get exportCombined => 'MusicXML mit Text und Akkorden';
+
+  @override
+  String noticeDateKept(String name) {
+    return '„$name“ steht der Gruppe nicht mehr offen. Deine Fassung ist jetzt ein eigener Termin auf diesem Gerät.';
+  }
+
+  @override
+  String get dateFor => 'Für wen?';
+
+  @override
+  String get dateOnlyMe => 'Nur für mich';
+
+  @override
+  String get dateGiveGroup => 'Einer Gruppe geben';
+
+  @override
+  String get replyUnknown => 'Ehemaliges Mitglied';
+
+  @override
+  String get replyNoteAdd => 'Bemerkung hinzufügen';
+
+  @override
+  String get replyNote => 'Bemerkung, zum Beispiel „komme später“';
+
+  @override
+  String get replyOpen => 'Noch offen';
+
+  @override
+  String get pollClosed => 'Abgeschlossen';
+
+  @override
+  String get pollClose => 'Umfrage abschließen';
+
+  @override
+  String get pollReopen => 'Umfrage wieder öffnen';
+
+  @override
+  String get pollMakeDate => 'Termin daraus machen';
+
+  @override
+  String get fieldStart => 'Beginn';
+
+  @override
+  String get fieldEnd => 'Ende';
+
+  @override
+  String get fieldTasks => 'Songs und Aufgaben';
+
+  @override
+  String get fieldOptions => 'Terminvorschläge';
+
+  @override
+  String get yes => 'Ja';
+
+  @override
+  String get setlistTemplate => 'Vorlage';
+
+  @override
+  String get setlistTemplates => 'Vorlagen';
+
+  @override
+  String get setlistMakeTemplate => 'Als Vorlage nutzen';
+
+  @override
+  String get setlistNoTemplate => 'Keine Vorlage mehr';
+
+  @override
+  String get setlistDuplicate => 'Duplizieren';
+
+  @override
+  String setlistCopyName(String name) {
+    return '$name (Kopie)';
+  }
+
+  @override
+  String get setlistEmptyNew => 'Leere Setliste';
+
+  @override
+  String get setlistFromTemplate => 'Womit beginnen?';
+
+  @override
+  String setlistDateOpen(String title) {
+    return 'Termin: $title';
+  }
+
+  @override
+  String get setlistDateNone => 'Kein Termin';
+
+  @override
+  String get setlistNoDates => 'Es gibt noch keine Termine dafür.';
+
+  @override
+  String get trashTitle => 'Papierkorb';
+
+  @override
+  String get trashEmpty => 'Der Papierkorb ist leer';
+
+  @override
+  String get trashHint =>
+      'Gelöschtes bleibt 30 Tage hier und lässt sich zurückholen. Dafür brauchst du dasselbe Recht wie zum Löschen.';
+
+  @override
+  String get trashRestore => 'Wiederherstellen';
+
+  @override
+  String trashRestored(String name) {
+    return '„$name“ ist wieder da.';
+  }
+
+  @override
+  String trashDeletedAt(String date) {
+    return 'gelöscht am $date';
+  }
+
+  @override
+  String get trashAgain => 'Noch einmal';
+
+  @override
+  String get trashSong => 'Song';
+
+  @override
+  String get trashSet => 'Setliste';
+
+  @override
+  String get trashFile => 'Datei';
+
+  @override
+  String get trashVersion => 'Fassung';
+
+  @override
+  String get trashPoll => 'Umfrage';
+
+  @override
+  String get trashRehearsal => 'Probe';
+
+  @override
+  String get trashDate => 'Termin';
+
+  @override
+  String duplicateSame(String title) {
+    return 'Diese Datei ist schon da: „$title“';
+  }
+
+  @override
+  String duplicateTitle(String title) {
+    return 'Ein Song mit diesem Titel ist schon da: „$title“';
+  }
+
+  @override
+  String get duplicateKeep => 'Beide behalten';
+
+  @override
+  String get duplicateReplace => 'Ersetzen';
+
+  @override
+  String get duplicateSkip => 'Überspringen';
+
+  @override
+  String get duplicateSkipped => 'Übersprungen, der vorhandene Song bleibt';
+
+  @override
+  String duplicatesAll(int n) {
+    return '$n Songs sind schon da. Für alle:';
+  }
+
+  @override
+  String get duplicateBefore => 'Vor dem Ersetzen';
+
+  @override
+  String get filterKey => 'Tonart';
+
+  @override
+  String get filterTempo => 'Tempo';
+
+  @override
+  String get filterFormat => 'Format';
+
+  @override
+  String get filterAny => 'Alle';
+
+  @override
+  String filterTempoTo(int bpm) {
+    return 'bis $bpm BPM';
+  }
+
+  @override
+  String filterTempoFrom(int bpm) {
+    return 'ab $bpm BPM';
+  }
+
+  @override
+  String get selectSongs => 'Mehrere auswählen';
+
+  @override
+  String selectedSongs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Songs ausgewählt',
+      one: 'Ein Song ausgewählt',
+      zero: 'Kein Song ausgewählt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get selectAll => 'Alle';
+
+  @override
+  String get selectEnd => 'Auswahl beenden';
+
+  @override
+  String songsAddedToSet(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Songs',
+      one: 'Ein Song',
+    );
+    return '$_temp0 zu „$name“ hinzugefügt';
+  }
+
+  @override
+  String shareLeftOut(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Songs wurden',
+      one: 'Ein Song wurde',
+    );
+    return '$_temp0 ausgelassen: Du darfst sie nicht freigeben oder sie gehören einer anderen Organisation.';
+  }
+
+  @override
+  String get helpTitle => 'Hilfe';
+
+  @override
+  String get helpStart => 'Erste Schritte';
+
+  @override
+  String get helpStart1 =>
+      'Songs → Plus: Wähle Dateien aus, gern viele auf einmal. MusicXML bringt Noten, ChordPro Text mit Akkorden, PDF fertige Seiten.';
+
+  @override
+  String get helpStart2 =>
+      'Ein Song öffnet sich mit einem Tipp. Lange drücken zeigt, was du mit ihm tun kannst.';
+
+  @override
+  String get helpStart3 =>
+      'Unter Sets stellst du Songs für einen Auftritt zusammen, unter Üben deine Übeliste.';
+
+  @override
+  String get helpViews => 'Ansichten: jeder sieht, was er braucht';
+
+  @override
+  String get helpViews1 =>
+      '„ChordPro“ zeigt Text mit Akkorden, „Noten“ die Noten mit Text, „Kombiniert“ alles zusammen.';
+
+  @override
+  String get helpViews2 =>
+      'In „Kombiniert“ tippst du oben auf die Ansicht: Singen + Gitarre, Singen, Gitarre oder Alles. Noten, Text, Akkorde und Tabulatur lassen sich einzeln ausblenden.';
+
+  @override
+  String get helpViews3 =>
+      'Unter „Meine Stimme · So lese ich“ legst du fest, womit Songs aufgehen, für jede Gruppe eigens.';
+
+  @override
+  String get helpViews4 =>
+      'Der Kapo ändert nur die Akkordgriffe, Transponieren Noten und Akkorde.';
+
+  @override
+  String get helpJoin => 'Text und Noten zusammenführen';
+
+  @override
+  String get helpJoin1 =>
+      'Importierst du Text mit Akkorden und Noten zum selben Stück, wird daraus ein Song. Vorhandene Songs findest du über Songs → Menü → „Passende Songs zusammenführen“.';
+
+  @override
+  String get helpJoin2 =>
+      'Was nicht sicher sitzt, steht unter „Bitte ansehen“. Dort verschiebst du Silben und Akkorde mit den Pfeilen; der Rest der Phrase rückt nach.';
+
+  @override
+  String get helpJoin3 =>
+      'Die Originale bleiben. „Wieder trennen“ im Menü des Songs macht alles rückgängig.';
+
+  @override
+  String get helpInvite => 'Andere einladen';
+
+  @override
+  String get helpInvite1 =>
+      'Du brauchst eine Zentrale: Gruppen → Plus, Adresse eingeben oder QR-Code scannen.';
+
+  @override
+  String get helpInvite2 =>
+      'Öffne die Gruppe → Verwaltung → Einladen. Teile den Link oder zeige den QR-Code.';
+
+  @override
+  String get helpInvite3 =>
+      'Songs gibst du über ihr Menü → „Einer Gruppe geben“ weiter, auch mehrere auf einmal.';
+
+  @override
+  String get helpDates => 'Termine und Umfragen';
+
+  @override
+  String get helpDates1 =>
+      'Unter Gruppen findest du Termine, Proben und Umfragen. Beim Anlegen wählst du, für welche Gruppe sie sind.';
+
+  @override
+  String get helpDates2 =>
+      'Alle in der Gruppe sagen zu oder ab, und alle sehen, wer kommt.';
+
+  @override
+  String get helpStage => 'Auf der Bühne';
+
+  @override
+  String get helpStage1 =>
+      'Das Vollbild-Symbol im Song oder „Abspielen“ in einer Setliste öffnet die Bühne.';
+
+  @override
+  String get helpStage2 =>
+      'Tippe rechts zum Weiterblättern, links zurück, in der Mitte blendest du die Bedienung ein und aus. Fußpedale und Pfeiltasten blättern ebenso.';
+
+  @override
+  String get helpStage3 =>
+      'Oben wechselst du zwischen Text, Noten und PDF. Ein PDF lässt sich halbseitig blättern.';
+
+  @override
+  String get calendarBack => 'Einen Monat zurück';
+
+  @override
+  String get calendarNext => 'Einen Monat weiter';
+
+  @override
+  String get stageScrollStart => 'Text laufen lassen';
 }

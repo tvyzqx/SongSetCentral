@@ -2709,7 +2709,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setlistNotShared => 'Not shared with you';
 
   @override
-  String get setlistDate => 'Date and place';
+  String get setlistDate => 'Connect to a date';
 
   @override
   String get close => 'Close';
@@ -3692,4 +3692,338 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportCombined => 'MusicXML with lyrics and chords';
+
+  @override
+  String noticeDateKept(String name) {
+    return '“$name” is no longer open to the group. Your version is now a date of your own on this device.';
+  }
+
+  @override
+  String get dateFor => 'For whom?';
+
+  @override
+  String get dateOnlyMe => 'Only for me';
+
+  @override
+  String get dateGiveGroup => 'Give to a group';
+
+  @override
+  String get replyUnknown => 'Former member';
+
+  @override
+  String get replyNoteAdd => 'Add a note';
+
+  @override
+  String get replyNote => 'Note, for example “coming later”';
+
+  @override
+  String get replyOpen => 'No reply yet';
+
+  @override
+  String get pollClosed => 'Closed';
+
+  @override
+  String get pollClose => 'Close the poll';
+
+  @override
+  String get pollReopen => 'Open the poll again';
+
+  @override
+  String get pollMakeDate => 'Make it a date';
+
+  @override
+  String get fieldStart => 'Start';
+
+  @override
+  String get fieldEnd => 'End';
+
+  @override
+  String get fieldTasks => 'Songs and tasks';
+
+  @override
+  String get fieldOptions => 'Suggested dates';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get setlistTemplate => 'Template';
+
+  @override
+  String get setlistTemplates => 'Templates';
+
+  @override
+  String get setlistMakeTemplate => 'Use as a template';
+
+  @override
+  String get setlistNoTemplate => 'No longer a template';
+
+  @override
+  String get setlistDuplicate => 'Duplicate';
+
+  @override
+  String setlistCopyName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
+  String get setlistEmptyNew => 'Empty setlist';
+
+  @override
+  String get setlistFromTemplate => 'Start with?';
+
+  @override
+  String setlistDateOpen(String title) {
+    return 'Date: $title';
+  }
+
+  @override
+  String get setlistDateNone => 'No date';
+
+  @override
+  String get setlistNoDates => 'There are no dates for it yet.';
+
+  @override
+  String get trashTitle => 'Trash';
+
+  @override
+  String get trashEmpty => 'The trash is empty';
+
+  @override
+  String get trashHint =>
+      'Deleted things stay here for 30 days and can be brought back. That takes the same right as deleting.';
+
+  @override
+  String get trashRestore => 'Restore';
+
+  @override
+  String trashRestored(String name) {
+    return '“$name” is back.';
+  }
+
+  @override
+  String trashDeletedAt(String date) {
+    return 'deleted on $date';
+  }
+
+  @override
+  String get trashAgain => 'Try again';
+
+  @override
+  String get trashSong => 'Song';
+
+  @override
+  String get trashSet => 'Setlist';
+
+  @override
+  String get trashFile => 'File';
+
+  @override
+  String get trashVersion => 'Version';
+
+  @override
+  String get trashPoll => 'Poll';
+
+  @override
+  String get trashRehearsal => 'Rehearsal';
+
+  @override
+  String get trashDate => 'Date';
+
+  @override
+  String duplicateSame(String title) {
+    return 'This file is there already: “$title”';
+  }
+
+  @override
+  String duplicateTitle(String title) {
+    return 'A song with this title is there already: “$title”';
+  }
+
+  @override
+  String get duplicateKeep => 'Keep both';
+
+  @override
+  String get duplicateReplace => 'Replace';
+
+  @override
+  String get duplicateSkip => 'Skip';
+
+  @override
+  String get duplicateSkipped => 'Skipped, the song that was there stays';
+
+  @override
+  String duplicatesAll(int n) {
+    return '$n songs are there already. For all of them:';
+  }
+
+  @override
+  String get duplicateBefore => 'Before replacing';
+
+  @override
+  String get filterKey => 'Key';
+
+  @override
+  String get filterTempo => 'Tempo';
+
+  @override
+  String get filterFormat => 'Format';
+
+  @override
+  String get filterAny => 'Any';
+
+  @override
+  String filterTempoTo(int bpm) {
+    return 'up to $bpm BPM';
+  }
+
+  @override
+  String filterTempoFrom(int bpm) {
+    return 'from $bpm BPM';
+  }
+
+  @override
+  String get selectSongs => 'Select several';
+
+  @override
+  String selectedSongs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n songs selected',
+      one: 'One song selected',
+      zero: 'No song selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get selectAll => 'All';
+
+  @override
+  String get selectEnd => 'End selection';
+
+  @override
+  String songsAddedToSet(int n, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n songs',
+      one: 'One song',
+    );
+    return '$_temp0 added to “$name”';
+  }
+
+  @override
+  String shareLeftOut(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n songs were',
+      one: 'One song was',
+    );
+    return '$_temp0 left out: you may not share them, or they belong to another organization.';
+  }
+
+  @override
+  String get helpTitle => 'Help';
+
+  @override
+  String get helpStart => 'First steps';
+
+  @override
+  String get helpStart1 =>
+      'Songs → plus: choose files, as many as you like. MusicXML brings notes, ChordPro text with chords, PDF finished pages.';
+
+  @override
+  String get helpStart2 =>
+      'A tap opens a song. A long press shows what you can do with it.';
+
+  @override
+  String get helpStart3 =>
+      'Under Sets you put songs together for a gig, under Practice your practice list.';
+
+  @override
+  String get helpViews => 'Views: everyone sees what they need';
+
+  @override
+  String get helpViews1 =>
+      '“ChordPro” shows text with chords, “Score” the notes with lyrics, “Combined” everything together.';
+
+  @override
+  String get helpViews2 =>
+      'In “Combined”, tap the view at the top: Sing + guitar, Sing, Guitar or Everything. Notes, lyrics, chords and tablature can be hidden one by one.';
+
+  @override
+  String get helpViews3 =>
+      'Under “My voice · How I read” you set how songs open, for each group on its own.';
+
+  @override
+  String get helpViews4 =>
+      'The capo only changes the chord shapes; transposing moves notes and chords.';
+
+  @override
+  String get helpJoin => 'Joining text and notes';
+
+  @override
+  String get helpJoin1 =>
+      'If you import text with chords and the notes of the same piece, they become one song. For songs you already have: Songs → menu → “Join matching songs”.';
+
+  @override
+  String get helpJoin2 =>
+      'What does not sit safely is listed under “Please look”. There you move syllables and chords with the arrows; the rest of the phrase follows.';
+
+  @override
+  String get helpJoin3 =>
+      'The originals stay. “Take apart again” in the song’s menu undoes everything.';
+
+  @override
+  String get helpInvite => 'Inviting others';
+
+  @override
+  String get helpInvite1 =>
+      'You need a server: Groups → plus, enter its address or scan the QR code.';
+
+  @override
+  String get helpInvite2 =>
+      'Open the group → Manage → Invite. Share the link or show the QR code.';
+
+  @override
+  String get helpInvite3 =>
+      'Share songs from their menu → “Share with a group”, several at once if you like.';
+
+  @override
+  String get helpDates => 'Dates and polls';
+
+  @override
+  String get helpDates1 =>
+      'Under Groups you find events, rehearsals and polls. When you make one, you choose which group it is for.';
+
+  @override
+  String get helpDates2 =>
+      'Everyone in the group says yes or no, and everyone sees who is coming.';
+
+  @override
+  String get helpStage => 'On stage';
+
+  @override
+  String get helpStage1 =>
+      'The full-screen button in a song or “Play” in a setlist opens the stage.';
+
+  @override
+  String get helpStage2 =>
+      'Tap on the right to turn the page, on the left to go back, in the middle to show or hide the controls. Foot pedals and arrow keys turn pages, too.';
+
+  @override
+  String get helpStage3 =>
+      'At the top you switch between text, notes and PDF. A PDF can be turned by half pages.';
+
+  @override
+  String get calendarBack => 'One month back';
+
+  @override
+  String get calendarNext => 'One month on';
+
+  @override
+  String get stageScrollStart => 'Let the text scroll';
 }

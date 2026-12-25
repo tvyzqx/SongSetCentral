@@ -14,9 +14,13 @@ import 'package:songsetcentral/core/notifications/notification_service.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
+import 'package:songsetcentral/core/sync/sync_engine.dart' show PlainTable;
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/events/data/event_calendar_export.dart';
 import 'package:songsetcentral/features/events/data/events_repository.dart';
+import 'package:songsetcentral/features/groups/conflict_card.dart';
+import 'package:songsetcentral/features/groups/data/date_groups.dart';
+import 'package:songsetcentral/features/groups/date_widgets.dart';
 import 'package:songsetcentral/features/events/event_edit_screen.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
@@ -33,6 +37,9 @@ class EventDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final eventAsync = ref.watch(eventProvider(eventId));
+    final event = eventAsync.value;
+    final mayPlan =
+        event == null || ref.watch(mayPlanProvider(event.workspaceId));
 
     return Scaffold(
       appBar: AppBar(
@@ -45,7 +52,7 @@ class EventDetailScreen extends ConsumerWidget {
                 ? null
                 : () => _exportIcs(context, eventAsync.value!),
           ),
-          IconButton(
+          if (mayPlan) IconButton(
             icon: const Icon(LucideIcons.pencil),
             tooltip: l10n.eventEdit,
             onPressed: eventAsync.value == null
@@ -58,7 +65,7 @@ class EventDetailScreen extends ConsumerWidget {
                       ),
                     ),
           ),
-          IconButton(
+          if (mayPlan) IconButton(
             icon: const Icon(LucideIcons.trash2),
             tooltip: l10n.setlistDelete,
             onPressed: eventAsync.value == null
@@ -82,13 +89,15 @@ class EventDetailScreen extends ConsumerWidget {
               96,
             ),
             children: [
+              DateConflict(PlainTable.events, eventId,
+                  conflictJson: event.conflictJson, syncError: event.syncError),
               _HeaderCard(event: event),
               const SizedBox(height: AppTokens.space12),
-              _RsvpCard(eventId: eventId),
+              RepliesCard(targetId: eventId, workspaceId: event.workspaceId),
               const SizedBox(height: AppTokens.space12),
               _LogisticsCard(event: event),
               const SizedBox(height: AppTokens.space12),
-              _SetlistsCard(eventId: eventId),
+              _SetlistsCard(event: event, mayPlan: mayPlan),
               const SizedBox(height: AppTokens.space12),
               _DocumentsCard(eventId: eventId),
             ],
@@ -198,6 +207,14 @@ class _HeaderCard extends StatelessWidget {
           const SizedBox(height: AppTokens.space12),
           Text(event.title, style: theme.textTheme.headlineSmall),
           const SizedBox(height: AppTokens.space12),
+          Consumer(
+            builder: (context, ref, _) => DateGroupLine(
+              workspaceId: event.workspaceId,
+              onGive: (g) =>
+                  ref.read(eventsRepositoryProvider).giveTo(event.id, g),
+            ),
+          ),
+          const SizedBox(height: AppTokens.space8),
           Row(
             children: [
               Icon(LucideIcons.calendarClock,
@@ -213,64 +230,6 @@ class _HeaderCard extends StatelessWidget {
               ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RsvpCard extends ConsumerWidget {
-  const _RsvpCard({required this.eventId});
-
-  final String eventId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final l10n = context.l10n;
-    final rsvpAsync = ref.watch(myRsvpProvider(eventId));
-    final current = rsvpAsync.value?.status;
-
-    return GlassCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.eventRsvpHeading,
-              style: theme.textTheme.titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w700)),
-          const SizedBox(height: AppTokens.space12),
-          SegmentedButton<String>(
-            showSelectedIcon: false,
-            emptySelectionAllowed: true,
-            segments: [
-              ButtonSegment(
-                value: 'yes',
-                icon: const Icon(LucideIcons.check, size: 16),
-                label: Text(l10n.eventRsvpYes),
-              ),
-              ButtonSegment(
-                value: 'maybe',
-                icon: const Icon(LucideIcons.helpCircle, size: 16),
-                label: Text(l10n.eventRsvpMaybe),
-              ),
-              ButtonSegment(
-                value: 'no',
-                icon: const Icon(LucideIcons.x, size: 16),
-                label: Text(l10n.eventRsvpNo),
-              ),
-            ],
-            selected: current == null ? <String>{} : {current},
-            onSelectionChanged: (sel) {
-              if (sel.isEmpty) return;
-              ref.read(eventsRepositoryProvider).setRsvp(eventId, sel.first);
-            },
-          ),
-          if (current == null) ...[
-            const SizedBox(height: AppTokens.space8),
-            Text(l10n.eventRsvpNone,
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: context.palette.muted)),
-          ],
         ],
       ),
     );
@@ -351,9 +310,11 @@ class _LogisticsCard extends StatelessWidget {
 }
 
 class _SetlistsCard extends ConsumerWidget {
-  const _SetlistsCard({required this.eventId});
+  const _SetlistsCard({required this.event, required this.mayPlan});
 
-  final String eventId;
+  final Event event;
+  final bool mayPlan;
+  String get eventId => event.id;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -391,9 +352,9 @@ class _SetlistsCard extends ConsumerWidget {
                     )
                   else
                     for (final s in setlists)
-                      _LinkedSetlistRow(setlist: s),
+                      _LinkedSetlistRow(setlist: s, mayPlan: mayPlan),
                   const SizedBox(height: AppTokens.space8),
-                  Row(
+                  if (mayPlan) Wrap(
                     children: [
                       TextButton.icon(
                         onPressed: () => _attach(context, ref),
@@ -445,7 +406,12 @@ class _SetlistsCard extends ConsumerWidget {
     if (name == null || name.isEmpty) return;
     final id = await ref
         .read(setlistRepositoryProvider)
-        .createSetlist(name: name, eventId: eventId);
+        .createSetlist(
+          name: name,
+          eventId: eventId,
+          workspaceId: event.workspaceId,
+          gigDate: event.startsAt,
+        );
     if (context.mounted) context.push('/setlists/$id');
   }
 
@@ -457,7 +423,12 @@ class _SetlistsCard extends ConsumerWidget {
         if (!s.archived) s,
     ];
     // Only setlists not already tied to an event can be attached.
-    final available = all.where((s) => s.eventId == null).toList();
+    final available = all
+        .where((s) =>
+            s.eventId == null &&
+            !s.template &&
+            s.workspaceId == event.workspaceId)
+        .toList();
     if (!context.mounted) return;
     final chosen = await showModalBottomSheet<Setlist>(
       context: context,
@@ -718,9 +689,10 @@ class _DocumentsCard extends ConsumerWidget {
 }
 
 class _LinkedSetlistRow extends ConsumerWidget {
-  const _LinkedSetlistRow({required this.setlist});
+  const _LinkedSetlistRow({required this.setlist, required this.mayPlan});
 
   final Setlist setlist;
+  final bool mayPlan;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -733,7 +705,7 @@ class _LinkedSetlistRow extends ConsumerWidget {
       leading: Icon(LucideIcons.listMusic, color: theme.colorScheme.primary),
       title: Text(setlist.name),
       subtitle: Text(l10n.setlistSongCount(count)),
-      trailing: IconButton(
+      trailing: !mayPlan ? null : IconButton(
         icon: const Icon(LucideIcons.link2Off, size: 18),
         tooltip: l10n.eventDetachSetlist,
         onPressed: () =>

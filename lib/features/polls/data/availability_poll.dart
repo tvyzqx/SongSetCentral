@@ -24,11 +24,11 @@ class PollOption {
   final DateTime at;
 
   Map<String, dynamic> toJson() =>
-      {'id': id, 'at': at.toIso8601String()};
+      {'id': id, 'at': at.toUtc().toIso8601String()};
 
   static PollOption fromJson(Map<String, dynamic> json) => PollOption(
         id: json['id'] as String,
-        at: DateTime.parse(json['at'] as String),
+        at: DateTime.parse(json['at'] as String).toLocal(),
       );
 }
 

@@ -1,13 +1,17 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:songsetcentral/core/files/file_store.dart';
 import 'package:songsetcentral/core/files/pick_file.dart';
 import 'package:songsetcentral/core/logging/app_logger.dart';
 import 'package:songsetcentral/core/music/musicxml.dart';
+import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/score_import.dart';
+import 'package:songsetcentral/features/songs/data/song_io.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 
@@ -55,6 +59,67 @@ class SongImporter {
 
   final SongRepository _songs;
   final FileStore _files;
+
+  /// A song that is there already and that [bytes] may be the same as.
+  Future<({Song song, bool sameFile})?> duplicate(
+      String name, Uint8List bytes) async {
+    final file = PickedFile(name: name, bytes: bytes);
+    final ext = file.extension;
+    if (!kSongImportExtensions.contains(ext) || bytes.isEmpty) return null;
+    if (kTextImportExtensions.contains(ext)) {
+      final body = utf8.decode(bytes, allowMalformed: true);
+      return _songs.duplicateOf(
+        title: parseChordProMeta(body, fallbackTitle: file.stem).title,
+        notes: false,
+        text: true,
+        sha256: sha256Hex(bytes),
+        body: body,
+      );
+    }
+    final score = ext == 'pdf' ? null : parseMusicScoreFile(bytes, name);
+    final title = score?.work.title?.trim() ?? '';
+    return _songs.duplicateOf(
+      title: title.isEmpty ? file.stem : title,
+      notes: score != null,
+      text: false,
+      sha256: sha256Hex(bytes),
+    );
+  }
+
+  /// Puts [bytes] in place of what [song] has. What it had stays as a version
+  /// called [before], so nothing is lost.
+  Future<void> replace(Song song, String name, Uint8List bytes,
+      {required String before}) async {
+    final file = PickedFile(name: name, bytes: bytes);
+    if (kTextImportExtensions.contains(file.extension)) {
+      if (song.bodyChordPro.trim().isNotEmpty) {
+        await _songs.createVersion(
+            songId: song.id, name: before, bodyChordPro: song.bodyChordPro);
+      }
+      await _songs.updateSong(
+        song.id,
+        SongsCompanion(
+            bodyChordPro:
+                Value(utf8.decode(bytes, allowMalformed: true))),
+      );
+      await _songs.addFile(song.id,
+          kind: 'chordpro', title: name, bytes: bytes);
+      return;
+    }
+    if (file.extension == 'pdf') {
+      await _songs.addFile(song.id, kind: 'pdf', title: name, bytes: bytes);
+      return;
+    }
+    final score = parseMusicScoreFile(bytes, name);
+    if (score == null) throw const ImportException(ImportProblem.damaged);
+    final old = await _songs.loadSongScore(song.id);
+    if (old != null) {
+      final v = await _songs.createVersion(songId: song.id, name: before);
+      await _songs.saveVersionScore(v, old);
+    }
+    await _songs.saveSongScore(song.id, score);
+    await _songs.setOriginalScore(song.id, bytes, fileName: name);
+  }
 
   /// The new song's id. Throws [ImportException].
   Future<String> import(String name, Uint8List bytes) async {
@@ -133,7 +198,10 @@ class SongImporter {
 final songImporterProvider = Provider<SongImporter>((ref) => SongImporter(
     ref.watch(songRepositoryProvider), ref.watch(fileStoreProvider)));
 
-enum ImportState { waiting, running, done, failed }
+enum ImportState { waiting, running, asking, done, skipped, failed }
+
+/// What to do with a file whose song is there already.
+enum DuplicateChoice { keepBoth, replace, skip }
 
 /// One file of the queue.
 class ImportJob {
@@ -141,6 +209,8 @@ class ImportJob {
     this.state = ImportState.waiting,
     this.songId,
     this.problem,
+    this.existing,
+    this.sameFile = false,
   });
 
   final String name;
@@ -148,13 +218,23 @@ class ImportJob {
   final String? songId;
   final ImportProblem? problem;
 
-  bool get finished => state == ImportState.done || state == ImportState.failed;
+  /// The song that is there already.
+  final Song? existing;
+
+  /// Not only the title is the same.
+  final bool sameFile;
+
+  bool get finished =>
+      state == ImportState.done ||
+      state == ImportState.skipped ||
+      state == ImportState.failed;
 }
 
 /// Imports files one after the other. It goes on when the page is left; one
 /// file that fails does not hold up the others.
 class ImportQueue extends Notifier<List<ImportJob>> {
   final List<(int, ChosenFile)> _waiting = [];
+  final Map<int, (Uint8List, Completer<ImportJob>)> _asking = {};
   Future<void>? _running;
 
   @override
@@ -174,6 +254,34 @@ class ImportQueue extends Notifier<List<ImportJob>> {
     if (_running == null) state = const [];
   }
 
+  /// Answers for one file, or with [index] null for all that ask. [before] is
+  /// what the version with the former content is called.
+  Future<void> decide(int? index, DuplicateChoice choice,
+      {required String before}) async {
+    for (final i in index == null ? _asking.keys.toList() : [index]) {
+      final (bytes, done) = _asking.remove(i) ?? (null, null);
+      if (bytes == null) continue;
+      final job = state[i];
+      done!.complete(await _guard(job.name, () async {
+        final importer = ref.read(songImporterProvider);
+        switch (choice) {
+          case DuplicateChoice.skip:
+            return ImportJob(job.name,
+                state: ImportState.skipped, songId: job.existing!.id);
+          case DuplicateChoice.replace:
+            await importer.replace(job.existing!, job.name, bytes,
+                before: before);
+            return ImportJob(job.name,
+                state: ImportState.done, songId: job.existing!.id);
+          case DuplicateChoice.keepBoth:
+            return ImportJob(job.name,
+                state: ImportState.done,
+                songId: await importer.import(job.name, bytes));
+        }
+      }));
+    }
+  }
+
   void _set(int index, ImportJob job) =>
       state = [...state]..[index] = job;
 
@@ -184,11 +292,18 @@ class ImportQueue extends Notifier<List<ImportJob>> {
       // Reading notes keeps the app busy: show the progress first.
       await Future<void>.delayed(const Duration(milliseconds: 20));
       if (!ref.mounted) return;
-      _set(index, await _import(file));
+      _set(index, await _import(index, file));
+    }
+    // The others do not wait for an answer.
+    while (_asking.isNotEmpty) {
+      final (i, (_, done)) = _asking.entries.map((e) => (e.key, e.value)).first;
+      final job = await done.future;
+      if (!ref.mounted) return;
+      _set(i, job);
     }
   }
 
-  Future<ImportJob> _import(ChosenFile file) async {
+  Future<ImportJob> _import(int index, ChosenFile file) async {
     final Uint8List bytes;
     try {
       bytes = await file.read();
@@ -197,15 +312,38 @@ class ImportQueue extends Notifier<List<ImportJob>> {
       return ImportJob(file.name,
           state: ImportState.failed, problem: ImportProblem.unreadable);
     }
-    try {
-      final id = await ref.read(songImporterProvider).import(file.name, bytes);
-      return ImportJob(file.name, state: ImportState.done, songId: id);
-    } on ImportException catch (e) {
+    return _guard(file.name, () async {
+      final importer = ref.read(songImporterProvider);
+      final there = await importer.duplicate(file.name, bytes);
+      if (there != null) {
+        final done = Completer<ImportJob>();
+        _asking[index] = (bytes, done);
+        // The answer may come while other files are read.
+        done.future.then((job) {
+          if (ref.mounted) _set(index, job);
+        });
+        return ImportJob(
+          file.name,
+          state: ImportState.asking,
+          existing: there.song,
+          sameFile: there.sameFile,
+        );
+      }
       return ImportJob(file.name,
-          state: ImportState.failed, problem: e.problem);
+          state: ImportState.done,
+          songId: await importer.import(file.name, bytes));
+    });
+  }
+
+  Future<ImportJob> _guard(
+      String name, Future<ImportJob> Function() run) async {
+    try {
+      return await run();
+    } on ImportException catch (e) {
+      return ImportJob(name, state: ImportState.failed, problem: e.problem);
     } catch (e, st) {
       talker.handle(e, st, 'Import failed');
-      return ImportJob(file.name,
+      return ImportJob(name,
           state: ImportState.failed, problem: ImportProblem.damaged);
     }
   }

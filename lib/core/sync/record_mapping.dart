@@ -190,20 +190,27 @@ Fields setlistFields(Map<String, Object?> r) => {
       'items': _json(r['items']) ?? const [],
       // A server of an earlier version does not have it.
       if (r.containsKey('archived')) 'archived': r['archived'] == true,
+      if (r.containsKey('template')) ...{
+        'template': r['template'] == true,
+        'event': text(r['event']),
+      },
     };
 
 /// [remoteVersion] gives the server's id of a version on this device.
 Fields setlistFieldsOf(
   Setlist s,
   List<SetlistItem> items,
-  String? Function(String localId) remoteVersion,
-) =>
+  String? Function(String localId) remoteVersion, {
+  String event = '',
+}) =>
     {
       'name': s.name,
       'gig_date': serverDate(s.gigDate),
       'venue': s.venue,
       'items': [for (final i in items) setlistItemJson(i, remoteVersion)],
       'archived': s.archived,
+      'template': s.template,
+      'event': event,
     };
 
 const _itemKeys = {

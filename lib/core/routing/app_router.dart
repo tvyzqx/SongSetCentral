@@ -10,6 +10,7 @@ import 'package:songsetcentral/features/events/events_screen.dart';
 import 'package:songsetcentral/features/groups/connect_screen.dart';
 import 'package:songsetcentral/features/groups/delete_account_screen.dart';
 import 'package:songsetcentral/features/groups/group_screen.dart';
+import 'package:songsetcentral/features/groups/trash_screen.dart';
 import 'package:songsetcentral/features/home/home_screen.dart';
 import 'package:songsetcentral/features/home/home_shell.dart';
 import 'package:songsetcentral/features/metronome/metronome_screen.dart';
@@ -27,6 +28,7 @@ import 'package:songsetcentral/features/practice/core/practice_profile.dart';
 import 'package:songsetcentral/features/practice/exercises/exercise_trainer_screen.dart';
 import 'package:songsetcentral/features/rehearsals/rehearsal_detail_screen.dart';
 import 'package:songsetcentral/features/rehearsals/rehearsals_screen.dart';
+import 'package:songsetcentral/features/settings/help_screen.dart';
 import 'package:songsetcentral/features/settings/settings_screen.dart';
 import 'package:songsetcentral/features/setlists/setlist_builder_screen.dart';
 import 'package:songsetcentral/features/setlists/setlist_runner_screen.dart';
@@ -109,6 +111,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             HomeShell(navigationShell: navigationShell),
         branches: [
           _area('/home', const HomeScreen(), routes: [
+            _page('help', (_) => const HelpScreen()),
             _page('settings', (_) => const SettingsScreen(), routes: [
               _page(
                 ':section',
@@ -206,7 +209,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
             ),
             _page('account/:id', (s) => DeleteAccountScreen(serverId: _id(s))),
-            _page('group/:id', (s) => GroupScreen(groupId: _id(s))),
+            _page('group/:id', (s) => GroupScreen(groupId: _id(s)), routes: [
+              _page('trash', (s) => TrashScreen(groupId: _id(s))),
+            ]),
             _page('organization/:id',
                 (s) => OrganizationScreen(organizationId: _id(s))),
             _page('events', (_) => const EventsScreen(), routes: [

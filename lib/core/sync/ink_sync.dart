@@ -1,0 +1,237 @@
+part of 'sync_engine.dart';
+
+/// Pen marks of one layer by a key made of what they are: a stroke is never
+/// changed, only made or erased, so the same stroke has the same key on every
+/// device.
+Map<String, Object?> inkByKey(String layer, String? strokesJson) {
+  final out = <String, Object?>{};
+  final list = strokesJson == null ? null : _decoded(strokesJson);
+  if (list is! List) return out;
+  for (final s in list) {
+    final key = sha1.convert(utf8.encode('$layer\n${jsonEncode(s)}'));
+    out['$key'.substring(0, 20)] = s;
+  }
+  return out;
+}
+
+/// Joins the marks of this device with those of the server. [base] = the keys
+/// both had last time. What one side erased is gone, what one side drew is
+/// there; nothing else can happen.
+Map<String, Object?> mergeInk({
+  required Map<String, Object?> local,
+  required Set<String> base,
+  required Map<String, Object?> remote,
+}) =>
+    {
+      for (final e in local.entries)
+        if (remote.containsKey(e.key) || !base.contains(e.key)) e.key: e.value,
+      for (final e in remote.entries)
+        if (!local.containsKey(e.key) && !base.contains(e.key)) e.key: e.value,
+    };
+
+extension _InkSync on SyncEngine {
+  Set<String> _keys(String? json) => {
+        for (final k in (json == null ? null : _decoded(json)) as List? ??
+            const <Object?>[])
+          '$k',
+      };
+
+  /// What a layer is called on the server, and the record it goes to; null
+  /// when it cannot leave this device: on a version only this device has.
+  Future<({String layer, String attachment})?> _inkPlace(InkLayer l) async {
+    final parts = l.id.split('/');
+    if (parts.first == 'pdf') {
+      final a = await _remoteOf(_db, 'song_attachments', parts[1]);
+      return a.isEmpty ? null : (layer: 'pdf', attachment: a);
+    }
+    if (parts.length < 4) return null;
+    final version = parts[2];
+    var remote = '';
+    if (version.isNotEmpty) {
+      remote = await _remoteOf(_db, 'song_versions', version);
+      if (remote.isEmpty) return null;
+    }
+    return (
+      layer: 'score/$remote/${parts.skip(3).join('/')}',
+      attachment: '',
+    );
+  }
+
+  /// The local id of a layer of the server; null when what it is drawn on is
+  /// not here.
+  Future<String?> _inkId(String layer, String song, String attachment) async {
+    if (layer == 'pdf') {
+      final a = await _localOf('song_attachments', attachment);
+      return a == null ? null : 'pdf/$a';
+    }
+    final parts = layer.split('/');
+    if (parts.length < 3) return null;
+    var version = '';
+    if (parts[1].isNotEmpty) {
+      final v = await _localOf('song_versions', parts[1]);
+      if (v == null) return null;
+      version = v;
+    }
+    return 'score/$song/$version/${parts.skip(2).join('/')}';
+  }
+
+  Future<void> _receiveInk(String org) =>
+      _pull(org, 'annotations', 'song.organization = {:org}', _applyInk);
+
+  Future<void> _applyInk(Record r) async {
+    final song = await _localOf('songs', text(r['song']));
+    if (song == null) return;
+    final attachment = text(r['attachment']);
+    final data = r['data'];
+    final byLayer = <String, Map<String, Object?>>{};
+    if (data is Map && !isDeleted(r)) {
+      data.forEach((key, v) {
+        if (v is Map && v['l'] is String && v['s'] != null) {
+          byLayer.putIfAbsent(v['l'] as String, () => {})['$key'] = v['s'];
+        }
+      });
+    }
+    final remote = text(r['id']);
+    final here = await (_db.select(_db.inkLayers)
+          ..where((t) =>
+              t.serverId.equals(serverId) & t.remoteId.equals(remote)))
+        .get();
+    final done = <String>{};
+    Future<void> put(String id, Map<String, Object?> theirs) async {
+      done.add(id);
+      final row = await (_db.select(_db.inkLayers)
+            ..where((t) => t.id.equals(id)))
+          .getSingleOrNull();
+      final layer = row == null ? null : await _inkPlace(row);
+      final local = row == null
+          ? const <String, Object?>{}
+          : inkByKey(layer?.layer ?? '', row.strokesJson);
+      final next = mergeInk(
+          local: local, base: _keys(row?.baseJson), remote: theirs);
+      final same = next.length == theirs.length &&
+          next.keys.every(theirs.containsKey);
+      if (next.isEmpty && same) {
+        await (_db.delete(_db.inkLayers)..where((t) => t.id.equals(id))).go();
+        return;
+      }
+      await _db.into(_db.inkLayers).insertOnConflictUpdate(
+            InkLayersCompanion.insert(
+              id: id,
+              songId: song,
+              strokesJson: jsonEncode([...next.values]),
+              updatedAt: DateTime.now(),
+              serverId: Value(serverId),
+              remoteId: Value(remote),
+              revision: Value(revisionOf(r)),
+              dirty: Value(!same),
+              baseJson: Value(jsonEncode([...theirs.keys])),
+            ),
+          );
+    }
+
+    for (final e in byLayer.entries) {
+      final id = await _inkId(e.key, song, attachment);
+      if (id != null) await put(id, e.value);
+    }
+    for (final l in here) {
+      if (!done.contains(l.id)) await put(l.id, const {});
+    }
+  }
+
+  Future<void> _sendInk() async {
+    final rows = await (_db.select(_db.inkLayers).join([
+      innerJoin(_db.songs, _db.songs.id.equalsExp(_db.inkLayers.songId)),
+    ])
+          ..where(_db.songs.serverId.equals(serverId) &
+              _db.songs.revision.isBiggerThanValue(notOnServer) &
+              _db.songs.deleted.equals(false) &
+              (_db.inkLayers.dirty.equals(true) |
+                  _db.inkLayers.baseJson.isNull())))
+        .get();
+    // One record for the notes of a song and one for each PDF.
+    final records = <(String, String), List<(InkLayer, String)>>{};
+    for (final r in rows) {
+      final l = r.readTable(_db.inkLayers);
+      final place = await _inkPlace(l);
+      if (place == null) continue;
+      records.putIfAbsent(
+          (r.readTable(_db.songs).remoteId!, place.attachment),
+          () => []).add((l, place.layer));
+    }
+    final me = (await (_db.select(_db.servers)
+              ..where((t) => t.id.equals(serverId)))
+            .getSingle())
+        .userId;
+    for (final e in records.entries) {
+      final changes = <String, Object?>{};
+      final now = <String, List<String>>{};
+      for (final (l, layer) in e.value) {
+        final local = inkByKey(layer, l.strokesJson);
+        final base = _keys(l.baseJson);
+        for (final s in local.entries) {
+          if (!base.contains(s.key)) changes[s.key] = {'l': layer, 's': s.value};
+        }
+        for (final k in base) {
+          if (!local.containsKey(k)) {
+            changes[k] = {
+              'deleted': true,
+              't': DateTime.now().millisecondsSinceEpoch,
+            };
+          }
+        }
+        now[l.id] = [...local.keys];
+      }
+      final (song, attachment) = e.key;
+      try {
+        final known = await _api.list(
+          'annotations',
+          filter: 'song = {:song} && attachment = {:attachment}',
+          params: {'song': song, 'attachment': attachment},
+          perPage: 1,
+        );
+        final Record r;
+        if (known.isEmpty) {
+          if (changes.isEmpty) continue;
+          r = await _create('annotations', {
+            'id': newId(),
+            'user': me,
+            'song': song,
+            'attachment': attachment,
+            'data': changes,
+          });
+        } else {
+          r = changes.isEmpty
+              ? known.first
+              : await _write(() => _api.update('annotations',
+                  text(known.first['id']), {'data': changes, 'deleted': false}));
+        }
+        _report.sent++;
+        for (final (l, _) in e.value) {
+          await _db.transaction(() async {
+            // Drawn on while it was on its way: goes with the next run.
+            final after = await (_db.select(_db.inkLayers)
+                  ..where((t) => t.id.equals(l.id)))
+                .getSingleOrNull();
+            if (after == null) return;
+            await (_db.update(_db.inkLayers)..where((t) => t.id.equals(l.id)))
+                .write(InkLayersCompanion(
+              serverId: Value(serverId),
+              remoteId: Value(text(r['id'])),
+              baseJson: Value(jsonEncode(now[l.id])),
+              dirty: Value(after.strokesJson != l.strokesJson),
+            ));
+          });
+        }
+      } on ServerException catch (x) {
+        if (const {
+          SyncProblem.offline,
+          SyncProblem.signedOut,
+          SyncProblem.appOutdated,
+        }.contains(x.problem)) {
+          rethrow;
+        }
+        // Not allowed for this song, or too much: the marks stay here.
+      }
+    }
+  }
+}

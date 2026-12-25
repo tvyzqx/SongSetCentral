@@ -349,7 +349,6 @@ class _DifficultyPicker extends StatelessWidget {
             for (var i = 1; i <= 5; i++)
               IconButton(
                 tooltip: '${context.l10n.a11yDifficulty} $i',
-                visualDensity: VisualDensity.compact,
                 onPressed: () => onChanged(i == value ? 0 : i),
                 icon: Icon(
                   LucideIcons.star,

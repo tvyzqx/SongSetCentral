@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/utils/ids.dart';
+import 'package:songsetcentral/core/sync/record_mapping.dart' show notOnServer;
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/data/date_groups.dart';
 
 /// Offline-first access to calendar events. Full event management (RSVPs,
 /// logistics, setlists) lands in Phase 7; this is the calendar-backing slice.
@@ -15,8 +17,6 @@ class EventsRepository {
   /// Local-only workspace bucket used until multi-user workspaces exist.
   static const localWorkspace = 'local';
 
-  /// Single local user id used for RSVPs until multi-user auth exists (Phase 6).
-  static const localUser = 'local-user';
 
   Stream<List<Event>> watchEvents() {
     final query = _db.select(_db.events)
@@ -38,10 +38,12 @@ class EventsRepository {
   }) async {
     final id = newId();
     final now = DateTime.now();
+    final place = await placeOf(_db, workspaceId);
     await _db.into(_db.events).insert(
           EventsCompanion.insert(
             id: id,
             workspaceId: workspaceId,
+            serverId: Value(place.serverId),
             title: title,
             type: Value(type),
             startsAt: startsAt,
@@ -93,6 +95,22 @@ class EventsRepository {
     );
   }
 
+  /// Gives a date that was only on this device to a group. Only once: after
+  /// that it is the group's.
+  Future<void> giveTo(String id, String workspaceId) async {
+    final place = await placeOf(_db, workspaceId);
+    await (_db.update(_db.events)
+          ..where((t) => t.id.equals(id) & t.serverId.isNull()))
+        .write(EventsCompanion(
+      workspaceId: Value(workspaceId),
+      serverId: Value(place.serverId),
+      remoteId: const Value(null),
+      revision: const Value(notOnServer),
+      dirty: const Value(true),
+      updatedAt: Value(DateTime.now()),
+    ));
+  }
+
   Future<void> deleteEvent(String id) async {
     await (_db.update(_db.events)..where((t) => t.id.equals(id))).write(
       EventsCompanion(
@@ -101,50 +119,6 @@ class EventsRepository {
         updatedAt: Value(DateTime.now()),
       ),
     );
-  }
-
-  // ---- RSVPs ----
-
-  /// The local user's RSVP for [eventId], if any.
-  Stream<EventRsvp?> watchMyRsvp(String eventId) {
-    return (_db.select(_db.eventRsvps)
-          ..where((t) =>
-              t.eventId.equals(eventId) &
-              t.userId.equals(localUser) &
-              t.deleted.equals(false)))
-        .watchSingleOrNull();
-  }
-
-  /// Upserts the local user's RSVP status (`yes` | `maybe` | `no`).
-  Future<void> setRsvp(String eventId, String status) async {
-    final now = DateTime.now();
-    final existing = await (_db.select(_db.eventRsvps)
-          ..where((t) =>
-              t.eventId.equals(eventId) & t.userId.equals(localUser)))
-        .getSingleOrNull();
-    if (existing == null) {
-      await _db.into(_db.eventRsvps).insert(
-            EventRsvpsCompanion.insert(
-              id: newId(),
-              eventId: eventId,
-              userId: localUser,
-              status: Value(status),
-              dirty: const Value(true),
-              createdAt: Value(now),
-              updatedAt: Value(now),
-            ),
-          );
-    } else {
-      await (_db.update(_db.eventRsvps)..where((t) => t.id.equals(existing.id)))
-          .write(
-        EventRsvpsCompanion(
-          status: Value(status),
-          deleted: const Value(false),
-          dirty: const Value(true),
-          updatedAt: Value(now),
-        ),
-      );
-    }
   }
 
   // ---- Documents (run sheets, stage plans, PDFs, links) ----
@@ -200,10 +174,6 @@ final eventsStreamProvider = StreamProvider<List<Event>>(
 
 final eventProvider = StreamProvider.family<Event?, String>(
   (ref, id) => ref.watch(eventsRepositoryProvider).watchEvent(id),
-);
-
-final myRsvpProvider = StreamProvider.family<EventRsvp?, String>(
-  (ref, eventId) => ref.watch(eventsRepositoryProvider).watchMyRsvp(eventId),
 );
 
 final eventDocumentsProvider =

@@ -437,8 +437,11 @@ class _StageScreenState extends ConsumerState<StageScreen>
   }
 
   Widget _tapping(Widget child) => LayoutBuilder(
+        // Screen readers have the buttons; one name for the whole page would
+        // only stand in the way of the text.
         builder: (context, box) => GestureDetector(
           behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
           onTapUp: (d) => _tapAt(d.localPosition.dx / box.maxWidth),
           child: child,
         ),
@@ -825,6 +828,9 @@ class _StageScreenState extends ConsumerState<StageScreen>
                 const Spacer(),
                 FloatingActionButton(
                   heroTag: 'stage-play',
+                  tooltip: _playing
+                      ? context.l10n.a11yPause
+                      : context.l10n.stageScrollStart,
                   backgroundColor: AppColorsStage.accent,
                   foregroundColor: Colors.black,
                   onPressed: _togglePlay,
@@ -900,7 +906,6 @@ class _StageScreenState extends ConsumerState<StageScreen>
     final modes = SegmentedButton<StageScrollMode>(
           showSelectedIcon: false,
           style: ButtonStyle(
-            visualDensity: VisualDensity.compact,
             foregroundColor: WidgetStateProperty.all(
                 AppColorsStage.textStrong),
           ),
@@ -981,7 +986,6 @@ class _StageScreenState extends ConsumerState<StageScreen>
   Widget _roundButton(IconData icon, VoidCallback onTap, String tooltip) {
     return IconButton.filledTonal(
       tooltip: tooltip,
-      visualDensity: VisualDensity.compact,
       icon: Icon(icon, color: AppColorsStage.textStrong, size: 18),
       onPressed: onTap,
     );

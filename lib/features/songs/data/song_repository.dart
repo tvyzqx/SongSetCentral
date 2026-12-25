@@ -9,6 +9,7 @@ import 'package:songsetcentral/core/music/song_score_export_musicxml.dart';
 import 'package:songsetcentral/core/music/song_score_projection.dart';
 import 'package:songsetcentral/core/utils/ids.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/songs/data/title_key.dart';
 import 'package:songsetcentral/features/songs/data/library_backup.dart';
 import 'package:songsetcentral/features/songs/data/song_io.dart';
 import 'package:songsetcentral/features/songs/data/song_score_parts.dart';
@@ -25,15 +26,30 @@ class SongRepository {
 
   // ---- Songs ----
 
+  /// The songs for lists. The notes are left out — a score is as big as a
+  /// hundred texts, and with a large library every change would read them all
+  /// again: [Song.scoreDoc] only says whether there are any ([hasNotes]).
+  /// [watchSong] and [getSong] have them.
   Stream<List<Song>> watchSongs({bool includeArchived = false}) {
-    final query = _db.select(_db.songs)
-      ..where((t) => t.deleted.equals(false));
-    if (!includeArchived) {
-      query.where((t) => t.isArchived.equals(false));
-    }
-    query.orderBy([(t) => OrderingTerm(expression: t.title)]);
-    return query.watch();
+    final t = _db.songs;
+    final columns = [
+      for (final c in t.$columns)
+        c == t.scoreDoc
+            ? "CASE WHEN score_doc IS NULL OR score_doc = '' THEN NULL "
+                "ELSE '$hasNotes' END AS score_doc"
+            : c == t.baseJson
+                ? 'NULL AS base_json'
+                : '"${c.name}"',
+    ].join(', ');
+    return _db.customSelect(
+      'SELECT $columns FROM songs WHERE deleted = 0'
+      '${includeArchived ? '' : ' AND is_archived = 0'} ORDER BY title',
+      readsFrom: {t},
+    ).watch().map((rows) => [for (final r in rows) t.map(r.data)]);
   }
+
+  /// Stands for the notes in [watchSongs].
+  static const hasNotes = '1';
 
   Stream<Song?> watchSong(String id) {
     return (_db.select(_db.songs)..where((t) => t.id.equals(id)))
@@ -96,6 +112,49 @@ class SongRepository {
           ),
         );
     return id;
+  }
+
+  /// The songs a new file may be the same as: the very same file, or a song
+  /// with the same title that has text or notes like it.
+  Future<({Song song, bool sameFile})?> duplicateOf({
+    required String title,
+    required bool notes,
+    required bool text,
+    required String sha256,
+    String body = '',
+  }) async {
+    final file = await (_db.select(_db.songAttachments).join([
+      innerJoin(_db.songs, _db.songs.id.equalsExp(_db.songAttachments.songId)),
+    ])
+          ..where(_db.songAttachments.sha256.equals(sha256) &
+              _db.songAttachments.deleted.equals(false) &
+              _db.songs.deleted.equals(false))
+          ..limit(1))
+        .getSingleOrNull();
+    if (file != null) {
+      return (song: file.readTable(_db.songs), sameFile: true);
+    }
+    final key = titleKey(title);
+    if (key.isEmpty) return null;
+    final titles = _db.selectOnly(_db.songs)
+      ..addColumns([_db.songs.id, _db.songs.title])
+      ..where(_db.songs.deleted.equals(false));
+    final same = [
+      for (final r in await titles.get())
+        if (titleKey(r.read(_db.songs.title)!) == key) r.read(_db.songs.id)!,
+    ];
+    for (final id in same) {
+      final s = (await getSong(id))!;
+      final hasText = s.bodyChordPro.trim().isNotEmpty;
+      final hasScore = (s.scoreDoc ?? '').isNotEmpty;
+      if (text && hasText && !hasScore || notes && hasScore) {
+        return (
+          song: s,
+          sameFile: text && s.bodyChordPro.trim() == body.trim(),
+        );
+      }
+    }
+    return null;
   }
 
   /// Restores songs from a library backup as **new** rows (additive merge — it

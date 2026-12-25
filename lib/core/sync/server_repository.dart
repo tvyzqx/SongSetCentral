@@ -168,9 +168,17 @@ class ServerRepository {
       await (_db.delete(_db.myVoices)
             ..where((t) => t.workspaceId.isInQuery(groups)))
           .go();
+      final rehearsals = _db.selectOnly(_db.rehearsals)
+        ..addColumns([_db.rehearsals.id])
+        ..where(_db.rehearsals.serverId.equals(id));
+      await (_db.delete(_db.workspaceTasks)
+            ..where((t) => t.rehearsalId.isInQuery(rehearsals)))
+          .go();
       for (final table in <TableInfo>[
         _db.songs, _db.songVersions, _db.songAttachments, _db.songShares,
-        _db.setlists, _db.workspaceMembers, _db.workspaces, _db.organizations,
+        _db.setlists, _db.events, _db.eventRsvps, _db.rehearsals,
+        _db.availabilityPolls, _db.availabilityResponses,
+        _db.workspaceMembers, _db.workspaces, _db.organizations,
       ]) {
         await _db.customUpdate(
           'DELETE FROM ${table.actualTableName} WHERE server_id = ?',
@@ -402,6 +410,17 @@ class ServerRepository {
           await writeSetlistItems(_db, set.serverId!, id, conflict['items']);
         }
       });
+
+  Future<void> resolveDate(PlainTable t, String id, Set<String> theirs) =>
+      resolvePlain(_db, t, id, theirs);
+
+  /// What this device has of a date, a rehearsal or a poll.
+  Future<Fields> dateFields(PlainTable t, String id) async => plainFieldsOf(
+      _db,
+      t,
+      (await _db.customSelect('SELECT * FROM ${t.table} WHERE id = ?',
+              variables: [Variable(id)]).getSingle())
+          .data);
 
   static Fields _resolved(Fields local, String? json, Set<String> theirs) {
     final conflict = decodeJsonMap(json);

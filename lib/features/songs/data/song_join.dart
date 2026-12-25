@@ -16,6 +16,9 @@ import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/syllable_store.dart';
+import 'package:songsetcentral/features/songs/data/title_key.dart';
+
+export 'package:songsetcentral/features/songs/data/title_key.dart';
 
 /// Which songs belong together: a text with chords and notes of one piece.
 class SongPair {
@@ -31,32 +34,6 @@ class SongPair {
 
   bool get same => text.id == notes.id;
 }
-
-/// A title or file name without what does not tell songs apart: numbers in
-/// front, brackets, "Noten", "SATB", signs and accents.
-String titleKey(String title) {
-  var t = title.toLowerCase();
-  t = t.replaceAll(RegExp(r'\.(musicxml|mxl|xml|cho|chopro|chordpro|crd|pro|txt|gp\w?)$'), '');
-  t = t.replaceAll(RegExp(r'[\(\[].*?[\)\]]'), ' ');
-  t = t.replaceAll(RegExp(r'^\s*\d+\s*[-._)]\s*'), '');
-  t = t
-      .replaceAll('ä', 'ae')
-      .replaceAll('ö', 'oe')
-      .replaceAll('ü', 'ue')
-      .replaceAll('ß', 'ss')
-      .replaceAll(RegExp('[éèê]'), 'e')
-      .replaceAll(RegExp("['’`´]"), '');
-  final words = [
-    for (final w in t.split(RegExp(r'[^\p{L}\p{N}]+', unicode: true)))
-      if (w.isNotEmpty && !_noise.contains(w)) w,
-  ];
-  return words.join(' ');
-}
-
-const _noise = {
-  'noten', 'akkorde', 'text', 'chords', 'lyrics', 'score', 'sheet', 'lead',
-  'leadsheet', 'melodie', 'melody', 'satb', 'partitur', 'the', 'chordpro', //
-};
 
 /// A song as [findPairs] looks at it: without its long texts.
 typedef PairSong = ({Song song, bool text, bool notes, List<String> names});

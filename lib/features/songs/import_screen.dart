@@ -235,6 +235,10 @@ class _Queue extends ConsumerWidget {
     final jobs = ref.watch(importQueueProvider);
     if (jobs.isEmpty) return const SizedBox.shrink();
     final l10n = context.l10n;
+    final asking = [
+      for (final (i, j) in jobs.indexed)
+        if (j.state == ImportState.asking) i,
+    ];
     final done = jobs.where((j) => j.finished).length;
     final failed = jobs.where((j) => j.state == ImportState.failed).length;
     final busy = done < jobs.length;
@@ -272,9 +276,20 @@ class _Queue extends ConsumerWidget {
             ],
           ),
         ),
+        if (asking.length > 1)
+          Padding(
+            padding: const EdgeInsets.all(AppTokens.space12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.duplicatesAll(asking.length)),
+                const _DuplicateButtons(null),
+              ],
+            ),
+          ),
         const _Joined(),
         const Divider(height: 1),
-        for (final job in jobs)
+        for (final (i, job) in jobs.indexed) ...[
           StudioRow(
             leading: switch (job.state) {
               ImportState.running => const SizedBox.square(
@@ -282,6 +297,10 @@ class _Queue extends ConsumerWidget {
                   child: CircularProgressIndicator(strokeWidth: 2.5)),
               ImportState.waiting =>
                 Icon(LucideIcons.clock, color: context.palette.muted),
+              ImportState.asking => Icon(LucideIcons.helpCircle,
+                  color: context.palette.warning),
+              ImportState.skipped =>
+                Icon(LucideIcons.skipForward, color: context.palette.muted),
               ImportState.done =>
                 Icon(LucideIcons.checkCircle, color: context.palette.success),
               ImportState.failed => Icon(LucideIcons.alertTriangle,
@@ -291,6 +310,10 @@ class _Queue extends ConsumerWidget {
             subtitle: switch (job.state) {
               ImportState.waiting => l10n.importWaiting,
               ImportState.running => l10n.importRunning,
+              ImportState.asking => job.sameFile
+                  ? l10n.duplicateSame(job.existing!.title)
+                  : l10n.duplicateTitle(job.existing!.title),
+              ImportState.skipped => l10n.duplicateSkipped,
               ImportState.done => l10n.importDone,
               ImportState.failed => switch (job.problem!) {
                   ImportProblem.unreadable => l10n.importUnreadable,
@@ -306,6 +329,40 @@ class _Queue extends ConsumerWidget {
                 ? null
                 : () => context.push('/songs/${job.songId}'),
           ),
+          if (job.state == ImportState.asking)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppTokens.space48, 0,
+                  AppTokens.space12, AppTokens.space8),
+              child: _DuplicateButtons(i),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Keep, replace or skip: for one file, or with [index] null for all.
+class _DuplicateButtons extends ConsumerWidget {
+  const _DuplicateButtons(this.index);
+
+  final int? index;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    Widget button(String label, DuplicateChoice choice) => OutlinedButton(
+          onPressed: () => ref
+              .read(importQueueProvider.notifier)
+              .decide(index, choice, before: l10n.duplicateBefore),
+          child: Text(label),
+        );
+    return Wrap(
+      spacing: AppTokens.space8,
+      runSpacing: AppTokens.space4,
+      children: [
+        button(l10n.duplicateKeep, DuplicateChoice.keepBoth),
+        button(l10n.duplicateReplace, DuplicateChoice.replace),
+        button(l10n.duplicateSkip, DuplicateChoice.skip),
       ],
     );
   }

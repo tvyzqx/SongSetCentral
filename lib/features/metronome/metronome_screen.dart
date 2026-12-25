@@ -70,6 +70,9 @@ class MetronomeScreen extends ConsumerWidget {
                       label: Text(l10n.metronomeTapTempo),
                     ),
                     FloatingActionButton.large(
+                      tooltip: engine.isRunning
+                          ? context.l10n.playbackStop
+                          : context.l10n.a11yPlay,
                       backgroundColor: AppColors.gold,
                       foregroundColor: AppColors.ink,
                       onPressed: () {

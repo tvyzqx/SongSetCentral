@@ -8,6 +8,8 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/sync/merge.dart';
 import 'package:songsetcentral/core/sync/record_mapping.dart';
 import 'package:songsetcentral/core/sync/server_repository.dart';
+import 'package:songsetcentral/core/sync/sync_controller.dart' show serverRepositoryProvider;
+import 'package:songsetcentral/core/sync/sync_engine.dart' show PlainTable;
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/app_database.dart';
@@ -48,6 +50,43 @@ class ConflictCard extends ConsumerStatefulWidget {
 
   @override
   ConsumerState<ConflictCard> createState() => _ConflictCardState();
+}
+
+/// The same for a date, a rehearsal or a poll.
+class DateConflict extends ConsumerWidget {
+  const DateConflict(
+    this.table,
+    this.id, {
+    super.key,
+    required this.conflictJson,
+    required this.syncError,
+  });
+
+  final PlainTable table;
+  final String id;
+  final String? conflictJson;
+  final String? syncError;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (conflictJson == null && syncError == null) {
+      return const SizedBox.shrink();
+    }
+    return FutureBuilder<Fields>(
+      future: ref.read(serverRepositoryProvider).dateFields(table, id),
+      builder: (context, snap) => !snap.hasData
+          ? const SizedBox.shrink()
+          : ConflictCard(
+              key: ValueKey(conflictJson),
+              conflictJson: conflictJson,
+              syncError: syncError,
+              mine: snap.data!,
+              onResolve: (theirs) => ref
+                  .read(serverRepositoryProvider)
+                  .resolveDate(table, id, theirs),
+            ),
+    );
+  }
 }
 
 class _ConflictCardState extends ConsumerState<ConflictCard> {
@@ -163,6 +202,26 @@ String _fieldName(BuildContext context, String field) {
     'gig_date' => l10n.fieldGigDate,
     'venue' => l10n.fieldVenue,
     'items' => l10n.fieldItems,
+    'type' => l10n.eventTypeLabel,
+    'starts_at' => l10n.fieldStart,
+    'ends_at' => l10n.fieldEnd,
+    'location' => l10n.eventFieldLocation,
+    'meeting_point' => l10n.eventFieldMeetingPoint,
+    'contact' => l10n.eventFieldContact,
+    'clothing' => l10n.eventFieldClothing,
+    'equipment' => l10n.eventFieldEquipment,
+    'travel' => l10n.eventFieldTravel,
+    'parking' => l10n.eventFieldParking,
+    'catering' => l10n.eventFieldCatering,
+    'agenda' => l10n.rehearsalAgendaLabel,
+    'goals' => l10n.rehearsalGoalsLabel,
+    'follow_up' => l10n.rehearsalFollowUpLabel,
+    'tasks' => l10n.fieldTasks,
+    'options' => l10n.fieldOptions,
+    'closed' => l10n.pollClosed,
+    'event' => l10n.eventsTitle,
+    'template' => l10n.setlistTemplate,
+    'archived' => l10n.setlistArchived,
     _ => field,
   };
 }
@@ -181,7 +240,11 @@ String _show(BuildContext context, String field, Object? value) {
       ].join(' · ');
     case 'items':
       return l10n.conflictSongs((value! as List).length);
-    case 'gig_date':
+    case 'tasks' || 'options':
+      return '${(value! as List).length}';
+    case 'closed' || 'template' || 'archived':
+      return l10n.yes;
+    case 'gig_date' || 'starts_at' || 'ends_at':
       final date = parseServerDate(value);
       return date == null
           ? '$value'

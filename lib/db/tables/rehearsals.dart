@@ -53,8 +53,6 @@ class AvailabilityResponses extends Table with SyncColumns, RemoteColumns {
   TextColumn get userId => text()();
   TextColumn get answersJson => text()(); // JSON: optionId -> yes|maybe|no
 
-  /// Who answered, as the server says; null = the person on this device.
-  TextColumn get userName => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

@@ -35,8 +35,6 @@ class EventRsvps extends Table with SyncColumns, RemoteColumns {
   TextColumn get status =>
       text().withDefault(const Constant('maybe'))(); // yes|maybe|no
 
-  /// Who it is, as the server says; null = the person on this device.
-  TextColumn get userName => text().nullable()();
   TextColumn get note => text().nullable()();
 
   @override

@@ -20794,17 +20794,6 @@ class $EventRsvpsTable extends EventRsvps
     requiredDuringInsert: false,
     defaultValue: const Constant('maybe'),
   );
-  static const VerificationMeta _userNameMeta = const VerificationMeta(
-    'userName',
-  );
-  @override
-  late final GeneratedColumn<String> userName = GeneratedColumn<String>(
-    'user_name',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
   static const VerificationMeta _noteMeta = const VerificationMeta('note');
   @override
   late final GeneratedColumn<String> note = GeneratedColumn<String>(
@@ -20833,7 +20822,6 @@ class $EventRsvpsTable extends EventRsvps
     id,
     eventId,
     status,
-    userName,
     note,
   ];
   @override
@@ -20962,12 +20950,6 @@ class $EventRsvpsTable extends EventRsvps
         status.isAcceptableOrUnknown(data['status']!, _statusMeta),
       );
     }
-    if (data.containsKey('user_name')) {
-      context.handle(
-        _userNameMeta,
-        userName.isAcceptableOrUnknown(data['user_name']!, _userNameMeta),
-      );
-    }
     if (data.containsKey('note')) {
       context.handle(
         _noteMeta,
@@ -21051,10 +21033,6 @@ class $EventRsvpsTable extends EventRsvps
         DriftSqlType.string,
         data['${effectivePrefix}status'],
       )!,
-      userName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}user_name'],
-      ),
       note: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}note'],
@@ -21086,9 +21064,6 @@ class EventRsvp extends DataClass implements Insertable<EventRsvp> {
   final String id;
   final String eventId;
   final String status;
-
-  /// Who it is, as the server says; null = the person on this device.
-  final String? userName;
   final String? note;
   const EventRsvp({
     this.originInstance,
@@ -21108,7 +21083,6 @@ class EventRsvp extends DataClass implements Insertable<EventRsvp> {
     required this.id,
     required this.eventId,
     required this.status,
-    this.userName,
     this.note,
   });
   @override
@@ -21151,9 +21125,6 @@ class EventRsvp extends DataClass implements Insertable<EventRsvp> {
     map['id'] = Variable<String>(id);
     map['event_id'] = Variable<String>(eventId);
     map['status'] = Variable<String>(status);
-    if (!nullToAbsent || userName != null) {
-      map['user_name'] = Variable<String>(userName);
-    }
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
@@ -21199,9 +21170,6 @@ class EventRsvp extends DataClass implements Insertable<EventRsvp> {
       id: Value(id),
       eventId: Value(eventId),
       status: Value(status),
-      userName: userName == null && nullToAbsent
-          ? const Value.absent()
-          : Value(userName),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
     );
   }
@@ -21229,7 +21197,6 @@ class EventRsvp extends DataClass implements Insertable<EventRsvp> {
       id: serializer.fromJson<String>(json['id']),
       eventId: serializer.fromJson<String>(json['eventId']),
       status: serializer.fromJson<String>(json['status']),
-      userName: serializer.fromJson<String?>(json['userName']),
       note: serializer.fromJson<String?>(json['note']),
     );
   }
@@ -21254,7 +21221,6 @@ class EventRsvp extends DataClass implements Insertable<EventRsvp> {
       'id': serializer.toJson<String>(id),
       'eventId': serializer.toJson<String>(eventId),
       'status': serializer.toJson<String>(status),
-      'userName': serializer.toJson<String?>(userName),
       'note': serializer.toJson<String?>(note),
     };
   }
@@ -21277,7 +21243,6 @@ class EventRsvp extends DataClass implements Insertable<EventRsvp> {
     String? id,
     String? eventId,
     String? status,
-    Value<String?> userName = const Value.absent(),
     Value<String?> note = const Value.absent(),
   }) => EventRsvp(
     originInstance: originInstance.present
@@ -21299,7 +21264,6 @@ class EventRsvp extends DataClass implements Insertable<EventRsvp> {
     id: id ?? this.id,
     eventId: eventId ?? this.eventId,
     status: status ?? this.status,
-    userName: userName.present ? userName.value : this.userName,
     note: note.present ? note.value : this.note,
   );
   EventRsvp copyWithCompanion(EventRsvpsCompanion data) {
@@ -21327,7 +21291,6 @@ class EventRsvp extends DataClass implements Insertable<EventRsvp> {
       id: data.id.present ? data.id.value : this.id,
       eventId: data.eventId.present ? data.eventId.value : this.eventId,
       status: data.status.present ? data.status.value : this.status,
-      userName: data.userName.present ? data.userName.value : this.userName,
       note: data.note.present ? data.note.value : this.note,
     );
   }
@@ -21352,7 +21315,6 @@ class EventRsvp extends DataClass implements Insertable<EventRsvp> {
           ..write('id: $id, ')
           ..write('eventId: $eventId, ')
           ..write('status: $status, ')
-          ..write('userName: $userName, ')
           ..write('note: $note')
           ..write(')'))
         .toString();
@@ -21377,7 +21339,6 @@ class EventRsvp extends DataClass implements Insertable<EventRsvp> {
     id,
     eventId,
     status,
-    userName,
     note,
   );
   @override
@@ -21401,7 +21362,6 @@ class EventRsvp extends DataClass implements Insertable<EventRsvp> {
           other.id == this.id &&
           other.eventId == this.eventId &&
           other.status == this.status &&
-          other.userName == this.userName &&
           other.note == this.note);
 }
 
@@ -21423,7 +21383,6 @@ class EventRsvpsCompanion extends UpdateCompanion<EventRsvp> {
   final Value<String> id;
   final Value<String> eventId;
   final Value<String> status;
-  final Value<String?> userName;
   final Value<String?> note;
   final Value<int> rowid;
   const EventRsvpsCompanion({
@@ -21444,7 +21403,6 @@ class EventRsvpsCompanion extends UpdateCompanion<EventRsvp> {
     this.id = const Value.absent(),
     this.eventId = const Value.absent(),
     this.status = const Value.absent(),
-    this.userName = const Value.absent(),
     this.note = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -21466,7 +21424,6 @@ class EventRsvpsCompanion extends UpdateCompanion<EventRsvp> {
     required String id,
     required String eventId,
     this.status = const Value.absent(),
-    this.userName = const Value.absent(),
     this.note = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : userId = Value(userId),
@@ -21490,7 +21447,6 @@ class EventRsvpsCompanion extends UpdateCompanion<EventRsvp> {
     Expression<String>? id,
     Expression<String>? eventId,
     Expression<String>? status,
-    Expression<String>? userName,
     Expression<String>? note,
     Expression<int>? rowid,
   }) {
@@ -21512,7 +21468,6 @@ class EventRsvpsCompanion extends UpdateCompanion<EventRsvp> {
       if (id != null) 'id': id,
       if (eventId != null) 'event_id': eventId,
       if (status != null) 'status': status,
-      if (userName != null) 'user_name': userName,
       if (note != null) 'note': note,
       if (rowid != null) 'rowid': rowid,
     });
@@ -21536,7 +21491,6 @@ class EventRsvpsCompanion extends UpdateCompanion<EventRsvp> {
     Value<String>? id,
     Value<String>? eventId,
     Value<String>? status,
-    Value<String?>? userName,
     Value<String?>? note,
     Value<int>? rowid,
   }) {
@@ -21558,7 +21512,6 @@ class EventRsvpsCompanion extends UpdateCompanion<EventRsvp> {
       id: id ?? this.id,
       eventId: eventId ?? this.eventId,
       status: status ?? this.status,
-      userName: userName ?? this.userName,
       note: note ?? this.note,
       rowid: rowid ?? this.rowid,
     );
@@ -21618,9 +21571,6 @@ class EventRsvpsCompanion extends UpdateCompanion<EventRsvp> {
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
-    if (userName.present) {
-      map['user_name'] = Variable<String>(userName.value);
-    }
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
@@ -21650,7 +21600,6 @@ class EventRsvpsCompanion extends UpdateCompanion<EventRsvp> {
           ..write('id: $id, ')
           ..write('eventId: $eventId, ')
           ..write('status: $status, ')
-          ..write('userName: $userName, ')
           ..write('note: $note, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -28316,17 +28265,6 @@ class $AvailabilityResponsesTable extends AvailabilityResponses
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _userNameMeta = const VerificationMeta(
-    'userName',
-  );
-  @override
-  late final GeneratedColumn<String> userName = GeneratedColumn<String>(
-    'user_name',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
   @override
   List<GeneratedColumn> get $columns => [
     originInstance,
@@ -28346,7 +28284,6 @@ class $AvailabilityResponsesTable extends AvailabilityResponses
     id,
     pollId,
     answersJson,
-    userName,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -28479,12 +28416,6 @@ class $AvailabilityResponsesTable extends AvailabilityResponses
     } else if (isInserting) {
       context.missing(_answersJsonMeta);
     }
-    if (data.containsKey('user_name')) {
-      context.handle(
-        _userNameMeta,
-        userName.isAcceptableOrUnknown(data['user_name']!, _userNameMeta),
-      );
-    }
     return context;
   }
 
@@ -28562,10 +28493,6 @@ class $AvailabilityResponsesTable extends AvailabilityResponses
         DriftSqlType.string,
         data['${effectivePrefix}answers_json'],
       )!,
-      userName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}user_name'],
-      ),
     );
   }
 
@@ -28594,9 +28521,6 @@ class AvailabilityResponse extends DataClass
   final String id;
   final String pollId;
   final String answersJson;
-
-  /// Who answered, as the server says; null = the person on this device.
-  final String? userName;
   const AvailabilityResponse({
     this.originInstance,
     required this.userId,
@@ -28615,7 +28539,6 @@ class AvailabilityResponse extends DataClass
     required this.id,
     required this.pollId,
     required this.answersJson,
-    this.userName,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -28657,9 +28580,6 @@ class AvailabilityResponse extends DataClass
     map['id'] = Variable<String>(id);
     map['poll_id'] = Variable<String>(pollId);
     map['answers_json'] = Variable<String>(answersJson);
-    if (!nullToAbsent || userName != null) {
-      map['user_name'] = Variable<String>(userName);
-    }
     return map;
   }
 
@@ -28702,9 +28622,6 @@ class AvailabilityResponse extends DataClass
       id: Value(id),
       pollId: Value(pollId),
       answersJson: Value(answersJson),
-      userName: userName == null && nullToAbsent
-          ? const Value.absent()
-          : Value(userName),
     );
   }
 
@@ -28731,7 +28648,6 @@ class AvailabilityResponse extends DataClass
       id: serializer.fromJson<String>(json['id']),
       pollId: serializer.fromJson<String>(json['pollId']),
       answersJson: serializer.fromJson<String>(json['answersJson']),
-      userName: serializer.fromJson<String?>(json['userName']),
     );
   }
   @override
@@ -28755,7 +28671,6 @@ class AvailabilityResponse extends DataClass
       'id': serializer.toJson<String>(id),
       'pollId': serializer.toJson<String>(pollId),
       'answersJson': serializer.toJson<String>(answersJson),
-      'userName': serializer.toJson<String?>(userName),
     };
   }
 
@@ -28777,7 +28692,6 @@ class AvailabilityResponse extends DataClass
     String? id,
     String? pollId,
     String? answersJson,
-    Value<String?> userName = const Value.absent(),
   }) => AvailabilityResponse(
     originInstance: originInstance.present
         ? originInstance.value
@@ -28798,7 +28712,6 @@ class AvailabilityResponse extends DataClass
     id: id ?? this.id,
     pollId: pollId ?? this.pollId,
     answersJson: answersJson ?? this.answersJson,
-    userName: userName.present ? userName.value : this.userName,
   );
   AvailabilityResponse copyWithCompanion(AvailabilityResponsesCompanion data) {
     return AvailabilityResponse(
@@ -28827,7 +28740,6 @@ class AvailabilityResponse extends DataClass
       answersJson: data.answersJson.present
           ? data.answersJson.value
           : this.answersJson,
-      userName: data.userName.present ? data.userName.value : this.userName,
     );
   }
 
@@ -28850,8 +28762,7 @@ class AvailabilityResponse extends DataClass
           ..write('syncError: $syncError, ')
           ..write('id: $id, ')
           ..write('pollId: $pollId, ')
-          ..write('answersJson: $answersJson, ')
-          ..write('userName: $userName')
+          ..write('answersJson: $answersJson')
           ..write(')'))
         .toString();
   }
@@ -28875,7 +28786,6 @@ class AvailabilityResponse extends DataClass
     id,
     pollId,
     answersJson,
-    userName,
   );
   @override
   bool operator ==(Object other) =>
@@ -28897,8 +28807,7 @@ class AvailabilityResponse extends DataClass
           other.syncError == this.syncError &&
           other.id == this.id &&
           other.pollId == this.pollId &&
-          other.answersJson == this.answersJson &&
-          other.userName == this.userName);
+          other.answersJson == this.answersJson);
 }
 
 class AvailabilityResponsesCompanion
@@ -28920,7 +28829,6 @@ class AvailabilityResponsesCompanion
   final Value<String> id;
   final Value<String> pollId;
   final Value<String> answersJson;
-  final Value<String?> userName;
   final Value<int> rowid;
   const AvailabilityResponsesCompanion({
     this.originInstance = const Value.absent(),
@@ -28940,7 +28848,6 @@ class AvailabilityResponsesCompanion
     this.id = const Value.absent(),
     this.pollId = const Value.absent(),
     this.answersJson = const Value.absent(),
-    this.userName = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AvailabilityResponsesCompanion.insert({
@@ -28961,7 +28868,6 @@ class AvailabilityResponsesCompanion
     required String id,
     required String pollId,
     required String answersJson,
-    this.userName = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : userId = Value(userId),
        id = Value(id),
@@ -28985,7 +28891,6 @@ class AvailabilityResponsesCompanion
     Expression<String>? id,
     Expression<String>? pollId,
     Expression<String>? answersJson,
-    Expression<String>? userName,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -29006,7 +28911,6 @@ class AvailabilityResponsesCompanion
       if (id != null) 'id': id,
       if (pollId != null) 'poll_id': pollId,
       if (answersJson != null) 'answers_json': answersJson,
-      if (userName != null) 'user_name': userName,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -29029,7 +28933,6 @@ class AvailabilityResponsesCompanion
     Value<String>? id,
     Value<String>? pollId,
     Value<String>? answersJson,
-    Value<String?>? userName,
     Value<int>? rowid,
   }) {
     return AvailabilityResponsesCompanion(
@@ -29050,7 +28953,6 @@ class AvailabilityResponsesCompanion
       id: id ?? this.id,
       pollId: pollId ?? this.pollId,
       answersJson: answersJson ?? this.answersJson,
-      userName: userName ?? this.userName,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -29109,9 +29011,6 @@ class AvailabilityResponsesCompanion
     if (answersJson.present) {
       map['answers_json'] = Variable<String>(answersJson.value);
     }
-    if (userName.present) {
-      map['user_name'] = Variable<String>(userName.value);
-    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -29138,7 +29037,6 @@ class AvailabilityResponsesCompanion
           ..write('id: $id, ')
           ..write('pollId: $pollId, ')
           ..write('answersJson: $answersJson, ')
-          ..write('userName: $userName, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -43305,7 +43203,6 @@ typedef $$EventRsvpsTableCreateCompanionBuilder =
       required String id,
       required String eventId,
       Value<String> status,
-      Value<String?> userName,
       Value<String?> note,
       Value<int> rowid,
     });
@@ -43328,7 +43225,6 @@ typedef $$EventRsvpsTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> eventId,
       Value<String> status,
-      Value<String?> userName,
       Value<String?> note,
       Value<int> rowid,
     });
@@ -43424,11 +43320,6 @@ class $$EventRsvpsTableFilterComposer
 
   ColumnFilters<String> get status => $composableBuilder(
     column: $table.status,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get userName => $composableBuilder(
-    column: $table.userName,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -43532,11 +43423,6 @@ class $$EventRsvpsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get userName => $composableBuilder(
-    column: $table.userName,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get note => $composableBuilder(
     column: $table.note,
     builder: (column) => ColumnOrderings(column),
@@ -43609,9 +43495,6 @@ class $$EventRsvpsTableAnnotationComposer
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
-  GeneratedColumn<String> get userName =>
-      $composableBuilder(column: $table.userName, builder: (column) => column);
-
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
 }
@@ -43664,7 +43547,6 @@ class $$EventRsvpsTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> eventId = const Value.absent(),
                 Value<String> status = const Value.absent(),
-                Value<String?> userName = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EventRsvpsCompanion(
@@ -43685,7 +43567,6 @@ class $$EventRsvpsTableTableManager
                 id: id,
                 eventId: eventId,
                 status: status,
-                userName: userName,
                 note: note,
                 rowid: rowid,
               ),
@@ -43708,7 +43589,6 @@ class $$EventRsvpsTableTableManager
                 required String id,
                 required String eventId,
                 Value<String> status = const Value.absent(),
-                Value<String?> userName = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EventRsvpsCompanion.insert(
@@ -43729,7 +43609,6 @@ class $$EventRsvpsTableTableManager
                 id: id,
                 eventId: eventId,
                 status: status,
-                userName: userName,
                 note: note,
                 rowid: rowid,
               ),
@@ -46649,7 +46528,6 @@ typedef $$AvailabilityResponsesTableCreateCompanionBuilder =
       required String id,
       required String pollId,
       required String answersJson,
-      Value<String?> userName,
       Value<int> rowid,
     });
 typedef $$AvailabilityResponsesTableUpdateCompanionBuilder =
@@ -46671,7 +46549,6 @@ typedef $$AvailabilityResponsesTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> pollId,
       Value<String> answersJson,
-      Value<String?> userName,
       Value<int> rowid,
     });
 
@@ -46766,11 +46643,6 @@ class $$AvailabilityResponsesTableFilterComposer
 
   ColumnFilters<String> get answersJson => $composableBuilder(
     column: $table.answersJson,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get userName => $composableBuilder(
-    column: $table.userName,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -46868,11 +46740,6 @@ class $$AvailabilityResponsesTableOrderingComposer
     column: $table.answersJson,
     builder: (column) => ColumnOrderings(column),
   );
-
-  ColumnOrderings<String> get userName => $composableBuilder(
-    column: $table.userName,
-    builder: (column) => ColumnOrderings(column),
-  );
 }
 
 class $$AvailabilityResponsesTableAnnotationComposer
@@ -46942,9 +46809,6 @@ class $$AvailabilityResponsesTableAnnotationComposer
     column: $table.answersJson,
     builder: (column) => column,
   );
-
-  GeneratedColumn<String> get userName =>
-      $composableBuilder(column: $table.userName, builder: (column) => column);
 }
 
 class $$AvailabilityResponsesTableTableManager
@@ -47010,7 +46874,6 @@ class $$AvailabilityResponsesTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> pollId = const Value.absent(),
                 Value<String> answersJson = const Value.absent(),
-                Value<String?> userName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AvailabilityResponsesCompanion(
                 originInstance: originInstance,
@@ -47030,7 +46893,6 @@ class $$AvailabilityResponsesTableTableManager
                 id: id,
                 pollId: pollId,
                 answersJson: answersJson,
-                userName: userName,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -47052,7 +46914,6 @@ class $$AvailabilityResponsesTableTableManager
                 required String id,
                 required String pollId,
                 required String answersJson,
-                Value<String?> userName = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AvailabilityResponsesCompanion.insert(
                 originInstance: originInstance,
@@ -47072,7 +46933,6 @@ class $$AvailabilityResponsesTableTableManager
                 id: id,
                 pollId: pollId,
                 answersJson: answersJson,
-                userName: userName,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

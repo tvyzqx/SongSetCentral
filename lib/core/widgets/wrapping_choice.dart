@@ -11,11 +11,15 @@ class WrappingChoice<T> extends StatelessWidget {
     required this.segments,
     required this.selected,
     required this.onSelectionChanged,
-  });
+    this.emptySelectionAllowed = false,
+  }) : assert(emptySelectionAllowed || selected.length > 0);
 
   final List<ButtonSegment<T>> segments;
   final Set<T> selected;
   final ValueChanged<Set<T>>? onSelectionChanged;
+
+  /// Nothing may be chosen yet.
+  final bool emptySelectionAllowed;
 
   @override
   Widget build(BuildContext context) => Wrap(

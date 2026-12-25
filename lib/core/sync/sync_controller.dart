@@ -101,7 +101,8 @@ class SyncController extends Notifier<Map<String, SyncState>>
     final changes = db
         .tableUpdates(TableUpdateQuery.onAllTables([
           db.songs, db.songVersions, db.songAttachments, db.songShares, //
-          db.setlists,
+          db.setlists, db.events, db.eventRsvps, db.rehearsals, //
+          db.availabilityPolls, db.availabilityResponses, db.inkLayers, //
         ]))
         .listen((_) => _changed());
     ref.onDispose(() {

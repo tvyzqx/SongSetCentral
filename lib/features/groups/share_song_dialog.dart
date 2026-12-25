@@ -182,3 +182,94 @@ Future<void> shareSongDialog(
   }
   messenger.showSnackBar(SnackBar(content: Text(done)));
 }
+
+/// Gives several songs to groups at once. Songs a group has already keep the
+/// groups they have; songs the person may not share are left out and counted.
+Future<bool> shareSongsDialog(
+    BuildContext context, WidgetRef ref, List<Song> songs) async {
+  final l10n = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
+  final repo = ref.read(serverRepositoryProvider);
+  final groups = ref.read(groupsProvider).value ?? const <Workspace>[];
+  final targets = [
+    for (final o in ref.read(songTargetsProvider))
+      for (final g in shareTargets(o, groups)) (o, g),
+  ];
+  if (targets.isEmpty) return false;
+  final chosen = <String>{};
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setState) => AlertDialog(
+        title: Text(l10n.shareTitle),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l10n.selectedSongs(songs.length)),
+              for (final (o, g) in targets)
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: chosen.contains(g.id),
+                  title: Text(g.name),
+                  subtitle: Text(o.name),
+                  onChanged: (v) => setState(
+                      () => v! ? chosen.add(g.id) : chosen.remove(g.id)),
+                ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.songCancel),
+          ),
+          FilledButton(
+            onPressed:
+                chosen.isEmpty ? null : () => Navigator.pop(context, true),
+            child: Text(l10n.songSave),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (ok != true) return false;
+  var left = 0;
+  for (final song in songs) {
+    // A song belongs to one organization: the first one with a chosen group.
+    final organization = targets
+        .where((t) =>
+            chosen.contains(t.$2.id) &&
+            (song.serverId == null || t.$1.id == song.organizationId))
+        .firstOrNull
+        ?.$1;
+    if (organization == null ||
+        song.serverId != null && !ref.read(songEditableProvider(song))) {
+      left++;
+      continue;
+    }
+    final to = [
+      for (final (o, g) in targets)
+        if (o.id == organization.id && chosen.contains(g.id)) g,
+    ];
+    if (song.serverId == null) {
+      await repo.shareSong(song.id, organization: organization, groups: to, allGroups: false);
+      continue;
+    }
+    final now = await repo.sharesOf(song);
+    final has = {for (final s in now) s.workspaceId};
+    await repo.setShares(
+      song,
+      organization,
+      groups: [
+        ...to,
+        for (final g in groups)
+          if (has.contains(g.id) && !to.contains(g)) g,
+      ],
+      allGroups: now.any((s) => s.allGroups),
+    );
+  }
+  messenger.showSnackBar(SnackBar(
+      content: Text(left == 0 ? l10n.shareDone : l10n.shareLeftOut(left))));
+  return true;
+}

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,8 +24,13 @@ import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/events/data/events_repository.dart';
+import 'package:songsetcentral/features/groups/data/date_groups.dart';
+import 'package:songsetcentral/features/polls/data/availability_poll.dart';
+import 'package:songsetcentral/features/polls/data/poll_repository.dart';
 import 'package:songsetcentral/features/practice/data/practice_list.dart';
 import 'package:songsetcentral/features/practice/data/practice_repository.dart';
+import 'package:songsetcentral/features/rehearsals/data/rehearsal_repository.dart';
 import 'package:songsetcentral/features/setlists/data/current_setlist.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
@@ -56,6 +62,88 @@ class _NoPlayer extends Fake implements SongPlayer {
 
 const _body = '{title: T}\n{start_of_verse}\n[Am7]Hello [D/F#]world\n'
     '{end_of_verse}\n';
+
+/// Every page of the app.
+List<String> _pages({
+  required String song,
+  required String version,
+  required String joined,
+  required String set,
+  required String event,
+  required String rehearsal,
+  required String poll,
+  required String group,
+}) =>
+    [
+      '/home',
+      '/home/settings',
+      '/home/settings/appearance',
+      '/home/settings/music',
+      '/home/settings/ai',
+      '/home/settings/backup',
+      '/songs',
+      '/home/help',
+      '/collaborate/events/$event',
+      '/collaborate/rehearsals/$rehearsal',
+      '/collaborate/polls/$poll',
+      '/collaborate/group/$group/trash',
+      '/songs/import',
+      '/songs/join',
+      '/songs/review',
+      '/songs/$joined?tab=combined',
+      '/songs/$joined?tab=score',
+      '/songs/$joined/score-text',
+      '/songs/$song',
+      '/songs/$song/details',
+      '/songs/$song/edit',
+      '/songs/$song/version/$version',
+      '/songs/$song/stage',
+      '/setlists',
+      '/setlists/$set',
+      '/practice',
+      '/practice/session',
+      '/practice/session?songId=$song',
+      '/practice/metronome',
+      '/practice/progress',
+      '/practice/achievements',
+      '/home/settings/security',
+      '/collaborate',
+      '/collaborate/account/z',
+      '/collaborate/events',
+      '/collaborate/connect',
+      '/collaborate/polls',
+      '/collaborate/polls/new',
+      '/collaborate/rehearsals',
+    ];
+
+/// A date, a rehearsal and a poll of a group, with replies.
+Future<({String event, String rehearsal, String poll, String group})>
+    groupDates(AppDatabase db) async {
+  await db.into(db.organizations).insert(OrganizationsCompanion.insert(
+      id: 'o', name: 'Kammerchor', serverId: const Value('z'),
+      remoteId: const Value('o'), myRole: const Value('admin')));
+  await db.into(db.workspaces).insert(WorkspacesCompanion.insert(
+      id: 'g', name: 'Kammerchor Beispielstadt', serverId: const Value('z'),
+      remoteId: const Value('g'), organizationId: const Value('o'),
+      myRole: const Value('admin')));
+  for (final (id, name) in [('u1', 'Anna Mustermann'), ('u2', 'Bert Beispiel')]) {
+    await db.into(db.workspaceMembers).insert(WorkspaceMembersCompanion.insert(
+        id: id, workspaceId: 'g', userId: id, displayName: Value(name)));
+  }
+  final event = await EventsRepository(db).createEvent(
+      title: 'Sommerkonzert im Stadtpark', startsAt: DateTime(2027, 6, 5, 18),
+      workspaceId: 'g');
+  await ReplyRepository(db).reply(event, 'g', 'yes', note: 'komme etwas später');
+  final rehearsal = await RehearsalRepository(db).createRehearsal(
+      title: 'Generalprobe', startsAt: DateTime(2027, 6, 4, 19), workspaceId: 'g');
+  await RehearsalRepository(db).addTask(rehearsalId: rehearsal, title: 'Stühle stellen');
+  final poll = await PollRepository(db).createPoll(
+      title: 'Wann proben wir?',
+      options: [PollOption(id: 'a', at: DateTime(2027, 5, 1, 19))],
+      workspaceId: 'g');
+  await PollRepository(db).setMyVote(pollId: poll, optionId: 'a', vote: pollYes);
+  return (event: event, rehearsal: rehearsal, poll: poll, group: 'g');
+}
 
 /// A song whose text and notes were joined, with places to look at.
 Future<String> joinedSong(AppDatabase db) async {
@@ -481,48 +569,16 @@ void main() {
       final version = await SongRepository(db)
           .createVersion(songId: songs[0], name: 'Gottesdienst');
       final joined = await joinedSong(db);
+      final (:event, :rehearsal, :poll, :group) = await groupDates(db);
       await start(tester, size: size, text: text, mode: mode);
       final problems = <String>[];
       final before = FlutterError.onError;
       var page = '';
       FlutterError.onError = (d) => problems.add('$page: ${d.exception} '
           '${RegExp(r'lib/\S+').firstMatch('$d')?.group(0)}');
-      for (final path in [
-        '/home',
-        '/home/settings',
-        '/home/settings/appearance',
-        '/home/settings/music',
-        '/home/settings/ai',
-        '/home/settings/backup',
-        '/songs',
-        '/songs/import',
-        '/songs/join',
-        '/songs/review',
-        '/songs/$joined?tab=combined',
-        '/songs/$joined?tab=score',
-        '/songs/$joined/score-text',
-        '/songs/${songs[0]}',
-        '/songs/${songs[0]}/details',
-        '/songs/${songs[0]}/edit',
-        '/songs/${songs[0]}/version/$version',
-        '/songs/${songs[0]}/stage',
-        '/setlists',
-        '/setlists/$setId',
-        '/practice',
-        '/practice/session',
-        '/practice/session?songId=${songs[0]}',
-        '/practice/metronome',
-        '/practice/progress',
-        '/practice/achievements',
-        '/home/settings/security',
-        '/collaborate',
-        '/collaborate/account/z',
-        '/collaborate/events',
-        '/collaborate/connect',
-        '/collaborate/polls',
-        '/collaborate/polls/new',
-        '/collaborate/rehearsals',
-      ]) {
+      for (final path in _pages(
+          song: songs[0], version: version, joined: joined, set: setId,
+          event: event, rehearsal: rehearsal, poll: poll, group: group)) {
         page = path
             .replaceAll(songs[0], 'x')
             .replaceAll(setId, 'x')
@@ -540,6 +596,50 @@ void main() {
       expect(problems.toSet(), isEmpty);
     });
   }
+
+  // Screen readers, fingers and the keyboard: on every page every button has a
+  // name, is big enough, and can be reached with the Tab key.
+  testWidgets('every page can be used without seeing or touching',
+      (tester) async {
+    final semantics = tester.ensureSemantics();
+    final version = await SongRepository(db)
+        .createVersion(songId: songs[0], name: 'Gottesdienst');
+    final joined = await joinedSong(db);
+    final (:event, :rehearsal, :poll, :group) = await groupDates(db);
+    await start(tester);
+    final problems = <String>[];
+    for (final path in _pages(
+        song: songs[0], version: version, joined: joined, set: setId,
+        event: event, rehearsal: rehearsal, poll: poll, group: group)) {
+      router.go(path);
+      await settle(tester);
+      for (final (name, guide) in <(String, AccessibilityGuideline)>[
+        ('Namen', labeledTapTargetGuideline),
+        // Seven days side by side are narrower than 48 on a phone.
+        if (path != '/collaborate/events')
+          ('Größe', androidTapTargetGuideline),
+      ]) {
+        final r = await guide.evaluate(tester);
+        if (!r.passed) {
+          problems.add('$path $name: '
+              '${r.reason?.split('\n').take(2).join(' ')}');
+        }
+      }
+      // The Tab key goes from one thing to the next.
+      final seen = <FocusNode>{};
+      for (var i = 0; i < 4; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        if (FocusManager.instance.primaryFocus case final f?) seen.add(f);
+      }
+      if (seen.isEmpty) problems.add('$path: Tab');
+      tester.takeException();
+    }
+    semantics.dispose();
+    await close(tester);
+    printOnFailure(problems.join('\n'));
+    expect(problems, isEmpty);
+  });
 
   testWidgets('the stage fills the screen with a short song', (tester) async {
     await start(tester, size: const Size(1180, 800));

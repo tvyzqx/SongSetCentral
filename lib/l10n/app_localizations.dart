@@ -4931,7 +4931,7 @@ abstract class AppLocalizations {
   /// No description provided for @setlistDate.
   ///
   /// In en, this message translates to:
-  /// **'Date and place'**
+  /// **'Connect to a date'**
   String get setlistDate;
 
   /// No description provided for @close.
@@ -6589,6 +6589,546 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'MusicXML with lyrics and chords'**
   String get exportCombined;
+
+  /// No description provided for @noticeDateKept.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is no longer open to the group. Your version is now a date of your own on this device.'**
+  String noticeDateKept(String name);
+
+  /// No description provided for @dateFor.
+  ///
+  /// In en, this message translates to:
+  /// **'For whom?'**
+  String get dateFor;
+
+  /// No description provided for @dateOnlyMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for me'**
+  String get dateOnlyMe;
+
+  /// No description provided for @dateGiveGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Give to a group'**
+  String get dateGiveGroup;
+
+  /// No description provided for @replyUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Former member'**
+  String get replyUnknown;
+
+  /// No description provided for @replyNoteAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note'**
+  String get replyNoteAdd;
+
+  /// No description provided for @replyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note, for example “coming later”'**
+  String get replyNote;
+
+  /// No description provided for @replyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'No reply yet'**
+  String get replyOpen;
+
+  /// No description provided for @pollClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get pollClosed;
+
+  /// No description provided for @pollClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the poll'**
+  String get pollClose;
+
+  /// No description provided for @pollReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the poll again'**
+  String get pollReopen;
+
+  /// No description provided for @pollMakeDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it a date'**
+  String get pollMakeDate;
+
+  /// No description provided for @fieldStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get fieldStart;
+
+  /// No description provided for @fieldEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get fieldEnd;
+
+  /// No description provided for @fieldTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs and tasks'**
+  String get fieldTasks;
+
+  /// No description provided for @fieldOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested dates'**
+  String get fieldOptions;
+
+  /// No description provided for @yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
+
+  /// No description provided for @setlistTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Template'**
+  String get setlistTemplate;
+
+  /// No description provided for @setlistTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Templates'**
+  String get setlistTemplates;
+
+  /// No description provided for @setlistMakeTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as a template'**
+  String get setlistMakeTemplate;
+
+  /// No description provided for @setlistNoTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer a template'**
+  String get setlistNoTemplate;
+
+  /// No description provided for @setlistDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get setlistDuplicate;
+
+  /// No description provided for @setlistCopyName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (copy)'**
+  String setlistCopyName(String name);
+
+  /// No description provided for @setlistEmptyNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty setlist'**
+  String get setlistEmptyNew;
+
+  /// No description provided for @setlistFromTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with?'**
+  String get setlistFromTemplate;
+
+  /// No description provided for @setlistDateOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Date: {title}'**
+  String setlistDateOpen(String title);
+
+  /// No description provided for @setlistDateNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get setlistDateNone;
+
+  /// No description provided for @setlistNoDates.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no dates for it yet.'**
+  String get setlistNoDates;
+
+  /// No description provided for @trashTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash'**
+  String get trashTitle;
+
+  /// No description provided for @trashEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'The trash is empty'**
+  String get trashEmpty;
+
+  /// No description provided for @trashHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted things stay here for 30 days and can be brought back. That takes the same right as deleting.'**
+  String get trashHint;
+
+  /// No description provided for @trashRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get trashRestore;
+
+  /// No description provided for @trashRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is back.'**
+  String trashRestored(String name);
+
+  /// No description provided for @trashDeletedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'deleted on {date}'**
+  String trashDeletedAt(String date);
+
+  /// No description provided for @trashAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get trashAgain;
+
+  /// No description provided for @trashSong.
+  ///
+  /// In en, this message translates to:
+  /// **'Song'**
+  String get trashSong;
+
+  /// No description provided for @trashSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Setlist'**
+  String get trashSet;
+
+  /// No description provided for @trashFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get trashFile;
+
+  /// No description provided for @trashVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get trashVersion;
+
+  /// No description provided for @trashPoll.
+  ///
+  /// In en, this message translates to:
+  /// **'Poll'**
+  String get trashPoll;
+
+  /// No description provided for @trashRehearsal.
+  ///
+  /// In en, this message translates to:
+  /// **'Rehearsal'**
+  String get trashRehearsal;
+
+  /// No description provided for @trashDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get trashDate;
+
+  /// No description provided for @duplicateSame.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is there already: “{title}”'**
+  String duplicateSame(String title);
+
+  /// No description provided for @duplicateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A song with this title is there already: “{title}”'**
+  String duplicateTitle(String title);
+
+  /// No description provided for @duplicateKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep both'**
+  String get duplicateKeep;
+
+  /// No description provided for @duplicateReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get duplicateReplace;
+
+  /// No description provided for @duplicateSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get duplicateSkip;
+
+  /// No description provided for @duplicateSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped, the song that was there stays'**
+  String get duplicateSkipped;
+
+  /// No description provided for @duplicatesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} songs are there already. For all of them:'**
+  String duplicatesAll(int n);
+
+  /// No description provided for @duplicateBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before replacing'**
+  String get duplicateBefore;
+
+  /// No description provided for @filterKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Key'**
+  String get filterKey;
+
+  /// No description provided for @filterTempo.
+  ///
+  /// In en, this message translates to:
+  /// **'Tempo'**
+  String get filterTempo;
+
+  /// No description provided for @filterFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get filterFormat;
+
+  /// No description provided for @filterAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get filterAny;
+
+  /// No description provided for @filterTempoTo.
+  ///
+  /// In en, this message translates to:
+  /// **'up to {bpm} BPM'**
+  String filterTempoTo(int bpm);
+
+  /// No description provided for @filterTempoFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'from {bpm} BPM'**
+  String filterTempoFrom(int bpm);
+
+  /// No description provided for @selectSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'Select several'**
+  String get selectSongs;
+
+  /// No description provided for @selectedSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{No song selected} =1{One song selected} other{{n} songs selected}}'**
+  String selectedSongs(int n);
+
+  /// No description provided for @selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get selectAll;
+
+  /// No description provided for @selectEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End selection'**
+  String get selectEnd;
+
+  /// No description provided for @songsAddedToSet.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{One song} other{{n} songs}} added to “{name}”'**
+  String songsAddedToSet(int n, String name);
+
+  /// No description provided for @shareLeftOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{One song was} other{{n} songs were}} left out: you may not share them, or they belong to another organization.'**
+  String shareLeftOut(int n);
+
+  /// No description provided for @helpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get helpTitle;
+
+  /// No description provided for @helpStart.
+  ///
+  /// In en, this message translates to:
+  /// **'First steps'**
+  String get helpStart;
+
+  /// No description provided for @helpStart1.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs → plus: choose files, as many as you like. MusicXML brings notes, ChordPro text with chords, PDF finished pages.'**
+  String get helpStart1;
+
+  /// No description provided for @helpStart2.
+  ///
+  /// In en, this message translates to:
+  /// **'A tap opens a song. A long press shows what you can do with it.'**
+  String get helpStart2;
+
+  /// No description provided for @helpStart3.
+  ///
+  /// In en, this message translates to:
+  /// **'Under Sets you put songs together for a gig, under Practice your practice list.'**
+  String get helpStart3;
+
+  /// No description provided for @helpViews.
+  ///
+  /// In en, this message translates to:
+  /// **'Views: everyone sees what they need'**
+  String get helpViews;
+
+  /// No description provided for @helpViews1.
+  ///
+  /// In en, this message translates to:
+  /// **'“ChordPro” shows text with chords, “Score” the notes with lyrics, “Combined” everything together.'**
+  String get helpViews1;
+
+  /// No description provided for @helpViews2.
+  ///
+  /// In en, this message translates to:
+  /// **'In “Combined”, tap the view at the top: Sing + guitar, Sing, Guitar or Everything. Notes, lyrics, chords and tablature can be hidden one by one.'**
+  String get helpViews2;
+
+  /// No description provided for @helpViews3.
+  ///
+  /// In en, this message translates to:
+  /// **'Under “My voice · How I read” you set how songs open, for each group on its own.'**
+  String get helpViews3;
+
+  /// No description provided for @helpViews4.
+  ///
+  /// In en, this message translates to:
+  /// **'The capo only changes the chord shapes; transposing moves notes and chords.'**
+  String get helpViews4;
+
+  /// No description provided for @helpJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining text and notes'**
+  String get helpJoin;
+
+  /// No description provided for @helpJoin1.
+  ///
+  /// In en, this message translates to:
+  /// **'If you import text with chords and the notes of the same piece, they become one song. For songs you already have: Songs → menu → “Join matching songs”.'**
+  String get helpJoin1;
+
+  /// No description provided for @helpJoin2.
+  ///
+  /// In en, this message translates to:
+  /// **'What does not sit safely is listed under “Please look”. There you move syllables and chords with the arrows; the rest of the phrase follows.'**
+  String get helpJoin2;
+
+  /// No description provided for @helpJoin3.
+  ///
+  /// In en, this message translates to:
+  /// **'The originals stay. “Take apart again” in the song’s menu undoes everything.'**
+  String get helpJoin3;
+
+  /// No description provided for @helpInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Inviting others'**
+  String get helpInvite;
+
+  /// No description provided for @helpInvite1.
+  ///
+  /// In en, this message translates to:
+  /// **'You need a server: Groups → plus, enter its address or scan the QR code.'**
+  String get helpInvite1;
+
+  /// No description provided for @helpInvite2.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the group → Manage → Invite. Share the link or show the QR code.'**
+  String get helpInvite2;
+
+  /// No description provided for @helpInvite3.
+  ///
+  /// In en, this message translates to:
+  /// **'Share songs from their menu → “Share with a group”, several at once if you like.'**
+  String get helpInvite3;
+
+  /// No description provided for @helpDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates and polls'**
+  String get helpDates;
+
+  /// No description provided for @helpDates1.
+  ///
+  /// In en, this message translates to:
+  /// **'Under Groups you find events, rehearsals and polls. When you make one, you choose which group it is for.'**
+  String get helpDates1;
+
+  /// No description provided for @helpDates2.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in the group says yes or no, and everyone sees who is coming.'**
+  String get helpDates2;
+
+  /// No description provided for @helpStage.
+  ///
+  /// In en, this message translates to:
+  /// **'On stage'**
+  String get helpStage;
+
+  /// No description provided for @helpStage1.
+  ///
+  /// In en, this message translates to:
+  /// **'The full-screen button in a song or “Play” in a setlist opens the stage.'**
+  String get helpStage1;
+
+  /// No description provided for @helpStage2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap on the right to turn the page, on the left to go back, in the middle to show or hide the controls. Foot pedals and arrow keys turn pages, too.'**
+  String get helpStage2;
+
+  /// No description provided for @helpStage3.
+  ///
+  /// In en, this message translates to:
+  /// **'At the top you switch between text, notes and PDF. A PDF can be turned by half pages.'**
+  String get helpStage3;
+
+  /// No description provided for @calendarBack.
+  ///
+  /// In en, this message translates to:
+  /// **'One month back'**
+  String get calendarBack;
+
+  /// No description provided for @calendarNext.
+  ///
+  /// In en, this message translates to:
+  /// **'One month on'**
+  String get calendarNext;
+
+  /// No description provided for @stageScrollStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Let the text scroll'**
+  String get stageScrollStart;
 }
 
 class _AppLocalizationsDelegate

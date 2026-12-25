@@ -66,6 +66,7 @@ String noticeText(BuildContext context, AppNotification notice) {
     'versionKeptAsCopy' => l10n.noticeVersionKept(name),
     'songKeptAsVersion' => l10n.noticeSongKept(name),
     'setKeptAsCopy' => l10n.noticeSetKept(name),
+    'dateKeptAsCopy' => l10n.noticeDateKept(name),
     'deletionUndone' => l10n.noticeDeletionUndone(name),
     'deletionRefused' => l10n.noticeDeletionRefused(name),
     'songWithdrawn' => l10n.noticeSongWithdrawn(name),

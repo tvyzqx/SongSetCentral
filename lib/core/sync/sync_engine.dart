@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
 
 import 'package:songsetcentral/core/files/file_store.dart';
@@ -12,6 +13,9 @@ import 'merge.dart';
 import 'pocketbase_api.dart' show decodeJsonMap;
 import 'record_mapping.dart';
 import 'server_api.dart';
+
+part 'calendar_sync.dart';
+part 'ink_sync.dart';
 
 /// Why something on this device changed without the person doing it; stored as
 /// a notification (`AppNotifications`, type `sync.<name>`), so it is not only
@@ -28,6 +32,9 @@ enum SyncNotice {
   /// A set was deleted or taken away while they changed it: their change is
   /// now a set of their own.
   setKeptAsCopy,
+
+  /// The same with a date, a rehearsal or a poll.
+  dateKeptAsCopy,
 
   /// Something they deleted had been changed by someone else: it stays.
   deletionUndone,
@@ -62,6 +69,8 @@ class SyncReport {
 /// The collections the sync receives.
 const List<String> syncedContent = [
   'song_shares', 'songs', 'attachments', 'song_versions', 'setlists', //
+  'events', 'rehearsals', 'polls', 'event_replies', 'poll_answers', //
+  'annotations', //
 ];
 const List<String> syncedStructure = [
   'organizations', 'org_memberships', 'bands', 'memberships', //
@@ -91,6 +100,9 @@ class SyncEngine {
 
   late SyncReport _report;
   bool _sendAgain = false;
+
+  /// Whether the server has dates and polls; null = not asked yet.
+  bool? _calendar;
   /// Per organization: how far each collection was received.
   late Map<String, Map<String, Object?>> _cursors;
 
@@ -191,6 +203,11 @@ class SyncEngine {
       'song_versions': db.songVersions,
       'setlists': db.setlists,
       'song_shares': db.songShares,
+      'events': db.events,
+      'rehearsals': db.rehearsals,
+      'polls': db.availabilityPolls,
+      'event_replies': db.eventRsvps,
+      'poll_answers': db.availabilityResponses,
     }[change.collection];
     if (table == null) return false;
     final row = await db.customSelect(
@@ -428,7 +445,9 @@ class SyncEngine {
       await _pull(org, 'songs', 'organization = {:org}', _applySong);
       await _pull(org, 'attachments', 'organization = {:org}', _applyAttachment);
       await _pull(org, 'song_versions', 'band.organization = {:org}', _applyVersion);
+      await _receiveCalendar(org);
       await _pull(org, 'setlists', 'band.organization = {:org}', _applySetlist);
+      await _receiveInk(org);
     }
   }
 
@@ -803,7 +822,8 @@ class SyncEngine {
     final row = await _set(remote);
     final versions = await _versionIds();
     Future<Fields> mineOf(Setlist s) async =>
-        setlistFieldsOf(s, await _items(s.id), (v) => versions[v]);
+        setlistFieldsOf(s, await _items(s.id), (v) => versions[v],
+            event: await _remoteOf(_db, 'events', s.eventId));
     if (isDeleted(r)) {
       if (row == null) return;
       if (!row.deleted &&
@@ -827,6 +847,8 @@ class SyncEngine {
             gigDate: Value(parseServerDate(fields['gig_date'])),
             venue: Value(textOrNull(fields['venue'])),
             archived: Value(fields['archived'] == true),
+            template: Value(fields['template'] == true),
+            eventId: Value(await _localOf('events', text(fields['event']))),
             serverId: Value(serverId),
             remoteId: Value(remote),
             revision: Value(revisionOf(r)),
@@ -843,6 +865,13 @@ class SyncEngine {
     if (!fields.containsKey('archived')) {
       fields['archived'] = row.archived;
       base?['archived'] = row.archived;
+    }
+    if (!fields.containsKey('template')) {
+      final event = await _remoteOf(_db, 'events', row.eventId);
+      fields['template'] = row.template;
+      base?['template'] = row.template;
+      fields['event'] = event;
+      base?['event'] = event;
     }
     if (row.deleted) {
       if (base != null && changedFields(fields, base).isNotEmpty) {
@@ -862,6 +891,8 @@ class SyncEngine {
         gigDate: Value(parseServerDate(merge.local['gig_date'])),
         venue: Value(textOrNull(merge.local['venue'])),
         archived: Value(merge.local['archived'] == true),
+        template: Value(merge.local['template'] == true),
+        eventId: Value(await _localOf('events', text(merge.local['event']))),
         revision: Value(revisionOf(r)),
         baseJson: Value(jsonEncode(merge.base)),
         conflictJson: Value(open.isEmpty ? null : jsonEncode(open)),
@@ -955,6 +986,8 @@ class SyncEngine {
         .get();
     await each(versions, _db.songVersions, (v) => v.id, _sendVersion);
 
+    await _sendCalendar(each);
+
     final sets = await (_db.select(_db.setlists)
           ..where((t) =>
               t.serverId.equals(serverId) &
@@ -962,6 +995,7 @@ class SyncEngine {
               t.conflictJson.isNull()))
         .get();
     await each(sets, _db.setlists, (s) => s.id, _sendSet);
+    await _sendInk();
   }
 
   /// Written, and announced to the screens, only when it changed.
@@ -1412,7 +1446,8 @@ class SyncEngine {
         .getSingleOrNull();
     if (group == null) return;
     final versions = await _versionIds();
-    final mine = setlistFieldsOf(s, await _items(s.id), (v) => versions[v]);
+    final mine = setlistFieldsOf(s, await _items(s.id), (v) => versions[v],
+            event: await _remoteOf(_db, 'events', s.eventId));
     if (s.revision == notOnServer) {
       if (s.deleted) return _dropSet(s.id);
       final id = s.remoteId ?? newId();
@@ -1461,8 +1496,8 @@ class SyncEngine {
       return _settled(_db.setlists, s.id, () async {
         final now = await _set(s.remoteId!);
         if (now == null || now.deleted) return false;
-        final fields = setlistFieldsOf(
-            now, await _items(now.id), (v) => versions[v]);
+        final fields = setlistFieldsOf(now, await _items(now.id), (v) => versions[v],
+            event: await _remoteOf(_db, 'events', now.eventId));
         return changedFields(fields, base).isEmpty;
       });
     }
@@ -1496,6 +1531,7 @@ class SyncEngine {
             gigDate: Value(parseServerDate(base['gig_date'])),
             venue: Value(textOrNull(base['venue'])),
             archived: Value(base['archived'] == true),
+            template: Value(base['template'] == true),
             deleted: const Value(false),
             dirty: const Value(false),
           ),
@@ -1666,7 +1702,8 @@ class SyncEngine {
           (g.myRole != null || orgs[g.organizationId]?.myRole == 'admin')) {
         continue;
       }
-      final mine = setlistFieldsOf(s, await _items(s.id), (v) => versions[v]);
+      final mine = setlistFieldsOf(s, await _items(s.id), (v) => versions[v],
+            event: await _remoteOf(_db, 'events', s.eventId));
       if (!s.deleted &&
           changedFields(mine, decodeJsonMap(s.baseJson)).isNotEmpty) {
         await _keepSet(s);
@@ -1675,6 +1712,11 @@ class SyncEngine {
       }
       _report.removed++;
     }
+    await _removeCalendar((id) {
+      final g = groups[id];
+      return g != null &&
+          (g.myRole != null || orgs[g.organizationId]?.myRole == 'admin');
+    });
   }
 
   Future<void> _withdraw(Song song) async {
@@ -2039,11 +2081,13 @@ Future<List<String>> pendingNames(AppDatabase db, String serverId) async {
         .get();
     if (s.deleted ||
         s.revision == notOnServer ||
-        changedFields(setlistFieldsOf(s, items, (v) => versionIds[v]),
+        changedFields(setlistFieldsOf(s, items, (v) => versionIds[v],
+                    event: await _remoteOf(db, 'events', s.eventId)),
                 decodeJsonMap(s.baseJson))
             .isNotEmpty) {
       names.add(s.name);
     }
   }
+  names.addAll(await _pendingCalendar(db, serverId));
   return names;
 }

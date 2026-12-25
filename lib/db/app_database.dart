@@ -173,7 +173,6 @@ class AppDatabase extends _$AppDatabase {
         [
           eventRsvps.serverId, eventRsvps.remoteId, eventRsvps.revision,
           eventRsvps.baseJson, eventRsvps.conflictJson, eventRsvps.syncError, //
-          eventRsvps.userName,
         ]
       ),
       (
@@ -197,8 +196,7 @@ class AppDatabase extends _$AppDatabase {
         [
           availabilityResponses.serverId, availabilityResponses.remoteId,
           availabilityResponses.revision, availabilityResponses.baseJson,
-          availabilityResponses.conflictJson, availabilityResponses.syncError,
-          availabilityResponses.userName, //
+          availabilityResponses.conflictJson, availabilityResponses.syncError, //
         ]
       ),
       (setlists, [setlists.template]),
@@ -224,7 +222,7 @@ class AppDatabase extends _$AppDatabase {
   ];
   static const _remote7 = [
     'events', 'event_rsvps', 'rehearsals', 'availability_polls',
-    'availability_responses', 'ink_layers', //
+    'availability_responses', //
   ];
 
   /// A record of a server exists once on the device.

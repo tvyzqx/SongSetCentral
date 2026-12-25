@@ -8,12 +8,15 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
+import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/song_actions.dart';
 import 'package:songsetcentral/features/songs/widgets/collection_bar.dart';
 import 'package:songsetcentral/features/songs/widgets/group_filter_bar.dart';
 import 'package:songsetcentral/features/songs/widgets/song_card.dart';
+import 'package:songsetcentral/features/songs/widgets/selection_bar.dart';
+import 'package:songsetcentral/features/songs/widgets/song_filter_bar.dart';
 import 'package:songsetcentral/features/songs/widgets/song_grid_card.dart';
 import 'package:songsetcentral/features/songs/widgets/tag_filter_bar.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -45,7 +48,14 @@ class SongsScreen extends ConsumerWidget {
     final filtersOpen = ref.watch(_filtersOpenProvider);
     final filtered = favoritesOnly ||
         ref.watch(songCollectionProvider) != SongCollection.all ||
-        ref.watch(selectedTagIdsProvider).isNotEmpty;
+        ref.watch(selectedTagIdsProvider).isNotEmpty ||
+        !ref.watch(songFilterProvider).isEmpty;
+    final chosen = ref.watch(songSelectionProvider);
+    void toggle(String id) {
+      final next = {...?chosen};
+      if (!next.remove(id)) next.add(id);
+      ref.read(songSelectionProvider.notifier).state = next;
+    }
 
     return Scaffold(
       appBar: areaHeader(
@@ -88,6 +98,7 @@ class SongsScreen extends ConsumerWidget {
           ),
           if (filtersOpen) ...[
             const CollectionBar(),
+            const SongFilterBar(),
             const TagFilterBar(),
           ],
           const _ReviewBanner(),
@@ -114,7 +125,7 @@ class SongsScreen extends ConsumerWidget {
                 }
                 void open(String id) => context.push('/songs/$id');
                 void fav(String id, bool isFav) => repo.setFavorite(id, !isFav);
-                if (layout == SongLayout.grid) {
+                if (layout == SongLayout.grid && chosen == null) {
                   return GridView.builder(
                     padding: const EdgeInsets.all(AppTokens.space12),
                     gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
@@ -136,9 +147,21 @@ class SongsScreen extends ConsumerWidget {
                   );
                 }
                 return ListView.builder(
+                  key: const PageStorageKey('songs'),
                   itemCount: songs.length,
                   itemBuilder: (context, i) {
                     final song = songs[i];
+                    if (chosen != null) {
+                      return CheckboxListTile(
+                        value: chosen.contains(song.id),
+                        controlAffinity: ListTileControlAffinity.leading,
+                        title: Text(song.title),
+                        subtitle: (song.artist ?? '').isEmpty
+                            ? null
+                            : Text(song.artist!),
+                        onChanged: (_) => toggle(song.id),
+                      );
+                    }
                     void menu() => showSongMenu(context, ref, song);
                     return Slidable(
                       key: ValueKey(song.id),
@@ -167,6 +190,10 @@ class SongsScreen extends ConsumerWidget {
               },
             ),
           ),
+          if (chosen != null)
+            SelectionBar(
+              all: [for (final x in songsAsync.value ?? const <Song>[]) x.id],
+            ),
         ],
       ),
     );
@@ -226,6 +253,11 @@ class _ViewMenu extends ConsumerWidget {
           () => context.push('/songs/join'),
           LucideIcons.combine,
           l10n.pairsTitle,
+        ),
+        menuItem(
+          () => ref.read(songSelectionProvider.notifier).state = {},
+          LucideIcons.checkSquare,
+          l10n.selectSongs,
         ),
       ],
     );

@@ -38,6 +38,7 @@ class SetlistRepository {
     required String name,
     String? eventId,
     String workspaceId = localWorkspace,
+    DateTime? gigDate,
   }) async {
     final id = newId();
     final now = DateTime.now();
@@ -50,6 +51,7 @@ class SetlistRepository {
             workspaceId: workspaceId,
             serverId: Value(group?.serverId),
             eventId: Value(eventId),
+            gigDate: Value(gigDate),
             name: name,
             createdAt: Value(now),
             updatedAt: Value(now),
@@ -58,6 +60,33 @@ class SetlistRepository {
         );
     return id;
   }
+
+  /// A new set with the same entries, without date and place. [workspaceId]
+  /// null = for whom the first one is.
+  Future<String> duplicate(String id,
+      {required String name, String? workspaceId, String? eventId}) =>
+      _db.transaction(() async {
+        final from = await (_db.select(_db.setlists)
+              ..where((t) => t.id.equals(id)))
+            .getSingle();
+        final copy = await createSetlist(
+          name: name,
+          workspaceId: workspaceId ?? from.workspaceId,
+          eventId: eventId,
+        );
+        for (final i in await items(id)) {
+          await _db.into(_db.setlistItems).insert(i.toCompanion(false).copyWith(
+                id: Value(newId()),
+                setlistId: Value(copy),
+                dirty: const Value(true),
+              ));
+        }
+        return copy;
+      });
+
+  /// A template is not played itself, but copied for new sets.
+  Future<void> setTemplate(String id, bool template) =>
+      updateSetlist(id, SetlistsCompanion(template: Value(template)));
 
   /// Setlists attached to [eventId] (the event's running orders).
   Stream<List<Setlist>> watchSetlistsForEvent(String eventId) {
@@ -291,7 +320,7 @@ final setlistsStreamProvider = StreamProvider<List<Setlist>>(
 final activeSetlistsProvider = Provider<List<Setlist>>((ref) => [
       for (final s in ref.watch(setlistsStreamProvider).value ??
           const <Setlist>[])
-        if (!s.archived) s,
+        if (!s.archived && !s.template) s,
     ]);
 
 final setlistProvider =

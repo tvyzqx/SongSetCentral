@@ -282,6 +282,15 @@ class _Manage extends ConsumerWidget {
             onTap: () => inviteDialog(context, ref, organization, group),
           ),
         ],
+        if (maySetlists(group, organization) ||
+            organization.myRole == 'librarian')
+          StudioRow(
+            icon: LucideIcons.trash2,
+            title: l10n.trashTitle,
+            chevron: true,
+            onTap: () =>
+                context.push('/collaborate/group/${group.id}/trash'),
+          ),
         if (organization.myRole == 'admin')
           StudioRow(
             icon: LucideIcons.users,

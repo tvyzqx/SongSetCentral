@@ -10,6 +10,8 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/data/date_groups.dart';
+import 'package:songsetcentral/features/groups/date_widgets.dart';
 import 'package:songsetcentral/features/rehearsals/data/rehearsal_plan.dart';
 import 'package:songsetcentral/features/rehearsals/data/rehearsal_repository.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -63,9 +65,14 @@ class RehearsalsScreen extends ConsumerWidget {
 
   Future<void> _create(BuildContext context, WidgetRef ref) async {
     final name = await promptRehearsalTitle(context);
-    if (name == null || name.isEmpty) return;
-    final id =
-        await ref.read(rehearsalRepositoryProvider).createRehearsal(title: name);
+    if (name == null || name.isEmpty || !context.mounted) return;
+    final group = await chooseDateGroup(context, ref);
+    if (group == null) return;
+    final id = await ref.read(rehearsalRepositoryProvider).createRehearsal(
+          title: name,
+          workspaceId:
+              group.isEmpty ? RehearsalRepository.localWorkspace : group,
+        );
     if (context.mounted) context.push('/collaborate/rehearsals/$id');
   }
 }
@@ -82,9 +89,12 @@ class _RehearsalTile extends ConsumerWidget {
     final tasks = ref.watch(rehearsalTasksProvider(rehearsal.id)).value ??
         const <WorkspaceTask>[];
     final progress = rehearsalProgress(tasks.map((t) => t.status));
-    final subtitle = rehearsal.startsAt == null
-        ? l10n.rehearsalNoSchedule
-        : DateFormat.yMMMEd().add_Hm().format(rehearsal.startsAt!);
+    final subtitle = [
+      rehearsal.startsAt == null
+          ? l10n.rehearsalNoSchedule
+          : DateFormat.yMMMEd().add_Hm().format(rehearsal.startsAt!),
+      ?ref.watch(groupNameProvider(rehearsal.workspaceId)),
+    ].join(' · ');
 
     return GlassCard(
       onTap: () => context.push('/collaborate/rehearsals/${rehearsal.id}'),
@@ -123,7 +133,7 @@ class _RehearsalTile extends ConsumerWidget {
                         ?.copyWith(color: context.palette.muted)),
               ),
             ),
-          IconButton(
+          if (ref.watch(mayPlanProvider(rehearsal.workspaceId))) IconButton(
             icon: const Icon(LucideIcons.trash2, size: 18),
             tooltip: l10n.rehearsalDelete,
             onPressed: () => _confirmDelete(context, ref),

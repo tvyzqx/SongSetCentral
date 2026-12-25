@@ -9,6 +9,7 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/data/date_groups.dart';
 import 'package:songsetcentral/features/polls/data/availability_poll.dart';
 import 'package:songsetcentral/features/polls/data/poll_repository.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -71,6 +72,7 @@ class _PollTile extends ConsumerWidget {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final optionCount = decodePollOptions(poll.optionsJson).length;
+    final group = ref.watch(groupNameProvider(poll.workspaceId));
     final responseCount =
         ref.watch(pollResponsesProvider(poll.id)).value?.length ?? 0;
 
@@ -95,8 +97,12 @@ class _PollTile extends ConsumerWidget {
                         style: theme.textTheme.titleSmall
                             ?.copyWith(fontWeight: FontWeight.w700)),
                     Text(
-                      '${l10n.pollOptionCount(optionCount)} · '
-                      '${l10n.pollResponseCount(responseCount)}',
+                      [
+                        l10n.pollOptionCount(optionCount),
+                        l10n.pollResponseCount(responseCount),
+                        ?group,
+                        if (poll.closed) l10n.pollClosed,
+                      ].join(' · '),
                       style: theme.textTheme.bodySmall
                           ?.copyWith(color: context.palette.muted),
                     ),
@@ -105,7 +111,7 @@ class _PollTile extends ConsumerWidget {
               ),
             ),
           ),
-          IconButton(
+          if (ref.watch(mayPlanProvider(poll.workspaceId))) IconButton(
             icon: const Icon(LucideIcons.trash2, size: 18),
             tooltip: l10n.pollDelete,
             onPressed: () => _confirmDelete(context, ref),

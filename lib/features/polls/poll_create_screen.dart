@@ -9,6 +9,7 @@ import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/utils/ids.dart';
 import 'package:songsetcentral/core/widgets/unsaved_guard.dart';
+import 'package:songsetcentral/features/groups/date_widgets.dart';
 import 'package:songsetcentral/features/polls/data/availability_poll.dart';
 import 'package:songsetcentral/features/polls/data/poll_repository.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -59,9 +60,12 @@ class _PollCreateScreenState extends ConsumerState<PollCreateScreen> {
   Future<void> _save() async {
     final title = _title.text.trim();
     if (title.isEmpty || _options.isEmpty) return;
+    final group = await chooseDateGroup(context, ref);
+    if (group == null) return;
     final id = await ref.read(pollRepositoryProvider).createPoll(
           title: title,
           options: List.of(_options),
+          workspaceId: group.isEmpty ? PollRepository.localWorkspace : group,
         );
     if (mounted) {
       // Replace this create screen with the new poll's detail view.

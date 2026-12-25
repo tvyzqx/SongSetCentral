@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
@@ -7,7 +8,11 @@ import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
+import 'package:songsetcentral/core/sync/sync_engine.dart' show PlainTable;
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/conflict_card.dart';
+import 'package:songsetcentral/features/groups/data/date_groups.dart';
+import 'package:songsetcentral/features/groups/date_widgets.dart';
 import 'package:songsetcentral/features/rehearsals/data/rehearsal_plan.dart';
 import 'package:songsetcentral/features/rehearsals/data/rehearsal_repository.dart';
 import 'package:songsetcentral/features/rehearsals/rehearsal_edit_screen.dart';
@@ -27,12 +32,14 @@ class RehearsalDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final rehearsalAsync = ref.watch(rehearsalProvider(rehearsalId));
+    final now = rehearsalAsync.value;
+    final mayPlan = now == null || ref.watch(mayPlanProvider(now.workspaceId));
 
     return Scaffold(
       appBar: AppBar(
         title: Text(rehearsalAsync.value?.title ?? l10n.rehearsalsTitle),
         actions: [
-          IconButton(
+          if (mayPlan) IconButton(
             icon: const Icon(LucideIcons.pencil),
             tooltip: l10n.rehearsalEdit,
             onPressed: rehearsalAsync.value == null
@@ -63,11 +70,17 @@ class RehearsalDetailScreen extends ConsumerWidget {
               96,
             ),
             children: [
+              DateConflict(PlainTable.rehearsals, rehearsalId,
+                  conflictJson: rehearsal.conflictJson,
+                  syncError: rehearsal.syncError),
               _HeaderCard(rehearsal: rehearsal),
+              const SizedBox(height: AppTokens.space12),
+              RepliesCard(
+                  targetId: rehearsalId, workspaceId: rehearsal.workspaceId),
               const SizedBox(height: AppTokens.space12),
               _PlanCard(rehearsal: rehearsal),
               const SizedBox(height: AppTokens.space12),
-              _TasksCard(rehearsalId: rehearsalId),
+              _TasksCard(rehearsalId: rehearsalId, mayPlan: mayPlan),
             ],
           );
         },
@@ -91,6 +104,15 @@ class _HeaderCard extends StatelessWidget {
         children: [
           Text(rehearsal.title, style: theme.textTheme.headlineSmall),
           const SizedBox(height: AppTokens.space12),
+          Consumer(
+            builder: (context, ref, _) => DateGroupLine(
+              workspaceId: rehearsal.workspaceId,
+              onGive: (g) => ref
+                  .read(rehearsalRepositoryProvider)
+                  .giveTo(rehearsal.id, g),
+            ),
+          ),
+          const SizedBox(height: AppTokens.space8),
           Row(
             children: [
               Icon(LucideIcons.calendarClock,
@@ -178,9 +200,10 @@ class _PlanCard extends StatelessWidget {
 /// `songId`; plain to-dos do not. Both are checkable and contribute to the
 /// progress bar.
 class _TasksCard extends ConsumerWidget {
-  const _TasksCard({required this.rehearsalId});
+  const _TasksCard({required this.rehearsalId, required this.mayPlan});
 
   final String rehearsalId;
+  final bool mayPlan;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -196,8 +219,11 @@ class _TasksCard extends ConsumerWidget {
         ),
         error: (_, _) => const ErrorState(),
         data: (tasks) {
-          final songs = tasks.where((t) => t.songId != null).toList();
-          final todos = tasks.where((t) => t.songId == null).toList();
+          // A song the person may not see still is one.
+          bool isSong(WorkspaceTask t) =>
+              t.songId != null || t.originInstance != null;
+          final songs = tasks.where(isSong).toList();
+          final todos = [for (final t in tasks) if (!isSong(t)) t];
           final progress = rehearsalProgress(tasks.map((t) => t.status));
 
           return Column(
@@ -213,7 +239,7 @@ class _TasksCard extends ConsumerWidget {
                           letterSpacing: 1.2,
                         )),
                   ),
-                  TextButton.icon(
+                  if (mayPlan) TextButton.icon(
                     onPressed: () => _addSongs(context, ref),
                     icon: const Icon(LucideIcons.plus, size: 16),
                     label: Text(l10n.rehearsalAddSongs),
@@ -230,7 +256,8 @@ class _TasksCard extends ConsumerWidget {
                 )
               else
                 for (final t in songs)
-                  _TaskRow(task: t, icon: LucideIcons.music2),
+                  _TaskRow(
+                      task: t, icon: LucideIcons.music2, mayPlan: mayPlan),
 
               const SizedBox(height: AppTokens.space12),
               const Divider(height: 1),
@@ -252,8 +279,9 @@ class _TasksCard extends ConsumerWidget {
                 )
               else
                 for (final t in todos)
-                  _TaskRow(task: t, icon: LucideIcons.listChecks),
-              _AddTaskField(rehearsalId: rehearsalId),
+                  _TaskRow(
+                      task: t, icon: LucideIcons.listChecks, mayPlan: mayPlan),
+              if (mayPlan) _AddTaskField(rehearsalId: rehearsalId),
 
               // Progress --------------------------------------------------
               if (!progress.isEmpty) ...[
@@ -308,10 +336,12 @@ class _TasksCard extends ConsumerWidget {
 }
 
 class _TaskRow extends ConsumerWidget {
-  const _TaskRow({required this.task, required this.icon});
+  const _TaskRow(
+      {required this.task, required this.icon, required this.mayPlan});
 
   final WorkspaceTask task;
   final IconData icon;
+  final bool mayPlan;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -320,7 +350,8 @@ class _TaskRow extends ConsumerWidget {
     final done = isTaskDone(task.status);
     return Dismissible(
       key: ValueKey(task.id),
-      direction: DismissDirection.endToStart,
+      direction:
+          mayPlan ? DismissDirection.endToStart : DismissDirection.none,
       background: Container(
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: AppTokens.space16),
@@ -339,7 +370,7 @@ class _TaskRow extends ConsumerWidget {
               child: Checkbox(
                 value: done,
                 visualDensity: VisualDensity.compact,
-                onChanged: (_) => ref
+                onChanged: !mayPlan ? null : (_) => ref
                     .read(rehearsalRepositoryProvider)
                     .setTaskStatus(task.id, toggledTaskStatus(task.status)),
               ),
@@ -348,15 +379,20 @@ class _TaskRow extends ConsumerWidget {
             Icon(icon, size: 16, color: context.palette.muted),
             const SizedBox(width: AppTokens.space8),
             Expanded(
-              child: Text(
-                task.title,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  decoration: done ? TextDecoration.lineThrough : null,
-                  color: done ? context.palette.muted : null,
+              child: InkWell(
+                onTap: task.songId == null
+                    ? null
+                    : () => context.push('/songs/${task.songId}'),
+                child: Text(
+                  task.title,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    decoration: done ? TextDecoration.lineThrough : null,
+                    color: done ? context.palette.muted : null,
+                  ),
                 ),
               ),
             ),
-            IconButton(
+            if (mayPlan) IconButton(
               icon: const Icon(LucideIcons.x, size: 16),
               tooltip: l10n.rehearsalRemoveTask,
               visualDensity: VisualDensity.compact,

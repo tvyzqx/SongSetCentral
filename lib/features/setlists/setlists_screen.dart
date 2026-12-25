@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,13 +11,14 @@ import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/events/data/events_repository.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// Which sets are shown: by their date, or those in the archive.
-enum _Period { all, coming, past, archive }
+enum _Period { all, coming, past, templates, archive }
 
 /// Lists the sets, with a search and a filter by date. Opening one shows its
 /// running order.
@@ -34,8 +36,10 @@ class _SetlistsScreenState extends ConsumerState<SetlistsScreen> {
   bool _shown(Setlist s, DateTime today) =>
       s.name.toLowerCase().contains(_query) &&
       s.archived == (_period == _Period.archive) &&
+      (_period == _Period.archive ||
+          s.template == (_period == _Period.templates)) &&
       switch (_period) {
-        _Period.all || _Period.archive => true,
+        _Period.all || _Period.archive || _Period.templates => true,
         _Period.coming => s.gigDate != null && !s.gigDate!.isBefore(today),
         _Period.past => s.gigDate != null && s.gigDate!.isBefore(today),
       };
@@ -75,6 +79,10 @@ class _SetlistsScreenState extends ConsumerState<SetlistsScreen> {
               if (!archive && _period == _Period.archive) {
                 _period = _Period.all;
               }
+              final templates = setlists.any((s) => s.template && !s.archived);
+              if (!templates && _period == _Period.templates) {
+                _period = _Period.all;
+              }
               final shown = [
                 for (final s in setlists)
                   if (_shown(s, today)) s,
@@ -99,7 +107,8 @@ class _SetlistsScreenState extends ConsumerState<SetlistsScreen> {
                         WrappingChoice<_Period>(
                           segments: [
                             for (final p in _Period.values)
-                              if (p != _Period.archive || archive)
+                              if ((p != _Period.archive || archive) &&
+                                  (p != _Period.templates || templates))
                               ButtonSegment(
                                 value: p,
                                 label: Text(switch (p) {
@@ -107,6 +116,7 @@ class _SetlistsScreenState extends ConsumerState<SetlistsScreen> {
                                   _Period.coming => l10n.setlistsComing,
                                   _Period.past => l10n.setlistsPast,
                                   _Period.archive => l10n.setlistsArchive,
+                                  _Period.templates => l10n.setlistTemplates,
                                 }),
                               ),
                           ],
@@ -143,12 +153,24 @@ class _SetlistsScreenState extends ConsumerState<SetlistsScreen> {
       group = chosen.isEmpty ? null : chosen;
     }
     if (!context.mounted) return;
+    final workspace = group ?? SetlistRepository.localWorkspace;
+    final templates = [
+      for (final s in ref.read(setlistsStreamProvider).value ??
+          const <Setlist>[])
+        if (s.template && !s.archived && s.workspaceId == workspace) s,
+    ];
+    var from = '';
+    if (templates.isNotEmpty) {
+      final chosen = await _chooseTemplate(context, templates);
+      if (chosen == null || !context.mounted) return;
+      from = chosen;
+    }
     final name = await _promptName(context);
     if (name == null || name.isEmpty) return;
-    final id = await ref.read(setlistRepositoryProvider).createSetlist(
-          name: name,
-          workspaceId: group ?? SetlistRepository.localWorkspace,
-        );
+    final repo = ref.read(setlistRepositoryProvider);
+    final id = from.isEmpty
+        ? await repo.createSetlist(name: name, workspaceId: workspace)
+        : await repo.duplicate(from, name: name);
     if (context.mounted) context.push('/setlists/$id');
   }
 }
@@ -189,6 +211,72 @@ Future<String?> _chooseGroup(
       ),
     );
 
+/// A template's id, '' for an empty set, null when cancelled.
+Future<String?> _chooseTemplate(BuildContext context, List<Setlist> list) =>
+    showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(context.l10n.setlistFromTemplate),
+        children: [
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, ''),
+            child: Text(context.l10n.setlistEmptyNew),
+          ),
+          for (final s in list)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, s.id),
+              child: Text(s.name),
+            ),
+        ],
+      ),
+    );
+
+/// Connects a set to a date of its group, or lets go of it.
+Future<void> chooseSetDate(
+    BuildContext context, WidgetRef ref, Setlist set) async {
+  final l10n = context.l10n;
+  final repo = ref.read(setlistRepositoryProvider);
+  final now = DateTime.now().subtract(const Duration(days: 1));
+  final events = [
+    for (final e in await ref.read(eventsRepositoryProvider).watchEvents().first)
+      if (e.workspaceId == set.workspaceId &&
+          (e.startsAt.isAfter(now) || e.id == set.eventId))
+        e,
+  ];
+  if (!context.mounted) return;
+  if (events.isEmpty) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.setlistNoDates)));
+    return;
+  }
+  final format = DateFormat.yMMMd(Localizations.localeOf(context).toString());
+  final id = await showDialog<String>(
+    context: context,
+    builder: (context) => SimpleDialog(
+      title: Text(l10n.setlistDate),
+      children: [
+        for (final e in events)
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, e.id),
+            child: Text('${format.format(e.startsAt)} · ${e.title}'),
+          ),
+        if (set.eventId != null)
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, ''),
+            child: Text(l10n.setlistDateNone),
+          ),
+      ],
+    ),
+  );
+  if (id == null) return;
+  await repo.setEvent(set.id, id.isEmpty ? null : id);
+  final event = events.where((e) => e.id == id).firstOrNull;
+  if (event != null && set.gigDate == null) {
+    await repo.updateSetlist(
+        set.id, SetlistsCompanion(gigDate: Value(event.startsAt)));
+  }
+}
+
 /// A set in a list; with a menu for those who may change it.
 class SetlistTile extends ConsumerWidget {
   const SetlistTile({super.key, required this.setlist});
@@ -216,6 +304,7 @@ class SetlistTile extends ConsumerWidget {
         DateFormat.yMMMd(Localizations.localeOf(context).toString())
             .format(date),
       ?group?.name,
+      ?ref.watch(eventProvider(setlist.eventId ?? '')).value?.title,
       if (setlist.archived) l10n.setlistArchived,
     ].join(' · ');
 
@@ -312,6 +401,22 @@ List<PopupMenuEntry<VoidCallback>> setlistKeepingItems(
       setlist.pinned ? Icons.push_pin : Icons.push_pin_outlined,
       setlist.pinned ? l10n.setlistUnpin : l10n.setlistPin,
     ),
+    if (editable) ...[
+      menuItem(
+        () => repo.duplicate(setlist.id,
+            name: l10n.setlistCopyName(setlist.name)),
+        LucideIcons.copy,
+        l10n.setlistDuplicate,
+      ),
+      menuItem(
+        () => repo.setTemplate(setlist.id, !setlist.template),
+        LucideIcons.layout,
+        setlist.template ? l10n.setlistNoTemplate : l10n.setlistMakeTemplate,
+      ),
+      if (!setlist.template)
+        menuItem(() => chooseSetDate(context, ref, setlist),
+            LucideIcons.calendar, l10n.setlistDate),
+    ],
     if (editable)
       menuItem(
         () async {

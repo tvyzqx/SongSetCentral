@@ -4,12 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/utils/ids.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/data/date_groups.dart';
 import 'package:songsetcentral/features/polls/data/availability_poll.dart';
+import 'package:songsetcentral/features/songs/data/version_providers.dart'
+    show groupsProvider;
 
 /// Offline-first access to availability polls and their responses (Phase 7,
 /// Doodle-style). Candidate dates live in `optionsJson`; each member's votes in
-/// a single `answersJson` row. Multi-user workspaces arrive in Phase 6/8; until
-/// then a poll only ever has the [localUser]'s response. No schema change.
+/// a single `answersJson` row. Those of a group go to its server
+/// (`core/sync/calendar_sync.dart`).
 class PollRepository {
   PollRepository(this._db);
 
@@ -17,9 +20,6 @@ class PollRepository {
 
   /// Local-only workspace bucket used until multi-user workspaces exist.
   static const localWorkspace = 'local';
-
-  /// Single local user id used for votes until multi-user auth exists (Phase 6).
-  static const localUser = 'local-user';
 
   // ---- Polls ----
 
@@ -42,10 +42,12 @@ class PollRepository {
   }) async {
     final id = newId();
     final now = DateTime.now();
+    final place = await placeOf(_db, workspaceId);
     await _db.into(_db.availabilityPolls).insert(
           AvailabilityPollsCompanion.insert(
             id: id,
             workspaceId: workspaceId,
+            serverId: Value(place.serverId),
             title: title,
             optionsJson: encodePollOptions(options),
             createdAt: Value(now),
@@ -67,8 +69,9 @@ class PollRepository {
           updatedAt: Value(now),
         ),
       );
+      // Those of a group go with the poll on the server.
       await (_db.update(_db.availabilityResponses)
-            ..where((t) => t.pollId.equals(id)))
+            ..where((t) => t.pollId.equals(id) & t.serverId.isNull()))
           .write(
         AvailabilityResponsesCompanion(
           deleted: const Value(true),
@@ -79,6 +82,16 @@ class PollRepository {
     });
   }
 
+  /// Nobody can answer a closed poll any more.
+  Future<void> setClosed(String id, bool closed) =>
+      (_db.update(_db.availabilityPolls)..where((t) => t.id.equals(id))).write(
+        AvailabilityPollsCompanion(
+          closed: Value(closed),
+          dirty: const Value(true),
+          updatedAt: Value(DateTime.now()),
+        ),
+      );
+
   // ---- Responses ----
 
   /// Every live response for [pollId] (for the tally).
@@ -88,15 +101,19 @@ class PollRepository {
         .watch();
   }
 
-  /// The local user's response row for [pollId], if any.
-  Stream<AvailabilityResponse?> watchMyResponse(String pollId) {
-    return (_db.select(_db.availabilityResponses)
-          ..where((t) =>
-              t.pollId.equals(pollId) &
-              t.userId.equals(localUser) &
-              t.deleted.equals(false)))
-        .watchSingleOrNull();
+  Future<({String? serverId, String me})> _place(String pollId) async {
+    final poll = await (_db.select(_db.availabilityPolls)
+          ..where((t) => t.id.equals(pollId)))
+        .getSingleOrNull();
+    return placeOf(_db, poll?.workspaceId ?? localWorkspace);
   }
+
+  /// The person's own response for [pollId], if any.
+  Stream<AvailabilityResponse?> watchMyResponse(String pollId) =>
+      watchResponses(pollId).asyncMap((all) async {
+        final me = (await _place(pollId)).me;
+        return all.where((r) => r.userId == me).firstOrNull;
+      });
 
   /// Sets the local user's [vote] (`yes` | `maybe` | `no`) for [optionId],
   /// upserting their single answers row and merging into the existing map.
@@ -106,16 +123,18 @@ class PollRepository {
     required String vote,
   }) async {
     final now = DateTime.now();
+    final place = await _place(pollId);
     final existing = await (_db.select(_db.availabilityResponses)
           ..where((t) =>
-              t.pollId.equals(pollId) & t.userId.equals(localUser)))
+              t.pollId.equals(pollId) & t.userId.equals(place.me)))
         .getSingleOrNull();
     if (existing == null) {
       await _db.into(_db.availabilityResponses).insert(
             AvailabilityResponsesCompanion.insert(
               id: newId(),
               pollId: pollId,
-              userId: localUser,
+              userId: place.me,
+              serverId: Value(place.serverId),
               answersJson: encodeAnswers({optionId: vote}),
               createdAt: Value(now),
               updatedAt: Value(now),
@@ -149,6 +168,13 @@ final pollsStreamProvider = StreamProvider<List<AvailabilityPoll>>(
 final pollProvider = StreamProvider.family<AvailabilityPoll?, String>(
   (ref, id) => ref.watch(pollRepositoryProvider).watchPoll(id),
 );
+
+/// Names of those who answered, by their id.
+final pollNamesProvider =
+    FutureProvider.family<Map<String, String>, String>((ref, workspaceId) {
+  ref.watch(groupsProvider);
+  return memberNames(ref.watch(appDatabaseProvider), workspaceId);
+});
 
 final pollResponsesProvider =
     StreamProvider.family<List<AvailabilityResponse>, String>(

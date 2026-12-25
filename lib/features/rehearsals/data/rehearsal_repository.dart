@@ -3,14 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/utils/ids.dart';
+import 'package:songsetcentral/core/sync/record_mapping.dart' show notOnServer;
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/data/date_groups.dart';
 
 /// Offline-first access to rehearsals and their planning data (Phase 7):
 /// agenda/goals/follow-up live on the `rehearsals` row, while the song selection
 /// and assignable to-dos are stored as `workspace_tasks` scoped by `rehearsalId`
-/// (a task that carries a `songId` is a song to rehearse). Multi-user workspaces
-/// arrive in Phase 6/8; until then everything lives in the [localWorkspace]
-/// bucket. No schema change.
+/// (a task that carries a `songId` is a song to rehearse). Those
+/// of a group go to its server (`core/sync/calendar_sync.dart`).
 class RehearsalRepository {
   RehearsalRepository(this._db);
 
@@ -45,10 +46,12 @@ class RehearsalRepository {
   }) async {
     final id = newId();
     final now = DateTime.now();
+    final place = await placeOf(_db, workspaceId);
     await _db.into(_db.rehearsals).insert(
           RehearsalsCompanion.insert(
             id: id,
             workspaceId: workspaceId,
+            serverId: Value(place.serverId),
             eventId: Value(eventId),
             title: title,
             startsAt: Value(startsAt),
@@ -115,7 +118,10 @@ class RehearsalRepository {
   Stream<List<WorkspaceTask>> watchTasks(String rehearsalId) {
     final query = _db.select(_db.workspaceTasks)
       ..where((t) => t.rehearsalId.equals(rehearsalId) & t.deleted.equals(false))
-      ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]);
+      ..orderBy([
+        (t) => OrderingTerm(expression: t.createdAt),
+        (_) => OrderingTerm(expression: const CustomExpression<int>('rowid')),
+      ]);
     return query.watch();
   }
 
@@ -167,7 +173,39 @@ class RehearsalRepository {
             dirty: const Value(true),
           ),
         );
+    await _changed(rehearsalId);
     return id;
+  }
+
+  /// The songs and to-dos go to the group with their rehearsal.
+  Future<void> _changed(String? rehearsalId) => rehearsalId == null
+      ? Future.value()
+      : (_db.update(_db.rehearsals)..where((t) => t.id.equals(rehearsalId)))
+          .write(RehearsalsCompanion(
+          dirty: const Value(true),
+          updatedAt: Value(DateTime.now()),
+        ));
+
+  Future<void> _changedTask(String taskId) async => _changed((await (_db
+              .select(_db.workspaceTasks)
+            ..where((t) => t.id.equals(taskId)))
+          .getSingleOrNull())
+      ?.rehearsalId);
+
+  /// Gives a rehearsal that was only on this device to a group. Only once: after
+  /// that it is the group's.
+  Future<void> giveTo(String id, String workspaceId) async {
+    final place = await placeOf(_db, workspaceId);
+    await (_db.update(_db.rehearsals)
+          ..where((t) => t.id.equals(id) & t.serverId.isNull()))
+        .write(RehearsalsCompanion(
+      workspaceId: Value(workspaceId),
+      serverId: Value(place.serverId),
+      remoteId: const Value(null),
+      revision: const Value(notOnServer),
+      dirty: const Value(true),
+      updatedAt: Value(DateTime.now()),
+    ));
   }
 
   /// Sets a task's status (`open` | `doing` | `done`).
@@ -180,6 +218,7 @@ class RehearsalRepository {
         updatedAt: Value(DateTime.now()),
       ),
     );
+    await _changedTask(taskId);
   }
 
   Future<void> removeTask(String taskId) async {
@@ -191,6 +230,7 @@ class RehearsalRepository {
         updatedAt: Value(DateTime.now()),
       ),
     );
+    await _changedTask(taskId);
   }
 }
 

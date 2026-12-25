@@ -1,0 +1,153 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+
+import 'package:songsetcentral/core/styles/tokens.dart';
+import 'package:songsetcentral/core/theme.dart';
+import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/share_song_dialog.dart';
+import 'package:songsetcentral/features/practice/data/practice_list.dart';
+import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
+import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/song_actions.dart';
+import 'package:songsetcentral/l10n/l10n.dart';
+
+/// What can be done with several songs at once.
+class SelectionBar extends ConsumerWidget {
+  const SelectionBar({super.key, required this.all});
+
+  /// The songs in the list, for "all".
+  final List<String> all;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final chosen = ref.watch(songSelectionProvider) ?? const <String>{};
+    final state = ref.read(songSelectionProvider.notifier);
+    final targets = ref.watch(songTargetsProvider);
+    // In the order of the list, not of the tapping.
+    final ids = [for (final id in all) if (chosen.contains(id)) id];
+    Widget action(IconData icon, String label, VoidCallback run) =>
+        TextButton.icon(
+          onPressed: ids.isEmpty ? null : run,
+          icon: Icon(icon, size: 18),
+          label: Text(label),
+        );
+    return Material(
+      color: context.palette.surfaceAlt,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+              horizontal: AppTokens.space12, vertical: AppTokens.space4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(l10n.selectedSongs(ids.length)),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => state.state =
+                        ids.length == all.length ? {} : all.toSet(),
+                    child: Text(l10n.selectAll),
+                  ),
+                  IconButton(
+                    tooltip: l10n.selectEnd,
+                    icon: const Icon(LucideIcons.x),
+                    onPressed: () => state.state = null,
+                  ),
+                ],
+              ),
+              Wrap(
+                children: [
+                  action(LucideIcons.listPlus, l10n.songAddToSet,
+                      () => _toSet(context, ref, ids)),
+                  action(LucideIcons.target, l10n.practiceListAdd,
+                      () => _toPractice(context, ref, ids)),
+                  if (targets.isNotEmpty)
+                    action(LucideIcons.users, l10n.shareWithGroup,
+                        () => _toGroup(context, ref, ids)),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<List<Song>> _songs(WidgetRef ref, List<String> ids) async {
+    final repo = ref.read(songRepositoryProvider);
+    return [for (final id in ids) ?await repo.getSong(id)];
+  }
+
+  Future<void> _toSet(
+      BuildContext context, WidgetRef ref, List<String> ids) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final repo = ref.read(setlistRepositoryProvider);
+    final songs = await _songs(ref, ids);
+    await ref.read(setlistsStreamProvider.future);
+    // Sets that may hold all of them.
+    List<Setlist>? sets;
+    for (final s in songs) {
+      final fit = setlistsForSong(ref, s);
+      sets = sets == null
+          ? fit
+          : [
+              for (final x in sets)
+                if (fit.any((y) => y.id == x.id)) x,
+            ];
+    }
+    if (!context.mounted) return;
+    if (sets == null || sets.isEmpty) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.setlistsEmptyTitle)));
+      return;
+    }
+    final set = await showDialog<Setlist>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(l10n.songAddToSet),
+        children: [
+          for (final s in sets!)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, s),
+              child: Text(s.name),
+            ),
+        ],
+      ),
+    );
+    if (set == null) return;
+    for (final id in ids) {
+      await repo.addSong(set.id, id);
+    }
+    ref.read(songSelectionProvider.notifier).state = null;
+    messenger.showSnackBar(
+        SnackBar(content: Text(l10n.songsAddedToSet(ids.length, set.name))));
+  }
+
+  Future<void> _toPractice(
+      BuildContext context, WidgetRef ref, List<String> ids) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    await ref.read(practiceListRepositoryProvider).add(ids);
+    ref.read(songSelectionProvider.notifier).state = null;
+    messenger
+        .showSnackBar(SnackBar(content: Text(l10n.practiceListAdded)));
+  }
+
+  Future<void> _toGroup(
+      BuildContext context, WidgetRef ref, List<String> ids) async {
+    final songs = await _songs(ref, ids);
+    if (!context.mounted) return;
+    if (await shareSongsDialog(context, ref, songs)) {
+      ref.read(songSelectionProvider.notifier).state = null;
+    }
+  }
+}

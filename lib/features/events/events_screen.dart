@@ -15,6 +15,8 @@ import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/events/data/event_calendar_export.dart';
 import 'package:songsetcentral/features/events/data/events_repository.dart';
+import 'package:songsetcentral/features/groups/data/date_groups.dart';
+import 'package:songsetcentral/features/groups/date_widgets.dart';
 import 'package:songsetcentral/features/events/event_detail_screen.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -125,7 +127,16 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                         shape: BoxShape.circle,
                       ),
                     ),
-                    headerStyle: const HeaderStyle(formatButtonShowsNext: false),
+                    headerStyle: HeaderStyle(
+                      formatButtonShowsNext: false,
+                      formatButtonPadding: const EdgeInsets.symmetric(
+                          horizontal: AppTokens.space12,
+                          vertical: AppTokens.space16),
+                      leftChevronIcon: Icon(LucideIcons.chevronLeft,
+                          semanticLabel: l10n.calendarBack),
+                      rightChevronIcon: Icon(LucideIcons.chevronRight,
+                          semanticLabel: l10n.calendarNext),
+                    ),
                   ),
                 ),
               ),
@@ -188,7 +199,9 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
         ],
       ),
     );
-    if (title == null || title.isEmpty) return;
+    if (title == null || title.isEmpty || !context.mounted) return;
+    final group = await chooseDateGroup(context, ref);
+    if (group == null) return;
     // Default the start to 20:00 on the selected day.
     final start = DateTime(
       _selectedDay.year,
@@ -198,7 +211,12 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
     );
     final id = await ref
         .read(eventsRepositoryProvider)
-        .createEvent(title: title, startsAt: start);
+        .createEvent(
+          title: title,
+          startsAt: start,
+          workspaceId:
+              group.isEmpty ? EventsRepository.localWorkspace : group,
+        );
     // Schedule a reminder 24h before (no-op for past dates / denied perms).
     await ref.read(notificationServiceProvider).scheduleEventReminder(
           eventId: id,
@@ -218,6 +236,24 @@ class _EventTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final time = DateFormat.Hm().format(event.startsAt);
+    final l10n = context.l10n;
+    final group = ref.watch(groupNameProvider(event.workspaceId));
+    final mine = ref
+        .watch(repliesProvider((event.id, event.workspaceId)))
+        .value
+        ?.mine
+        ?.status;
+    final info = [
+      time,
+      eventTypeLabel(l10n, event.type),
+      ?group,
+      ?switch (mine) {
+        'yes' => l10n.eventRsvpYes,
+        'maybe' => l10n.eventRsvpMaybe,
+        'no' => l10n.eventRsvpNo,
+        _ => null,
+      },
+    ].join(' · ');
     return GlassCard(
       onTap: () => context.push('/collaborate/events/${event.id}'),
       child: Row(
@@ -226,7 +262,7 @@ class _EventTile extends ConsumerWidget {
           const SizedBox(width: AppTokens.space12),
           Expanded(
             child: Semantics(
-              label: joinSemantics([event.title, time, event.type]),
+              label: joinSemantics([event.title, info]),
               child: ExcludeSemantics(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -234,7 +270,7 @@ class _EventTile extends ConsumerWidget {
                     Text(event.title,
                         style: theme.textTheme.titleSmall
                             ?.copyWith(fontWeight: FontWeight.w700)),
-                    Text('$time · ${event.type}',
+                    Text(info,
                         style: theme.textTheme.bodySmall
                             ?.copyWith(color: context.palette.muted)),
                   ],
@@ -242,7 +278,7 @@ class _EventTile extends ConsumerWidget {
               ),
             ),
           ),
-          IconButton(
+          if (ref.watch(mayPlanProvider(event.workspaceId))) IconButton(
             tooltip: context.l10n.a11yDelete,
             icon: const Icon(LucideIcons.trash2, size: 18),
             onPressed: () {

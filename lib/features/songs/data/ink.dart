@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show BooleanExpressionOperators, Value;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -112,13 +113,25 @@ class InkNotifier extends Notifier<InkState> {
     return const InkState();
   }
 
-  Future<void> _load() async {
+  int _writing = 0;
+
+  /// Also what another device of the person drew comes in here.
+  void _load() {
     final db = ref.read(appDatabaseProvider);
-    final row = await (db.select(db.inkLayers)
-          ..where((t) => t.id.equals(target.id)))
-        .getSingleOrNull();
-    if (!ref.mounted || state.loaded) return;
-    _set(strokes: row == null ? const [] : InkStroke.decode(row.strokesJson));
+    final sub = (db.select(db.inkLayers)..where((t) => t.id.equals(target.id)))
+        .watchSingleOrNull()
+        .listen((row) {
+      // Own changes come back from the database a little later.
+      if (!ref.mounted || _writing > 0) return;
+      final strokes =
+          row == null ? const <InkStroke>[] : InkStroke.decode(row.strokesJson);
+      if (state.loaded &&
+          InkStroke.encode(strokes) == InkStroke.encode(state.strokes)) {
+        return;
+      }
+      _set(strokes: strokes);
+    });
+    ref.onDispose(sub.cancel);
   }
 
   void _set({List<InkStroke>? strokes, InkTool? Function()? tool}) {
@@ -161,16 +174,31 @@ class InkNotifier extends Notifier<InkState> {
   void _save(List<InkStroke> strokes) {
     // One after the other, also when the page is left meanwhile.
     final db = ref.read(appDatabaseProvider);
-    _saving = _saving.then((_) => strokes.isEmpty
-        ? (db.delete(db.inkLayers)..where((t) => t.id.equals(target.id))).go()
-        : db.into(db.inkLayers).insertOnConflictUpdate(
-              InkLayersCompanion.insert(
-                id: target.id,
-                songId: target.songId,
-                strokesJson: InkStroke.encode(strokes),
-                updatedAt: DateTime.now(),
-              ),
-            ));
+    _writing++;
+    _saving = _saving.then((_) async {
+      if (strokes.isEmpty) {
+        // Marks the other devices know have to be taken away there, too.
+        await (db.delete(db.inkLayers)
+              ..where((t) => t.id.equals(target.id) & t.baseJson.isNull()))
+            .go();
+        await (db.update(db.inkLayers)..where((t) => t.id.equals(target.id)))
+            .write(InkLayersCompanion(
+          strokesJson: const Value('[]'),
+          dirty: const Value(true),
+          updatedAt: Value(DateTime.now()),
+        ));
+        return;
+      }
+      await db.into(db.inkLayers).insertOnConflictUpdate(
+            InkLayersCompanion.insert(
+              id: target.id,
+              songId: target.songId,
+              strokesJson: InkStroke.encode(strokes),
+              updatedAt: DateTime.now(),
+              dirty: const Value(true),
+            ),
+          );
+    }).whenComplete(() => _writing--);
   }
 
   /// When everything is stored (tests).

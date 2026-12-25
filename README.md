@@ -47,3 +47,9 @@ fallback fonts (both only after an update of Flutter or drift), then
 
 - **Bundle ID:** `app.tvelope.songsetcentral`
 - **Platforms:** iOS, iPadOS, Android, Web, macOS, Windows, Linux
+
+## License
+
+MIT with the [Commons Clause](LICENSE): everybody may use, install and change SongSetCentral, also in a
+company, and pass it on free of charge. Selling it, or a paid service that essentially consists of it, is not allowed.
+Third-party parts keep their own licenses (in the app under Settings → Open-source licences).

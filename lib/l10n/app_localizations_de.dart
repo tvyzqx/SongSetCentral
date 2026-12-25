@@ -3270,4 +3270,31 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pdfDamaged => 'Diese PDF lässt sich nicht anzeigen.';
+
+  @override
+  String get inkStart => 'Anmerken';
+
+  @override
+  String get inkDone => 'Fertig';
+
+  @override
+  String get inkRed => 'Roter Stift';
+
+  @override
+  String get inkBlue => 'Blauer Stift';
+
+  @override
+  String get inkBlack => 'Schwarzer Stift';
+
+  @override
+  String get inkMarker => 'Textmarker';
+
+  @override
+  String get inkEraser => 'Radierer';
+
+  @override
+  String get inkClear => 'Alle Anmerkungen löschen';
+
+  @override
+  String get inkClearBody => 'Deine Anmerkungen gibt es nur auf diesem Gerät.';
 }

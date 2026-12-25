@@ -6,6 +6,8 @@
   var tk = null;
   var queue = {};
   var marks = {};
+  var inks = {};
+  var inkState = {};
   window.sccWebReady = false;
 
   function host(divId) { return document.getElementById(divId); }
@@ -33,7 +35,28 @@
     delete queue[divId];
     draw(el, xml);
     if (marks[divId]) window.sccWebHighlight(divId, marks[divId]);
+    ink(divId);
   }
+
+  // Pen marks (ink.js); [state] is [strokes as JSON, tool].
+  window.sccWebInk = function (divId, json, tool) {
+    inkState[divId] = [json, tool];
+    ink(divId);
+  };
+
+  function ink(divId) {
+    var el = host(divId);
+    if (!el || !inkState[divId] || !window.sccInk || !el.querySelector('.measure')) return;
+    if (!inks[divId]) {
+      inks[divId] = window.sccInk(el, el, function (json) { window.sccWebOnInk(divId, json); });
+    }
+    inks[divId].set(inkState[divId][0], inkState[divId][1]);
+  }
+
+  window.sccWebDispose = function (divId) {
+    delete inks[divId];
+    delete inkState[divId];
+  };
 
   function draw(el, xml) {
     try {
@@ -77,6 +100,11 @@
     var view = note && note.closest('[data-scc]');
     if (view && note.id && window.sccWebOnTap) window.sccWebOnTap(view.id, note.id);
   });
+
+  var pen = document.createElement('script');
+  pen.src = new URL('ink.js', document.currentScript.src).href;
+  pen.onload = function () { for (var id in inkState) ink(id); };
+  document.head.appendChild(pen);
 
   var toolkit = document.createElement('script');
   toolkit.src = new URL('verovio-toolkit-wasm.js', document.currentScript.src).href;

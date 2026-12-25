@@ -19,8 +19,6 @@ import 'zentrale.dart';
 class _Quiet extends SyncController {
   final log = <String>[];
 
-  bool busy(String id) => state[id]?.running ?? false;
-
   @override
   Map<String, SyncState> build() => const {};
 
@@ -60,15 +58,15 @@ void main() {
   }
 
   Future<void> until(FutureOr<bool> Function() there, String what) async {
-    for (var i = 0; i < 100; i++) {
+    for (var i = 0; i < 300; i++) {
       if (await there()) return;
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
     fail('not in time: $what');
   }
 
-  Future<void> connected() =>
-      Future<void>.delayed(const Duration(milliseconds: 700));
+  Future<void> connected(_Quiet sync, String id) =>
+      until(() => sync.settled(id), 'an open line');
 
   test('songs, versions and sets of others arrive without a full sync',
       () async {
@@ -77,7 +75,7 @@ void main() {
     final (bert, id) = await v.join('Bert', groups: [v.a]);
     final sync = controller(bert);
     await sync.sync(id);
-    await connected();
+    await connected(sync, id);
     sync.log.clear();
 
     await v.song('Neu');
@@ -114,7 +112,7 @@ void main() {
         await v.join('Bert', groups: [v.a], orgRole: 'librarian');
     final sync = controller(bert);
     await sync.sync(id);
-    await connected();
+    await connected(sync, id);
     final his = (await bert.allSongs()).single.id;
     await bert.songs.updateSong(his, textPatch('von Bert'));
     await v.anna.songs.updateSong(song, textPatch('von Anna'));
@@ -133,7 +131,7 @@ void main() {
     final (bert, id) = await v.join('Bert', groups: [v.a]);
     final sync = controller(bert);
     await sync.sync(id);
-    await connected();
+    await connected(sync, id);
     sync.log.clear();
     await z.admin('POST', '/api/collections/memberships/records', {
       'user': bert.sessions.sessions[id]!.userId,
@@ -154,12 +152,9 @@ void main() {
     final song = await v.song('Lied');
     final sync = controller(v.anna);
     await sync.sync(v.annaId);
-    await connected();
+    await connected(sync, v.annaId);
     await v.anna.songs.updateSong(song, textPatch('neu'));
     await sync.sync(v.annaId);
-    // The first look after opening the line may still have been running; then
-    // the sync comes after it.
-    await until(() => !sync.busy(v.annaId), 'quiet');
     final before =
         (await v.anna.repo.server(v.annaId))!.lastSyncAt!;
     final revision = (await v.anna.songs.getSong(song))!.revision;
@@ -190,7 +185,7 @@ void main() {
     final (bert, id) = await v.join('Bert', groups: [v.a]);
     final sync = controller(bert);
     await sync.sync(id);
-    await connected();
+    await connected(sync, id);
     await z.halt();
     await Future<void>.delayed(const Duration(seconds: 2));
     expect((await bert.repo.server(id))!.lastError, 'offline');
@@ -199,7 +194,7 @@ void main() {
     // What the minute does.
     expect((await sync.sync(id))!.ok, isTrue);
     expect(await bert.allSongs(), hasLength(2));
-    await connected();
+    await connected(sync, id);
     await v.song('Live');
     await until(() async => (await bert.allSongs()).length == 3, 'live again');
   });
@@ -221,13 +216,14 @@ void main() {
     final (bert, id) = await v.join('Bert', groups: [v.a]);
     final sync = controller(bert);
     await sync.sync(id);
-    await connected();
+    await connected(sync, id);
     sync.didChangeAppLifecycleState(AppLifecycleState.paused);
     await v.song('Lied');
     await Future<void>.delayed(const Duration(seconds: 3));
     expect(await bert.allSongs(), isEmpty);
     sync.didChangeAppLifecycleState(AppLifecycleState.resumed);
     await until(() async => (await bert.allSongs()).length == 1, 'resumed');
+    await connected(sync, id);
   });
 
   test('a stranger and a guest hear nothing of the group', () async {

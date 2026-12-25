@@ -10,8 +10,10 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
+import 'package:songsetcentral/features/songs/data/ink.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/attachment_viewer.dart';
+import 'package:songsetcentral/features/songs/widgets/ink_view.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// The PDF files of a song, the oldest first.
@@ -130,7 +132,7 @@ class _SongPdfTabState extends ConsumerState<SongPdfTab>
   }
 }
 
-/// The pages of a PDF, to scroll and zoom.
+/// The pages of a PDF, to scroll, zoom and draw on.
 class PdfPages extends StatelessWidget {
   const PdfPages({super.key, required this.file, required this.bytes});
 
@@ -138,11 +140,23 @@ class PdfPages extends StatelessWidget {
   final Uint8List bytes;
 
   @override
-  Widget build(BuildContext context) => PdfViewer.data(
+  Widget build(BuildContext context) => Column(
+        children: [
+          Expanded(child: _pages(context)),
+          SafeArea(top: false, child: InkBar(target: pdfInk(file))),
+        ],
+      );
+
+  Widget _pages(BuildContext context) => PdfViewer.data(
         bytes,
         sourceName: file.id,
         params: PdfViewerParams(
           backgroundColor: context.palette.surfaceAlt,
+          pageOverlaysBuilder: (context, _, page) => [
+            Positioned.fill(
+              child: InkPage(target: pdfInk(file), page: page.pageNumber),
+            ),
+          ],
           errorBannerBuilder: (context, _, _, _) => Center(
             child: Padding(
               padding: AppTokens.pagePadding,

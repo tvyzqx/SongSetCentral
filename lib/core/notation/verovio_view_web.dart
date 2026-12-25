@@ -37,6 +37,15 @@ external void _sccWebScrollTo(JSString divId, JSString id);
 @JS('sccWebHighlight')
 external void _sccWebHighlight(JSString divId, JSString id);
 
+/// Per-view receivers of pen marks, keyed by the embedded div id.
+final Map<String, ValueChanged<String>> _inkHandlers = {};
+
+@JS('sccWebInk')
+external void _sccWebInk(JSString divId, JSString strokes, JSString tool);
+
+@JS('sccWebDispose')
+external void _sccWebDispose(JSString divId);
+
 /// Injects the toolkit + JS shim once; resolves when the toolkit is initialized.
 Future<void> _ensureBootstrap() async {
   if (_bootstrapStarted) {
@@ -50,6 +59,13 @@ Future<void> _ensureBootstrap() async {
     'sccWebOnTap'.toJS,
     ((JSString divId, JSString id) {
       _tapHandlers[divId.toDart]?.call(id.toDart);
+    }).toJS,
+  );
+
+  globalContext.setProperty(
+    'sccWebOnInk'.toJS,
+    ((JSString divId, JSString json) {
+      _inkHandlers[divId.toDart]?.call(json.toDart);
     }).toJS,
   );
 
@@ -81,6 +97,8 @@ class VerovioView extends StatefulWidget {
     this.scrollTo,
     this.onReady,
     this.onError,
+    this.ink,
+    this.onInk,
   });
 
   final String musicXml;
@@ -91,6 +109,13 @@ class VerovioView extends StatefulWidget {
   final ({String id, int request})? scrollTo;
   final VoidCallback? onReady;
   final ValueChanged<String>? onError;
+
+  /// Pen marks on the notes (`assets/verovio/ink.js`): the strokes as JSON and
+  /// the tool, '' = only show them. Null = none.
+  final ({String strokes, String tool})? ink;
+
+  /// All strokes after one was made or erased.
+  final ValueChanged<String>? onInk;
 
   @override
   State<VerovioView> createState() => _VerovioViewState();
@@ -115,6 +140,7 @@ class _VerovioViewState extends State<VerovioView> {
       return host;
     });
     _tapHandlers[_divId] = (id) => widget.onElementTap?.call(id);
+    _inkHandlers[_divId] = (json) => widget.onInk?.call(json);
     _boot();
   }
 
@@ -135,6 +161,7 @@ class _VerovioViewState extends State<VerovioView> {
     } else if (oldWidget.selectedElementId != widget.selectedElementId) {
       _highlight();
     }
+    if (oldWidget.ink != widget.ink) _ink();
     final jump = widget.scrollTo;
     if (jump != null && jump != oldWidget.scrollTo) {
       _sccWebScrollTo(_divId.toJS, jump.id.toJS);
@@ -145,7 +172,11 @@ class _VerovioViewState extends State<VerovioView> {
     if (!_ready) return;
     _sccWebRender(_divId.toJS, widget.musicXml.toJS);
     _highlight();
+    _ink();
   }
+
+  void _ink() => _sccWebInk(_divId.toJS, (widget.ink?.strokes ?? '[]').toJS,
+      (widget.ink?.tool ?? '').toJS);
 
   void _highlight() {
     if (!_ready) return;
@@ -155,6 +186,8 @@ class _VerovioViewState extends State<VerovioView> {
   @override
   void dispose() {
     _tapHandlers.remove(_divId);
+    _inkHandlers.remove(_divId);
+    if (_ready) _sccWebDispose(_divId.toJS);
     super.dispose();
   }
 

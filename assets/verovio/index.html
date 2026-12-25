@@ -15,6 +15,8 @@
   </style>
   <!-- Verovio LGPLv3, bundled unmodified, loaded at runtime -->
   <script src="verovio-toolkit-wasm.js"></script>
+  <!-- Pen marks -->
+  <script src="ink.js"></script>
 </head>
 <body>
   <div id="out"></div>
@@ -23,6 +25,14 @@
       var tk = null;
       var pending = null;
       var selId = '';
+      var ink = null;
+      var inkState = null;
+      function applyInk() {
+        var out = document.getElementById('out');
+        if (!inkState || !out.querySelector('.measure')) return;
+        ink = ink || window.sccInk(document.scrollingElement, out, function (json) { post('onInk', json); });
+        ink.set(inkState[0], inkState[1]);
+      }
       var last = null;
       var width = window.innerWidth;
       window.addEventListener('resize', function () {
@@ -67,10 +77,12 @@
             document.getElementById('out').innerHTML = html;
             attachHandlers();
             if (selId) window.scc.highlight(selId);
+            applyInk();
           } catch (e) {
             post('onError', '' + e);
           }
         },
+        ink: function (json, tool) { inkState = [json, tool]; applyInk(); },
         scrollTo: function (id) {
           var el = document.getElementById(id) ||
                    document.querySelector('[id^="' + id + '"]');

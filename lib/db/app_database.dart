@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import 'connection/connection.dart';
 import 'tables/chat.dart';
 import 'tables/events.dart';
+import 'tables/ink.dart';
 import 'tables/practice.dart';
 import 'tables/rehearsals.dart';
 import 'tables/songs.dart';
@@ -50,13 +51,14 @@ part 'app_database.g.dart';
     PracticePlans,
     PracticePlanItems,
     PracticeGamification,
+    InkLayers,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? openConnection());
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -93,6 +95,8 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(setlistItems, setlistItems.kind);
             await m.addColumn(practicePlanItems, practicePlanItems.tempoBpm);
           }
+          // v6: pen marks on PDF pages and notes.
+          if (from <= 5) await m.createTable(inkLayers);
         },
       );
 

@@ -1160,5 +1160,14 @@
   "songTabPdf": "PDF",
   "pdfFullScreen": "Full page",
   "pdfNotHere": "The file is not on this device yet. It arrives with the next sync.",
-  "pdfDamaged": "This PDF cannot be shown."
+  "pdfDamaged": "This PDF cannot be shown.",
+  "inkStart": "Annotate",
+  "inkDone": "Done",
+  "inkRed": "Red pen",
+  "inkBlue": "Blue pen",
+  "inkBlack": "Black pen",
+  "inkMarker": "Highlighter",
+  "inkEraser": "Eraser",
+  "inkClear": "Delete all annotations",
+  "inkClearBody": "Your annotations are only on this device."
 }

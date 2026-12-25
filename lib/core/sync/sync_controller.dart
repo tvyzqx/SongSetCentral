@@ -129,6 +129,11 @@ class SyncController extends Notifier<Map<String, SyncState>>
     }
   }
 
+  /// Whether the server tells about changes and nothing is under way.
+  @visibleForTesting
+  bool settled(String id) =>
+      (_lines[id]?.isReady ?? false) && !(state[id]?.running ?? false);
+
   void _hangUp() {
     for (final line in _lines.values) {
       line.close();
@@ -241,9 +246,10 @@ class SyncController extends Notifier<Map<String, SyncState>>
   /// [only] receives what others changed, see [SyncEngine.receive].
   Future<SyncReport?> _run(String id, {bool only = false}) async {
     final repo = ref.read(serverRepositoryProvider);
+    final sessions = ref.read(sessionStoreProvider);
     final server = await repo.server(id);
     if (server == null) return null;
-    final session = await ref.read(sessionStoreProvider).read(id);
+    final session = await sessions.read(id);
     if (session == null) {
       _lines.remove(id)?.close();
       if (!const {'signedOut', accountDeletedError}
@@ -266,11 +272,11 @@ class SyncController extends Notifier<Map<String, SyncState>>
       if (renewed != null &&
           renewed.token != session.token &&
           // Not signed out or removed meanwhile.
-          await ref.read(sessionStoreProvider).read(id) != null) {
-        await ref.read(sessionStoreProvider).write(id, renewed);
+          await sessions.read(id) != null) {
+        await sessions.write(id, renewed);
       }
       if (report.ok) {
-        final now = await ref.read(sessionStoreProvider).read(id);
+        final now = await sessions.read(id);
         if (now != null) _listen(id, server.url, now);
       } else {
         _lines.remove(id)?.close();

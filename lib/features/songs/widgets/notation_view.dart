@@ -23,6 +23,8 @@ import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/my_part_bar.dart';
 import 'package:songsetcentral/features/songs/widgets/sectioned_sheet_view.dart';
 import 'package:songsetcentral/features/songs/widgets/version_banner.dart';
+import 'package:songsetcentral/features/songs/data/ink.dart';
+import 'package:songsetcentral/features/songs/widgets/ink_view.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// The Score tab of the song detail: renders the canonical [SongScore] through a
@@ -261,11 +263,35 @@ class _NotationViewState extends ConsumerState<NotationView> {
       );
     }
     final xml = songScoreToMusicXml(score, visibleParts: visible);
-    return VerovioView(
-      musicXml: xml,
-      selectedElementId: _selectedId,
-      scrollTo: _jump,
-      onElementTap: (id) => _onTapElement(score, id),
+    final target = scoreInk(
+      widget.songId,
+      ref
+          .watch(songVersionViewProvider(songRequest(widget.songId)))
+          .value
+          ?.version
+          ?.id,
+      visible,
+    );
+    final ink = ref.watch(inkProvider(target));
+    return Column(
+      children: [
+        Expanded(
+          child: VerovioView(
+            musicXml: xml,
+            selectedElementId: _selectedId,
+            scrollTo: _jump,
+            onElementTap: (id) => _onTapElement(score, id),
+            ink: (
+              strokes: InkStroke.encode(ink.strokes),
+              tool: ink.tool?.name ?? '',
+            ),
+            onInk: (json) => ref
+                .read(inkProvider(target).notifier)
+                .change(InkStroke.decode(json)),
+          ),
+        ),
+        InkBar(target: target),
+      ],
     );
   }
 

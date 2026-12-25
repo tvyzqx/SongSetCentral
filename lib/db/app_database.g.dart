@@ -31199,6 +31199,322 @@ class PracticeGamificationCompanion
   }
 }
 
+class $InkLayersTable extends InkLayers
+    with TableInfo<$InkLayersTable, InkLayer> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $InkLayersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _songIdMeta = const VerificationMeta('songId');
+  @override
+  late final GeneratedColumn<String> songId = GeneratedColumn<String>(
+    'song_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _strokesJsonMeta = const VerificationMeta(
+    'strokesJson',
+  );
+  @override
+  late final GeneratedColumn<String> strokesJson = GeneratedColumn<String>(
+    'strokes_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, songId, strokesJson, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'ink_layers';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<InkLayer> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('song_id')) {
+      context.handle(
+        _songIdMeta,
+        songId.isAcceptableOrUnknown(data['song_id']!, _songIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_songIdMeta);
+    }
+    if (data.containsKey('strokes_json')) {
+      context.handle(
+        _strokesJsonMeta,
+        strokesJson.isAcceptableOrUnknown(
+          data['strokes_json']!,
+          _strokesJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_strokesJsonMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  InkLayer map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InkLayer(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      songId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}song_id'],
+      )!,
+      strokesJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}strokes_json'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $InkLayersTable createAlias(String alias) {
+    return $InkLayersTable(attachedDatabase, alias);
+  }
+}
+
+class InkLayer extends DataClass implements Insertable<InkLayer> {
+  /// `pdf/<attachment>` or `score/<song>/<version>/<visible parts>`.
+  final String id;
+  final String songId;
+
+  /// The strokes, see `InkStroke`.
+  final String strokesJson;
+  final DateTime updatedAt;
+  const InkLayer({
+    required this.id,
+    required this.songId,
+    required this.strokesJson,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['song_id'] = Variable<String>(songId);
+    map['strokes_json'] = Variable<String>(strokesJson);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  InkLayersCompanion toCompanion(bool nullToAbsent) {
+    return InkLayersCompanion(
+      id: Value(id),
+      songId: Value(songId),
+      strokesJson: Value(strokesJson),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory InkLayer.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InkLayer(
+      id: serializer.fromJson<String>(json['id']),
+      songId: serializer.fromJson<String>(json['songId']),
+      strokesJson: serializer.fromJson<String>(json['strokesJson']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'songId': serializer.toJson<String>(songId),
+      'strokesJson': serializer.toJson<String>(strokesJson),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  InkLayer copyWith({
+    String? id,
+    String? songId,
+    String? strokesJson,
+    DateTime? updatedAt,
+  }) => InkLayer(
+    id: id ?? this.id,
+    songId: songId ?? this.songId,
+    strokesJson: strokesJson ?? this.strokesJson,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  InkLayer copyWithCompanion(InkLayersCompanion data) {
+    return InkLayer(
+      id: data.id.present ? data.id.value : this.id,
+      songId: data.songId.present ? data.songId.value : this.songId,
+      strokesJson: data.strokesJson.present
+          ? data.strokesJson.value
+          : this.strokesJson,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InkLayer(')
+          ..write('id: $id, ')
+          ..write('songId: $songId, ')
+          ..write('strokesJson: $strokesJson, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, songId, strokesJson, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InkLayer &&
+          other.id == this.id &&
+          other.songId == this.songId &&
+          other.strokesJson == this.strokesJson &&
+          other.updatedAt == this.updatedAt);
+}
+
+class InkLayersCompanion extends UpdateCompanion<InkLayer> {
+  final Value<String> id;
+  final Value<String> songId;
+  final Value<String> strokesJson;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const InkLayersCompanion({
+    this.id = const Value.absent(),
+    this.songId = const Value.absent(),
+    this.strokesJson = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  InkLayersCompanion.insert({
+    required String id,
+    required String songId,
+    required String strokesJson,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       songId = Value(songId),
+       strokesJson = Value(strokesJson),
+       updatedAt = Value(updatedAt);
+  static Insertable<InkLayer> custom({
+    Expression<String>? id,
+    Expression<String>? songId,
+    Expression<String>? strokesJson,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (songId != null) 'song_id': songId,
+      if (strokesJson != null) 'strokes_json': strokesJson,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  InkLayersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? songId,
+    Value<String>? strokesJson,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return InkLayersCompanion(
+      id: id ?? this.id,
+      songId: songId ?? this.songId,
+      strokesJson: strokesJson ?? this.strokesJson,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (songId.present) {
+      map['song_id'] = Variable<String>(songId.value);
+    }
+    if (strokesJson.present) {
+      map['strokes_json'] = Variable<String>(strokesJson.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InkLayersCompanion(')
+          ..write('id: $id, ')
+          ..write('songId: $songId, ')
+          ..write('strokesJson: $strokesJson, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -31247,6 +31563,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $PracticePlanItemsTable(this);
   late final $PracticeGamificationTable practiceGamification =
       $PracticeGamificationTable(this);
+  late final $InkLayersTable inkLayers = $InkLayersTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -31285,6 +31602,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     practicePlans,
     practicePlanItems,
     practiceGamification,
+    inkLayers,
   ];
 }
 
@@ -45403,6 +45721,183 @@ typedef $$PracticeGamificationTableProcessedTableManager =
       PracticeGamificationData,
       PrefetchHooks Function()
     >;
+typedef $$InkLayersTableCreateCompanionBuilder =
+    InkLayersCompanion Function({
+      required String id,
+      required String songId,
+      required String strokesJson,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$InkLayersTableUpdateCompanionBuilder =
+    InkLayersCompanion Function({
+      Value<String> id,
+      Value<String> songId,
+      Value<String> strokesJson,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$InkLayersTableFilterComposer
+    extends Composer<_$AppDatabase, $InkLayersTable> {
+  $$InkLayersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get songId => $composableBuilder(
+    column: $table.songId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get strokesJson => $composableBuilder(
+    column: $table.strokesJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$InkLayersTableOrderingComposer
+    extends Composer<_$AppDatabase, $InkLayersTable> {
+  $$InkLayersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get songId => $composableBuilder(
+    column: $table.songId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get strokesJson => $composableBuilder(
+    column: $table.strokesJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$InkLayersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $InkLayersTable> {
+  $$InkLayersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get songId =>
+      $composableBuilder(column: $table.songId, builder: (column) => column);
+
+  GeneratedColumn<String> get strokesJson => $composableBuilder(
+    column: $table.strokesJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$InkLayersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $InkLayersTable,
+          InkLayer,
+          $$InkLayersTableFilterComposer,
+          $$InkLayersTableOrderingComposer,
+          $$InkLayersTableAnnotationComposer,
+          $$InkLayersTableCreateCompanionBuilder,
+          $$InkLayersTableUpdateCompanionBuilder,
+          (InkLayer, BaseReferences<_$AppDatabase, $InkLayersTable, InkLayer>),
+          InkLayer,
+          PrefetchHooks Function()
+        > {
+  $$InkLayersTableTableManager(_$AppDatabase db, $InkLayersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$InkLayersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$InkLayersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$InkLayersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> songId = const Value.absent(),
+                Value<String> strokesJson = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InkLayersCompanion(
+                id: id,
+                songId: songId,
+                strokesJson: strokesJson,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String songId,
+                required String strokesJson,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => InkLayersCompanion.insert(
+                id: id,
+                songId: songId,
+                strokesJson: strokesJson,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$InkLayersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $InkLayersTable,
+      InkLayer,
+      $$InkLayersTableFilterComposer,
+      $$InkLayersTableOrderingComposer,
+      $$InkLayersTableAnnotationComposer,
+      $$InkLayersTableCreateCompanionBuilder,
+      $$InkLayersTableUpdateCompanionBuilder,
+      (InkLayer, BaseReferences<_$AppDatabase, $InkLayersTable, InkLayer>),
+      InkLayer,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -45472,4 +45967,6 @@ class $AppDatabaseManager {
       $$PracticePlanItemsTableTableManager(_db, _db.practicePlanItems);
   $$PracticeGamificationTableTableManager get practiceGamification =>
       $$PracticeGamificationTableTableManager(_db, _db.practiceGamification);
+  $$InkLayersTableTableManager get inkLayers =>
+      $$InkLayersTableTableManager(_db, _db.inkLayers);
 }

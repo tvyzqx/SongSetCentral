@@ -45,6 +45,9 @@ class LiveLine {
 
   bool get isOpen => _open;
 
+  /// The server knows what to tell.
+  bool get isReady => _open && _feed != null;
+
   Future<void> _start(Future<ServerApi> Function() open) async {
     try {
       final api = _api = await open();

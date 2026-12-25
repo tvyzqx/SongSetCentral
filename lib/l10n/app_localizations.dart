@@ -5863,6 +5863,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This PDF cannot be shown.'**
   String get pdfDamaged;
+
+  /// No description provided for @inkStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Annotate'**
+  String get inkStart;
+
+  /// No description provided for @inkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get inkDone;
+
+  /// No description provided for @inkRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red pen'**
+  String get inkRed;
+
+  /// No description provided for @inkBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue pen'**
+  String get inkBlue;
+
+  /// No description provided for @inkBlack.
+  ///
+  /// In en, this message translates to:
+  /// **'Black pen'**
+  String get inkBlack;
+
+  /// No description provided for @inkMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlighter'**
+  String get inkMarker;
+
+  /// No description provided for @inkEraser.
+  ///
+  /// In en, this message translates to:
+  /// **'Eraser'**
+  String get inkEraser;
+
+  /// No description provided for @inkClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all annotations'**
+  String get inkClear;
+
+  /// No description provided for @inkClearBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your annotations are only on this device.'**
+  String get inkClearBody;
 }
 
 class _AppLocalizationsDelegate

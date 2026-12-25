@@ -1120,5 +1120,14 @@
   "songTabPdf": "PDF",
   "pdfFullScreen": "Ganze Seite",
   "pdfNotHere": "Die Datei ist noch nicht auf diesem Gerät. Sie kommt mit dem nächsten Abgleich.",
-  "pdfDamaged": "Diese PDF lässt sich nicht anzeigen."
+  "pdfDamaged": "Diese PDF lässt sich nicht anzeigen.",
+  "inkStart": "Anmerken",
+  "inkDone": "Fertig",
+  "inkRed": "Roter Stift",
+  "inkBlue": "Blauer Stift",
+  "inkBlack": "Schwarzer Stift",
+  "inkMarker": "Textmarker",
+  "inkEraser": "Radierer",
+  "inkClear": "Alle Anmerkungen löschen",
+  "inkClearBody": "Deine Anmerkungen gibt es nur auf diesem Gerät."
 }

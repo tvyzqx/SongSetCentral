@@ -45,6 +45,8 @@ class VerovioView extends StatefulWidget {
     this.scrollTo,
     this.onReady,
     this.onError,
+    this.ink,
+    this.onInk,
   });
 
   final String musicXml;
@@ -55,6 +57,13 @@ class VerovioView extends StatefulWidget {
   final ({String id, int request})? scrollTo;
   final VoidCallback? onReady;
   final ValueChanged<String>? onError;
+
+  /// Pen marks on the notes (`assets/verovio/ink.js`): the strokes as JSON and
+  /// the tool, '' = only show them. Null = none.
+  final ({String strokes, String tool})? ink;
+
+  /// All strokes after one was made or erased.
+  final ValueChanged<String>? onInk;
 
   @override
   State<VerovioView> createState() => _VerovioViewState();
@@ -73,6 +82,7 @@ class _VerovioViewState extends State<VerovioView> {
     } else if (oldWidget.selectedElementId != widget.selectedElementId) {
       _highlight();
     }
+    if (oldWidget.ink != widget.ink) _ink();
     final jump = widget.scrollTo;
     if (jump != null && jump != oldWidget.scrollTo && _pageReady) {
       _controller?.evaluateJavascript(
@@ -88,6 +98,16 @@ class _VerovioViewState extends State<VerovioView> {
       source: 'window.scc.render(${jsonEncode(widget.musicXml)});',
     );
     await _highlight();
+    await _ink();
+  }
+
+  Future<void> _ink() async {
+    final c = _controller;
+    if (!_pageReady || c == null) return;
+    await c.evaluateJavascript(
+      source: 'window.scc.ink(${jsonEncode(widget.ink?.strokes ?? '[]')}, '
+          '${jsonEncode(widget.ink?.tool ?? '')});',
+    );
   }
 
   Future<void> _highlight() async {
@@ -121,6 +141,14 @@ class _VerovioViewState extends State<VerovioView> {
               callback: (args) {
                 if (args.isNotEmpty && args.first is String) {
                   widget.onElementTap?.call(args.first as String);
+                }
+              },
+            );
+            controller.addJavaScriptHandler(
+              handlerName: 'onInk',
+              callback: (args) {
+                if (args.isNotEmpty && args.first is String) {
+                  widget.onInk?.call(args.first as String);
                 }
               },
             );

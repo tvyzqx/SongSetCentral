@@ -3245,4 +3245,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdfDamaged => 'This PDF cannot be shown.';
+
+  @override
+  String get inkStart => 'Annotate';
+
+  @override
+  String get inkDone => 'Done';
+
+  @override
+  String get inkRed => 'Red pen';
+
+  @override
+  String get inkBlue => 'Blue pen';
+
+  @override
+  String get inkBlack => 'Black pen';
+
+  @override
+  String get inkMarker => 'Highlighter';
+
+  @override
+  String get inkEraser => 'Eraser';
+
+  @override
+  String get inkClear => 'Delete all annotations';
+
+  @override
+  String get inkClearBody => 'Your annotations are only on this device.';
 }

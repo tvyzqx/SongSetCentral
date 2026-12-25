@@ -16,6 +16,13 @@ die gemeinsamen Bausteine in `lib/core/widgets/studio.dart`.
 - Auf dem iPhone geht jede Seite über den Bereichen durch Wischen vom linken Rand zurück; das macht `_page` von selbst (`app_transitions.dart`). Seiten mit Eingaben, die erst „Speichern“ übernimmt, bekommen `UnsavedGuard`.
 - Pausen und Ansagen stehen in Setlisten auf der ruhigen Fläche (`surfaceAlt`) mit Symbol und ohne Nummer; gezählt werden nur Songs.
 - Meldungen mit Aktion („Rückgängig“) verschwinden von selbst (`persist: false`).
+- Ein Song hat drei Ansichten: „ChordPro“, „Noten“ (klassisch mit Text) und „Kombiniert“. Was gezeigt wird, wählt ein Blatt (`view_sheet.dart`), nicht eine Reihe von Knöpfen: Die Musik bekommt die Seite. Fehlt eine Ebene, steht das in einer Zeile darüber, mit dem Weg, sie zu bekommen.
+- Stellen, die jemand ansehen soll, sind blau mit Wellenlinie (`notes.js`), die gewählte Note rot. Nie nur die Farbe.
+- Auf der Bühne blättert ein Tipp am linken oder rechten Rand, die Mitte blendet die Bedienung ein und aus. Noten stehen weiß auf schwarz, umschaltbar.
+- Zusagen immer mit Text und Zahl, dahinter die Namen (`RepliesCard`).
+- Knöpfe haben einen Namen für die Vorlesefunktion und mindestens 48 dp; `studio_design_test.dart` prüft das auf jeder Seite, ebenso die Tabulatortaste.
+- Die Schriftgröße des Systems gilt, mal der eigenen Einstellung, bis zum Doppelten.
+- Text in den Noten steht in Tinos (`assets/verovio/font.js`), überall gleich breit.
 - Stiftfarben sind Rot, Blau, Dunkelbraun und Gold als Textmarker; sie stehen in `ink_view.dart` und `assets/verovio/ink.js` und müssen dort gleich sein.
 
 ## Abweichungen von der Vorlage
@@ -28,6 +35,6 @@ die gemeinsamen Bausteine in `lib/core/widgets/studio.dart`.
 
 ## Vorschläge, noch nicht gebaut
 1. Eines der drei neuen App-Symbole ([`entwuerfe/symbol`](entwuerfe/symbol)) wählen; Texte und Bilder für den App Store liegen unter [`entwuerfe/appstore`](entwuerfe/appstore).
-2. Stift-Anmerkungen zwischen den eigenen Geräten oder in der Gruppe abgleichen.
-3. Silben unter engen Noten auf schmalen Geräten: Verovio setzt sie manchmal zu dicht.
-4. Ablaufplan als PDF auch auf Deutsch; er ist bisher englisch beschriftet.
+2. Die kombinierte Fassung mit einem Tipp an die Gruppe geben.
+3. Stift-Anmerkungen in der Gruppe teilen; zwischen den eigenen Geräten gehen sie seit 0.1.4.
+4. Weitere Strophen im Notenbild einzeln wählen.

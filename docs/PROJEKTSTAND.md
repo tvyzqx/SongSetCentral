@@ -19,7 +19,14 @@ Struktur: `lib/core` (übergreifend), `lib/db` (Datenbank), `lib/features/<name>
 | 6 Rollen/Zusammenarbeit, 8 Sync/Offline/Settings | Zentrale in `main`, Gerätetest offen |
 | 10 Polish/QA/Release | offen |
 
-Zuletzt (2026-12-25 abends, in `main`, ausgeliefert mit Zentrale 0.1.3):
+Zuletzt (2026-12-25 nachts, für Zentrale 0.1.4):
+- Ein Song, jeder sieht was er braucht: „ChordPro“, „Noten“, „Kombiniert“ mit Ebenen, „So lese ich“, Kapo, Drucken
+- Text mit Akkorden und Noten werden ein Song: Paare finden, Silben unterlegen, Akkorde setzen, „Bitte ansehen“, wieder trennen. Zahlen: `docs/ZUSAMMENFUEHREN.md` im Server-Repo
+- MusicXML verliert nichts mehr: Bindebögen, Abschnitte, Wiederholungen, Voltenklammern, Fermaten, Balken
+- Termine, Proben, Umfragen und eigene Stift-Anmerkungen gleichen sich ab; Papierkorb, Vorlagen, Duplikate, Filter, Mehrfachauswahl, Hilfe
+- Bühne mit Noten und PDF. Datenbank Version 7
+
+Davor (2026-12-25 abends, ausgeliefert mit Zentrale 0.1.3):
 - Konto in der App löschen; Zurück durch Wischen auf dem iPhone, Rückfrage bei ungespeicherten Eingaben
 - Setlisten anpinnen und archivieren, Pausen und Ansagen; eigenes Zieltempo in der Übeliste
 - Mehrere Dateien auf einmal importieren; PDF als Reiter; Stift-Anmerkungen auf PDF und Noten (nur auf dem Gerät)
@@ -54,4 +61,4 @@ Tab-Griffe, Klaviersystem, MIDI-Eingang; 520 Tests, `flutter analyze` sauber.
 - Pipeline: iOS/TestFlight über Xcode Cloud (`ios/ci_scripts/`, Workflow richtet Thomas einmalig in Xcode ein); `codemagic.yaml` ist nicht in Betrieb; Store-Metadaten unter `fastlane/metadata/` (falls vorhanden).
 
 ## Als Nächstes
-Gerätetest der Zentrale auf dem iPhone (Checkliste `docs/IPHONE-TEST.md` im Server-Repo), danach nächstes Ziel mit Thomas festlegen.
+Gerätetest der Zentrale auf dem iPhone (`docs/PRUEFLISTE.md` im Server-Repo), danach nächstes Ziel mit Thomas festlegen.

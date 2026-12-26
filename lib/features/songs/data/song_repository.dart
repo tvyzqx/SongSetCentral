@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import 'package:songsetcentral/core/files/file_store.dart';
 import 'package:songsetcentral/core/music/arrangement.dart';
+import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/music/song_score_export_musicxml.dart';
 import 'package:songsetcentral/core/music/song_score_projection.dart';
@@ -333,6 +334,52 @@ class SongRepository {
         );
     return id;
   }
+
+  /// An own version of [song] that is [steps] semitones above what is shown now
+  /// ([from], or the song itself). What a version wrote down itself is moved,
+  /// what it takes from the song only gets more steps.
+  Future<String> createVersionInKey(
+    Song song, {
+    SongVersion? from,
+    required int steps,
+    required String name,
+  }) =>
+      _db.transaction(() async {
+        final id =
+            await createVersion(songId: song.id, name: name, copyOf: from);
+        var all = (from?.transpose ?? 0) + steps;
+        if (all > 11) all -= 12;
+        if (all < -11) all += 12;
+        final key = from?.songKey?.trim() ?? '';
+        final text = from?.bodyChordPro ?? '';
+        final notes = from?.scoreDoc ?? '';
+        final newKey = key.isEmpty ? null : transposeKey(key, steps);
+        await updateVersion(
+          id,
+          SongVersionsCompanion(
+            transpose: Value(all),
+            songKey: Value(newKey),
+            bodyChordPro: text.trim().isEmpty
+                ? const Value.absent()
+                : Value(chordProSource(transposeText(
+                    ChordProDocument.parse(text),
+                    steps,
+                    targetKey: newKey ??
+                        ((song.songKey ?? '').isEmpty
+                            ? null
+                            : transposeKey(song.songKey!, all)),
+                  ))),
+            scoreDoc: notes.isEmpty
+                ? const Value.absent()
+                : Value(encodeSongScore(
+                    transposeScore(decodeSongScore(notes), steps))),
+            // The file has the notes in the old key.
+            scoreFileKey:
+                notes.isEmpty ? const Value.absent() : const Value(null),
+          ),
+        );
+        return id;
+      });
 
   /// Applies a partial update to a version. Never touches the song.
   Future<void> updateVersion(String id, SongVersionsCompanion patch) async {

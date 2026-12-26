@@ -10,6 +10,7 @@ import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/setlists/data/played.dart';
+import 'package:songsetcentral/features/songs/data/song_letters.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 import 'package:songsetcentral/features/songs/data/song_search.dart';
 import 'package:songsetcentral/features/songs/data/song_version_view.dart';
@@ -226,11 +227,19 @@ final filteredSongsProvider = Provider<AsyncValue<List<Song>>>((ref) {
     var sorted = [...list];
     switch (sort) {
       case SongSort.titleAsc:
-        final keys = {for (final s in sorted) s.id: s.title.toLowerCase()};
-        sorted.sort((a, b) => keys[a.id]!.compareTo(keys[b.id]!));
+        final keys = {for (final s in sorted) s.id: sortKey(s.title)};
+        sorted.sort((a, b) => compareSortKeys(keys[a.id]!, keys[b.id]!));
       case SongSort.artistAsc:
-        sorted.sort((a, b) =>
-            (a.artist ?? '').toLowerCase().compareTo((b.artist ?? '').toLowerCase()));
+        // The songs of one artist by title.
+        final keys = {
+          for (final s in sorted)
+            s.id: (sortKey(s.artist ?? ''), sortKey(s.title)),
+        };
+        sorted.sort((a, b) {
+          final (x, y) = (keys[a.id]!, keys[b.id]!);
+          final by = compareSortKeys(x.$1, y.$1);
+          return by != 0 ? by : compareSortKeys(x.$2, y.$2);
+        });
       case SongSort.recent:
         sorted.sort((a, b) => (b.updatedAt ?? DateTime(0))
             .compareTo(a.updatedAt ?? DateTime(0)));

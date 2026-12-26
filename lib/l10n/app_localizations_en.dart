@@ -774,9 +774,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show basic chords only (e.g. Am7 becomes Am)';
 
   @override
-  String get songCapo => 'Capo';
-
-  @override
   String get commentsEmpty => 'No comments yet.';
 
   @override
@@ -2474,7 +2471,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String groupInviteBody(String group) {
-    return 'Whoever opens this link joins $group. It is valid for 7 days and for several people.';
+    return 'Whoever opens this link joins $group.';
   }
 
   @override
@@ -3960,7 +3957,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpViews4 =>
-      'The capo only changes the chord shapes; transposing moves notes and chords.';
+      'Tap “Key” or “Capo” in a song. Key and steps are the same thing: change one and the other follows. The capo only changes the shapes, the sound stays.';
 
   @override
   String get helpJoin => 'Joining text and notes';
@@ -5209,4 +5206,124 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpBackup2 =>
       'On the new device: “Restore a backup”. You first see what is in it; what is there already stays unchanged.';
+
+  @override
+  String get songKeyTitle => 'Key';
+
+  @override
+  String songKeyNow(String key) {
+    return 'Key $key';
+  }
+
+  @override
+  String songKeyMoved(String key, String steps, String original) {
+    return 'Key $key ($steps, original $original)';
+  }
+
+  @override
+  String songKeyOriginal(String key) {
+    return '$key (original)';
+  }
+
+  @override
+  String get songKeyUnknown =>
+      'The song does not name a key. Add it under “Edit” to see it here, too.';
+
+  @override
+  String get songKeySave => 'Save as version';
+
+  @override
+  String get songKeySaveHint =>
+      'The song then opens with this version. The original stays as it is.';
+
+  @override
+  String songKeyVersionName(String key) {
+    return 'In $key';
+  }
+
+  @override
+  String songKeySaved(String name) {
+    return 'Saved as “$name”. The song now opens with it.';
+  }
+
+  @override
+  String capoShapes(String shape) {
+    return 'shapes as in $shape';
+  }
+
+  @override
+  String capoSuggested(int fret, String shape) {
+    return 'Suggestion: capo $fret, shapes as in $shape';
+  }
+
+  @override
+  String get songsJump => 'Sort and jump';
+
+  @override
+  String get songsJumpTo => 'Jump to';
+
+  @override
+  String songsLetterLine(String letter) {
+    return '$letter, choose a letter';
+  }
+
+  @override
+  String get songsNoArtist => 'No artist';
+
+  @override
+  String get songsSigns => 'Numbers and signs';
+
+  @override
+  String get helpStart4 =>
+      'In Songs, the A–Z button or a tap on a dividing line opens the letters that exist. There you also choose whether to sort by title or artist.';
+
+  @override
+  String get accountInBrowser => 'Manage account in the browser';
+
+  @override
+  String zentraleTooOld(String version) {
+    return 'This server cannot do that yet. It needs version $version.';
+  }
+
+  @override
+  String get inviteDays => 'Valid for';
+
+  @override
+  String inviteDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inviteUses => 'At most this many people';
+
+  @override
+  String get inviteUsesHint => 'Leave empty for any number';
+
+  @override
+  String get inviteUsesInvalid => 'A number from 1 to 1000';
+
+  @override
+  String get inviteCreate => 'Create invitation';
+
+  @override
+  String inviteUntil(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String inviteForPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'for $count people',
+      one: 'for 1 person',
+    );
+    return '$_temp0';
+  }
 }

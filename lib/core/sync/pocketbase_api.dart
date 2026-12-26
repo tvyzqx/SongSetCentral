@@ -187,11 +187,18 @@ class PocketBaseApi implements ServerApi {
   Future<CreatedInvite> createInvite({
     required String organization,
     String? group,
+    int? days,
+    int? maxUses,
   }) async {
     final r = await _run(() => _pb.send<Map<String, dynamic>>(
           '/api/ssc/invites',
           method: 'POST',
-          body: {'organization': organization, 'band': ?group},
+          body: {
+            'organization': organization,
+            'band': ?group,
+            'days': ?days,
+            'max_uses': ?maxUses,
+          },
         ));
     return CreatedInvite(
       url: r['url'] as String,

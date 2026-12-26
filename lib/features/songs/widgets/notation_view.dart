@@ -28,6 +28,7 @@ import 'package:songsetcentral/features/songs/data/song_export.dart';
 import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/widgets/key_capo.dart';
 import 'package:songsetcentral/features/songs/widgets/my_part_bar.dart';
 import 'package:songsetcentral/features/songs/widgets/practice_track.dart';
 import 'package:songsetcentral/features/songs/widgets/sectioned_sheet_view.dart';
@@ -57,6 +58,7 @@ class NotationView extends ConsumerStatefulWidget {
     this.mode = NotationMode.notes,
     this.transpose = 0,
     this.onTranspose,
+    this.onSaveKey,
   });
 
   final String songId;
@@ -65,6 +67,9 @@ class NotationView extends ConsumerStatefulWidget {
   /// The person's own moving, on top of version and setlist.
   final int transpose;
   final ValueChanged<int>? onTranspose;
+
+  /// Keeps the key as a version; true = done.
+  final Future<bool> Function()? onSaveKey;
 
   @override
   ConsumerState<NotationView> createState() => _NotationViewState();
@@ -322,15 +327,18 @@ class _NotationViewState extends ConsumerState<NotationView> {
                 if (shown.pitch != InstrumentPitch.c)
                   pitchName(l10n, shown.pitch),
                 if (widget.transpose != 0)
-                  '${widget.transpose > 0 ? '+' : ''}${widget.transpose}',
+                  [?keyOfScore(score), '(${signedSteps(widget.transpose)})']
+                      .join(' '),
               ].where((t) => t.isNotEmpty).join(' · '),
               onView: () => showViewSheet(
                 context,
                 songId: widget.songId,
                 score: score,
                 layers: combined,
+                songKey: keyOfScore(original),
                 transpose: widget.transpose,
                 onTranspose: widget.onTranspose,
+                onSaveKey: widget.onSaveKey,
                 onPrint: () => _printView(score, shown, layers),
               ),
               onEdit: () => context.push(combined
@@ -537,7 +545,7 @@ ChordProDocument scoreSheetDocument(SongScore score, ShownScore shown) {
   ));
   final by = shown.pitch.semitones - shown.capo;
   if (by == 0) return doc;
-  final key = doc.key == null ? null : transposeKeyText(doc.key!, by);
+  final key = doc.key == null ? null : transposeKey(doc.key!, by);
   return transposeText(doc, by, targetKey: key);
 }
 

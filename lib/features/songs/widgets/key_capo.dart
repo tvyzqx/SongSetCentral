@@ -1,0 +1,239 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+
+import 'package:songsetcentral/core/music/arrangement.dart';
+import 'package:songsetcentral/core/music/chord.dart';
+import 'package:songsetcentral/core/styles/tokens.dart';
+import 'package:songsetcentral/core/theme.dart';
+import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/group_dialogs.dart'
+    show textDialog;
+import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/data/song_version_view.dart';
+import 'package:songsetcentral/l10n/app_localizations.dart';
+import 'package:songsetcentral/l10n/l10n.dart';
+
+/// How far a song can be moved, as in versions and on the server.
+const int maxTranspose = 11;
+
+/// "+2", "0", "-3".
+String signedSteps(int steps) => steps > 0 ? '+$steps' : '$steps';
+
+/// Whether [key] can be moved.
+bool isKey(String? key) => key != null && Chord.tryParse(key) != null;
+
+/// "Kapo 2 · Griffe wie in F"; without a known key only the fret.
+String capoText(AppLocalizations l10n, int fret, String? sounding) =>
+    isKey(sounding)
+        ? '${l10n.viewCapoAt(fret)} · '
+            '${l10n.capoShapes(transposeKey(sounding!, -fret))}'
+        : l10n.viewCapoAt(fret);
+
+/// The key and the steps from the original one: two ways to say the same, so
+/// both are shown and both can be changed.
+class KeyChoice extends StatelessWidget {
+  const KeyChoice({
+    super.key,
+    required this.songKey,
+    required this.transpose,
+    required this.onTranspose,
+    this.onSave,
+  });
+
+  /// The key at 0 steps; null = the song does not say.
+  final String? songKey;
+  final int transpose;
+  final ValueChanged<int> onTranspose;
+
+  /// Keeps the key as a version of the song.
+  final VoidCallback? onSave;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final key = isKey(songKey) ? songKey!.trim() : null;
+    // From C upwards, each as the way up from the original key.
+    final ways = key == null
+        ? const <int>[]
+        : ([for (var n = 0; n < 12; n++) n]
+          ..sort((a, b) => _pitch(key, a) - _pitch(key, b)));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(l10n.songKeyTitle, style: theme.textTheme.titleSmall),
+        ),
+        if (key == null)
+          Text(
+            l10n.songKeyUnknown,
+            style: theme.textTheme.bodySmall
+                ?.copyWith(color: context.palette.muted),
+          )
+        else
+          DropdownButton<int>(
+            key: const ValueKey('key'),
+            value: transpose % 12,
+            isExpanded: true,
+            onChanged: (n) => onTranspose(n! > 6 ? n - 12 : n),
+            items: [
+              for (final n in ways)
+                DropdownMenuItem(
+                  value: n,
+                  child: Text(
+                    n == 0
+                        ? l10n.songKeyOriginal(key)
+                        : transposeKey(key, n),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
+          ),
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppTokens.space8,
+          children: [
+            Text(l10n.songTranspose, style: theme.textTheme.bodySmall),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton.filledTonal(
+                  tooltip: l10n.a11yTransposeDown,
+                  onPressed: transpose <= -maxTranspose
+                      ? null
+                      : () => onTranspose(transpose - 1),
+                  icon: const Icon(LucideIcons.minus, size: 16),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: AppTokens.space8),
+                  child: Text(
+                    signedSteps(transpose),
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+                IconButton.filledTonal(
+                  tooltip: l10n.a11yTransposeUp,
+                  onPressed: transpose >= maxTranspose
+                      ? null
+                      : () => onTranspose(transpose + 1),
+                  icon: const Icon(LucideIcons.plus, size: 16),
+                ),
+              ],
+            ),
+            if (transpose != 0)
+              TextButton(
+                onPressed: () => onTranspose(0),
+                child: Text(l10n.settingsReset),
+              ),
+            if (transpose != 0 && onSave != null)
+              TextButton.icon(
+                onPressed: onSave,
+                icon: const Icon(LucideIcons.gitBranch, size: 16),
+                label: Text(l10n.songKeySave),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  static int _pitch(String key, int up) =>
+      (semitonesBetween('C', key) + up) % 12;
+}
+
+/// Where the capo is. The song sounds the same; the chords are shown as they
+/// are gripped.
+class CapoChoice extends StatelessWidget {
+  const CapoChoice({
+    super.key,
+    required this.capo,
+    required this.sounding,
+    required this.onCapo,
+  });
+
+  final int capo;
+
+  /// The key that is heard; null = not known.
+  final String? sounding;
+  final ValueChanged<int> onCapo;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final easy = capo == 0 && isKey(sounding) ? capoSuggestion(sounding!) : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(l10n.viewCapo, style: theme.textTheme.titleSmall),
+        ),
+        DropdownButton<int>(
+          key: const ValueKey('capo'),
+          value: capo,
+          isExpanded: true,
+          onChanged: (v) => onCapo(v ?? 0),
+          items: [
+            DropdownMenuItem(
+              value: 0,
+              child: Text(l10n.viewCapoNone, overflow: TextOverflow.ellipsis),
+            ),
+            for (var f = 1; f <= 11; f++)
+              DropdownMenuItem(
+                value: f,
+                child: Text(
+                  isKey(sounding)
+                      ? l10n.viewCapoFret(f, transposeKey(sounding!, -f))
+                      : l10n.viewCapoAt(f),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+          ],
+        ),
+        if (easy != null)
+          TextButton.icon(
+            icon: const Icon(LucideIcons.music3, size: 15),
+            label: Text(l10n.capoSuggested(easy.fret, easy.shape)),
+            onPressed: () => onCapo(easy.fret),
+          ),
+      ],
+    );
+  }
+}
+
+/// Asks for a name and keeps [song] moved by [steps] as an own version, which
+/// is then what the song opens with. False when cancelled.
+Future<bool> saveKeyAsVersion(
+  BuildContext context,
+  WidgetRef ref, {
+  required SongVersionView view,
+  required int steps,
+}) async {
+  final l10n = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
+  final repo = ref.read(songRepositoryProvider);
+  final Song song = view.song;
+  final name = await textDialog(
+    context,
+    title: l10n.songKeySave,
+    label: l10n.versionName,
+    initial: isKey(song.songKey)
+        ? l10n.songKeyVersionName(transposeKey(song.songKey!, steps))
+        : signedSteps(steps),
+    hint: l10n.songKeySaveHint,
+  );
+  if (name == null) return false;
+  final id = await repo.createVersionInKey(
+    view.original,
+    from: view.version,
+    steps: steps,
+    name: name,
+  );
+  await repo.setActiveVersion(song.id, id);
+  messenger.showSnackBar(SnackBar(content: Text(l10n.songKeySaved(name))));
+  return true;
+}

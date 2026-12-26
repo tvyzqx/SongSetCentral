@@ -72,7 +72,27 @@ class ServerInfo {
   /// The operator's legal notice and privacy policy, if the server names them.
   final Uri? imprint;
   final Uri? privacy;
+
+  /// Whether the server is [version] or newer. Every published server says its
+  /// number; one without is run from the source and new.
+  bool atLeast(String version) {
+    List<int>? parts(String v) => switch (
+            RegExp(r'^v?(\d+)\.(\d+)\.(\d+)').firstMatch(v.trim())) {
+          final m? => [for (var i = 1; i <= 3; i++) int.parse(m.group(i)!)],
+          _ => null,
+        };
+    final given = serverVersion?.trim() ?? '';
+    final (have, want) = (parts(given), parts(version)!);
+    if (have == null) return true;
+    for (var i = 0; i < 3; i++) {
+      if (have[i] != want[i]) return have[i] > want[i];
+    }
+    return true;
+  }
 }
+
+/// The first version with the account page and with limits for invitations.
+const String accountPageVersion = '0.1.6';
 
 /// A link a server names: only complete web addresses, nothing else is opened.
 Uri? webLink(Object? value) {
@@ -202,6 +222,11 @@ abstract class ServerApi {
   Future<CreatedInvite> createInvite({
     required String organization,
     String? group,
+
+    /// How long it is valid (1 to 90) and for how many people (1 to 1000);
+    /// null = as the server does it, 7 days and any number.
+    int? days,
+    int? maxUses,
   });
 
   /// One page of [collection], ordered by [sort], without a total.

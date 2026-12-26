@@ -28,7 +28,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get songsAdd => 'Song hinzufügen';
 
   @override
-  String get songsSearchHint => 'Titel, Künstler, Text suchen…';
+  String get songsSearchHint => 'Titel, Interpret, Text suchen…';
 
   @override
   String get songsFavoritesOnly => 'Favoriten';
@@ -43,7 +43,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get songsSortTitle => 'Titel';
 
   @override
-  String get songsSortArtist => 'Künstler';
+  String get songsSortArtist => 'Interpret';
 
   @override
   String get songsSortRecent => 'Zuletzt bearbeitet';
@@ -83,7 +83,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fieldTitle => 'Titel';
 
   @override
-  String get fieldArtist => 'Künstler';
+  String get fieldArtist => 'Interpret';
 
   @override
   String get fieldComposer => 'Komponist';
@@ -787,9 +787,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nur Grundakkorde anzeigen (z. B. Am7 wird Am)';
 
   @override
-  String get songCapo => 'Kapo';
-
-  @override
   String get commentsEmpty => 'Noch keine Kommentare.';
 
   @override
@@ -1187,7 +1184,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get stageReminderKey => 'Tonart';
 
   @override
-  String get stageReminderCapo => 'Capo';
+  String get stageReminderCapo => 'Kapo';
 
   @override
   String get stageReminderTempo => 'Tempo';
@@ -2493,7 +2490,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String groupInviteBody(String group) {
-    return 'Wer diesen Link öffnet, tritt $group bei. Er gilt 7 Tage und für mehrere Personen.';
+    return 'Wer diesen Link öffnet, tritt $group bei.';
   }
 
   @override
@@ -3021,7 +3018,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get practiceTime => 'Übezeit';
 
   @override
-  String get songNoPeople => 'Kein Künstler eingetragen';
+  String get songNoPeople => 'Kein Interpret eingetragen';
 
   @override
   String get accountDelete => 'Konto löschen';
@@ -3987,7 +3984,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpViews4 =>
-      'Der Kapo ändert nur die Akkordgriffe, Transponieren Noten und Akkorde.';
+      'Tippe im Song auf „Tonart“ oder „Kapo“. Tonart und Schritte sind dasselbe: Änderst du das eine, folgt das andere. Der Kapo ändert nur die Griffe, der Klang bleibt.';
 
   @override
   String get helpJoin => 'Text und Noten zusammenführen';
@@ -5241,4 +5238,124 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get helpBackup2 =>
       'Auf dem neuen Gerät: „Sicherung zurückspielen“. Du siehst zuerst, was darin ist; Vorhandenes bleibt unverändert.';
+
+  @override
+  String get songKeyTitle => 'Tonart';
+
+  @override
+  String songKeyNow(String key) {
+    return 'Tonart $key';
+  }
+
+  @override
+  String songKeyMoved(String key, String steps, String original) {
+    return 'Tonart $key ($steps, Original $original)';
+  }
+
+  @override
+  String songKeyOriginal(String key) {
+    return '$key (Original)';
+  }
+
+  @override
+  String get songKeyUnknown =>
+      'Der Song nennt keine Tonart. Trage sie unter „Bearbeiten“ ein, dann siehst du sie auch hier.';
+
+  @override
+  String get songKeySave => 'Als Fassung speichern';
+
+  @override
+  String get songKeySaveHint =>
+      'Der Song öffnet dann mit dieser Fassung. Das Original bleibt unverändert.';
+
+  @override
+  String songKeyVersionName(String key) {
+    return 'In $key';
+  }
+
+  @override
+  String songKeySaved(String name) {
+    return 'Gespeichert als „$name“. Der Song öffnet jetzt damit.';
+  }
+
+  @override
+  String capoShapes(String shape) {
+    return 'Griffe wie in $shape';
+  }
+
+  @override
+  String capoSuggested(int fret, String shape) {
+    return 'Vorschlag: Kapo $fret, Griffe wie in $shape';
+  }
+
+  @override
+  String get songsJump => 'Sortieren und springen';
+
+  @override
+  String get songsJumpTo => 'Springen zu';
+
+  @override
+  String songsLetterLine(String letter) {
+    return '$letter, Buchstaben wählen';
+  }
+
+  @override
+  String get songsNoArtist => 'Ohne Interpret';
+
+  @override
+  String get songsSigns => 'Zahlen und Zeichen';
+
+  @override
+  String get helpStart4 =>
+      'Unter Songs öffnet der Knopf A–Z oder ein Tipp auf eine Trennlinie die Buchstaben, die es gibt. Dort wählst du auch, ob nach Titel oder Interpret sortiert wird.';
+
+  @override
+  String get accountInBrowser => 'Konto im Browser verwalten';
+
+  @override
+  String zentraleTooOld(String version) {
+    return 'Diese Zentrale kann das noch nicht. Dafür braucht sie Version $version.';
+  }
+
+  @override
+  String get inviteDays => 'Gültig für';
+
+  @override
+  String inviteDaysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tage',
+      one: '1 Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inviteUses => 'Höchstens so viele Personen';
+
+  @override
+  String get inviteUsesHint => 'Leer lassen für beliebig viele';
+
+  @override
+  String get inviteUsesInvalid => 'Eine Zahl von 1 bis 1000';
+
+  @override
+  String get inviteCreate => 'Einladung erstellen';
+
+  @override
+  String inviteUntil(String date) {
+    return 'Gültig bis $date';
+  }
+
+  @override
+  String inviteForPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'für $count Personen',
+      one: 'für 1 Person',
+    );
+    return '$_temp0';
+  }
 }

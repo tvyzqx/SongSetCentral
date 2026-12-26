@@ -17,6 +17,9 @@ die gemeinsamen Bausteine in `lib/core/widgets/studio.dart`.
 - Pausen und Ansagen stehen in Setlisten auf der ruhigen Fläche (`surfaceAlt`) mit Symbol und ohne Nummer; gezählt werden nur Songs.
 - Meldungen mit Aktion („Rückgängig“) verschwinden von selbst (`persist: false`).
 - Ein Song hat drei Ansichten: „ChordPro“, „Noten“ (klassisch mit Text) und „Kombiniert“. Was gezeigt wird, wählt ein Blatt (`view_sheet.dart`), nicht eine Reihe von Knöpfen: Die Musik bekommt die Seite. Fehlt eine Ebene, steht das in einer Zeile darüber, mit dem Weg, sie zu bekommen.
+- Tonart und Schritte sind dasselbe: Beide stehen immer zusammen und lassen sich beide ändern (`KeyChoice`). Der Kapo (`CapoChoice`) ändert nur die Griffe, nie den Klang. Ein Song öffnet in seiner eigenen Tonart oder mit der zuletzt gewählten Fassung; eine andere Tonart bleibt nur als Fassung. Der Kapo bleibt je Song auf dem Gerät.
+- Nach Titel oder Interpret sortiert, hat die Songliste vor jedem Buchstaben eine Trennlinie. Sie und der Knopf A–Z öffnen die vorhandenen Buchstaben (`song_letter_list.dart`). Ä steht bei A, Zahlen und Zeichen stehen am Ende.
+- Was ein Knopf ist, ist ein Knopf: `ActionChip` meldet sich im Browser als Kontrollkästchen.
 - Stellen, die jemand ansehen soll, sind blau mit Wellenlinie (`notes.js`), die gewählte Note rot. Nie nur die Farbe.
 - Auf der Bühne blättert ein Tipp am linken oder rechten Rand, die Mitte blendet die Bedienung ein und aus. Noten stehen weiß auf schwarz, umschaltbar.
 - Zusagen immer mit Text und Zahl, dahinter die Namen (`RepliesCard`).

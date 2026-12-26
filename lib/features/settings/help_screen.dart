@@ -20,7 +20,7 @@ class HelpScreen extends StatelessWidget {
       (
         LucideIcons.flag,
         l10n.helpStart,
-        [l10n.helpStart1, l10n.helpStart2, l10n.helpStart3],
+        [l10n.helpStart1, l10n.helpStart2, l10n.helpStart4, l10n.helpStart3],
         l10n.songsAdd,
         '/songs/import',
       ),

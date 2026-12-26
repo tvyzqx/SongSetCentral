@@ -256,6 +256,19 @@ void main() {
       expect((await bert.group('Alt')).myRole, 'member');
       expect(
           await (bert.db.select(bert.db.workspaceMembers)).get(), hasLength(2));
+      // For one day and one person.
+      final one = await api.createInvite(
+          organization: org.remoteId!,
+          group: group.remoteId,
+          days: 1,
+          maxUses: 1);
+      expect(one.expires!.difference(DateTime.now()).inHours, inInclusiveRange(22, 25));
+      final once = parseInviteLink(one.url.replaceFirst(
+          RegExp('^http://127.0.0.1:[0-9]+'), z.url))!;
+      final cara = Device();
+      final caraId = await cara.signUp(z, 'Cara', invite: once.token);
+      await (await cara.api(caraId)).redeemInvite(once.token);
+      expect((await guest.invitePreview(once.token)).state, 'used');
       // Members invite nobody.
       await expectLater(
         (await bert.api(bertId))

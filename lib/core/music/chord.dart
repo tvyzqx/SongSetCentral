@@ -120,26 +120,21 @@ class CapoSuggestion {
 }
 
 /// Suggests a capo position so a song in [key] can be played with common open
-/// chord shapes (C, G, D, A, E), picking the lowest workable fret. Returns null
+/// chord shapes (C, G, D, A, E or Am, Em, Dm), picking the lowest workable fret. Returns null
 /// when [key] is unparseable or already an open-shape key (no capo needed).
 CapoSuggestion? capoSuggestion(String key) {
   final k = Chord.tryParse(key);
   if (k == null) return null;
   final keyIdx = Chord._indexOf(k.root);
   if (keyIdx == -1) return null;
-  // Preference order of open-chord shapes by root note index.
-  const shapes = [
-    ('C', 0),
-    ('G', 7),
-    ('D', 2),
-    ('A', 9),
-    ('E', 4),
-  ];
+  final minor = RegExp('^m(?!aj)').hasMatch(k.quality);
+  final shapes = minor
+      ? const {9: 'Am', 4: 'Em', 2: 'Dm'}
+      : const {0: 'C', 7: 'G', 2: 'D', 9: 'A', 4: 'E'};
+  if (shapes.containsKey(keyIdx)) return null;
   for (var fret = 1; fret <= 11; fret++) {
-    final shapeIdx = (((keyIdx - fret) % 12) + 12) % 12;
-    for (final (name, idx) in shapes) {
-      if (shapeIdx == idx) return CapoSuggestion(fret: fret, shape: name);
-    }
+    final shape = shapes[(keyIdx - fret) % 12];
+    if (shape != null) return CapoSuggestion(fret: fret, shape: shape);
   }
   return null;
 }

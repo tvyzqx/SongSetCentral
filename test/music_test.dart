@@ -55,10 +55,13 @@ void main() {
       final bb = capoSuggestion('Bb')!;
       expect(bb.fret, 1);
       expect(bb.shape, 'A');
-      // A needs capo 2 to be played with a G shape.
-      final a = capoSuggestion('A')!;
-      expect(a.fret, 2);
-      expect(a.shape, 'G');
+      final bm = capoSuggestion('Bm')!;
+      expect((bm.fret, bm.shape), (2, 'Am'));
+      // Open shapes already.
+      expect(capoSuggestion('A'), isNull);
+      expect(capoSuggestion('Em'), isNull);
+      // Gm has no open shape, G has.
+      expect(capoSuggestion('Gm')!.shape, 'Em');
     });
 
     test('capoSuggestion returns null for unparseable keys', () {

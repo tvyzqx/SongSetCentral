@@ -4,12 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/sync/server_api.dart';
 import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/legal_links.dart'
+    show webServerUrl;
 import 'package:songsetcentral/features/groups/sync_texts.dart';
 import 'package:songsetcentral/features/songs/data/version_rights.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -57,6 +60,37 @@ Future<String?> textDialog(
   );
   final text = result?.trim() ?? '';
   return text.isEmpty ? null : text;
+}
+
+/// Opens the account page of [server] in the browser: own data as a file,
+/// signing out everywhere, invitations and the log.
+Future<void> openAccountPage(
+    BuildContext context, WidgetRef ref, Server server) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
+  // The web app comes from the same version, and a browser only opens a page
+  // right after the tap.
+  if (webServerUrl case final own?) {
+    await launchUrl(Uri.parse('$own/account'));
+    return;
+  }
+  Uri? page;
+  final ok = await tryOnline(context, () async {
+    page = await ref.read(syncControllerProvider.notifier).online(
+          server.id,
+          (api) async => (await api.info()).atLeast(accountPageVersion)
+              ? Uri.parse('${api.url.replaceFirst(RegExp(r'/+$'), '')}/account')
+              : null,
+          thenSync: false,
+        );
+  });
+  if (!ok) return;
+  if (page == null) {
+    messenger.showSnackBar(SnackBar(
+        content: Text(l10n.zentraleTooOld(accountPageVersion))));
+    return;
+  }
+  await launchUrl(page!, mode: LaunchMode.externalApplication);
 }
 
 Future<void> createOrganizationDialog(
@@ -169,20 +203,107 @@ Future<void> createGroupDialog(
   );
 }
 
+/// How long an invitation is valid and for how many people; null = cancelled.
+Future<({int days, int? maxUses})?> _inviteLimits(BuildContext context) {
+  final uses = TextEditingController();
+  var days = 7;
+  String? wrong;
+  return showDialog<({int days, int? maxUses})>(
+    context: context,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setState) {
+        final l10n = context.l10n;
+        void create() {
+          final text = uses.text.trim();
+          final n = int.tryParse(text);
+          if (text.isNotEmpty && (n == null || n < 1 || n > 1000)) {
+            setState(() => wrong = l10n.inviteUsesInvalid);
+            return;
+          }
+          Navigator.pop(context, (days: days, maxUses: n));
+        }
+
+        return AlertDialog(
+          title: Text(l10n.groupInvite),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.inviteDays),
+                const SizedBox(height: AppTokens.space8),
+                Wrap(
+                  spacing: AppTokens.space8,
+                  runSpacing: AppTokens.space4,
+                  children: [
+                    for (final d in const [1, 7, 30, 90])
+                      ChoiceChip(
+                        label: Text(l10n.inviteDaysCount(d)),
+                        selected: days == d,
+                        onSelected: (_) => setState(() => days = d),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppTokens.space16),
+                TextField(
+                  controller: uses,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: l10n.inviteUses,
+                    helperText: l10n.inviteUsesHint,
+                    helperMaxLines: 3,
+                    errorText: wrong,
+                    errorMaxLines: 3,
+                  ),
+                  onSubmitted: (_) => create(),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l10n.songCancel),
+            ),
+            FilledButton(onPressed: create, child: Text(l10n.inviteCreate)),
+          ],
+        );
+      },
+    ),
+  );
+}
+
 /// Creates an invitation into [group] and shows it as QR code and link.
+/// Servers before [accountPageVersion] do not know limits, so nobody is asked.
 Future<void> inviteDialog(
   BuildContext context,
   WidgetRef ref,
   Organization organization,
   Workspace group,
 ) async {
+  final sync = ref.read(syncControllerProvider.notifier);
+  var limited = false;
+  if (!await tryOnline(context, () async {
+        limited = await sync.online(
+          organization.serverId!,
+          (api) async => (await api.info()).atLeast(accountPageVersion),
+          thenSync: false,
+        );
+      }) ||
+      !context.mounted) {
+    return;
+  }
+  final limits = limited ? await _inviteLimits(context) : null;
+  if (limited && limits == null || !context.mounted) return;
   CreatedInvite? invite;
   final ok = await tryOnline(context, () async {
-    invite = await ref.read(syncControllerProvider.notifier).online(
+    invite = await sync.online(
           organization.serverId!,
           (api) => api.createInvite(
             organization: organization.remoteId!,
             group: group.remoteId,
+            days: limits?.days,
+            maxUses: limits?.maxUses,
           ),
           thenSync: false,
         );
@@ -190,6 +311,7 @@ Future<void> inviteDialog(
   if (!ok || !context.mounted) return;
   final l10n = context.l10n;
   final url = invite!.url;
+  final until = invite!.expires;
   await showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
@@ -201,6 +323,15 @@ Future<void> inviteDialog(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(l10n.groupInviteBody(group.name)),
+              if (until != null)
+                Text(
+                  [
+                    l10n.inviteUntil(MaterialLocalizations.of(context)
+                        .formatMediumDate(until.toLocal())),
+                    if (limits?.maxUses case final n?) l10n.inviteForPeople(n),
+                  ].join(' · '),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
               const SizedBox(height: AppTokens.space16),
               Semantics(
                 image: true,

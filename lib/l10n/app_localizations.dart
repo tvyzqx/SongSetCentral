@@ -1520,12 +1520,6 @@ abstract class AppLocalizations {
   /// **'Show basic chords only (e.g. Am7 becomes Am)'**
   String get songSimplifyChordsHint;
 
-  /// No description provided for @songCapo.
-  ///
-  /// In en, this message translates to:
-  /// **'Capo'**
-  String get songCapo;
-
   /// No description provided for @commentsEmpty.
   ///
   /// In en, this message translates to:
@@ -4523,7 +4517,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupInviteBody.
   ///
   /// In en, this message translates to:
-  /// **'Whoever opens this link joins {group}. It is valid for 7 days and for several people.'**
+  /// **'Whoever opens this link joins {group}.'**
   String groupInviteBody(String group);
 
   /// No description provided for @groupInviteCopied.
@@ -7019,7 +7013,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpViews4.
   ///
   /// In en, this message translates to:
-  /// **'The capo only changes the chord shapes; transposing moves notes and chords.'**
+  /// **'Tap “Key” or “Capo” in a song. Key and steps are the same thing: change one and the other follows. The capo only changes the shapes, the sound stays.'**
   String get helpViews4;
 
   /// No description provided for @helpJoin.
@@ -9073,6 +9067,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On the new device: “Restore a backup”. You first see what is in it; what is there already stays unchanged.'**
   String get helpBackup2;
+
+  /// No description provided for @songKeyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Key'**
+  String get songKeyTitle;
+
+  /// No description provided for @songKeyNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Key {key}'**
+  String songKeyNow(String key);
+
+  /// No description provided for @songKeyMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Key {key} ({steps}, original {original})'**
+  String songKeyMoved(String key, String steps, String original);
+
+  /// No description provided for @songKeyOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'{key} (original)'**
+  String songKeyOriginal(String key);
+
+  /// No description provided for @songKeyUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The song does not name a key. Add it under “Edit” to see it here, too.'**
+  String get songKeyUnknown;
+
+  /// No description provided for @songKeySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as version'**
+  String get songKeySave;
+
+  /// No description provided for @songKeySaveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The song then opens with this version. The original stays as it is.'**
+  String get songKeySaveHint;
+
+  /// No description provided for @songKeyVersionName.
+  ///
+  /// In en, this message translates to:
+  /// **'In {key}'**
+  String songKeyVersionName(String key);
+
+  /// No description provided for @songKeySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as “{name}”. The song now opens with it.'**
+  String songKeySaved(String name);
+
+  /// No description provided for @capoShapes.
+  ///
+  /// In en, this message translates to:
+  /// **'shapes as in {shape}'**
+  String capoShapes(String shape);
+
+  /// No description provided for @capoSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion: capo {fret}, shapes as in {shape}'**
+  String capoSuggested(int fret, String shape);
+
+  /// No description provided for @songsJump.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort and jump'**
+  String get songsJump;
+
+  /// No description provided for @songsJumpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to'**
+  String get songsJumpTo;
+
+  /// No description provided for @songsLetterLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{letter}, choose a letter'**
+  String songsLetterLine(String letter);
+
+  /// No description provided for @songsNoArtist.
+  ///
+  /// In en, this message translates to:
+  /// **'No artist'**
+  String get songsNoArtist;
+
+  /// No description provided for @songsSigns.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers and signs'**
+  String get songsSigns;
+
+  /// No description provided for @helpStart4.
+  ///
+  /// In en, this message translates to:
+  /// **'In Songs, the A–Z button or a tap on a dividing line opens the letters that exist. There you also choose whether to sort by title or artist.'**
+  String get helpStart4;
+
+  /// No description provided for @accountInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage account in the browser'**
+  String get accountInBrowser;
+
+  /// No description provided for @zentraleTooOld.
+  ///
+  /// In en, this message translates to:
+  /// **'This server cannot do that yet. It needs version {version}.'**
+  String zentraleTooOld(String version);
+
+  /// No description provided for @inviteDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid for'**
+  String get inviteDays;
+
+  /// No description provided for @inviteDaysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 day} other{{count} days}}'**
+  String inviteDaysCount(int count);
+
+  /// No description provided for @inviteUses.
+  ///
+  /// In en, this message translates to:
+  /// **'At most this many people'**
+  String get inviteUses;
+
+  /// No description provided for @inviteUsesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty for any number'**
+  String get inviteUsesHint;
+
+  /// No description provided for @inviteUsesInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'A number from 1 to 1000'**
+  String get inviteUsesInvalid;
+
+  /// No description provided for @inviteCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create invitation'**
+  String get inviteCreate;
+
+  /// No description provided for @inviteUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {date}'**
+  String inviteUntil(String date);
+
+  /// No description provided for @inviteForPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{for 1 person} other{for {count} people}}'**
+  String inviteForPeople(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
-import 'package:songsetcentral/core/music/arrangement.dart' show keyOfScore;
-import 'package:songsetcentral/core/music/chord.dart';
+import 'package:songsetcentral/core/music/arrangement.dart'
+    show keyOfScore, transposeKey;
 import 'package:songsetcentral/core/music/musicxml_writer.dart' show ScoreLayer;
 import 'package:songsetcentral/core/music/read_as.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
@@ -13,6 +13,7 @@ import 'package:songsetcentral/features/songs/data/my_voice.dart';
 import 'package:songsetcentral/features/songs/data/reading_profile.dart';
 import 'package:songsetcentral/features/songs/data/song_view.dart';
 import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
+import 'package:songsetcentral/features/songs/widgets/key_capo.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -95,8 +96,10 @@ Future<void> showViewSheet(
   required String songId,
   required SongScore score,
   bool layers = true,
+  String? songKey,
   int? transpose,
   ValueChanged<int>? onTranspose,
+  Future<bool> Function()? onSaveKey,
   VoidCallback? onPrint,
 }) =>
     showModalBottomSheet<void>(
@@ -112,8 +115,10 @@ Future<void> showViewSheet(
         songId: songId,
         score: score,
         layers: layers,
+        songKey: songKey,
         transpose: transpose,
         onTranspose: onTranspose,
+        onSaveKey: onSaveKey,
         onPrint: onPrint,
       ),
     );
@@ -125,8 +130,10 @@ class ViewSheet extends ConsumerStatefulWidget {
     required this.songId,
     required this.score,
     this.layers = true,
+    this.songKey,
     this.transpose,
     this.onTranspose,
+    this.onSaveKey,
     this.onPrint,
   });
 
@@ -135,8 +142,13 @@ class ViewSheet extends ConsumerStatefulWidget {
 
   /// Whether layers can be chosen (not in the plain notes).
   final bool layers;
+  /// The key before [transpose]; null = that of [score].
+  final String? songKey;
   final int? transpose;
   final ValueChanged<int>? onTranspose;
+
+  /// Keeps the key as a version; true = done.
+  final Future<bool> Function()? onSaveKey;
 
   /// Prints what is chosen.
   final VoidCallback? onPrint;
@@ -187,8 +199,8 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
     final shown = ShownScore.watch(ref, widget.songId, score);
     final notifier = ref.read(songViewProvider(widget.songId).notifier);
     final current = ReadingView.of(shown.layers);
-    final key = keyOfScore(score);
-    final sounding = key == null ? null : transposeKeyText(key, _transpose);
+    final key = widget.songKey ?? keyOfScore(score);
+    final sounding = key == null ? null : transposeKey(key, _transpose);
 
     Widget title(String text) => Padding(
           padding: const EdgeInsets.only(
@@ -306,57 +318,29 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
             title(l10n.pitchTitle),
             const PitchChoice(),
             if (widget.onTranspose != null) ...[
-              title(l10n.songTranspose),
-              Row(
-                children: [
-                  IconButton.filledTonal(
-                    tooltip: l10n.a11yTransposeDown,
-                    onPressed: () => _move(-1),
-                    icon: const Icon(LucideIcons.minus, size: 16),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: AppTokens.space12),
-                    child: Text(
-                      [
-                        _transpose > 0 ? '+$_transpose' : '$_transpose',
-                        ?sounding,
-                      ].join(' · '),
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                  ),
-                  IconButton.filledTonal(
-                    tooltip: l10n.a11yTransposeUp,
-                    onPressed: () => _move(1),
-                    icon: const Icon(LucideIcons.plus, size: 16),
-                  ),
-                  if (_transpose != 0)
-                    TextButton(
-                      onPressed: () => _move(-_transpose),
-                      child: Text(l10n.settingsReset),
-                    ),
-                ],
+              const SizedBox(height: AppTokens.space12),
+              KeyChoice(
+                songKey: key,
+                transpose: _transpose,
+                onTranspose: (v) {
+                  setState(() => _transpose = v);
+                  widget.onTranspose!(v);
+                },
+                onSave: widget.onSaveKey == null
+                    ? null
+                    : () async {
+                        if (await widget.onSaveKey!() && context.mounted) {
+                          Navigator.pop(context);
+                        }
+                      },
               ),
             ],
             if (widget.layers && shown.layers.contains(ScoreLayer.chords)) ...[
-              title(l10n.viewCapo),
-              DropdownButton<int>(
-                value: shown.capo,
-                isExpanded: true,
-                onChanged: (v) => notifier.setCapo(v ?? 0),
-                items: [
-                  DropdownMenuItem(value: 0, child: Text(l10n.viewCapoNone)),
-                  for (var f = 1; f <= 9; f++)
-                    DropdownMenuItem(
-                      value: f,
-                      child: Text(
-                        sounding == null
-                            ? l10n.viewCapoAt(f)
-                            : l10n.viewCapoFret(
-                                f, transposeKeyText(sounding, -f)),
-                      ),
-                    ),
-                ],
+              const SizedBox(height: AppTokens.space12),
+              CapoChoice(
+                capo: shown.capo,
+                sounding: sounding,
+                onCapo: notifier.setCapo,
               ),
             ],
             if (widget.onPrint != null)
@@ -394,11 +378,6 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
         ),
       ),
     );
-  }
-
-  void _move(int by) {
-    setState(() => _transpose += by);
-    widget.onTranspose!(_transpose);
   }
 }
 
@@ -442,13 +421,4 @@ class PitchChoice extends ConsumerWidget {
       ],
     );
   }
-}
-
-/// A key moved by semitones, spelled the usual way.
-String transposeKeyText(String key, int semitones) {
-  final chord = Chord.tryParse(key);
-  if (chord == null || semitones % 12 == 0) return key;
-  final flat = chord.transpose(semitones, preferFlats: true);
-  // F# is more usual than Gb, the others are written with flats.
-  return flat.root == 'Gb' ? 'F#${flat.quality}' : '$flat';
 }

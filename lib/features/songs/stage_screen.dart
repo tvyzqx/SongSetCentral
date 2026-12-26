@@ -29,6 +29,7 @@ import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/chordpro_view.dart';
+import 'package:songsetcentral/features/songs/widgets/key_capo.dart';
 import 'package:songsetcentral/features/songs/widgets/notation_view.dart';
 import 'package:songsetcentral/features/songs/widgets/song_pdf_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/stage_pdf.dart';
@@ -501,6 +502,14 @@ class _StageScreenState extends ConsumerState<StageScreen>
     return _readResult!;
   }
 
+  /// Where the person's capo is.
+  int _capo = 0;
+
+  /// The key that is heard here; null = the song does not say.
+  String? _sounding(Song song) => (song.songKey ?? '').isEmpty
+      ? null
+      : transposeKey(song.songKey!, widget.transpose);
+
   SongScore? _movedFrom;
   SongScore? _moved;
 
@@ -515,11 +524,11 @@ class _StageScreenState extends ConsumerState<StageScreen>
     final pitch = shown?.pitch ??
         ref.watch(readingPitchProvider).value ??
         InstrumentPitch.c;
-    final by = widget.transpose + pitch.semitones - (shown?.capo ?? 0);
+    final by = widget.transpose + pitch.semitones - _capo;
     if (by != 0) {
       final key = song.songKey;
       doc = transposeText(doc, by,
-          targetKey: key == null ? null : transposeKeyText(key, by));
+          targetKey: key == null ? null : transposeKey(key, by));
     }
     return doc;
   }
@@ -575,6 +584,8 @@ class _StageScreenState extends ConsumerState<StageScreen>
               }
               _songBpm = song.bpm; // cache for the auto-scroll ticker
               final score = _scoreHere();
+              _capo =
+                  ref.watch(songViewProvider(widget.songId)).value?.capo ?? 0;
               final shown = score == null
                   ? null
                   : ShownScore.watch(ref, widget.songId, score);
@@ -822,9 +833,9 @@ class _StageScreenState extends ConsumerState<StageScreen>
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-              if ((shown?.capo ?? 0) > 0)
+              if (_capo > 0)
                 Text(
-                  context.l10n.viewCapoAt(shown!.capo),
+                  capoText(context.l10n, _capo, _sounding(song)),
                   style: const TextStyle(color: AppColorsStage.chord),
                 ),
               const SizedBox(height: AppTokens.space20),
@@ -891,6 +902,32 @@ class _StageScreenState extends ConsumerState<StageScreen>
     );
   }
 
+  /// Chooses the capo of a song that only has text and chords.
+  Future<void> _openCapo() => showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        isScrollControlled: true,
+        constraints: const BoxConstraints(maxWidth: 640),
+        builder: (context) => Consumer(
+          builder: (context, ref, _) {
+            final song = ref.watch(songVersionViewProvider(_request)).value?.song;
+            return SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                    AppTokens.space16, 0, AppTokens.space16, AppTokens.space16),
+                child: CapoChoice(
+                  capo: ref.watch(songViewProvider(widget.songId)).value?.capo ??
+                      0,
+                  sounding: song == null ? null : _sounding(song),
+                  onCapo:
+                      ref.read(songViewProvider(widget.songId).notifier).setCapo,
+                ),
+              ),
+            );
+          },
+        ),
+      );
+
   /// Pre-song performance helper: a centered card with the sounding key, a
   /// capo suggestion and the tempo, dismissed before the song starts. Uses only
   /// existing song metadata (no schema change), and what the set has before the
@@ -899,14 +936,10 @@ class _StageScreenState extends ConsumerState<StageScreen>
     final l10n = context.l10n;
 
     // Apply the active transpose so the displayed key is what's actually played.
-    String? soundingKey;
-    if (song.songKey != null && song.songKey!.isNotEmpty) {
-      final k = Chord.tryParse(song.songKey!);
-      soundingKey = (k == null || widget.transpose == 0)
-          ? song.songKey
-          : k.transpose(widget.transpose).toString();
-    }
-    final capo = soundingKey == null ? null : capoSuggestion(soundingKey);
+    final soundingKey = _sounding(song);
+    final capo = _capo > 0 || soundingKey == null
+        ? null
+        : capoSuggestion(soundingKey);
 
     if (soundingKey == null && song.bpm == null && widget.before.isEmpty) {
       return const SizedBox.shrink();
@@ -968,6 +1001,13 @@ class _StageScreenState extends ConsumerState<StageScreen>
                       children: [
                         if (soundingKey != null)
                           _reminderChip(l10n.stageReminderKey, soundingKey),
+                        if (_capo > 0)
+                          _reminderChip(
+                            l10n.stageReminderCapo,
+                            isKey(soundingKey)
+                                ? '$_capo · ${transposeKey(soundingKey!, -_capo)}'
+                                : '$_capo',
+                          ),
                         if (capo != null)
                           _reminderChip(
                             l10n.stageReminderCapo,
@@ -1111,6 +1151,13 @@ class _StageScreenState extends ConsumerState<StageScreen>
                     color: AppColorsStage.textStrong),
                 onPressed: () => showViewSheet(context,
                     songId: widget.songId, score: score),
+              ),
+            if (score == null && content == StageContent.sheet)
+              IconButton(
+                tooltip: l10n.viewCapo,
+                icon: const Icon(LucideIcons.music3,
+                    color: AppColorsStage.textStrong),
+                onPressed: _openCapo,
               ),
             if (there.length > 1)
               PopupMenuButton<StageContent>(

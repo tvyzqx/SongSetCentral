@@ -198,20 +198,22 @@ class _SongBookScreenState extends ConsumerState<SongBookScreen> {
       case BookPart.text:
         final pitch =
             ref.read(readingPitchProvider).value ?? InstrumentPitch.c;
-        final by = pitch.semitones - (shown?.capo ?? 0);
+        final capo =
+            ref.read(songViewProvider(e.request.songId)).value?.capo ?? 0;
+        final by = pitch.semitones - capo;
         var doc = ChordProDocument.parse(song.bodyChordPro);
         if (by != 0) {
           doc = transposeText(doc, by,
               targetKey: song.songKey == null
                   ? null
-                  : transposeKeyText(song.songKey!, by));
+                  : transposeKey(song.songKey!, by));
         }
         return BookSong.text(
           song,
           document: doc,
           look: SheetLook(
             chorus: l10n.sectionChorus,
-            note: (shown?.capo ?? 0) == 0 ? '' : l10n.viewCapoAt(shown!.capo),
+            note: capo == 0 ? '' : l10n.viewCapoAt(capo),
           ),
         );
       case BookPart.notes:
@@ -304,6 +306,7 @@ class _SongBookScreenState extends ConsumerState<SongBookScreen> {
     final there = {for (final e in entries) e.key: _there(e)};
     // Looked at here, so that the choices are loaded when the book is made.
     for (final e in entries) {
+      ref.watch(songViewProvider(e.request.songId));
       final score = ref.watch(combinedScoreProvider(e.request)).value;
       if (score != null) {
         _looks[e.key] = ShownScore.watch(ref, e.request.songId, score);

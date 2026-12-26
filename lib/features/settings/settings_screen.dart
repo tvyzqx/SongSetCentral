@@ -33,6 +33,8 @@ import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/full_backup.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/group_dialogs.dart'
+    show openAccountPage;
 import 'package:songsetcentral/features/groups/legal_links.dart';
 import 'package:songsetcentral/features/groups/sync_texts.dart';
 import 'package:songsetcentral/features/groups/my_voice_card.dart';
@@ -385,7 +387,15 @@ class _AccountsCard extends ConsumerWidget {
       padding: EdgeInsets.zero,
       child: Column(
         children: [
-          for (final s in servers)
+          for (final s in servers) ...[
+            ListTile(
+              leading: const Icon(LucideIcons.userCog),
+              title: Text(l10n.accountInBrowser),
+              subtitle: Text(
+                  [s.name, ?s.userEmail].where((t) => t.isNotEmpty).join(' · ')),
+              trailing: const Icon(LucideIcons.externalLink, size: 18),
+              onTap: () => openAccountPage(context, ref, s),
+            ),
             ListTile(
               leading: const Icon(LucideIcons.userX),
               title: Text(l10n.accountDelete),
@@ -394,6 +404,7 @@ class _AccountsCard extends ConsumerWidget {
               trailing: const Icon(LucideIcons.chevronRight, size: 18),
               onTap: () => context.push('/collaborate/account/${s.id}'),
             ),
+          ],
         ],
       ),
     );

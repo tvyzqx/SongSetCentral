@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/widgets/empty_state.dart';
-import 'package:songsetcentral/core/music/chord.dart';
+import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/files/pick_file.dart';
 import 'package:songsetcentral/core/files/share_file.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
@@ -32,6 +32,7 @@ import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/song_actions.dart';
 import 'package:songsetcentral/features/songs/widgets/chord_diagrams_bar.dart';
+import 'package:songsetcentral/features/songs/widgets/key_capo.dart';
 import 'package:songsetcentral/features/songs/widgets/notation_view.dart';
 import 'package:songsetcentral/features/songs/widgets/sectioned_sheet_view.dart';
 import 'package:songsetcentral/features/songs/widgets/song_attachments_tab.dart';
@@ -106,7 +107,19 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
         }
       });
 
-  Widget _tools(Song song, void Function(VoidCallback change) update) =>
+  /// Keeps the key as a version, which the song then opens with.
+  Future<bool> _saveKey() async {
+    final view =
+        ref.read(songVersionViewProvider(songRequest(widget.songId))).value;
+    if (view == null) return false;
+    final done =
+        await saveKeyAsVersion(context, ref, view: view, steps: _transpose);
+    if (done && mounted) setState(() => _transpose = 0);
+    return done;
+  }
+
+  Widget _tools(Song song, void Function(VoidCallback change) update,
+          {required VoidCallback onSaveKey}) =>
       _Toolbar(
         fontScale: _fontScale,
         onFontScale: (v) => update(() => _fontScale = v),
@@ -118,8 +131,9 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
         diagrams: _diagrams,
         songKey: (song.songKey ?? '').isEmpty ? null : song.songKey,
         onViewChanged: (v) => update(() => _view = v),
-        onTranspose: (d) => update(() => _transpose += d),
-        onResetTranspose: () => update(() => _transpose = 0),
+        songId: song.id,
+        onTranspose: (v) => update(() => _transpose = v),
+        onSaveKey: onSaveKey,
         onToggleNashville: () => update(() => _nashville = !_nashville),
         onToggleSimplify: () => update(() => _simplify = !_simplify),
         onToggleDiagrams: () => update(() => _diagrams = !_diagrams),
@@ -160,6 +174,10 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                   _tools(song, (change) {
                     setState(change);
                     setSheet(() {});
+                  }, onSaveKey: () async {
+                    if (await _saveKey() && context.mounted) {
+                      Navigator.pop(context);
+                    }
                   }),
                 ],
               ),
@@ -270,7 +288,12 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                   simplify: _simplify,
                   diagrams: _diagrams,
                   fontScale: _fontScale,
-                  panel: wide && _panel ? _tools(song, setState) : null,
+                  panel: wide && _panel
+                      ? _tools(song, setState, onSaveKey: _saveKey)
+                      : null,
+                  onTools: () => wide
+                      ? setState(() => _panel = true)
+                      : _openTools(song),
                   onMatch: (by) => setState(() => _transpose = by),
                   pitch: ref.watch(readingPitchProvider).value ??
                       InstrumentPitch.c,
@@ -279,6 +302,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                   songId: song.id,
                   transpose: _transpose,
                   onTranspose: (v) => setState(() => _transpose = v),
+                  onSaveKey: _saveKey,
                 ),
                 if (hasScore)
                   NotationView(
@@ -286,6 +310,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                     mode: NotationMode.combined,
                     transpose: _transpose,
                     onTranspose: (v) => setState(() => _transpose = v),
+                    onSaveKey: _saveKey,
                   ),
                 if (hasPdf) SongPdfTab(songId: song.id),
                 SongVersionsTab(songId: song.id),
@@ -349,7 +374,7 @@ class _ToolsButton extends StatelessWidget {
   }
 }
 
-class _SheetTab extends StatelessWidget {
+class _SheetTab extends ConsumerWidget {
   const _SheetTab({
     required this.versionView,
     required this.song,
@@ -360,6 +385,7 @@ class _SheetTab extends StatelessWidget {
     required this.diagrams,
     required this.fontScale,
     required this.panel,
+    required this.onTools,
     required this.onMatch,
     required this.pitch,
   });
@@ -380,18 +406,26 @@ class _SheetTab extends StatelessWidget {
   /// The settings, when they are beside the music.
   final Widget? panel;
 
+  /// Opens the settings: key and capo are changed there.
+  final VoidCallback onTools;
+
   /// Moves the text into the key of the notes.
   final ValueChanged<int> onMatch;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final capo = ref.watch(songViewProvider(song.id)).value?.capo ?? 0;
+    final by = transpose + pitch.semitones - capo;
     final hasKey = song.songKey != null && song.songKey!.isNotEmpty;
     final parsed = ChordProDocument.parse(song.bodyChordPro);
     final base = simplify ? parsed.simplified() : parsed;
     final doc = nashville && hasKey
         ? base.toNashville(song.songKey!)
-        : base.transposed(transpose + pitch.semitones);
+        : by == 0
+            ? base
+            : transposeText(base, by,
+                targetKey: hasKey ? transposeKey(song.songKey!, by) : null);
     final hasContent = doc.sections.any((s) => s.lines.isNotEmpty);
 
     final sheet = Column(
@@ -403,7 +437,13 @@ class _SheetTab extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _MetaHeader(song: song, transpose: transpose),
+              _MetaHeader(
+                song: song,
+                transpose: nashville ? 0 : transpose,
+                // Numbers and words alone do not change with a capo.
+                capo: !showChords || nashville ? null : capo,
+                onTools: onTools,
+              ),
               VersionBanner(view: versionView),
               _Conflicts(view: versionView),
               if (pitch != InstrumentPitch.c)
@@ -478,7 +518,7 @@ class _KeyOfNotes extends ConsumerWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(
-          context.l10n.notesInKey(transposeKeyText(key, shift)),
+          context.l10n.notesInKey(transposeKey(key, shift)),
           style: Theme.of(context)
               .textTheme
               .bodySmall
@@ -529,14 +569,31 @@ class _Conflicts extends ConsumerWidget {
 }
 
 class _MetaHeader extends StatelessWidget {
-  const _MetaHeader({required this.song, required this.transpose});
+  const _MetaHeader({
+    required this.song,
+    required this.transpose,
+    required this.capo,
+    required this.onTools,
+  });
 
   final Song song;
   final int transpose;
 
+  /// Null = it plays no part here.
+  final int? capo;
+  final VoidCallback onTools;
+
+  static final _pill = OutlinedButton.styleFrom(
+    visualDensity: VisualDensity.compact,
+    padding: const EdgeInsets.symmetric(horizontal: AppTokens.space12),
+  );
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final key = (song.songKey ?? '').isEmpty ? null : song.songKey!;
+    final sounding = key == null ? null : transposeKey(key, transpose);
     return Wrap(
           spacing: AppTokens.space8,
           runSpacing: AppTokens.space4,
@@ -548,12 +605,28 @@ class _MetaHeader extends StatelessWidget {
                 style: theme.textTheme.bodyMedium
                     ?.copyWith(color: context.palette.muted),
               ),
-            if (song.songKey != null && song.songKey!.isNotEmpty)
-              InfoPill(
-                label: transpose == 0
-                    ? song.songKey!
-                    : '${song.songKey!} ${transpose > 0 ? '+' : ''}$transpose',
-                icon: LucideIcons.music2,
+            if (sounding != null || transpose != 0)
+              OutlinedButton.icon(
+                style: _pill,
+                icon: const Icon(LucideIcons.music2, size: 15),
+                label: Text(
+                  transpose == 0
+                      ? l10n.songKeyNow(sounding!)
+                      : isKey(key)
+                          ? l10n.songKeyMoved(
+                              sounding!, signedSteps(transpose), key!)
+                          : [?key, signedSteps(transpose)].join(' '),
+                ),
+                onPressed: onTools,
+              ),
+            if (capo != null)
+              OutlinedButton.icon(
+                style: _pill,
+                icon: const Icon(LucideIcons.music3, size: 15),
+                label: Text(capo == 0
+                    ? l10n.viewCapoNone
+                    : capoText(l10n, capo!, sounding)),
+                onPressed: onTools,
               ),
             if (song.bpm != null)
               InfoPill(
@@ -574,7 +647,7 @@ class _MetaHeader extends StatelessWidget {
   }
 }
 
-class _Toolbar extends StatelessWidget {
+class _Toolbar extends ConsumerWidget {
   const _Toolbar({
     required this.fontScale,
     required this.onFontScale,
@@ -586,8 +659,9 @@ class _Toolbar extends StatelessWidget {
     required this.diagrams,
     required this.songKey,
     required this.onViewChanged,
+    required this.songId,
     required this.onTranspose,
-    required this.onResetTranspose,
+    required this.onSaveKey,
     required this.onToggleNashville,
     required this.onToggleSimplify,
     required this.onToggleDiagrams,
@@ -604,13 +678,14 @@ class _Toolbar extends StatelessWidget {
   final String? songKey;
   final ValueChanged<InstrumentView> onViewChanged;
   final ValueChanged<int> onTranspose;
-  final VoidCallback onResetTranspose;
+  final String songId;
+  final VoidCallback onSaveKey;
   final VoidCallback onToggleNashville;
   final VoidCallback onToggleSimplify;
   final VoidCallback onToggleDiagrams;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     String viewLabel(InstrumentView v) => switch (v) {
@@ -622,16 +697,26 @@ class _Toolbar extends StatelessWidget {
           InstrumentView.drums => l10n.instrumentDrums,
         };
 
-    // Capo suggestion follows the sounding key (after any transpose).
-    final parsedKey = songKey == null ? null : Chord.tryParse(songKey!);
-    final soundingKey = parsedKey?.transpose(transpose).toString();
-    final capo = (soundingKey == null || nashville)
-        ? null
-        : capoSuggestion(soundingKey);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // First: what is changed most often while playing.
+        if (showChords && !nashville) ...[
+          KeyChoice(
+            songKey: songKey,
+            transpose: transpose,
+            onTranspose: onTranspose,
+            onSave: onSaveKey,
+          ),
+          const SizedBox(height: AppTokens.space8),
+          CapoChoice(
+            capo: ref.watch(songViewProvider(songId)).value?.capo ?? 0,
+            sounding:
+                songKey == null ? null : transposeKey(songKey!, transpose),
+            onCapo: ref.read(songViewProvider(songId).notifier).setCapo,
+          ),
+          const SizedBox(height: AppTokens.space12),
+        ],
         Text(l10n.instrumentView, style: theme.textTheme.titleSmall),
         const SizedBox(height: AppTokens.space4),
         Wrap(
@@ -670,31 +755,6 @@ class _Toolbar extends StatelessWidget {
             runSpacing: AppTokens.space8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              if (!nashville) ...[
-                Text(l10n.songTranspose,
-                    style: theme.textTheme.bodySmall),
-                IconButton.filledTonal(
-                  tooltip: context.l10n.a11yTransposeDown,
-                  onPressed: () => onTranspose(-1),
-                  icon: const Icon(LucideIcons.minus, size: 16),
-                ),
-                Text(
-                  transpose == 0
-                      ? '0'
-                      : (transpose > 0 ? '+$transpose' : '$transpose'),
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                ),
-                IconButton.filledTonal(
-                  tooltip: context.l10n.a11yTransposeUp,
-                  onPressed: () => onTranspose(1),
-                  icon: const Icon(LucideIcons.plus, size: 16),
-                ),
-                if (transpose != 0)
-                  TextButton(
-                    onPressed: onResetTranspose,
-                    child: Text(l10n.settingsReset),
-                  ),
-              ],
               FilterChip(
                 avatar: const Icon(LucideIcons.hash, size: 15),
                 label: Text(l10n.songNashville),
@@ -717,12 +777,6 @@ class _Toolbar extends StatelessWidget {
                 selected: diagrams,
                 onSelected: (_) => onToggleDiagrams(),
               ),
-              if (capo != null)
-                InfoPill(
-                  label: '${l10n.songCapo} ${capo.fret} · ${capo.shape}',
-                  icon: LucideIcons.music3,
-                  color: theme.colorScheme.tertiary,
-                ),
             ],
           ),
           const SizedBox(height: AppTokens.space8),

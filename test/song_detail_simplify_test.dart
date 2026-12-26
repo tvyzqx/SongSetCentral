@@ -102,8 +102,8 @@ void main() {
     await tapChip(tester, 'Simplify');
     await tester.tap(find.byTooltip('Transpose up'));
     await tester.pump();
-    expect(find.text('A#m'), findsOneWidget);
-    expect(find.text('D#'), findsOneWidget);
+    expect(find.text('Bbm'), findsOneWidget);
+    expect(find.text('Eb'), findsOneWidget);
     await dispose(tester);
   });
 

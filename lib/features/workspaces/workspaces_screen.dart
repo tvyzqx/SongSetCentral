@@ -405,6 +405,10 @@ class _ServerMenu extends ConsumerWidget {
           PopupMenuItem(value: onMoveUp, child: Text(l10n.zentraleMoveUp)),
         if (!signedOut(server)) ...[
           PopupMenuItem(
+            value: () => openAccountPage(context, ref, server),
+            child: Text(l10n.accountInBrowser),
+          ),
+          PopupMenuItem(
             value: () => repo.signOut(server.id),
             child: Text(l10n.zentraleSignOut),
           ),

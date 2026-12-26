@@ -21,6 +21,7 @@ import 'package:songsetcentral/features/songs/widgets/song_card.dart';
 import 'package:songsetcentral/features/songs/widgets/selection_bar.dart';
 import 'package:songsetcentral/features/songs/widgets/song_filter_bar.dart';
 import 'package:songsetcentral/features/songs/widgets/song_grid_card.dart';
+import 'package:songsetcentral/features/songs/widgets/song_letter_list.dart';
 import 'package:songsetcentral/features/songs/widgets/tag_filter_bar.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -83,6 +84,17 @@ class SongsScreen extends ConsumerWidget {
                 const Expanded(child: _SearchField()),
                 const SizedBox(width: AppTokens.space8),
                 IconButton.outlined(
+                  tooltip: l10n.songsJump,
+                  style: IconButton.styleFrom(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppTokens.radiusM),
+                    ),
+                  ),
+                  icon: const Icon(LucideIcons.arrowDownAZ),
+                  onPressed: () => showSongLetters(context),
+                ),
+                const SizedBox(width: AppTokens.space8),
+                IconButton.outlined(
                   tooltip: l10n.filterTitle,
                   isSelected: filtersOpen || filtered,
                   style: IconButton.styleFrom(
@@ -129,32 +141,18 @@ class SongsScreen extends ConsumerWidget {
                 }
                 void open(String id) => context.push('/songs/$id');
                 void fav(String id, bool isFav) => repo.setFavorite(id, !isFav);
-                if (layout == SongLayout.grid && chosen == null) {
-                  return GridView.builder(
-                    padding: const EdgeInsets.all(AppTokens.space12),
-                    gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                      maxCrossAxisExtent: 220,
-                      mainAxisExtent:
-                          MediaQuery.textScalerOf(context).scale(100) + 50,
-                      crossAxisSpacing: AppTokens.space12,
-                      mainAxisSpacing: AppTokens.space12,
-                    ),
-                    itemCount: songs.length,
-                    itemBuilder: (context, i) {
-                      final song = songs[i];
+                final grid = layout == SongLayout.grid && chosen == null;
+                return SongLetterList(
+                  songs: songs,
+                  grid: grid,
+                  row: (context, song) {
+                    if (grid) {
                       return SongGridCard(
                         song: song,
                         onTap: () => open(song.id),
                         onToggleFavorite: () => fav(song.id, song.isFavorite),
                       );
-                    },
-                  );
-                }
-                return ListView.builder(
-                  key: const PageStorageKey('songs'),
-                  itemCount: songs.length,
-                  itemBuilder: (context, i) {
-                    final song = songs[i];
+                    }
                     if (chosen != null) {
                       return CheckboxListTile(
                         value: chosen.contains(song.id),

@@ -39,6 +39,9 @@ import 'package:songsetcentral/features/settings/keys_screen.dart';
 import 'package:songsetcentral/features/songs/follow_screen.dart';
 import 'package:songsetcentral/features/songs/import_screen.dart';
 import 'package:songsetcentral/features/songs/pages_screen.dart';
+import 'package:songsetcentral/features/songs/photo_pages_screen.dart';
+import 'package:songsetcentral/features/songs/song_book_screen.dart';
+import 'package:songsetcentral/features/songs/text_review_screen.dart';
 import 'package:songsetcentral/features/songs/join_screen.dart';
 import 'package:songsetcentral/features/songs/notation_editor_screen.dart';
 import 'package:songsetcentral/features/songs/score_text_screen.dart';
@@ -133,6 +136,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             // Before ":id".
             _page('import', (_) => const ImportScreen()),
             _page('join', (_) => const JoinScreen()),
+            _page('photos', (_) => const PhotoPagesScreen()),
+            _page(
+              'book',
+              (s) => SongBookScreen(
+                setlistId: s.uri.queryParameters['set'],
+                songIds: [
+                  for (final id
+                      in (s.uri.queryParameters['songs'] ?? '').split(','))
+                    if (id.isNotEmpty) id,
+                ],
+              ),
+            ),
             _page('review', (_) => const ReviewScreen()),
             _page(
               ':id',
@@ -158,6 +173,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     attachmentId: s.pathParameters['attachment']!,
                   ),
                 ),
+                _page('chords', (s) => TextReviewScreen(songId: _id(s))),
                 _page('score-text', (s) => ScoreTextScreen(songId: _id(s))),
                 _page('notation-edit',
                     (s) => NotationEditorScreen(songId: _id(s))),

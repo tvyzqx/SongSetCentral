@@ -3210,7 +3210,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importFilesHint =>
-      'MusicXML, Guitar Pro, ChordPro, Text oder PDF – auch mehrere auf einmal';
+      'ChordPro, Text mit Akkorden, OpenSong, OnSong, MusicXML, Guitar Pro, PDF und ZIP';
 
   @override
   String get importQueue => 'Import';
@@ -4811,5 +4811,167 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String trackName(String song, String part, String mode, int percent) {
     return '$song – $part ($mode, $percent %)';
+  }
+
+  @override
+  String get textReviewTitle => 'Akkorde ansehen';
+
+  @override
+  String get textReviewHint =>
+      'Bei diesen Zeilen war nicht sicher, ob es Akkorde oder Wörter sind. Wähle aus, unten siehst du das Ergebnis.';
+
+  @override
+  String textReviewPlaces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unsichere Zeilen',
+      one: '1 unsichere Zeile',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get textReviewChords => 'Akkorde';
+
+  @override
+  String get textReviewText => 'Wörter';
+
+  @override
+  String get textReviewDone => 'Stimmt so';
+
+  @override
+  String get textReviewResult => 'Ergebnis';
+
+  @override
+  String get doubtChordsOrWords => 'Akkord oder Wort?';
+
+  @override
+  String get doubtSomeAreNone => 'Nicht alles in der Zeile ist ein Akkord.';
+
+  @override
+  String get doubtTabs =>
+      'Mit Tabulatoren geschrieben: Bitte prüfen, ob die Akkorde über der richtigen Silbe stehen.';
+
+  @override
+  String get doubtGerman =>
+      'Deutsche Akkordnamen: H wurde zu B, B wurde zu Bb.';
+
+  @override
+  String get doubtSmall => 'Kleine Buchstaben wurden als Moll gelesen.';
+
+  @override
+  String get importZipEmpty => 'Im ZIP ist nichts, was die App lesen kann.';
+
+  @override
+  String get importZipTooLarge => 'Das ZIP ist zu groß.';
+
+  @override
+  String get photoImport => 'Notenblätter fotografieren';
+
+  @override
+  String get photoImportHint => 'Mehrere Seiten werden ein Song mit PDF';
+
+  @override
+  String get photoTitle => 'Seiten aus Fotos';
+
+  @override
+  String get photoAdd => 'Fotos wählen';
+
+  @override
+  String get photoTake => 'Foto aufnehmen';
+
+  @override
+  String get photoName => 'Titel des Songs';
+
+  @override
+  String get photoTurn => 'Drehen';
+
+  @override
+  String get photoCrop => 'Zuschneiden';
+
+  @override
+  String get photoCropHint => 'Ziehe die Ecken an den Rand des Blattes.';
+
+  @override
+  String get photoSave => 'Als Song speichern';
+
+  @override
+  String get photoEmpty =>
+      'Nimm Seiten auf oder wähle Fotos. Danach kannst du sie drehen, zuschneiden und sortieren.';
+
+  @override
+  String get photoBad => 'Dieses Bild lässt sich nicht lesen.';
+
+  @override
+  String get photoOnlyHere => 'Die Fotos bleiben auf dem Gerät.';
+
+  @override
+  String photoCorner(int n) {
+    return 'Ecke $n verschieben';
+  }
+
+  @override
+  String get bookTitle => 'Liederheft';
+
+  @override
+  String get bookMake => 'Liederheft als PDF';
+
+  @override
+  String get bookHint =>
+      'Deckblatt, Inhalt, alle Songs mit Seitenzahlen in einer PDF.';
+
+  @override
+  String get bookName => 'Titel auf dem Deckblatt';
+
+  @override
+  String get bookLine => 'Zweite Zeile';
+
+  @override
+  String get bookContents => 'Inhalt';
+
+  @override
+  String get bookAs => 'Als';
+
+  @override
+  String get bookText => 'Text und Akkorde';
+
+  @override
+  String get bookNotes => 'Noten';
+
+  @override
+  String get bookPdf => 'PDF';
+
+  @override
+  String get bookLeaveOut => 'Weglassen';
+
+  @override
+  String get bookNothing => 'nichts zum Drucken';
+
+  @override
+  String get bookCreate => 'PDF erstellen';
+
+  @override
+  String bookProgress(int done, int all, String song) {
+    return '$done von $all: $song';
+  }
+
+  @override
+  String get bookFailed => 'Das Liederheft ließ sich nicht erstellen.';
+
+  @override
+  String bookMissing(String songs) {
+    return 'Ohne Noten im Heft: $songs';
+  }
+
+  @override
+  String bookSongs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Songs',
+      one: '1 Song',
+    );
+    return '$_temp0';
   }
 }

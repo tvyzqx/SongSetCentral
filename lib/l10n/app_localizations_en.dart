@@ -3186,7 +3186,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importFilesHint =>
-      'MusicXML, Guitar Pro, ChordPro, text or PDF – several at once if you like';
+      'ChordPro, text with chords, OpenSong, OnSong, MusicXML, Guitar Pro, PDF and ZIP';
 
   @override
   String get importQueue => 'Import';
@@ -4780,5 +4780,166 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String trackName(String song, String part, String mode, int percent) {
     return '$song – $part ($mode, $percent %)';
+  }
+
+  @override
+  String get textReviewTitle => 'Look at the chords';
+
+  @override
+  String get textReviewHint =>
+      'For these lines it was not certain whether they are chords or words. Choose, the result is shown below.';
+
+  @override
+  String textReviewPlaces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uncertain lines',
+      one: '1 uncertain line',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get textReviewChords => 'Chords';
+
+  @override
+  String get textReviewText => 'Words';
+
+  @override
+  String get textReviewDone => 'That is right';
+
+  @override
+  String get textReviewResult => 'Result';
+
+  @override
+  String get doubtChordsOrWords => 'Chord or word?';
+
+  @override
+  String get doubtSomeAreNone => 'Not everything in the line is a chord.';
+
+  @override
+  String get doubtTabs =>
+      'Written with tabs: please check that the chords are above the right syllable.';
+
+  @override
+  String get doubtGerman => 'German chord names: H became B, B became Bb.';
+
+  @override
+  String get doubtSmall => 'Small letters were read as minor chords.';
+
+  @override
+  String get importZipEmpty => 'There is nothing in the ZIP the app can read.';
+
+  @override
+  String get importZipTooLarge => 'The ZIP is too large.';
+
+  @override
+  String get photoImport => 'Photograph sheet music';
+
+  @override
+  String get photoImportHint => 'Several pages become one song with a PDF';
+
+  @override
+  String get photoTitle => 'Pages from photos';
+
+  @override
+  String get photoAdd => 'Choose photos';
+
+  @override
+  String get photoTake => 'Take a photo';
+
+  @override
+  String get photoName => 'Title of the song';
+
+  @override
+  String get photoTurn => 'Turn';
+
+  @override
+  String get photoCrop => 'Crop';
+
+  @override
+  String get photoCropHint => 'Drag the corners to the edge of the sheet.';
+
+  @override
+  String get photoSave => 'Save as a song';
+
+  @override
+  String get photoEmpty =>
+      'Take pages or choose photos. Then you can turn, crop and sort them.';
+
+  @override
+  String get photoBad => 'This picture cannot be read.';
+
+  @override
+  String get photoOnlyHere => 'The photos stay on this device.';
+
+  @override
+  String photoCorner(int n) {
+    return 'Move corner $n';
+  }
+
+  @override
+  String get bookTitle => 'Song book';
+
+  @override
+  String get bookMake => 'Song book as PDF';
+
+  @override
+  String get bookHint =>
+      'Cover, contents and all songs with page numbers in one PDF.';
+
+  @override
+  String get bookName => 'Title on the cover';
+
+  @override
+  String get bookLine => 'Second line';
+
+  @override
+  String get bookContents => 'Contents';
+
+  @override
+  String get bookAs => 'As';
+
+  @override
+  String get bookText => 'Text and chords';
+
+  @override
+  String get bookNotes => 'Notes';
+
+  @override
+  String get bookPdf => 'PDF';
+
+  @override
+  String get bookLeaveOut => 'Leave out';
+
+  @override
+  String get bookNothing => 'nothing to print';
+
+  @override
+  String get bookCreate => 'Make the PDF';
+
+  @override
+  String bookProgress(int done, int all, String song) {
+    return '$done of $all: $song';
+  }
+
+  @override
+  String get bookFailed => 'The song book could not be made.';
+
+  @override
+  String bookMissing(String songs) {
+    return 'Without notes in the book: $songs';
+  }
+
+  @override
+  String bookSongs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: '1 song',
+    );
+    return '$_temp0';
   }
 }

@@ -1,0 +1,525 @@
+/// Makes ChordPro of other texts with chords: chords in a line of their own
+/// above the words, OpenSong and OnSong. What is not certain is said, line by
+/// line, and can be decided by the person ([SongText.doubts]); nothing is
+/// guessed in silence.
+library;
+
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:xml/xml.dart';
+
+/// What a line of the source is.
+enum LineKind { chords, text }
+
+/// Why someone should look at a line.
+enum TextDoubt {
+  /// Could be chords or words: "A", "Am Abend".
+  chordsOrWords,
+
+  /// Most of the line are chords, but not all.
+  someAreNone,
+
+  /// Tabs: above which letter the chords stand depends on the program.
+  tabs,
+
+  /// German names: H is B, B is B flat.
+  germanNames,
+
+  /// Small letters read as minor chords.
+  smallLetters,
+}
+
+typedef LineDoubt = ({int line, TextDoubt doubt});
+
+class SongText {
+  const SongText({
+    required this.body,
+    this.doubts = const [],
+    this.kinds = const {},
+    this.changed = false,
+  });
+
+  /// ChordPro.
+  final String body;
+  final List<LineDoubt> doubts;
+
+  /// Lines of the source (from 0) that were read as chords or as words, where
+  /// that can be changed.
+  final Map<int, LineKind> kinds;
+
+  /// Whether [body] is another text than the source.
+  final bool changed;
+}
+
+/// The text in [bytes]: UTF-8, UTF-16 with a mark, else Windows letters, which
+/// older programs write.
+String decodeSongText(Uint8List bytes) {
+  if (bytes.length >= 2) {
+    final big = bytes[0] == 0xfe && bytes[1] == 0xff;
+    if (big || bytes[0] == 0xff && bytes[1] == 0xfe) {
+      return String.fromCharCodes([
+        for (var i = 2; i + 1 < bytes.length; i += 2)
+          big ? bytes[i] << 8 | bytes[i + 1] : bytes[i + 1] << 8 | bytes[i],
+      ]);
+    }
+  }
+  try {
+    final text = utf8.decode(bytes);
+    return text.startsWith('﻿') ? text.substring(1) : text;
+  } on FormatException {
+    const windows = {
+      0x80: 0x20ac, 0x82: 0x201a, 0x84: 0x201e, 0x85: 0x2026, 0x8a: 0x160, //
+      0x8c: 0x152, 0x8e: 0x17d, 0x91: 0x2018, 0x92: 0x2019, 0x93: 0x201c, //
+      0x94: 0x201d, 0x95: 0x2022, 0x96: 0x2013, 0x97: 0x2014, 0x9a: 0x161, //
+      0x9c: 0x153, 0x9e: 0x17e, 0x9f: 0x178, //
+    };
+    return String.fromCharCodes([for (final b in bytes) windows[b] ?? b]);
+  }
+}
+
+final _inline = RegExp(
+    r'\[(?:[A-H][#b♯♭]?(?:m|maj|min|dim|aug|sus|add|M|\+|°|ø)?[0-9]*[^\]\s]{0,8})\]');
+final _directive = RegExp(r'^\s*\{[^}]+\}\s*$', multiLine: true);
+
+/// Whether [text] already is ChordPro: it has directives or chords in
+/// brackets within the words.
+bool isChordPro(String text) =>
+    _directive.hasMatch(text) ||
+    text.split('\n').any((l) {
+      final m = _inline.firstMatch(l);
+      return m != null && l.replaceAll(_inline, '').trim().isNotEmpty;
+    });
+
+/// Reads [source]. [kinds] are the person's decisions for single lines.
+SongText readSongText(String source,
+    {Map<int, LineKind> kinds = const {}, bool onSong = false}) {
+  final text = source.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+  final open = _openSong(text);
+  if (open != null) return open;
+  if (onSong) return _onSong(text, kinds);
+  if (isChordPro(text)) return SongText(body: source);
+  final r = _Reader(kinds).read(text.split('\n'));
+  // A plain text without any chords stays as it is.
+  return r.found || r.kinds.isNotEmpty
+      ? SongText(
+          body: r.body, doubts: r.doubts, kinds: r.kinds, changed: r.found)
+      : SongText(body: source);
+}
+
+// ---- Chords ----
+
+final _chord = RegExp(
+  r'^\(?[A-H](?:#|b|♯|♭|is|es|s(?![a-z]))?'
+  r'(?:maj|min|mi|ma|dim|aug|sus|add|m|M|j|\+|-|°|º|ø|Δ|[0-9]|#|b|\(|\)|,|/(?=[0-9]))*'
+  r'(?:/[A-H](?:#|b|♯|♭)?)?\)?[*,.]?$',
+);
+final _small = RegExp(
+    r'^[a-h](?:#|b|is|es)?(?:m|7|6|9|maj7|sus4?|dim|/[A-Ha-h](?:#|b)?)*$');
+
+/// Signs between chords.
+final _filler =
+    RegExp(r'^(?:\||\|\||\|:|:\||:\|:|/|-|–|—|%|\.|~|\*|[xX×]\d+|\d+[xX×]|\(\d+[xX×]?\)|N\.?C\.?|n\.?c\.?)$');
+
+/// Names of chords that are words, too.
+final _words = RegExp(r'^(?:A|Am|As|Es|E|Dis|Des|Ces|Ges|H|D|C|G|B|F)$');
+
+typedef _Token = ({String text, int at});
+
+List<_Token> _tokens(String line) => [
+      for (final m in RegExp(r'\S+').allMatches(line))
+        (text: m[0]!, at: m.start),
+    ];
+
+class _Reader {
+  _Reader(this._chosen);
+
+  final Map<int, LineKind> _chosen;
+  final doubts = <LineDoubt>[];
+  final kinds = <int, LineKind>{};
+  bool found = false;
+  final _out = <String>[];
+
+  String get body => _out.join('\n');
+
+  LineKind _kind(int i, List<String> lines) {
+    final line = lines[i];
+    final tokens = _tokens(line);
+    if (tokens.isEmpty) return LineKind.text;
+    var chords = 0, small = 0, none = 0;
+    for (final t in tokens) {
+      if (_filler.hasMatch(t.text)) continue;
+      if (_chord.hasMatch(t.text)) {
+        chords++;
+      } else if (_small.hasMatch(t.text)) {
+        small++;
+      } else {
+        none++;
+      }
+    }
+    LineKind decide(LineKind usual, [TextDoubt? why]) {
+      final chosen = _chosen[i];
+      if (why != null) {
+        kinds[i] = chosen ?? usual;
+        if (chosen == null) doubts.add((line: i, doubt: why));
+      }
+      return chosen ?? usual;
+    }
+
+    final all = chords + small;
+    if (all == 0) return LineKind.text;
+    if (none == 0) {
+      // "a" and "e" alone are words, or half a line of small chords.
+      if (chords == 0) {
+        return decide(
+            small > 1 ? LineKind.chords : LineKind.text, TextDoubt.smallLetters);
+      }
+      final single = tokens.length == 1 && _words.hasMatch(tokens.single.text);
+      final above = i + 1 < lines.length && lines[i + 1].trim().isNotEmpty;
+      // One letter at the beginning of the line, words below: nearly always a
+      // chord, but "A" and "Am" are words.
+      if (single && !(above && line.startsWith(' '))) {
+        return decide(LineKind.chords, TextDoubt.chordsOrWords);
+      }
+      return small > 0
+          ? decide(LineKind.chords, TextDoubt.smallLetters)
+          : decide(LineKind.chords);
+    }
+    if (all >= 2 && all > none * 2) {
+      return decide(LineKind.chords, TextDoubt.someAreNone);
+    }
+    // Words with far gaps between single letters.
+    if (all > none && RegExp(r'\S {3,}\S').hasMatch(line)) {
+      return decide(LineKind.text, TextDoubt.chordsOrWords);
+    }
+    return LineKind.text;
+  }
+
+  static final _heading = RegExp(
+    r'^\s*\[?\s*((?:intro|vorspiel|verse?|strophe|pre-?chorus|chorus|refrain|'
+    r'kehrvers|bridge|solo|interlude|zwischenspiel|outro|nachspiel|schluss|'
+    r'coda|instrumental|tag|ending)\s*\d*(?:\s*[x×]\s*\d+)?)\s*\]?\s*:?\s*$',
+    caseSensitive: false,
+  );
+
+  static String? _bracketed(String line) {
+    final m = RegExp(r'^\s*\[([^\]]+)\]\s*$').firstMatch(line);
+    return m != null && !_chord.hasMatch(m[1]!.trim()) ? m[1]!.trim() : null;
+  }
+
+  _Reader read(List<String> lines) {
+    final german = lines.indexed.any((e) =>
+        _heading.firstMatch(e.$2) == null &&
+        _isChords(e.$1, lines) &&
+        _tokens(e.$2).any((t) => RegExp(r'^\(?[Hh](?![a-z]{2})').hasMatch(t.text) ||
+            RegExp('/H').hasMatch(t.text)));
+    var toldGerman = false;
+    doubts.clear();
+    for (var i = 0; i < lines.length; i++) {
+      final line = lines[i].trimRight();
+      final heading = _heading.firstMatch(line)?[1];
+      if (heading != null) {
+        if (_out.isNotEmpty && _out.last.trim().isNotEmpty) _out.add('');
+        _out.add('${heading.trim()}:');
+        if (line.contains('[')) found = true;
+        continue;
+      }
+      if (_bracketed(line) case final other?) {
+        _out.add('{comment: $other}');
+        found = true;
+        continue;
+      }
+      if (_kind(i, lines) == LineKind.text) {
+        // A bracket would be a chord.
+        _out.add(line.replaceAll('[', '(').replaceAll(']', ')'));
+        continue;
+      }
+      found = true;
+      final tabs = line.contains('\t') ||
+          i + 1 < lines.length && lines[i + 1].contains('\t');
+      if (tabs) {
+        doubts.add((line: i, doubt: TextDoubt.tabs));
+        kinds[i] = LineKind.chords;
+      }
+      if (german &&
+          !toldGerman &&
+          _tokens(line).any((t) => RegExp(r'^\(?[HhBb]').hasMatch(t.text))) {
+        toldGerman = true;
+        doubts.add((line: i, doubt: TextDoubt.germanNames));
+        kinds[i] = LineKind.chords;
+      }
+      final chords = _tokens(_flat(line));
+      // The words below; none before a gap, a heading or the next chords.
+      final next = i + 1 < lines.length ? lines[i + 1] : '';
+      final sung = next.trim().isNotEmpty &&
+          _heading.firstMatch(next) == null &&
+          _bracketed(next) == null &&
+          _kindQuiet(i + 1, lines) == LineKind.text;
+      if (!sung) {
+        _out.add([
+          for (final t in chords) _written(t.text, german),
+        ].join(' '));
+        continue;
+      }
+      i++;
+      _out.add(_lay(chords, _flat(next.trimRight()), german));
+    }
+    return this;
+  }
+
+  bool _isChords(int i, List<String> lines) =>
+      _kindQuiet(i, lines) == LineKind.chords;
+
+  LineKind _kindQuiet(int i, List<String> lines) {
+    final d = [...doubts];
+    final k = {...kinds};
+    final kind = _kind(i, lines);
+    doubts
+      ..clear()
+      ..addAll(d);
+    kinds
+      ..clear()
+      ..addAll(k);
+    return kind;
+  }
+
+  /// Tabs as the usual eight columns.
+  static String _flat(String line) {
+    if (!line.contains('\t')) return line;
+    final b = StringBuffer();
+    var at = 0;
+    for (final c in line.split('')) {
+      if (c == '\t') {
+        final n = 8 - at % 8;
+        b.write(' ' * n);
+        at += n;
+      } else {
+        b.write(c);
+        at++;
+      }
+    }
+    return '$b';
+  }
+
+  static String _written(String token, bool german) {
+    if (_filler.hasMatch(token)) return token;
+    final chord = _chord.hasMatch(token) || _small.hasMatch(token);
+    return chord ? '[${chordName(token, german: german)}]' : token;
+  }
+
+  static String _lay(List<_Token> chords, String words, bool german) {
+    final b = StringBuffer();
+    final text = words.replaceAll('[', '(').replaceAll(']', ')');
+    var done = 0;
+    for (final c in chords) {
+      var at = c.at;
+      if (at > text.length) {
+        // Beyond the words: behind them, one after the other.
+        b.write(text.substring(done.clamp(0, text.length)));
+        done = text.length;
+        if (b.isNotEmpty && !'$b'.endsWith(' ')) b.write(' ');
+      } else if (at > done) {
+        b.write(text.substring(done, at));
+        done = at;
+      }
+      b.write(_filler.hasMatch(c.text)
+          ? c.text == '|' || c.text == '-' ? '' : '${c.text} '
+          : _written(c.text, german));
+    }
+    if (done < text.length) b.write(text.substring(done));
+    return '$b'.trimRight();
+  }
+}
+
+/// A chord in the international spelling the app uses. [german]: H is B, and B
+/// is B flat. A small letter is a minor chord.
+String chordName(String token, {bool german = false}) {
+  var t = token.replaceAll('♯', '#').replaceAll('♭', 'b');
+  t = t.replaceAll(RegExp(r'^\(|[*,.]$'), '');
+  if (t.endsWith(')') && !t.contains('(')) t = t.substring(0, t.length - 1);
+  final parts = t.split('/');
+  String root(String p, {required bool bass}) {
+    final m = RegExp(r'^([A-Ha-h])(is|es|s(?![a-z])|#|b)?(.*)$').firstMatch(p);
+    if (m == null) return p;
+    final small = m[1]! == m[1]!.toLowerCase();
+    var name = m[1]!.toUpperCase();
+    var sign = switch (m[2]) { 'is' => '#', 'es' || 's' => 'b', final s => s ?? '' };
+    if (name == 'H') {
+      name = 'B';
+    } else if (name == 'B' && german && sign.isEmpty) {
+      sign = 'b';
+    }
+    final rest = m[3]!;
+    final minor = small && !bass && !rest.startsWith('m') ? 'm' : '';
+    return '$name$sign$minor$rest';
+  }
+
+  return [
+    root(parts.first, bass: false),
+    for (final p in parts.skip(1)) root(p, bass: true),
+  ].join('/');
+}
+
+// ---- OpenSong ----
+
+/// `<song><title/><author/><lyrics>` with lines that say by their first letter
+/// what they are.
+SongText? _openSong(String text) {
+  if (!text.contains('<song') || !text.contains('<lyrics')) return null;
+  final XmlElement root;
+  try {
+    root = XmlDocument.parse(text.trimLeft()).rootElement;
+  } catch (_) {
+    return null;
+  }
+  if (root.name.local != 'song') return null;
+  String field(String name) =>
+      root.getElement(name)?.innerText.trim() ?? '';
+  final out = <String>[
+    for (final (tag, name) in [
+      ('title', 'title'), ('author', 'artist'), ('copyright', 'copyright'),
+      ('key', 'key'), ('tempo', 'tempo'), ('capo', 'capo'), ('ccli', 'ccli'),
+    ])
+      if (field(tag).isNotEmpty && !field(tag).contains('\n'))
+        '{$name: ${field(tag)}}',
+  ];
+  const kinds = {
+    'V': 'Verse', 'C': 'Chorus', 'B': 'Bridge', 'P': 'Pre-Chorus',
+    'T': 'Tag', 'I': 'Intro', 'E': 'Outro', //
+  };
+  List<_Token> chords = const [];
+  // A section with "1" and "2" at the lines has its verses one below the other.
+  final verses = <String, List<String>>{};
+  var label = '';
+  void line(String into, String words) {
+    final laid = chords.isEmpty
+        ? words
+        : _Reader._lay(chords, words, false);
+    into.isEmpty ? out.add(laid) : verses.putIfAbsent(into, () => []).add(laid);
+  }
+
+  void flush() {
+    for (final e in verses.entries) {
+      out
+        ..add('')
+        ..add('$label ${e.key}:')
+        ..addAll(e.value);
+    }
+    verses.clear();
+  }
+
+  var open = <_Token>[];
+  void loose() {
+    // Chords without words below.
+    if (open.isNotEmpty) {
+      out.add([for (final c in open) _Reader._written(c.text, false)].join(' '));
+      open = [];
+    }
+  }
+
+  for (final raw in (root.getElement('lyrics')?.innerText ?? '').split('\n')) {
+    final l = raw.trimRight();
+    if (l.trim().isEmpty) {
+      loose();
+      if (out.isNotEmpty && out.last.isNotEmpty && verses.isEmpty) out.add('');
+      continue;
+    }
+    final head = RegExp(r'^\s*\[([^\]]*)\]\s*$').firstMatch(l);
+    if (head != null) {
+      loose();
+      flush();
+      chords = const [];
+      final code = head[1]!.trim();
+      final m = RegExp(r'^([A-Z])(\d*)$').firstMatch(code);
+      label = m == null || !kinds.containsKey(m[1])
+          ? code
+          : '${kinds[m[1]]} ${m[2]}'.trim();
+      if (out.isNotEmpty && out.last.isNotEmpty) out.add('');
+      if (code.isNotEmpty) {
+        out.add(kinds.containsKey(m?[1]) && !const {'T'}.contains(m![1])
+            ? '$label:'
+            : '{comment: $label}');
+      }
+      continue;
+    }
+    switch (l[0]) {
+      case '.':
+        loose();
+        // The point takes the place of the blank before the words.
+        open = _tokens(' ${l.substring(1)}');
+        open = [for (final t in open) (text: t.text, at: t.at - 1)];
+        chords = open;
+      case ';':
+        out.add('{comment: ${l.substring(1).trim()}}');
+      case '|' || '-' when l.length < 3:
+        continue;
+      default:
+        final verse = RegExp(r'^\d').hasMatch(l) ? l[0] : '';
+        final words = l.substring(1).replaceAll('_', '').replaceAll('|', '');
+        line(verse, words);
+        open = [];
+        if (verse.isEmpty) chords = const [];
+    }
+  }
+  loose();
+  flush();
+  return SongText(body: '${out.join('\n').trimRight()}\n', changed: true);
+}
+
+// ---- OnSong ----
+
+/// The title in the first line, the artist in the second, then `Key: G` and the
+/// like; sections begin with `Verse 1:`; chords in brackets or above the words.
+SongText _onSong(String text, Map<int, LineKind> kinds) {
+  if (_directive.hasMatch(text)) return SongText(body: text);
+  final lines = text.split('\n');
+  final out = <String>[];
+  var i = 0;
+  while (i < lines.length && lines[i].trim().isEmpty) {
+    i++;
+  }
+  const names = {
+    'key': 'key', 'tempo': 'tempo', 'bpm': 'tempo', 'time': 'time',
+    'capo': 'capo', 'copyright': 'copyright', 'ccli': 'ccli', 'artist': 'artist',
+    'author': 'artist', 'title': 'title', 'duration': 'duration',
+    'composer': 'composer', 'tonart': 'key', //
+  };
+  final tag = RegExp(r'^\s*([A-Za-z ]{2,20}):\s*(\S.*)$');
+  bool isTag(String l) =>
+      names.containsKey(tag.firstMatch(l)?[1]?.trim().toLowerCase());
+  var plain = 0;
+  for (; i < lines.length; i++) {
+    final l = lines[i].trim();
+    if (l.isEmpty) break;
+    final m = tag.firstMatch(l);
+    if (m != null && isTag(l)) {
+      out.add('{${names[m[1]!.trim().toLowerCase()]}: ${m[2]!.trim()}}');
+    } else if (_Reader._heading.hasMatch(l) || l.contains('[') || plain == 2) {
+      break;
+    } else {
+      out.add('{${plain == 0 ? 'title' : 'artist'}: $l}');
+      plain++;
+    }
+  }
+  final rest = lines.sublist(i);
+  // Other notes about the song in the first lines are kept as comments.
+  final body = [
+    for (final l in rest)
+      if (isTag(l)) '{comment: ${l.trim()}}' else l,
+  ];
+  if (body.any((l) => _inline.hasMatch(l) && l.replaceAll(_inline, '').trim().isNotEmpty)) {
+    return SongText(
+        body: '${[...out, ...body].join('\n').trimRight()}\n', changed: true);
+  }
+  // The person's decisions count lines of the whole file.
+  final r = _Reader({
+    for (final e in kinds.entries)
+      if (e.key >= i) e.key - i: e.value,
+  }).read(body);
+  return SongText(
+    body: '${[...out, r.body].join('\n').trimRight()}\n',
+    doubts: [for (final d in r.doubts) (line: d.line + i, doubt: d.doubt)],
+    kinds: {for (final e in r.kinds.entries) e.key + i: e.value},
+    changed: true,
+  );
+}

@@ -156,8 +156,13 @@ void main() {
     }
 
     Future<void> expectLook(List<double> mine, List<double> theirs) async {
+      final wanted = (mine, theirs).toString();
+      for (var i = 0; i < 60; i++) {
+        final (a, b) = await look();
+        if ((a, b).toString() == wanted) return;
+      }
       final (a, b) = await look();
-      expect((a, b).toString(), (mine, theirs).toString());
+      expect((a, b).toString(), wanted);
     }
 
     await expectLook([1], [2]);

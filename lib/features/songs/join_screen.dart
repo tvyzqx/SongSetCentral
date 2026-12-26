@@ -7,6 +7,7 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/songs/data/song_importer.dart';
 import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
@@ -236,9 +237,10 @@ class ReviewScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final songs = ref.watch(songsToReviewProvider);
+    final texts = ref.watch(textsToReviewProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.reviewTitle)),
-      body: songs.isEmpty
+      body: songs.isEmpty && texts.isEmpty
           ? EmptyState(
               icon: LucideIcons.checkCircle,
               title: l10n.reviewEmpty,
@@ -246,6 +248,14 @@ class ReviewScreen extends ConsumerWidget {
             )
           : ListView(
               children: [
+                for (final (song, n) in texts)
+                  StudioRow(
+                    icon: LucideIcons.eye,
+                    title: song.title,
+                    subtitle: l10n.textReviewPlaces(n),
+                    chevron: true,
+                    onTap: () => context.push('/songs/${song.id}/chords'),
+                  ),
                 for (final (song, merge) in songs)
                   Builder(builder: (context) {
                     final places = mergePassages(marksOf(merge));

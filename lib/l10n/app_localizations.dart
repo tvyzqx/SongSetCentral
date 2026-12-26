@@ -5771,7 +5771,7 @@ abstract class AppLocalizations {
   /// No description provided for @importFilesHint.
   ///
   /// In en, this message translates to:
-  /// **'MusicXML, Guitar Pro, ChordPro, text or PDF – several at once if you like'**
+  /// **'ChordPro, text with chords, OpenSong, OnSong, MusicXML, Guitar Pro, PDF and ZIP'**
   String get importFilesHint;
 
   /// No description provided for @importQueue.
@@ -8359,6 +8359,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{song} – {part} ({mode}, {percent} %)'**
   String trackName(String song, String part, String mode, int percent);
+
+  /// No description provided for @textReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at the chords'**
+  String get textReviewTitle;
+
+  /// No description provided for @textReviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For these lines it was not certain whether they are chords or words. Choose, the result is shown below.'**
+  String get textReviewHint;
+
+  /// No description provided for @textReviewPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 uncertain line} other{{count} uncertain lines}}'**
+  String textReviewPlaces(int count);
+
+  /// No description provided for @textReviewChords.
+  ///
+  /// In en, this message translates to:
+  /// **'Chords'**
+  String get textReviewChords;
+
+  /// No description provided for @textReviewText.
+  ///
+  /// In en, this message translates to:
+  /// **'Words'**
+  String get textReviewText;
+
+  /// No description provided for @textReviewDone.
+  ///
+  /// In en, this message translates to:
+  /// **'That is right'**
+  String get textReviewDone;
+
+  /// No description provided for @textReviewResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get textReviewResult;
+
+  /// No description provided for @doubtChordsOrWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Chord or word?'**
+  String get doubtChordsOrWords;
+
+  /// No description provided for @doubtSomeAreNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not everything in the line is a chord.'**
+  String get doubtSomeAreNone;
+
+  /// No description provided for @doubtTabs.
+  ///
+  /// In en, this message translates to:
+  /// **'Written with tabs: please check that the chords are above the right syllable.'**
+  String get doubtTabs;
+
+  /// No description provided for @doubtGerman.
+  ///
+  /// In en, this message translates to:
+  /// **'German chord names: H became B, B became Bb.'**
+  String get doubtGerman;
+
+  /// No description provided for @doubtSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small letters were read as minor chords.'**
+  String get doubtSmall;
+
+  /// No description provided for @importZipEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing in the ZIP the app can read.'**
+  String get importZipEmpty;
+
+  /// No description provided for @importZipTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The ZIP is too large.'**
+  String get importZipTooLarge;
+
+  /// No description provided for @photoImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Photograph sheet music'**
+  String get photoImport;
+
+  /// No description provided for @photoImportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Several pages become one song with a PDF'**
+  String get photoImportHint;
+
+  /// No description provided for @photoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages from photos'**
+  String get photoTitle;
+
+  /// No description provided for @photoAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photos'**
+  String get photoAdd;
+
+  /// No description provided for @photoTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get photoTake;
+
+  /// No description provided for @photoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Title of the song'**
+  String get photoName;
+
+  /// No description provided for @photoTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn'**
+  String get photoTurn;
+
+  /// No description provided for @photoCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop'**
+  String get photoCrop;
+
+  /// No description provided for @photoCropHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the corners to the edge of the sheet.'**
+  String get photoCropHint;
+
+  /// No description provided for @photoSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as a song'**
+  String get photoSave;
+
+  /// No description provided for @photoEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Take pages or choose photos. Then you can turn, crop and sort them.'**
+  String get photoEmpty;
+
+  /// No description provided for @photoBad.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture cannot be read.'**
+  String get photoBad;
+
+  /// No description provided for @photoOnlyHere.
+  ///
+  /// In en, this message translates to:
+  /// **'The photos stay on this device.'**
+  String get photoOnlyHere;
+
+  /// No description provided for @photoCorner.
+  ///
+  /// In en, this message translates to:
+  /// **'Move corner {n}'**
+  String photoCorner(int n);
+
+  /// No description provided for @bookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Song book'**
+  String get bookTitle;
+
+  /// No description provided for @bookMake.
+  ///
+  /// In en, this message translates to:
+  /// **'Song book as PDF'**
+  String get bookMake;
+
+  /// No description provided for @bookHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover, contents and all songs with page numbers in one PDF.'**
+  String get bookHint;
+
+  /// No description provided for @bookName.
+  ///
+  /// In en, this message translates to:
+  /// **'Title on the cover'**
+  String get bookName;
+
+  /// No description provided for @bookLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Second line'**
+  String get bookLine;
+
+  /// No description provided for @bookContents.
+  ///
+  /// In en, this message translates to:
+  /// **'Contents'**
+  String get bookContents;
+
+  /// No description provided for @bookAs.
+  ///
+  /// In en, this message translates to:
+  /// **'As'**
+  String get bookAs;
+
+  /// No description provided for @bookText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text and chords'**
+  String get bookText;
+
+  /// No description provided for @bookNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get bookNotes;
+
+  /// No description provided for @bookPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get bookPdf;
+
+  /// No description provided for @bookLeaveOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out'**
+  String get bookLeaveOut;
+
+  /// No description provided for @bookNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'nothing to print'**
+  String get bookNothing;
+
+  /// No description provided for @bookCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Make the PDF'**
+  String get bookCreate;
+
+  /// No description provided for @bookProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {all}: {song}'**
+  String bookProgress(int done, int all, String song);
+
+  /// No description provided for @bookFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The song book could not be made.'**
+  String get bookFailed;
+
+  /// No description provided for @bookMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Without notes in the book: {songs}'**
+  String bookMissing(String songs);
+
+  /// No description provided for @bookSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 song} other{{count} songs}}'**
+  String bookSongs(int count);
 }
 
 class _AppLocalizationsDelegate

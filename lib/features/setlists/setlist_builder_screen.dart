@@ -97,6 +97,11 @@ class SetlistBuilderScreen extends ConsumerWidget {
                     l10n.offlineDownload,
                   ),
                   menuItem(
+                    () => context.push('/songs/book?set=$setlistId'),
+                    LucideIcons.book,
+                    l10n.bookMake,
+                  ),
+                  menuItem(
                     () => _exportRunSheet(context, ref, setlist.name),
                     LucideIcons.fileDown,
                     l10n.setlistExportRunSheet,

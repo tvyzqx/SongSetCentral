@@ -244,7 +244,7 @@ class StageLeader extends Notifier<StageLead?> {
       while (_next != null) {
         final api = _api;
         final body = _next!;
-        if (api == null) return;
+        if (api == null || !ref.mounted && body['active'] == true) return;
         try {
           final full = {...body, 'step': ++_step};
           final id = _record;
@@ -266,16 +266,17 @@ class StageLeader extends Notifier<StageLead?> {
           }
           // Not a leader any more, or signed out.
           _next = null;
-          state = null;
+          if (ref.mounted) state = null;
         }
       }
-      if (state == null) _close();
+      if (!ref.mounted || state == null) _close();
     } finally {
       _sending = false;
     }
   }
 
   void _offline(bool value) {
+    if (!ref.mounted) return;
     final now = state;
     if (now != null && now.offline != value) {
       state = StageLead(group: now.group, offline: value);

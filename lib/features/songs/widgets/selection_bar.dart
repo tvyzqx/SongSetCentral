@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/styles/tokens.dart';
@@ -70,6 +71,8 @@ class SelectionBar extends ConsumerWidget {
                       () => _toSet(context, ref, ids)),
                   action(LucideIcons.target, l10n.practiceListAdd,
                       () => _toPractice(context, ref, ids)),
+                  action(LucideIcons.book, l10n.bookTitle,
+                      () => context.push('/songs/book?songs=${ids.join(',')}')),
                   if (targets.isNotEmpty)
                     action(LucideIcons.users, l10n.shareWithGroup,
                         () => _toGroup(context, ref, ids)),

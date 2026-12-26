@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:songsetcentral/core/files/file_store.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
@@ -13,12 +14,14 @@ import 'package:songsetcentral/l10n/app_localizations.dart';
 
 /// Same harness as the songs-screen test: in-memory drift, mock prefs, app
 /// localizations and reduce-motion.
-Widget harness(AppDatabase db, SharedPreferences prefs, Widget child) =>
+Widget harness(AppDatabase db, SharedPreferences prefs, Widget child,
+        {FileStore? files}) =>
     ProviderScope(
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         sharedPreferencesInstanceProvider.overrideWithValue(prefs),
         sharedPreferencesProvider.overrideWith((ref) async => prefs),
+        if (files != null) fileStoreProvider.overrideWithValue(files),
       ],
       child: MaterialApp(
         supportedLocales: AppLocalizations.supportedLocales,

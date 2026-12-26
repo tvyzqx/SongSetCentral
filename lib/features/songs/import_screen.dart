@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -49,6 +51,8 @@ class ImportScreen extends ConsumerWidget {
               _importFiles),
           way(LucideIcons.clipboard, l10n.importClipboard,
               l10n.importClipboardHint, _importClipboard),
+          way(LucideIcons.camera, l10n.photoImport, l10n.photoImportHint,
+              (context, _) async => context.push('/songs/photos')),
           if (ai.supports(AiCapability.imageImport))
             way(LucideIcons.camera, l10n.importPhoto, l10n.importAiSent,
                 _importPhoto),
@@ -92,10 +96,13 @@ class ImportScreen extends ConsumerWidget {
           .showSnackBar(SnackBar(content: Text(l10n.importClipboardEmpty)));
       return;
     }
-    final id = await ref
-        .read(songRepositoryProvider)
-        .importChordPro(content: text, fallbackTitle: l10n.songUntitled);
-    if (context.mounted) context.pushReplacement('/songs/$id');
+    // Kept as a file, too, for looking at it once more.
+    final id = await ref.read(songImporterProvider).import(
+        '${l10n.songUntitled}.txt', Uint8List.fromList(utf8.encode(text)));
+    if (!context.mounted) return;
+    context.pushReplacement(ref.read(textReviewsProvider).containsKey(id)
+        ? '/songs/$id/chords'
+        : '/songs/$id');
   }
 
   /// One file opens as a song when it is read; with several the queue shows
@@ -135,7 +142,9 @@ class ImportScreen extends ConsumerWidget {
     }
     if (!context.mounted) return;
     queue.clear();
-    context.pushReplacement('/songs/$id');
+    context.pushReplacement(ref.read(textReviewsProvider).containsKey(id)
+        ? '/songs/$id/chords'
+        : '/songs/$id');
   }
 
   Future<void> _importPhoto(BuildContext context, WidgetRef ref) async {
@@ -243,6 +252,7 @@ class _Queue extends ConsumerWidget {
     final done = jobs.where((j) => j.finished).length;
     final failed = jobs.where((j) => j.state == ImportState.failed).length;
     final busy = done < jobs.length;
+    final doubts = ref.watch(textReviewsProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -302,6 +312,8 @@ class _Queue extends ConsumerWidget {
                   color: context.palette.warning),
               ImportState.skipped =>
                 Icon(LucideIcons.skipForward, color: context.palette.muted),
+              ImportState.done when doubts[job.songId] != null =>
+                Icon(LucideIcons.eye, color: context.palette.warning),
               ImportState.done =>
                 Icon(LucideIcons.checkCircle, color: context.palette.success),
               ImportState.failed => Icon(LucideIcons.alertTriangle,
@@ -315,6 +327,8 @@ class _Queue extends ConsumerWidget {
                   ? l10n.duplicateSame(job.existing!.title)
                   : l10n.duplicateTitle(job.existing!.title),
               ImportState.skipped => l10n.duplicateSkipped,
+              ImportState.done when doubts[job.songId] != null =>
+                l10n.textReviewPlaces(doubts[job.songId]!),
               ImportState.done => l10n.importDone,
               ImportState.failed => switch (job.problem!) {
                   ImportProblem.unreadable => l10n.importUnreadable,
@@ -323,12 +337,16 @@ class _Queue extends ConsumerWidget {
                   ImportProblem.guitarPro =>
                     l10n.songImportUnsupportedGuitarPro,
                   ImportProblem.damaged => l10n.songImportFailed,
+                  ImportProblem.zipEmpty => l10n.importZipEmpty,
+                  ImportProblem.zipTooLarge => l10n.importZipTooLarge,
                 },
             },
             chevron: job.songId != null,
             onTap: job.songId == null
                 ? null
-                : () => context.push('/songs/${job.songId}'),
+                : () => context.push(doubts[job.songId] == null
+                    ? '/songs/${job.songId}'
+                    : '/songs/${job.songId}/chords'),
           ),
           if (job.state == ImportState.asking)
             Padding(

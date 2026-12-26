@@ -134,14 +134,9 @@ Future<Uint8List> buildSongPdf(
   await t.prepare([song.title], bold: true);
   await t.prepare([
     song.artist ?? '',
-    for (final s in doc.sections)
-      for (final l in s.lines)
-        if (!PdfTexts.written(_words(l)))
-          for (final x in l.segments) x.text,
+    ...songTexts(doc),
   ]);
-  await t.prepare([
-    for (final s in doc.sections) (_sectionLabel(s, look) ?? '').toUpperCase(),
-  ], bold: true);
+  await t.prepare(songLabels(doc, look), bold: true);
   final mono = pw.Font.courier();
   final monoBold = pw.Font.courierBold();
   final pdf = pw.Document();
@@ -184,7 +179,36 @@ Future<Uint8List> buildSongPdf(
     // Too tall for two columns on one page → fall through to single column.
   }
 
-  final widgets = <pw.Widget>[...titleWidgets];
+  final widgets = songWidgets(song, doc, t, look);
+
+  pdf.addPage(pw.MultiPage(
+    pageFormat: PdfPageFormat.a4,
+    margin: const pw.EdgeInsets.all(36),
+    build: (context) => widgets,
+  ));
+  return pdf.save();
+}
+
+/// The words of a sheet that the fonts of a PDF may not have.
+List<String> songTexts(ChordProDocument doc) => [
+      for (final s in doc.sections)
+        for (final l in s.lines)
+          if (!PdfTexts.written(_words(l)))
+            for (final x in l.segments) x.text,
+    ];
+
+/// The names of its parts, as they are printed.
+List<String> songLabels(ChordProDocument doc, SheetLook look) => [
+      for (final s in doc.sections)
+        (_sectionLabel(s, look) ?? '').toUpperCase(),
+    ];
+
+/// A song in one column, line by line, so that it can go over several pages.
+List<pw.Widget> songWidgets(
+    Song song, ChordProDocument doc, PdfTexts t, SheetLook look) {
+  final mono = pw.Font.courier();
+  final monoBold = pw.Font.courierBold();
+  final widgets = <pw.Widget>[..._titleWidgets(song, mono, t, look)];
   for (final section in doc.sections) {
     final label = _sectionLabel(section, look);
     if (label != null) widgets.add(_sectionHeader(label, t));
@@ -197,13 +221,7 @@ Future<Uint8List> buildSongPdf(
     }
     widgets.add(pw.SizedBox(height: 6));
   }
-
-  pdf.addPage(pw.MultiPage(
-    pageFormat: PdfPageFormat.a4,
-    margin: const pw.EdgeInsets.all(36),
-    build: (context) => widgets,
-  ));
-  return pdf.save();
+  return widgets;
 }
 
 List<pw.Widget> _titleWidgets(

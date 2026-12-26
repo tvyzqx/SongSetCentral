@@ -289,6 +289,11 @@ extension _CalendarSync on SyncEngine {
   /// The screens read it from the server's row.
   Future<bool> _hasGroupWork() async {
     if (_groupWork case final known?) return known;
+    final server = await (_db.select(_db.servers)
+          ..where((t) => t.id.equals(serverId)))
+        .getSingleOrNull();
+    // Servers only get newer.
+    if (server?.features == groupWorkFeature) return _groupWork = true;
     var has = true;
     try {
       await _api.list('posts', perPage: 1);

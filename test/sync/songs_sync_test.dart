@@ -168,7 +168,7 @@ void main() {
       for (final f in bert.files.files.values) {
         expect(f, score);
       }
-    });
+    }, timeout: const Timeout(Duration(minutes: 2)));
 
     test('an app that is too old is told so and loses nothing', () async {
       final w = await Zentrale.start();

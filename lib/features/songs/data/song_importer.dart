@@ -3,12 +3,16 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
+import 'package:archive/archive.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:songsetcentral/core/files/file_store.dart';
 import 'package:songsetcentral/core/files/pick_file.dart';
 import 'package:songsetcentral/core/logging/app_logger.dart';
 import 'package:songsetcentral/core/music/musicxml.dart';
+import 'package:songsetcentral/core/music/mxl.dart' show isZip;
+import 'package:songsetcentral/core/music/text_import.dart';
+import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/score_import.dart';
 import 'package:songsetcentral/features/songs/data/song_io.dart';
@@ -18,7 +22,7 @@ import 'package:songsetcentral/features/songs/data/version_providers.dart';
 
 /// Extensions of texts with chords.
 const List<String> kTextImportExtensions = [
-  'cho', 'chopro', 'chordpro', 'crd', 'pro', 'txt', //
+  'cho', 'chopro', 'chordpro', 'crd', 'pro', 'txt', 'onsong', //
 ];
 
 /// Everything that becomes a song without help.
@@ -26,7 +30,12 @@ const List<String> kSongImportExtensions = [
   ...kScoreImportExtensions,
   ...kTextImportExtensions,
   'pdf',
+  'zip',
 ];
+
+/// The most a ZIP file may hold.
+const int maxZipFiles = 3000;
+const int maxZipBytes = 600 * 1024 * 1024;
 
 /// Why a file did not become a song.
 enum ImportProblem {
@@ -42,6 +51,10 @@ enum ImportProblem {
 
   /// The right kind, but damaged or something else in it.
   damaged,
+
+  /// A ZIP file without anything to read, or with too much.
+  zipEmpty,
+  zipTooLarge,
 }
 
 class ImportException implements Exception {
@@ -56,7 +69,10 @@ class ImportException implements Exception {
 /// Makes a song of a file: notes from MusicXML and Guitar Pro, text with
 /// chords from ChordPro, and a song with the pages attached from a PDF.
 class SongImporter {
-  SongImporter(this._songs, this._files);
+  SongImporter(this._songs, this._files, {this.onDoubts});
+
+  /// Told about songs whose text someone should look at.
+  final void Function(String songId, int places)? onDoubts;
 
   final SongRepository _songs;
   final FileStore _files;
@@ -66,9 +82,13 @@ class SongImporter {
       String name, Uint8List bytes) async {
     final file = PickedFile(name: name, bytes: bytes);
     final ext = file.extension;
-    if (!kSongImportExtensions.contains(ext) || bytes.isEmpty) return null;
-    if (kTextImportExtensions.contains(ext)) {
-      final body = utf8.decode(bytes, allowMalformed: true);
+    if (!kSongImportExtensions.contains(ext) && !_isText(file) ||
+        bytes.isEmpty) {
+      return null;
+    }
+    if (ext == 'zip') return null;
+    if (_isText(file)) {
+      final body = _read(file).body;
       return _songs.duplicateOf(
         title: parseChordProMeta(body, fallbackTitle: file.stem).title,
         notes: false,
@@ -92,19 +112,21 @@ class SongImporter {
   Future<void> replace(Song song, String name, Uint8List bytes,
       {required String before}) async {
     final file = PickedFile(name: name, bytes: bytes);
-    if (kTextImportExtensions.contains(file.extension)) {
+    if (_isText(file)) {
+      final text = _read(file);
       if (song.bodyChordPro.trim().isNotEmpty) {
         await _songs.createVersion(
             songId: song.id, name: before, bodyChordPro: song.bodyChordPro);
       }
       await _songs.updateSong(
         song.id,
-        SongsCompanion(
-            bodyChordPro:
-                Value(utf8.decode(bytes, allowMalformed: true))),
+        SongsCompanion(bodyChordPro: Value(text.body)),
       );
       await _songs.addFile(song.id,
           kind: 'chordpro', title: name, bytes: bytes);
+      if (text.doubts.isNotEmpty) {
+        onDoubts?.call(song.id, text.doubts.length);
+      }
       return;
     }
     if (file.extension == 'pdf') {
@@ -126,22 +148,39 @@ class SongImporter {
   Future<String> import(String name, Uint8List bytes) async {
     final file = PickedFile(name: name, bytes: bytes);
     final ext = file.extension;
-    if (!kSongImportExtensions.contains(ext)) {
+    final text = _isText(file);
+    if (!kSongImportExtensions.contains(ext) && !text) {
       throw const ImportException(ImportProblem.unknownType);
     }
     if (bytes.isEmpty) throw const ImportException(ImportProblem.empty);
     if (ext == 'pdf') return _pdf(file);
-    if (kTextImportExtensions.contains(ext)) return _text(file);
+    if (text) return _text(file);
     return _score(file);
   }
+
+  /// Texts with chords; OpenSong files have no extension, or that of notes.
+  static bool _isText(PickedFile file) {
+    if (kTextImportExtensions.contains(file.extension)) return true;
+    if (file.extension != 'xml' && file.name.contains('.')) return false;
+    final head = latin1.decode(file.bytes.take(4096).toList());
+    return head.contains('<song') &&
+        !head.contains('<score-') &&
+        latin1.decode(file.bytes).contains('<lyrics');
+  }
+
+  static SongText _read(PickedFile file) => readSongText(
+      decodeSongText(file.bytes),
+      onSong: file.extension == 'onsong');
 
   Future<String> _text(PickedFile file) async {
     // No text has these; without the check a renamed picture would be a song
     // full of signs.
-    if (file.bytes.contains(0)) {
+    final decoded = decodeSongText(file.bytes);
+    if (decoded.contains('\u0000')) {
       throw const ImportException(ImportProblem.damaged);
     }
-    final content = utf8.decode(file.bytes, allowMalformed: true);
+    final read = _read(file);
+    final content = read.body;
     if (content.trim().isEmpty) {
       throw const ImportException(ImportProblem.empty);
     }
@@ -150,6 +189,7 @@ class SongImporter {
     // The file as it was, also after the text was edited or joined with notes.
     await _songs.addFile(id,
         kind: 'chordpro', title: file.name, bytes: file.bytes);
+    if (read.doubts.isNotEmpty) onDoubts?.call(id, read.doubts.length);
     return id;
   }
 
@@ -197,7 +237,85 @@ class SongImporter {
 }
 
 final songImporterProvider = Provider<SongImporter>((ref) => SongImporter(
-    ref.watch(songRepositoryProvider), ref.watch(fileStoreProvider)));
+      ref.watch(songRepositoryProvider),
+      ref.watch(fileStoreProvider),
+      onDoubts: (id, n) =>
+          ref.read(textReviewsProvider.notifier).set(id, n),
+    ));
+
+/// Songs whose text someone should look at, with the number of places.
+class TextReviews extends Notifier<Map<String, int>> {
+  static const _key = 'text_reviews';
+
+  @override
+  Map<String, int> build() {
+    final json = ref.watch(sharedPreferencesProvider).value?.getString(_key);
+    if (json == null) return const {};
+    try {
+      return (jsonDecode(json) as Map).cast<String, int>();
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  /// 0 = looked at.
+  Future<void> set(String songId, int places) async {
+    // Loaded first: that builds this anew from what is stored.
+    final prefs = await ref.read(sharedPreferencesProvider.future);
+    final next = {...state}..remove(songId);
+    if (places > 0) next[songId] = places;
+    await prefs.setString(_key, jsonEncode(next));
+    state = next;
+  }
+}
+
+final textReviewsProvider =
+    NotifierProvider<TextReviews, Map<String, int>>(TextReviews.new);
+
+/// The songs of [textReviewsProvider] that are still there.
+final textsToReviewProvider = Provider<List<(Song, int)>>((ref) {
+  final open = ref.watch(textReviewsProvider);
+  if (open.isEmpty) return const [];
+  return [
+    for (final s in ref.watch(songsStreamProvider).value ?? const <Song>[])
+      if (open[s.id] case final n?) (s, n),
+  ];
+});
+
+/// The files in a ZIP file that can become songs. Hidden files and folders of
+/// the system are left out.
+List<ChosenFile> filesInZip(Uint8List bytes) {
+  final Archive archive;
+  try {
+    archive = ZipDecoder().decodeBytes(bytes);
+  } catch (_) {
+    throw const ImportException(ImportProblem.damaged);
+  }
+  final files = [
+    for (final f in archive.files)
+      if (f.isFile &&
+          f.size > 0 &&
+          !f.name.split('/').any((p) => p.startsWith('.') || p == '__MACOSX'))
+        f,
+  ];
+  if (files.length > maxZipFiles ||
+      files.fold<int>(0, (n, f) => n + f.size) > maxZipBytes) {
+    throw const ImportException(ImportProblem.zipTooLarge);
+  }
+  final out = [
+    for (final f in files)
+      if (f.name.split('/').last case final name
+          when name.contains('.')
+              ? kSongImportExtensions
+                      .contains(name.split('.').last.toLowerCase()) &&
+                  !name.toLowerCase().endsWith('.zip')
+              // OpenSong; whether it is one shows when it is read.
+              : true)
+        ChosenFile(name: name, read: () async => Uint8List.fromList(f.content)),
+  ];
+  if (out.isEmpty) throw const ImportException(ImportProblem.zipEmpty);
+  return out;
+}
 
 enum ImportState { waiting, running, asking, done, skipped, failed }
 
@@ -316,6 +434,14 @@ class ImportQueue extends Notifier<List<ImportJob>> {
           state: ImportState.failed, problem: ImportProblem.unreadable);
     }
     return _guard(file.name, () async {
+      if (isZip(bytes) && file.name.toLowerCase().endsWith('.zip')) {
+        // Its files join the queue.
+        for (final f in filesInZip(bytes)) {
+          _waiting.add((state.length, f));
+          state = [...state, ImportJob(f.name)];
+        }
+        return ImportJob(file.name, state: ImportState.done);
+      }
       final importer = ref.read(songImporterProvider);
       final there = await importer.duplicate(file.name, bytes);
       if (there != null) {

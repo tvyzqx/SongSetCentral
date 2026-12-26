@@ -9,6 +9,7 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/songs/data/song_importer.dart';
 import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/song_actions.dart';
@@ -206,7 +207,8 @@ class _ReviewBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final n = ref.watch(songsToReviewProvider).length;
+    final n = ref.watch(songsToReviewProvider).length +
+        ref.watch(textsToReviewProvider).length;
     if (n == 0) return const SizedBox.shrink();
     return StudioRow(
       icon: LucideIcons.eye,

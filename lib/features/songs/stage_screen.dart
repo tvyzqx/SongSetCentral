@@ -685,7 +685,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
   /// Whom one follows, and the way back after turning pages oneself.
   Widget _followBar(StageFollow follow) {
     final l10n = context.l10n;
-    if (follow.following && !follow.ended && !_controlsVisible) {
+    if ((follow.following || follow.ended) && !_controlsVisible) {
       return const SizedBox.shrink();
     }
     return Positioned(

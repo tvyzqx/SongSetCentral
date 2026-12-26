@@ -175,8 +175,10 @@ class _LinkCardState extends ConsumerState<_LinkCard> {
             Text(l10n.calendarLinkOnce),
             const SizedBox(height: AppTokens.space8),
             SelectableText(url),
+            const SizedBox(height: AppTokens.space8),
             Wrap(
               spacing: AppTokens.space8,
+              runSpacing: AppTokens.space8,
               children: [
                 FilledButton.icon(
                   onPressed: () async {

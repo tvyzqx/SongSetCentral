@@ -5149,4 +5149,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get keyNamePrevTrack => 'Previous track';
+
+  @override
+  String get helpGroup => 'Working together in a group';
+
+  @override
+  String get helpGroup1 =>
+      'Board: leaders write announcements, everyone taps “Read”.';
+
+  @override
+  String get helpGroup2 =>
+      'Share recordings and links with the group under “Files” of a song. Once loaded, they play offline, too.';
+
+  @override
+  String get helpGroup3 =>
+      'Marks for everyone: in the notes or the PDF tap “Layers” at the bottom → “Draw for …”. Nobody else sees your own marks.';
+
+  @override
+  String get helpGroup4 =>
+      'Lineup: on the date or in the set. Timetable: in the rehearsal, with times and “Now”.';
+
+  @override
+  String get helpGroup5 =>
+      'Dates in your calendar: Groups → Dates → “Subscribe to calendar”. The address is secret and can be blocked.';
+
+  @override
+  String get helpPlay => 'Practising with the notes';
+
+  @override
+  String get helpPlay1 =>
+      'The triangle above the notes plays them and the bar follows. Next to it you set the tempo, count-in and loop.';
+
+  @override
+  String get helpPlay2 => 'For a loop tap the first and the last bar.';
+
+  @override
+  String get helpPlay3 =>
+      'Practice track: in the menu beside it. Your part loud and the others soft or the other way round, as a file to share.';
+
+  @override
+  String get helpPlay4 =>
+      'Do you play the clarinet or trumpet? Under “View” choose the pitch of your instrument.';
+
+  @override
+  String get helpStage4 =>
+      'Turning pages together: stage → menu → “Lead …”. Those who follow can turn pages themselves and join again at any time.';
+
+  @override
+  String get helpStage5 =>
+      'Assign pedals and keys under Settings → “Foot pedal and keys”.';
+
+  @override
+  String get helpBackup => 'Backing up and moving';
+
+  @override
+  String get helpBackup1 =>
+      'Settings → Backup → “Back up everything” writes everything to one file. Keep it somewhere else than on this device.';
+
+  @override
+  String get helpBackup2 =>
+      'On the new device: “Restore a backup”. You first see what is in it; what is there already stays unchanged.';
 }

@@ -5180,4 +5180,65 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get keyNamePrevTrack => 'Voriger Titel';
+
+  @override
+  String get helpGroup => 'In der Gruppe zusammenarbeiten';
+
+  @override
+  String get helpGroup1 =>
+      'Pinnwand: Die Leitung schreibt Ansagen, alle tippen auf „Gelesen“.';
+
+  @override
+  String get helpGroup2 =>
+      'Aufnahmen und Links teilst du im Song unter „Dateien“ mit der Gruppe. Einmal geladen, spielen sie auch ohne Netz.';
+
+  @override
+  String get helpGroup3 =>
+      'Striche für alle: In den Noten oder im PDF unten auf „Ebenen“ → „Für … zeichnen“. Deine eigenen Striche sieht niemand sonst.';
+
+  @override
+  String get helpGroup4 =>
+      'Besetzung: beim Termin oder in der Setliste. Probenplan: in der Probe, mit Zeiten und „Jetzt dran“.';
+
+  @override
+  String get helpGroup5 =>
+      'Termine in deinem Kalender: Gruppen → Termine → „Im Kalender abonnieren“. Die Adresse ist geheim und lässt sich sperren.';
+
+  @override
+  String get helpPlay => 'Mit den Noten üben';
+
+  @override
+  String get helpPlay1 =>
+      'Das Dreieck über den Noten spielt sie ab, der Takt läuft mit. Daneben stellst du Tempo, Vorzähler und Schleife ein.';
+
+  @override
+  String get helpPlay2 =>
+      'Für eine Schleife tippst du auf den ersten und den letzten Takt.';
+
+  @override
+  String get helpPlay3 =>
+      'Übespur: im Menü daneben. Deine Stimme laut und die anderen leise oder umgekehrt, als Datei zum Teilen.';
+
+  @override
+  String get helpPlay4 =>
+      'Spielst du Klarinette oder Trompete? Wähle unter „Ansicht“, in welcher Stimmung dein Instrument steht.';
+
+  @override
+  String get helpStage4 =>
+      'Gemeinsam blättern: Bühne → Menü → „Für … führen“. Wer folgt, kann jederzeit selbst blättern und wieder einsteigen.';
+
+  @override
+  String get helpStage5 =>
+      'Pedale und Tasten belegst du unter Einstellungen → „Fußpedal und Tasten“.';
+
+  @override
+  String get helpBackup => 'Sichern und umziehen';
+
+  @override
+  String get helpBackup1 =>
+      'Einstellungen → Sicherung → „Alles sichern“ schreibt alles in eine Datei. Lege sie außerhalb des Geräts ab.';
+
+  @override
+  String get helpBackup2 =>
+      'Auf dem neuen Gerät: „Sicherung zurückspielen“. Du siehst zuerst, was darin ist; Vorhandenes bleibt unverändert.';
 }

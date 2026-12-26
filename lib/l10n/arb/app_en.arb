@@ -1761,5 +1761,21 @@
   "keyNameQuieter": "Volume down",
   "keyNamePlay": "Play key",
   "keyNameNextTrack": "Next track",
-  "keyNamePrevTrack": "Previous track"
+  "keyNamePrevTrack": "Previous track",
+  "helpGroup": "Working together in a group",
+  "helpGroup1": "Board: leaders write announcements, everyone taps “Read”.",
+  "helpGroup2": "Share recordings and links with the group under “Files” of a song. Once loaded, they play offline, too.",
+  "helpGroup3": "Marks for everyone: in the notes or the PDF tap “Layers” at the bottom → “Draw for …”. Nobody else sees your own marks.",
+  "helpGroup4": "Lineup: on the date or in the set. Timetable: in the rehearsal, with times and “Now”.",
+  "helpGroup5": "Dates in your calendar: Groups → Dates → “Subscribe to calendar”. The address is secret and can be blocked.",
+  "helpPlay": "Practising with the notes",
+  "helpPlay1": "The triangle above the notes plays them and the bar follows. Next to it you set the tempo, count-in and loop.",
+  "helpPlay2": "For a loop tap the first and the last bar.",
+  "helpPlay3": "Practice track: in the menu beside it. Your part loud and the others soft or the other way round, as a file to share.",
+  "helpPlay4": "Do you play the clarinet or trumpet? Under “View” choose the pitch of your instrument.",
+  "helpStage4": "Turning pages together: stage → menu → “Lead …”. Those who follow can turn pages themselves and join again at any time.",
+  "helpStage5": "Assign pedals and keys under Settings → “Foot pedal and keys”.",
+  "helpBackup": "Backing up and moving",
+  "helpBackup1": "Settings → Backup → “Back up everything” writes everything to one file. Keep it somewhere else than on this device.",
+  "helpBackup2": "On the new device: “Restore a backup”. You first see what is in it; what is there already stays unchanged."
 }

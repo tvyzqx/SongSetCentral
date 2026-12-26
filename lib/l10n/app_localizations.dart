@@ -8977,6 +8977,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Previous track'**
   String get keyNamePrevTrack;
+
+  /// No description provided for @helpGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Working together in a group'**
+  String get helpGroup;
+
+  /// No description provided for @helpGroup1.
+  ///
+  /// In en, this message translates to:
+  /// **'Board: leaders write announcements, everyone taps “Read”.'**
+  String get helpGroup1;
+
+  /// No description provided for @helpGroup2.
+  ///
+  /// In en, this message translates to:
+  /// **'Share recordings and links with the group under “Files” of a song. Once loaded, they play offline, too.'**
+  String get helpGroup2;
+
+  /// No description provided for @helpGroup3.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks for everyone: in the notes or the PDF tap “Layers” at the bottom → “Draw for …”. Nobody else sees your own marks.'**
+  String get helpGroup3;
+
+  /// No description provided for @helpGroup4.
+  ///
+  /// In en, this message translates to:
+  /// **'Lineup: on the date or in the set. Timetable: in the rehearsal, with times and “Now”.'**
+  String get helpGroup4;
+
+  /// No description provided for @helpGroup5.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates in your calendar: Groups → Dates → “Subscribe to calendar”. The address is secret and can be blocked.'**
+  String get helpGroup5;
+
+  /// No description provided for @helpPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Practising with the notes'**
+  String get helpPlay;
+
+  /// No description provided for @helpPlay1.
+  ///
+  /// In en, this message translates to:
+  /// **'The triangle above the notes plays them and the bar follows. Next to it you set the tempo, count-in and loop.'**
+  String get helpPlay1;
+
+  /// No description provided for @helpPlay2.
+  ///
+  /// In en, this message translates to:
+  /// **'For a loop tap the first and the last bar.'**
+  String get helpPlay2;
+
+  /// No description provided for @helpPlay3.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice track: in the menu beside it. Your part loud and the others soft or the other way round, as a file to share.'**
+  String get helpPlay3;
+
+  /// No description provided for @helpPlay4.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you play the clarinet or trumpet? Under “View” choose the pitch of your instrument.'**
+  String get helpPlay4;
+
+  /// No description provided for @helpStage4.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning pages together: stage → menu → “Lead …”. Those who follow can turn pages themselves and join again at any time.'**
+  String get helpStage4;
+
+  /// No description provided for @helpStage5.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign pedals and keys under Settings → “Foot pedal and keys”.'**
+  String get helpStage5;
+
+  /// No description provided for @helpBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backing up and moving'**
+  String get helpBackup;
+
+  /// No description provided for @helpBackup1.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings → Backup → “Back up everything” writes everything to one file. Keep it somewhere else than on this device.'**
+  String get helpBackup1;
+
+  /// No description provided for @helpBackup2.
+  ///
+  /// In en, this message translates to:
+  /// **'On the new device: “Restore a backup”. You first see what is in it; what is there already stays unchanged.'**
+  String get helpBackup2;
 }
 
 class _AppLocalizationsDelegate

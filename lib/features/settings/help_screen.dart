@@ -53,11 +53,45 @@ class HelpScreen extends StatelessWidget {
         '/collaborate/events',
       ),
       (
+        LucideIcons.users,
+        l10n.helpGroup,
+        [
+          l10n.helpGroup1, l10n.helpGroup2, l10n.helpGroup3, l10n.helpGroup4, //
+          l10n.helpGroup5,
+        ],
+        l10n.calendarSubscribe,
+        '/collaborate/calendar',
+      ),
+      (
+        LucideIcons.play,
+        l10n.helpPlay,
+        [l10n.helpPlay1, l10n.helpPlay2, l10n.helpPlay3, l10n.helpPlay4],
+        null,
+        null,
+      ),
+      (
         LucideIcons.maximize,
         l10n.helpStage,
-        [l10n.helpStage1, l10n.helpStage2, l10n.helpStage3],
-        null,
-        null,
+        [
+          l10n.helpStage1, l10n.helpStage2, l10n.helpStage3, l10n.helpStage4, //
+          l10n.helpStage5,
+        ],
+        l10n.keysTitle,
+        '/home/keys',
+      ),
+      (
+        LucideIcons.databaseBackup,
+        l10n.helpBackup,
+        [l10n.helpBackup1, l10n.helpBackup2],
+        l10n.settingsBackup,
+        '/home/settings/backup',
+      ),
+      (
+        LucideIcons.keyboard,
+        l10n.keysOverview,
+        [l10n.keysOverviewHint],
+        l10n.keysOverview,
+        '/home/shortcuts',
       ),
     ];
     return Scaffold(

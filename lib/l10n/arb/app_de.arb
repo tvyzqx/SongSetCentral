@@ -1639,5 +1639,21 @@
   "keyNameQuieter": "Leiser",
   "keyNamePlay": "Wiedergabetaste",
   "keyNameNextTrack": "Nächster Titel",
-  "keyNamePrevTrack": "Voriger Titel"
+  "keyNamePrevTrack": "Voriger Titel",
+  "helpGroup": "In der Gruppe zusammenarbeiten",
+  "helpGroup1": "Pinnwand: Die Leitung schreibt Ansagen, alle tippen auf „Gelesen“.",
+  "helpGroup2": "Aufnahmen und Links teilst du im Song unter „Dateien“ mit der Gruppe. Einmal geladen, spielen sie auch ohne Netz.",
+  "helpGroup3": "Striche für alle: In den Noten oder im PDF unten auf „Ebenen“ → „Für … zeichnen“. Deine eigenen Striche sieht niemand sonst.",
+  "helpGroup4": "Besetzung: beim Termin oder in der Setliste. Probenplan: in der Probe, mit Zeiten und „Jetzt dran“.",
+  "helpGroup5": "Termine in deinem Kalender: Gruppen → Termine → „Im Kalender abonnieren“. Die Adresse ist geheim und lässt sich sperren.",
+  "helpPlay": "Mit den Noten üben",
+  "helpPlay1": "Das Dreieck über den Noten spielt sie ab, der Takt läuft mit. Daneben stellst du Tempo, Vorzähler und Schleife ein.",
+  "helpPlay2": "Für eine Schleife tippst du auf den ersten und den letzten Takt.",
+  "helpPlay3": "Übespur: im Menü daneben. Deine Stimme laut und die anderen leise oder umgekehrt, als Datei zum Teilen.",
+  "helpPlay4": "Spielst du Klarinette oder Trompete? Wähle unter „Ansicht“, in welcher Stimmung dein Instrument steht.",
+  "helpStage4": "Gemeinsam blättern: Bühne → Menü → „Für … führen“. Wer folgt, kann jederzeit selbst blättern und wieder einsteigen.",
+  "helpStage5": "Pedale und Tasten belegst du unter Einstellungen → „Fußpedal und Tasten“.",
+  "helpBackup": "Sichern und umziehen",
+  "helpBackup1": "Einstellungen → Sicherung → „Alles sichern“ schreibt alles in eine Datei. Lege sie außerhalb des Geräts ab.",
+  "helpBackup2": "Auf dem neuen Gerät: „Sicherung zurückspielen“. Du siehst zuerst, was darin ist; Vorhandenes bleibt unverändert."
 }

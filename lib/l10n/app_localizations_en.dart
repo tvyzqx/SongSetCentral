@@ -4673,4 +4673,112 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsKeysHint => 'Assign and try out';
+
+  @override
+  String get viewVerses => 'Verses';
+
+  @override
+  String get viewVersesAll => 'All';
+
+  @override
+  String viewVerse(int n) {
+    return 'Verse $n';
+  }
+
+  @override
+  String get pitchTitle => 'My instrument is in';
+
+  @override
+  String get pitchHint =>
+      'Notes and chords appear as you finger them. For all songs on this device.';
+
+  @override
+  String get pitchC => 'C (concert pitch)';
+
+  @override
+  String get pitchBb => 'B♭';
+
+  @override
+  String get pitchEb => 'E♭';
+
+  @override
+  String get pitchF => 'F';
+
+  @override
+  String get pitchA => 'A';
+
+  @override
+  String pitchShown(String pitch) {
+    return 'written for $pitch';
+  }
+
+  @override
+  String playTempo(int percent) {
+    return 'Tempo: $percent %';
+  }
+
+  @override
+  String get playCountIn => 'Count-in';
+
+  @override
+  String get playLoop => 'Loop';
+
+  @override
+  String get playLoopPick => 'Tap the first and the last bar in the notes.';
+
+  @override
+  String playLoopBars(int from, int to) {
+    return 'Bars $from to $to';
+  }
+
+  @override
+  String get playLoopChange => 'Change bars';
+
+  @override
+  String get playSettings => 'Tempo, loop, count-in';
+
+  @override
+  String get trackTitle => 'Practice track';
+
+  @override
+  String get trackHint =>
+      'Made from the notes: your own part loud and the others soft, or the other way round.';
+
+  @override
+  String get trackPart => 'Part';
+
+  @override
+  String get trackMine => 'My part loud';
+
+  @override
+  String get trackOthers => 'My part soft';
+
+  @override
+  String get trackOnly => 'Only my part';
+
+  @override
+  String get trackWithout => 'Without my part';
+
+  @override
+  String get trackListen => 'Listen';
+
+  @override
+  String get trackShare => 'Share as audio file';
+
+  @override
+  String get trackKeep => 'Keep with the song';
+
+  @override
+  String get trackKept => 'Now under “Files”.';
+
+  @override
+  String get trackMaking => 'Making the recording …';
+
+  @override
+  String get trackFailed => 'The practice track could not be made.';
+
+  @override
+  String trackName(String song, String part, String mode, int percent) {
+    return '$song – $part ($mode, $percent %)';
+  }
 }

@@ -80,7 +80,11 @@ class SongView {
     this.presets = const [],
     this.layers,
     this.capo = 0,
+    this.verses,
   });
+
+  /// The verses shown under the notes; null = all.
+  final Set<int>? verses;
 
   final Set<String>? visiblePartIds;
   final NotationLens lens;
@@ -96,6 +100,7 @@ class SongView {
     Set<ScoreLayer>? layers,
     bool clearLayers = false,
     int? capo,
+    Set<int>? Function()? verses,
     Set<String>? visiblePartIds,
     bool clearVisible = false,
     NotationLens? lens,
@@ -107,6 +112,7 @@ class SongView {
       presets: presets ?? this.presets,
       layers: clearLayers ? null : layers ?? this.layers,
       capo: capo ?? this.capo,
+      verses: verses == null ? this.verses : verses(),
     );
   }
 
@@ -136,6 +142,7 @@ class SongView {
           'presets': [for (final p in presets) p.toJson()],
         if (layers != null) 'layers': [for (final l in layers!) l.name],
         if (capo != 0) 'capo': capo,
+        if (verses != null) 'verses': verses!.toList(),
       };
 
   factory SongView.fromJson(Map<String, Object?> json) {
@@ -152,6 +159,11 @@ class SongView {
       ],
       layers: _layers(json['layers']),
       capo: (json['capo'] as num?)?.toInt().clamp(0, 11) ?? 0,
+      verses: switch (json['verses']) {
+        final List<Object?> l when l.whereType<int>().isNotEmpty =>
+          l.whereType<int>().toSet(),
+        _ => null,
+      },
     );
   }
 

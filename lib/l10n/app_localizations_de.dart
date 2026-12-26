@@ -4703,4 +4703,113 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsKeysHint => 'Belegen und ausprobieren';
+
+  @override
+  String get viewVerses => 'Strophen';
+
+  @override
+  String get viewVersesAll => 'Alle';
+
+  @override
+  String viewVerse(int n) {
+    return '$n. Strophe';
+  }
+
+  @override
+  String get pitchTitle => 'Mein Instrument steht in';
+
+  @override
+  String get pitchHint =>
+      'Noten und Akkorde erscheinen so, wie du sie greifst. Gilt für alle Songs auf diesem Gerät.';
+
+  @override
+  String get pitchC => 'C (klingend)';
+
+  @override
+  String get pitchBb => 'B';
+
+  @override
+  String get pitchEb => 'Es';
+
+  @override
+  String get pitchF => 'F';
+
+  @override
+  String get pitchA => 'A';
+
+  @override
+  String pitchShown(String pitch) {
+    return 'geschrieben für $pitch';
+  }
+
+  @override
+  String playTempo(int percent) {
+    return 'Tempo: $percent %';
+  }
+
+  @override
+  String get playCountIn => 'Vorzähler';
+
+  @override
+  String get playLoop => 'Schleife';
+
+  @override
+  String get playLoopPick =>
+      'Tippe in den Noten auf den ersten und den letzten Takt.';
+
+  @override
+  String playLoopBars(int from, int to) {
+    return 'Takt $from bis $to';
+  }
+
+  @override
+  String get playLoopChange => 'Takte ändern';
+
+  @override
+  String get playSettings => 'Tempo, Schleife, Vorzähler';
+
+  @override
+  String get trackTitle => 'Übespur';
+
+  @override
+  String get trackHint =>
+      'Aus den Noten berechnet: die eigene Stimme laut und die anderen leise, oder umgekehrt.';
+
+  @override
+  String get trackPart => 'Stimme';
+
+  @override
+  String get trackMine => 'Meine Stimme laut';
+
+  @override
+  String get trackOthers => 'Meine Stimme leise';
+
+  @override
+  String get trackOnly => 'Nur meine Stimme';
+
+  @override
+  String get trackWithout => 'Ohne meine Stimme';
+
+  @override
+  String get trackListen => 'Anhören';
+
+  @override
+  String get trackShare => 'Als Audiodatei teilen';
+
+  @override
+  String get trackKeep => 'Beim Song ablegen';
+
+  @override
+  String get trackKept => 'Liegt jetzt unter „Dateien“.';
+
+  @override
+  String get trackMaking => 'Die Aufnahme wird berechnet …';
+
+  @override
+  String get trackFailed => 'Die Übespur ließ sich nicht berechnen.';
+
+  @override
+  String trackName(String song, String part, String mode, int percent) {
+    return '$song – $part ($mode, $percent %)';
+  }
 }

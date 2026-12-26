@@ -5,8 +5,10 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:songsetcentral/core/music/arrangement.dart' show keyOfScore;
 import 'package:songsetcentral/core/music/chord.dart';
 import 'package:songsetcentral/core/music/musicxml_writer.dart' show ScoreLayer;
+import 'package:songsetcentral/core/music/read_as.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
+import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/features/songs/data/my_voice.dart';
 import 'package:songsetcentral/features/songs/data/reading_profile.dart';
 import 'package:songsetcentral/features/songs/data/song_view.dart';
@@ -39,7 +41,14 @@ class ShownScore {
     required this.ownLayers,
     required this.ownParts,
     required this.view,
+    this.pitch = InstrumentPitch.c,
   });
+
+  /// What the person's instrument is in.
+  final InstrumentPitch pitch;
+
+  /// The verses under the notes; null = all.
+  Set<int>? get verses => view.verses;
 
   final Set<ScoreLayer> layers;
   final Set<String> parts;
@@ -75,6 +84,7 @@ class ShownScore {
       ownLayers: view.layers != null,
       ownParts: view.visiblePartIds != null,
       view: view,
+      pitch: ref.watch(readingPitchProvider).value ?? InstrumentPitch.c,
     );
   }
 }
@@ -270,6 +280,31 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
                 ],
               ),
             ],
+            if (versesOf(score, shown.parts) case final verses
+                when verses.length > 1) ...[
+              title(l10n.viewVerses),
+              Wrap(
+                spacing: AppTokens.space8,
+                runSpacing: AppTokens.space4,
+                children: [
+                  ChoiceChip(
+                    label: Text(l10n.viewVersesAll),
+                    selected: shown.verses == null,
+                    onSelected: (_) => notifier.setVerses(null),
+                  ),
+                  for (final v in verses)
+                    FilterChip(
+                      label: Text(l10n.viewVerse(v)),
+                      selected: shown.verses?.contains(v) ?? false,
+                      onSelected: (on) => notifier.setVerses(on
+                          ? {...?shown.verses, v}
+                          : {...?shown.verses}.difference({v})),
+                    ),
+                ],
+              ),
+            ],
+            title(l10n.pitchTitle),
+            const PitchChoice(),
             if (widget.onTranspose != null) ...[
               title(l10n.songTranspose),
               Row(
@@ -364,6 +399,48 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
   void _move(int by) {
     setState(() => _transpose += by);
     widget.onTranspose!(_transpose);
+  }
+}
+
+String pitchName(AppLocalizations l10n, InstrumentPitch p) => switch (p) {
+      InstrumentPitch.c => l10n.pitchC,
+      InstrumentPitch.bFlat => l10n.pitchBb,
+      InstrumentPitch.eFlat => l10n.pitchEb,
+      InstrumentPitch.f => l10n.pitchF,
+      InstrumentPitch.a => l10n.pitchA,
+    };
+
+/// Chooses what the person's instrument is in.
+class PitchChoice extends ConsumerWidget {
+  const PitchChoice({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final now = ref.watch(readingPitchProvider).value ?? InstrumentPitch.c;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: AppTokens.space8,
+          runSpacing: AppTokens.space4,
+          children: [
+            for (final p in InstrumentPitch.values)
+              ChoiceChip(
+                label: Text(pitchName(l10n, p)),
+                selected: now == p,
+                onSelected: (_) =>
+                    ref.read(readingPitchProvider.notifier).choose(p),
+              ),
+          ],
+        ),
+        Text(l10n.pitchHint,
+            style: Theme.of(context)
+                .textTheme
+                .bodySmall
+                ?.copyWith(color: context.palette.muted)),
+      ],
+    );
   }
 }
 

@@ -13,8 +13,9 @@ not committed is the SoundFont binary itself, because the choice is a
 licence + app-size decision:
 
 - If `general.sf2` is **present**, it is bundled and playback works on device.
-- If it is **absent**, the app degrades gracefully: the Play button shows a
-  "add a sound bank" message instead of crashing.
+- If it is **absent**, the app uses its own simple tones
+  (`lib/core/audio/tone_synth.dart`): clear pitches and rhythm, no licence and
+  no download. That is how the app is shipped.
 
 ## Recommended SoundFont
 

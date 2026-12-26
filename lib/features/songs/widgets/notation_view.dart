@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +11,7 @@ import 'package:songsetcentral/core/audio/song_player.dart';
 import 'package:songsetcentral/core/audio/song_player_provider.dart';
 import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
+import 'package:songsetcentral/core/music/read_as.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/music/song_score_musicxml.dart';
 import 'package:songsetcentral/core/music/song_score_projection.dart';
@@ -16,6 +19,7 @@ import 'package:songsetcentral/core/notation/verovio_view.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/my_voice.dart';
 import 'package:songsetcentral/features/songs/data/reading_profile.dart';
@@ -24,6 +28,7 @@ import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/my_part_bar.dart';
+import 'package:songsetcentral/features/songs/widgets/practice_track.dart';
 import 'package:songsetcentral/features/songs/widgets/sectioned_sheet_view.dart';
 import 'package:songsetcentral/features/songs/widgets/version_banner.dart';
 import 'package:songsetcentral/features/songs/widgets/view_sheet.dart';
@@ -69,10 +74,30 @@ class _NotationViewState extends ConsumerState<NotationView> {
   MusicEvent? _selectedEvent;
   double _tempoFactor = 1.0;
   bool _loop = false;
-  int _loopFrom = 0;
-  int? _loopTo; // null = to the end
+  bool _countIn = false;
+  bool _picking = false;
+  bool _settings = false;
+  int? _loopFrom; // null = the whole song
+  int? _loopTo;
+  int? _barNow;
+  PlaybackSchedule? _schedule;
+  Timer? _follow;
+  late final SongPlayer _playing = ref.read(songPlayerProvider);
   ({String id, int request})? _jump;
   ({String xml, double ratio, int request})? _print;
+
+  @override
+  void initState() {
+    super.initState();
+    _playing;
+  }
+
+  @override
+  void dispose() {
+    if (_follow != null) _playing.stop();
+    _follow?.cancel();
+    super.dispose();
+  }
 
   int _maxMeasure(SongScore score, Set<String> visible) {
     var max = 0;
@@ -85,45 +110,78 @@ class _NotationViewState extends ConsumerState<NotationView> {
     return max;
   }
 
-  /// Plays (or stops) the currently visible parts at the chosen tempo — the
-  /// "hear/solo my part" feature. Schedule is built from the live SongView
-  /// visibility, so soloing a voice both shows and sounds only that line.
+  /// Plays (or stops) the parts that are shown: who shows only their own voice
+  /// hears only that one.
   Future<void> _togglePlay(
       SongPlayer player, SongScore score, Set<String> visible) async {
     final status = player.status.value;
     if (status == PlaybackStatus.playing || status == PlaybackStatus.loading) {
-      await player.stop();
-      return;
+      return player.stop();
     }
+    await _play(player, score, visible);
+  }
+
+  Future<void> _play(SongPlayer player, SongScore score, Set<String> visible,
+      {int? from, bool countIn = true}) async {
     final l10n = context.l10n;
     final bpm =
         ref.read(songProvider(widget.songId)).value?.bpm?.toDouble() ?? 100.0;
-    final maxM = _maxMeasure(score, visible);
-    final region = _loop
-        ? (
-            fromMeasure: _loopFrom.clamp(0, maxM),
-            toMeasure: (_loopTo ?? maxM).clamp(_loopFrom, maxM),
-          )
-        : null;
+    final last = _maxMeasure(score, visible);
     final schedule = buildPlaybackSchedule(
       score,
       visibleParts: visible,
       tempoFactor: _tempoFactor,
       defaultBpm: bpm,
-      region: region,
+      region: _loop && _loopFrom != null
+          ? (
+              fromMeasure: _loopFrom!.clamp(0, last),
+              toMeasure: (_loopTo ?? _loopFrom!).clamp(0, last),
+            )
+          : null,
+      from: from,
+      countIn: countIn && _countIn ? 1 : 0,
     );
-    if (schedule.isEmpty) {
-      _snack(l10n.playbackNoNotes);
-      return;
-    }
+    if (schedule.isEmpty) return _snack(l10n.playbackNoNotes);
+    _schedule = schedule;
     try {
       await player.play(schedule, loop: _loop);
+      _follow ??= Timer.periodic(const Duration(milliseconds: 50), (_) {
+        final at = player.position;
+        final bar = at == null
+            ? null
+            : _schedule?.barAt(at.inMicroseconds / 1e6);
+        if (mounted && bar != _barNow) setState(() => _barNow = bar);
+        if (player.status.value != PlaybackStatus.playing) {
+          _follow?.cancel();
+          _follow = null;
+          if (mounted && _barNow != null) setState(() => _barNow = null);
+        }
+      });
     } on PlaybackException catch (e) {
       _snack(e.reason == PlaybackException.noSoundfont
           ? l10n.playbackNoSoundfont
           : l10n.playbackError);
     }
   }
+
+  /// After the tempo or the loop changed: goes on from the present bar.
+  void _again(SongPlayer player, SongScore score, Set<String> visible) {
+    if (player.status.value != PlaybackStatus.playing) return;
+    _play(player, score, visible, from: _barNow, countIn: false);
+  }
+
+  /// A bar was tapped while choosing the loop: the first, then the last.
+  void _pick(int bar) => setState(() {
+        final from = _loopFrom;
+        if (from == null || _loopTo != null) {
+          _loopFrom = bar;
+          _loopTo = null;
+        } else {
+          _loopFrom = bar < from ? bar : from;
+          _loopTo = bar < from ? from : bar;
+          _picking = false;
+        }
+      });
 
   /// Jumps to the first bar of a step of the order: scrolls the notes there
   /// and marks its first note.
@@ -142,6 +200,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
           if (_loop) {
             _loopFrom = bar;
             _loopTo = (step.to ?? step.from ?? 1) - 1;
+            _picking = false;
           }
         });
         return;
@@ -162,10 +221,12 @@ class _NotationViewState extends ConsumerState<NotationView> {
     if (song == null) return;
     if (layers.contains(ScoreLayer.notes) || layers.contains(ScoreLayer.tab)) {
       setState(() => _print = (
-            xml: songScoreToMusicXml(score,
+            xml: songScoreToMusicXml(_read(score, shown.pitch),
                 visibleParts: shown.parts,
-                options:
-                    MusicXmlOptions.view(layers: layers, capo: shown.capo)),
+                options: MusicXmlOptions.view(
+                    layers: layers,
+                    capo: shown.capo,
+                    verses: shown.verses)),
             ratio: notesPageHeight / notesPageWidth,
             request: (_print?.request ?? 0) + 1,
           ));
@@ -241,7 +302,6 @@ class _NotationViewState extends ConsumerState<NotationView> {
         final mine = ref.watch(myPartProvider(widget.songId));
         final controller = ref.read(songViewProvider(widget.songId).notifier);
         final player = ref.watch(songPlayerProvider);
-        final maxBar = _maxMeasure(score, visible);
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -257,6 +317,8 @@ class _NotationViewState extends ConsumerState<NotationView> {
                     shown.capo > 0 &&
                     layers.contains(ScoreLayer.chords))
                   l10n.viewCapoAt(shown.capo),
+                if (shown.pitch != InstrumentPitch.c)
+                  pitchName(l10n, shown.pitch),
                 if (widget.transpose != 0)
                   '${widget.transpose > 0 ? '+' : ''}${widget.transpose}',
               ].where((t) => t.isNotEmpty).join(' · '),
@@ -276,10 +338,14 @@ class _NotationViewState extends ConsumerState<NotationView> {
                   combined ? l10n.scoreTextEdit : l10n.notationEdit,
               playStatus: player.status,
               onPlayStop: () => _togglePlay(player, score, visible),
-              tempoFactor: _tempoFactor,
-              onTempo: (v) => setState(() => _tempoFactor = v),
-              loop: _loop,
-              onLoopToggle: () => setState(() => _loop = !_loop),
+              settings: _settings,
+              changed: _tempoFactor != 1 || _loop,
+              onSettings: () => setState(() => _settings = !_settings),
+              onTrack: () {
+                player.stop();
+                showPracticeTrack(context,
+                    songId: widget.songId, score: score);
+              },
             ),
             if (mine != null)
               MyPartBar(
@@ -292,19 +358,27 @@ class _NotationViewState extends ConsumerState<NotationView> {
               ),
             if (combined)
               LayerNotes(songId: widget.songId, score: score, shown: shown),
-            if (_loop)
-              _LoopRangeBar(
+            if (_settings)
+              _PlayBar(
+                tempo: _tempoFactor,
+                onTempo: (v) => setState(() => _tempoFactor = v),
+                onTempoEnd: () => _again(player, score, visible),
+                countIn: _countIn,
+                onCountIn: (v) => setState(() => _countIn = v),
+                loop: _loop,
+                picking: _picking,
                 from: _loopFrom,
-                to: (_loopTo ?? maxBar).clamp(_loopFrom, maxBar),
-                max: maxBar,
-                onFrom: (d) => setState(() {
-                  _loopFrom = (_loopFrom + d).clamp(0, maxBar);
-                  if (_loopTo != null && _loopTo! < _loopFrom) {
-                    _loopTo = _loopFrom;
-                  }
-                }),
-                onTo: (d) => setState(() {
-                  _loopTo = ((_loopTo ?? maxBar) + d).clamp(_loopFrom, maxBar);
+                to: _loopTo,
+                onLoop: (v) {
+                  setState(() {
+                    _loop = v;
+                    _picking = v && _loopFrom == null;
+                  });
+                  if (!_picking) _again(player, score, visible);
+                },
+                onPick: () => setState(() {
+                  _loopFrom = _loopTo = null;
+                  _picking = !_picking;
                 }),
               ),
             SequenceBar(
@@ -316,7 +390,8 @@ class _NotationViewState extends ConsumerState<NotationView> {
               child: layers.contains(ScoreLayer.notes) ||
                       layers.contains(ScoreLayer.tab) &&
                           ScoreContents(score).tab
-                  ? _buildStaff(score, visible, layers, shown.capo)
+                  ? _buildStaff(
+                      _read(score, shown.pitch), visible, layers, shown)
                   : ScoreSheet(score: score, shown: shown),
             ),
             if (_selectedEvent != null) _SelectionBanner(event: _selectedEvent!),
@@ -341,8 +416,23 @@ class _NotationViewState extends ConsumerState<NotationView> {
     return _result!;
   }
 
+  SongScore? _readFrom;
+  InstrumentPitch _readFor = InstrumentPitch.c;
+  SongScore? _readResult;
+
+  /// As the person's instrument reads it.
+  SongScore _read(SongScore score, InstrumentPitch pitch) {
+    if (pitch == InstrumentPitch.c) return score;
+    if (!identical(_readFrom, score) || _readFor != pitch) {
+      _readFrom = score;
+      _readFor = pitch;
+      _readResult = readAs(score, pitch);
+    }
+    return _readResult!;
+  }
+
   Widget _buildStaff(SongScore score, Set<String> visible,
-      Set<ScoreLayer> layers, int capo) {
+      Set<ScoreLayer> layers, ShownScore shown) {
     final l10n = context.l10n;
     if (!verovioViewSupported) {
       return Center(
@@ -355,7 +445,8 @@ class _NotationViewState extends ConsumerState<NotationView> {
     final xml = songScoreToMusicXml(
       score,
       visibleParts: visible,
-      options: MusicXmlOptions.view(layers: layers, capo: capo),
+      options: MusicXmlOptions.view(
+          layers: layers, capo: shown.capo, verses: shown.verses),
     );
     final target = scoreInk(
       widget.songId,
@@ -376,7 +467,21 @@ class _NotationViewState extends ConsumerState<NotationView> {
             scrollTo: _jump,
             print: _print,
             onPages: _printed,
-            onElementTap: (id) => _onTapElement(score, id),
+            barTaps: _picking,
+            play: _barNow == null && (!_loop || _loopFrom == null)
+                ? null
+                : (
+                    bar: _barNow,
+                    from: _loop ? _loopFrom : null,
+                    to: _loop ? _loopTo ?? _loopFrom : null,
+                  ),
+            onElementTap: (id) {
+              if (id.startsWith('measure:')) {
+                if (_picking) _pick(int.parse(id.substring(8)));
+              } else {
+                _onTapElement(score, id);
+              }
+            },
             ink: (
               strokes: InkStroke.encode(look.state.strokes),
               tool: look.state.tool?.name ?? '',
@@ -428,9 +533,10 @@ ChordProDocument scoreSheetDocument(SongScore score, ShownScore shown) {
     visibleParts: shown.parts,
     textFromAnyPart: true,
   ));
-  if (shown.capo == 0) return doc;
-  final key = doc.key == null ? null : transposeKeyText(doc.key!, -shown.capo);
-  return transposeText(doc, -shown.capo, targetKey: key);
+  final by = shown.pitch.semitones - shown.capo;
+  if (by == 0) return doc;
+  final key = doc.key == null ? null : transposeKeyText(doc.key!, by);
+  return transposeText(doc, by, targetKey: key);
 }
 
 /// Says what the song does not have of what should be shown, and offers to get
@@ -586,10 +692,10 @@ class _Header extends StatelessWidget {
     required this.editTooltip,
     required this.playStatus,
     required this.onPlayStop,
-    required this.tempoFactor,
-    required this.onTempo,
-    required this.loop,
-    required this.onLoopToggle,
+    required this.settings,
+    required this.changed,
+    required this.onSettings,
+    required this.onTrack,
   });
 
   final String label;
@@ -599,12 +705,12 @@ class _Header extends StatelessWidget {
   final String editTooltip;
   final ValueListenable<PlaybackStatus> playStatus;
   final VoidCallback onPlayStop;
-  final double tempoFactor;
-  final ValueChanged<double> onTempo;
-  final bool loop;
-  final VoidCallback onLoopToggle;
 
-  static const List<double> _tempoSteps = [0.5, 0.75, 1.0, 1.25, 1.5];
+  /// Whether tempo, loop and count-in are shown, and differ from the usual.
+  final bool settings;
+  final bool changed;
+  final VoidCallback onSettings;
+  final VoidCallback onTrack;
 
   @override
   Widget build(BuildContext context) {
@@ -645,34 +751,23 @@ class _Header extends StatelessWidget {
               );
             },
           ),
-          PopupMenuButton<double>(
-            tooltip: l10n.playbackTempo,
-            initialValue: tempoFactor,
+          IconButton(
+            tooltip: l10n.playSettings,
+            isSelected: settings,
             icon: Badge(
-              isLabelVisible: tempoFactor != 1,
-              label: Text('${(tempoFactor * 100).round()} %'),
+              isLabelVisible: changed && !settings,
+              smallSize: 8,
               child: const Icon(LucideIcons.gauge),
             ),
-            onSelected: (v) => v == -1 ? onLoopToggle() : onTempo(v),
-            itemBuilder: (context) => [
-              for (final f in _tempoSteps)
-                CheckedPopupMenuItem(
-                  value: f,
-                  checked: f == tempoFactor,
-                  child: Text(l10n.playbackTempoValue((f * 100).round())),
-                ),
-              const PopupMenuDivider(),
-              CheckedPopupMenuItem(
-                value: -1,
-                checked: loop,
-                child: Text(l10n.playbackLoop),
-              ),
-            ],
+            onPressed: onSettings,
           ),
-          IconButton(
-            tooltip: editTooltip,
-            icon: const Icon(LucideIcons.pencil),
-            onPressed: onEdit,
+          PopupMenuButton<VoidCallback>(
+            tooltip: l10n.menuMore,
+            onSelected: (run) => run(),
+            itemBuilder: (_) => [
+              menuItem(onTrack, LucideIcons.headphones, l10n.trackTitle),
+              menuItem(onEdit, LucideIcons.pencil, editTooltip),
+            ],
           ),
         ],
       ),
@@ -719,75 +814,89 @@ class _SelectionBanner extends StatelessWidget {
   }
 }
 
-/// Compact bar to set the loop's inclusive measure range (1-based display).
-class _LoopRangeBar extends StatelessWidget {
-  const _LoopRangeBar({
+/// Tempo, count-in and loop of the playback.
+class _PlayBar extends StatelessWidget {
+  const _PlayBar({
+    required this.tempo,
+    required this.onTempo,
+    required this.onTempoEnd,
+    required this.countIn,
+    required this.onCountIn,
+    required this.loop,
+    required this.picking,
     required this.from,
     required this.to,
-    required this.max,
-    required this.onFrom,
-    required this.onTo,
+    required this.onLoop,
+    required this.onPick,
   });
 
-  final int from;
-  final int to;
-  final int max;
-  final ValueChanged<int> onFrom; // delta
-  final ValueChanged<int> onTo;
+  final double tempo;
+  final ValueChanged<double> onTempo;
+  final VoidCallback onTempoEnd;
+  final bool countIn;
+  final ValueChanged<bool> onCountIn;
+  final bool loop;
+  final bool picking;
+  final int? from;
+  final int? to;
+  final ValueChanged<bool> onLoop;
+  final VoidCallback onPick;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    return Material(
-      color: theme.colorScheme.surfaceContainerHighest,
+    return ColoredBox(
+      color: context.palette.surfaceAlt,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-            horizontal: AppTokens.space12, vertical: AppTokens.space4),
-        child: Row(
+        padding: const EdgeInsets.symmetric(horizontal: AppTokens.space12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.repeat, size: 16),
-            const SizedBox(width: AppTokens.space8),
-            Text(l10n.playbackLoopMeasures, style: theme.textTheme.labelMedium),
-            const Spacer(),
-            _MiniStepper(value: from + 1, onDelta: onFrom),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppTokens.space4),
-              child: Text('–'),
+            Row(
+              children: [
+                Text(l10n.playTempo((tempo * 100).round())),
+                Expanded(
+                  child: Slider(
+                    value: tempo,
+                    min: 0.3,
+                    max: 1.5,
+                    semanticFormatterCallback: (v) => '${(v * 100).round()} %',
+                    onChanged: (v) =>
+                        // Easy to find the written tempo again.
+                        onTempo((v - 1).abs() < 0.02 ? 1 : v),
+                    onChangeEnd: (_) => onTempoEnd(),
+                  ),
+                ),
+              ],
             ),
-            _MiniStepper(value: to + 1, onDelta: onTo),
+            Wrap(
+              spacing: AppTokens.space8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                FilterChip(
+                  label: Text(l10n.playCountIn),
+                  selected: countIn,
+                  onSelected: onCountIn,
+                ),
+                FilterChip(
+                  label: Text(l10n.playLoop),
+                  selected: loop,
+                  onSelected: onLoop,
+                ),
+                if (loop && from != null && !picking)
+                  TextButton(
+                    onPressed: onPick,
+                    child: Text('${l10n.playLoopBars(from! + 1, (to ?? from!) + 1)} · '
+                        '${l10n.playLoopChange}'),
+                  ),
+                if (loop && picking)
+                  Text(l10n.playLoopPick,
+                      style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _MiniStepper extends StatelessWidget {
-  const _MiniStepper({required this.value, required this.onDelta});
-  final int value;
-  final ValueChanged<int> onDelta;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconButton(
-          visualDensity: VisualDensity.compact,
-          onPressed: () => onDelta(-1),
-          icon: const Icon(Icons.remove, size: 18),
-        ),
-        SizedBox(
-          width: 24,
-          child: Text('$value', textAlign: TextAlign.center),
-        ),
-        IconButton(
-          visualDensity: VisualDensity.compact,
-          onPressed: () => onDelta(1),
-          icon: const Icon(Icons.add, size: 18),
-        ),
-      ],
     );
   }
 }

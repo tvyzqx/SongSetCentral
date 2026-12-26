@@ -14,6 +14,7 @@ import 'package:songsetcentral/core/device/stage_brightness.dart';
 import 'package:songsetcentral/core/music/chord.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/arrangement.dart';
+import 'package:songsetcentral/core/music/read_as.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/music/song_score_musicxml.dart';
 import 'package:songsetcentral/core/notation/verovio_view.dart';
@@ -25,6 +26,7 @@ import 'package:songsetcentral/features/songs/data/ink.dart';
 import 'package:songsetcentral/features/songs/data/ink_layers.dart';
 import 'package:songsetcentral/features/songs/data/reading_profile.dart';
 import 'package:songsetcentral/features/songs/data/song_join.dart';
+import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/chordpro_view.dart';
 import 'package:songsetcentral/features/songs/widgets/notation_view.dart';
@@ -473,6 +475,21 @@ class _StageScreenState extends ConsumerState<StageScreen>
             : _moved;
   }
 
+  SongScore? _readFrom;
+  InstrumentPitch _readFor = InstrumentPitch.c;
+  SongScore? _readResult;
+
+  /// As the person's instrument reads it.
+  SongScore _read(SongScore score, InstrumentPitch pitch) {
+    if (pitch == InstrumentPitch.c) return score;
+    if (!identical(_readFrom, score) || _readFor != pitch) {
+      _readFrom = score;
+      _readFor = pitch;
+      _readResult = readAs(score, pitch);
+    }
+    return _readResult!;
+  }
+
   SongScore? _movedFrom;
   SongScore? _moved;
 
@@ -484,7 +501,10 @@ class _StageScreenState extends ConsumerState<StageScreen>
       return scoreSheetDocument(score, shown);
     }
     var doc = ChordProDocument.parse(song.bodyChordPro);
-    final by = widget.transpose - (shown?.capo ?? 0);
+    final pitch = shown?.pitch ??
+        ref.watch(readingPitchProvider).value ??
+        InstrumentPitch.c;
+    final by = widget.transpose + pitch.semitones - (shown?.capo ?? 0);
     if (by != 0) {
       final key = song.songKey;
       doc = transposeText(doc, by,
@@ -825,10 +845,12 @@ class _StageScreenState extends ConsumerState<StageScreen>
           ? _tapping(Center(child: Text(context.l10n.notationUnsupported)))
           : VerovioView(
               musicXml: songScoreToMusicXml(
-                score,
+                _read(score, shown.pitch),
                 visibleParts: shown.parts,
-                options:
-                    MusicXmlOptions.view(layers: layers, capo: shown.capo),
+                options: MusicXmlOptions.view(
+                    layers: layers,
+                    capo: shown.capo,
+                    verses: shown.verses),
               ),
               stage: true,
               dark: !_light,

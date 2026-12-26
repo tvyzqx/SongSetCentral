@@ -156,6 +156,7 @@ class MusicXmlWriter {
       final index = measure.index;
       final bar = barLength(score, index);
       _b.writeln('    <measure number="${index + 1}">');
+      _shared = options.verses == null ? null : _onlyVerse(measure);
 
       final own = measure.attributes;
       final key = _keyChange(index, first: mi == 0);
@@ -549,9 +550,24 @@ class MusicXmlWriter {
 
   bool get _notesShown => options.layers.contains(ScoreLayer.notes);
 
+  /// The verse of a bar that has only one, such as a refrain everyone sings
+  /// alike: it is shown with every verse.
+  int? _shared;
+
+  static int? _onlyVerse(Measure m) {
+    final all = {
+      for (final v in m.voices)
+        for (final e in v.events)
+          for (final l in e.lyrics) l.verse,
+    };
+    return all.length == 1 ? all.single : null;
+  }
+
   void _lyrics(MusicEvent e) {
     for (final l in e.lyrics) {
-      if (options.verses != null && !options.verses!.contains(l.verse)) {
+      if (options.verses != null &&
+          !options.verses!.contains(l.verse) &&
+          l.verse != _shared) {
         continue;
       }
       _b.writeln('        <lyric number="${l.verse}">'

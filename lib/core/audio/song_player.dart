@@ -38,6 +38,13 @@ abstract class SongPlayer {
   /// synth is available or the engine fails.
   Future<void> play(PlaybackSchedule schedule, {bool loop = false});
 
+  /// How far the playback is in the schedule; null when nothing sounds. In a
+  /// loop it goes back to where the loop begins.
+  Duration? get position;
+
+  /// [schedule] as an audio file (WAV, mono), without playing it.
+  Future<Uint8List> render(PlaybackSchedule schedule);
+
   /// Stops playback (no-op if idle).
   Future<void> stop();
 

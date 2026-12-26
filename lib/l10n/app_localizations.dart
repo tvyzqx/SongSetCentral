@@ -8167,6 +8167,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Assign and try out'**
   String get settingsKeysHint;
+
+  /// No description provided for @viewVerses.
+  ///
+  /// In en, this message translates to:
+  /// **'Verses'**
+  String get viewVerses;
+
+  /// No description provided for @viewVersesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get viewVersesAll;
+
+  /// No description provided for @viewVerse.
+  ///
+  /// In en, this message translates to:
+  /// **'Verse {n}'**
+  String viewVerse(int n);
+
+  /// No description provided for @pitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My instrument is in'**
+  String get pitchTitle;
+
+  /// No description provided for @pitchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes and chords appear as you finger them. For all songs on this device.'**
+  String get pitchHint;
+
+  /// No description provided for @pitchC.
+  ///
+  /// In en, this message translates to:
+  /// **'C (concert pitch)'**
+  String get pitchC;
+
+  /// No description provided for @pitchBb.
+  ///
+  /// In en, this message translates to:
+  /// **'B♭'**
+  String get pitchBb;
+
+  /// No description provided for @pitchEb.
+  ///
+  /// In en, this message translates to:
+  /// **'E♭'**
+  String get pitchEb;
+
+  /// No description provided for @pitchF.
+  ///
+  /// In en, this message translates to:
+  /// **'F'**
+  String get pitchF;
+
+  /// No description provided for @pitchA.
+  ///
+  /// In en, this message translates to:
+  /// **'A'**
+  String get pitchA;
+
+  /// No description provided for @pitchShown.
+  ///
+  /// In en, this message translates to:
+  /// **'written for {pitch}'**
+  String pitchShown(String pitch);
+
+  /// No description provided for @playTempo.
+  ///
+  /// In en, this message translates to:
+  /// **'Tempo: {percent} %'**
+  String playTempo(int percent);
+
+  /// No description provided for @playCountIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Count-in'**
+  String get playCountIn;
+
+  /// No description provided for @playLoop.
+  ///
+  /// In en, this message translates to:
+  /// **'Loop'**
+  String get playLoop;
+
+  /// No description provided for @playLoopPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the first and the last bar in the notes.'**
+  String get playLoopPick;
+
+  /// No description provided for @playLoopBars.
+  ///
+  /// In en, this message translates to:
+  /// **'Bars {from} to {to}'**
+  String playLoopBars(int from, int to);
+
+  /// No description provided for @playLoopChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change bars'**
+  String get playLoopChange;
+
+  /// No description provided for @playSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Tempo, loop, count-in'**
+  String get playSettings;
+
+  /// No description provided for @trackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice track'**
+  String get trackTitle;
+
+  /// No description provided for @trackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Made from the notes: your own part loud and the others soft, or the other way round.'**
+  String get trackHint;
+
+  /// No description provided for @trackPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Part'**
+  String get trackPart;
+
+  /// No description provided for @trackMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My part loud'**
+  String get trackMine;
+
+  /// No description provided for @trackOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'My part soft'**
+  String get trackOthers;
+
+  /// No description provided for @trackOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only my part'**
+  String get trackOnly;
+
+  /// No description provided for @trackWithout.
+  ///
+  /// In en, this message translates to:
+  /// **'Without my part'**
+  String get trackWithout;
+
+  /// No description provided for @trackListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get trackListen;
+
+  /// No description provided for @trackShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share as audio file'**
+  String get trackShare;
+
+  /// No description provided for @trackKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep with the song'**
+  String get trackKeep;
+
+  /// No description provided for @trackKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Now under “Files”.'**
+  String get trackKept;
+
+  /// No description provided for @trackMaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Making the recording …'**
+  String get trackMaking;
+
+  /// No description provided for @trackFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The practice track could not be made.'**
+  String get trackFailed;
+
+  /// No description provided for @trackName.
+  ///
+  /// In en, this message translates to:
+  /// **'{song} – {part} ({mode}, {percent} %)'**
+  String trackName(String song, String part, String mode, int percent);
 }
 
 class _AppLocalizationsDelegate

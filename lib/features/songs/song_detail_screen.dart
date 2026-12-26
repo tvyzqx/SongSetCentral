@@ -10,6 +10,7 @@ import 'package:songsetcentral/core/files/share_file.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/musicxml_score.dart';
 import 'package:songsetcentral/core/music/musicxml_writer.dart' show ScoreLayer;
+import 'package:songsetcentral/core/music/read_as.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/info_pill.dart';
@@ -26,6 +27,7 @@ import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/song_midi_export.dart';
 import 'package:songsetcentral/features/songs/data/song_score_export.dart';
 import 'package:songsetcentral/features/songs/data/song_version_view.dart';
+import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/song_actions.dart';
@@ -270,6 +272,8 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                   fontScale: _fontScale,
                   panel: wide && _panel ? _tools(song, setState) : null,
                   onMatch: (by) => setState(() => _transpose = by),
+                  pitch: ref.watch(readingPitchProvider).value ??
+                      InstrumentPitch.c,
                 ),
                 NotationView(
                   songId: song.id,
@@ -357,7 +361,11 @@ class _SheetTab extends StatelessWidget {
     required this.fontScale,
     required this.panel,
     required this.onMatch,
+    required this.pitch,
   });
+
+  /// What the person's instrument is in.
+  final InstrumentPitch pitch;
 
   final SongVersionView versionView;
   final Song song;
@@ -383,7 +391,7 @@ class _SheetTab extends StatelessWidget {
     final base = simplify ? parsed.simplified() : parsed;
     final doc = nashville && hasKey
         ? base.toNashville(song.songKey!)
-        : base.transposed(transpose);
+        : base.transposed(transpose + pitch.semitones);
     final hasContent = doc.sections.any((s) => s.lines.isNotEmpty);
 
     final sheet = Column(
@@ -398,6 +406,14 @@ class _SheetTab extends StatelessWidget {
               _MetaHeader(song: song, transpose: transpose),
               VersionBanner(view: versionView),
               _Conflicts(view: versionView),
+              if (pitch != InstrumentPitch.c)
+                Text(
+                  l10n.pitchShown(pitchName(l10n, pitch)),
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
+                      ?.copyWith(color: context.palette.muted),
+                ),
               _KeyOfNotes(song: song, transpose: transpose, onMatch: onMatch),
               if (showChords && diagrams) ChordDiagramsBar(document: doc),
             ],
@@ -709,6 +725,9 @@ class _Toolbar extends StatelessWidget {
                 ),
             ],
           ),
+          const SizedBox(height: AppTokens.space8),
+          Text(l10n.pitchTitle, style: theme.textTheme.titleSmall),
+          const PitchChoice(),
           if (nashville && songKey != null)
             Padding(
               padding: const EdgeInsets.only(top: AppTokens.space4),

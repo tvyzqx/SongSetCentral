@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:songsetcentral/core/music/musicxml_writer.dart' show ScoreLayer;
+import 'package:songsetcentral/core/music/read_as.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/features/songs/data/song_view.dart';
 
@@ -62,6 +63,10 @@ class SongViewNotifier extends AsyncNotifier<SongView> {
   Future<void> setCapo(int fret) =>
       _save(_current.copyWith(capo: fret.clamp(0, 11)));
 
+  /// The verses under the notes; null = all.
+  Future<void> setVerses(Set<int>? verses) => _save(_current.copyWith(
+      verses: () => verses == null || verses.isEmpty ? null : verses));
+
   /// Saves the current effective visibility + lens as a named preset (replacing
   /// any existing preset of the same name).
   Future<void> savePreset(String name, Set<String> visible,
@@ -88,6 +93,27 @@ class SongViewNotifier extends AsyncNotifier<SongView> {
         ],
       ));
 }
+
+/// What the person's instrument is in, for all songs on this device.
+class ReadingPitch extends AsyncNotifier<InstrumentPitch> {
+  static const _key = 'read_pitch';
+
+  @override
+  Future<InstrumentPitch> build() async =>
+      InstrumentPitch.values.asNameMap()[
+          (await ref.watch(sharedPreferencesProvider.future))
+              .getString(_key)] ??
+      InstrumentPitch.c;
+
+  Future<void> choose(InstrumentPitch pitch) async {
+    final prefs = await ref.read(sharedPreferencesProvider.future);
+    await prefs.setString(_key, pitch.name);
+    state = AsyncData(pitch);
+  }
+}
+
+final readingPitchProvider =
+    AsyncNotifierProvider<ReadingPitch, InstrumentPitch>(ReadingPitch.new);
 
 final songViewProvider =
     AsyncNotifierProvider.family<SongViewNotifier, SongView, String>(

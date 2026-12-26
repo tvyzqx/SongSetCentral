@@ -6,11 +6,12 @@
 /// to SoLoud as a memory source. Offline rendering keeps timing exact and avoids
 /// real-time scheduling jitter; the cost is a short render before playback.
 ///
-/// Requires a General-MIDI SoundFont bundled at [kSoundfontAsset]; if it is
-/// absent the player reports [PlaybackStatus.unavailable] instead of crashing.
+/// Without a General-MIDI SoundFont at [kSoundfontAsset] the app's own tones
+/// (`tone_synth.dart`) are used.
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 // Not the package's main library: it also exports a MIDI file reader that does
 // not compile to JavaScript.
@@ -24,6 +25,7 @@ import 'package:flutter_soloud/flutter_soloud.dart';
 
 import 'playback_schedule.dart';
 import 'song_player.dart';
+import 'tone_synth.dart';
 import 'wav.dart';
 
 /// Bundled General-MIDI SoundFont. Drop a permissively-licensed `.sf2` here and
@@ -45,6 +47,7 @@ class SoundfontSongPlayer implements SongPlayer {
   ValueListenable<PlaybackStatus> get status => _status;
 
   Uint8List? _sf2;
+  bool _none = false;
   bool _engineReady = false;
   AudioSource? _source;
   SoundHandle? _handle;
@@ -59,10 +62,13 @@ class SoundfontSongPlayer implements SongPlayer {
       final sf2 = await _loadSoundfont();
       await _ensureEngine();
 
-      // Looping wants a tight buffer (short tail) so the repeat is snappy;
+      // A loop ends exactly with its last bar, so that the beat goes on;
       // one-shot playback lets releases/reverb ring out.
-      final tail = loop ? 0.25 : _tailSeconds;
-      final total = schedule.totalSeconds.clamp(0.0, _maxSeconds) + tail;
+      final end = loop && schedule.musicEnd > 0
+          ? schedule.musicEnd
+          : schedule.totalSeconds;
+      final total =
+          end.clamp(0.0, _maxSeconds).toDouble() + (loop ? 0 : _tailSeconds);
       final wav = await compute(_renderScheduleToWav, _RenderRequest(
         sf2: sf2,
         notes: schedule.notes,
@@ -76,7 +82,13 @@ class SoundfontSongPlayer implements SongPlayer {
         wav,
         mode: LoadMode.memory,
       );
-      _handle = soloud.play(_source!, looping: loop);
+      // The count-in comes only once.
+      _handle = soloud.play(
+        _source!,
+        looping: loop,
+        loopingStartAt: Duration(
+            microseconds: (schedule.musicStart * 1e6).round()),
+      );
       _set(PlaybackStatus.playing);
 
       // One-shot: flip back to idle when the known duration elapses. Looping
@@ -96,17 +108,46 @@ class SoundfontSongPlayer implements SongPlayer {
   }
 
   @override
+  Duration? get position {
+    final handle = _handle;
+    if (handle == null || _status.value != PlaybackStatus.playing) return null;
+    try {
+      return SoLoud.instance.getPosition(handle);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Half the size of what is played, and in mono: good enough to practise
+  /// with, and small enough to give to a group.
+  static const _fileRate = 24000;
+
+  @override
+  Future<Uint8List> render(PlaybackSchedule schedule) async => compute(
+        _renderScheduleToWav,
+        _RenderRequest(
+          sf2: await _loadSoundfont(),
+          notes: schedule.notes,
+          programs: schedule.channelPrograms,
+          totalSeconds:
+              schedule.totalSeconds.clamp(0.0, _maxSeconds) + _tailSeconds,
+          sampleRate: _fileRate,
+          mono: true,
+        ),
+      );
+
+  @override
   Future<void> stop() async {
     _endTimer?.cancel();
     _endTimer = null;
-    final soloud = SoLoud.instance;
-    if (_handle != null) {
-      await soloud.stop(_handle!);
+    // The engine is only touched when something was played.
+    if (_handle case final handle?) {
       _handle = null;
+      await SoLoud.instance.stop(handle);
     }
-    if (_source != null) {
-      await soloud.disposeSource(_source!);
+    if (_source case final source?) {
       _source = null;
+      await SoLoud.instance.disposeSource(source);
     }
     if (_status.value == PlaybackStatus.playing ||
         _status.value == PlaybackStatus.loading) {
@@ -124,13 +165,15 @@ class SoundfontSongPlayer implements SongPlayer {
     if (_status.value != s) _status.value = s;
   }
 
-  Future<Uint8List> _loadSoundfont() async {
-    if (_sf2 != null) return _sf2!;
+  /// Null without a bundled one: then the app's own tones are used.
+  Future<Uint8List?> _loadSoundfont() async {
+    if (_sf2 != null || _none) return _sf2;
     try {
       final data = await rootBundle.load(soundfontAsset);
       return _sf2 = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
     } catch (_) {
-      throw const PlaybackException(PlaybackException.noSoundfont);
+      _none = true;
+      return null;
     }
   }
 
@@ -149,8 +192,12 @@ class _RenderRequest {
     required this.notes,
     required this.programs,
     required this.totalSeconds,
+    this.sampleRate = _sampleRate,
+    this.mono = false,
   });
-  final Uint8List sf2;
+  final int sampleRate;
+  final bool mono;
+  final Uint8List? sf2;
   final List<ScheduledNote> notes;
   final Map<int, int> programs;
   final double totalSeconds;
@@ -159,24 +206,33 @@ class _RenderRequest {
 /// Renders the schedule to an in-memory PCM-16 stereo WAV. Top-level so it can
 /// run in a `compute` isolate. melty is pure Dart, so no plugin bindings here.
 Uint8List _renderScheduleToWav(_RenderRequest req) {
+  final sf2 = req.sf2;
+  if (sf2 == null) {
+    // Mono is enough, and quicker to make.
+    final rate = math.min(req.sampleRate, 32000);
+    final tones = renderTones(req.notes,
+        totalSeconds: req.totalSeconds, sampleRate: rate);
+    return buildPcm16Wav(tones.buffer.asUint8List(),
+        sampleRate: rate, channels: 1);
+  }
   final synth = Synthesizer.loadByteData(
-    ByteData.view(req.sf2.buffer, req.sf2.offsetInBytes, req.sf2.lengthInBytes),
-    SynthesizerSettings(sampleRate: _sampleRate),
+    ByteData.view(sf2.buffer, sf2.offsetInBytes, sf2.lengthInBytes),
+    SynthesizerSettings(sampleRate: req.sampleRate),
   );
   synth.reset();
   req.programs.forEach((channel, program) {
     if (channel != 9) synth.selectPreset(channel: channel, preset: program);
   });
 
-  final totalFrames = (req.totalSeconds * _sampleRate).ceil();
+  final totalFrames = (req.totalSeconds * req.sampleRate).ceil();
   final buf = ArrayInt16.zeros(numShorts: totalFrames * 2);
 
   // Sample-indexed events: note-offs before note-ons at the same frame so
   // polyphony is freed before retriggers.
   final events = <_RenderEvent>[];
   for (final n in req.notes) {
-    final on = (n.startSeconds * _sampleRate).round();
-    final off = (n.endSeconds * _sampleRate).round();
+    final on = (n.startSeconds * req.sampleRate).round();
+    final off = (n.endSeconds * req.sampleRate).round();
     events.add(_RenderEvent(on.clamp(0, totalFrames), false, n.channel, n.key, n.velocity));
     events.add(_RenderEvent(off.clamp(0, totalFrames), true, n.channel, n.key, 0));
   }
@@ -202,11 +258,23 @@ Uint8List _renderScheduleToWav(_RenderRequest req) {
   }
   renderTo(totalFrames); // tail
 
-  return buildPcm16Wav(
-    buf.bytes.buffer.asUint8List(),
-    sampleRate: _sampleRate,
-    channels: 2,
-  );
+  final pcm = buf.bytes.buffer.asUint8List();
+  if (!req.mono) {
+    return buildPcm16Wav(pcm, sampleRate: req.sampleRate, channels: 2);
+  }
+  final both = ByteData.sublistView(pcm);
+  final one = ByteData(totalFrames * 2);
+  for (var i = 0; i < totalFrames; i++) {
+    one.setInt16(
+      i * 2,
+      (both.getInt16(i * 4, Endian.little) +
+              both.getInt16(i * 4 + 2, Endian.little)) ~/
+          2,
+      Endian.little,
+    );
+  }
+  return buildPcm16Wav(one.buffer.asUint8List(),
+      sampleRate: req.sampleRate, channels: 1);
 }
 
 class _RenderEvent {

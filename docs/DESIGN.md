@@ -23,7 +23,7 @@ die gemeinsamen Bausteine in `lib/core/widgets/studio.dart`.
 - Knöpfe haben einen Namen für die Vorlesefunktion und mindestens 48 dp; `studio_design_test.dart` prüft das auf jeder Seite, ebenso die Tabulatortaste.
 - Die Schriftgröße des Systems gilt, mal der eigenen Einstellung, bis zum Doppelten.
 - Was jemand für eine Gruppe tut, steht immer dabei: „Alle in … sehen das“ beim Zeichnen, „Geteilt mit …“ an der Datei. Eigenes und Gemeinsames nie nur durch Farbe unterscheiden.
-- Der klingende Takt ist golden hinterlegt, die Schleife rot umrandet; beide liegen unter den Noten.
+- Der klingende Takt ist golden hinterlegt; die Takte der Schleife sind blau hinterlegt und unterstrichen, damit sie nicht nur an der Farbe zu erkennen sind.
 - Tastenkürzel drücken den Knopf gleichen Namens (`core/keys/app_shortcuts.dart`): „Speichern“ und „Song bearbeiten“ heißen deshalb überall so. Escape schließt jedes Blatt, das man auch durch Tippen daneben schließen kann.
 - Im Stillstand wird nichts gezeichnet: kein `Ticker`, der ohne Bewegung weiterläuft. Für die Bühne prüft das `stage_extras_test.dart`.
 - Unwiderrufliches („Alles ersetzen“, „Für alle löschen?“) steht getrennt vom üblichen Weg und fragt nach.

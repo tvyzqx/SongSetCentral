@@ -56,15 +56,15 @@ class _PhotoPagesScreenState extends ConsumerState<PhotoPagesScreen> {
           // Also turns the picture upright, as the camera noted.
           final bytes =
               await ImageCompression.toUploadBytes(await f.readAsBytes());
-          final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
-          final image = await ui.ImageDescriptor.encoded(buffer);
+          final codec = await ui.instantiateImageCodec(bytes);
+          final image = (await codec.getNextFrame()).image;
           final page = PhotoPage(
               id: _next++,
               bytes: bytes,
               width: image.width,
               height: image.height);
           image.dispose();
-          buffer.dispose();
+          codec.dispose();
           if (mounted) setState(() => _pages = [..._pages, page]);
         } catch (e, st) {
           talker.handle(e, st, 'Photo page');

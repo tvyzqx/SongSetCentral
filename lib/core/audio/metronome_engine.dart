@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
 
 import 'package:songsetcentral/core/audio/audio_engine.dart';
+import 'package:songsetcentral/core/audio/load_wav.dart';
 import 'package:songsetcentral/core/audio/metronome_schedule.dart';
 
 /// A precise, low-latency metronome built on the [AudioEngine] (SoLoud).
@@ -64,11 +65,13 @@ class MetronomeEngine extends ChangeNotifier {
 
   Future<void> _ensureSounds() async {
     await _engine.ensureInitialized();
-    _accent ??= await _engine.soloud.loadMem(
+    _accent ??= await loadWav(
+      _engine.soloud,
       'metro_accent.wav',
       _clickWav(frequency: 2000, durationMs: 35),
     );
-    _tick ??= await _engine.soloud.loadMem(
+    _tick ??= await loadWav(
+      _engine.soloud,
       'metro_tick.wav',
       _clickWav(frequency: 1000, durationMs: 30),
     );

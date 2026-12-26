@@ -93,6 +93,8 @@ Future<Uint8List> buildPhotoPdf(String title, List<PhotoPage> pages) async {
                 height: height,
                 child: pw.Transform.rotateBox(
                   angle: -p.turns * math.pi / 2,
+                  // Its sides are exchanged; the box around it must not squeeze it.
+                  unconstrained: true,
                   child: pw.SizedBox(
                     width: p.turns.isEven ? width : height,
                     height: p.turns.isEven ? height : width,

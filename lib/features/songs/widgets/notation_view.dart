@@ -9,6 +9,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:songsetcentral/core/audio/playback_schedule.dart';
 import 'package:songsetcentral/core/audio/song_player.dart';
 import 'package:songsetcentral/core/audio/song_player_provider.dart';
+import 'package:songsetcentral/core/logging/app_logger.dart';
 import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/read_as.dart';
@@ -157,7 +158,8 @@ class _NotationViewState extends ConsumerState<NotationView> {
           if (mounted && _barNow != null) setState(() => _barNow = null);
         }
       });
-    } on PlaybackException catch (e) {
+    } on PlaybackException catch (e, st) {
+      talker.handle(e, st, 'Playback');
       _snack(e.reason == PlaybackException.noSoundfont
           ? l10n.playbackNoSoundfont
           : l10n.playbackError);

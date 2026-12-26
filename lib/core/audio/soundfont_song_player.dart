@@ -23,6 +23,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_soloud/flutter_soloud.dart';
 
+import 'load_wav.dart';
 import 'playback_schedule.dart';
 import 'song_player.dart';
 import 'tone_synth.dart';
@@ -77,11 +78,7 @@ class SoundfontSongPlayer implements SongPlayer {
       ));
 
       final soloud = SoLoud.instance;
-      _source = await soloud.loadMem(
-        'songscore_playback.wav',
-        wav,
-        mode: LoadMode.memory,
-      );
+      _source = await loadWav(soloud, 'songscore_playback.wav', wav);
       // The count-in comes only once.
       _handle = soloud.play(
         _source!,
@@ -170,11 +167,19 @@ class SoundfontSongPlayer implements SongPlayer {
     if (_sf2 != null || _none) return _sf2;
     try {
       final data = await rootBundle.load(soundfontAsset);
-      return _sf2 = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      final bytes =
+          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      // A web server may answer with the start page instead of "not found".
+      if (bytes.length > 12 &&
+          String.fromCharCodes(bytes.take(4)) == 'RIFF' &&
+          String.fromCharCodes(bytes.sublist(8, 12)) == 'sfbk') {
+        return _sf2 = bytes;
+      }
     } catch (_) {
-      _none = true;
-      return null;
+      // None there.
     }
+    _none = true;
+    return null;
   }
 
   Future<void> _ensureEngine() async {

@@ -22,6 +22,11 @@ die gemeinsamen Bausteine in `lib/core/widgets/studio.dart`.
 - Zusagen immer mit Text und Zahl, dahinter die Namen (`RepliesCard`).
 - Knöpfe haben einen Namen für die Vorlesefunktion und mindestens 48 dp; `studio_design_test.dart` prüft das auf jeder Seite, ebenso die Tabulatortaste.
 - Die Schriftgröße des Systems gilt, mal der eigenen Einstellung, bis zum Doppelten.
+- Was jemand für eine Gruppe tut, steht immer dabei: „Alle in … sehen das“ beim Zeichnen, „Geteilt mit …“ an der Datei. Eigenes und Gemeinsames nie nur durch Farbe unterscheiden.
+- Der klingende Takt ist golden hinterlegt, die Schleife rot umrandet; beide liegen unter den Noten.
+- Tastenkürzel drücken den Knopf gleichen Namens (`core/keys/app_shortcuts.dart`): „Speichern“ und „Song bearbeiten“ heißen deshalb überall so. Escape schließt jedes Blatt, das man auch durch Tippen daneben schließen kann.
+- Im Stillstand wird nichts gezeichnet: kein `Ticker`, der ohne Bewegung weiterläuft. Für die Bühne prüft das `stage_extras_test.dart`.
+- Unwiderrufliches („Alles ersetzen“, „Für alle löschen?“) steht getrennt vom üblichen Weg und fragt nach.
 - Text in den Noten steht in Tinos (`assets/verovio/font.js`), überall gleich breit.
 - Stiftfarben sind Rot, Blau, Dunkelbraun und Gold als Textmarker; sie stehen in `ink_view.dart` und `assets/verovio/ink.js` und müssen dort gleich sein.
 
@@ -30,11 +35,10 @@ die gemeinsamen Bausteine in `lib/core/widgets/studio.dart`.
 |---|---|
 | Songliste mit Menüknopf | schmal: lange drücken oder wischen; ab 560 dp auch als Knopf |
 | Einladungscode | Einladungslink; kurze Codes kennt die Zentrale nicht |
-| Einstellungen „Gesten“, „Fußpedal & MIDI“ | keine leeren Seiten; Pedale gehen ohne Einstellung im Bühnenmodus |
+| Einstellungen „Gesten“, „Fußpedal & MIDI“ | „Fußpedal und Tasten“ mit freier Belegung und Testfeld; Gesten und MIDI ohne Seite |
 | Übefortschritt in Prozent | bewusst nicht: vier Stufen von Neu bis Auftrittsbereit |
 
 ## Vorschläge, noch nicht gebaut
 1. Eines der drei neuen App-Symbole ([`entwuerfe/symbol`](entwuerfe/symbol)) wählen; Texte und Bilder für den App Store liegen unter [`entwuerfe/appstore`](entwuerfe/appstore).
-2. Die kombinierte Fassung mit einem Tipp an die Gruppe geben.
-3. Stift-Anmerkungen in der Gruppe teilen; zwischen den eigenen Geräten gehen sie seit 0.1.4.
-4. Weitere Strophen im Notenbild einzeln wählen.
+2. Klangdatei mit echten Instrumenten statt der selbst erzeugten Töne (rund 30 MB, nur mit freier Lizenz).
+3. Gemeinsame Aufnahmen direkt in der App machen; bisher kommen sie als Datei. Braucht eine Mikrofon-Freigabe, die es für das Stimmgerät schon gibt.

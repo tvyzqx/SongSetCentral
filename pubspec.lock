@@ -9,14 +9,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "93.0.0"
-  add_2_calendar:
-    dependency: "direct main"
-    description:
-      name: add_2_calendar
-      sha256: "924b6884505a6cc4b4366bb877864b12fcefbf9532fe5cdae59b11b2f2d8b913"
-      url: "https://pub.dev"
-    source: hosted
-    version: "3.1.0"
   analyzer:
     dependency: transitive
     description:

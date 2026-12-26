@@ -200,7 +200,7 @@ class SyncController extends Notifier<Map<String, SyncState>>
         if (waiting != before) _set(s.id, waiting: waiting);
         // A run that changes nothing writes nothing here, so what the server
         // refuses does not make this go round in circles.
-        if (waiting > 0) unawaited(sync(s.id));
+        if (waiting > 0 || await inkWaiting(db, s.id)) unawaited(sync(s.id));
       }
     });
   }

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:songsetcentral/core/providers.dart';
+import 'package:songsetcentral/l10n/app_localizations.dart';
 
 /// What a foot pedal, a key or a tap does on the stage.
 enum StagePedalAction {
@@ -111,12 +112,23 @@ class StageKeys {
 }
 
 /// The name of a key for people; letters as they are printed on it.
-String stageKeyName(int id) {
-  const signs = {
-    0x00100000301: '↓', 0x00100000302: '←', 0x00100000303: '→', //
-    0x00100000304: '↑', 0x00000000020: '␣', //
-  };
+String stageKeyName(AppLocalizations l10n, int id) {
   final key = LogicalKeyboardKey.findKeyByKeyId(id);
+  final signs = {
+    LogicalKeyboardKey.arrowDown.keyId: '↓',
+    LogicalKeyboardKey.arrowLeft.keyId: '←',
+    LogicalKeyboardKey.arrowRight.keyId: '→',
+    LogicalKeyboardKey.arrowUp.keyId: '↑',
+    LogicalKeyboardKey.space.keyId: l10n.keyNameSpace,
+    LogicalKeyboardKey.pageDown.keyId: l10n.keyNamePageDown,
+    LogicalKeyboardKey.pageUp.keyId: l10n.keyNamePageUp,
+    LogicalKeyboardKey.enter.keyId: l10n.keyNameEnter,
+    LogicalKeyboardKey.audioVolumeUp.keyId: l10n.keyNameLouder,
+    LogicalKeyboardKey.audioVolumeDown.keyId: l10n.keyNameQuieter,
+    LogicalKeyboardKey.mediaPlayPause.keyId: l10n.keyNamePlay,
+    LogicalKeyboardKey.mediaTrackNext.keyId: l10n.keyNameNextTrack,
+    LogicalKeyboardKey.mediaTrackPrevious.keyId: l10n.keyNamePrevTrack,
+  };
   final label = key?.keyLabel ?? '';
   return signs[id] ??
       (label.trim().isNotEmpty

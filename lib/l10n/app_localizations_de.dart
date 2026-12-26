@@ -5153,4 +5153,31 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get examplesRemoveHint =>
       'Auch wenn du sie verändert hast. Mit einer Gruppe geteilte bleiben.';
+
+  @override
+  String get keyNamePageDown => 'Bild ab';
+
+  @override
+  String get keyNamePageUp => 'Bild auf';
+
+  @override
+  String get keyNameSpace => 'Leertaste';
+
+  @override
+  String get keyNameEnter => 'Eingabe';
+
+  @override
+  String get keyNameLouder => 'Lauter';
+
+  @override
+  String get keyNameQuieter => 'Leiser';
+
+  @override
+  String get keyNamePlay => 'Wiedergabetaste';
+
+  @override
+  String get keyNameNextTrack => 'Nächster Titel';
+
+  @override
+  String get keyNamePrevTrack => 'Voriger Titel';
 }

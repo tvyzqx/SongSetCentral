@@ -432,7 +432,7 @@ class _AttachmentCard extends ConsumerWidget {
               _AttachmentCacheControl(attachment: a),
               if (const {'audio', 'link', 'video'}.contains(a.kind))
                 _ShareButton(attachment: a),
-              if (a.workspaceId == null || rights.mine || rights.leads)
+              if (rights.mine || rights.leads)
                 IconButton(
                   tooltip: l10n.a11yDelete,
                   icon: const Icon(LucideIcons.trash2, size: 18),
@@ -497,7 +497,15 @@ class _AttachmentCard extends ConsumerWidget {
 final mediaRightsProvider =
     Provider.family<({bool mine, bool leads}), SongAttachment>((ref, a) {
   final group = a.workspaceId;
-  if (group == null) return (mine: true, leads: false);
+  if (group == null) {
+    // A file of the song itself: whoever may change the song.
+    final song = ref.watch(originalSongProvider(a.songId)).value;
+    return (
+      mine: a.remoteId == null ||
+          (song != null && ref.watch(songEditableProvider(song))),
+      leads: false,
+    );
+  }
   final me = ref
       .watch(serversProvider)
       .value

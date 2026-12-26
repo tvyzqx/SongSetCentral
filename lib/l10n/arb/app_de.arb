@@ -1630,5 +1630,14 @@
   "examplesAdd": "Drei Beispielsongs laden",
   "examplesHint": "Zum Ausprobieren: Text mit Akkorden und Noten, alles gemeinfrei. Später mit einem Tipp wieder weg.",
   "examplesRemove": "Beispielsongs löschen",
-  "examplesRemoveHint": "Auch wenn du sie verändert hast. Mit einer Gruppe geteilte bleiben."
+  "examplesRemoveHint": "Auch wenn du sie verändert hast. Mit einer Gruppe geteilte bleiben.",
+  "keyNamePageDown": "Bild ab",
+  "keyNamePageUp": "Bild auf",
+  "keyNameSpace": "Leertaste",
+  "keyNameEnter": "Eingabe",
+  "keyNameLouder": "Lauter",
+  "keyNameQuieter": "Leiser",
+  "keyNamePlay": "Wiedergabetaste",
+  "keyNameNextTrack": "Nächster Titel",
+  "keyNamePrevTrack": "Voriger Titel"
 }

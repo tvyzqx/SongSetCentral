@@ -2089,6 +2089,19 @@ Future<void> makeSongPersonal(AppDatabase db, Song song) =>
       ));
     });
 
+/// Whether pen marks could be sent. They are not named among what waits: those
+/// on a version only this device has never leave it.
+Future<bool> inkWaiting(AppDatabase db, String serverId) async =>
+    await (db.select(db.inkLayers).join([
+      innerJoin(db.songs, db.songs.id.equalsExp(db.inkLayers.songId)),
+    ])
+          ..where(db.songs.serverId.equals(serverId) &
+              db.songs.revision.isBiggerThanValue(notOnServer) &
+              db.inkLayers.dirty.equals(true))
+          ..limit(1))
+        .getSingleOrNull() !=
+    null;
+
 /// How many changes wait to be sent to [serverId].
 Future<int> pendingChanges(AppDatabase db, String serverId) async =>
     (await pendingNames(db, serverId)).length;

@@ -8923,6 +8923,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Even if you changed them. Those shared with a group stay.'**
   String get examplesRemoveHint;
+
+  /// No description provided for @keyNamePageDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Page Down'**
+  String get keyNamePageDown;
+
+  /// No description provided for @keyNamePageUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Page Up'**
+  String get keyNamePageUp;
+
+  /// No description provided for @keyNameSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Space'**
+  String get keyNameSpace;
+
+  /// No description provided for @keyNameEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter'**
+  String get keyNameEnter;
+
+  /// No description provided for @keyNameLouder.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume up'**
+  String get keyNameLouder;
+
+  /// No description provided for @keyNameQuieter.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume down'**
+  String get keyNameQuieter;
+
+  /// No description provided for @keyNamePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play key'**
+  String get keyNamePlay;
+
+  /// No description provided for @keyNameNextTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Next track'**
+  String get keyNameNextTrack;
+
+  /// No description provided for @keyNamePrevTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous track'**
+  String get keyNamePrevTrack;
 }
 
 class _AppLocalizationsDelegate

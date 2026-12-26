@@ -5122,4 +5122,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get examplesRemoveHint =>
       'Even if you changed them. Those shared with a group stay.';
+
+  @override
+  String get keyNamePageDown => 'Page Down';
+
+  @override
+  String get keyNamePageUp => 'Page Up';
+
+  @override
+  String get keyNameSpace => 'Space';
+
+  @override
+  String get keyNameEnter => 'Enter';
+
+  @override
+  String get keyNameLouder => 'Volume up';
+
+  @override
+  String get keyNameQuieter => 'Volume down';
+
+  @override
+  String get keyNamePlay => 'Play key';
+
+  @override
+  String get keyNameNextTrack => 'Next track';
+
+  @override
+  String get keyNamePrevTrack => 'Previous track';
 }

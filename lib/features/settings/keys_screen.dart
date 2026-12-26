@@ -65,7 +65,7 @@ class _KeysScreenState extends ConsumerState<KeysScreen> {
         .save(keys.assign(e.logicalKey, waiting));
     setState(() => _waiting = null);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(context.l10n.keysTaken(stageKeyName(e.logicalKey.keyId),
+      content: Text(context.l10n.keysTaken(stageKeyName(context.l10n, e.logicalKey.keyId),
           stageActionName(context.l10n, waiting))),
     ));
     return true;
@@ -115,9 +115,9 @@ class _KeysScreenState extends ConsumerState<KeysScreen> {
                         children: [
                           for (final k in keys.keysOf(a))
                             InputChip(
-                              label: Text(stageKeyName(k)),
+                              label: Text(stageKeyName(context.l10n, k)),
                               deleteButtonTooltipMessage:
-                                  l10n.keysRemove(stageKeyName(k)),
+                                  l10n.keysRemove(stageKeyName(context.l10n, k)),
                               onDeleted: () => notifier.save(keys.remove(k)),
                             ),
                           TextButton.icon(
@@ -151,7 +151,7 @@ class _KeysScreenState extends ConsumerState<KeysScreen> {
                     last == null
                         ? l10n.keysTestHint
                         : l10n.keysTestGot(
-                            stageKeyName(last),
+                            stageKeyName(context.l10n, last),
                             stageActionName(l10n,
                                 keys.actions[last] ?? StagePedalAction.none)),
                     style: last == null

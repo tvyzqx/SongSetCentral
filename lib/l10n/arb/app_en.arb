@@ -1752,5 +1752,14 @@
   "examplesAdd": "Add three sample songs",
   "examplesHint": "To try things out: text with chords and notes, all public domain. One tap removes them later.",
   "examplesRemove": "Delete the sample songs",
-  "examplesRemoveHint": "Even if you changed them. Those shared with a group stay."
+  "examplesRemoveHint": "Even if you changed them. Those shared with a group stay.",
+  "keyNamePageDown": "Page Down",
+  "keyNamePageUp": "Page Up",
+  "keyNameSpace": "Space",
+  "keyNameEnter": "Enter",
+  "keyNameLouder": "Volume up",
+  "keyNameQuieter": "Volume down",
+  "keyNamePlay": "Play key",
+  "keyNameNextTrack": "Next track",
+  "keyNamePrevTrack": "Previous track"
 }

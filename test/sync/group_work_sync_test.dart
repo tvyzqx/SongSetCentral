@@ -249,7 +249,9 @@ void main() {
     await draw(v.anna, groupInk(hers, group), 0.25);
     await draw(v.anna, hers, 0.5);
     await draw(bert, scoreInk(his.id, null, ['P1']), 0.75);
+    expect(await inkWaiting(bert.db, his.serverId!), isTrue);
     await both();
+    expect(await inkWaiting(bert.db, his.serverId!), isFalse);
     await both();
     Future<Map<String, double>> all(Device d) async => {
           for (final l in await d.db.select(d.db.inkLayers).get())

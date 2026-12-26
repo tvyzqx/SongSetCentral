@@ -84,6 +84,41 @@ const List<String> syncedStructure = [
   'organizations', 'org_memberships', 'bands', 'memberships', //
 ];
 
+/// What has to be there before a collection is received: a record of a song
+/// that is not here yet would be passed over.
+const _songs = {'song_shares', 'songs'};
+const Map<String, Set<String>> _needs = {
+  'songs': _songs,
+  'attachments': _songs,
+  'song_versions': _songs,
+  'song_media': _songs,
+  'annotations': {..._songs, 'attachments', 'song_versions'},
+  'group_marks': {..._songs, 'attachments', 'song_versions'},
+  'events': {},
+  'polls': {},
+  'posts': {},
+  'rehearsals': {..._songs, 'events'},
+  'setlists': {..._songs, 'song_versions', 'events'},
+  'event_replies': {'events', 'rehearsals'},
+  'poll_answers': {'polls'},
+  'post_reads': {'posts'},
+};
+
+/// What to receive after the server named [changed]; null = everything. In a
+/// rehearsal many devices ask at the same moment, often through one line, so
+/// they ask for no more than they need.
+Set<String>? collectionsFor(Iterable<String> changed) {
+  final result = <String>{};
+  for (final c in changed) {
+    final needs = _needs[c];
+    if (needs == null) return null;
+    result
+      ..add(c)
+      ..addAll(needs);
+  }
+  return result;
+}
+
 /// Keeps this device in step with one server.
 ///
 /// One run: check the session → receive organizations, groups and rights →
@@ -174,7 +209,8 @@ class SyncEngine {
   /// when those change, or something is to be sent, [run] is needed. An ended
   /// session does no harm here: a guest gets empty lists, and nothing is
   /// removed because of an empty list.
-  Future<SyncReport> receive() async {
+  Future<SyncReport> receive({Set<String>? only}) async {
+    _only = only;
     _report = SyncReport();
     try {
       final server = await (_db.select(_db.servers)
@@ -456,6 +492,9 @@ class SyncEngine {
 
   // ---- Receiving ----
 
+  /// Null = all collections.
+  Set<String>? _only;
+
   Future<void> _receiveContent() async {
     for (final org in _orgRoles.keys.toList()) {
       if (await _org(org) == null) continue;
@@ -467,6 +506,10 @@ class SyncEngine {
       await _receiveCalendar(org);
       await _pull(org, 'setlists', 'band.organization = {:org}', _applySetlist);
       await _receiveInk(org);
+      if (_only case final only?
+          when !only.contains('song_media') && !only.contains('group_marks')) {
+        continue;
+      }
       if (await _hasGroupWork()) {
         await _pull(org, 'song_media', 'organization = {:org}', _applyMedia);
         await _pull(org, 'group_marks', 'band.organization = {:org}', _applyInk);
@@ -483,6 +526,7 @@ class SyncEngine {
     String scope,
     Future<void> Function(Record) apply,
   ) async {
+    if (!(_only?.contains(collection) ?? true)) return;
     for (;;) {
       final since = number(_orgState(org)[collection]) ?? 0;
       final records = await _api.list(

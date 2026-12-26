@@ -166,8 +166,11 @@ class SyncController extends Notifier<Map<String, SyncState>>
     );
   }
 
-  Future<void> _receive(String id) =>
-      _exclusive(id, () => _run(id, only: true));
+  Future<void> _receive(String id, [Iterable<String>? changed]) => _exclusive(
+      id,
+      () => _run(id,
+          receive: true,
+          only: changed == null ? null : collectionsFor(changed)));
 
   /// The server said that something changed; true when it was dealt with.
   Future<bool> _announced(String id, List<LiveChange> changes) async {
@@ -181,7 +184,7 @@ class SyncController extends Notifier<Map<String, SyncState>>
     ];
     if (news.isEmpty || !ref.mounted) return true;
     if (news.every((c) => syncedContent.contains(c.collection))) {
-      await _receive(id);
+      await _receive(id, {for (final c in news) c.collection});
     } else {
       await sync(id);
     }
@@ -251,8 +254,10 @@ class SyncController extends Notifier<Map<String, SyncState>>
     return report;
   }
 
-  /// [only] receives what others changed, see [SyncEngine.receive].
-  Future<SyncReport?> _run(String id, {bool only = false}) async {
+  /// With [receive] only what others changed, see [SyncEngine.receive]; of it
+  /// the collections [only].
+  Future<SyncReport?> _run(String id,
+      {bool receive = false, Set<String>? only}) async {
     final repo = ref.read(serverRepositoryProvider);
     final sessions = ref.read(sessionStoreProvider);
     final server = await repo.server(id);
@@ -279,7 +284,7 @@ class SyncController extends Notifier<Map<String, SyncState>>
           }
         },
       );
-      if (only) return await engine.receive();
+      if (receive) return await engine.receive(only: only);
       final report = await engine.run();
       final renewed = api.session;
       if (renewed != null &&

@@ -275,10 +275,12 @@ extension _CalendarSync on SyncEngine {
   }
 
   Future<void> _receiveCalendar(String org) async {
-    if (!await _hasCalendar()) return;
+    final only = _only;
+    // A server that names them has them.
+    if (only == null && !await _hasCalendar()) return;
     for (final t in [
       ...PlainTable.calendar,
-      if (await _hasGroupWork()) ...PlainTable.board,
+      if (only != null || await _hasGroupWork()) ...PlainTable.board,
     ]) {
       await _pull(org, t.collection, 'band.organization = {:org}',
           (r) => _applyPlain(t, r));

@@ -224,7 +224,8 @@ class _StageScreenState extends ConsumerState<StageScreen>
     WakelockPlus.enable().catchError((Object _) {});
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _leader; // needed when leaving, too late to look it up then
-    _ticker = createTicker(_onTick)..start();
+    // Runs only while the text scrolls by itself: it keeps the device drawing.
+    _ticker = createTicker(_onTick);
     _scroll.addListener(() {
       if (_shown == StageContent.sheet) _tell();
     });
@@ -366,7 +367,17 @@ class _StageScreenState extends ConsumerState<StageScreen>
     );
     final next = (_scroll.offset + speed * dt).clamp(0.0, max);
     _scroll.jumpTo(next);
-    if (next >= max) setState(() => _playing = false);
+    if (next >= max) _play(false);
+  }
+
+  void _play(bool on) {
+    setState(() => _playing = on);
+    if (on && !_ticker.isActive) {
+      _lastTick = Duration.zero;
+      _ticker.start();
+    } else if (!on) {
+      _ticker.stop();
+    }
   }
 
   SongRequest get _request => songRequest(
@@ -377,7 +388,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
 
   void _togglePlay() {
     widget.follow?.onLeave();
-    setState(() => _playing = !_playing);
+    _play(!_playing);
   }
 
   /// Tempo used by the BPM scroll mode: user override, else the song's tempo,
@@ -787,7 +798,9 @@ class _StageScreenState extends ConsumerState<StageScreen>
             AppTokens.space20,
             220,
           ),
-          child: Column(
+          child: RepaintBoundary(
+            // Painted once and then only moved.
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AutoSizeText(
@@ -823,6 +836,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
                     shown.layers.contains(ScoreLayer.chords),
               ),
             ],
+          ),
           ),
         ),
         ),

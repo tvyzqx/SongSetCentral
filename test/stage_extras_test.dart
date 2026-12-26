@@ -99,6 +99,8 @@ void main() {
       await t.pumpWidget(harness(db, prefs, StageScreen(songId: song)));
       await settle(t);
       expect(find.text('Leise anfangen'), findsOneWidget);
+      expect(t.binding.transientCallbackCount, 0,
+          reason: 'a stage that stands still draws nothing');
       expect(tester(t, 'Leise anfangen').style!.fontSize, greaterThan(24));
       final sheet = find.byWidgetPredicate((w) =>
           w is SingleChildScrollView && w.controller != null);

@@ -26,14 +26,28 @@ export PATH="$HOME/flutter/bin:$PATH"
 flutter config --no-analytics
 flutter precache --ios
 
-step "2 flutter pub get"
+# flutter_soloud baut seinen Klangkern beim Archivieren mit cmake; auf den Rechnern von Xcode Cloud fehlt es.
+step "2 cmake installieren"
+if ! command -v cmake >/dev/null 2>&1; then
+  export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1
+  brew install cmake || { echo "Zweiter Versuch"; sleep 10; brew install cmake; }
+fi
+CMAKE=$(command -v cmake)
+echo "cmake: $CMAKE"
+cmake --version
+# Die Bauphase sucht zuerst in diesen beiden Ordnern, sonst nur im geerbten PATH.
+if [ ! -x /opt/homebrew/bin/cmake ] && [ ! -x /usr/local/bin/cmake ]; then
+  ln -s "$CMAKE" /usr/local/bin/cmake || echo "Warnung: cmake liegt nicht in den Ordnern, in denen flutter_soloud sucht"
+fi
+
+step "3 flutter pub get"
 flutter pub get
 
 # Buildnummer aus Xcode Cloud, Version aus pubspec.yaml.
-step "3 flutter build ios --config-only"
+step "4 flutter build ios --config-only"
 flutter build ios --config-only --release --no-codesign --build-number="${CI_BUILD_NUMBER:-1}"
 
-step "4 pod install"
+step "5 pod install"
 cd ios
 pod install
 

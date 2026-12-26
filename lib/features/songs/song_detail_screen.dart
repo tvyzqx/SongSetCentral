@@ -584,7 +584,10 @@ class _MetaHeader extends StatelessWidget {
   final VoidCallback onTools;
 
   static final _pill = OutlinedButton.styleFrom(
-    visualDensity: VisualDensity.compact,
+    // Low to look at, but still 48 dp to touch.
+    minimumSize: const Size(48, 36),
+    tapTargetSize: MaterialTapTargetSize.padded,
+    visualDensity: VisualDensity.standard,
     padding: const EdgeInsets.symmetric(horizontal: AppTokens.space12),
   );
 

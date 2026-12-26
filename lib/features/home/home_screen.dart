@@ -9,9 +9,11 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/data/board.dart';
 import 'package:songsetcentral/features/setlists/data/current_setlist.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/songs/data/recent_songs.dart';
+import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// The start page: the current set, the ways into the areas and the songs
@@ -59,6 +61,7 @@ class HomeScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.all(AppTokens.space12),
             children: [
+              const _News(),
               const _CurrentSet(),
               const SizedBox(height: AppTokens.space8),
               const _Areas(),
@@ -84,6 +87,31 @@ class HomeScreen extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Groups with something new on their board.
+class _News extends ConsumerWidget {
+  const _News();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final groups = ref.watch(groupsProvider).value ?? const <Workspace>[];
+    return Column(
+      children: [
+        for (final g in groups)
+          if (g.myRole != null)
+            if (ref.watch(unreadPostsProvider(g.id)) case final n when n > 0)
+              StudioRow(
+                icon: LucideIcons.megaphone,
+                title: g.name,
+                subtitle: context.l10n.boardUnread(n),
+                chevron: true,
+                onTap: () =>
+                    context.push('/collaborate/group/${g.id}?tab=board'),
+              ),
+      ],
     );
   }
 }

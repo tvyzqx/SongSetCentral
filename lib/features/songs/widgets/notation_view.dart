@@ -16,6 +16,7 @@ import 'package:songsetcentral/core/notation/verovio_view.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
+import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/my_voice.dart';
 import 'package:songsetcentral/features/songs/data/reading_profile.dart';
 import 'package:songsetcentral/features/songs/data/song_export.dart';
@@ -27,6 +28,7 @@ import 'package:songsetcentral/features/songs/widgets/sectioned_sheet_view.dart'
 import 'package:songsetcentral/features/songs/widgets/version_banner.dart';
 import 'package:songsetcentral/features/songs/widgets/view_sheet.dart';
 import 'package:songsetcentral/features/songs/data/ink.dart';
+import 'package:songsetcentral/features/songs/data/ink_layers.dart';
 import 'package:songsetcentral/features/songs/widgets/ink_view.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -364,7 +366,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
           ?.id,
       visible,
     );
-    final ink = ref.watch(inkProvider(target));
+    final look = ref.watch(inkLookProvider(target));
     return Column(
       children: [
         Expanded(
@@ -376,15 +378,21 @@ class _NotationViewState extends ConsumerState<NotationView> {
             onPages: _printed,
             onElementTap: (id) => _onTapElement(score, id),
             ink: (
-              strokes: InkStroke.encode(ink.strokes),
-              tool: ink.tool?.name ?? '',
+              strokes: InkStroke.encode(look.state.strokes),
+              tool: look.state.tool?.name ?? '',
+              under: InkStroke.encode(look.under),
             ),
             onInk: (json) => ref
-                .read(inkProvider(target).notifier)
+                .read(inkProvider(look.active).notifier)
                 .change(InkStroke.decode(json)),
           ),
         ),
-        InkBar(target: target),
+        InkBar(
+          target: target,
+          onShowParts: (ids) => ref
+              .read(songViewProvider(widget.songId).notifier)
+              .setVisible({...ids}),
+        ),
       ],
     );
   }
@@ -468,7 +476,18 @@ class LayerNotes extends ConsumerWidget {
     final canJoin = text &&
         (outdated ||
             merge == null && (!has.chords || has.sung.isEmpty));
-    if (notes.isEmpty && marks == 0 && !outdated) {
+    // The person's own joined notes that the group does not have (like this).
+    final versions = ref.watch(songVersionsProvider(songId)).value ?? const [];
+    final mine =
+        versions.where((v) => v.id == merge?.versionId).firstOrNull;
+    final given = versions.any((v) => v.joined && v.workspaceId != null);
+    final canGive = mine != null &&
+        marks == 0 &&
+        !outdated &&
+        ref.watch(joinedTargetsProvider(songId)).isNotEmpty &&
+        !versions.any((v) =>
+            v.joined && v.workspaceId != null && v.scoreDoc == mine.scoreDoc);
+    if (notes.isEmpty && marks == 0 && !outdated && !canGive) {
       return const SizedBox.shrink();
     }
     final muted = Theme.of(context)
@@ -488,6 +507,13 @@ class LayerNotes extends ConsumerWidget {
               onPressed: () => context.push('/songs/$songId/score-text'),
               icon: const Icon(LucideIcons.eye, size: 16),
               label: Text(l10n.reviewPlaces(marks, l10n.reviewTitle)),
+            ),
+          if (canGive)
+            TextButton.icon(
+              onPressed: () => giveJoinedNotes(context, ref, songId),
+              icon: const Icon(LucideIcons.users, size: 16),
+              label: Text(
+                  given ? l10n.joinedGiveAgain : l10n.joinedGiveShort),
             ),
           if (canJoin)
             TextButton.icon(
@@ -517,6 +543,37 @@ Future<void> joinSong(
       JoinState.failed => l10n.joinFailed,
     }),
   ));
+}
+
+/// Gives the joined notes to a group: at once when there is only one, else
+/// after asking which.
+Future<void> giveJoinedNotes(
+    BuildContext context, WidgetRef ref, String songId) async {
+  final l10n = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
+  final groups = ref.read(joinedTargetsProvider(songId));
+  final group = groups.length < 2
+      ? groups.firstOrNull
+      : await showDialog<Workspace>(
+          context: context,
+          builder: (context) => SimpleDialog(
+            title: Text(l10n.chooseGroup),
+            children: [
+              for (final g in groups)
+                SimpleDialogOption(
+                  onPressed: () => Navigator.pop(context, g),
+                  child: Text(g.name),
+                ),
+            ],
+          ),
+        );
+  if (group == null) return;
+  final done = await ref.read(songJoinerProvider).giveToGroup(
+      songId, group.id, versionName: l10n.joinVersionName);
+  if (done) {
+    messenger.showSnackBar(
+        SnackBar(content: Text(l10n.joinedGiven(group.name))));
+  }
 }
 
 /// One line above the music: what is shown, and playing it.

@@ -11,6 +11,7 @@ import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/data/board.dart';
 import 'package:songsetcentral/features/groups/group_dialogs.dart';
 import 'package:songsetcentral/features/groups/group_screen.dart';
 import 'package:songsetcentral/features/groups/legal_links.dart';
@@ -352,6 +353,8 @@ class _GroupTile extends ConsumerWidget {
         leadsGroup(group, organization) && group.myRole == null
             ? context.l10n.roleAdmin
             : groupRoleName(context, group.myRole),
+        if (ref.watch(unreadPostsProvider(group.id)) case final n when n > 0)
+          context.l10n.boardUnread(n),
       ].join(' · '),
       onTap: () => context.push('/collaborate/group/${group.id}'),
       chevron: true,

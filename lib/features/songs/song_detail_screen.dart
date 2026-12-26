@@ -751,6 +751,9 @@ class _OverflowMenu extends ConsumerWidget {
           case 'apart':
             takeSongApart(context, ref, songId);
             return;
+          case 'give_joined':
+            giveJoinedNotes(context, ref, songId);
+            return;
           case 'favorite':
             ref
                 .read(songRepositoryProvider)
@@ -874,6 +877,9 @@ class _OverflowMenu extends ConsumerWidget {
         menuItem('edit', LucideIcons.pencil, l10n.songEdit),
         if (ref.watch(songMergeProvider(songId)) != null)
           menuItem('apart', LucideIcons.split, l10n.joinTakeApart),
+        if (ref.watch(songMergeProvider(songId))?.versionId != null &&
+            ref.watch(joinedTargetsProvider(songId)).isNotEmpty)
+          menuItem('give_joined', LucideIcons.users, l10n.joinedGive),
         menuItem(
           'favorite',
           song?.isFavorite ?? false ? Icons.star : Icons.star_border,

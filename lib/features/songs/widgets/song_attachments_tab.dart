@@ -16,11 +16,21 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
+import 'package:songsetcentral/core/sync/record_mapping.dart' show notOnServer;
+import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/data/board.dart';
+import 'package:songsetcentral/features/groups/data/date_groups.dart';
+import 'package:songsetcentral/features/groups/group_screen.dart';
+import 'package:songsetcentral/features/groups/sync_texts.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
 import 'package:songsetcentral/features/songs/data/song_voices.dart';
+import 'package:songsetcentral/features/songs/data/song_repository.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/data/version_providers.dart';
+import 'package:songsetcentral/features/songs/data/version_rights.dart';
 import 'package:songsetcentral/features/songs/widgets/attachment_viewer.dart';
+import 'package:songsetcentral/l10n/app_localizations.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// Lists files/links attached to a song and lets the user add or remove them.
@@ -125,6 +135,17 @@ class SongAttachmentsTab extends ConsumerWidget {
       ),
     );
   }
+
+  static String _nameOf(AppLocalizations l10n, String kind) => switch (kind) {
+        'score' => l10n.mediaScore,
+        'pdf' => l10n.mediaPdf,
+        'audio' => l10n.mediaAudio,
+        'midi' => l10n.mediaMidi,
+        'video' => l10n.mediaVideo,
+        'image' => l10n.mediaImage,
+        'link' => l10n.mediaLink,
+        _ => kind,
+      };
 
   static IconData _iconFor(String kind) => switch (kind) {
         'score' => LucideIcons.fileAudio,
@@ -367,6 +388,8 @@ class _AttachmentCard extends ConsumerWidget {
         a.fileKey != null || (a.localPath?.trim().isNotEmpty ?? false);
     final localAudio = a.kind == 'audio' && hasFile;
     final localMidi = a.kind == 'midi' && hasFile;
+    final rights = ref.watch(mediaRightsProvider(a));
+    final part = ref.watch(transfersProvider.select((t) => t[a.id]));
     return GlassCard(
       onTap: () => _open(context, ref, a),
       child: Column(
@@ -388,11 +411,7 @@ class _AttachmentCard extends ConsumerWidget {
                             .textTheme
                             .titleSmall
                             ?.copyWith(fontWeight: FontWeight.w700)),
-                    Text(a.kind,
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodySmall
-                            ?.copyWith(color: context.palette.muted)),
+                    _KindLine(attachment: a),
                   ],
                 ),
               ),
@@ -411,14 +430,30 @@ class _AttachmentCard extends ConsumerWidget {
                   },
                 ),
               _AttachmentCacheControl(attachment: a),
-              IconButton(
-                tooltip: l10n.a11yDelete,
-                icon: const Icon(LucideIcons.trash2, size: 18),
-                onPressed: () =>
-                    ref.read(songRepositoryProvider).deleteAttachment(a.id),
-              ),
+              if (const {'audio', 'link', 'video'}.contains(a.kind))
+                _ShareButton(attachment: a),
+              if (a.workspaceId == null || rights.mine || rights.leads)
+                IconButton(
+                  tooltip: l10n.a11yDelete,
+                  icon: const Icon(LucideIcons.trash2, size: 18),
+                  onPressed: () async {
+                    if (a.workspaceId != null &&
+                        !await confirmDialog(context,
+                            title: l10n.mediaDeleteTitle,
+                            body: l10n.mediaDeleteBody(a.title ?? ''))) {
+                      return;
+                    }
+                    await ref
+                        .read(songRepositoryProvider)
+                        .deleteAttachment(a.id);
+                  },
+                ),
             ],
           ),
+          if (part != null) ...[
+            const SizedBox(height: AppTokens.space8),
+            LinearProgressIndicator(value: part),
+          ],
           if (localAudio) ...[
             const SizedBox(height: AppTokens.space8),
             AttachmentAudioView(attachment: a),
@@ -455,6 +490,173 @@ class _AttachmentCard extends ConsumerWidget {
     if (uri != null && uri.hasScheme) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
+  }
+}
+
+/// What the person may do with a recording or link a group has.
+final mediaRightsProvider =
+    Provider.family<({bool mine, bool leads}), SongAttachment>((ref, a) {
+  final group = a.workspaceId;
+  if (group == null) return (mine: true, leads: false);
+  final me = ref
+      .watch(serversProvider)
+      .value
+      ?.where((s) => s.id == a.serverId)
+      .firstOrNull
+      ?.userId;
+  return (
+    // Not sent yet: nobody else has it.
+    mine: a.userId == null || a.userId == me,
+    leads: ref.watch(leadsGroupProvider(group)),
+  );
+});
+
+/// The groups a recording of a song can be given to: who may make versions
+/// there may add recordings.
+final mediaTargetsProvider =
+    Provider.family<List<Workspace>, String>((ref, songId) {
+  final song = ref.watch(originalSongProvider(songId)).value;
+  if (song == null || song.serverId == null) return const [];
+  return [
+    for (final g in ref.watch(songGroupsProvider(song)).value ?? const [])
+      if (mayCreateVersion(
+              g, ref.watch(organizationProvider(g.organizationId))) &&
+          ref.watch(groupWorkProvider(g.id)))
+        g,
+  ];
+});
+
+String fileSize(int bytes) => bytes >= 1024 * 1024
+    ? '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB'
+    : '${(bytes / 1024).ceil()} KB';
+
+/// What it is, who has it, and how far it is on its way.
+class _KindLine extends ConsumerWidget {
+  const _KindLine({required this.attachment});
+
+  final SongAttachment attachment;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final a = attachment;
+    final media = const {'audio', 'link', 'video'}.contains(a.kind);
+    final group = a.workspaceId == null
+        ? null
+        : ref.watch(groupNameProvider(a.workspaceId!));
+    final by = a.workspaceId == null || ref.watch(mediaRightsProvider(a)).mine
+        ? null
+        : ref
+            .watch(groupMembersProvider(a.workspaceId!))
+            .value
+            ?.where((m) => m.userId == a.userId)
+            .firstOrNull
+            ?.displayName;
+    final part = ref.watch(transfersProvider.select((t) => t[a.id]));
+    final waiting = a.workspaceId != null && a.revision == notOnServer;
+    final loading = a.workspaceId != null &&
+        a.kind == 'audio' &&
+        a.fileKey == null;
+    final error = a.syncError;
+    final style = Theme.of(context)
+        .textTheme
+        .bodySmall
+        ?.copyWith(color: context.palette.muted);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          [
+            SongAttachmentsTab._nameOf(l10n, a.kind),
+            if (a.sizeBytes case final size? when size > 0) fileSize(size),
+            if (group != null)
+              l10n.mediaShared(group)
+            else if (media && ref.watch(mediaTargetsProvider(a.songId)).isNotEmpty)
+              l10n.mediaOnlyHere,
+            if (by != null) l10n.mediaBy(by),
+          ].join(' · '),
+          style: style,
+        ),
+        if (part != null)
+          Text(l10n.mediaUploading((part * 100).round()), style: style)
+        else if (waiting)
+          Text(l10n.mediaWaiting, style: style)
+        else if (loading)
+          Text(l10n.mediaLoading, style: style),
+        if (error != null)
+          Text(refusalText(context, error),
+              style: style?.copyWith(color: context.palette.danger)),
+      ],
+    );
+  }
+}
+
+/// Gives a recording or link to a group, or takes it back.
+class _ShareButton extends ConsumerWidget {
+  const _ShareButton({required this.attachment});
+
+  final SongAttachment attachment;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final a = attachment;
+    final repo = ref.read(songRepositoryProvider);
+    if (a.workspaceId != null) {
+      if (!ref.watch(mediaRightsProvider(a)).mine) {
+        return const SizedBox.shrink();
+      }
+      return IconButton(
+        tooltip: l10n.mediaTakeBack,
+        icon: const Icon(LucideIcons.userX, size: 18),
+        onPressed: () => repo.takeMediaBack(a.id),
+      );
+    }
+    final groups = ref.watch(mediaTargetsProvider(a.songId));
+    if (groups.isEmpty) return const SizedBox.shrink();
+    return IconButton(
+      tooltip: l10n.mediaShare,
+      icon: const Icon(LucideIcons.users, size: 18),
+      onPressed: () async {
+        final messenger = ScaffoldMessenger.of(context);
+        void say(String text) =>
+            messenger.showSnackBar(SnackBar(content: Text(text)));
+        if (a.kind == 'video') return say(l10n.mediaNoVideo);
+        if (a.kind == 'audio') {
+          final files = ref.read(attachmentCacheServiceProvider);
+          final bytes = await files.bytesOf(a);
+          if (bytes == null || !context.mounted) return;
+          if (bytes.length > maxMediaBytes) {
+            return say(l10n.mediaTooLarge(fileSize(bytes.length)));
+          }
+          // Older recordings are kept by their path; what is sent needs a key.
+          if (a.fileKey == null) {
+            final key = FileStore.newKey(
+                FileStore.localSpace, a.title ?? 'aufnahme.m4a');
+            await ref.read(fileStoreProvider).write(key, bytes);
+            await repo.setAttachmentCache(a.id,
+                fileKey: key, sizeBytes: bytes.length);
+          }
+        }
+        if (!context.mounted) return;
+        final group = groups.length == 1
+            ? groups.single
+            : await showDialog<Workspace>(
+                context: context,
+                builder: (context) => SimpleDialog(
+                  title: Text(l10n.chooseGroup),
+                  children: [
+                    for (final g in groups)
+                      SimpleDialogOption(
+                        onPressed: () => Navigator.pop(context, g),
+                        child: Text(g.name),
+                      ),
+                  ],
+                ),
+              );
+        if (group != null) await repo.giveMedia(a.id, group.id);
+      },
+    );
   }
 }
 

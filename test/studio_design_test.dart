@@ -25,6 +25,8 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/events/data/events_repository.dart';
+import 'package:songsetcentral/features/groups/data/board.dart';
+import 'package:songsetcentral/features/groups/data/cast.dart';
 import 'package:songsetcentral/features/groups/data/date_groups.dart';
 import 'package:songsetcentral/features/polls/data/availability_poll.dart';
 import 'package:songsetcentral/features/polls/data/poll_repository.dart';
@@ -33,6 +35,7 @@ import 'package:songsetcentral/features/practice/data/practice_repository.dart';
 import 'package:songsetcentral/features/rehearsals/data/rehearsal_repository.dart';
 import 'package:songsetcentral/features/setlists/data/current_setlist.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
+import 'package:songsetcentral/features/songs/data/ink.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/song_detail_screen.dart';
@@ -73,8 +76,14 @@ List<String> _pages({
   required String rehearsal,
   required String poll,
   required String group,
+  required String shared,
 }) =>
     [
+      '/collaborate/group/$group',
+      '/collaborate/group/$group?tab=board',
+      '/collaborate/group/$group/post',
+      '/songs/$shared?tab=files',
+      '/songs/$shared?tab=combined',
       '/home',
       '/home/settings',
       '/home/settings/appearance',
@@ -142,7 +151,55 @@ Future<({String event, String rehearsal, String poll, String group})>
       options: [PollOption(id: 'a', at: DateTime(2027, 5, 1, 19))],
       workspaceId: 'g');
   await PollRepository(db).setMyVote(pollId: poll, optionId: 'a', vote: pollYes);
+  final repo = RehearsalRepository(db);
+  final a = await repo.addSong(
+      rehearsalId: rehearsal, songId: 'x', title: 'Die Himmel rühmen des Ewigen Ehre');
+  final b = await repo.addSong(rehearsalId: rehearsal, songId: 'y', title: 'Abendlied');
+  await repo.changePlan(rehearsal,
+      (p) => p.copyWith(minutes: {a: 20, b: 15}, now: () => b, since: () => DateTime.now()));
+  await CastRepository(db).saveEvent(event, [
+    CastEntry.of(user: 'u1', part: 'Sopran und Blockflöte'),
+    CastEntry.of(user: 'u2', part: 'Bass').copyWith(away: true),
+    CastEntry.of(name: 'Gastmusikerin Clara', part: 'Orgel'),
+  ]);
+  final board = BoardRepository(db);
+  await board.write('g',
+      title: 'Generalprobe schon um 18 Uhr',
+      body: 'Bitte pünktlich. Der Hausmeister schließt um 21 Uhr ab.',
+      pinned: true);
+  // Someone else's, not read yet.
+  await board.change(await board.write('g', title: 'Neue Noten'),
+      const PostsCompanion(createdBy: Value('u2')));
   return (event: event, rehearsal: rehearsal, poll: poll, group: 'g');
+}
+
+/// A song of the group with joined notes, a shared recording, one that is not,
+/// and marks of the leaders.
+Future<String> sharedSong(AppDatabase db) async {
+  final id = await joinedSong(db);
+  await (db.update(db.songMerges)..where((t) => t.songId.equals(id))).write(
+      const SongMergesCompanion(state: Value('ready'), marksJson: Value('[]')));
+  await (db.update(db.songs)..where((t) => t.id.equals(id))).write(
+      const SongsCompanion(
+          serverId: Value('z'), remoteId: Value('s'), organizationId: Value('o')));
+  await db.into(db.songShares).insert(SongSharesCompanion.insert(
+      id: 'sh', organizationId: 'o', songRemoteId: 's',
+      workspaceId: const Value('g'), serverId: const Value('z')));
+  Future<void> file(String fid, String kind, String title, String? group) =>
+      db.into(db.songAttachments).insert(SongAttachmentsCompanion.insert(
+          id: fid, songId: id, kind: kind, title: Value(title),
+          serverId: const Value('z'), workspaceId: Value(group),
+          userId: Value(group == null ? null : 'u2'), revision: const Value(3),
+          sizeBytes: const Value(3400000), remoteUrl: Value(kind == 'link' ? 'https://example.org' : null)));
+  await file('f1', 'audio', 'Mitschnitt der Probe vom Dienstag.m4a', 'g');
+  await file('f2', 'link', 'Aufführung im Internet', null);
+  final parts = (await SongRepository(db).loadSongScore(id))!.parts;
+  await db.into(db.inkLayers).insert(InkLayersCompanion.insert(
+      id: groupInk(scoreInk(id, null, ['anders', for (final p in parts) p.id]), 'g').id,
+      songId: id, workspaceId: const Value('g'), updatedAt: DateTime(2026),
+      strokesJson: InkStroke.encode(
+          [const InkStroke(anchor: 0, tool: InkTool.red, points: [1, 1])])));
+  return id;
 }
 
 /// A song whose text and notes were joined, with places to look at.
@@ -578,7 +635,8 @@ void main() {
           '${RegExp(r'lib/\S+').firstMatch('$d')?.group(0)}');
       for (final path in _pages(
           song: songs[0], version: version, joined: joined, set: setId,
-          event: event, rehearsal: rehearsal, poll: poll, group: group)) {
+          event: event, rehearsal: rehearsal, poll: poll, group: group,
+          shared: await sharedSong(db))) {
         page = path
             .replaceAll(songs[0], 'x')
             .replaceAll(setId, 'x')
@@ -610,7 +668,8 @@ void main() {
     final problems = <String>[];
     for (final path in _pages(
         song: songs[0], version: version, joined: joined, set: setId,
-        event: event, rehearsal: rehearsal, poll: poll, group: group)) {
+        event: event, rehearsal: rehearsal, poll: poll, group: group,
+          shared: await sharedSong(db))) {
       router.go(path);
       await settle(tester);
       for (final (name, guide) in <(String, AccessibilityGuideline)>[

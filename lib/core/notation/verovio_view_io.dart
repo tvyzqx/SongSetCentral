@@ -71,8 +71,9 @@ class VerovioView extends StatefulWidget {
   final ValueChanged<String>? onError;
 
   /// Pen marks on the notes (`assets/verovio/ink.js`): the strokes as JSON and
-  /// the tool, '' = only show them. Null = none.
-  final ({String strokes, String tool})? ink;
+  /// the tool, '' = only show them; `under` are strokes of other layers, only
+  /// shown. Null = none.
+  final ({String strokes, String tool, String under})? ink;
 
   /// All strokes after one was made or erased.
   final ValueChanged<String>? onInk;
@@ -167,7 +168,8 @@ class _VerovioViewState extends State<VerovioView> {
     if (!_pageReady || c == null) return;
     await c.evaluateJavascript(
       source: 'window.scc.ink(${jsonEncode(widget.ink?.strokes ?? '[]')}, '
-          '${jsonEncode(widget.ink?.tool ?? '')});',
+          '${jsonEncode(widget.ink?.tool ?? '')}, '
+          '${jsonEncode(widget.ink?.under ?? '[]')});',
     );
   }
 

@@ -4035,4 +4035,449 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarWeek => 'Week';
+
+  @override
+  String get boardTitle => 'Board';
+
+  @override
+  String get boardEmpty => 'No announcements yet';
+
+  @override
+  String get boardEmptyLeader =>
+      'Write what everyone in the group should know.';
+
+  @override
+  String get boardWrite => 'Write announcement';
+
+  @override
+  String get boardEdit => 'Edit announcement';
+
+  @override
+  String get boardText => 'Text';
+
+  @override
+  String get boardPin => 'Pin to the top';
+
+  @override
+  String get boardPinned => 'Pinned';
+
+  @override
+  String get boardMarkRead => 'Mark as read';
+
+  @override
+  String get boardIsRead => 'Read';
+
+  @override
+  String get boardNew => 'New';
+
+  @override
+  String boardReadBy(int read, int all) {
+    return 'Read: $read of $all';
+  }
+
+  @override
+  String boardReadNames(String names) {
+    return 'Read: $names';
+  }
+
+  @override
+  String boardOpenNames(String names) {
+    return 'Not yet: $names';
+  }
+
+  @override
+  String get boardDeleteTitle => 'Delete announcement?';
+
+  @override
+  String boardUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new announcements',
+      one: '1 new announcement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trashPost => 'Announcement';
+
+  @override
+  String noticePostNotSent(String name, String text) {
+    return 'Your announcement “$name” was not sent: $text';
+  }
+
+  @override
+  String get groupNeedsUpdate =>
+      'This needs version 0.1.5 of the server. Until then it stays on this device.';
+
+  @override
+  String get joinedGive => 'Give combined notes to the group';
+
+  @override
+  String get joinedGiveShort => 'Give to the group';
+
+  @override
+  String get joinedGiveAgain => 'Give the new state to the group';
+
+  @override
+  String joinedGiven(String group) {
+    return '“$group” now has the combined notes. The original stays.';
+  }
+
+  @override
+  String get joinedFrom => 'Combined by the group';
+
+  @override
+  String get chooseGroup => 'Which group?';
+
+  @override
+  String get mediaAudio => 'Recording';
+
+  @override
+  String get mediaLink => 'Link';
+
+  @override
+  String get mediaVideo => 'Video';
+
+  @override
+  String get mediaScore => 'Notes';
+
+  @override
+  String get mediaImage => 'Picture';
+
+  @override
+  String get mediaMidi => 'MIDI';
+
+  @override
+  String get mediaPdf => 'PDF';
+
+  @override
+  String get mediaShare => 'Share with the group';
+
+  @override
+  String get mediaTakeBack => 'Stop sharing';
+
+  @override
+  String mediaShared(String group) {
+    return 'Shared with $group';
+  }
+
+  @override
+  String get mediaOnlyHere => 'Only on this device';
+
+  @override
+  String mediaBy(String name) {
+    return 'by $name';
+  }
+
+  @override
+  String mediaTooLarge(String size) {
+    return 'Too large: $size. The limit is 25 MB.';
+  }
+
+  @override
+  String get mediaNoVideo => 'Videos are not uploaded. Share a link instead.';
+
+  @override
+  String get mediaWaiting => 'Will be sent with the next sync';
+
+  @override
+  String mediaUploading(int percent) {
+    return 'Transferring: $percent %';
+  }
+
+  @override
+  String get mediaLoading => 'Loading …';
+
+  @override
+  String get mediaDeleteTitle => 'Delete for everyone?';
+
+  @override
+  String mediaDeleteBody(String name) {
+    return '“$name” disappears for everyone in the group.';
+  }
+
+  @override
+  String get castTitle => 'Lineup';
+
+  @override
+  String get castEmpty => 'Nobody named yet';
+
+  @override
+  String get castEdit => 'Edit lineup';
+
+  @override
+  String get castPart => 'Plays or sings';
+
+  @override
+  String get castAway => 'Away';
+
+  @override
+  String castMissing(String names) {
+    return 'Away: $names';
+  }
+
+  @override
+  String get castAddGuest => 'Add a guest';
+
+  @override
+  String get castGuestName => 'Name';
+
+  @override
+  String get castAll => 'Add everyone';
+
+  @override
+  String get castNotIn => 'Not in it';
+
+  @override
+  String get castSaidNo => 'declined';
+
+  @override
+  String castFromEvent(String name) {
+    return 'As for the date “$name”';
+  }
+
+  @override
+  String get castUnknown => 'No longer in the group';
+
+  @override
+  String castCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get planSetMinutes => 'Set duration';
+
+  @override
+  String get planNoMinutes => 'No time';
+
+  @override
+  String planTotal(int count) {
+    return '$count min in total';
+  }
+
+  @override
+  String planEnds(String time) {
+    return 'until about $time';
+  }
+
+  @override
+  String get planNow => 'On now';
+
+  @override
+  String get planSetNow => 'This one now';
+
+  @override
+  String get planNext => 'Next';
+
+  @override
+  String get planStop => 'Finish';
+
+  @override
+  String planSince(String time) {
+    return 'since $time';
+  }
+
+  @override
+  String get planToPractice => 'Add songs to my practice list';
+
+  @override
+  String planPracticeAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs added to your practice list',
+      one: '1 song added to your practice list',
+      zero: 'All songs are in your practice list already',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planMoveUp => 'Move up';
+
+  @override
+  String get planMoveDown => 'Move down';
+
+  @override
+  String get inkLayers => 'Layers';
+
+  @override
+  String get inkOwn => 'My marks';
+
+  @override
+  String get inkGroup => 'Marks of the leaders';
+
+  @override
+  String inkGroupOf(String group) {
+    return 'Leaders: $group';
+  }
+
+  @override
+  String inkForGroup(String group) {
+    return 'Draw for $group';
+  }
+
+  @override
+  String inkDrawingFor(String group) {
+    return 'Everyone in $group sees this';
+  }
+
+  @override
+  String inkGiveMine(String group) {
+    return 'Give my marks to $group';
+  }
+
+  @override
+  String get inkGiven => 'The group now has the marks. Yours stay.';
+
+  @override
+  String get inkOtherParts => 'The leaders drew on another choice of parts.';
+
+  @override
+  String get inkShowParts => 'Show these parts';
+
+  @override
+  String get inkNotGiven =>
+      'Only your device has this version. Give it to the group first.';
+
+  @override
+  String get conflictCast => 'Lineup';
+
+  @override
+  String get conflictPlan => 'Timetable';
+
+  @override
+  String get settingsReminders => 'Reminders';
+
+  @override
+  String get settingsRemindersHint => 'Dates, rehearsals, open replies';
+
+  @override
+  String get remindersOn => 'Reminders on this device';
+
+  @override
+  String get remindersHint =>
+      'This device plans them itself. Nothing goes to a server.';
+
+  @override
+  String get remindersEvents => 'Before dates';
+
+  @override
+  String get remindersRehearsals => 'Before rehearsals';
+
+  @override
+  String get remindersReplies => 'When my reply is still missing';
+
+  @override
+  String get remindersRepliesHint =>
+      'Three days before dates and rehearsals, two days after a poll was made';
+
+  @override
+  String get remindersNever => 'No reminder';
+
+  @override
+  String remindersHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours before',
+      one: '1 hour before',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String remindersDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days before',
+      one: '1 day before',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get remindersDenied =>
+      'The device does not allow notifications. You can change that in its settings.';
+
+  @override
+  String get remindersNotHere =>
+      'Reminders work in the app on iPhone, iPad, Mac and Android, not in the browser. You can subscribe to your calendar instead.';
+
+  @override
+  String remindersPlanned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reminders are planned.',
+      one: '1 reminder is planned.',
+      zero: 'Nothing is planned at the moment.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reminderReplyOpen =>
+      'Are you coming? Your reply is still missing.';
+
+  @override
+  String get reminderPollOpen => 'Poll: your answer is still missing.';
+
+  @override
+  String get calendarSubscribe => 'Subscribe in your calendar';
+
+  @override
+  String get calendarSubscribeBody =>
+      'With a secret address your calendar shows all dates and rehearsals of your groups and keeps them up to date.';
+
+  @override
+  String get calendarSecret =>
+      'Whoever knows the address can read your dates. Do not pass it on. You can switch it off or replace it at any time.';
+
+  @override
+  String get calendarLinkCreate => 'Create address';
+
+  @override
+  String get calendarLinkReplace => 'New address, end the old one';
+
+  @override
+  String get calendarLinkRevoke => 'Switch the address off';
+
+  @override
+  String calendarLinkActive(String date) {
+    return 'Set up on $date. For safety the address is shown only once.';
+  }
+
+  @override
+  String get calendarLinkNone => 'No address yet';
+
+  @override
+  String get calendarLinkOnce =>
+      'Copy the address now. Later it can only be replaced.';
+
+  @override
+  String get calendarLinkOpen => 'Open in calendar';
+
+  @override
+  String get calendarLinkRevoked => 'The address no longer works.';
+
+  @override
+  String get calendarExportHint => 'Or once, as a file:';
+
+  @override
+  String get calendarNoServer => 'This needs an account on a server.';
 }

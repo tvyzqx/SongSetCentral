@@ -46,8 +46,8 @@
   }
 
   // Pen marks (ink.js); [state] is [strokes as JSON, tool].
-  window.sccWebInk = function (divId, json, tool) {
-    inkState[divId] = [json, tool];
+  window.sccWebInk = function (divId, json, tool, under) {
+    inkState[divId] = [json, tool, under];
     ink(divId);
   };
 
@@ -57,7 +57,7 @@
     if (!inks[divId]) {
       inks[divId] = window.sccInk(el, el, function (json) { window.sccWebOnInk(divId, json); });
     }
-    inks[divId].set(inkState[divId][0], inkState[divId][1], !!(opts[divId] || {}).dark);
+    inks[divId].set(inkState[divId][0], inkState[divId][1], !!(opts[divId] || {}).dark, inkState[divId][2]);
   }
 
   window.sccWebDispose = function (divId) {

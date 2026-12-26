@@ -57,6 +57,8 @@ Future<List<TrashEntry>> readTrash(
   await read('events', 'band = {:band}', 'title');
   await read('rehearsals', 'band = {:band}', 'title');
   await read('polls', 'band = {:band}', 'title');
+  await read('posts', 'band = {:band}', 'title');
+  await read('song_media', 'band = {:band}', 'name');
   await read('songs', 'organization = {:org}', 'title');
   await read('attachments', 'organization = {:org}', 'name');
   out.sort((a, b) =>
@@ -126,6 +128,8 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
         'song_versions' => LucideIcons.layers,
         'polls' => LucideIcons.calendarCheck,
         'rehearsals' => LucideIcons.clipboardList,
+        'posts' => LucideIcons.megaphone,
+        'song_media' => LucideIcons.music,
         _ => LucideIcons.calendar,
       };
 
@@ -143,6 +147,8 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
           'song_versions' => l10n.trashVersion,
           'polls' => l10n.trashPoll,
           'rehearsals' => l10n.trashRehearsal,
+          'posts' => l10n.trashPost,
+          'song_media' => l10n.mediaAudio,
           _ => l10n.trashDate,
         };
     return Scaffold(

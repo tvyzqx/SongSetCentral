@@ -17,7 +17,11 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/events/data/events_repository.dart';
+import 'package:songsetcentral/features/groups/cast_view.dart';
 import 'package:songsetcentral/features/groups/conflict_card.dart';
+import 'package:songsetcentral/features/groups/data/cast.dart';
+import 'package:songsetcentral/features/groups/data/date_groups.dart';
 import 'package:songsetcentral/features/practice/data/practice_stats.dart';
 import 'package:songsetcentral/features/setlists/break_dialog.dart';
 import 'package:songsetcentral/features/setlists/data/run_sheet.dart';
@@ -273,6 +277,12 @@ class SetlistBuilderScreen extends ConsumerWidget {
                         label: Text(l10n.setlistAddBreak),
                       ),
                       const SizedBox(height: AppTokens.space16),
+                    ],
+                    if (setlist != null &&
+                        ref.watch(groupNameProvider(setlist.workspaceId)) !=
+                            null) ...[
+                      _SetCast(setlist: setlist, editable: editable),
+                      const SizedBox(height: AppTokens.space12),
                     ],
                     _AnalysisCard(analysis: analysis),
                   ],
@@ -794,6 +804,34 @@ class _TempoCurve extends StatelessWidget {
 }
 
 /// Date, place and length of the set, and the button that starts it.
+/// Who plays what in this set; without an own lineup that of its date.
+class _SetCast extends ConsumerWidget {
+  const _SetCast({required this.setlist, required this.editable});
+
+  final Setlist setlist;
+  final bool editable;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final own = CastEntry.decode(setlist.castJson);
+    final event = setlist.eventId == null
+        ? null
+        : ref.watch(eventProvider(setlist.eventId!)).value;
+    final theirs = CastEntry.decode(event?.castJson);
+    final fromEvent = own.isEmpty && theirs.isNotEmpty;
+    return CastCard(
+      workspaceId: setlist.workspaceId,
+      cast: fromEvent ? theirs : own,
+      eventId: setlist.eventId,
+      note: fromEvent ? context.l10n.castFromEvent(event!.title) : null,
+      onSave: editable
+          ? (c) =>
+              ref.read(castRepositoryProvider).saveSetlist(setlist.id, c)
+          : null,
+    );
+  }
+}
+
 class _Overview extends StatelessWidget {
   const _Overview({
     required this.setlist,

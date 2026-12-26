@@ -10,7 +10,6 @@ import 'package:songsetcentral/core/calendar/ics.dart';
 import 'package:songsetcentral/core/files/file_store.dart';
 import 'package:songsetcentral/core/files/pick_file.dart';
 import 'package:songsetcentral/core/files/share_file.dart';
-import 'package:songsetcentral/core/notifications/notification_service.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
@@ -19,6 +18,8 @@ import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/events/data/event_calendar_export.dart';
 import 'package:songsetcentral/features/events/data/events_repository.dart';
 import 'package:songsetcentral/features/groups/conflict_card.dart';
+import 'package:songsetcentral/features/groups/cast_view.dart';
+import 'package:songsetcentral/features/groups/data/cast.dart';
 import 'package:songsetcentral/features/groups/data/date_groups.dart';
 import 'package:songsetcentral/features/groups/date_widgets.dart';
 import 'package:songsetcentral/features/events/event_edit_screen.dart';
@@ -94,6 +95,19 @@ class EventDetailScreen extends ConsumerWidget {
               _HeaderCard(event: event),
               const SizedBox(height: AppTokens.space12),
               RepliesCard(targetId: eventId, workspaceId: event.workspaceId),
+              if (ref.watch(groupNameProvider(event.workspaceId)) != null) ...[
+                const SizedBox(height: AppTokens.space12),
+                CastCard(
+                  workspaceId: event.workspaceId,
+                  cast: CastEntry.decode(event.castJson),
+                  eventId: event.id,
+                  onSave: mayPlan
+                      ? (c) => ref
+                          .read(castRepositoryProvider)
+                          .saveEvent(event.id, c)
+                      : null,
+                ),
+              ],
               const SizedBox(height: AppTokens.space12),
               _LogisticsCard(event: event),
               const SizedBox(height: AppTokens.space12),
@@ -129,7 +143,6 @@ class EventDetailScreen extends ConsumerWidget {
     );
     if (ok != true) return;
     await ref.read(eventsRepositoryProvider).deleteEvent(event.id);
-    ref.read(notificationServiceProvider).cancelEventReminder(event.id);
     if (context.mounted) context.pop();
   }
 

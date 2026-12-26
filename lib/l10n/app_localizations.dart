@@ -7147,6 +7147,690 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Week'**
   String get calendarWeek;
+
+  /// No description provided for @boardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Board'**
+  String get boardTitle;
+
+  /// No description provided for @boardEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No announcements yet'**
+  String get boardEmpty;
+
+  /// No description provided for @boardEmptyLeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Write what everyone in the group should know.'**
+  String get boardEmptyLeader;
+
+  /// No description provided for @boardWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write announcement'**
+  String get boardWrite;
+
+  /// No description provided for @boardEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit announcement'**
+  String get boardEdit;
+
+  /// No description provided for @boardText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get boardText;
+
+  /// No description provided for @boardPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to the top'**
+  String get boardPin;
+
+  /// No description provided for @boardPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get boardPinned;
+
+  /// No description provided for @boardMarkRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as read'**
+  String get boardMarkRead;
+
+  /// No description provided for @boardIsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get boardIsRead;
+
+  /// No description provided for @boardNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get boardNew;
+
+  /// No description provided for @boardReadBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Read: {read} of {all}'**
+  String boardReadBy(int read, int all);
+
+  /// No description provided for @boardReadNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Read: {names}'**
+  String boardReadNames(String names);
+
+  /// No description provided for @boardOpenNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet: {names}'**
+  String boardOpenNames(String names);
+
+  /// No description provided for @boardDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete announcement?'**
+  String get boardDeleteTitle;
+
+  /// No description provided for @boardUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 new announcement} other{{count} new announcements}}'**
+  String boardUnread(int count);
+
+  /// No description provided for @trashPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcement'**
+  String get trashPost;
+
+  /// No description provided for @noticePostNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your announcement “{name}” was not sent: {text}'**
+  String noticePostNotSent(String name, String text);
+
+  /// No description provided for @groupNeedsUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs version 0.1.5 of the server. Until then it stays on this device.'**
+  String get groupNeedsUpdate;
+
+  /// No description provided for @joinedGive.
+  ///
+  /// In en, this message translates to:
+  /// **'Give combined notes to the group'**
+  String get joinedGive;
+
+  /// No description provided for @joinedGiveShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Give to the group'**
+  String get joinedGiveShort;
+
+  /// No description provided for @joinedGiveAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the new state to the group'**
+  String get joinedGiveAgain;
+
+  /// No description provided for @joinedGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'“{group}” now has the combined notes. The original stays.'**
+  String joinedGiven(String group);
+
+  /// No description provided for @joinedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Combined by the group'**
+  String get joinedFrom;
+
+  /// No description provided for @chooseGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Which group?'**
+  String get chooseGroup;
+
+  /// No description provided for @mediaAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get mediaAudio;
+
+  /// No description provided for @mediaLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get mediaLink;
+
+  /// No description provided for @mediaVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get mediaVideo;
+
+  /// No description provided for @mediaScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get mediaScore;
+
+  /// No description provided for @mediaImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture'**
+  String get mediaImage;
+
+  /// No description provided for @mediaMidi.
+  ///
+  /// In en, this message translates to:
+  /// **'MIDI'**
+  String get mediaMidi;
+
+  /// No description provided for @mediaPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get mediaPdf;
+
+  /// No description provided for @mediaShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with the group'**
+  String get mediaShare;
+
+  /// No description provided for @mediaTakeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing'**
+  String get mediaTakeBack;
+
+  /// No description provided for @mediaShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with {group}'**
+  String mediaShared(String group);
+
+  /// No description provided for @mediaOnlyHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on this device'**
+  String get mediaOnlyHere;
+
+  /// No description provided for @mediaBy.
+  ///
+  /// In en, this message translates to:
+  /// **'by {name}'**
+  String mediaBy(String name);
+
+  /// No description provided for @mediaTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Too large: {size}. The limit is 25 MB.'**
+  String mediaTooLarge(String size);
+
+  /// No description provided for @mediaNoVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos are not uploaded. Share a link instead.'**
+  String get mediaNoVideo;
+
+  /// No description provided for @mediaWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be sent with the next sync'**
+  String get mediaWaiting;
+
+  /// No description provided for @mediaUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Transferring: {percent} %'**
+  String mediaUploading(int percent);
+
+  /// No description provided for @mediaLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading …'**
+  String get mediaLoading;
+
+  /// No description provided for @mediaDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for everyone?'**
+  String get mediaDeleteTitle;
+
+  /// No description provided for @mediaDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” disappears for everyone in the group.'**
+  String mediaDeleteBody(String name);
+
+  /// No description provided for @castTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lineup'**
+  String get castTitle;
+
+  /// No description provided for @castEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody named yet'**
+  String get castEmpty;
+
+  /// No description provided for @castEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit lineup'**
+  String get castEdit;
+
+  /// No description provided for @castPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays or sings'**
+  String get castPart;
+
+  /// No description provided for @castAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Away'**
+  String get castAway;
+
+  /// No description provided for @castMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Away: {names}'**
+  String castMissing(String names);
+
+  /// No description provided for @castAddGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a guest'**
+  String get castAddGuest;
+
+  /// No description provided for @castGuestName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get castGuestName;
+
+  /// No description provided for @castAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Add everyone'**
+  String get castAll;
+
+  /// No description provided for @castNotIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in it'**
+  String get castNotIn;
+
+  /// No description provided for @castSaidNo.
+  ///
+  /// In en, this message translates to:
+  /// **'declined'**
+  String get castSaidNo;
+
+  /// No description provided for @castFromEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'As for the date “{name}”'**
+  String castFromEvent(String name);
+
+  /// No description provided for @castUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer in the group'**
+  String get castUnknown;
+
+  /// No description provided for @castCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person} other{{count} people}}'**
+  String castCount(int count);
+
+  /// No description provided for @planMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String planMinutes(int count);
+
+  /// No description provided for @planSetMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Set duration'**
+  String get planSetMinutes;
+
+  /// No description provided for @planNoMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'No time'**
+  String get planNoMinutes;
+
+  /// No description provided for @planTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min in total'**
+  String planTotal(int count);
+
+  /// No description provided for @planEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'until about {time}'**
+  String planEnds(String time);
+
+  /// No description provided for @planNow.
+  ///
+  /// In en, this message translates to:
+  /// **'On now'**
+  String get planNow;
+
+  /// No description provided for @planSetNow.
+  ///
+  /// In en, this message translates to:
+  /// **'This one now'**
+  String get planSetNow;
+
+  /// No description provided for @planNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get planNext;
+
+  /// No description provided for @planStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get planStop;
+
+  /// No description provided for @planSince.
+  ///
+  /// In en, this message translates to:
+  /// **'since {time}'**
+  String planSince(String time);
+
+  /// No description provided for @planToPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'Add songs to my practice list'**
+  String get planToPractice;
+
+  /// No description provided for @planPracticeAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{All songs are in your practice list already} =1{1 song added to your practice list} other{{count} songs added to your practice list}}'**
+  String planPracticeAdded(int count);
+
+  /// No description provided for @planMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get planMoveUp;
+
+  /// No description provided for @planMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get planMoveDown;
+
+  /// No description provided for @inkLayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Layers'**
+  String get inkLayers;
+
+  /// No description provided for @inkOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'My marks'**
+  String get inkOwn;
+
+  /// No description provided for @inkGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks of the leaders'**
+  String get inkGroup;
+
+  /// No description provided for @inkGroupOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaders: {group}'**
+  String inkGroupOf(String group);
+
+  /// No description provided for @inkForGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw for {group}'**
+  String inkForGroup(String group);
+
+  /// No description provided for @inkDrawingFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in {group} sees this'**
+  String inkDrawingFor(String group);
+
+  /// No description provided for @inkGiveMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Give my marks to {group}'**
+  String inkGiveMine(String group);
+
+  /// No description provided for @inkGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'The group now has the marks. Yours stay.'**
+  String get inkGiven;
+
+  /// No description provided for @inkOtherParts.
+  ///
+  /// In en, this message translates to:
+  /// **'The leaders drew on another choice of parts.'**
+  String get inkOtherParts;
+
+  /// No description provided for @inkShowParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Show these parts'**
+  String get inkShowParts;
+
+  /// No description provided for @inkNotGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your device has this version. Give it to the group first.'**
+  String get inkNotGiven;
+
+  /// No description provided for @conflictCast.
+  ///
+  /// In en, this message translates to:
+  /// **'Lineup'**
+  String get conflictCast;
+
+  /// No description provided for @conflictPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Timetable'**
+  String get conflictPlan;
+
+  /// No description provided for @settingsReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get settingsReminders;
+
+  /// No description provided for @settingsRemindersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates, rehearsals, open replies'**
+  String get settingsRemindersHint;
+
+  /// No description provided for @remindersOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders on this device'**
+  String get remindersOn;
+
+  /// No description provided for @remindersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This device plans them itself. Nothing goes to a server.'**
+  String get remindersHint;
+
+  /// No description provided for @remindersEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Before dates'**
+  String get remindersEvents;
+
+  /// No description provided for @remindersRehearsals.
+  ///
+  /// In en, this message translates to:
+  /// **'Before rehearsals'**
+  String get remindersRehearsals;
+
+  /// No description provided for @remindersReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'When my reply is still missing'**
+  String get remindersReplies;
+
+  /// No description provided for @remindersRepliesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Three days before dates and rehearsals, two days after a poll was made'**
+  String get remindersRepliesHint;
+
+  /// No description provided for @remindersNever.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminder'**
+  String get remindersNever;
+
+  /// No description provided for @remindersHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour before} other{{count} hours before}}'**
+  String remindersHours(int count);
+
+  /// No description provided for @remindersDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day before} other{{count} days before}}'**
+  String remindersDays(int count);
+
+  /// No description provided for @remindersDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The device does not allow notifications. You can change that in its settings.'**
+  String get remindersDenied;
+
+  /// No description provided for @remindersNotHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders work in the app on iPhone, iPad, Mac and Android, not in the browser. You can subscribe to your calendar instead.'**
+  String get remindersNotHere;
+
+  /// No description provided for @remindersPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing is planned at the moment.} =1{1 reminder is planned.} other{{count} reminders are planned.}}'**
+  String remindersPlanned(int count);
+
+  /// No description provided for @reminderReplyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you coming? Your reply is still missing.'**
+  String get reminderReplyOpen;
+
+  /// No description provided for @reminderPollOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Poll: your answer is still missing.'**
+  String get reminderPollOpen;
+
+  /// No description provided for @calendarSubscribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe in your calendar'**
+  String get calendarSubscribe;
+
+  /// No description provided for @calendarSubscribeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'With a secret address your calendar shows all dates and rehearsals of your groups and keeps them up to date.'**
+  String get calendarSubscribeBody;
+
+  /// No description provided for @calendarSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever knows the address can read your dates. Do not pass it on. You can switch it off or replace it at any time.'**
+  String get calendarSecret;
+
+  /// No description provided for @calendarLinkCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create address'**
+  String get calendarLinkCreate;
+
+  /// No description provided for @calendarLinkReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'New address, end the old one'**
+  String get calendarLinkReplace;
+
+  /// No description provided for @calendarLinkRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch the address off'**
+  String get calendarLinkRevoke;
+
+  /// No description provided for @calendarLinkActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up on {date}. For safety the address is shown only once.'**
+  String calendarLinkActive(String date);
+
+  /// No description provided for @calendarLinkNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No address yet'**
+  String get calendarLinkNone;
+
+  /// No description provided for @calendarLinkOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the address now. Later it can only be replaced.'**
+  String get calendarLinkOnce;
+
+  /// No description provided for @calendarLinkOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in calendar'**
+  String get calendarLinkOpen;
+
+  /// No description provided for @calendarLinkRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'The address no longer works.'**
+  String get calendarLinkRevoked;
+
+  /// No description provided for @calendarExportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Or once, as a file:'**
+  String get calendarExportHint;
+
+  /// No description provided for @calendarNoServer.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs an account on a server.'**
+  String get calendarNoServer;
 }
 
 class _AppLocalizationsDelegate

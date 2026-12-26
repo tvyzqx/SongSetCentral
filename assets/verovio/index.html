@@ -31,7 +31,7 @@
         var out = document.getElementById('out');
         if (!inkState || !out.querySelector('.measure')) return;
         ink = ink || window.sccInk(document.scrollingElement, out, function (json) { post('onInk', json); });
-        ink.set(inkState[0], inkState[1], !!opt.dark);
+        ink.set(inkState[0], inkState[1], !!opt.dark, inkState[2]);
       }
       var last = null;
       var opt = {};
@@ -89,7 +89,7 @@
         turn: function (by) {
           window.sccNotes.turn(document.scrollingElement, document.getElementById('out'), by, window.innerHeight);
         },
-        ink: function (json, tool) { inkState = [json, tool]; applyInk(); },
+        ink: function (json, tool, under) { inkState = [json, tool, under]; applyInk(); },
         scrollTo: function (id) {
           var el = document.getElementById(id) ||
                    document.querySelector('[id^="' + id + '"], [data-harm="' + id + '"]');

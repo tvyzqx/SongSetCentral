@@ -49,7 +49,8 @@ external void _sccWebHighlight(JSString divId, JSString id);
 final Map<String, ValueChanged<String>> _inkHandlers = {};
 
 @JS('sccWebInk')
-external void _sccWebInk(JSString divId, JSString strokes, JSString tool);
+external void _sccWebInk(
+    JSString divId, JSString strokes, JSString tool, JSString under);
 
 @JS('sccWebPrint')
 external void _sccWebPrint(JSString divId, JSString xml, JSNumber ratio);
@@ -135,7 +136,7 @@ class VerovioView extends StatefulWidget {
 
   /// Pen marks on the notes (`assets/verovio/ink.js`): the strokes as JSON and
   /// the tool, '' = only show them. Null = none.
-  final ({String strokes, String tool})? ink;
+  final ({String strokes, String tool, String under})? ink;
 
   /// All strokes after one was made or erased.
   final ValueChanged<String>? onInk;
@@ -248,7 +249,7 @@ class _VerovioViewState extends State<VerovioView> {
   }
 
   void _ink() => _sccWebInk(_divId.toJS, (widget.ink?.strokes ?? '[]').toJS,
-      (widget.ink?.tool ?? '').toJS);
+      (widget.ink?.tool ?? '').toJS, (widget.ink?.under ?? '[]').toJS);
 
   void _highlight() {
     if (!_ready) return;

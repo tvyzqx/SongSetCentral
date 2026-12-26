@@ -17,6 +17,8 @@ import 'package:songsetcentral/features/songs/data/song_repository.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/syllable_store.dart';
 import 'package:songsetcentral/features/songs/data/title_key.dart';
+import 'package:songsetcentral/features/songs/data/version_providers.dart';
+import 'package:songsetcentral/features/songs/data/version_rights.dart';
 
 export 'package:songsetcentral/features/songs/data/title_key.dart';
 
@@ -571,6 +573,22 @@ SongVersion? joinedForGroup(List<SongVersion> versions, String? group) {
   return all.where((v) => v.workspaceId == group).firstOrNull ??
       all.firstOrNull;
 }
+
+/// The groups the person may give joined notes of a song to: those that see it,
+/// where they may make versions and change the one that is there.
+final joinedTargetsProvider = Provider.family<List<Workspace>, String>((ref, id) {
+  final song = ref.watch(originalSongProvider(id)).value;
+  if (song == null || song.serverId == null) return const [];
+  final versions = ref.watch(songVersionsProvider(id)).value ?? const [];
+  return [
+    for (final g in ref.watch(songGroupsProvider(song)).value ?? const [])
+      if (mayCreateVersion(
+              g, ref.watch(organizationProvider(g.organizationId))) &&
+          versions.where((v) => v.workspaceId == g.id && v.joined).every(
+              (v) => ref.watch(versionRightsProvider(v)).edit))
+        g,
+  ];
+});
 
 /// Whether the song has joined notes, own ones or those of a group.
 final songJoinedProvider = Provider.family<bool, String>((ref, id) =>

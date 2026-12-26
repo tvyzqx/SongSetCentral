@@ -19,6 +19,7 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/ink.dart';
+import 'package:songsetcentral/features/songs/data/ink_layers.dart';
 import 'package:songsetcentral/features/songs/data/reading_profile.dart';
 import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
@@ -507,7 +508,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
       ref.watch(songVersionViewProvider(_request)).value?.version?.id,
       shown.parts,
     );
-    final ink = ref.watch(inkProvider(target));
+    final look = ref.watch(inkLookProvider(target));
     return Padding(
       // The bar would cover the first line.
       padding: EdgeInsets.only(top: _controlsVisible ? kToolbarHeight : 0),
@@ -525,7 +526,11 @@ class _StageScreenState extends ConsumerState<StageScreen>
               zoom: _fontScale / 1.6,
               turn: _turn,
               // The own pen marks, to read.
-              ink: (strokes: InkStroke.encode(ink.strokes), tool: ''),
+              ink: (
+                strokes: InkStroke.encode(look.state.strokes),
+                tool: '',
+                under: InkStroke.encode(look.under),
+              ),
               onElementTap: (id) {
                 if (id.startsWith('tap:')) {
                   _tapAt(double.tryParse(id.substring(4)) ?? 0.5);

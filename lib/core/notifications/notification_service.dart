@@ -4,13 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
-import 'package:songsetcentral/core/logging/app_logger.dart';
+import 'package:songsetcentral/core/notifications/reminders.dart';
 import 'package:songsetcentral/core/permissions/permission_service.dart';
 
-/// Local notifications (rehearsal/gig reminders). Self-initializing and
-/// permission-aware via [PermissionService]. Remote push (FCM/OneSignal) plugs
-/// in on top of this later — see PROJECT_PLAN Phase 6; it needs a backend
-/// project so it isn't wired yet.
+/// Notifications the device plans itself (reminders.dart). Nothing comes from a
+/// server.
 class NotificationService {
   NotificationService(this._permissions);
 
@@ -18,6 +16,15 @@ class NotificationService {
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
   bool _initialized = false;
+
+  /// Where the device can plan notifications.
+  static bool get supported =>
+      !kIsWeb &&
+      const {TargetPlatform.iOS, TargetPlatform.android, TargetPlatform.macOS}
+          .contains(defaultTargetPlatform);
+
+  /// Called with the page of a notification that was tapped.
+  void Function(String route)? onOpen;
 
   static const _eventsChannel = AndroidNotificationChannel(
     'events',
@@ -41,6 +48,7 @@ class NotificationService {
         iOS: darwin,
         macOS: darwin,
       ),
+      onDidReceiveNotificationResponse: (r) => _opened(r.payload),
     );
     await _plugin
         .resolvePlatformSpecificImplementation<
@@ -49,37 +57,49 @@ class NotificationService {
     _initialized = true;
   }
 
+  void _opened(String? route) {
+    if (route != null && route.startsWith('/')) onOpen?.call(route);
+  }
+
+  /// Opens the page of the notification that started the app.
+  Future<void> openedWith() async {
+    if (!supported) return;
+    await init();
+    final start = await _plugin.getNotificationAppLaunchDetails();
+    if (start?.didNotificationLaunchApp ?? false) {
+      _opened(start!.notificationResponse?.payload);
+    }
+  }
+
   /// Requests notification permission (Android 13+ via permission_handler,
   /// Apple platforms via the plugin). Returns whether it's granted.
   Future<bool> ensurePermission() async {
-    final granted = await _permissions.ensureNotifications();
-    await _plugin
-        .resolvePlatformSpecificImplementation<
-            IOSFlutterLocalNotificationsPlugin>()
-        ?.requestPermissions(alert: true, badge: true, sound: true);
-    return granted;
+    await init();
+    final apple = await _plugin
+            .resolvePlatformSpecificImplementation<
+                IOSFlutterLocalNotificationsPlugin>()
+            ?.requestPermissions(alert: true, sound: true) ??
+        await _plugin
+            .resolvePlatformSpecificImplementation<
+                MacOSFlutterLocalNotificationsPlugin>()
+            ?.requestPermissions(alert: true, sound: true);
+    return apple ?? await _permissions.ensureNotifications();
   }
 
-  /// Schedules a reminder [lead] before [eventStart]. No-op if that moment is
-  /// already past or permission is denied. Scheduled against the absolute
-  /// instant (UTC) so it's timezone-correct without needing the device zone.
-  Future<void> scheduleEventReminder({
-    required String eventId,
-    required String title,
-    required String body,
-    required DateTime eventStart,
-    Duration lead = const Duration(hours: 24),
-  }) async {
+  /// Plans [reminders] with their texts instead of everything planned before.
+  /// They are planned for a moment in time, so the time zone does not matter.
+  Future<void> replaceAll(List<(Reminder, String)> reminders) async {
+    // Without reminders nothing has to be started just to clear nothing;
+    // what an earlier version planned goes once.
     await init();
-    final when = eventStart.subtract(lead);
-    if (when.isBefore(DateTime.now())) return;
-    if (!await ensurePermission()) return;
-    try {
+    await _plugin.cancelAll();
+    for (final (i, (r, body)) in reminders.indexed) {
       await _plugin.zonedSchedule(
-        id: eventId.hashCode,
-        title: title,
+        id: i + 1,
+        title: r.title,
         body: body,
-        scheduledDate: tz.TZDateTime.from(when.toUtc(), tz.UTC),
+        payload: r.route,
+        scheduledDate: tz.TZDateTime.from(r.at.toUtc(), tz.UTC),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
@@ -90,16 +110,11 @@ class NotificationService {
             priority: Priority.high,
           ),
           iOS: const DarwinNotificationDetails(),
+          macOS: const DarwinNotificationDetails(),
         ),
       );
-      talker.info('Scheduled reminder for "$title" at $when');
-    } catch (e, st) {
-      talker.handle(e, st, 'Failed to schedule event reminder');
     }
   }
-
-  Future<void> cancelEventReminder(String eventId) =>
-      _plugin.cancel(id: eventId.hashCode);
 }
 
 final notificationServiceProvider = Provider<NotificationService>(

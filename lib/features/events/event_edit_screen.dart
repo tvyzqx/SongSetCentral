@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
-import 'package:songsetcentral/core/notifications/notification_service.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/core/widgets/unsaved_guard.dart';
@@ -105,7 +104,6 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
   }
 
   Future<void> _save() async {
-    final l10n = context.l10n;
     final title = _title.text.trim();
     if (title.isEmpty) return;
     await ref.read(eventsRepositoryProvider).updateEvent(
@@ -124,15 +122,6 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
           catering: _catering.text,
           notes: _notes.text,
         );
-    // Reschedule the reminder for the (possibly new) start time.
-    final notifier = ref.read(notificationServiceProvider);
-    await notifier.cancelEventReminder(widget.event.id);
-    await notifier.scheduleEventReminder(
-      eventId: widget.event.id,
-      title: title,
-      body: l10n.eventReminderBody,
-      eventStart: _startsAt,
-    );
     if (mounted) Navigator.of(context).pop();
   }
 

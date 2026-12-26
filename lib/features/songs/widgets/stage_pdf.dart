@@ -165,7 +165,7 @@ class _StagePdfState extends ConsumerState<StagePdf> {
         children: [
           PdfPageView(document: document, pageNumber: p + 1),
           IgnorePointer(
-            child: InkPage(target: pdfInk(widget.file), page: p + 1),
+            child: InkPages(target: pdfInk(widget.file), page: p + 1),
           ),
         ],
       );

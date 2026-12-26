@@ -16,6 +16,7 @@ import 'package:songsetcentral/features/groups/date_widgets.dart';
 import 'package:songsetcentral/features/rehearsals/data/rehearsal_plan.dart';
 import 'package:songsetcentral/features/rehearsals/data/rehearsal_repository.dart';
 import 'package:songsetcentral/features/rehearsals/rehearsal_edit_screen.dart';
+import 'package:songsetcentral/features/rehearsals/timetable_card.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -80,7 +81,7 @@ class RehearsalDetailScreen extends ConsumerWidget {
               const SizedBox(height: AppTokens.space12),
               _PlanCard(rehearsal: rehearsal),
               const SizedBox(height: AppTokens.space12),
-              _TasksCard(rehearsalId: rehearsalId, mayPlan: mayPlan),
+              _TasksCard(rehearsal: rehearsal, mayPlan: mayPlan),
             ],
           );
         },
@@ -200,9 +201,10 @@ class _PlanCard extends StatelessWidget {
 /// `songId`; plain to-dos do not. Both are checkable and contribute to the
 /// progress bar.
 class _TasksCard extends ConsumerWidget {
-  const _TasksCard({required this.rehearsalId, required this.mayPlan});
+  const _TasksCard({required this.rehearsal, required this.mayPlan});
 
-  final String rehearsalId;
+  final Rehearsal rehearsal;
+  String get rehearsalId => rehearsal.id;
   final bool mayPlan;
 
   @override
@@ -255,9 +257,8 @@ class _TasksCard extends ConsumerWidget {
                           ?.copyWith(color: context.palette.muted)),
                 )
               else
-                for (final t in songs)
-                  _TaskRow(
-                      task: t, icon: LucideIcons.music2, mayPlan: mayPlan),
+                Timetable(
+                    rehearsal: rehearsal, songs: songs, mayPlan: mayPlan),
 
               const SizedBox(height: AppTokens.space12),
               const Divider(height: 1),

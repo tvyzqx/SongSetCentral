@@ -154,7 +154,7 @@ class PdfPages extends StatelessWidget {
           backgroundColor: context.palette.surfaceAlt,
           pageOverlaysBuilder: (context, _, page) => [
             Positioned.fill(
-              child: InkPage(target: pdfInk(file), page: page.pageNumber),
+              child: InkPages(target: pdfInk(file), page: page.pageNumber),
             ),
           ],
           errorBannerBuilder: (context, _, _, _) => Center(

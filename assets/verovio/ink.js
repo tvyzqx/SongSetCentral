@@ -15,6 +15,8 @@
   // they are; onChange: gets all strokes after one was made or erased.
   window.sccInk = function (scroller, content, onChange) {
     var strokes = [];
+    // Marks of other layers: shown below, never changed here.
+    var under = [];
     var tool = '';
     var dark = false;
     var penSeen = false;
@@ -88,7 +90,7 @@
       while (layer.firstChild) layer.removeChild(layer.firstChild);
       var list = bars();
       var o = origin();
-      strokes.forEach(function (s) {
+      under.concat(strokes).forEach(function (s) {
         var at = place(s, list, o);
         if (at) line(s.t, path(s.p, at.x, at.y, at.k), at.k);
       });
@@ -204,10 +206,12 @@
     new ResizeObserver(function () { if (layer) redraw(); }).observe(content);
 
     return {
-      // json: the strokes; t: the tool, '' = only show.
-      set: function (json, t, onBlack) {
+      // json: the strokes; t: the tool, '' = only show; below: strokes of other
+      // layers.
+      set: function (json, t, onBlack, below) {
         dark = !!onBlack;
         strokes = JSON.parse(json);
+        under = JSON.parse(below || '[]');
         tool = t;
         redraw();
       },

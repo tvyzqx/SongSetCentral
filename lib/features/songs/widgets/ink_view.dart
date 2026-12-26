@@ -6,7 +6,9 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/features/groups/group_screen.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/features/songs/data/ink.dart';
+import 'package:songsetcentral/features/songs/data/ink_layers.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// The same colours as in `assets/verovio/ink.js`: they lie on white paper in
@@ -18,28 +20,69 @@ Color inkColor(InkTool tool) => switch (tool) {
       _ => AppColors.primary,
     };
 
-/// Below a PDF or the notes: the way into drawing, and the pens.
+/// Below a PDF or the notes: the way into drawing, the pens, and which marks
+/// are shown.
 class InkBar extends ConsumerWidget {
-  const InkBar({super.key, required this.target});
+  const InkBar({super.key, required this.target, this.onShowParts});
 
   final InkTarget target;
+
+  /// Shows other parts of the notes, where the leaders drew.
+  final ValueChanged<List<String>>? onShowParts;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final ink = ref.watch(inkProvider(target));
-    final notifier = ref.read(inkProvider(target).notifier);
+    final look = ref.watch(inkLookProvider(target));
+    final groups = ref.watch(groupInksProvider(target));
+    final ink = ref.watch(inkProvider(look.active));
+    final notifier = ref.read(inkProvider(look.active).notifier);
     final tool = ink.tool;
     if (tool == null) {
-      return Align(
-        alignment: Alignment.centerRight,
-        child: TextButton.icon(
-          onPressed: ink.loaded ? () => notifier.use(InkTool.red) : null,
-          icon: const Icon(LucideIcons.penTool, size: 16),
-          label: Text(l10n.inkStart),
-        ),
+      final other = onShowParts == null
+          ? null
+          : groups.map((g) => g.otherParts).nonNulls.firstOrNull;
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          if (other != null)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(left: AppTokens.space12),
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      l10n.inkOtherParts,
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodySmall
+                          ?.copyWith(color: context.palette.muted),
+                    ),
+                    TextButton(
+                      onPressed: () => onShowParts!(other),
+                      child: Text(l10n.inkShowParts),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          if (groups.isNotEmpty) _LayersMenu(target: target, groups: groups),
+          TextButton.icon(
+            onPressed: ink.loaded
+                ? () {
+                    ref.read(inkShownProvider.notifier).show(own: true);
+                    notifier.use(InkTool.red);
+                  }
+                : null,
+            icon: const Icon(LucideIcons.penTool, size: 16),
+            label: Text(l10n.inkStart),
+          ),
+        ],
       );
     }
+    final drawingFor =
+        groups.where((g) => g.target == look.active).firstOrNull?.name;
     Widget pen(InkTool t, String label) => IconButton(
           tooltip: label,
           isSelected: tool == t,
@@ -65,6 +108,18 @@ class InkBar extends ConsumerWidget {
           alignment: WrapAlignment.center,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
+            if (drawingFor != null)
+              SizedBox(
+                width: double.infinity,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: AppTokens.space4),
+                  child: Text(
+                    l10n.inkDrawingFor(drawingFor),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ),
             pen(InkTool.red, l10n.inkRed),
             pen(InkTool.blue, l10n.inkBlue),
             pen(InkTool.black, l10n.inkBlack),
@@ -94,6 +149,94 @@ class InkBar extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Which marks are shown, and drawing for a group.
+class _LayersMenu extends ConsumerWidget {
+  const _LayersMenu({required this.target, required this.groups});
+
+  final InkTarget target;
+  final List<GroupInk> groups;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final shown = ref.watch(inkShownProvider);
+    final notifier = ref.read(inkShownProvider.notifier);
+    final own = ref.watch(inkProvider(target));
+    void refused() => ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.inkNotGiven)));
+    return PopupMenuButton<VoidCallback>(
+      tooltip: l10n.inkLayers,
+      icon: const Icon(LucideIcons.layers, size: 18),
+      onSelected: (run) => run(),
+      itemBuilder: (_) => [
+        CheckedPopupMenuItem(
+          value: () => notifier.show(own: !shown.own),
+          checked: shown.own,
+          child: Text(l10n.inkOwn),
+        ),
+        CheckedPopupMenuItem(
+          value: () => notifier.show(group: !shown.group),
+          checked: shown.group,
+          child: Text(l10n.inkGroup),
+        ),
+        for (final g in groups)
+          if (g.leads) ...[
+            const PopupMenuDivider(),
+            menuItem(() {
+              if (!g.possible) return refused();
+              notifier.show(group: true);
+              ref.read(inkProvider(g.target).notifier).use(InkTool.red);
+            }, LucideIcons.penTool, l10n.inkForGroup(g.name)),
+            if (own.strokes.isNotEmpty)
+              menuItem(() {
+                if (!g.possible) return refused();
+                final theirs = ref.read(inkProvider(g.target)).strokes;
+                final there = {for (final s in theirs) InkStroke.encode([s])};
+                ref.read(inkProvider(g.target).notifier).change([
+                  ...theirs,
+                  for (final s in own.strokes)
+                    if (!there.contains(InkStroke.encode([s]))) s,
+                ]);
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(l10n.inkGiven)));
+              }, LucideIcons.users, l10n.inkGiveMine(g.name)),
+          ],
+      ],
+    );
+  }
+}
+
+/// All marks on one page: those of the leaders below the person's own.
+class InkPages extends ConsumerWidget {
+  const InkPages({super.key, required this.target, required this.page});
+
+  final InkTarget target;
+  final int page;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final look = ref.watch(inkLookProvider(target));
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        IgnorePointer(
+          child: CustomPaint(
+            size: Size.infinite,
+            painter: InkPainter([
+              for (final s in look.under)
+                if (s.anchor == page) s,
+            ]),
+          ),
+        ),
+        if (look.active != target ||
+            ref.watch(inkShownProvider).own ||
+            look.state.tool != null)
+          InkPage(target: look.active, page: page),
+      ],
     );
   }
 }

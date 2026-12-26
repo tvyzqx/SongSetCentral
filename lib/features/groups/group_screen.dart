@@ -13,6 +13,8 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/board_view.dart';
+import 'package:songsetcentral/features/groups/data/board.dart';
 import 'package:songsetcentral/features/groups/group_dialogs.dart';
 import 'package:songsetcentral/features/groups/my_voice_card.dart';
 import 'package:songsetcentral/features/groups/sync_texts.dart';
@@ -40,9 +42,12 @@ final groupProvider = Provider.family<Workspace?, String>(
 
 /// One group: its songs, sets and people, and what can be set for it.
 class GroupScreen extends ConsumerWidget {
-  const GroupScreen({super.key, required this.groupId});
+  const GroupScreen({super.key, required this.groupId, this.board = false});
 
   final String groupId;
+
+  /// Whether the board is to be shown first.
+  final bool board;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,8 +64,11 @@ class GroupScreen extends ConsumerWidget {
         .value
         ?.where((s) => s.id == group.serverId)
         .firstOrNull;
+    final unread = ref.watch(unreadPostsProvider(groupId));
     return DefaultTabController(
-      length: 4,
+      length: 5,
+      // Something new on the board is shown first.
+      initialIndex: board || (ref.read(unreadPostsProvider(groupId)) > 0) ? 0 : 1,
       child: Scaffold(
         appBar: AppBar(
           title: Text(group.name, overflow: TextOverflow.ellipsis),
@@ -78,6 +86,7 @@ class GroupScreen extends ConsumerWidget {
           children: [
             if (server != null) _SyncRow(server: server),
             StudioTabBar(labels: [
+              unread == 0 ? l10n.boardTitle : '${l10n.boardTitle} ($unread)',
               l10n.navSongs,
               l10n.setlistsTitle,
               l10n.groupMembers,
@@ -86,6 +95,7 @@ class GroupScreen extends ConsumerWidget {
             Expanded(
               child: TabBarView(
                 children: [
+                  BoardView(groupId: groupId),
                   _GroupSongs(group: group),
                   _GroupSets(group: group),
                   _Members(group: group, leads: leads, me: server?.userId),

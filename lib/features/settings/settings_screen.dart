@@ -37,6 +37,7 @@ import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/legal_links.dart';
 import 'package:songsetcentral/features/groups/sync_texts.dart';
 import 'package:songsetcentral/features/groups/my_voice_card.dart';
+import 'package:songsetcentral/features/settings/reminders_card.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
 import 'package:songsetcentral/features/songs/data/library_backup.dart';
 import 'package:songsetcentral/features/songs/data/library_backup_io.dart';
@@ -44,7 +45,15 @@ import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// The pages of the settings; the names are used in their addresses.
-enum SettingsSection { appearance, music, security, ai, backup, about }
+enum SettingsSection {
+  appearance,
+  music,
+  reminders,
+  security,
+  ai,
+  backup,
+  about,
+}
 
 /// The settings: the person's name and the way to each section. Only what the
 /// app can do is listed.
@@ -77,6 +86,8 @@ class SettingsScreen extends ConsumerWidget {
               l10n.settingsAppearanceHint),
           section(SettingsSection.music, LucideIcons.music,
               l10n.settingsMusicHint),
+          section(SettingsSection.reminders, LucideIcons.bell,
+              l10n.settingsRemindersHint),
           entry(LucideIcons.cloud, l10n.settingsServers,
               l10n.settingsServersHint, '/collaborate'),
           section(SettingsSection.backup, LucideIcons.archive,
@@ -100,6 +111,7 @@ String settingsTitle(BuildContext context, SettingsSection section) {
   return switch (section) {
     SettingsSection.appearance => l10n.settingsAppearance,
     SettingsSection.music => l10n.settingsMusic,
+    SettingsSection.reminders => l10n.settingsReminders,
     SettingsSection.security => l10n.settingsSecurity,
     SettingsSection.ai => l10n.settingsAi,
     SettingsSection.backup => l10n.settingsBackup,
@@ -127,6 +139,7 @@ class SettingsSectionScreen extends StatelessWidget {
               SettingsSection.music => const [
                   MyVoiceCard(groupId: personalSongs),
                 ],
+              SettingsSection.reminders => const [RemindersCard()],
               SettingsSection.security => const [
                   _SecurityCard(),
                   _AccountsCard(),

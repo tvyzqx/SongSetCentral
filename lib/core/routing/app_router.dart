@@ -6,9 +6,11 @@ import 'package:talker_flutter/talker_flutter.dart';
 import 'package:songsetcentral/core/logging/app_logger.dart';
 import 'package:songsetcentral/core/routing/app_transitions.dart';
 import 'package:songsetcentral/features/events/event_detail_screen.dart';
+import 'package:songsetcentral/features/events/calendar_link_screen.dart';
 import 'package:songsetcentral/features/events/events_screen.dart';
 import 'package:songsetcentral/features/groups/connect_screen.dart';
 import 'package:songsetcentral/features/groups/delete_account_screen.dart';
+import 'package:songsetcentral/features/groups/board_view.dart';
 import 'package:songsetcentral/features/groups/group_screen.dart';
 import 'package:songsetcentral/features/groups/trash_screen.dart';
 import 'package:songsetcentral/features/home/home_screen.dart';
@@ -209,11 +211,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
             ),
             _page('account/:id', (s) => DeleteAccountScreen(serverId: _id(s))),
-            _page('group/:id', (s) => GroupScreen(groupId: _id(s)), routes: [
+            _page(
+                'group/:id',
+                (s) => GroupScreen(
+                    groupId: _id(s),
+                    board: s.uri.queryParameters['tab'] == 'board'),
+                routes: [
+              _page(
+                'post',
+                (s) => PostEditScreen(
+                    groupId: _id(s), postId: s.uri.queryParameters['post']),
+              ),
               _page('trash', (s) => TrashScreen(groupId: _id(s))),
             ]),
             _page('organization/:id',
                 (s) => OrganizationScreen(organizationId: _id(s))),
+            _page('calendar', (_) => const CalendarLinkScreen()),
             _page('events', (_) => const EventsScreen(), routes: [
               _page(':id', (s) => EventDetailScreen(eventId: _id(s))),
             ]),

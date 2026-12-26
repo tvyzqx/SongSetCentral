@@ -7,6 +7,8 @@ import 'package:intl/intl.dart' show Intl;
 import 'package:songsetcentral/core/accessibility/accessibility_settings.dart';
 import 'package:songsetcentral/core/accessibility/accessibility_settings_provider.dart';
 import 'package:songsetcentral/core/locale/locale_settings.dart';
+import 'package:songsetcentral/core/notifications/notification_service.dart';
+import 'package:songsetcentral/core/notifications/reminder_scheduler.dart';
 import 'package:songsetcentral/core/profile/profile_settings_provider.dart';
 import 'package:songsetcentral/core/routing/app_router.dart';
 import 'package:songsetcentral/core/routing/invite_links.dart';
@@ -33,6 +35,13 @@ class SongSetCentralApp extends ConsumerWidget {
     final profile = ref.watch(profileSettingsProvider).value;
     // Keeps the sync running as long as the app is open.
     ref.listen(syncControllerProvider, (_, _) {});
+    // The same with what the device reminds of.
+    ref.listen(reminderSchedulerProvider, (before, _) {
+      if (before?.value != null) return;
+      ref.read(notificationServiceProvider)
+        ..onOpen = router.go
+        ..openedWith().ignore();
+    });
     // The web app is the server's: without an account there is nothing to see
     // yet, so it starts with signing in.
     ref.listen(serversProvider, (before, now) {

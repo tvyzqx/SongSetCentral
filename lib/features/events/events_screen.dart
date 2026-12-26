@@ -7,13 +7,11 @@ import 'package:table_calendar/table_calendar.dart';
 
 import 'package:songsetcentral/core/accessibility/semantic_labels.dart';
 import 'package:songsetcentral/core/home/home_widget_service.dart';
-import 'package:songsetcentral/core/notifications/notification_service.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/app_database.dart';
-import 'package:songsetcentral/features/events/data/event_calendar_export.dart';
 import 'package:songsetcentral/features/events/data/events_repository.dart';
 import 'package:songsetcentral/features/groups/data/date_groups.dart';
 import 'package:songsetcentral/features/groups/date_widgets.dart';
@@ -60,12 +58,11 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
       appBar: AppBar(
         title: Text(l10n.eventsTitle),
         actions: [
-          if ((eventsAsync.value?.isNotEmpty ?? false))
-            IconButton(
-              icon: const Icon(LucideIcons.calendarPlus),
-              tooltip: l10n.eventsExportAll,
-              onPressed: () => _exportAll(context, eventsAsync.value!),
-            ),
+          IconButton(
+            icon: const Icon(LucideIcons.rss),
+            tooltip: l10n.calendarSubscribe,
+            onPressed: () => context.push('/collaborate/calendar'),
+          ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -167,19 +164,6 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
     );
   }
 
-  Future<void> _exportAll(BuildContext context, List<Event> events) async {
-    final l10n = context.l10n;
-    final ics = [
-      for (final e in events)
-        eventToIcsEvent(e, description: buildEventDescription(l10n, e)),
-    ];
-    await shareIcsCalendar(
-      ics,
-      filename: 'songsetcentral-calendar',
-      subject: l10n.eventsTitle,
-    );
-  }
-
   Future<void> _addEvent(BuildContext context) async {
     final l10n = context.l10n;
     final controller = TextEditingController();
@@ -214,20 +198,13 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
       _selectedDay.day,
       20,
     );
-    final id = await ref
+    await ref
         .read(eventsRepositoryProvider)
         .createEvent(
           title: title,
           startsAt: start,
           workspaceId:
               group.isEmpty ? EventsRepository.localWorkspace : group,
-        );
-    // Schedule a reminder 24h before (no-op for past dates / denied perms).
-    await ref.read(notificationServiceProvider).scheduleEventReminder(
-          eventId: id,
-          title: title,
-          body: l10n.eventReminderBody,
-          eventStart: start,
         );
   }
 }
@@ -288,7 +265,6 @@ class _EventTile extends ConsumerWidget {
             icon: const Icon(LucideIcons.trash2, size: 18),
             onPressed: () {
               ref.read(eventsRepositoryProvider).deleteEvent(event.id);
-              ref.read(notificationServiceProvider).cancelEventReminder(event.id);
             },
           ),
         ],

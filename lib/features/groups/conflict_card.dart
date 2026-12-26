@@ -222,6 +222,11 @@ String _fieldName(BuildContext context, String field) {
     'event' => l10n.eventsTitle,
     'template' => l10n.setlistTemplate,
     'archived' => l10n.setlistArchived,
+    'cast' => l10n.conflictCast,
+    'plan' => l10n.conflictPlan,
+    'body' => l10n.boardText,
+    'pinned' => l10n.boardPin,
+    'joined' => l10n.songTabCombined,
     _ => field,
   };
 }
@@ -240,9 +245,13 @@ String _show(BuildContext context, String field, Object? value) {
       ].join(' · ');
     case 'items':
       return l10n.conflictSongs((value! as List).length);
+    case 'cast' when value is List:
+      return l10n.castCount(value.length);
+    case 'plan' when value is Map:
+      return l10n.conflictSongs((value['order'] as List? ?? const []).length);
     case 'tasks' || 'options':
       return '${(value! as List).length}';
-    case 'closed' || 'template' || 'archived':
+    case 'closed' || 'template' || 'archived' || 'pinned' || 'joined':
       return l10n.yes;
     case 'gig_date' || 'starts_at' || 'ends_at':
       final date = parseServerDate(value);

@@ -27,6 +27,8 @@ String refusalText(BuildContext context, String code) {
   return switch (code) {
     'storage_limit_reached' => l10n.problemStorage,
     'validation_file_size_limit' => l10n.problemTooLarge,
+    'video' => l10n.mediaNoVideo,
+    'leaders_only' => l10n.actionRefused,
     'validation_invalid_mime_type' => l10n.problemType,
     'not_allowed' || 'forbidden' || 'notFound' => l10n.actionRefused,
     _ => l10n.problemOther(code),
@@ -61,11 +63,14 @@ String serverStatusText(
 
 String noticeText(BuildContext context, AppNotification notice) {
   final l10n = context.l10n;
-  final name = '${ServerRepository.noticeArgs(notice)['name'] ?? ''}';
+  final args = ServerRepository.noticeArgs(notice);
+  final name = '${args['name'] ?? ''}';
   return switch (notice.type.replaceFirst('sync.', '')) {
     'versionKeptAsCopy' => l10n.noticeVersionKept(name),
     'songKeptAsVersion' => l10n.noticeSongKept(name),
     'setKeptAsCopy' => l10n.noticeSetKept(name),
+    'postNotSent' =>
+      l10n.noticePostNotSent(name, '${args['text'] ?? ''}'),
     'dateKeptAsCopy' => l10n.noticeDateKept(name),
     'deletionUndone' => l10n.noticeDeletionUndone(name),
     'deletionRefused' => l10n.noticeDeletionRefused(name),

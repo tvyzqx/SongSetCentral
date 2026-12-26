@@ -95,6 +95,9 @@ class SongVersions extends Table with SyncColumns, RemoteColumns {
   TextColumn get scoreFileKey => text().nullable()();
   TextColumn get scoreFileRemoteId => text().nullable()();
 
+  /// Text and notes joined, given to the group: shown as "Combined".
+  BoolColumn get joined => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -155,6 +158,10 @@ class SongAttachments extends Table with SyncColumns, RemoteColumns {
   TextColumn get remoteUrl => text().nullable()();
   TextColumn get voiceId => text().nullable()(); // optional: choir voice scoping
   IntColumn get sizeBytes => integer().nullable()();
+
+  /// The group a recording or link was given to; null = files of the song, or
+  /// something only this device has.
+  TextColumn get workspaceId => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

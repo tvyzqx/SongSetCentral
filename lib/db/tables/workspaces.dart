@@ -59,6 +59,11 @@ class Servers extends Table {
   /// Per collection the highest revision that was received completely.
   TextColumn get cursorsJson => text().withDefault(const Constant('{}'))();
 
+  /// What the server can do beyond the first version, by name (`group` =
+  /// board, recordings, marks for all, lineup, timetable, turning pages
+  /// together); null = not asked yet.
+  TextColumn get features => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }

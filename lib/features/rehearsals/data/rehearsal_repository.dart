@@ -6,6 +6,7 @@ import 'package:songsetcentral/core/utils/ids.dart';
 import 'package:songsetcentral/core/sync/record_mapping.dart' show notOnServer;
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/data/date_groups.dart';
+import 'package:songsetcentral/features/rehearsals/data/timetable.dart';
 
 /// Offline-first access to rehearsals and their planning data (Phase 7):
 /// agenda/goals/follow-up live on the `rehearsals` row, while the song selection
@@ -110,6 +111,23 @@ class RehearsalRepository {
       );
     });
   }
+
+  /// Changes order, minutes or what is on now, on top of what is there at the
+  /// moment.
+  Future<void> changePlan(
+      String id, RehearsalPlan Function(RehearsalPlan plan) change) =>
+      _db.transaction(() async {
+        final r = await (_db.select(_db.rehearsals)
+              ..where((t) => t.id.equals(id)))
+            .getSingleOrNull();
+        if (r == null) return;
+        await (_db.update(_db.rehearsals)..where((t) => t.id.equals(id)))
+            .write(RehearsalsCompanion(
+          planJson: Value(change(RehearsalPlan.decode(r.planJson)).encode()),
+          dirty: const Value(true),
+          updatedAt: Value(DateTime.now()),
+        ));
+      });
 
   // ---- Tasks (song selection + to-dos) ----
 

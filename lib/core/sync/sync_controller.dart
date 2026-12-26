@@ -103,6 +103,7 @@ class SyncController extends Notifier<Map<String, SyncState>>
           db.songs, db.songVersions, db.songAttachments, db.songShares, //
           db.setlists, db.events, db.eventRsvps, db.rehearsals, //
           db.availabilityPolls, db.availabilityResponses, db.inkLayers, //
+          db.posts, db.postReads, //
         ]))
         .listen((_) => _changed());
     ref.onDispose(() {
@@ -266,6 +267,11 @@ class SyncController extends Notifier<Map<String, SyncState>>
         ref.read(fileStoreProvider),
         api,
         id,
+        onTransfer: (attachment, part) {
+          if (ref.mounted) {
+            ref.read(transfersProvider.notifier).set(attachment, part);
+          }
+        },
       );
       if (only) return await engine.receive();
       final report = await engine.run();
@@ -387,6 +393,25 @@ class SyncController extends Notifier<Map<String, SyncState>>
     }
   }
 }
+
+/// Recordings on their way, by attachment: how much of it, 0..1.
+class Transfers extends Notifier<Map<String, double>> {
+  @override
+  Map<String, double> build() => const {};
+
+  /// Null = done.
+  void set(String attachment, double? part) {
+    final before = state[attachment];
+    if (part == null) {
+      if (before != null) state = {...state}..remove(attachment);
+    } else if (before == null || part - before >= 0.02 || part < before) {
+      state = {...state, attachment: part.clamp(0, 1)};
+    }
+  }
+}
+
+final transfersProvider =
+    NotifierProvider<Transfers, Map<String, double>>(Transfers.new);
 
 final syncControllerProvider =
     NotifierProvider<SyncController, Map<String, SyncState>>(

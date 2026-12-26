@@ -113,6 +113,7 @@ Fields versionFields(Map<String, Object?> r) => {
       'score_file': text(r['score_file']),
       'edit_policy': text(r['edit_policy']),
       'is_default': r['is_default'] == true,
+      if (r.containsKey('joined')) 'joined': r['joined'] == true,
     };
 
 /// Marks a score of a version that only this device has.
@@ -133,6 +134,7 @@ Fields versionFieldsOf(SongVersion v) => {
           (v.scoreFileKey == null ? '' : '$localScorePrefix${v.scoreFileKey}'),
       'edit_policy': v.editPolicy,
       'is_default': v.isDefault,
+      'joined': v.joined,
     };
 
 /// [before] keeps the file of a score that did not change.
@@ -164,6 +166,9 @@ SongVersionsCompanion versionCompanion(Fields f, SongVersion? before) {
         ? 'leaders'
         : text(f['edit_policy'])),
     isDefault: Value(f['is_default'] == true),
+    joined: f.containsKey('joined')
+        ? Value(f['joined'] == true)
+        : const Value.absent(),
   );
 }
 
@@ -194,7 +199,11 @@ Fields setlistFields(Map<String, Object?> r) => {
         'template': r['template'] == true,
         'event': text(r['event']),
       },
+      if (r.containsKey('cast')) 'cast': _json(r['cast']),
     };
+
+String? jsonOrNull(Object? v) =>
+    v == null || v is Iterable && v.isEmpty ? null : jsonEncode(v);
 
 /// [remoteVersion] gives the server's id of a version on this device.
 Fields setlistFieldsOf(
@@ -211,6 +220,7 @@ Fields setlistFieldsOf(
       'archived': s.archived,
       'template': s.template,
       'event': event,
+      'cast': _json(s.castJson),
     };
 
 const _itemKeys = {

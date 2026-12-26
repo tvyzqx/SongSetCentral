@@ -1,8 +1,10 @@
 import 'package:drift/drift.dart';
 
 import 'connection/connection.dart';
+import 'tables/board.dart';
 import 'tables/chat.dart';
 import 'tables/events.dart';
+import 'tables/extras.dart';
 import 'tables/ink.dart';
 import 'tables/merges.dart';
 import 'tables/practice.dart';
@@ -54,13 +56,19 @@ part 'app_database.g.dart';
     PracticePlanItems,
     PracticeGamification,
     InkLayers,
+    // Board of a group
+    Posts,
+    PostReads,
+    // On this device only
+    SongNotes,
+    PagePlans,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? openConnection());
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -68,6 +76,7 @@ class AppDatabase extends _$AppDatabase {
           await m.createAll();
           await _createIndexes(_remote4);
           await _createIndexes(_remote7);
+          await _createIndexes(_remote8);
         },
         onUpgrade: (m, from, to) async {
           // v2: choir voices gained `parentId` (divisi: Bass 1 / Bass 2 grouped
@@ -101,6 +110,7 @@ class AppDatabase extends _$AppDatabase {
           // v6: pen marks on PDF pages and notes.
           if (from <= 5) await m.createTable(inkLayers);
           if (from <= 6) await _upgradeTo7(m, inkNew: from <= 5);
+          if (from <= 7) await _upgradeTo8(m, from);
         },
       );
 
@@ -216,6 +226,23 @@ class AppDatabase extends _$AppDatabase {
     await _createIndexes(_remote7);
   }
 
+  /// v8: board, recordings and marks for a group, lineup, timetable; own
+  /// notes on a song and how its PDF pages are shown.
+  Future<void> _upgradeTo8(Migrator m, int from) async {
+    for (final table in <TableInfo>[posts, postReads, songNotes, pagePlans]) {
+      await m.createTable(table);
+    }
+    await m.addColumn(events, events.castJson);
+    await m.addColumn(setlists, setlists.castJson);
+    await m.addColumn(rehearsals, rehearsals.planJson);
+    await m.addColumn(songVersions, songVersions.joined);
+    await m.addColumn(songAttachments, songAttachments.workspaceId);
+    // Tables made on the way here have the column already.
+    if (from > 3) await m.addColumn(servers, servers.features);
+    if (from > 5) await m.addColumn(inkLayers, inkLayers.workspaceId);
+    await _createIndexes(_remote8);
+  }
+
   static const _remote4 = [
     'organizations', 'workspaces', 'workspace_members', 'songs',
     'song_versions', 'song_attachments', 'song_shares', 'setlists', //
@@ -224,6 +251,8 @@ class AppDatabase extends _$AppDatabase {
     'events', 'event_rsvps', 'rehearsals', 'availability_polls',
     'availability_responses', //
   ];
+
+  static const _remote8 = ['posts', 'post_reads'];
 
   /// A record of a server exists once on the device.
   Future<void> _createIndexes(List<String> tables) async {

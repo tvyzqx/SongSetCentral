@@ -12,6 +12,9 @@ class Rehearsals extends Table with SyncColumns, RemoteColumns {
   TextColumn get goals => text().nullable()();
   TextColumn get followUp => text().nullable()(); // post-rehearsal insights
 
+  /// Order and minutes of the songs and what is on now, see `RehearsalPlan`.
+  TextColumn get planJson => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }

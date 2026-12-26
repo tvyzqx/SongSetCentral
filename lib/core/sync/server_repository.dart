@@ -181,6 +181,7 @@ class ServerRepository {
         _db.songs, _db.songVersions, _db.songAttachments, _db.songShares,
         _db.setlists, _db.events, _db.eventRsvps, _db.rehearsals,
         _db.availabilityPolls, _db.availabilityResponses,
+        _db.posts, _db.postReads,
         _db.workspaceMembers, _db.workspaces, _db.organizations,
       ]) {
         await _db.customUpdate(

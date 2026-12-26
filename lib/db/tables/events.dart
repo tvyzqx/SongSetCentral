@@ -23,6 +23,9 @@ class Events extends Table with SyncColumns, RemoteColumns {
   TextColumn get catering => text().nullable()();
   TextColumn get notes => text().nullable()();
 
+  /// Who plays or sings what, see `CastEntry`; null = nobody named.
+  TextColumn get castJson => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -49,6 +52,9 @@ class Setlists extends Table with SyncColumns, RemoteColumns {
   TextColumn get name => text()();
   DateTimeColumn get gigDate => dateTime().nullable()();
   TextColumn get venue => text().nullable()();
+
+  /// Who plays or sings what; null = as for the date.
+  TextColumn get castJson => text().nullable()();
 
   /// Out of the lists, for the whole group; part of the set on the server.
   BoolColumn get archived => boolean().withDefault(const Constant(false))();

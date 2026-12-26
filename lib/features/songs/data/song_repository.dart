@@ -7,6 +7,7 @@ import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/music/song_score_export_musicxml.dart';
 import 'package:songsetcentral/core/music/song_score_projection.dart';
+import 'package:songsetcentral/core/sync/record_mapping.dart' show notOnServer;
 import 'package:songsetcentral/core/utils/ids.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/score_import.dart';
@@ -18,6 +19,10 @@ import 'package:songsetcentral/features/songs/data/song_score_parts.dart';
 /// Offline-first data access for songs and their related rows (sections,
 /// versions, attachments, tags). All writes stamp the [SyncColumns] bookkeeping
 /// so the sync engine (Phase 8) can reconcile later.
+/// The largest recording a server takes; the same as in its migration
+/// `group_work`.
+const int maxMediaBytes = 25 * 1024 * 1024;
+
 class SongRepository {
   SongRepository(this._db, {FileStore? files})
       : _files = files ?? MemoryFileStore();
@@ -278,6 +283,7 @@ class SongRepository {
     String? songKey,
     int? bpm,
     String bodyChordPro = '',
+    bool joined = false,
   }) async {
     final id = newId();
     final now = DateTime.now();
@@ -319,6 +325,7 @@ class SongRepository {
             sequenceBase: Value(copyOf?.sequenceBase),
             notes: Value(copyOf?.notes),
             scoreFileKey: Value(fileKey),
+            joined: Value(joined),
             createdAt: Value(now),
             updatedAt: Value(now),
             dirty: const Value(true),
@@ -516,6 +523,40 @@ class SongRepository {
       updatedAt: Value(DateTime.now()),
       dirty: const Value(true),
     ));
+  }
+
+  /// Gives a recording or link of a group's song to [groupId]; it is sent with
+  /// the next sync. Not possible for files that are too large: see
+  /// [maxMediaBytes].
+  Future<void> giveMedia(String id, String groupId) async {
+    final a = await (_db.select(_db.songAttachments)
+          ..where((t) => t.id.equals(id)))
+        .getSingle();
+    final song = await getSong(a.songId);
+    if (song?.serverId == null || !const {'audio', 'link'}.contains(a.kind)) {
+      return;
+    }
+    await (_db.update(_db.songAttachments)..where((t) => t.id.equals(id)))
+        .write(SongAttachmentsCompanion(
+      workspaceId: Value(groupId),
+      serverId: Value(song!.serverId),
+      remoteId: const Value(null),
+      revision: const Value(notOnServer),
+      syncError: const Value(null),
+      updatedAt: Value(DateTime.now()),
+      dirty: const Value(true),
+    ));
+  }
+
+  /// Takes a recording or link from the group; the person keeps a copy.
+  Future<void> takeMediaBack(String id) async {
+    final a = await (_db.select(_db.songAttachments)
+          ..where((t) => t.id.equals(id)))
+        .getSingle();
+    final bytes = a.fileKey == null ? null : await _files.read(a.fileKey!);
+    await addFile(a.songId,
+        kind: a.kind, title: a.title, bytes: bytes, remoteUrl: a.remoteUrl);
+    await deleteAttachment(id);
   }
 
   /// Records (or clears) the downloaded copy of a linked attachment. With

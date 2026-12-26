@@ -1,5 +1,6 @@
-// The app of server 0.1.3 had database version 6. What people have in there
-// must be the same after the update, in every table and column.
+// The app of server 0.1.3 had database version 6, that of 0.1.4 version 7. What
+// people have in there must be the same after the update, in every table and
+// column.
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -14,10 +15,11 @@ void main() {
   const tables = "SELECT name FROM sqlite_master WHERE type = 'table' "
       "AND name NOT LIKE 'sqlite_%' ORDER BY name";
 
-  test('version 6 with something in every table', () async {
+  for (final version in [6, 7]) {
+  test('version $version with something in every table', () async {
     final before = <String, List<Row>>{};
     final db = AppDatabase(NativeDatabase.memory(setup: (raw) {
-      raw.execute(File('test/support/schema_v6.sql').readAsStringSync());
+      raw.execute(File('test/support/schema_v$version.sql').readAsStringSync());
       for (final t in raw.select(tables)) {
         final name = t['name'] as String;
         final columns = raw.select('PRAGMA table_info("$name")');
@@ -77,4 +79,5 @@ void main() {
       await db.select(t).get();
     }
   });
+  }
 }

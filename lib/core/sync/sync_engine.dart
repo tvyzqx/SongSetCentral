@@ -16,6 +16,11 @@ import 'server_api.dart';
 
 part 'calendar_sync.dart';
 part 'ink_sync.dart';
+part 'media_sync.dart';
+
+/// [Servers.features] of a server that knows board, recordings and marks for
+/// a group, lineup, timetable and turning pages together (0.1.5).
+const String groupWorkFeature = 'group';
 
 /// Why something on this device changed without the person doing it; stored as
 /// a notification (`AppNotifications`, type `sync.<name>`), so it is not only
@@ -35,6 +40,9 @@ enum SyncNotice {
 
   /// The same with a date, a rehearsal or a poll.
   dateKeptAsCopy,
+
+  /// A post for the board that could not be sent; the message has its text.
+  postNotSent,
 
   /// Something they deleted had been changed by someone else: it stays.
   deletionUndone,
@@ -70,7 +78,7 @@ class SyncReport {
 const List<String> syncedContent = [
   'song_shares', 'songs', 'attachments', 'song_versions', 'setlists', //
   'events', 'rehearsals', 'polls', 'event_replies', 'poll_answers', //
-  'annotations', //
+  'annotations', 'posts', 'post_reads', 'song_media', 'group_marks', //
 ];
 const List<String> syncedStructure = [
   'organizations', 'org_memberships', 'bands', 'memberships', //
@@ -89,12 +97,16 @@ const List<String> syncedStructure = [
 /// value, stores the server's beside it (`conflictJson`) and is not sent until
 /// the person has chosen.
 class SyncEngine {
-  SyncEngine(this._db, this._files, this._api, this.serverId);
+  SyncEngine(this._db, this._files, this._api, this.serverId,
+      {this.onTransfer});
 
   final AppDatabase _db;
   final FileStore _files;
   final ServerApi _api;
   final String serverId;
+
+  /// How far a large file (a recording) is: 0..1, null = done or stopped.
+  final void Function(String attachment, double? part)? onTransfer;
 
   static const _page = 200;
 
@@ -103,6 +115,10 @@ class SyncEngine {
 
   /// Whether the server has dates and polls; null = not asked yet.
   bool? _calendar;
+
+  /// The same with [groupWorkFeature].
+  bool? _groupWork;
+
   /// Per organization: how far each collection was received.
   late Map<String, Map<String, Object?>> _cursors;
 
@@ -208,6 +224,9 @@ class SyncEngine {
       'polls': db.availabilityPolls,
       'event_replies': db.eventRsvps,
       'poll_answers': db.availabilityResponses,
+      'posts': db.posts,
+      'post_reads': db.postReads,
+      'song_media': db.songAttachments,
     }[change.collection];
     if (table == null) return false;
     final row = await db.customSelect(
@@ -448,6 +467,10 @@ class SyncEngine {
       await _receiveCalendar(org);
       await _pull(org, 'setlists', 'band.organization = {:org}', _applySetlist);
       await _receiveInk(org);
+      if (await _hasGroupWork()) {
+        await _pull(org, 'song_media', 'organization = {:org}', _applyMedia);
+        await _pull(org, 'group_marks', 'band.organization = {:org}', _applyInk);
+      }
     }
   }
 
@@ -547,6 +570,9 @@ class SyncEngine {
       final songs = await of('songs', 'id');
       final attachments = await of('attachments', 'song');
       final versions = await of('song_versions', 'song');
+      final more = await _hasGroupWork();
+      final media = more ? await of('song_media', 'song') : const <Record>[];
+      final marks = more ? await of('group_marks', 'song') : const <Record>[];
       await _db.transaction(() async {
         for (final r in songs) {
           await _applySong(r);
@@ -556,6 +582,12 @@ class SyncEngine {
         }
         for (final r in versions) {
           await _applyVersion(r);
+        }
+        for (final r in media) {
+          await _applyMedia(r);
+        }
+        for (final r in marks) {
+          await _applyInk(r);
         }
         _orgState(org)['todo'] = todo.skip(part.length).toList();
         await _saveCursors();
@@ -765,6 +797,7 @@ class SyncEngine {
       }
     }
     final mine = row.deleted ? {...?base} : versionFieldsOf(row);
+    if (!fields.containsKey('joined')) mine.remove('joined');
     final merge = mergeRecord(local: mine, base: base, remote: fields);
     // Who may edit and which version is the default are not worth a
     // question: the later choice counts.
@@ -849,6 +882,7 @@ class SyncEngine {
             archived: Value(fields['archived'] == true),
             template: Value(fields['template'] == true),
             eventId: Value(await _localOf('events', text(fields['event']))),
+            castJson: Value(jsonOrNull(fields['cast'])),
             serverId: Value(serverId),
             remoteId: Value(remote),
             revision: Value(revisionOf(r)),
@@ -882,6 +916,7 @@ class SyncEngine {
       }
     }
     final mine = row.deleted ? {...?base} : await mineOf(row);
+    if (!fields.containsKey('cast')) mine.remove('cast');
     final merge = mergeRecord(local: mine, base: base, remote: fields);
     final open = openConflicts(merge, _conflict(row.conflictJson));
     if (open.isNotEmpty) _report.conflicts++;
@@ -893,6 +928,9 @@ class SyncEngine {
         archived: Value(merge.local['archived'] == true),
         template: Value(merge.local['template'] == true),
         eventId: Value(await _localOf('events', text(merge.local['event']))),
+        castJson: merge.local.containsKey('cast')
+            ? Value(jsonOrNull(merge.local['cast']))
+            : const Value.absent(),
         revision: Value(revisionOf(r)),
         baseJson: Value(jsonEncode(merge.base)),
         conflictJson: Value(open.isEmpty ? null : jsonEncode(open)),
@@ -1196,6 +1234,7 @@ class SyncEngine {
   static const _uploadable = {'score', 'pdf', 'image'};
 
   Future<void> _sendAttachment(SongAttachment a) async {
+    if (a.workspaceId != null) return _sendMedia(a);
     if (!_uploadable.contains(a.kind)) {
       // Links, audio and video stay on the device; the server does not take
       // them.
@@ -1409,7 +1448,7 @@ class SyncEngine {
           e.key: switch (e.key) {
             'transpose' || 'tempo' => e.value ?? 0,
             'sequence' => e.value,
-            'is_default' => e.value == true,
+            'is_default' || 'joined' => e.value == true,
             _ => e.value ?? '',
           },
       };
@@ -1532,6 +1571,9 @@ class SyncEngine {
             venue: Value(textOrNull(base['venue'])),
             archived: Value(base['archived'] == true),
             template: Value(base['template'] == true),
+            castJson: base.containsKey('cast')
+                ? Value(jsonOrNull(base['cast']))
+                : const Value.absent(),
             deleted: const Value(false),
             dirty: const Value(false),
           ),
@@ -1612,6 +1654,7 @@ class SyncEngine {
               name: s.name,
               gigDate: Value(s.gigDate),
               venue: Value(s.venue),
+              castJson: Value(s.castJson),
               createdAt: Value(DateTime.now()),
               updatedAt: Value(DateTime.now()),
               dirty: const Value(true),
@@ -1692,6 +1735,12 @@ class SyncEngine {
         }
       }
     }
+    await _removeGroupContent((id, song) {
+      final g = groups[id];
+      if (g == null) return false;
+      if (orgs[g.organizationId]?.myRole == 'admin') return true;
+      return g.myRole != null && inGroup(g, song);
+    });
     _versionIdCache = null;
     final versions = await _versionIds();
     for (final s in await (_db.select(_db.setlists)
@@ -1747,6 +1796,14 @@ class SyncEngine {
           .get()) {
         if (a.dirty && !a.deleted && a.revision == notOnServer && !song.deleted) {
           await _notice(SyncNotice.songWithdrawn, {'name': a.title ?? song.title});
+        }
+        // Recordings and links only this device has are the person's own, like
+        // own versions: when the song is shared again they are back.
+        if (a.workspaceId == null &&
+            a.revision == notOnServer &&
+            !a.deleted &&
+            !_uploadable.contains(a.kind)) {
+          continue;
         }
         await _dropAttachment(a);
       }
@@ -1814,8 +1871,12 @@ class SyncEngine {
     for (final a in missing) {
       final name = text(decodeJsonMap(a.baseJson)['file']);
       if (name.isEmpty) continue;
-      final bytes =
-          await _download('attachments', a.remoteId!, name, a.sha256);
+      final bytes = await _download(
+          a.workspaceId == null ? 'attachments' : 'song_media',
+          a.remoteId!,
+          name,
+          a.sha256,
+          progress: a.workspaceId == null ? null : a.id);
       if (bytes == null) continue;
       final key = FileStore.newKey(serverId, name);
       await _files.write(key, bytes);
@@ -1866,9 +1927,13 @@ class SyncEngine {
   }
 
   Future<Uint8List?> _download(
-      String collection, String id, String name, String? sum) async {
+      String collection, String id, String name, String? sum,
+      {String? progress}) async {
     try {
-      final bytes = await _api.download(collection, id, name);
+      final bytes = await _api.download(collection, id, name,
+          onProgress: progress == null
+              ? null
+              : (part) => onTransfer?.call(progress, part));
       // Cut off on the way: next time.
       if (sum != null && sum.isNotEmpty && sha256Hex(bytes) != sum) return null;
       return bytes;
@@ -1876,6 +1941,8 @@ class SyncEngine {
       // Deleted or withdrawn since the list was read.
       if (_refused(e)) return null;
       rethrow;
+    } finally {
+      if (progress != null) onTransfer?.call(progress, null);
     }
   }
 
@@ -2001,6 +2068,7 @@ Future<void> makeSongPersonal(AppDatabase db, Song song) =>
       await (db.update(db.songAttachments)
             ..where((t) => t.songId.equals(song.id)))
           .write(const SongAttachmentsCompanion(
+        workspaceId: Value(null),
         serverId: Value(null),
         remoteId: Value(null),
         revision: Value(notOnServer),
@@ -2052,7 +2120,7 @@ Future<List<String>> pendingNames(AppDatabase db, String serverId) async {
         ..where((t) =>
             t.serverId.equals(serverId) &
             t.dirty.equals(true) &
-            t.kind.isIn(SyncEngine._uploadable)))
+            (t.kind.isIn(SyncEngine._uploadable) | t.workspaceId.isNotNull())))
       .get();
   names.addAll([for (final a in attachments) a.title ?? a.kind]);
   final shares = await (db.select(db.songShares).join([

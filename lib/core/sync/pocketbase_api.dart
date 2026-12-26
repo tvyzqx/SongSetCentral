@@ -226,13 +226,24 @@ class PocketBaseApi implements ServerApi {
       _run(() async => (await _pb.collection(collection).getOne(id)).toJson());
 
   @override
-  Future<Record> create(String collection, Record body, {UploadFile? file}) =>
+  Future<Record> call(String method, String path, [Record? body]) =>
+      _run(() => _pb.send<Map<String, dynamic>>(path,
+          method: method, body: body?.cast<String, dynamic>() ?? const {}));
+
+  @override
+  Future<Record> create(String collection, Record body,
+          {UploadFile? file, void Function(double part)? onProgress}) =>
       _run(
         () async => (await _pb.collection(collection).create(
               body: body.cast<String, dynamic>(),
               files: [
                 if (file != null)
-                  http.MultipartFile.fromBytes('file', file.bytes,
+                  http.MultipartFile(
+                      'file',
+                      onProgress == null
+                          ? http.ByteStream.fromBytes(file.bytes)
+                          : http.ByteStream(_counted(file.bytes, onProgress)),
+                      file.bytes.length,
                       filename: file.name),
               ],
             ))
@@ -325,7 +336,8 @@ class PocketBaseApi implements ServerApi {
 
   @override
   Future<Uint8List> download(
-      String collection, String id, String fileName) async {
+      String collection, String id, String fileName,
+      {void Function(double part)? onProgress}) async {
     // File tokens live for a few minutes; one serves many files.
     final at = _fileTokenAt;
     if (_fileToken == null ||
@@ -337,11 +349,37 @@ class PocketBaseApi implements ServerApi {
     final uri = Uri.parse('$url/api/files/$collection/$id/'
             '${Uri.encodeComponent(fileName)}')
         .replace(queryParameters: {'token': _fileToken});
+    if (onProgress != null) {
+      return _run(() => _downloadWithProgress(uri, onProgress),
+          limit: const Duration(minutes: 15));
+    }
     final r = await _run(() => _http.get(uri), limit: const Duration(minutes: 5));
     if (r.statusCode != 200) {
       throw _translate(ClientException(statusCode: r.statusCode));
     }
     return r.bodyBytes;
+  }
+
+  Future<Uint8List> _downloadWithProgress(
+      Uri uri, void Function(double part) onProgress) async {
+    final r = await _http.send(http.Request('GET', uri));
+    if (r.statusCode != 200) throw ClientException(statusCode: r.statusCode);
+    final out = BytesBuilder(copy: false);
+    await for (final chunk in r.stream) {
+      out.add(chunk);
+      if ((r.contentLength ?? 0) > 0) onProgress(out.length / r.contentLength!);
+    }
+    return out.takeBytes();
+  }
+
+  static Stream<List<int>> _counted(
+      Uint8List bytes, void Function(double part) onProgress) async* {
+    const step = 64 * 1024;
+    for (var i = 0; i < bytes.length; i += step) {
+      final end = i + step < bytes.length ? i + step : bytes.length;
+      yield Uint8List.sublistView(bytes, i, end);
+      onProgress(end / bytes.length);
+    }
   }
 
   @override

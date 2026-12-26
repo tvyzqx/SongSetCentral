@@ -206,7 +206,10 @@ abstract class ServerApi {
     int page = 1,
   });
   Future<Record> view(String collection, String id);
-  Future<Record> create(String collection, Record body, {UploadFile? file});
+  /// [onProgress] tells how much of the file is on its way, 0..1; in the
+  /// browser it cannot be known.
+  Future<Record> create(String collection, Record body,
+      {UploadFile? file, void Function(double part)? onProgress});
   Future<Record> update(String collection, String id, Record body);
   Future<void> delete(String collection, String id);
 
@@ -214,7 +217,11 @@ abstract class ServerApi {
   Future<LiveFeed> live(List<String> collections);
 
   /// Downloads a protected file.
-  Future<Uint8List> download(String collection, String id, String fileName);
+  Future<Uint8List> download(String collection, String id, String fileName,
+      {void Function(double part)? onProgress});
+
+  /// A request to one of the server's own addresses (`/api/ssc/…`).
+  Future<Record> call(String method, String path, [Record? body]);
 
   void close();
 }

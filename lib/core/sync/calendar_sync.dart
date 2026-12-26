@@ -1,10 +1,10 @@
 part of 'sync_engine.dart';
 
 /// How a field is kept on both sides.
-enum _Kind { text, date, flag, json, group, event, rehearsal, poll, user }
+enum _Kind { text, date, flag, json, group, event, rehearsal, poll, post, user }
 
-/// A collection whose records are plain rows: dates, rehearsals, polls and what
-/// members reply. Songs, versions and sets have rules of their own; these have
+/// A collection whose records are plain rows: dates, rehearsals, polls, posts
+/// and what members reply. Songs, versions and sets have rules of their own; these have
 /// not, so one description each is enough.
 class PlainTable {
   const PlainTable._(this.collection, this.table, this.fields, {
@@ -40,6 +40,7 @@ class PlainTable {
     'parking': ('parking', _Kind.text),
     'catering': ('catering', _Kind.text),
     'notes': ('notes', _Kind.text),
+    'cast': ('cast_json', _Kind.json),
   }, fixed: _band);
 
   static const rehearsals = PlainTable._('rehearsals', 'rehearsals', {
@@ -51,6 +52,7 @@ class PlainTable {
     'follow_up': ('follow_up', _Kind.text),
     // Songs and to-dos, from `workspace_tasks`.
     'tasks': ('', _Kind.json),
+    'plan': ('plan_json', _Kind.json),
   }, fixed: _band);
 
   static const polls = PlainTable._('polls', 'availability_polls', {
@@ -75,8 +77,33 @@ class PlainTable {
     'poll': ('poll_id', _Kind.poll),
   }, own: true);
 
+  static const posts = PlainTable._('posts', 'posts', {
+    'title': ('title', _Kind.text),
+    'body': ('body', _Kind.text),
+    'pinned': ('pinned', _Kind.flag),
+    'posted_at': ('posted_at', _Kind.date),
+  }, fixed: {..._band, 'created_by': ('created_by', _Kind.user)});
+
+  static const reads = PlainTable._('post_reads', 'post_reads', {
+    'status': ('status', _Kind.text),
+  }, fixed: {
+    'user': ('user_id', _Kind.user),
+    'post': ('post_id', _Kind.post),
+  }, own: true);
+
   /// What others belong to first.
-  static const all = [events, rehearsals, polls, replies, answers];
+  static const calendar = [events, rehearsals, polls, replies, answers];
+
+  /// Since server 0.1.5.
+  static const board = [posts, reads];
+  static const all = [...calendar, ...board];
+
+  /// The column of what a reply belongs to.
+  String get target => switch (collection) {
+        'poll_answers' => 'poll_id',
+        'post_reads' => 'post_id',
+        _ => 'event_id',
+      };
 
   static PlainTable? of(String collection) =>
       all.where((t) => t.collection == collection).firstOrNull;
@@ -109,6 +136,7 @@ Future<Object?> _toServer(AppDatabase db, _Kind kind, Object? v) async =>
       _Kind.event => await _remoteOf(db, 'events', v),
       _Kind.rehearsal => await _remoteOf(db, 'rehearsals', v),
       _Kind.poll => await _remoteOf(db, 'availability_polls', v),
+      _Kind.post => await _remoteOf(db, 'posts', v),
     };
 
 Object? _decoded(String v) {
@@ -183,11 +211,12 @@ extension _CalendarSync on SyncEngine {
             _ => null,
           },
         _Kind.flag => v == true ? 1 : 0,
-        _Kind.json => jsonEncode(v),
+        _Kind.json => v == null || v == '' ? null : jsonEncode(v),
         _Kind.group => await _localOf('workspaces', text(v)),
         _Kind.event => await _localOf('events', text(v)),
         _Kind.rehearsal => await _localOf('rehearsals', text(v)),
         _Kind.poll => await _localOf('availability_polls', text(v)),
+        _Kind.post => await _localOf('posts', text(v)),
       };
 
   /// Not all columns may be empty.
@@ -198,6 +227,8 @@ extension _CalendarSync on SyncEngine {
     'options_json': '[]',
     'answers_json': '{}',
     'status': 'maybe',
+    'pinned': 0,
+    'closed': 0,
   };
 
   Future<_Row> _columns(PlainTable t, Fields fields) async {
@@ -245,10 +276,36 @@ extension _CalendarSync on SyncEngine {
 
   Future<void> _receiveCalendar(String org) async {
     if (!await _hasCalendar()) return;
-    for (final t in PlainTable.all) {
+    for (final t in [
+      ...PlainTable.calendar,
+      if (await _hasGroupWork()) ...PlainTable.board,
+    ]) {
       await _pull(org, t.collection, 'band.organization = {:org}',
           (r) => _applyPlain(t, r));
     }
+  }
+
+  /// Whether the server knows board, recordings and marks for a group (0.1.5).
+  /// The screens read it from the server's row.
+  Future<bool> _hasGroupWork() async {
+    if (_groupWork case final known?) return known;
+    var has = true;
+    try {
+      await _api.list('posts', perPage: 1);
+    } on ServerException catch (e) {
+      if (e.problem != SyncProblem.notFound &&
+          e.problem != SyncProblem.forbidden) {
+        rethrow;
+      }
+      has = false;
+    }
+    final features = has ? groupWorkFeature : '';
+    await (_db.update(_db.servers)
+          ..where((t) =>
+              t.id.equals(serverId) &
+              (t.features.isNull() | t.features.equals(features).not())))
+        .write(ServersCompanion(features: Value(features)));
+    return _groupWork = has;
   }
 
   Future<void> _applyPlain(PlainTable t, Record r) async {
@@ -283,7 +340,7 @@ extension _CalendarSync on SyncEngine {
     }
     if (row == null && t.own) {
       // The same person replied on two devices before they were in step.
-      final target = t == PlainTable.answers ? 'poll_id' : 'event_id';
+      final target = t.target;
       row = (await _db.customSelect(
         'SELECT * FROM ${t.table} WHERE server_id = ? AND user_id = ? '
         'AND $target = ? LIMIT 1',
@@ -334,7 +391,11 @@ extension _CalendarSync on SyncEngine {
       }
       await _notice(SyncNotice.deletionUndone, {'name': '${row['title'] ?? ''}'});
     }
-    final mine = gone ? {...?base} : await plainFieldsOf(_db, t, row);
+    // What an earlier server does not know stays here and is not taken for
+    // something others removed; it is sent once the server knows it.
+    Fields known(Fields f) =>
+        {for (final e in f.entries) if (fields.containsKey(e.key)) e.key: e.value};
+    final mine = known(gone ? {...?base} : await plainFieldsOf(_db, t, row));
     final merge = mergeRecord(
       local: mine,
       base: t.own && row['dirty'] == 0 ? mine : base,
@@ -374,7 +435,10 @@ extension _CalendarSync on SyncEngine {
     ) each,
   ) async {
     if (!await _hasCalendar()) return;
-    for (final t in PlainTable.all) {
+    for (final t in [
+      ...PlainTable.calendar,
+      if (await _hasGroupWork()) ...PlainTable.board,
+    ]) {
       final rows = await _db.customSelect(
         'SELECT * FROM ${t.table} WHERE server_id = ? AND dirty = 1 '
         'AND conflict_json IS NULL',
@@ -402,11 +466,14 @@ extension _CalendarSync on SyncEngine {
         if (v != '') body[e.key] = v;
       }
       if (t.own) {
-        final target = body['event'] ?? body['rehearsal'] ?? body['poll'];
+        final target =
+            body['event'] ?? body['rehearsal'] ?? body['poll'] ?? body['post'];
         // What it belongs to is not there yet.
         if (target == null) return;
         final parent = t == PlainTable.answers
             ? 'availability_polls'
+            : t == PlainTable.reads
+            ? 'posts'
             : body['event'] != null
                 ? 'events'
                 : 'rehearsals';
@@ -527,6 +594,12 @@ extension _CalendarSync on SyncEngine {
   /// Turns a row into one of this device only: nothing gets lost when the
   /// group does not have it any more or the person may not change it.
   Future<void> _keepPlain(PlainTable t, _Row row) async {
+    if (t == PlainTable.posts) {
+      // A post without its group has no place; its text goes into the message.
+      await _notice(SyncNotice.postNotSent,
+          {'name': '${row['title'] ?? ''}', 'text': '${row['body'] ?? ''}'});
+      return _dropPlain(t, row['id']! as String);
+    }
     await _writeRow(t, row['id']! as String, {
       'workspace_id': 'local',
       'server_id': null,
@@ -542,6 +615,10 @@ extension _CalendarSync on SyncEngine {
   }
 
   Future<void> _copyPlain(PlainTable t, _Row row) async {
+    if (t == PlainTable.posts) {
+      return _notice(SyncNotice.postNotSent,
+          {'name': '${row['title'] ?? ''}', 'text': '${row['body'] ?? ''}'});
+    }
     final id = newId();
     final columns = {
       ...row,
@@ -574,6 +651,8 @@ extension _CalendarSync on SyncEngine {
     if (!t.own) {
       final (child, column) = t == PlainTable.polls
           ? (_db.availabilityResponses as TableInfo, 'poll_id')
+          : t == PlainTable.posts
+          ? (_db.postReads as TableInfo, 'post_id')
           : (_db.eventRsvps as TableInfo, 'event_id');
       await _db.customUpdate(
         'DELETE FROM ${child.actualTableName} WHERE $column = ?',
@@ -678,7 +757,7 @@ Future<void> resolvePlain(
                 _ => t == PlainTable.rehearsals ? null : row[column],
               },
             _Kind.flag => v == true ? 1 : 0,
-            _Kind.json => jsonEncode(v),
+            _Kind.json => v == null ? null : jsonEncode(v),
             _Kind.event => (await db.customSelect(
                 'SELECT id FROM events WHERE server_id = ? AND remote_id = ?',
                 variables: [Variable(row['server_id']), Variable(text(v))],

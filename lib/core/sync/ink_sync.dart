@@ -8,11 +8,24 @@ Map<String, Object?> inkByKey(String layer, String? strokesJson) {
   final list = strokesJson == null ? null : _decoded(strokesJson);
   if (list is! List) return out;
   for (final s in list) {
-    final key = sha1.convert(utf8.encode('$layer\n${jsonEncode(s)}'));
+    final key =
+        sha1.convert(utf8.encode('$layer\n${jsonEncode(_canonical(s))}'));
     out['$key'.substring(0, 20)] = s;
   }
   return out;
 }
+
+/// The server may send 1.0 as 1 and the fields in another order; the key must
+/// not depend on that.
+Object? _canonical(Object? v) => switch (v) {
+      double() when v == v.roundToDouble() && v.abs() < 1e15 => v.toInt(),
+      List() => [for (final x in v) _canonical(x)],
+      Map() => {
+          for (final k in [for (final k in v.keys) '$k']..sort())
+            k: _canonical(v[k]),
+        },
+      _ => v,
+    };
 
 /// Joins the marks of this device with those of the server. [base] = the keys
 /// both had last time. What one side erased is gone, what one side drew is
@@ -39,7 +52,8 @@ extension _InkSync on SyncEngine {
   /// What a layer is called on the server, and the record it goes to; null
   /// when it cannot leave this device: on a version only this device has.
   Future<({String layer, String attachment})?> _inkPlace(InkLayer l) async {
-    final parts = l.id.split('/');
+    final all = l.id.split('/');
+    final parts = l.workspaceId == null ? all : all.sublist(2);
     if (parts.first == 'pdf') {
       final a = await _remoteOf(_db, 'song_attachments', parts[1]);
       return a.isEmpty ? null : (layer: 'pdf', attachment: a);
@@ -78,9 +92,14 @@ extension _InkSync on SyncEngine {
   Future<void> _receiveInk(String org) =>
       _pull(org, 'annotations', 'song.organization = {:org}', _applyInk);
 
+  /// Own marks (`annotations`) or those of the leaders (`group_marks`): the
+  /// latter say for which group.
   Future<void> _applyInk(Record r) async {
     final song = await _localOf('songs', text(r['song']));
     if (song == null) return;
+    final band = text(r['band']);
+    final group = band.isEmpty ? null : await _localOf('workspaces', band);
+    if (band.isNotEmpty && group == null) return;
     final attachment = text(r['attachment']);
     final data = r['data'];
     final byLayer = <String, Map<String, Object?>>{};
@@ -120,6 +139,7 @@ extension _InkSync on SyncEngine {
               songId: song,
               strokesJson: jsonEncode([...next.values]),
               updatedAt: DateTime.now(),
+              workspaceId: Value(group),
               serverId: Value(serverId),
               remoteId: Value(remote),
               revision: Value(revisionOf(r)),
@@ -131,7 +151,9 @@ extension _InkSync on SyncEngine {
 
     for (final e in byLayer.entries) {
       final id = await _inkId(e.key, song, attachment);
-      if (id != null) await put(id, e.value);
+      if (id != null) {
+        await put(group == null ? id : 'group/$group/$id', e.value);
+      }
     }
     for (final l in here) {
       if (!done.contains(l.id)) await put(l.id, const {});
@@ -149,13 +171,19 @@ extension _InkSync on SyncEngine {
                   _db.inkLayers.baseJson.isNull())))
         .get();
     // One record for the notes of a song and one for each PDF.
-    final records = <(String, String), List<(InkLayer, String)>>{};
+    final records = <(String, String, String), List<(InkLayer, String)>>{};
+    final marks = await _hasGroupWork();
     for (final r in rows) {
       final l = r.readTable(_db.inkLayers);
       final place = await _inkPlace(l);
       if (place == null) continue;
+      var group = '';
+      if (l.workspaceId case final id?) {
+        group = await _remoteOf(_db, 'workspaces', id);
+        if (group.isEmpty || !marks) continue;
+      }
       records.putIfAbsent(
-          (r.readTable(_db.songs).remoteId!, place.attachment),
+          (r.readTable(_db.songs).remoteId!, place.attachment, group),
           () => []).add((l, place.layer));
     }
     final me = (await (_db.select(_db.servers)
@@ -181,20 +209,26 @@ extension _InkSync on SyncEngine {
         }
         now[l.id] = [...local.keys];
       }
-      final (song, attachment) = e.key;
+      final (song, attachment, group) = e.key;
+      final collection = group.isEmpty ? 'annotations' : 'group_marks';
       try {
         final known = await _api.list(
-          'annotations',
-          filter: 'song = {:song} && attachment = {:attachment}',
-          params: {'song': song, 'attachment': attachment},
+          collection,
+          filter: 'song = {:song} && attachment = {:attachment}'
+              '${group.isEmpty ? '' : ' && band = {:band}'}',
+          params: {
+            'song': song,
+            'attachment': attachment,
+            if (group.isNotEmpty) 'band': group,
+          },
           perPage: 1,
         );
         final Record r;
         if (known.isEmpty) {
           if (changes.isEmpty) continue;
-          r = await _create('annotations', {
+          r = await _create(collection, {
             'id': newId(),
-            'user': me,
+            if (group.isEmpty) 'user': me else 'band': group,
             'song': song,
             'attachment': attachment,
             'data': changes,
@@ -202,7 +236,7 @@ extension _InkSync on SyncEngine {
         } else {
           r = changes.isEmpty
               ? known.first
-              : await _write(() => _api.update('annotations',
+              : await _write(() => _api.update(collection,
                   text(known.first['id']), {'data': changes, 'deleted': false}));
         }
         _report.sent++;
@@ -230,7 +264,21 @@ extension _InkSync on SyncEngine {
         }.contains(x.problem)) {
           rethrow;
         }
-        // Not allowed for this song, or too much: the marks stay here.
+        // Not allowed for this song, or too much: the marks stay here. Those
+        // for a group are the group's: back to what it has.
+        if (group.isNotEmpty && SyncEngine._refused(x)) {
+          for (final (l, _) in e.value) {
+            await (_db.delete(_db.inkLayers)..where((t) => t.id.equals(l.id)))
+                .go();
+          }
+          for (final r in await _api.list(
+            collection,
+            filter: 'song = {:song} && band = {:band}',
+            params: {'song': song, 'band': group},
+          )) {
+            await _db.transaction(() => _applyInk(r));
+          }
+        }
       }
     }
   }

@@ -179,8 +179,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
     final hasPdf = pdfsOf(attachments.value ?? const []).isNotEmpty;
     final hasScore = (viewAsync.value?.scoreDoc ?? '').isNotEmpty;
     final reading = ref.watch(songReadingProvider(widget.songId));
-    final joined =
-        ref.watch(songMergeProvider(widget.songId))?.versionId != null;
+    final joined = ref.watch(songJoinedProvider(widget.songId));
 
     return songAsync.when(
       loading: () => const Scaffold(body: LoadingState()),

@@ -326,6 +326,34 @@ class SongJoiner {
     return state;
   }
 
+  /// Gives the joined notes to [groupId], again when they were given before:
+  /// then its version gets the present state. The original and the person's
+  /// own joined notes stay as they are. Returns whether there was something to
+  /// give.
+  Future<bool> giveToGroup(String songId, String groupId,
+      {required String versionName}) async {
+    final own = (await mergeOf(songId))?.versionId;
+    final mine = own == null ? null : await _songs.getVersion(own);
+    final score = _decode(mine?.scoreDoc);
+    if (mine == null || score == null) return false;
+    final there = [
+      for (final v in await _songs.getVersions(songId))
+        if (v.workspaceId == groupId && v.joined) v,
+    ];
+    if (there.isEmpty) {
+      await _songs.createVersion(
+        songId: songId,
+        name: versionName,
+        workspaceId: groupId,
+        copyOf: mine,
+        joined: true,
+      );
+    } else {
+      await _songs.saveVersionScore(there.first.id, score);
+    }
+    return true;
+  }
+
   Future<SongMerge?> mergeOf(String songId) => (_db.select(_db.songMerges)
         ..where((t) => t.songId.equals(songId)))
       .getSingleOrNull();
@@ -519,13 +547,10 @@ final combinedScoreProvider =
   final view = ref.watch(songVersionViewProvider(r)).value;
   final merge = ref.watch(songMergeProvider(r.songId));
   final own = (view?.version?.scoreDoc ?? '').isNotEmpty;
-  if (view == null || merge?.versionId == null || own) {
-    return ref.watch(songRequestScoreProvider(r));
-  }
+  if (view == null || own) return ref.watch(songRequestScoreProvider(r));
   final versions = ref.watch(songVersionsProvider(r.songId)).value;
-  final doc = versions
-      ?.where((v) => v.id == merge!.versionId)
-      .firstOrNull
+  final doc = (versions?.where((v) => v.id == merge?.versionId).firstOrNull ??
+          joinedForGroup(versions ?? const [], ref.watch(currentGroupProvider)))
       ?.scoreDoc;
   if (doc == null || doc.isEmpty) return ref.watch(songRequestScoreProvider(r));
   try {
@@ -535,6 +560,23 @@ final combinedScoreProvider =
     return ref.watch(songRequestScoreProvider(r));
   }
 });
+
+/// The joined notes a group got from its leaders: of [group] if it has some,
+/// else of any group of the person. Used when they did not join it themselves.
+SongVersion? joinedForGroup(List<SongVersion> versions, String? group) {
+  final all = [
+    for (final v in versions)
+      if (v.joined && v.workspaceId != null && (v.scoreDoc ?? '').isNotEmpty) v,
+  ];
+  return all.where((v) => v.workspaceId == group).firstOrNull ??
+      all.firstOrNull;
+}
+
+/// Whether the song has joined notes, own ones or those of a group.
+final songJoinedProvider = Provider.family<bool, String>((ref, id) =>
+    ref.watch(songMergeProvider(id))?.versionId != null ||
+    joinedForGroup(ref.watch(songVersionsProvider(id)).value ?? const [], null) !=
+        null);
 
 /// What a score has to show.
 @immutable

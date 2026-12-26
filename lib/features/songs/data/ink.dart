@@ -83,6 +83,14 @@ InkTarget scoreInk(String songId, String? versionId, Iterable<String> parts) =>
       songId: songId,
     );
 
+/// The layer of [target] that the leaders of a group draw for everyone.
+InkTarget groupInk(InkTarget target, String groupId) =>
+    (id: 'group/$groupId/${target.id}', songId: target.songId);
+
+/// The group of a layer made by [groupInk], or null.
+String? groupOfInk(String id) =>
+    id.startsWith('group/') ? id.split('/')[1] : null;
+
 class InkState {
   const InkState({
     this.strokes = const [],
@@ -196,6 +204,7 @@ class InkNotifier extends Notifier<InkState> {
               id: target.id,
               songId: target.songId,
               strokesJson: InkStroke.encode(strokes),
+              workspaceId: Value(groupOfInk(target.id)),
               updatedAt: DateTime.now(),
               dirty: const Value(true),
             ),

@@ -157,10 +157,18 @@ typedef LiveChange = ({String collection, String id, int revision});
 
 /// An open line on which the server says what changes.
 class LiveFeed {
-  const LiveFeed({required this.changes, required this.close});
+  const LiveFeed({
+    required this.changes,
+    required this.close,
+    this.stage = const Stream.empty(),
+  });
 
   /// Done when the line is cut, for whatever reason; without an error.
   final Stream<LiveChange> changes;
+
+  /// Where the leaders of the person's groups are (`stage_sessions`). These
+  /// are whole: they are shown at once and never stored.
+  final Stream<Record> stage;
   final Future<void> Function() close;
 }
 

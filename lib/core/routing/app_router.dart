@@ -35,7 +35,10 @@ import 'package:songsetcentral/features/settings/settings_screen.dart';
 import 'package:songsetcentral/features/setlists/setlist_builder_screen.dart';
 import 'package:songsetcentral/features/setlists/setlist_runner_screen.dart';
 import 'package:songsetcentral/features/setlists/setlists_screen.dart';
+import 'package:songsetcentral/features/settings/keys_screen.dart';
+import 'package:songsetcentral/features/songs/follow_screen.dart';
 import 'package:songsetcentral/features/songs/import_screen.dart';
+import 'package:songsetcentral/features/songs/pages_screen.dart';
 import 'package:songsetcentral/features/songs/join_screen.dart';
 import 'package:songsetcentral/features/songs/notation_editor_screen.dart';
 import 'package:songsetcentral/features/songs/score_text_screen.dart';
@@ -114,6 +117,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         branches: [
           _area('/home', const HomeScreen(), routes: [
             _page('help', (_) => const HelpScreen()),
+            _page('keys', (_) => const KeysScreen()),
             _page('settings', (_) => const SettingsScreen(), routes: [
               _page(
                 ':section',
@@ -145,6 +149,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   (s) => VersionEditorScreen(
                     songId: _id(s),
                     versionId: s.pathParameters['version']!,
+                  ),
+                ),
+                _page(
+                  'pages/:attachment',
+                  (s) => PagesScreen(
+                    songId: _id(s),
+                    attachmentId: s.pathParameters['attachment']!,
                   ),
                 ),
                 _page('score-text', (s) => ScoreTextScreen(songId: _id(s))),
@@ -217,6 +228,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     groupId: _id(s),
                     board: s.uri.queryParameters['tab'] == 'board'),
                 routes: [
+              _page('follow', (s) => FollowScreen(groupId: _id(s)),
+                  fullscreen: true),
               _page(
                 'post',
                 (s) => PostEditScreen(

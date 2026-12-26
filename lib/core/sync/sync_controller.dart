@@ -19,6 +19,7 @@ import 'pocketbase_api.dart';
 import 'server_api.dart';
 import 'server_repository.dart';
 import 'session_store.dart';
+import 'stage_session.dart';
 import 'sync_engine.dart';
 
 final sessionStoreProvider = Provider<SessionStore>(
@@ -154,6 +155,11 @@ class SyncController extends Notifier<Map<String, SyncState>>
       open: () async => ref.read(apiFactoryProvider)(url, session),
       onOpen: () => _receive(id),
       onChanges: (changes) => _announced(id, changes),
+      onStage: (r) {
+        if (ref.mounted) {
+          ref.read(stageSessionsProvider.notifier).received(id, r);
+        }
+      },
       onLost: () {
         if (!_away) sync(id);
       },
@@ -305,6 +311,7 @@ class SyncController extends Notifier<Map<String, SyncState>>
     await ref.read(sessionStoreProvider).write(id, null);
     await _stopped(id);
     await ref.read(serverRepositoryProvider).remove(id);
+    ref.read(stageSessionsProvider.notifier).forget(id);
     state = {...state}..remove(id);
   }
 

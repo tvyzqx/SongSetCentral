@@ -173,6 +173,75 @@
       scroller.scrollTo({ top: Math.max(0, Math.min(max, to)), behavior: 'smooth' });
     },
 
+    // Where every bar lies, relative to el's content.
+    bars: function (scroller, el) {
+      var o = el.getBoundingClientRect(), down = scroller === el ? scroller.scrollTop : 0;
+      return all(el, '.measure').map(function (m) {
+        var r = m.getBoundingClientRect(), s = m.closest('.system'), q = (s || m).getBoundingClientRect();
+        return { left: r.left - o.left, width: r.width, top: q.top - o.top + down, height: q.height };
+      });
+    },
+
+    // The first bar that is seen, and how far down the notes are (0..1), as
+    // 'bar:n:part'.
+    place: function (scroller, el) {
+      var top = scroller.scrollTop + 4, list = this.bars(scroller, el);
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].top + list[i].height * 0.6 > top) {
+          return 'bar:' + i + ':' + (scroller.scrollTop / Math.max(1, scroller.scrollHeight)).toFixed(4);
+        }
+      }
+      return 'bar:0:0';
+    },
+
+    // Puts the line with bar n at the top; id: 'bar:n'.
+    toBar: function (scroller, el, id) {
+      var b = this.bars(scroller, el)[parseInt(id.split(':')[1], 10)];
+      if (b) scroller.scrollTo({ top: Math.max(0, b.top - 8), behavior: 'smooth' });
+    },
+
+    // The bar at a point of the window, or -1.
+    barAt: function (el, x, y) {
+      var best = -1, least = Infinity;
+      all(el, '.measure').forEach(function (m, i) {
+        var r = m.getBoundingClientRect(), q = (m.closest('.system') || m).getBoundingClientRect();
+        var d = Math.max(r.left - x, 0, x - r.right) + 3 * Math.max(q.top - y, 0, y - q.bottom);
+        if (d < least) { least = d; best = i; }
+      });
+      return least < 60 ? best : -1;
+    },
+
+    // json: {bar, from, to}: shades the bar that sounds and the bars that are
+    // repeated, and keeps the line that sounds in view.
+    play: function (scroller, el, json, height) {
+      all(el, '.scc-play').forEach(function (e) { e.remove(); });
+      var p = json ? JSON.parse(json) : {};
+      if (p.bar == null && p.from == null) { el.sccLine = null; return; }
+      var list = this.bars(scroller, el);
+      el.style.position = 'relative';
+      function shade(b, look) {
+        var d = document.createElement('div');
+        d.className = 'scc-play';
+        d.style.cssText = 'position:absolute;pointer-events:none;border-radius:4px;left:' + b.left + 'px;top:' + b.top +
+          'px;width:' + b.width + 'px;height:' + b.height + 'px;' + look;
+        el.appendChild(d);
+      }
+      if (p.from != null) {
+        for (var i = p.from; i <= p.to && i < list.length; i++) {
+          shade(list[i], 'background:rgba(31,95,168,.12);border-bottom:3px solid #1F5FA8;border-radius:0;');
+        }
+      }
+      var now = p.bar == null ? null : list[p.bar];
+      if (!now) return;
+      shade(now, 'background:rgba(240,185,59,.35);');
+      if (el.sccLine === now.top) return;
+      el.sccLine = now.top;
+      var top = scroller.scrollTop;
+      if (now.top < top || now.top + now.height > top + height * 0.8) {
+        scroller.scrollTo({ top: Math.max(0, now.top - 16), behavior: 'smooth' });
+      }
+    },
+
     // Before the first drawing: the widths decide where syllables go.
     ready: function (then) {
       if (!document.fonts || !document.fonts.load) return then();

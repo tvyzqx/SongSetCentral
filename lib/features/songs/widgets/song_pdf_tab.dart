@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:pdfrx/pdfrx.dart';
 
@@ -94,6 +95,12 @@ class _SongPdfTabState extends ConsumerState<SongPdfTab>
                               ],
                             ),
                           ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.pagesTitle,
+                    icon: const Icon(LucideIcons.crop, size: 18),
+                    onPressed: () => context
+                        .push('/songs/${widget.songId}/pages/${file.id}'),
                   ),
                   IconButton(
                     tooltip: l10n.pdfFullScreen,

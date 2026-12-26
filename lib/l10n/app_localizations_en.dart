@@ -4480,4 +4480,197 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarNoServer => 'This needs an account on a server.';
+
+  @override
+  String get liveTitle => 'Turn pages together';
+
+  @override
+  String liveLead(String group) {
+    return 'Lead $group';
+  }
+
+  @override
+  String get liveLeadHint =>
+      'Everyone in the group can follow you to the song and the place.';
+
+  @override
+  String liveLeading(String group) {
+    return 'You lead $group';
+  }
+
+  @override
+  String get liveStopLeading => 'Stop leading';
+
+  @override
+  String get liveOffline =>
+      'No connection. The others see your next place as soon as it is back.';
+
+  @override
+  String liveNow(String name, String song) {
+    return '$name leads: $song';
+  }
+
+  @override
+  String get liveFollow => 'Follow';
+
+  @override
+  String liveFollowing(String name) {
+    return 'Following $name';
+  }
+
+  @override
+  String get livePaused => 'You turn pages yourself';
+
+  @override
+  String get liveFollowAgain => 'Follow again';
+
+  @override
+  String get liveEnded =>
+      'Turning pages together has ended. You can go on here.';
+
+  @override
+  String get liveNobody => 'Nobody is leading at the moment.';
+
+  @override
+  String get liveSongMissing => 'This song is not on your device.';
+
+  @override
+  String get liveSomeone => 'The leader';
+
+  @override
+  String get stageNote => 'My note';
+
+  @override
+  String get stageNoteEdit => 'Edit note';
+
+  @override
+  String get stageNoteAdd => 'Add your own note';
+
+  @override
+  String get stageNoteHint =>
+      'Shown large on the stage, only on this device. For example: capo 2, start softly.';
+
+  @override
+  String get stageNoteHide => 'Hide note';
+
+  @override
+  String get stageNoteShow => 'Show note';
+
+  @override
+  String get keysTitle => 'Foot pedal and keys';
+
+  @override
+  String get keysHint => 'Tap an action, then press the pedal or the key.';
+
+  @override
+  String get keysForward => 'Page forward';
+
+  @override
+  String get keysBack => 'Page back';
+
+  @override
+  String get keysToggle => 'Start and stop scrolling';
+
+  @override
+  String get keysNextSong => 'Next song';
+
+  @override
+  String get keysPrevSong => 'Previous song';
+
+  @override
+  String get keysNote => 'Show or hide the note';
+
+  @override
+  String get keysWaiting => 'Press the pedal or key now …';
+
+  @override
+  String get keysAdd => 'Add a key';
+
+  @override
+  String get keysReset => 'Back to the defaults';
+
+  @override
+  String get keysTest => 'Test';
+
+  @override
+  String get keysTestHint =>
+      'Press a key or the pedal. What arrives is shown here.';
+
+  @override
+  String keysTestGot(String key, String action) {
+    return '$key: $action';
+  }
+
+  @override
+  String get keysTestNothing => 'no action';
+
+  @override
+  String keysTaken(String key, String action) {
+    return '“$key” now belongs to “$action”.';
+  }
+
+  @override
+  String keysRemove(String key) {
+    return 'Remove key $key';
+  }
+
+  @override
+  String get keysNoEscape => 'Escape always closes the stage.';
+
+  @override
+  String get pagesTitle => 'Set up pages';
+
+  @override
+  String get pagesHint =>
+      'For the stage and song books, on this device only. The file stays as it is.';
+
+  @override
+  String get pagesCrop => 'Cut the margins';
+
+  @override
+  String get pagesCropAuto => 'Automatically';
+
+  @override
+  String get pagesCropNone => 'Whole page';
+
+  @override
+  String pagesCropPercent(String side, int percent) {
+    return '$side: $percent %';
+  }
+
+  @override
+  String get pagesTop => 'Top';
+
+  @override
+  String get pagesBottom => 'Bottom';
+
+  @override
+  String get pagesLeft => 'Left';
+
+  @override
+  String get pagesRight => 'Right';
+
+  @override
+  String get pagesOrder => 'Order';
+
+  @override
+  String get pagesOrderHint =>
+      'A page can appear more than once, for example for repeats.';
+
+  @override
+  String pagesPage(int n) {
+    return 'Page $n';
+  }
+
+  @override
+  String get pagesRepeat => 'Insert once more';
+
+  @override
+  String get pagesRemove => 'Leave out';
+
+  @override
+  String get pagesReset => 'Reset everything';
+
+  @override
+  String get settingsKeysHint => 'Assign and try out';
 }

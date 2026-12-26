@@ -86,6 +86,8 @@ class SettingsScreen extends ConsumerWidget {
               l10n.settingsAppearanceHint),
           section(SettingsSection.music, LucideIcons.music,
               l10n.settingsMusicHint),
+          entry(LucideIcons.footprints, l10n.keysTitle, l10n.settingsKeysHint,
+              '/home/keys'),
           section(SettingsSection.reminders, LucideIcons.bell,
               l10n.settingsRemindersHint),
           entry(LucideIcons.cloud, l10n.settingsServers,

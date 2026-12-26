@@ -4509,4 +4509,198 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get calendarNoServer =>
       'Dafür brauchst du ein Konto auf einer Zentrale.';
+
+  @override
+  String get liveTitle => 'Gemeinsam blättern';
+
+  @override
+  String liveLead(String group) {
+    return 'Für $group führen';
+  }
+
+  @override
+  String get liveLeadHint =>
+      'Alle in der Gruppe können dir bei Song und Stelle folgen.';
+
+  @override
+  String liveLeading(String group) {
+    return 'Du führst $group';
+  }
+
+  @override
+  String get liveStopLeading => 'Nicht mehr führen';
+
+  @override
+  String get liveOffline =>
+      'Keine Verbindung. Die anderen sehen deine nächste Stelle, sobald sie wieder da ist.';
+
+  @override
+  String liveNow(String name, String song) {
+    return '$name führt: $song';
+  }
+
+  @override
+  String get liveFollow => 'Folgen';
+
+  @override
+  String liveFollowing(String name) {
+    return 'Du folgst $name';
+  }
+
+  @override
+  String get livePaused => 'Du blätterst selbst';
+
+  @override
+  String get liveFollowAgain => 'Wieder folgen';
+
+  @override
+  String get liveEnded =>
+      'Das gemeinsame Blättern ist beendet. Du kannst hier weiterspielen.';
+
+  @override
+  String get liveNobody => 'Zurzeit führt niemand.';
+
+  @override
+  String get liveSongMissing => 'Dieser Song ist nicht auf deinem Gerät.';
+
+  @override
+  String get liveSomeone => 'Die Leitung';
+
+  @override
+  String get stageNote => 'Meine Notiz';
+
+  @override
+  String get stageNoteEdit => 'Notiz bearbeiten';
+
+  @override
+  String get stageNoteAdd => 'Eigene Notiz hinzufügen';
+
+  @override
+  String get stageNoteHint =>
+      'Groß auf der Bühne zu sehen, nur auf diesem Gerät. Zum Beispiel: Kapo 2, leise anfangen.';
+
+  @override
+  String get stageNoteHide => 'Notiz ausblenden';
+
+  @override
+  String get stageNoteShow => 'Notiz zeigen';
+
+  @override
+  String get keysTitle => 'Fußpedal und Tasten';
+
+  @override
+  String get keysHint =>
+      'Tippe auf eine Aktion und drücke dann das Pedal oder die Taste.';
+
+  @override
+  String get keysForward => 'Weiterblättern';
+
+  @override
+  String get keysBack => 'Zurückblättern';
+
+  @override
+  String get keysToggle => 'Bildlauf starten und anhalten';
+
+  @override
+  String get keysNextSong => 'Nächster Song';
+
+  @override
+  String get keysPrevSong => 'Voriger Song';
+
+  @override
+  String get keysNote => 'Notiz zeigen oder ausblenden';
+
+  @override
+  String get keysWaiting => 'Jetzt Pedal oder Taste drücken …';
+
+  @override
+  String get keysAdd => 'Taste hinzufügen';
+
+  @override
+  String get keysReset => 'Auf Werkseinstellung';
+
+  @override
+  String get keysTest => 'Testen';
+
+  @override
+  String get keysTestHint =>
+      'Drücke eine Taste oder das Pedal. Hier steht, was ankommt.';
+
+  @override
+  String keysTestGot(String key, String action) {
+    return '$key: $action';
+  }
+
+  @override
+  String get keysTestNothing => 'ohne Aktion';
+
+  @override
+  String keysTaken(String key, String action) {
+    return '„$key“ gehört jetzt zu „$action“.';
+  }
+
+  @override
+  String keysRemove(String key) {
+    return 'Taste $key entfernen';
+  }
+
+  @override
+  String get keysNoEscape => 'Escape schließt immer die Bühne.';
+
+  @override
+  String get pagesTitle => 'Seiten einrichten';
+
+  @override
+  String get pagesHint =>
+      'Gilt auf der Bühne und im Liederheft, nur auf diesem Gerät. Die Datei bleibt, wie sie ist.';
+
+  @override
+  String get pagesCrop => 'Ränder abschneiden';
+
+  @override
+  String get pagesCropAuto => 'Automatisch';
+
+  @override
+  String get pagesCropNone => 'Ganze Seite';
+
+  @override
+  String pagesCropPercent(String side, int percent) {
+    return '$side: $percent %';
+  }
+
+  @override
+  String get pagesTop => 'Oben';
+
+  @override
+  String get pagesBottom => 'Unten';
+
+  @override
+  String get pagesLeft => 'Links';
+
+  @override
+  String get pagesRight => 'Rechts';
+
+  @override
+  String get pagesOrder => 'Reihenfolge';
+
+  @override
+  String get pagesOrderHint =>
+      'Eine Seite kann mehrmals vorkommen, zum Beispiel für Wiederholungen.';
+
+  @override
+  String pagesPage(int n) {
+    return 'Seite $n';
+  }
+
+  @override
+  String get pagesRepeat => 'Noch einmal einfügen';
+
+  @override
+  String get pagesRemove => 'Weglassen';
+
+  @override
+  String get pagesReset => 'Alles zurücksetzen';
+
+  @override
+  String get settingsKeysHint => 'Belegen und ausprobieren';
 }

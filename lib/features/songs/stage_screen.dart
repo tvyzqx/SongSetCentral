@@ -1,5 +1,8 @@
 import 'package:auto_size_text/auto_size_text.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,7 +31,17 @@ import 'package:songsetcentral/features/songs/widgets/notation_view.dart';
 import 'package:songsetcentral/features/songs/widgets/song_pdf_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/stage_pdf.dart';
 import 'package:songsetcentral/features/songs/widgets/view_sheet.dart';
+import 'package:songsetcentral/core/sync/stage_session.dart';
+import 'package:songsetcentral/features/groups/data/date_groups.dart';
+import 'package:songsetcentral/features/groups/sync_texts.dart';
+import 'package:songsetcentral/features/songs/data/live_stage.dart';
+import 'package:songsetcentral/features/songs/data/song_extras.dart';
+import 'package:songsetcentral/features/songs/data/stage_keys.dart';
+import 'package:go_router/go_router.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
+
+export 'package:songsetcentral/features/songs/data/stage_keys.dart'
+    show StagePedalAction;
 
 /// How the auto-scroll derives its speed.
 enum StageScrollMode {
@@ -85,39 +98,34 @@ StagePedalAction stageTap(double x) => x < 0.28
         ? StagePedalAction.forward
         : StagePedalAction.none;
 
-/// A page-turn intent from a Bluetooth foot-pedal or external keyboard.
-enum StagePedalAction { forward, back, togglePlay, none }
+/// The same with the usual keys.
+StagePedalAction pedalActionForKey(LogicalKeyboardKey key) =>
+    StageKeys.usual.of(key);
 
-final Set<LogicalKeyboardKey> _pedalForwardKeys = {
-  LogicalKeyboardKey.arrowDown,
-  LogicalKeyboardKey.arrowRight,
-  LogicalKeyboardKey.pageDown,
-  LogicalKeyboardKey.space,
-  LogicalKeyboardKey.audioVolumeUp,
-  LogicalKeyboardKey.mediaTrackNext,
-};
-final Set<LogicalKeyboardKey> _pedalBackKeys = {
-  LogicalKeyboardKey.arrowUp,
-  LogicalKeyboardKey.arrowLeft,
-  LogicalKeyboardKey.pageUp,
-  LogicalKeyboardKey.audioVolumeDown,
-  LogicalKeyboardKey.mediaTrackPrevious,
-};
-final Set<LogicalKeyboardKey> _pedalToggleKeys = {
-  LogicalKeyboardKey.enter,
-  LogicalKeyboardKey.mediaPlayPause,
-  LogicalKeyboardKey.keyP,
-};
+/// Following someone else's stage.
+@immutable
+class StageFollow {
+  const StageFollow({
+    required this.place,
+    required this.step,
+    required this.name,
+    required this.ended,
+    required this.following,
+    required this.onLeave,
+    required this.onReturn,
+  });
 
-/// Maps a key to a stage action. Most BLE page-turn pedals (AirTurn, PageFlip,
-/// Coda) present to the OS as an HID keyboard, so handling key events covers
-/// both pedals and plain keyboards without guessing device-specific GATT
-/// profiles. Pure so the mapping is unit-testable.
-StagePedalAction pedalActionForKey(LogicalKeyboardKey key) {
-  if (_pedalForwardKeys.contains(key)) return StagePedalAction.forward;
-  if (_pedalBackKeys.contains(key)) return StagePedalAction.back;
-  if (_pedalToggleKeys.contains(key)) return StagePedalAction.togglePlay;
-  return StagePedalAction.none;
+  final StagePlace place;
+
+  /// Counts what the leader did.
+  final int step;
+  final String name;
+  final bool ended;
+  final bool following;
+
+  /// The person turned a page themselves.
+  final VoidCallback onLeave;
+  final VoidCallback onReturn;
 }
 
 /// Full-screen performance view: OLED-black, high-contrast, large type, with
@@ -136,6 +144,9 @@ class StageScreen extends ConsumerStatefulWidget {
     this.setlistTotal,
     this.onToggleList,
     this.before = const [],
+    this.setId = '',
+    this.itemId = '',
+    this.follow,
   });
 
   final String songId;
@@ -155,6 +166,13 @@ class StageScreen extends ConsumerStatefulWidget {
 
   /// Breaks and announcements before this song, shown until it starts.
   final List<String> before;
+
+  /// The set and its entry on the server, told to those who follow.
+  final String setId;
+  final String itemId;
+
+  /// Set when this stage shows what someone else does.
+  final StageFollow? follow;
 
   /// Shows or hides the running order beside this view, where there is room.
   final VoidCallback? onToggleList;
@@ -181,6 +199,13 @@ class _StageScreenState extends ConsumerState<StageScreen>
   int _pdfAt = 0;
   int _pdfPages = 0;
   bool _halfPages = false;
+  List<int> _pdfOrder = const [];
+  bool _noteShown = true;
+  ({String id, int request})? _jump;
+  int? _bar;
+  double _part = 0;
+  Timer? _telling;
+  late final StageLeader _leader = ref.read(stageLeaderProvider.notifier);
   bool _light = false;
   int _turns = 0;
   ({double by, int request})? _turn;
@@ -196,11 +221,118 @@ class _StageScreenState extends ConsumerState<StageScreen>
     // A browser may refuse it, for example in the background.
     WakelockPlus.enable().catchError((Object _) {});
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    _leader; // needed when leaving, too late to look it up then
     _ticker = createTicker(_onTick)..start();
+    _scroll.addListener(() {
+      if (_shown == StageContent.sheet) _tell();
+    });
+    if (widget.follow == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _tell());
+    } else {
+      _showReminder = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _go());
+    }
+  }
+
+  @override
+  void didUpdateWidget(StageScreen old) {
+    super.didUpdateWidget(old);
+    final now = widget.follow;
+    if (now == null || !now.following) return;
+    if (old.follow?.step != now.step ||
+        old.follow?.place != now.place ||
+        !(old.follow?.following ?? false)) {
+      _go();
+    }
+  }
+
+  /// Where this stage is, for those who follow. Not on every pixel.
+  void _tell() {
+    if (widget.follow != null || ref.read(stageLeaderProvider) == null) return;
+    _telling ??= Timer(const Duration(milliseconds: 120), () {
+      _telling = null;
+      if (mounted) _tellNow();
+    });
+  }
+
+  void _tellNow() {
+    final song = ref.read(originalSongProvider(widget.songId)).value;
+    final lead = ref.read(stageLeaderProvider);
+    if (song?.remoteId == null || lead == null) return;
+    // A song the group does not have is not shown to it.
+    if (!ref
+        .read(leadableGroupsProvider(widget.songId))
+        .any((g) => g.id == lead.group)) {
+      return;
+    }
+    _leader.show(
+      song: song!.remoteId!,
+      set: widget.setId,
+      item: widget.itemId,
+      place: switch (_shown) {
+        StageContent.sheet => StagePlace(part: _sheetPart),
+        StageContent.notes => StagePlace(kind: 'notes', bar: _bar ?? 0, part: _part),
+        StageContent.pdf => StagePlace(
+            kind: 'pdf',
+            page: _pdfOrder.isEmpty
+                ? _pdfAt
+                : (_pdfOrder[(_pdfAt ~/ 2).clamp(0, _pdfOrder.length - 1)] - 1) *
+                        2 +
+                    _pdfAt % 2,
+            part: _pdfPages == 0 ? 0 : _pdfAt / (_pdfPages * 2),
+          ),
+      },
+    );
+  }
+
+  double get _sheetPart {
+    if (!_scroll.hasClients || !_scroll.position.hasContentDimensions) return 0;
+    final p = _scroll.position;
+    final all = p.maxScrollExtent + p.viewportDimension;
+    return all <= 0 ? 0 : (_scroll.offset / all).clamp(0, 1);
+  }
+
+  /// Goes to where the leader is, as well as this device can show it.
+  void _go() {
+    final follow = widget.follow;
+    if (!mounted || follow == null || !follow.following) return;
+    final place = follow.place;
+    switch (_shown) {
+      case StageContent.sheet:
+        if (!_scroll.hasClients) return;
+        final p = _scroll.position;
+        _scroll.animateTo(
+          (place.part * (p.maxScrollExtent + p.viewportDimension))
+              .clamp(0.0, p.maxScrollExtent),
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOut,
+        );
+      case StageContent.notes:
+        final bar =
+            place.bar ?? (_measures * place.part).floor().clamp(0, _measures);
+        setState(() => _jump = (id: 'bar:$bar', request: ++_turns));
+      case StageContent.pdf:
+        if (_pdfPages == 0) return; // again when the pages are there
+        final at = place.kind == 'pdf' && place.page != null
+            ? stagePdfFind(_pdfOrder, place.page!, _pdfAt)
+            : (place.part * _pdfPages).floor() * 2;
+        if (at != null) {
+          setState(() => _pdfAt = _halfPages || _sideways ? at : at - at % 2);
+        }
+    }
+  }
+
+  int _measures = 0;
+
+  bool get _sideways {
+    final size = MediaQuery.sizeOf(context);
+    return size.width > size.height;
   }
 
   @override
   void dispose() {
+    _telling?.cancel();
+    if (widget.follow == null) _leader.left();
     _ticker.dispose();
     _scroll.dispose();
     WakelockPlus.disable().catchError((Object _) {});
@@ -241,7 +373,10 @@ class _StageScreenState extends ConsumerState<StageScreen>
         keyOverride: widget.keyOverride,
       );
 
-  void _togglePlay() => setState(() => _playing = !_playing);
+  void _togglePlay() {
+    widget.follow?.onLeave();
+    setState(() => _playing = !_playing);
+  }
 
   /// Tempo used by the BPM scroll mode: user override, else the song's tempo,
   /// else a neutral 100.
@@ -255,6 +390,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
 
   /// One page on or back: by tap, pedal or key.
   void _turnPage(int by) {
+    widget.follow?.onLeave();
     switch (_shown) {
       case StageContent.sheet:
         _pageBy(0.85 * by);
@@ -265,6 +401,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
         setState(() => _pdfAt = size.width > size.height
             ? stagePdfTurnWide(_pdfAt, by, pages: _pdfPages)
             : stagePdfTurn(_pdfAt, by, pages: _pdfPages, half: _halfPages));
+        _tell();
     }
   }
 
@@ -294,7 +431,12 @@ class _StageScreenState extends ConsumerState<StageScreen>
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
-    switch (pedalActionForKey(event.logicalKey)) {
+    final keys = ref.read(stageKeysProvider).value ?? StageKeys.usual;
+    if (event.logicalKey == LogicalKeyboardKey.escape) {
+      Navigator.of(context).maybePop();
+      return KeyEventResult.handled;
+    }
+    switch (keys.of(event.logicalKey)) {
       case StagePedalAction.forward:
         _turnPage(1);
         return KeyEventResult.handled;
@@ -303,6 +445,17 @@ class _StageScreenState extends ConsumerState<StageScreen>
         return KeyEventResult.handled;
       case StagePedalAction.togglePlay:
         _togglePlay();
+        return KeyEventResult.handled;
+      case StagePedalAction.nextSong:
+        if (widget.onNextSong == null) return KeyEventResult.ignored;
+        widget.onNextSong!();
+        return KeyEventResult.handled;
+      case StagePedalAction.prevSong:
+        if (widget.onPrevSong == null) return KeyEventResult.ignored;
+        widget.onPrevSong!();
+        return KeyEventResult.handled;
+      case StagePedalAction.note:
+        setState(() => _noteShown = !_noteShown);
         return KeyEventResult.handled;
       case StagePedalAction.none:
         return KeyEventResult.ignored;
@@ -399,7 +552,19 @@ class _StageScreenState extends ConsumerState<StageScreen>
                       const []);
               final (content, there) =
                   _choose(song, score, shown, pdfs.isNotEmpty);
-              _shown = content;
+              if (_shown != content) {
+                _shown = content;
+                WidgetsBinding.instance.addPostFrameCallback(
+                    (_) => widget.follow == null ? _tell() : _go());
+              }
+              _measures = score?.parts
+                      .map((p) => p.measures.length)
+                      .fold<int>(0, (a, b) => a > b ? a : b) ??
+                  0;
+              final note = ref.watch(songNoteProvider(widget.songId)).value ?? '';
+              // Loaded before the first key comes.
+              ref.watch(stageKeysProvider);
+              ref.watch(leadableGroupsProvider(widget.songId));
 
               return Focus(
                 autofocus: true,
@@ -411,7 +576,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
                 // A short song fills the screen, too.
                 fit: StackFit.expand,
                 children: [
-                  switch (content) {
+                  _withNote(note, content, switch (content) {
                     StageContent.sheet =>
                       _sheetView(song, _sheet(song, score, shown), shown),
                     StageContent.notes => _notesView(score!, shown!),
@@ -420,12 +585,20 @@ class _StageScreenState extends ConsumerState<StageScreen>
                         file: pdfs.first,
                         at: _pdfAt,
                         dark: !_light,
-                        onPages: (n) => setState(() => _pdfPages = n),
+                        onPages: (order) {
+                          setState(() {
+                            _pdfOrder = order;
+                            _pdfPages = order.length;
+                          });
+                          widget.follow == null ? _tell() : _go();
+                        },
                       )),
-                  },
+                  }),
                   if (_controlsVisible)
-                    _topBar(context, song.title, content, there, score),
+                    _topBar(context, song.title, content, there, score, note,
+                        pdfs.firstOrNull),
                   if (_controlsVisible) _controls(content),
+                  if (widget.follow != null) _followBar(widget.follow!),
                   if (_showReminder) _reminderOverlay(context, song),
                 ],
                 ),
@@ -435,6 +608,136 @@ class _StageScreenState extends ConsumerState<StageScreen>
         ),
       ),
     );
+  }
+
+  /// The person's own note above the music, so that nothing is covered.
+  Widget _withNote(String note, StageContent content, Widget music) {
+    if (note.isEmpty || !_noteShown) return music;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_controlsVisible) const SizedBox(height: kToolbarHeight),
+        ConstrainedBox(
+          constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.3),
+          child: Semantics(
+            label: context.l10n.stageNote,
+            child: GestureDetector(
+              onTap: () => _editNote(note),
+              child: ColoredBox(
+                color: AppColorsStage.surface,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: AppTokens.space16,
+                      vertical: AppTokens.space8),
+                  child: Text(
+                    note,
+                    style: TextStyle(
+                      color: AppColorsStage.accent,
+                      fontSize: 20 * _fontScale.clamp(1.0, 2.0),
+                      height: 1.2,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Expanded(child: music),
+      ],
+    );
+  }
+
+  Future<void> _editNote(String note) async {
+    final l10n = context.l10n;
+    final controller = TextEditingController(text: note);
+    final text = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.stageNote),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          minLines: 2,
+          maxLines: 6,
+          maxLength: 500,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(helperText: l10n.stageNoteHint, helperMaxLines: 4),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.songCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: Text(l10n.songSave),
+          ),
+        ],
+      ),
+    );
+    if (text == null || !mounted) return;
+    setState(() => _noteShown = true);
+    await ref.read(songExtrasProvider).saveNote(widget.songId, text);
+  }
+
+  /// Whom one follows, and the way back after turning pages oneself.
+  Widget _followBar(StageFollow follow) {
+    final l10n = context.l10n;
+    if (follow.following && !follow.ended && !_controlsVisible) {
+      return const SizedBox.shrink();
+    }
+    return Positioned(
+      left: 0,
+      right: 0,
+      top: _controlsVisible ? kToolbarHeight : 0,
+      child: Align(
+        child: Material(
+          color: AppColorsStage.surface,
+          borderRadius: BorderRadius.circular(AppTokens.radiusM),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppTokens.space12, vertical: AppTokens.space4),
+            child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              alignment: WrapAlignment.center,
+              spacing: AppTokens.space8,
+              children: [
+                const Icon(LucideIcons.radio,
+                    size: 16, color: AppColorsStage.accent),
+                Text(
+                  follow.ended
+                      ? l10n.liveEnded
+                      : follow.following
+                          ? l10n.liveFollowing(follow.name)
+                          : l10n.livePaused,
+                  style: const TextStyle(color: AppColorsStage.textStrong),
+                ),
+                if (!follow.following && !follow.ended)
+                  FilledButton(
+                    style: goldButtonStyle,
+                    onPressed: follow.onReturn,
+                    child: Text(l10n.liveFollowAgain),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _lead(Workspace group) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await _leader.start(group.id);
+      _tellNow();
+    } catch (e) {
+      if (mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(problemText(context, e))));
+      }
+    }
   }
 
   Widget _tapping(Widget child) => LayoutBuilder(
@@ -450,7 +753,12 @@ class _StageScreenState extends ConsumerState<StageScreen>
 
   Widget _sheetView(Song song, ChordProDocument doc, ShownScore? shown) =>
       _tapping(
-        SingleChildScrollView(
+        NotificationListener<UserScrollNotification>(
+          onNotification: (n) {
+            if (n.direction != ScrollDirection.idle) widget.follow?.onLeave();
+            return false;
+          },
+          child: SingleChildScrollView(
           controller: _scroll,
           padding: const EdgeInsets.fromLTRB(
             AppTokens.space20,
@@ -497,6 +805,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
             ],
           ),
         ),
+        ),
       );
 
   Widget _notesView(SongScore score, ShownScore shown) {
@@ -525,6 +834,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
               dark: !_light,
               zoom: _fontScale / 1.6,
               turn: _turn,
+              scrollTo: _jump,
               // The own pen marks, to read.
               ink: (
                 strokes: InkStroke.encode(look.state.strokes),
@@ -534,6 +844,11 @@ class _StageScreenState extends ConsumerState<StageScreen>
               onElementTap: (id) {
                 if (id.startsWith('tap:')) {
                   _tapAt(double.tryParse(id.substring(4)) ?? 0.5);
+                } else if (id.startsWith('bar:')) {
+                  final at = id.split(':');
+                  _bar = int.tryParse(at[1]);
+                  _part = double.tryParse(at.elementAtOrNull(2) ?? '') ?? 0;
+                  _tell();
                 }
               },
             ),
@@ -691,8 +1006,12 @@ class _StageScreenState extends ConsumerState<StageScreen>
       };
 
   Widget _topBar(BuildContext context, String title, StageContent content,
-      Set<StageContent> there, SongScore? score) {
+      Set<StageContent> there, SongScore? score, String note,
+      SongAttachment? pdf) {
     final l10n = context.l10n;
+    final lead = ref.watch(stageLeaderProvider);
+    final leadName =
+        lead == null ? '' : ref.watch(groupNameProvider(lead.group)) ?? '';
     return Positioned(
       top: 0,
       left: 0,
@@ -775,15 +1094,49 @@ class _StageScreenState extends ConsumerState<StageScreen>
                     ),
                 ],
               ),
-            IconButton(
-              tooltip: context.l10n.stageBrightnessBoost,
-              icon: Icon(
-                _bright ? LucideIcons.sun : LucideIcons.sunDim,
-                color: _bright
-                    ? AppColorsStage.accent
-                    : AppColorsStage.textStrong,
+            if (lead != null)
+              Tooltip(
+                message: lead.offline
+                    ? l10n.liveOffline
+                    : l10n.liveLeading(leadName),
+                child: Icon(
+                    lead.offline ? LucideIcons.wifiOff : LucideIcons.radio,
+                    size: 20,
+                    color: AppColorsStage.accent),
               ),
-              onPressed: _toggleBrightness,
+            PopupMenuButton<VoidCallback>(
+              tooltip: l10n.menuMore,
+              icon: const Icon(LucideIcons.moreVertical,
+                  color: AppColorsStage.textStrong),
+              onSelected: (run) => run(),
+              itemBuilder: (context) => [
+                if (widget.follow == null)
+                  if (lead != null)
+                    menuItem(_leader.stop, LucideIcons.radio,
+                        '${l10n.liveStopLeading} ($leadName)')
+                  else
+                    for (final g
+                        in ref.read(leadableGroupsProvider(widget.songId)))
+                      menuItem(() => _lead(g), LucideIcons.radio,
+                          l10n.liveLead(g.name)),
+                menuItem(() => _editNote(note), LucideIcons.stickyNote,
+                    note.isEmpty ? l10n.stageNoteAdd : l10n.stageNoteEdit),
+                if (note.isNotEmpty)
+                  menuItem(
+                      () => setState(() => _noteShown = !_noteShown),
+                      _noteShown ? LucideIcons.eyeOff : LucideIcons.eye,
+                      _noteShown ? l10n.stageNoteHide : l10n.stageNoteShow),
+                if (content == StageContent.pdf && pdf != null)
+                  menuItem(
+                      () => context
+                          .push('/songs/${widget.songId}/pages/${pdf.id}'),
+                      LucideIcons.crop,
+                      l10n.pagesTitle),
+                menuItem(
+                    _toggleBrightness,
+                    _bright ? LucideIcons.sunDim : LucideIcons.sun,
+                    l10n.stageBrightnessBoost),
+              ],
             ),
           ],
         ),

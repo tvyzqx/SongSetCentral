@@ -18,6 +18,7 @@ class LiveLine {
     required this.onOpen,
     required this.onChanges,
     required this.onLost,
+    this.onStage,
     Duration? pause,
     this.steady = const Duration(seconds: 30),
   }) : _pause = pause ??
@@ -42,6 +43,9 @@ class LiveLine {
 
   /// The line was working and got cut: what happened since then is missing.
   final void Function() onLost;
+
+  /// A leader moved on; told at once.
+  final void Function(Record session)? onStage;
 
   ServerApi? _api;
   LiveFeed? _feed;
@@ -69,7 +73,15 @@ class LiveLine {
         _changes.add(c);
         _timer ??= Timer(_pause, _tell);
       }, onDone: _lost);
+      feed.stage.listen((r) => onStage?.call(r));
       onOpen();
+      if (onStage case final tell?) {
+        // Who leads already. Earlier servers do not know it.
+        final now = await api
+            .list('stage_sessions', sort: '-updated')
+            .catchError((Object _) => const <Record>[]);
+        now.forEach(tell);
+      }
     } catch (_) {
       // Whatever it is: the sync every minute works without the line.
       close();

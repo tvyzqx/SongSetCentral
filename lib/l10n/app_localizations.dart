@@ -7831,6 +7831,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This needs an account on a server.'**
   String get calendarNoServer;
+
+  /// No description provided for @liveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn pages together'**
+  String get liveTitle;
+
+  /// No description provided for @liveLead.
+  ///
+  /// In en, this message translates to:
+  /// **'Lead {group}'**
+  String liveLead(String group);
+
+  /// No description provided for @liveLeadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in the group can follow you to the song and the place.'**
+  String get liveLeadHint;
+
+  /// No description provided for @liveLeading.
+  ///
+  /// In en, this message translates to:
+  /// **'You lead {group}'**
+  String liveLeading(String group);
+
+  /// No description provided for @liveStopLeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop leading'**
+  String get liveStopLeading;
+
+  /// No description provided for @liveOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. The others see your next place as soon as it is back.'**
+  String get liveOffline;
+
+  /// No description provided for @liveNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} leads: {song}'**
+  String liveNow(String name, String song);
+
+  /// No description provided for @liveFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow'**
+  String get liveFollow;
+
+  /// No description provided for @liveFollowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Following {name}'**
+  String liveFollowing(String name);
+
+  /// No description provided for @livePaused.
+  ///
+  /// In en, this message translates to:
+  /// **'You turn pages yourself'**
+  String get livePaused;
+
+  /// No description provided for @liveFollowAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow again'**
+  String get liveFollowAgain;
+
+  /// No description provided for @liveEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning pages together has ended. You can go on here.'**
+  String get liveEnded;
+
+  /// No description provided for @liveNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is leading at the moment.'**
+  String get liveNobody;
+
+  /// No description provided for @liveSongMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This song is not on your device.'**
+  String get liveSongMissing;
+
+  /// No description provided for @liveSomeone.
+  ///
+  /// In en, this message translates to:
+  /// **'The leader'**
+  String get liveSomeone;
+
+  /// No description provided for @stageNote.
+  ///
+  /// In en, this message translates to:
+  /// **'My note'**
+  String get stageNote;
+
+  /// No description provided for @stageNoteEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get stageNoteEdit;
+
+  /// No description provided for @stageNoteAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your own note'**
+  String get stageNoteAdd;
+
+  /// No description provided for @stageNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown large on the stage, only on this device. For example: capo 2, start softly.'**
+  String get stageNoteHint;
+
+  /// No description provided for @stageNoteHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide note'**
+  String get stageNoteHide;
+
+  /// No description provided for @stageNoteShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show note'**
+  String get stageNoteShow;
+
+  /// No description provided for @keysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Foot pedal and keys'**
+  String get keysTitle;
+
+  /// No description provided for @keysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an action, then press the pedal or the key.'**
+  String get keysHint;
+
+  /// No description provided for @keysForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Page forward'**
+  String get keysForward;
+
+  /// No description provided for @keysBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Page back'**
+  String get keysBack;
+
+  /// No description provided for @keysToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start and stop scrolling'**
+  String get keysToggle;
+
+  /// No description provided for @keysNextSong.
+  ///
+  /// In en, this message translates to:
+  /// **'Next song'**
+  String get keysNextSong;
+
+  /// No description provided for @keysPrevSong.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous song'**
+  String get keysPrevSong;
+
+  /// No description provided for @keysNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Show or hide the note'**
+  String get keysNote;
+
+  /// No description provided for @keysWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Press the pedal or key now …'**
+  String get keysWaiting;
+
+  /// No description provided for @keysAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a key'**
+  String get keysAdd;
+
+  /// No description provided for @keysReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the defaults'**
+  String get keysReset;
+
+  /// No description provided for @keysTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get keysTest;
+
+  /// No description provided for @keysTestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Press a key or the pedal. What arrives is shown here.'**
+  String get keysTestHint;
+
+  /// No description provided for @keysTestGot.
+  ///
+  /// In en, this message translates to:
+  /// **'{key}: {action}'**
+  String keysTestGot(String key, String action);
+
+  /// No description provided for @keysTestNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'no action'**
+  String get keysTestNothing;
+
+  /// No description provided for @keysTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'“{key}” now belongs to “{action}”.'**
+  String keysTaken(String key, String action);
+
+  /// No description provided for @keysRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove key {key}'**
+  String keysRemove(String key);
+
+  /// No description provided for @keysNoEscape.
+  ///
+  /// In en, this message translates to:
+  /// **'Escape always closes the stage.'**
+  String get keysNoEscape;
+
+  /// No description provided for @pagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up pages'**
+  String get pagesTitle;
+
+  /// No description provided for @pagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For the stage and song books, on this device only. The file stays as it is.'**
+  String get pagesHint;
+
+  /// No description provided for @pagesCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut the margins'**
+  String get pagesCrop;
+
+  /// No description provided for @pagesCropAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically'**
+  String get pagesCropAuto;
+
+  /// No description provided for @pagesCropNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole page'**
+  String get pagesCropNone;
+
+  /// No description provided for @pagesCropPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{side}: {percent} %'**
+  String pagesCropPercent(String side, int percent);
+
+  /// No description provided for @pagesTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get pagesTop;
+
+  /// No description provided for @pagesBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom'**
+  String get pagesBottom;
+
+  /// No description provided for @pagesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get pagesLeft;
+
+  /// No description provided for @pagesRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get pagesRight;
+
+  /// No description provided for @pagesOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get pagesOrder;
+
+  /// No description provided for @pagesOrderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A page can appear more than once, for example for repeats.'**
+  String get pagesOrderHint;
+
+  /// No description provided for @pagesPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {n}'**
+  String pagesPage(int n);
+
+  /// No description provided for @pagesRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert once more'**
+  String get pagesRepeat;
+
+  /// No description provided for @pagesRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out'**
+  String get pagesRemove;
+
+  /// No description provided for @pagesReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset everything'**
+  String get pagesReset;
+
+  /// No description provided for @settingsKeysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign and try out'**
+  String get settingsKeysHint;
 }
 
 class _AppLocalizationsDelegate

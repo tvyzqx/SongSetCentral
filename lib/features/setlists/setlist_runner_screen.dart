@@ -93,6 +93,12 @@ class _SetlistRunnerScreenState extends ConsumerState<SetlistRunnerScreen> {
           setlistPosition: runner.position,
           setlistTotal: runner.total,
           before: before,
+          setId: ref
+                  .watch(setlistProvider(widget.setlistId))
+                  .value
+                  ?.remoteId ??
+              '',
+          itemId: entry.id.split('/').last,
           onPrevSong: runner.hasPrev
               ? () => setState(() => _index = runner.prev().index)
               : null,

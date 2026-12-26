@@ -52,6 +52,9 @@ final Map<String, ValueChanged<String>> _inkHandlers = {};
 external void _sccWebInk(
     JSString divId, JSString strokes, JSString tool, JSString under);
 
+@JS('sccWebPlay')
+external void _sccWebPlay(JSString divId, JSString json);
+
 @JS('sccWebPrint')
 external void _sccWebPrint(JSString divId, JSString xml, JSNumber ratio);
 
@@ -119,6 +122,8 @@ class VerovioView extends StatefulWidget {
     this.zoom = 1,
     this.dark = false,
     this.stage = false,
+    this.barTaps = false,
+    this.play,
     this.marks = '',
     this.turn,
     this.print,
@@ -147,8 +152,16 @@ class VerovioView extends StatefulWidget {
   /// White notes on black.
   final bool dark;
 
-  /// Taps are for turning pages: [onElementTap] gets `tap:<0..1 from left>`.
+  /// Taps are for turning pages: [onElementTap] gets `tap:<0..1 from left>`,
+  /// and `bar:<first bar seen>:<0..1 from the top>` after moving. [scrollTo]
+  /// takes `bar:<bar>`.
   final bool stage;
+
+  /// Taps choose bars: [onElementTap] gets `measure:<bar>`.
+  final bool barTaps;
+
+  /// The bar that sounds and the bars that are repeated, shaded; null = none.
+  final ({int? bar, int? from, int? to})? play;
 
   /// Places to look at (`assets/verovio/notes.js`, `mark`), as JSON.
   final String marks;
@@ -170,10 +183,20 @@ class _VerovioViewState extends State<VerovioView> {
         for (final p in jsonDecode(json) as List) base64Decode(p as String),
       ]);
 
+  String get _playing => switch (widget.play) {
+        null => '',
+        final p => jsonEncode({
+            if (p.bar != null) 'bar': p.bar,
+            if (p.from != null) 'from': p.from,
+            if (p.to != null) 'to': p.to,
+          }),
+      };
+
   String get _options => jsonEncode({
         'zoom': widget.zoom,
         'dark': widget.dark,
         'stage': widget.stage,
+        'bars': widget.barTaps,
       });
 
   late final String _divId = 'scc-verovio-${_viewSeq++}';
@@ -217,6 +240,7 @@ class _VerovioViewState extends State<VerovioView> {
     if (oldWidget.musicXml != widget.musicXml ||
         oldWidget.zoom != widget.zoom ||
         oldWidget.dark != widget.dark ||
+        oldWidget.barTaps != widget.barTaps ||
         oldWidget.stage != widget.stage) {
       _render();
     } else if (oldWidget.selectedElementId != widget.selectedElementId) {
@@ -234,6 +258,9 @@ class _VerovioViewState extends State<VerovioView> {
       _sccWebPrint(_divId.toJS, print.xml.toJS, print.ratio.toJS);
     }
     if (oldWidget.ink != widget.ink) _ink();
+    if (oldWidget.play != widget.play) {
+      _sccWebPlay(_divId.toJS, _playing.toJS);
+    }
     final jump = widget.scrollTo;
     if (jump != null && jump != oldWidget.scrollTo) {
       _sccWebScrollTo(_divId.toJS, jump.id.toJS);
@@ -246,6 +273,7 @@ class _VerovioViewState extends State<VerovioView> {
     _sccWebRender(_divId.toJS, widget.musicXml.toJS, _options.toJS);
     _highlight();
     _ink();
+    _sccWebPlay(_divId.toJS, _playing.toJS);
   }
 
   void _ink() => _sccWebInk(_divId.toJS, (widget.ink?.strokes ?? '[]').toJS,

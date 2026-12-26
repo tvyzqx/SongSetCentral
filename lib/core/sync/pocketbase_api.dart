@@ -266,6 +266,7 @@ class PocketBaseApi implements ServerApi {
   @override
   Future<LiveFeed> live(List<String> collections) async {
     final changes = StreamController<LiveChange>();
+    final stage = StreamController<Record>();
     final open = Completer<void>();
     StreamSubscription<String>? lines;
     Future<void> close() async {
@@ -274,6 +275,7 @@ class PocketBaseApi implements ServerApi {
         open.completeError(const ServerException(SyncProblem.offline));
       }
       if (!changes.isClosed) unawaited(changes.close());
+      if (!stage.isClosed) unawaited(stage.close());
     }
 
     // Only what is needed to know whether it is news.
@@ -281,6 +283,7 @@ class PocketBaseApi implements ServerApi {
     final topics = [
       for (final c in collections)
         '$c/*?options=${Uri.encodeQueryComponent(options)}',
+      'stage_sessions/*',
     ];
     var event = '';
     void received(String line) {
@@ -296,6 +299,10 @@ class PocketBaseApi implements ServerApi {
             .then((_) => open.isCompleted ? null : open.complete())
             .catchError((Object _) => close());
       } else if (data['record'] case final Map<Object?, Object?> r) {
+        if (r['collectionName'] == 'stage_sessions') {
+          stage.add(r.cast<String, Object?>());
+          return;
+        }
         changes.add((
           collection: '${r['collectionName']}',
           id: '${r['id']}',
@@ -331,7 +338,8 @@ class PocketBaseApi implements ServerApi {
       await lines?.cancel();
       throw const ServerException(SyncProblem.offline);
     }
-    return LiveFeed(changes: changes.stream, close: close);
+    return LiveFeed(
+        changes: changes.stream, stage: stage.stream, close: close);
   }
 
   @override

@@ -12,7 +12,7 @@ class SongNotes extends Table {
 }
 
 /// How the pages of a PDF are shown: margins cut off, order and repeats
-/// (`PagePlan`). The file itself is never changed.
+/// (`PageLook`). The file itself is never changed.
 class PagePlans extends Table {
   TextColumn get attachmentId => text()();
   TextColumn get planJson => text()();

@@ -51,6 +51,8 @@ class VerovioView extends StatefulWidget {
     this.zoom = 1,
     this.dark = false,
     this.stage = false,
+    this.barTaps = false,
+    this.play,
     this.marks = '',
     this.turn,
     this.print,
@@ -84,8 +86,16 @@ class VerovioView extends StatefulWidget {
   /// White notes on black.
   final bool dark;
 
-  /// Taps are for turning pages: [onElementTap] gets `tap:<0..1 from left>`.
+  /// Taps are for turning pages: [onElementTap] gets `tap:<0..1 from left>`,
+  /// and `bar:<first bar seen>:<0..1 from the top>` after moving. [scrollTo]
+  /// takes `bar:<bar>`.
   final bool stage;
+
+  /// Taps choose bars: [onElementTap] gets `measure:<bar>`.
+  final bool barTaps;
+
+  /// The bar that sounds and the bars that are repeated, shaded; null = none.
+  final ({int? bar, int? from, int? to})? play;
 
   /// Places to look at (`assets/verovio/notes.js`, `mark`), as JSON.
   final String marks;
@@ -107,10 +117,20 @@ class _VerovioViewState extends State<VerovioView> {
         for (final p in jsonDecode(json) as List) base64Decode(p as String),
       ]);
 
+  String get _playing => switch (widget.play) {
+        null => '',
+        final p => jsonEncode({
+            if (p.bar != null) 'bar': p.bar,
+            if (p.from != null) 'from': p.from,
+            if (p.to != null) 'to': p.to,
+          }),
+      };
+
   String get _options => jsonEncode({
         'zoom': widget.zoom,
         'dark': widget.dark,
         'stage': widget.stage,
+        'bars': widget.barTaps,
       });
 
   InAppWebViewController? _controller;
@@ -123,6 +143,7 @@ class _VerovioViewState extends State<VerovioView> {
     if (oldWidget.musicXml != widget.musicXml ||
         oldWidget.zoom != widget.zoom ||
         oldWidget.dark != widget.dark ||
+        oldWidget.barTaps != widget.barTaps ||
         oldWidget.stage != widget.stage) {
       _render();
     } else if (oldWidget.selectedElementId != widget.selectedElementId) {
@@ -143,6 +164,10 @@ class _VerovioViewState extends State<VerovioView> {
           source: 'window.scc.print(${jsonEncode(print.xml)}, ${print.ratio});');
     }
     if (oldWidget.ink != widget.ink) _ink();
+    if (oldWidget.play != widget.play && _pageReady) {
+      _controller?.evaluateJavascript(
+          source: 'window.scc.play(${jsonEncode(_playing)});');
+    }
     final jump = widget.scrollTo;
     if (jump != null && jump != oldWidget.scrollTo && _pageReady) {
       _controller?.evaluateJavascript(
@@ -161,6 +186,8 @@ class _VerovioViewState extends State<VerovioView> {
     );
     await _highlight();
     await _ink();
+    await c.evaluateJavascript(
+        source: 'window.scc.play(${jsonEncode(_playing)});');
   }
 
   Future<void> _ink() async {

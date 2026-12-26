@@ -23,6 +23,7 @@ import 'package:songsetcentral/features/setlists/setlists_screen.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_rights.dart';
+import 'package:songsetcentral/features/songs/follow_screen.dart';
 import 'package:songsetcentral/features/songs/song_actions.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -85,6 +86,7 @@ class GroupScreen extends ConsumerWidget {
         body: Column(
           children: [
             if (server != null) _SyncRow(server: server),
+            LiveBanner(groupId: groupId),
             StudioTabBar(labels: [
               unread == 0 ? l10n.boardTitle : '${l10n.boardTitle} ($unread)',
               l10n.navSongs,

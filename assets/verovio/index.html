@@ -36,6 +36,7 @@
       var last = null;
       var opt = {};
       var marks = '';
+      var playing = '';
       var style = document.createElement('style');
       style.textContent = window.sccNotes.css;
       document.head.appendChild(style);
@@ -52,7 +53,22 @@
         }
       }
 
+      var out = function () { return document.getElementById('out'); };
+      var told = null;
+      window.addEventListener('scroll', function () {
+        if (!opt.stage || !tk) return;
+        clearTimeout(told);
+        told = setTimeout(function () {
+          post('onElementTap', window.sccNotes.place(document.scrollingElement, out()));
+        }, 160);
+      }, { passive: true });
+
       document.addEventListener('click', function (ev) {
+        if (opt.bars) {
+          var bar = window.sccNotes.barAt(out(), ev.clientX, ev.clientY);
+          if (bar >= 0) post('onElementTap', 'measure:' + bar);
+          return;
+        }
         if (opt.stage) {
           post('onElementTap', 'tap:' + ev.clientX / window.innerWidth);
           return;
@@ -78,6 +94,7 @@
             window.sccNotes.mark(document.getElementById('out'), marks);
             if (selId) window.scc.highlight(selId);
             applyInk();
+            if (playing) window.scc.play(playing);
           } catch (e) {
             post('onError', '' + e);
           }
@@ -89,8 +106,13 @@
         turn: function (by) {
           window.sccNotes.turn(document.scrollingElement, document.getElementById('out'), by, window.innerHeight);
         },
+        play: function (json) {
+          playing = json;
+          window.sccNotes.play(document.scrollingElement, out(), json, window.innerHeight);
+        },
         ink: function (json, tool, under) { inkState = [json, tool, under]; applyInk(); },
         scrollTo: function (id) {
+          if (id.indexOf('bar:') === 0) { window.sccNotes.toBar(document.scrollingElement, out(), id); return; }
           var el = document.getElementById(id) ||
                    document.querySelector('[id^="' + id + '"], [data-harm="' + id + '"]');
           if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });

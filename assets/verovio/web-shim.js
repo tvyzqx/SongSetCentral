@@ -8,6 +8,8 @@
   var marks = {};
   var inks = {};
   var inkState = {};
+  var plays = {};
+  var told = {};
   window.sccWebReady = false;
 
   function host(divId) { return document.getElementById(divId); }
@@ -42,6 +44,7 @@
     window.sccNotes.mark(el, looks[divId]);
     if (marks[divId]) window.sccWebHighlight(divId, marks[divId]);
     ink(divId);
+    if (plays[divId]) window.sccNotes.play(el, el, plays[divId], el.clientHeight);
     if (jumps[divId]) { var to = jumps[divId]; delete jumps[divId]; window.sccWebScrollTo(divId, to); }
   }
 
@@ -65,6 +68,7 @@
     delete inkState[divId];
     delete looks[divId];
     delete opts[divId];
+    delete plays[divId];
   };
 
   window.sccWebMarks = function (divId, json) {
@@ -80,6 +84,12 @@
   window.sccWebTurn = function (divId, by) {
     var el = host(divId);
     if (el) window.sccNotes.turn(el, el, by, el.clientHeight);
+  };
+
+  window.sccWebPlay = function (divId, json) {
+    plays[divId] = json;
+    var el = host(divId);
+    if (el && queue[divId] === undefined && window.sccNotes) window.sccNotes.play(el, el, json, el.clientHeight);
   };
 
   function draw(el, xml, opt) {
@@ -107,14 +117,29 @@
     var el = host(divId);
     // Not drawn yet: jump there afterwards.
     if (!el || queue[divId] !== undefined) { jumps[divId] = id; return; }
+    if (id.indexOf('bar:') === 0) { window.sccNotes.toBar(el, el, id); return; }
     var hit = find(el, id);
     if (hit) hit.scrollIntoView({ block: 'center', behavior: 'smooth' });
   };
+
+  // Where the stage is; scrolling does not bubble, so it is caught on its way
+  // down.
+  document.addEventListener('scroll', function (ev) {
+    var el = ev.target;
+    if (!el.hasAttribute || !el.hasAttribute('data-scc') || !(opts[el.id] || {}).stage || !window.sccWebOnTap) return;
+    clearTimeout(told[el.id]);
+    told[el.id] = setTimeout(function () { window.sccWebOnTap(el.id, window.sccNotes.place(el, el)); }, 160);
+  }, true);
 
   // One listener for all notes of all views.
   document.addEventListener('click', function (ev) {
     var view = ev.target.closest && ev.target.closest('[data-scc]');
     if (!view || !window.sccWebOnTap) return;
+    if ((opts[view.id] || {}).bars) {
+      var bar = window.sccNotes.barAt(view, ev.clientX, ev.clientY);
+      if (bar >= 0) window.sccWebOnTap(view.id, 'measure:' + bar);
+      return;
+    }
     if ((opts[view.id] || {}).stage) {
       var r = view.getBoundingClientRect();
       window.sccWebOnTap(view.id, 'tap:' + (ev.clientX - r.left) / r.width);

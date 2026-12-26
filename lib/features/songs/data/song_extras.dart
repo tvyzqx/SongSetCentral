@@ -1,0 +1,185 @@
+import 'dart:convert';
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'package:drift/drift.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:songsetcentral/core/providers.dart';
+import 'package:songsetcentral/db/app_database.dart';
+
+/// How the pages of a PDF are shown on the stage: margins cut off and in which
+/// order, also more than once. The file stays as it is.
+class PageLook {
+  const PageLook({
+    this.left = 0,
+    this.top = 0,
+    this.right = 0,
+    this.bottom = 0,
+    this.order,
+  });
+
+  /// Parts of the width and height, 0..[maxCut].
+  final double left;
+  final double top;
+  final double right;
+  final double bottom;
+
+  /// Pages from 1; null = all as they are.
+  final List<int>? order;
+
+  static const maxCut = 0.35;
+
+  bool get cuts => left > 0 || top > 0 || right > 0 || bottom > 0;
+  bool get isEmpty => !cuts && order == null;
+
+  PageLook copyWith({
+    double? left,
+    double? top,
+    double? right,
+    double? bottom,
+    List<int>? Function()? order,
+  }) =>
+      PageLook(
+        left: left ?? this.left,
+        top: top ?? this.top,
+        right: right ?? this.right,
+        bottom: bottom ?? this.bottom,
+        order: order == null ? this.order : order(),
+      );
+
+  /// The pages to show, from 1, of a file with [count]. Pages that are not in
+  /// the file (any more) are left out; never empty.
+  List<int> pages(int count) {
+    final all = [for (var i = 1; i <= count; i++) i];
+    final chosen = [
+      for (final p in order ?? all)
+        if (p >= 1 && p <= count) p,
+    ];
+    return chosen.isEmpty ? all : chosen;
+  }
+
+  String encode() => jsonEncode({
+        if (cuts) 'cut': [left, top, right, bottom],
+        'order': ?order,
+      });
+
+  static PageLook decode(String? json) {
+    if (json == null) return const PageLook();
+    try {
+      final map = jsonDecode(json) as Map;
+      final cut = map['cut'] as List?;
+      double at(int i) => cut == null
+          ? 0
+          : (cut[i] as num).toDouble().clamp(0, maxCut).toDouble();
+      return PageLook(
+        left: at(0),
+        top: at(1),
+        right: at(2),
+        bottom: at(3),
+        order: (map['order'] as List?)?.whereType<int>().toList(),
+      );
+    } catch (_) {
+      return const PageLook();
+    }
+  }
+}
+
+/// How much white is around what is printed on a page, as parts of its width
+/// and height: left, top, right, bottom. [pixels] are four bytes each, with
+/// the colours in the first three. An empty page has none to cut.
+({double left, double top, double right, double bottom}) whiteMargins(
+    Uint8List pixels, int width, int height) {
+  bool dark(int x, int y) {
+    final i = (y * width + x) * 4;
+    return pixels[i] < 200 || pixels[i + 1] < 200 || pixels[i + 2] < 200;
+  }
+
+  // A few specks of a scan do not count as print.
+  int inRow(int y) {
+    var n = 0;
+    for (var x = 0; x < width; x++) {
+      if (dark(x, y)) n++;
+    }
+    return n;
+  }
+
+  int inColumn(int x) {
+    var n = 0;
+    for (var y = 0; y < height; y++) {
+      if (dark(x, y)) n++;
+    }
+    return n;
+  }
+
+  final few = math.max(1, width ~/ 200);
+  var top = 0;
+  while (top < height && inRow(top) <= few) {
+    top++;
+  }
+  if (top == height) return (left: 0, top: 0, right: 0, bottom: 0);
+  var bottom = 0;
+  while (inRow(height - 1 - bottom) <= few) {
+    bottom++;
+  }
+  var left = 0;
+  while (left < width && inColumn(left) <= few) {
+    left++;
+  }
+  var right = 0;
+  while (right < width - left && inColumn(width - 1 - right) <= few) {
+    right++;
+  }
+  return (
+    left: left / width,
+    top: top / height,
+    right: right / width,
+    bottom: bottom / height,
+  );
+}
+
+/// What this device keeps beside a song: the person's note and how its PDF
+/// pages are shown.
+class SongExtras {
+  SongExtras(this._db);
+
+  final AppDatabase _db;
+
+  Stream<String> watchNote(String songId) => (_db.select(_db.songNotes)
+        ..where((t) => t.songId.equals(songId)))
+      .watchSingleOrNull()
+      .map((n) => n?.body ?? '');
+
+  Future<void> saveNote(String songId, String text) => text.trim().isEmpty
+      ? (_db.delete(_db.songNotes)..where((t) => t.songId.equals(songId))).go()
+      : _db.into(_db.songNotes).insertOnConflictUpdate(
+          SongNotesCompanion.insert(
+              songId: songId, body: text.trim(), updatedAt: DateTime.now()));
+
+  Stream<PageLook> watchPlan(String attachmentId) =>
+      (_db.select(_db.pagePlans)
+            ..where((t) => t.attachmentId.equals(attachmentId)))
+          .watchSingleOrNull()
+          .map((p) => PageLook.decode(p?.planJson));
+
+  Future<PageLook> plan(String attachmentId) => watchPlan(attachmentId).first;
+
+  Future<void> savePlan(String attachmentId, PageLook plan) => plan.isEmpty
+      ? (_db.delete(_db.pagePlans)
+            ..where((t) => t.attachmentId.equals(attachmentId)))
+          .go()
+      : _db.into(_db.pagePlans).insertOnConflictUpdate(
+          PagePlansCompanion.insert(
+              attachmentId: attachmentId,
+              planJson: plan.encode(),
+              updatedAt: DateTime.now()));
+}
+
+final songExtrasProvider =
+    Provider((ref) => SongExtras(ref.watch(appDatabaseProvider)));
+
+final songNoteProvider = StreamProvider.family<String, String>(
+    (ref, id) => ref.watch(songExtrasProvider).watchNote(id));
+
+final pagePlanProvider = StreamProvider.family<PageLook, String>(
+    (ref, id) => ref.watch(songExtrasProvider).watchPlan(id));

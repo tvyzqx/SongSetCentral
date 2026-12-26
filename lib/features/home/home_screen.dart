@@ -14,6 +14,7 @@ import 'package:songsetcentral/features/setlists/data/current_setlist.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/songs/data/recent_songs.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
+import 'package:songsetcentral/features/songs/follow_screen.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// The start page: the current set, the ways into the areas and the songs
@@ -100,6 +101,8 @@ class _News extends ConsumerWidget {
     final groups = ref.watch(groupsProvider).value ?? const <Workspace>[];
     return Column(
       children: [
+        for (final g in groups)
+          if (g.myRole != null) LiveBanner(groupId: g.id, group: g.name),
         for (final g in groups)
           if (g.myRole != null)
             if (ref.watch(unreadPostsProvider(g.id)) case final n when n > 0)

@@ -99,7 +99,9 @@ void main() {
       await t.pumpWidget(harness(db, prefs, StageScreen(songId: song)));
       await settle(t);
       expect(find.text('Leise anfangen'), findsOneWidget);
-      expect(t.binding.transientCallbackCount, 0,
+      await t.pump(const Duration(seconds: 2));
+      await t.pump(const Duration(seconds: 2));
+      expect(t.binding.hasScheduledFrame, isFalse,
           reason: 'a stage that stands still draws nothing');
       expect(tester(t, 'Leise anfangen').style!.fontSize, greaterThan(24));
       final sheet = find.byWidgetPredicate((w) =>

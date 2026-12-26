@@ -2688,19 +2688,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setlistPersonal => 'Only for me';
 
   @override
-  String get setlistVersion => 'Version';
-
-  @override
-  String get setlistVersionDefault => 'Group default';
-
-  @override
-  String get setlistKeyToday => 'In another key today';
-
-  @override
-  String get setlistKeyAsVersion => 'as the version';
-
-  @override
-  String get setlistItemEdit => 'Version and key';
+  String get setlistItemEdit => 'View and edit';
 
   @override
   String get setlistNotShared => 'Not shared with you';
@@ -5326,4 +5314,50 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String songShowsSet(String name) {
+    return 'Version of the set “$name”';
+  }
+
+  @override
+  String get setVersionEdit => 'Edit version';
+
+  @override
+  String get setVersionFrom => 'Start again from another version';
+
+  @override
+  String get setVersionFromHint =>
+      'Replaces what you changed about the song in this set.';
+
+  @override
+  String get setSongInLibrary => 'Open in the library';
+
+  @override
+  String get setlistRunFrom => 'Play from here';
+
+  @override
+  String get versionsInSets => 'In sets';
+
+  @override
+  String get versionCapo => 'Capo to start with';
+
+  @override
+  String get versionCapoHint =>
+      'Everyone starts with this. Whoever plays differently changes it in the song for themselves.';
+
+  @override
+  String capoOnlyMe(String usual) {
+    return 'Only for you. In the version: $usual.';
+  }
+
+  @override
+  String get capoForAll => 'Use for everyone';
+
+  @override
+  String get capoAsVersion => 'As in the version';
+
+  @override
+  String get helpViews5 =>
+      'In a set, every song has its own version. Tap the song there: key, capo, lyrics and order then only count for this set. “Versions” shows which sets a song is in.';
 }

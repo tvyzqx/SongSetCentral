@@ -80,6 +80,7 @@ class SongView {
     this.presets = const [],
     this.layers,
     this.capo = 0,
+    this.capos = const {},
     this.verses,
   });
 
@@ -93,13 +94,18 @@ class SongView {
   /// What is shown of this song; null = as the person reads in its group.
   final Set<ScoreLayer>? layers;
 
-  /// Chords are shown as gripped with a capo at this fret.
+  /// Chords are shown as gripped with a capo at this fret: of the song itself.
   final int capo;
+
+  /// The same for versions, where the person wants it other than the version
+  /// says; by the version's id.
+  final Map<String, int> capos;
 
   SongView copyWith({
     Set<ScoreLayer>? layers,
     bool clearLayers = false,
     int? capo,
+    Map<String, int>? capos,
     Set<int>? Function()? verses,
     Set<String>? visiblePartIds,
     bool clearVisible = false,
@@ -112,6 +118,7 @@ class SongView {
       presets: presets ?? this.presets,
       layers: clearLayers ? null : layers ?? this.layers,
       capo: capo ?? this.capo,
+      capos: capos ?? this.capos,
       verses: verses == null ? this.verses : verses(),
     );
   }
@@ -142,6 +149,7 @@ class SongView {
           'presets': [for (final p in presets) p.toJson()],
         if (layers != null) 'layers': [for (final l in layers!) l.name],
         if (capo != 0) 'capo': capo,
+        if (capos.isNotEmpty) 'capos': capos,
         if (verses != null) 'verses': verses!.toList(),
       };
 
@@ -159,6 +167,11 @@ class SongView {
       ],
       layers: _layers(json['layers']),
       capo: (json['capo'] as num?)?.toInt().clamp(0, 11) ?? 0,
+      capos: {
+        if (json['capos'] case final Map<Object?, Object?> m)
+          for (final e in m.entries)
+            if (e.value case final num n) '${e.key}': n.toInt().clamp(0, 11),
+      },
       verses: switch (json['verses']) {
         final List<Object?> l when l.whereType<int>().isNotEmpty =>
           l.whereType<int>().toSet(),

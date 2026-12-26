@@ -4886,34 +4886,10 @@ abstract class AppLocalizations {
   /// **'Only for me'**
   String get setlistPersonal;
 
-  /// No description provided for @setlistVersion.
-  ///
-  /// In en, this message translates to:
-  /// **'Version'**
-  String get setlistVersion;
-
-  /// No description provided for @setlistVersionDefault.
-  ///
-  /// In en, this message translates to:
-  /// **'Group default'**
-  String get setlistVersionDefault;
-
-  /// No description provided for @setlistKeyToday.
-  ///
-  /// In en, this message translates to:
-  /// **'In another key today'**
-  String get setlistKeyToday;
-
-  /// No description provided for @setlistKeyAsVersion.
-  ///
-  /// In en, this message translates to:
-  /// **'as the version'**
-  String get setlistKeyAsVersion;
-
   /// No description provided for @setlistItemEdit.
   ///
   /// In en, this message translates to:
-  /// **'Version and key'**
+  /// **'View and edit'**
   String get setlistItemEdit;
 
   /// No description provided for @setlistNotShared.
@@ -9229,6 +9205,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{for 1 person} other{for {count} people}}'**
   String inviteForPeople(int count);
+
+  /// No description provided for @songShowsSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Version of the set “{name}”'**
+  String songShowsSet(String name);
+
+  /// No description provided for @setVersionEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit version'**
+  String get setVersionEdit;
+
+  /// No description provided for @setVersionFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Start again from another version'**
+  String get setVersionFrom;
+
+  /// No description provided for @setVersionFromHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaces what you changed about the song in this set.'**
+  String get setVersionFromHint;
+
+  /// No description provided for @setSongInLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in the library'**
+  String get setSongInLibrary;
+
+  /// No description provided for @setlistRunFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Play from here'**
+  String get setlistRunFrom;
+
+  /// No description provided for @versionsInSets.
+  ///
+  /// In en, this message translates to:
+  /// **'In sets'**
+  String get versionsInSets;
+
+  /// No description provided for @versionCapo.
+  ///
+  /// In en, this message translates to:
+  /// **'Capo to start with'**
+  String get versionCapo;
+
+  /// No description provided for @versionCapoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone starts with this. Whoever plays differently changes it in the song for themselves.'**
+  String get versionCapoHint;
+
+  /// No description provided for @capoOnlyMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for you. In the version: {usual}.'**
+  String capoOnlyMe(String usual);
+
+  /// No description provided for @capoForAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Use for everyone'**
+  String get capoForAll;
+
+  /// No description provided for @capoAsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'As in the version'**
+  String get capoAsVersion;
+
+  /// No description provided for @helpViews5.
+  ///
+  /// In en, this message translates to:
+  /// **'In a set, every song has its own version. Tap the song there: key, capo, lyrics and order then only count for this set. “Versions” shows which sets a song is in.'**
+  String get helpViews5;
 }
 
 class _AppLocalizationsDelegate

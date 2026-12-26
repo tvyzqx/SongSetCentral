@@ -98,6 +98,14 @@ class SongVersions extends Table with SyncColumns, RemoteColumns {
   /// Text and notes joined, given to the group: shown as "Combined".
   BoolColumn get joined => boolean().withDefault(const Constant(false))();
 
+  // --- schema 9 ---
+  /// Made for an entry of a set, which names it in [SetlistItems.versionId].
+  BoolColumn get inSet => boolean().withDefault(const Constant(false))();
+
+  /// The fret everyone starts with; what a person chose instead is in their
+  /// view of the song on the device. 0 = no capo.
+  IntColumn get capo => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column> get primaryKey => {id};
 }

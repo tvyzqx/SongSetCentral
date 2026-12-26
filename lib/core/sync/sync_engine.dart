@@ -841,7 +841,9 @@ class SyncEngine {
       }
     }
     final mine = row.deleted ? {...?base} : versionFieldsOf(row);
-    if (!fields.containsKey('joined')) mine.remove('joined');
+    for (final f in ['joined', 'in_set', 'capo']) {
+      if (!fields.containsKey(f)) mine.remove(f);
+    }
     final merge = mergeRecord(local: mine, base: base, remote: fields);
     // Who may edit and which version is the default are not worth a
     // question: the later choice counts.
@@ -887,19 +889,15 @@ class SyncEngine {
   Map<String, String>? _versionIdCache;
 
   /// Local → server ids of versions; read once per batch of sets.
-  Future<Map<String, String>> _versionIds() async => _versionIdCache ??= {
-        for (final v in await (_db.select(_db.songVersions)
-              ..where((t) => t.serverId.equals(serverId)))
-            .get())
-          if (v.remoteId != null) v.id: v.remoteId!,
-      };
+  Future<Map<String, String>> _versionIds() async =>
+      _versionIdCache ??= await _versionIdsOf(_db, serverId);
 
   Future<void> _applySetlist(Record r) async {
     final remote = text(r['id']);
     final row = await _set(remote);
     final versions = await _versionIds();
     Future<Fields> mineOf(Setlist s) async =>
-        setlistFieldsOf(s, await _items(s.id), (v) => versions[v],
+        setlistFieldsOf(s, await _items(s.id), (v) => _remoteVersion(versions, v),
             event: await _remoteOf(_db, 'events', s.eventId));
     if (isDeleted(r)) {
       if (row == null) return;
@@ -1397,6 +1395,19 @@ class SyncEngine {
         row = (await _version(id))!;
       } on ServerException catch (e) {
         if (!_refused(e)) rethrow;
+        if (v.inSet) {
+          // The set is refused, too, and becomes one of one's own; that is
+          // told once. Its version comes along.
+          await (_db.update(_db.songVersions)..where((t) => t.id.equals(v.id)))
+              .write(const SongVersionsCompanion(
+            workspaceId: Value(null),
+            serverId: Value(null),
+            remoteId: Value(null),
+            baseJson: Value(null),
+            editPolicy: Value('all'),
+          ));
+          return;
+        }
         await _copyVersion(v, SyncNotice.versionKeptAsCopy);
         await _dropVersion(v);
         return;
@@ -1479,7 +1490,12 @@ class SyncEngine {
       }
       if (!_refused(e)) rethrow;
       final now = (await _version(row.remoteId!)) ?? row;
-      if (_hasOwnChanges(now)) {
+      // The name of a set's version follows the set and is not worth a copy.
+      if (_hasOwnChanges(now) &&
+          !(now.inSet &&
+              changedFields(versionFieldsOf(now), base)
+                  .keys
+                  .every((k) => k == 'name'))) {
         await _copyVersion(now, SyncNotice.versionKeptAsCopy);
       }
       await (_db.update(_db.songVersions)..where((t) => t.id.equals(row.id)))
@@ -1490,9 +1506,9 @@ class SyncEngine {
   Map<String, Object?> _versionBody(Fields f) => {
         for (final e in f.entries)
           e.key: switch (e.key) {
-            'transpose' || 'tempo' => e.value ?? 0,
+            'transpose' || 'tempo' || 'capo' => e.value ?? 0,
             'sequence' => e.value,
-            'is_default' || 'joined' => e.value == true,
+            'is_default' || 'joined' || 'in_set' => e.value == true,
             _ => e.value ?? '',
           },
       };
@@ -1529,7 +1545,7 @@ class SyncEngine {
         .getSingleOrNull();
     if (group == null) return;
     final versions = await _versionIds();
-    final mine = setlistFieldsOf(s, await _items(s.id), (v) => versions[v],
+    final mine = setlistFieldsOf(s, await _items(s.id), (v) => _remoteVersion(versions, v),
             event: await _remoteOf(_db, 'events', s.eventId));
     if (s.revision == notOnServer) {
       if (s.deleted) return _dropSet(s.id);
@@ -1579,7 +1595,7 @@ class SyncEngine {
       return _settled(_db.setlists, s.id, () async {
         final now = await _set(s.remoteId!);
         if (now == null || now.deleted) return false;
-        final fields = setlistFieldsOf(now, await _items(now.id), (v) => versions[v],
+        final fields = setlistFieldsOf(now, await _items(now.id), (v) => _remoteVersion(versions, v),
             event: await _remoteOf(_db, 'events', now.eventId));
         return changedFields(fields, base).isEmpty;
       });
@@ -1641,6 +1657,7 @@ class SyncEngine {
           scoreFileRemoteId: const Value(null),
           scoreFileKey: Value(await _copyFile(v.scoreFileKey)),
           isDefault: const Value(false),
+          inSet: const Value(false),
           editPolicy: const Value('all'),
           deleted: const Value(false),
           dirty: const Value(true),
@@ -1795,7 +1812,7 @@ class SyncEngine {
           (g.myRole != null || orgs[g.organizationId]?.myRole == 'admin')) {
         continue;
       }
-      final mine = setlistFieldsOf(s, await _items(s.id), (v) => versions[v],
+      final mine = setlistFieldsOf(s, await _items(s.id), (v) => _remoteVersion(versions, v),
             event: await _remoteOf(_db, 'events', s.eventId));
       if (!s.deleted &&
           changedFields(mine, decodeJsonMap(s.baseJson)).isNotEmpty) {
@@ -1891,6 +1908,13 @@ class SyncEngine {
   }
 
   Future<void> _dropVersion(SongVersion v) async {
+    // Entries keep naming it as the server does, so that they do not look
+    // changed on this device.
+    if (v.remoteId case final remote? when v.serverId == serverId) {
+      await (_db.update(_db.setlistItems)
+            ..where((t) => t.versionId.equals(v.id)))
+          .write(SetlistItemsCompanion(versionId: Value(remote)));
+    }
     if (v.scoreFileKey != null) await _files.delete(v.scoreFileKey!);
     await (_db.delete(_db.songVersions)..where((t) => t.id.equals(v.id))).go();
   }
@@ -2191,12 +2215,7 @@ Future<List<String>> pendingNames(AppDatabase db, String serverId) async {
             db.songs.revision.isBiggerThanValue(notOnServer)))
       .get();
   names.addAll([for (final s in shares) s.readTable(db.songs).title]);
-  final versionIds = {
-    for (final v in await (db.select(db.songVersions)
-          ..where((t) => t.serverId.equals(serverId)))
-        .get())
-      if (v.remoteId != null) v.id: v.remoteId!,
-  };
+  final versionIds = await _versionIdsOf(db, serverId);
   for (final s in await (db.select(db.setlists)
         ..where((t) => t.serverId.equals(serverId) & t.dirty.equals(true)))
       .get()) {
@@ -2206,7 +2225,7 @@ Future<List<String>> pendingNames(AppDatabase db, String serverId) async {
         .get();
     if (s.deleted ||
         s.revision == notOnServer ||
-        changedFields(setlistFieldsOf(s, items, (v) => versionIds[v],
+        changedFields(setlistFieldsOf(s, items, (v) => _remoteVersion(versionIds, v),
                     event: await _remoteOf(db, 'events', s.eventId)),
                 decodeJsonMap(s.baseJson))
             .isNotEmpty) {
@@ -2216,3 +2235,24 @@ Future<List<String>> pendingNames(AppDatabase db, String serverId) async {
   names.addAll(await _pendingCalendar(db, serverId));
   return names;
 }
+
+/// Local → server ids of versions; '' for those [serverId] does not have.
+Future<Map<String, String>> _versionIdsOf(
+    AppDatabase db, String serverId) async {
+  // Without the texts and notes.
+  final v = db.songVersions;
+  final rows = await (db.selectOnly(v)
+        ..addColumns([v.id, v.serverId, v.remoteId]))
+      .get();
+  return {
+    for (final r in rows)
+      r.read(v.id)!: r.read(v.serverId) == serverId
+          ? r.read(v.remoteId) ?? ''
+          : '',
+  };
+}
+
+/// The server's id of the version [id] of an entry. One that is not on this
+/// device (not yet, or deleted) is kept by the server's id already.
+String? _remoteVersion(Map<String, String> versions, String id) =>
+    switch (versions[id]) { null => id, '' => null, final remote => remote };

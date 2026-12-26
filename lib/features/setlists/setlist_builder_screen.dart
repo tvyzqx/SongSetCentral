@@ -8,7 +8,6 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/widgets/empty_state.dart';
-import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/music/setlist_analysis.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/sync/record_mapping.dart';
@@ -31,9 +30,8 @@ import 'package:songsetcentral/features/setlists/data/setlist_export.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/setlists/setlists_screen.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
-import 'package:songsetcentral/features/songs/data/song_version_view.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
-import 'package:songsetcentral/features/songs/data/version_providers.dart';
+import 'package:songsetcentral/features/songs/song_actions.dart' show addSongToSet;
 import 'package:songsetcentral/l10n/app_localizations.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -53,15 +51,7 @@ class SetlistBuilderScreen extends ConsumerWidget {
     final songsAsync = ref.watch(songsStreamProvider);
 
     final setlist = setlistAsync.value;
-    final group = ref
-        .watch(groupsProvider)
-        .value
-        ?.where((g) => g.id == setlist?.workspaceId)
-        .firstOrNull;
-    final editable = setlist?.serverId == null ||
-        (group != null &&
-            maySetlists(
-                group, ref.watch(organizationProvider(group.organizationId))));
+    final editable = ref.watch(setlistEditableProvider(setlistId));
 
     final filled = itemsAsync.value?.isNotEmpty ?? false;
 
@@ -175,6 +165,7 @@ class SetlistBuilderScreen extends ConsumerWidget {
               ),
           ], breaks: _breaksOf(items));
           final jumps = {for (final j in analysis.keyJumps) j.index: j};
+          void openSong(SetlistItem item) => context.push(_at('song', item));
           var number = 0;
           final numbers = [
             for (final i in items) isSetlistBreak(i) ? 0 : ++number,
@@ -224,7 +215,7 @@ class SetlistBuilderScreen extends ConsumerWidget {
                     version: ref
                         .watch(songVersionsProvider(r.item.songId ?? ''))
                         .value
-                        ?.where((v) => v.id == r.item.versionId)
+                        ?.where((v) => v.id == r.item.versionId && !v.inSet)
                         .firstOrNull
                         ?.name,
                     onEdit: !editable
@@ -233,8 +224,7 @@ class SetlistBuilderScreen extends ConsumerWidget {
                             ? () => _editBreak(context, ref, r.item)
                             : r.song == null
                                 ? null
-                                : () => _editItem(
-                                    context, ref, setlist, r.item),
+                                : () => openSong(r.item),
                     onMove: !editable
                         ? null
                         : (by) {
@@ -261,8 +251,17 @@ class SetlistBuilderScreen extends ConsumerWidget {
                         ? isSetlistBreak(r.item) && editable
                             ? () => _editBreak(context, ref, r.item)
                             : null
-                        : () => context.push(
-                            '/setlists/$setlistId/run?item=${r.item.id}'),
+                        : () => openSong(r.item),
+                    onPlay: r.item.songId == null
+                        ? null
+                        : () => context.push(_at('run', r.item)),
+                    capo: r.item.songId == null
+                        ? 0
+                        : ref
+                            .watch(songCapoProvider(songRequest(r.item.songId!,
+                                version: r.item.versionId,
+                                keyOverride: r.item.keyOverride)))
+                            .fret,
                   );
                 },
               ),
@@ -301,6 +300,11 @@ class SetlistBuilderScreen extends ConsumerWidget {
       ),
     );
   }
+
+  String _at(String page, SetlistItem item) => Uri(
+        path: '/setlists/$setlistId/$page',
+        queryParameters: {'item': item.id},
+      ).toString();
 
   static String _missing(AppLocalizations l10n, SetlistItem item) =>
       item.label ??
@@ -420,98 +424,6 @@ class SetlistBuilderScreen extends ConsumerWidget {
         );
   }
 
-  /// Which version is played, and "today in another key".
-  Future<void> _editItem(BuildContext context, WidgetRef ref, Setlist? setlist,
-      SetlistItem item) async {
-    final l10n = context.l10n;
-    final versions = [
-      for (final v
-          in await ref.read(songRepositoryProvider).getVersions(item.songId!))
-        // A group's set can only name what the whole group sees.
-        if (setlist?.serverId == null
-            ? v.workspaceId == null
-            : v.workspaceId == setlist!.workspaceId)
-          v,
-    ];
-    final song = await ref.read(songRepositoryProvider).getSong(item.songId!);
-    if (!context.mounted || song == null) return;
-    var version = item.versionId;
-    var key = item.keyOverride;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setState) {
-          final usual =
-              viewSong(song, chooseVersion(song, versions, requested: version))
-                      .song
-                      .songKey ??
-                  '';
-          return AlertDialog(
-            title: Text(song.title),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DropdownButtonFormField<String?>(
-                  initialValue:
-                      version == null || version!.isEmpty ||
-                              versions.any((v) => v.id == version)
-                          ? version
-                          : null,
-                  decoration: InputDecoration(labelText: l10n.setlistVersion),
-                  items: [
-                    DropdownMenuItem(child: Text(l10n.setlistVersionDefault)),
-                    DropdownMenuItem(
-                        value: originalVersionId,
-                        child: Text(l10n.versionOriginal)),
-                    for (final v in versions)
-                      DropdownMenuItem(value: v.id, child: Text(v.name)),
-                  ],
-                  onChanged: (v) => setState(() => version = v),
-                ),
-                const SizedBox(height: AppTokens.space16),
-                if (usual.isNotEmpty)
-                  DropdownButtonFormField<String?>(
-                    initialValue: key,
-                    decoration:
-                        InputDecoration(labelText: l10n.setlistKeyToday),
-                    items: [
-                      DropdownMenuItem(
-                          child:
-                              Text('$usual (${l10n.setlistKeyAsVersion})')),
-                      for (final k in {
-                        ?key,
-                        for (var n = 1; n < 12; n++) transposeKey(usual, n),
-                      })
-                        DropdownMenuItem(value: k, child: Text(k)),
-                    ],
-                    onChanged: (k) => setState(() => key = k),
-                  ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: Text(l10n.songCancel),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(l10n.songSave),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-    if (ok != true) return;
-    await ref.read(setlistRepositoryProvider).updateItem(
-          item.id,
-          SetlistItemsCompanion(
-            versionId: Value(version),
-            keyOverride: Value(key),
-          ),
-        );
-  }
-
   Future<void> _addSongs(
       BuildContext context, WidgetRef ref, Setlist? setlist) async {
     final selected = await showModalBottomSheet<List<String>>(
@@ -524,9 +436,8 @@ class SetlistBuilderScreen extends ConsumerWidget {
       ),
     );
     if (selected == null || selected.isEmpty) return;
-    final repo = ref.read(setlistRepositoryProvider);
     for (final songId in selected) {
-      await repo.addSong(setlistId, songId);
+      await addSongToSet(ref, setlistId, songId);
     }
   }
 
@@ -913,6 +824,8 @@ class _SongRow extends StatelessWidget {
     required this.jump,
     required this.version,
     required this.onOpen,
+    required this.onPlay,
+    required this.capo,
     required this.onEdit,
     required this.onRemove,
     required this.onMove,
@@ -934,6 +847,10 @@ class _SongRow extends StatelessWidget {
   final KeyJump? jump;
   final String? version;
   final VoidCallback? onOpen;
+
+  /// Begins the set with this song.
+  final VoidCallback? onPlay;
+  final int capo;
   final VoidCallback? onEdit;
   final VoidCallback? onRemove;
 
@@ -949,6 +866,7 @@ class _SongRow extends StatelessWidget {
     final seconds = isBreak ? item.durationSeconds : song?.durationSeconds;
     final info = [
       ?version,
+      if (capo > 0) l10n.viewCapoAt(capo),
       if (song?.bpm != null) l10n.setlistBpm(song!.bpm!),
       if ((item.note ?? '').isNotEmpty) item.note!,
     ].join(' · ');
@@ -999,11 +917,13 @@ class _SongRow extends StatelessWidget {
                   const SizedBox(width: AppTokens.space12),
                   Text(formatTimerClock(seconds)),
                 ],
-                if (onEdit != null || onRemove != null)
+                if (onPlay != null || onEdit != null || onRemove != null)
                   PopupMenuButton<VoidCallback>(
                     tooltip: l10n.menuMore,
                     onSelected: (run) => run(),
                     itemBuilder: (_) => [
+                      if (onPlay != null)
+                        menuItem(onPlay!, LucideIcons.play, l10n.setlistRunFrom),
                       if (onEdit != null)
                         menuItem(
                             onEdit!,

@@ -27,7 +27,10 @@ class HelpScreen extends StatelessWidget {
       (
         LucideIcons.layers,
         l10n.helpViews,
-        [l10n.helpViews1, l10n.helpViews2, l10n.helpViews3, l10n.helpViews4],
+        [
+          l10n.helpViews1, l10n.helpViews2, l10n.helpViews3, l10n.helpViews4, //
+          l10n.helpViews5,
+        ],
         l10n.readTitle,
         '/home/settings/music',
       ),

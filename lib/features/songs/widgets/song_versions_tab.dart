@@ -10,6 +10,9 @@ import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/core/widgets/info_pill.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/data/date_groups.dart'
+    show groupNameProvider;
+import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/songs/data/song_version_view.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
@@ -38,7 +41,14 @@ class SongVersionsTab extends ConsumerWidget {
         final groups = ref.watch(songGroupsProvider(song)).value ?? const [];
         final personal = [
           for (final v in versions)
-            if (v.workspaceId == null) v,
+            if (v.workspaceId == null && !v.inSet) v,
+        ];
+        final uses =
+            ref.watch(setsOfVersionsProvider(songId)).value ?? const {};
+        final inSets = [
+          for (final v in versions)
+            if (v.inSet)
+              if (uses[v.id] case final use?) (version: v, use: use),
         ];
         return ListView(
           padding: const EdgeInsets.fromLTRB(
@@ -53,7 +63,7 @@ class SongVersionsTab extends ConsumerWidget {
                 shownId: view.version?.id,
                 versions: [
                   for (final v in versions)
-                    if (v.workspaceId == group.id) v,
+                    if (v.workspaceId == group.id && !v.inSet) v,
                 ],
               ),
             _VersionSection(
@@ -63,6 +73,28 @@ class SongVersionsTab extends ConsumerWidget {
               shownId: view.version?.id,
               versions: personal,
             ),
+            if (inSets.isNotEmpty) ...[
+              const SizedBox(height: AppTokens.space20),
+              Row(
+                children: [
+                  Icon(LucideIcons.listMusic,
+                      size: 16, color: context.palette.muted),
+                  const SizedBox(width: AppTokens.space8),
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child:
+                          Text(l10n.versionsInSets, style: _titleStyle(context)),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppTokens.space8),
+              for (final x in inSets) ...[
+                _SetVersionCard(song: song, version: x.version, use: x.use),
+                const SizedBox(height: AppTokens.space12),
+              ],
+            ],
           ],
         );
       },
@@ -133,6 +165,77 @@ class _ShownIcon extends StatelessWidget {
         shown ? LucideIcons.checkCircle2 : icon,
         color: shown ? context.palette.success : context.palette.muted,
       );
+}
+
+/// The version a set plays; opens the song in that set, where it is changed.
+class _SetVersionCard extends ConsumerWidget {
+  const _SetVersionCard({
+    required this.song,
+    required this.version,
+    required this.use,
+  });
+
+  final Song song;
+  final SongVersion version;
+  final SetUse use;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final played = viewSong(song, version).song;
+    final group = ref.watch(groupNameProvider(use.set.workspaceId));
+    final date = use.set.gigDate;
+    return Semantics(
+      button: true,
+      child: GlassCard(
+        onTap: () => context.push(Uri(
+          path: '/setlists/${use.set.id}/song',
+          queryParameters: {'item': use.item.id},
+        ).toString()),
+        child: Row(
+          children: [
+            Icon(LucideIcons.listMusic, color: context.palette.muted),
+            const SizedBox(width: AppTokens.space12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(use.set.name, style: _titleStyle(context)),
+                  if (group != null || date != null)
+                    Text(
+                      [
+                        ?group,
+                        if (date != null)
+                          MaterialLocalizations.of(context)
+                              .formatMediumDate(date),
+                      ].join(' · '),
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodySmall
+                          ?.copyWith(color: context.palette.muted),
+                    ),
+                  const SizedBox(height: AppTokens.space4),
+                  Wrap(
+                    spacing: AppTokens.space8,
+                    runSpacing: AppTokens.space4,
+                    children: [
+                      if ((played.songKey ?? '').isNotEmpty)
+                        InfoPill(label: played.songKey!),
+                      if (version.capo > 0)
+                        InfoPill(label: l10n.viewCapoAt(version.capo)),
+                      if (played.bpm != null)
+                        InfoPill(label: '${played.bpm} BPM'),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const Icon(LucideIcons.chevronRight, size: 18),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _VersionSection extends ConsumerWidget {
@@ -244,6 +347,7 @@ class _VersionCard extends ConsumerWidget {
                           color: Theme.of(context).colorScheme.primary,
                         ),
                       if (key.isNotEmpty) InfoPill(label: key),
+                      if (v.capo > 0) InfoPill(label: l10n.viewCapoAt(v.capo)),
                       if (view.song.bpm != null)
                         InfoPill(label: '${view.song.bpm} BPM'),
                       if ((v.timeSignature ?? '').isNotEmpty)

@@ -37,8 +37,12 @@ class VersionBanner extends StatelessWidget {
             runSpacing: AppTokens.space4,
             children: [
               InfoPill(
-                label: l10n.songShowsVersion(version.name),
-                icon: LucideIcons.gitBranch,
+                label: version.inSet
+                    ? l10n.songShowsSet(version.name)
+                    : l10n.songShowsVersion(version.name),
+                icon: version.inSet
+                    ? LucideIcons.listMusic
+                    : LucideIcons.gitBranch,
                 color: Theme.of(context).colorScheme.primary,
               ),
               if ((version.timeSignature ?? '').isNotEmpty)
@@ -78,15 +82,15 @@ class VersionBanner extends StatelessWidget {
 /// The order of the parts as buttons above the notes: tapping one jumps to its
 /// first bar.
 class SequenceBar extends ConsumerWidget {
-  const SequenceBar({super.key, required this.songId, required this.onStep});
+  const SequenceBar({super.key, required this.request, required this.onStep});
 
-  final String songId;
+  final SongRequest request;
   final ValueChanged<SequenceStep> onStep;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final view =
-        ref.watch(songVersionViewProvider(songRequest(songId))).value;
+        ref.watch(songVersionViewProvider(request)).value;
     final steps = view?.sequence?.where((s) => s.hasBars).toList() ?? const [];
     if (view == null || steps.isEmpty) return const SizedBox.shrink();
     final l10n = context.l10n;

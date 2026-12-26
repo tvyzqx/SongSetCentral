@@ -114,6 +114,10 @@ Fields versionFields(Map<String, Object?> r) => {
       'edit_policy': text(r['edit_policy']),
       'is_default': r['is_default'] == true,
       if (r.containsKey('joined')) 'joined': r['joined'] == true,
+      if (r.containsKey('capo')) ...{
+        'in_set': r['in_set'] == true,
+        'capo': number(r['capo']) ?? 0,
+      },
     };
 
 /// Marks a score of a version that only this device has.
@@ -135,6 +139,8 @@ Fields versionFieldsOf(SongVersion v) => {
       'edit_policy': v.editPolicy,
       'is_default': v.isDefault,
       'joined': v.joined,
+      'in_set': v.inSet,
+      'capo': v.capo,
     };
 
 /// [before] keeps the file of a score that did not change.
@@ -168,6 +174,12 @@ SongVersionsCompanion versionCompanion(Fields f, SongVersion? before) {
     isDefault: Value(f['is_default'] == true),
     joined: f.containsKey('joined')
         ? Value(f['joined'] == true)
+        : const Value.absent(),
+    inSet: f.containsKey('in_set')
+        ? Value(f['in_set'] == true)
+        : const Value.absent(),
+    capo: f.containsKey('capo')
+        ? Value(number(f['capo']) ?? 0)
         : const Value.absent(),
   );
 }

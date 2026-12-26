@@ -302,6 +302,44 @@ void main() {
       expect((await s.bert.sync(s.bertId)).sent, 0);
     });
 
+    test('the version of a song in a set is the same for everyone', () async {
+      final s = await withSet();
+      SongVersion mine(List<SongVersion> all) => all.singleWhere((v) => v.inSet);
+      final hers = mine(await s.v.anna.songs.getVersions(s.song));
+      expect((hers.name, hers.isDefault), ('Konzert', false));
+      expect(hers.revision, greaterThan(0));
+
+      // The planner may not make versions of the group, but changes this one.
+      final his = mine(await s.bert.allVersions());
+      final set = (await s.bert.sets.watchSetlists().first).single;
+      expect((await s.bert.sets.items(set.id)).single.versionId, his.id);
+      final song = (await s.bert.allSongs()).single;
+      expect(chooseVersion(song, await s.bert.allVersions()), isNull);
+      await s.bert.songs.moveVersion(song, his.id, 2);
+      await s.bert.songs
+          .updateVersion(his.id, const SongVersionsCompanion(capo: Value(3)));
+      expect((await s.bert.sync(s.bertId)).waiting, 0);
+      await s.v.anna.sync(s.v.annaId);
+      final got = mine(await s.v.anna.songs.getVersions(s.song));
+      expect((got.transpose, got.capo, got.syncError), (2, 3, null));
+
+      // He adds a song, too, and takes the first one out.
+      await s.bert.sets.addSong(set.id, song.id);
+      await s.bert.sets.removeItem((await s.bert.sets.items(set.id)).first.id);
+      final report = await s.bert.sync(s.bertId);
+      expect((report.waiting, report.conflicts), (0, 0));
+      await s.v.anna.sync(s.v.annaId);
+      final left = mine(await s.v.anna.songs.getVersions(s.song));
+      expect((left.id == got.id, left.capo), (false, 0));
+      printOnFailure('got ${got.id}/${got.remoteId} left ${left.id}/${left.remoteId} '
+          'bert ${[for (final v in await s.bert.allVersions()) '${v.id}/${v.remoteId}/${v.deleted}']} '
+          'items ${[for (final i in await s.bert.sets.items(set.id)) '${i.id} ${i.versionId}']} '
+          'anna ${[for (final i in await s.v.anna.sets.items(s.set)) '${i.id} ${i.versionId}']}');
+      expect((await s.v.anna.sets.items(s.set)).single.versionId, left.id);
+      expect((await s.v.anna.sync(s.v.annaId)).sent, 0);
+      expect((await s.bert.sync(s.bertId)).sent, 0);
+    });
+
     test('breaks and announcements arrive, move and change', () async {
       final s = await withSet();
       final song = (await s.v.anna.sets.watchItems(s.set).first).single.id;

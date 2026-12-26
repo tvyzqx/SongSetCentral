@@ -50,6 +50,7 @@ class _VersionEditorScreenState extends ConsumerState<VersionEditorScreen> {
   final _notes = TextEditingController();
   final _text = TextEditingController();
   int _transpose = 0;
+  int _capo = 0;
   bool _ownText = false;
   List<SequenceStep>? _steps;
   String? _stepsBase;
@@ -76,6 +77,7 @@ class _VersionEditorScreenState extends ConsumerState<VersionEditorScreen> {
     _notes.text = v.notes ?? '';
     _text.text = v.bodyChordPro;
     _transpose = v.transpose;
+    _capo = v.capo;
     _ownText = v.bodyChordPro.trim().isNotEmpty;
     _steps = decodeSequence(v.sequenceJson);
     _stepsBase = v.sequenceBase;
@@ -90,6 +92,7 @@ class _VersionEditorScreenState extends ConsumerState<VersionEditorScreen> {
   String _state() => [
         for (final c in _fields) c.text,
         _transpose,
+        _capo,
         _ownText,
         encodeSequence(_steps),
       ].join('\u0000');
@@ -112,6 +115,7 @@ class _VersionEditorScreenState extends ConsumerState<VersionEditorScreen> {
             name: changed(name, old.name),
             songKey: changed(_versionKey(song), old.songKey),
             transpose: changed(_transpose, old.transpose),
+            capo: changed(_capo, old.capo),
             bpm: changed(int.tryParse(_tempo.text.trim()), old.bpm),
             timeSignature: changed(_orNull(_time), old.timeSignature),
             style: changed(_orNull(_style), old.style),
@@ -194,7 +198,7 @@ class _VersionEditorScreenState extends ConsumerState<VersionEditorScreen> {
             key: ValueKey(version.conflictJson),
           ),
           if (!edit) _ReadOnlyNotice(song: song, version: version),
-          if (version.workspaceId != null)
+          if (version.workspaceId != null && !version.inSet)
             _PolicyCard(version: version, mayChange: rights.changePolicy),
           GlassCard(
             child: Column(
@@ -220,6 +224,25 @@ class _VersionEditorScreenState extends ConsumerState<VersionEditorScreen> {
                     readOnly: !edit,
                     decoration: InputDecoration(labelText: l10n.versionKey),
                   ),
+                const SizedBox(height: AppTokens.space12),
+                DropdownButtonFormField<int>(
+                  initialValue: _capo,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: l10n.versionCapo,
+                    helperText: l10n.versionCapoHint,
+                    helperMaxLines: 3,
+                  ),
+                  items: [
+                    for (var f = 0; f <= 11; f++)
+                      DropdownMenuItem(
+                        value: f,
+                        child: Text(
+                            f == 0 ? l10n.viewCapoNone : l10n.viewCapoAt(f)),
+                      ),
+                  ],
+                  onChanged: edit ? (f) => setState(() => _capo = f!) : null,
+                ),
                 const SizedBox(height: AppTokens.space12),
                 Row(
                   children: [

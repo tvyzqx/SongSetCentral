@@ -1,0 +1,379 @@
+// Every song of a set has a version of its own: made with the entry, changed in
+// the set, found from the song, gone with the set. The library does not see it.
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:songsetcentral/core/music/song_score.dart';
+import 'package:songsetcentral/core/providers.dart';
+import 'package:songsetcentral/core/routing/app_router.dart';
+import 'package:songsetcentral/core/sync/sync_controller.dart';
+import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
+import 'package:songsetcentral/features/songs/data/ink.dart';
+import 'package:songsetcentral/features/songs/data/song_repository.dart';
+import 'package:songsetcentral/features/songs/data/song_version_view.dart';
+import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/l10n/app_localizations.dart';
+
+import 'support/abc.dart';
+
+class _NoSync extends SyncController {
+  @override
+  Map<String, SyncState> build() => const {};
+}
+
+void main() {
+  late AppDatabase db;
+  late SongRepository songs;
+  late SetlistRepository sets;
+  late String song;
+  const body = '{title: T}\n[G]Hello [D]world [Em]again';
+
+  setUp(() async {
+    db = AppDatabase(NativeDatabase.memory());
+    songs = SongRepository(db);
+    sets = SetlistRepository(db, songs: songs);
+    song = await songs.createSong(title: 'Lied', bodyChordPro: body);
+    await (db.update(db.songs)..where((s) => s.id.equals(song))).write(
+      const SongsCompanion(songKey: Value('G')),
+    );
+  });
+  tearDown(() => db.close());
+
+  Future<SongVersion> versionOf(String set, [int at = 0]) async =>
+      (await songs.getVersion((await sets.items(set))[at].versionId!))!;
+  Future<Song> played(SongVersion v) async =>
+      viewSong((await songs.getSong(song))!, v).song;
+
+  test('adding a song makes its version; the library stays as it is', () async {
+    final set = await sets.createSetlist(name: 'Konzert');
+    await sets.addSong(set, song, capo: 2);
+    final v = await versionOf(set);
+    expect((v.name, v.inSet, v.capo, v.isDefault), ('Konzert', true, 2, false));
+    await songs.moveVersion((await songs.getSong(song))!, v.id, 2);
+    expect((await played(await versionOf(set))).songKey, 'A');
+    final s = (await songs.getSong(song))!;
+    expect(chooseVersion(s, await songs.getVersions(song)), isNull);
+    expect((s.songKey, s.bodyChordPro), ('G', body));
+  });
+
+  test('it begins with the version that is played now', () async {
+    final low = await songs.createVersionInKey(
+      (await songs.getSong(song))!,
+      steps: -3,
+      name: 'Tief',
+      capo: 1,
+    );
+    await songs.setActiveVersion(song, low);
+    final set = await sets.createSetlist(name: 'Konzert');
+    await sets.addSong(set, song, capo: 5);
+    final v = await versionOf(set);
+    expect((await played(v)).songKey, 'E');
+    // The version says where the capo is, not the library's view.
+    expect((v.id == low, v.capo), (false, 1));
+    // Changing one leaves the other.
+    await songs.moveVersion((await songs.getSong(song))!, v.id, 1);
+    expect((await played((await songs.getVersion(low))!)).songKey, 'E');
+  });
+
+  test('own text and notes move with the key', () async {
+    final set = await sets.createSetlist(name: 'Konzert');
+    await sets.addSong(set, song);
+    final v = await versionOf(set);
+    final score = loadSongs().first.score;
+    await songs.updateVersion(
+      v.id,
+      const SongVersionsCompanion(bodyChordPro: Value('[G]Eigen')),
+    );
+    await songs.saveVersionScore(v.id, score);
+    await songs.moveVersion((await songs.getSong(song))!, v.id, 2);
+    final now = await versionOf(set);
+    expect(now.bodyChordPro, contains('[A]Eigen'));
+    expect(now.scoreDoc, isNot(encodeSongScore(score)));
+    expect(now.scoreFileKey, isNotNull);
+  });
+
+  test(
+    'a copied set has versions of its own, a renamed one renames them',
+    () async {
+      final set = await sets.createSetlist(name: 'Konzert');
+      await sets.addSong(set, song);
+      await songs.moveVersion(
+        (await songs.getSong(song))!,
+        (await versionOf(set)).id,
+        2,
+      );
+      final copy = await sets.duplicate(set, name: 'Zweites');
+      final (a, b) = (await versionOf(set), await versionOf(copy));
+      expect((b.id == a.id, b.name, b.transpose), (false, 'Zweites', 2));
+      await sets.renameSetlist(copy, 'Drittes');
+      expect((await versionOf(copy)).name, 'Drittes');
+      expect((await versionOf(set)).name, 'Konzert');
+    },
+  );
+
+  test('versions go with their entry and with their set', () async {
+    final set = await sets.createSetlist(name: 'Konzert');
+    await sets.addSong(set, song);
+    await sets.addSong(set, song);
+    final (a, b) = (await versionOf(set), await versionOf(set, 1));
+    expect(a.id, isNot(b.id));
+    await sets.removeItem((await sets.items(set)).first.id);
+    expect((await songs.getVersions(song)).map((v) => v.id), [b.id]);
+    await sets.deleteSetlist(set);
+    expect(await songs.getVersions(song), isEmpty);
+  });
+
+  test('beginning again from another version replaces the old one', () async {
+    final low = await songs.createVersionInKey(
+      (await songs.getSong(song))!,
+      steps: -3,
+      name: 'Tief',
+    );
+    final set = await sets.createSetlist(name: 'Konzert');
+    await sets.addSong(set, song);
+    final item = (await sets.items(set)).single.id;
+    await sets.ownVersion(item, from: await songs.getVersion(low), fresh: true);
+    expect((await played(await versionOf(set))).songKey, 'E');
+    await sets.ownVersion(item, fresh: true);
+    expect((await played(await versionOf(set))).songKey, 'G');
+    expect((await songs.getVersions(song)).where((v) => v.inSet), hasLength(1));
+  });
+
+  test('an entry of before gets its version, in the key it had', () async {
+    final set = await sets.createSetlist(name: 'Alt');
+    await sets.addSong(set, song);
+    final item = (await sets.items(set)).single.id;
+    await sets.updateItem(
+      item,
+      const SetlistItemsCompanion(
+        versionId: Value(null),
+        keyOverride: Value('Bb'),
+      ),
+    );
+    await sets.ownVersion(item);
+    final now = (await sets.items(set)).single;
+    expect(now.keyOverride, isNull);
+    expect((await played(await versionOf(set))).songKey, 'Bb');
+    // Asking again makes no other one.
+    expect(await sets.ownVersion(item), now.versionId);
+  });
+
+  test('marks on the notes of the song are seen in the set', () async {
+    final set = await sets.createSetlist(name: 'Konzert');
+    await sets.addSong(set, song);
+    final v = await versionOf(set);
+    expect(inkVersion(v), isNull);
+    expect(inkVersion(v.copyWith(scoreDoc: const Value('{}'))), v.id);
+    expect(inkVersion(v.copyWith(inSet: false)), v.id);
+    expect(inkVersion(null), isNull);
+  });
+
+  group('on the screen', () {
+    late SharedPreferences prefs;
+    late ProviderContainer container;
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      prefs = await SharedPreferences.getInstance();
+    });
+
+    Future<void> settle(WidgetTester tester) async {
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    Future<void> start(WidgetTester tester, String at) async {
+      tester.view.physicalSize = const Size(400, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          sharedPreferencesInstanceProvider.overrideWithValue(prefs),
+          sharedPreferencesProvider.overrideWith((ref) async => prefs),
+          syncControllerProvider.overrideWith(_NoSync.new),
+        ],
+      );
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp.router(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: container.read(appRouterProvider),
+          ),
+        ),
+      );
+      await settle(tester);
+      container.read(appRouterProvider).go(at);
+      await settle(tester);
+    }
+
+    Future<void> close(WidgetTester tester) async {
+      await tester.pumpWidget(const SizedBox());
+      container.dispose();
+      await tester.pump(const Duration(milliseconds: 10));
+    }
+
+    testWidgets('a song of a set is changed like in the library, for the set', (
+      tester,
+    ) async {
+      final set = (await tester.runAsync(() async {
+        final id = await sets.createSetlist(name: 'Konzert');
+        await sets.addSong(id, song);
+        return id;
+      }))!;
+      await start(tester, '/setlists/$set');
+      await tester.tap(find.text('Lied'));
+      await settle(tester);
+      expect(
+        find.textContaining('Version of the set “Konzert”'),
+        findsOneWidget,
+      );
+      expect(find.text('Versions'), findsNothing);
+      await tester.tap(find.text('Key G'));
+      await settle(tester);
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(find.byTooltip('Transpose up'));
+        await settle(tester);
+      }
+      expect(find.text('Key A (+2, original G)'), findsOneWidget);
+      expect(find.text('F#m'), findsOneWidget);
+      expect((await versionOf(set)).transpose, 2);
+      await tester.tap(find.byKey(const ValueKey('capo')));
+      await settle(tester);
+      await tester.tap(find.text('Fret 2: shapes as in G').last);
+      await settle(tester);
+      expect((await versionOf(set)).capo, 2);
+      expect(find.text('Em'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // The set shows it, the library is as before and leads to the set.
+      container.read(appRouterProvider).go('/setlists/$set');
+      await settle(tester);
+      expect(find.text('A'), findsWidgets);
+      expect(find.textContaining('Capo 2'), findsOneWidget);
+      container.read(appRouterProvider).go('/songs/$song?tab=versions');
+      await settle(tester);
+      expect(find.text('In sets'), findsOneWidget);
+      await tester.tap(find.text('Konzert'));
+      await settle(tester);
+      expect(find.text('Key A (+2, original G)'), findsOneWidget);
+      // Leaves the tab with the versions.
+      container.read(appRouterProvider).go('/home');
+      await settle(tester);
+      container.read(appRouterProvider).go('/songs/$song');
+      await settle(tester);
+      expect(find.text('Key G'), findsOneWidget);
+      expect(find.text('No capo'), findsOneWidget);
+      await close(tester);
+    });
+
+    testWidgets("a member starts with the version's capo and plays their own", (
+      tester,
+    ) async {
+      final set = (await tester.runAsync(() async {
+        await db
+            .into(db.servers)
+            .insert(
+              ServersCompanion.insert(
+                id: 'srv',
+                url: 'http://x',
+                name: 'X',
+                addedAt: DateTime(2026),
+              ),
+            );
+        await db
+            .into(db.organizations)
+            .insert(
+              OrganizationsCompanion.insert(
+                id: 'org',
+                name: 'Org',
+                serverId: const Value('srv'),
+              ),
+            );
+        await db
+            .into(db.workspaces)
+            .insert(
+              WorkspacesCompanion.insert(
+                id: 'grp',
+                name: 'Band',
+                serverId: const Value('srv'),
+                organizationId: const Value('org'),
+                myRole: const Value('member'),
+              ),
+            );
+        await (db.update(db.songs)..where((s) => s.id.equals(song))).write(
+          const SongsCompanion(serverId: Value('srv'), remoteId: Value('r')),
+        );
+        final id = await sets.createSetlist(name: 'Gig', workspaceId: 'grp');
+        await sets.addSong(id, song);
+        await songs.updateVersion(
+          (await versionOf(id)).id,
+          const SongVersionsCompanion(capo: Value(2)),
+        );
+        return id;
+      }))!;
+      final v = await versionOf(set);
+      expect((v.workspaceId, v.editPolicy), ('grp', 'leaders'));
+
+      await start(tester, '/setlists/$set');
+      await tester.tap(find.text('Lied'));
+      await settle(tester);
+      expect(find.text('Capo 2 · shapes as in F'), findsOneWidget);
+      await tester.tap(find.text('Capo 2 · shapes as in F'));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('capo')));
+      await settle(tester);
+      await tester.tap(find.text('No capo').last);
+      await settle(tester);
+      expect(
+        find.text('Only for you. In the version: Capo 2.'),
+        findsOneWidget,
+      );
+      expect(find.text('Use for everyone'), findsNothing);
+      expect((await versionOf(set)).capo, 2);
+      expect(find.text('Em'), findsOneWidget);
+      // The key is only for looking.
+      await tester.tap(find.byTooltip('Transpose up'));
+      await settle(tester);
+      expect((await versionOf(set)).transpose, 0);
+      await tester.tap(find.text('As in the version'));
+      await settle(tester);
+      expect(find.textContaining('Only for you'), findsNothing);
+      expect(
+        container.read(songCapoProvider(songRequest(song, version: v.id))).fret,
+        2,
+      );
+      await close(tester);
+
+      // Who plans the sets makes it the start for everyone.
+      await (db.update(db.workspaces)..where((w) => w.id.equals('grp'))).write(
+        const WorkspacesCompanion(myRole: Value('planner')),
+      );
+      await start(tester, '/setlists/$set');
+      await tester.tap(find.text('Lied'));
+      await settle(tester);
+      await tester.tap(find.byIcon(LucideIcons.slidersHorizontal));
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('capo')));
+      await settle(tester);
+      await tester.tap(find.text('Fret 3: shapes as in E').last);
+      await settle(tester);
+      expect((await versionOf(set)).capo, 2);
+      await tester.ensureVisible(find.text('Use for everyone'));
+      await settle(tester);
+      await tester.tap(find.text('Use for everyone'));
+      await settle(tester);
+      expect((await versionOf(set)).capo, 3);
+      expect(find.textContaining('Only for you'), findsNothing);
+      await close(tester);
+    });
+  });
+}

@@ -50,6 +50,16 @@ enum SongTab { sheet, score, combined, pdf, versions, files, voices, comments }
 
 enum InstrumentView { all, guitar, piano, voice, bass, drums }
 
+/// The entry of a set a song is opened from: with its own version, which is
+/// changed here when the person may [edit] the set.
+typedef SetEntry = ({
+  SongRequest request,
+  String setId,
+  String itemId,
+  String setName,
+  bool edit,
+});
+
 /// The reader: text and chords, notes, and what else belongs to the song. The
 /// settings for the chords are in a sheet, or beside the music where there is
 /// room, so that the music gets the page.
@@ -58,9 +68,13 @@ class SongDetailScreen extends ConsumerStatefulWidget {
     super.key,
     required this.songId,
     this.initialTab,
+    this.entry,
   });
 
   final String songId;
+
+  /// Null = opened from the library.
+  final SetEntry? entry;
 
   /// Null = what there is: the notes when the song has no text.
   final SongTab? initialTab;
@@ -82,6 +96,41 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
 
   /// The tab in front, kept when a PDF is added or removed.
   SongTab? _tab;
+
+  SongRequest get _request =>
+      widget.entry?.request ?? songRequest(widget.songId);
+
+  /// The version of the set that is changed here; null = nothing is, the key
+  /// is only for looking.
+  SongVersion? _own(SongVersionView? view) {
+    final v = view?.version;
+    return (widget.entry?.edit ?? false) && v != null && v.inSet ? v : null;
+  }
+
+  /// The key before moving, and by how much it is moved.
+  ({String? key, int steps}) _key(SongVersionView view) {
+    final key = (view.song.songKey ?? '').isEmpty ? null : view.song.songKey;
+    final own = _own(view);
+    return own == null
+        ? (key: key, steps: _transpose)
+        : (
+            key: key == null ? null : transposeKey(key, -own.transpose),
+            steps: own.transpose,
+          );
+  }
+
+  /// In a set the key belongs to its version, in the library to this look.
+  void _move(int steps) {
+    final view = ref.read(songVersionViewProvider(_request)).value;
+    final own = _own(view);
+    if (own == null) {
+      setState(() => _transpose = steps);
+    } else {
+      ref
+          .read(songRepositoryProvider)
+          .moveVersion(view!.original, own.id, steps - own.transpose);
+    }
+  }
 
   bool get _showChords => _view != InstrumentView.voice;
 
@@ -109,8 +158,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
 
   /// Keeps the key as a version, which the song then opens with.
   Future<bool> _saveKey() async {
-    final view =
-        ref.read(songVersionViewProvider(songRequest(widget.songId))).value;
+    final view = ref.read(songVersionViewProvider(_request)).value;
     if (view == null) return false;
     final done =
         await saveKeyAsVersion(context, ref, view: view, steps: _transpose);
@@ -118,28 +166,31 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
     return done;
   }
 
-  Widget _tools(Song song, void Function(VoidCallback change) update,
-          {required VoidCallback onSaveKey}) =>
-      _Toolbar(
-        fontScale: _fontScale,
-        onFontScale: (v) => update(() => _fontScale = v),
-        view: _view,
-        transpose: _transpose,
-        showChords: _showChords,
-        nashville: _nashville,
-        simplify: _simplify,
-        diagrams: _diagrams,
-        songKey: (song.songKey ?? '').isEmpty ? null : song.songKey,
-        onViewChanged: (v) => update(() => _view = v),
-        songId: song.id,
-        onTranspose: (v) => update(() => _transpose = v),
-        onSaveKey: onSaveKey,
-        onToggleNashville: () => update(() => _nashville = !_nashville),
-        onToggleSimplify: () => update(() => _simplify = !_simplify),
-        onToggleDiagrams: () => update(() => _diagrams = !_diagrams),
-      );
+  Widget _tools(
+      SongVersionView view, void Function(VoidCallback change) update,
+      {required VoidCallback onSaveKey}) {
+    final key = _key(view);
+    return _Toolbar(
+      fontScale: _fontScale,
+      onFontScale: (v) => update(() => _fontScale = v),
+      view: _view,
+      request: _request,
+      transpose: key.steps,
+      showChords: _showChords,
+      nashville: _nashville,
+      simplify: _simplify,
+      diagrams: _diagrams,
+      songKey: key.key,
+      onViewChanged: (v) => update(() => _view = v),
+      onTranspose: (v) => update(() => _move(v)),
+      onSaveKey: widget.entry == null ? onSaveKey : null,
+      onToggleNashville: () => update(() => _nashville = !_nashville),
+      onToggleSimplify: () => update(() => _simplify = !_simplify),
+      onToggleDiagrams: () => update(() => _diagrams = !_diagrams),
+    );
+  }
 
-  Future<void> _openTools(Song song) => showModalBottomSheet<void>(
+  Future<void> _openTools() => showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
         showDragHandle: true,
@@ -171,13 +222,18 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                       ),
                     ],
                   ),
-                  _tools(song, (change) {
-                    setState(change);
-                    setSheet(() {});
-                  }, onSaveKey: () async {
-                    if (await _saveKey() && context.mounted) {
-                      Navigator.pop(context);
-                    }
+                  Consumer(builder: (context, ref, _) {
+                    final view =
+                        ref.watch(songVersionViewProvider(_request)).value;
+                    if (view == null) return const SizedBox.shrink();
+                    return _tools(view, (change) {
+                      setState(change);
+                      setSheet(() {});
+                    }, onSaveKey: () async {
+                      if (await _saveKey() && context.mounted) {
+                        Navigator.pop(context);
+                      }
+                    });
                   }),
                 ],
               ),
@@ -189,8 +245,8 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final viewAsync =
-        ref.watch(songVersionViewProvider(songRequest(widget.songId)));
+    final viewAsync = ref.watch(songVersionViewProvider(_request));
+    final entry = widget.entry;
     final attachments = ref.watch(songAttachmentsProvider(widget.songId));
     // Which tab to begin with depends on the files too.
     final songAsync = attachments.isLoading && !attachments.hasValue
@@ -212,6 +268,8 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
         final tabs = [
           for (final t in SongTab.values)
             if ((t != SongTab.pdf || hasPdf) &&
+                // The set has its version; the others are in the library.
+                (t != SongTab.versions || entry == null) &&
                 (t != SongTab.combined || hasScore))
               t,
         ];
@@ -244,17 +302,21 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                   onTab: (i) => _tab = tabs[i],
                   onPressed: () => wide
                       ? setState(() => _panel = !_panel)
-                      : _openTools(song),
+                      : _openTools(),
                 ),
                 IconButton(
                   tooltip: l10n.stageMode,
                   icon: const Icon(LucideIcons.maximize),
-                  onPressed: () => context.push(
-                    '/songs/${song.id}/stage'
-                    '${_transpose == 0 ? '' : '?t=$_transpose'}',
-                  ),
+                  onPressed: () => context.push(entry != null
+                      ? Uri(
+                          path: '/setlists/${entry.setId}/run',
+                          queryParameters: {'item': entry.itemId},
+                        ).toString()
+                      : '/songs/${song.id}/stage'
+                          '${_transpose == 0 ? '' : '?t=$_transpose'}'),
                 ),
-                _OverflowMenu(songId: song.id),
+                _OverflowMenu(
+                    songId: song.id, request: _request, entry: entry),
               ],
               bottom: TabBar(
                 isScrollable: true,
@@ -282,6 +344,8 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                 _SheetTab(
                   versionView: viewAsync.value!,
                   song: song,
+                  request: _request,
+                  keyAt: _key(viewAsync.value!),
                   transpose: _transpose,
                   showChords: _showChords,
                   nashville: _nashville,
@@ -289,31 +353,37 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                   diagrams: _diagrams,
                   fontScale: _fontScale,
                   panel: wide && _panel
-                      ? _tools(song, setState, onSaveKey: _saveKey)
+                      ? _tools(viewAsync.value!, setState, onSaveKey: _saveKey)
                       : null,
                   onTools: () => wide
                       ? setState(() => _panel = true)
-                      : _openTools(song),
-                  onMatch: (by) => setState(() => _transpose = by),
+                      : _openTools(),
+                  onMatch: entry != null
+                      ? null
+                      : (by) => setState(() => _transpose = by),
                   pitch: ref.watch(readingPitchProvider).value ??
                       InstrumentPitch.c,
                 ),
                 NotationView(
                   songId: song.id,
+                  request: _request,
                   transpose: _transpose,
-                  onTranspose: (v) => setState(() => _transpose = v),
-                  onSaveKey: _saveKey,
+                  steps: _own(viewAsync.value)?.transpose,
+                  onTranspose: _move,
+                  onSaveKey: entry == null ? _saveKey : null,
                 ),
                 if (hasScore)
                   NotationView(
                     songId: song.id,
                     mode: NotationMode.combined,
+                    request: _request,
                     transpose: _transpose,
-                    onTranspose: (v) => setState(() => _transpose = v),
-                    onSaveKey: _saveKey,
+                    steps: _own(viewAsync.value)?.transpose,
+                    onTranspose: _move,
+                    onSaveKey: entry == null ? _saveKey : null,
                   ),
                 if (hasPdf) SongPdfTab(songId: song.id),
-                SongVersionsTab(songId: song.id),
+                if (entry == null) SongVersionsTab(songId: song.id),
                 SongAttachmentsTab(songId: song.id),
                 SongVoicesTab(songId: song.id),
                 SongCommentsTab(songId: song.id),
@@ -377,6 +447,8 @@ class _ToolsButton extends StatelessWidget {
 class _SheetTab extends ConsumerWidget {
   const _SheetTab({
     required this.versionView,
+    required this.request,
+    required this.keyAt,
     required this.song,
     required this.transpose,
     required this.showChords,
@@ -394,6 +466,10 @@ class _SheetTab extends ConsumerWidget {
   final InstrumentPitch pitch;
 
   final SongVersionView versionView;
+  final SongRequest request;
+
+  /// The key before moving, and by how much it is moved.
+  final ({String? key, int steps}) keyAt;
   final Song song;
   final int transpose;
   final bool showChords;
@@ -409,13 +485,13 @@ class _SheetTab extends ConsumerWidget {
   /// Opens the settings: key and capo are changed there.
   final VoidCallback onTools;
 
-  /// Moves the text into the key of the notes.
-  final ValueChanged<int> onMatch;
+  /// Moves the text into the key of the notes; null = not here.
+  final ValueChanged<int>? onMatch;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final capo = ref.watch(songViewProvider(song.id)).value?.capo ?? 0;
+    final capo = ref.watch(songCapoProvider(request)).fret;
     final by = transpose + pitch.semitones - capo;
     final hasKey = song.songKey != null && song.songKey!.isNotEmpty;
     final parsed = ChordProDocument.parse(song.bodyChordPro);
@@ -439,7 +515,10 @@ class _SheetTab extends ConsumerWidget {
             children: [
               _MetaHeader(
                 song: song,
-                transpose: nashville ? 0 : transpose,
+                songKey: keyAt.key,
+                transpose: nashville && keyAt.steps == transpose
+                    ? 0
+                    : keyAt.steps,
                 // Numbers and words alone do not change with a capo.
                 capo: !showChords || nashville ? null : capo,
                 onTools: onTools,
@@ -454,7 +533,9 @@ class _SheetTab extends ConsumerWidget {
                       .bodySmall
                       ?.copyWith(color: context.palette.muted),
                 ),
-              _KeyOfNotes(song: song, transpose: transpose, onMatch: onMatch),
+              if (onMatch case final match?)
+                _KeyOfNotes(
+                    song: song, transpose: transpose, onMatch: match),
               if (showChords && diagrams) ChordDiagramsBar(document: doc),
             ],
           ),
@@ -571,12 +652,16 @@ class _Conflicts extends ConsumerWidget {
 class _MetaHeader extends StatelessWidget {
   const _MetaHeader({
     required this.song,
+    required this.songKey,
     required this.transpose,
     required this.capo,
     required this.onTools,
   });
 
   final Song song;
+
+  /// Before moving.
+  final String? songKey;
   final int transpose;
 
   /// Null = it plays no part here.
@@ -595,7 +680,7 @@ class _MetaHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final key = (song.songKey ?? '').isEmpty ? null : song.songKey!;
+    final key = songKey;
     final sounding = key == null ? null : transposeKey(key, transpose);
     return Wrap(
           spacing: AppTokens.space8,
@@ -662,7 +747,7 @@ class _Toolbar extends ConsumerWidget {
     required this.diagrams,
     required this.songKey,
     required this.onViewChanged,
-    required this.songId,
+    required this.request,
     required this.onTranspose,
     required this.onSaveKey,
     required this.onToggleNashville,
@@ -681,8 +766,8 @@ class _Toolbar extends ConsumerWidget {
   final String? songKey;
   final ValueChanged<InstrumentView> onViewChanged;
   final ValueChanged<int> onTranspose;
-  final String songId;
-  final VoidCallback onSaveKey;
+  final SongRequest request;
+  final VoidCallback? onSaveKey;
   final VoidCallback onToggleNashville;
   final VoidCallback onToggleSimplify;
   final VoidCallback onToggleDiagrams;
@@ -712,11 +797,10 @@ class _Toolbar extends ConsumerWidget {
             onSave: onSaveKey,
           ),
           const SizedBox(height: AppTokens.space8),
-          CapoChoice(
-            capo: ref.watch(songViewProvider(songId)).value?.capo ?? 0,
+          SongCapoChoice(
+            request: request,
             sounding:
                 songKey == null ? null : transposeKey(songKey!, transpose),
-            onCapo: ref.read(songViewProvider(songId).notifier).setCapo,
           ),
           const SizedBox(height: AppTokens.space12),
         ],
@@ -801,9 +885,14 @@ class _Toolbar extends ConsumerWidget {
 }
 
 class _OverflowMenu extends ConsumerWidget {
-  const _OverflowMenu({required this.songId});
+  const _OverflowMenu(
+      {required this.songId, required this.request, required this.entry});
 
   final String songId;
+  final SongRequest request;
+
+  /// In a set only what is about its version is offered.
+  final SetEntry? entry;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -822,7 +911,13 @@ class _OverflowMenu extends ConsumerWidget {
             context.push('/songs/$songId/details');
             return;
           case 'edit':
-            editSong(context, ref, songId);
+            editSong(context, ref, songId, request: request);
+            return;
+          case 'start_from':
+            startSetVersionFrom(context, ref, songId, entry!.itemId);
+            return;
+          case 'library':
+            context.push('/songs/$songId');
             return;
           case 'apart':
             takeSongApart(context, ref, songId);
@@ -847,7 +942,7 @@ class _OverflowMenu extends ConsumerWidget {
           final repo = ref.read(songRepositoryProvider);
           // What is on the screen: the version in use, in its key.
           final view =
-              ref.read(songVersionViewProvider(songRequest(songId))).value;
+              ref.read(songVersionViewProvider(request)).value;
           if (view == null) return;
           final song = view.song;
           switch (value) {
@@ -882,7 +977,7 @@ class _OverflowMenu extends ConsumerWidget {
                 );
                 return;
               }
-              final score = ref.read(songScoreProvider(songId)).value;
+              final score = ref.read(songRequestScoreProvider(request)).value;
               if (score == null) {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -896,8 +991,9 @@ class _OverflowMenu extends ConsumerWidget {
           return;
         }
         if (value == 'export_combined') {
-          final score = ref.read(combinedScoreProvider(songRequest(songId))).value;
-          final song = ref.read(songProvider(songId)).value;
+          final score = ref.read(combinedScoreProvider(request)).value;
+          final song =
+              ref.read(songVersionViewProvider(request)).value?.song;
           if (score != null && song != null) {
             await shareSongScoreMusicXml(score,
                 title: '${song.title} (${l10n.songTabCombined})');
@@ -950,10 +1046,17 @@ class _OverflowMenu extends ConsumerWidget {
       },
       itemBuilder: (context) => [
         menuItem('details', LucideIcons.info, l10n.songMetadata),
-        menuItem('edit', LucideIcons.pencil, l10n.songEdit),
-        if (ref.watch(songMergeProvider(songId)) != null)
+        if (entry?.edit ?? true)
+          menuItem('edit', LucideIcons.pencil,
+              entry == null ? l10n.songEdit : l10n.setVersionEdit),
+        if (entry?.edit ?? false)
+          menuItem('start_from', LucideIcons.gitBranch, l10n.setVersionFrom),
+        if (entry != null)
+          menuItem('library', LucideIcons.music, l10n.setSongInLibrary),
+        if (entry == null && ref.watch(songMergeProvider(songId)) != null)
           menuItem('apart', LucideIcons.split, l10n.joinTakeApart),
-        if (ref.watch(songMergeProvider(songId))?.versionId != null &&
+        if (entry == null &&
+            ref.watch(songMergeProvider(songId))?.versionId != null &&
             ref.watch(joinedTargetsProvider(songId)).isNotEmpty)
           menuItem('give_joined', LucideIcons.users, l10n.joinedGive),
         menuItem(
@@ -968,9 +1071,9 @@ class _OverflowMenu extends ConsumerWidget {
           LucideIcons.target,
           practicing ? l10n.practiceListRemove : l10n.practiceListAdd,
         ),
-        if (shared ? editable : targets.isNotEmpty)
+        if (entry == null && (shared ? editable : targets.isNotEmpty))
           menuItem('share', LucideIcons.users, shared ? l10n.shareChange : l10n.shareWithGroup),
-        if (shared)
+        if (entry == null && shared)
           menuItem('copy_personal', LucideIcons.copy, l10n.copyToPersonal),
         const PopupMenuDivider(),
         menuItem('export_cho', LucideIcons.fileText, l10n.songExportChordPro),
@@ -980,12 +1083,12 @@ class _OverflowMenu extends ConsumerWidget {
         menuItem('export_musicxml', LucideIcons.fileAudio, l10n.songExportMusicXml),
         if (ref.watch(songMergeProvider(songId))?.versionId != null)
           menuItem('export_combined', LucideIcons.combine, l10n.exportCombined),
-        if (editable) const PopupMenuDivider(),
-        if (editable)
+        if (entry == null && editable) const PopupMenuDivider(),
+        if (entry == null && editable)
           menuItem('edit_original', LucideIcons.pencil, l10n.songEditOriginal),
-        if (editable)
+        if (entry == null && editable)
           menuItem('replace_score', LucideIcons.fileInput, l10n.songReplaceScore),
-        if (editable)
+        if (entry == null && editable)
           menuItem('delete', LucideIcons.trash2, l10n.songDelete),
       ],
     );

@@ -2417,6 +2417,29 @@ class $SongVersionsTable extends SongVersions
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _inSetMeta = const VerificationMeta('inSet');
+  @override
+  late final GeneratedColumn<bool> inSet = GeneratedColumn<bool>(
+    'in_set',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("in_set" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _capoMeta = const VerificationMeta('capo');
+  @override
+  late final GeneratedColumn<int> capo = GeneratedColumn<int>(
+    'capo',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     originInstance,
@@ -2455,6 +2478,8 @@ class $SongVersionsTable extends SongVersions
     scoreFileKey,
     scoreFileRemoteId,
     joined,
+    inSet,
+    capo,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2720,6 +2745,18 @@ class $SongVersionsTable extends SongVersions
         joined.isAcceptableOrUnknown(data['joined']!, _joinedMeta),
       );
     }
+    if (data.containsKey('in_set')) {
+      context.handle(
+        _inSetMeta,
+        inSet.isAcceptableOrUnknown(data['in_set']!, _inSetMeta),
+      );
+    }
+    if (data.containsKey('capo')) {
+      context.handle(
+        _capoMeta,
+        capo.isAcceptableOrUnknown(data['capo']!, _capoMeta),
+      );
+    }
     return context;
   }
 
@@ -2873,6 +2910,14 @@ class $SongVersionsTable extends SongVersions
         DriftSqlType.bool,
         data['${effectivePrefix}joined'],
       )!,
+      inSet: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}in_set'],
+      )!,
+      capo: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}capo'],
+      )!,
     );
   }
 
@@ -2934,6 +2979,13 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
 
   /// Text and notes joined, given to the group: shown as "Combined".
   final bool joined;
+
+  /// Made for an entry of a set, which names it in [SetlistItems.versionId].
+  final bool inSet;
+
+  /// The fret everyone starts with; what a person chose instead is in their
+  /// view of the song on the device. 0 = no capo.
+  final int capo;
   const SongVersion({
     this.originInstance,
     this.userId,
@@ -2971,6 +3023,8 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
     this.scoreFileKey,
     this.scoreFileRemoteId,
     required this.joined,
+    required this.inSet,
+    required this.capo,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3059,6 +3113,8 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
       map['score_file_remote_id'] = Variable<String>(scoreFileRemoteId);
     }
     map['joined'] = Variable<bool>(joined);
+    map['in_set'] = Variable<bool>(inSet);
+    map['capo'] = Variable<int>(capo);
     return map;
   }
 
@@ -3146,6 +3202,8 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
           ? const Value.absent()
           : Value(scoreFileRemoteId),
       joined: Value(joined),
+      inSet: Value(inSet),
+      capo: Value(capo),
     );
   }
 
@@ -3193,6 +3251,8 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
         json['scoreFileRemoteId'],
       ),
       joined: serializer.fromJson<bool>(json['joined']),
+      inSet: serializer.fromJson<bool>(json['inSet']),
+      capo: serializer.fromJson<int>(json['capo']),
     );
   }
   @override
@@ -3235,6 +3295,8 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
       'scoreFileKey': serializer.toJson<String?>(scoreFileKey),
       'scoreFileRemoteId': serializer.toJson<String?>(scoreFileRemoteId),
       'joined': serializer.toJson<bool>(joined),
+      'inSet': serializer.toJson<bool>(inSet),
+      'capo': serializer.toJson<int>(capo),
     };
   }
 
@@ -3275,6 +3337,8 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
     Value<String?> scoreFileKey = const Value.absent(),
     Value<String?> scoreFileRemoteId = const Value.absent(),
     bool? joined,
+    bool? inSet,
+    int? capo,
   }) => SongVersion(
     originInstance: originInstance.present
         ? originInstance.value
@@ -3320,6 +3384,8 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
         ? scoreFileRemoteId.value
         : this.scoreFileRemoteId,
     joined: joined ?? this.joined,
+    inSet: inSet ?? this.inSet,
+    capo: capo ?? this.capo,
   );
   SongVersion copyWithCompanion(SongVersionsCompanion data) {
     return SongVersion(
@@ -3383,6 +3449,8 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
           ? data.scoreFileRemoteId.value
           : this.scoreFileRemoteId,
       joined: data.joined.present ? data.joined.value : this.joined,
+      inSet: data.inSet.present ? data.inSet.value : this.inSet,
+      capo: data.capo.present ? data.capo.value : this.capo,
     );
   }
 
@@ -3424,7 +3492,9 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
           ..write('createdBy: $createdBy, ')
           ..write('scoreFileKey: $scoreFileKey, ')
           ..write('scoreFileRemoteId: $scoreFileRemoteId, ')
-          ..write('joined: $joined')
+          ..write('joined: $joined, ')
+          ..write('inSet: $inSet, ')
+          ..write('capo: $capo')
           ..write(')'))
         .toString();
   }
@@ -3467,6 +3537,8 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
     scoreFileKey,
     scoreFileRemoteId,
     joined,
+    inSet,
+    capo,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -3507,7 +3579,9 @@ class SongVersion extends DataClass implements Insertable<SongVersion> {
           other.createdBy == this.createdBy &&
           other.scoreFileKey == this.scoreFileKey &&
           other.scoreFileRemoteId == this.scoreFileRemoteId &&
-          other.joined == this.joined);
+          other.joined == this.joined &&
+          other.inSet == this.inSet &&
+          other.capo == this.capo);
 }
 
 class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
@@ -3547,6 +3621,8 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
   final Value<String?> scoreFileKey;
   final Value<String?> scoreFileRemoteId;
   final Value<bool> joined;
+  final Value<bool> inSet;
+  final Value<int> capo;
   final Value<int> rowid;
   const SongVersionsCompanion({
     this.originInstance = const Value.absent(),
@@ -3585,6 +3661,8 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
     this.scoreFileKey = const Value.absent(),
     this.scoreFileRemoteId = const Value.absent(),
     this.joined = const Value.absent(),
+    this.inSet = const Value.absent(),
+    this.capo = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SongVersionsCompanion.insert({
@@ -3624,6 +3702,8 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
     this.scoreFileKey = const Value.absent(),
     this.scoreFileRemoteId = const Value.absent(),
     this.joined = const Value.absent(),
+    this.inSet = const Value.absent(),
+    this.capo = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        songId = Value(songId),
@@ -3665,6 +3745,8 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
     Expression<String>? scoreFileKey,
     Expression<String>? scoreFileRemoteId,
     Expression<bool>? joined,
+    Expression<bool>? inSet,
+    Expression<int>? capo,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3705,6 +3787,8 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
       if (scoreFileKey != null) 'score_file_key': scoreFileKey,
       if (scoreFileRemoteId != null) 'score_file_remote_id': scoreFileRemoteId,
       if (joined != null) 'joined': joined,
+      if (inSet != null) 'in_set': inSet,
+      if (capo != null) 'capo': capo,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3746,6 +3830,8 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
     Value<String?>? scoreFileKey,
     Value<String?>? scoreFileRemoteId,
     Value<bool>? joined,
+    Value<bool>? inSet,
+    Value<int>? capo,
     Value<int>? rowid,
   }) {
     return SongVersionsCompanion(
@@ -3785,6 +3871,8 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
       scoreFileKey: scoreFileKey ?? this.scoreFileKey,
       scoreFileRemoteId: scoreFileRemoteId ?? this.scoreFileRemoteId,
       joined: joined ?? this.joined,
+      inSet: inSet ?? this.inSet,
+      capo: capo ?? this.capo,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3900,6 +3988,12 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
     if (joined.present) {
       map['joined'] = Variable<bool>(joined.value);
     }
+    if (inSet.present) {
+      map['in_set'] = Variable<bool>(inSet.value);
+    }
+    if (capo.present) {
+      map['capo'] = Variable<int>(capo.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3945,6 +4039,8 @@ class SongVersionsCompanion extends UpdateCompanion<SongVersion> {
           ..write('scoreFileKey: $scoreFileKey, ')
           ..write('scoreFileRemoteId: $scoreFileRemoteId, ')
           ..write('joined: $joined, ')
+          ..write('inSet: $inSet, ')
+          ..write('capo: $capo, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -37867,6 +37963,8 @@ typedef $$SongVersionsTableCreateCompanionBuilder =
       Value<String?> scoreFileKey,
       Value<String?> scoreFileRemoteId,
       Value<bool> joined,
+      Value<bool> inSet,
+      Value<int> capo,
       Value<int> rowid,
     });
 typedef $$SongVersionsTableUpdateCompanionBuilder =
@@ -37907,6 +38005,8 @@ typedef $$SongVersionsTableUpdateCompanionBuilder =
       Value<String?> scoreFileKey,
       Value<String?> scoreFileRemoteId,
       Value<bool> joined,
+      Value<bool> inSet,
+      Value<int> capo,
       Value<int> rowid,
     });
 
@@ -38096,6 +38196,16 @@ class $$SongVersionsTableFilterComposer
 
   ColumnFilters<bool> get joined => $composableBuilder(
     column: $table.joined,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get inSet => $composableBuilder(
+    column: $table.inSet,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get capo => $composableBuilder(
+    column: $table.capo,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -38288,6 +38398,16 @@ class $$SongVersionsTableOrderingComposer
     column: $table.joined,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get inSet => $composableBuilder(
+    column: $table.inSet,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get capo => $composableBuilder(
+    column: $table.capo,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SongVersionsTableAnnotationComposer
@@ -38430,6 +38550,12 @@ class $$SongVersionsTableAnnotationComposer
 
   GeneratedColumn<bool> get joined =>
       $composableBuilder(column: $table.joined, builder: (column) => column);
+
+  GeneratedColumn<bool> get inSet =>
+      $composableBuilder(column: $table.inSet, builder: (column) => column);
+
+  GeneratedColumn<int> get capo =>
+      $composableBuilder(column: $table.capo, builder: (column) => column);
 }
 
 class $$SongVersionsTableTableManager
@@ -38499,6 +38625,8 @@ class $$SongVersionsTableTableManager
                 Value<String?> scoreFileKey = const Value.absent(),
                 Value<String?> scoreFileRemoteId = const Value.absent(),
                 Value<bool> joined = const Value.absent(),
+                Value<bool> inSet = const Value.absent(),
+                Value<int> capo = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SongVersionsCompanion(
                 originInstance: originInstance,
@@ -38537,6 +38665,8 @@ class $$SongVersionsTableTableManager
                 scoreFileKey: scoreFileKey,
                 scoreFileRemoteId: scoreFileRemoteId,
                 joined: joined,
+                inSet: inSet,
+                capo: capo,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -38577,6 +38707,8 @@ class $$SongVersionsTableTableManager
                 Value<String?> scoreFileKey = const Value.absent(),
                 Value<String?> scoreFileRemoteId = const Value.absent(),
                 Value<bool> joined = const Value.absent(),
+                Value<bool> inSet = const Value.absent(),
+                Value<int> capo = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SongVersionsCompanion.insert(
                 originInstance: originInstance,
@@ -38615,6 +38747,8 @@ class $$SongVersionsTableTableManager
                 scoreFileKey: scoreFileKey,
                 scoreFileRemoteId: scoreFileRemoteId,
                 joined: joined,
+                inSet: inSet,
+                capo: capo,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

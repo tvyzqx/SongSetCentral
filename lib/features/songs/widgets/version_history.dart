@@ -166,6 +166,7 @@ class _HistorySheetState extends ConsumerState<_HistorySheet> {
               final num n when n > 0 => '${l10n.versionKey}: +$n',
               final n => '${l10n.versionKey}: $n',
             },
+          'capo' => l10n.viewCapoAt((now[k]! as num).toInt()),
           'tempo' => '${now[k]} BPM',
           'time_signature' => '${now[k]}',
           'style' => '${now[k]}',

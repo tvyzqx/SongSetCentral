@@ -39,6 +39,12 @@ class VersionRights {
       return const VersionRights(
           edit: false, delete: false, changePolicy: false, chooseDefault: false);
     }
+    if (version.inSet) {
+      final may = version.editPolicy != policyLocked &&
+          (leadsGroup(group, organization) || group.myRole == 'planner');
+      return VersionRights(
+          edit: may, delete: may, changePolicy: false, chooseDefault: false);
+    }
     final leader = leadsGroup(group, organization);
     return VersionRights(
       edit: switch (version.editPolicy) {

@@ -227,6 +227,7 @@ String _fieldName(BuildContext context, String field) {
     'body' => l10n.boardText,
     'pinned' => l10n.boardPin,
     'joined' => l10n.songTabCombined,
+    'capo' => l10n.viewCapo,
     _ => field,
   };
 }

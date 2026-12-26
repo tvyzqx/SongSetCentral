@@ -33,6 +33,7 @@ import 'package:songsetcentral/features/rehearsals/rehearsals_screen.dart';
 import 'package:songsetcentral/features/settings/help_screen.dart';
 import 'package:songsetcentral/features/settings/settings_screen.dart';
 import 'package:songsetcentral/features/settings/shortcuts_screen.dart';
+import 'package:songsetcentral/features/setlists/setlist_song_screen.dart';
 import 'package:songsetcentral/features/setlists/setlist_builder_screen.dart';
 import 'package:songsetcentral/features/setlists/setlist_runner_screen.dart';
 import 'package:songsetcentral/features/setlists/setlists_screen.dart';
@@ -176,9 +177,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   ),
                 ),
                 _page('chords', (s) => TextReviewScreen(songId: _id(s))),
-                _page('score-text', (s) => ScoreTextScreen(songId: _id(s))),
+                _page('score-text', (s) => ScoreTextScreen(
+                    songId: _id(s), version: s.uri.queryParameters['version'])),
                 _page('notation-edit',
-                    (s) => NotationEditorScreen(songId: _id(s))),
+                    (s) => NotationEditorScreen(
+                        songId: _id(s),
+                        version: s.uri.queryParameters['version'])),
                 _page(
                   'stage',
                   (s) => StageScreen(
@@ -205,6 +209,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ':id',
               (s) => SetlistBuilderScreen(setlistId: _id(s)),
               routes: [
+                _page(
+                  'song',
+                  (s) => SetlistSongScreen(
+                    setlistId: _id(s),
+                    itemId: s.uri.queryParameters['item'] ?? '',
+                  ),
+                ),
                 _page(
                   'run',
                   (s) => SetlistRunnerScreen(

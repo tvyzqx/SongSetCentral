@@ -45,7 +45,7 @@ String trackMixName(AppLocalizations l10n, TrackMix m) => switch (m) {
 
 Future<void> showPracticeTrack(
   BuildContext context, {
-  required String songId,
+  required SongRequest request,
   required SongScore score,
 }) =>
     showModalBottomSheet<void>(
@@ -53,7 +53,7 @@ Future<void> showPracticeTrack(
       isScrollControlled: true,
       showDragHandle: true,
       constraints: const BoxConstraints(maxWidth: 640),
-      builder: (context) => PracticeTrackSheet(songId: songId, score: score),
+      builder: (context) => PracticeTrackSheet(request: request, score: score),
     );
 
 /// Makes a recording to practise with from the notes: to listen to, to share
@@ -61,11 +61,11 @@ Future<void> showPracticeTrack(
 class PracticeTrackSheet extends ConsumerStatefulWidget {
   const PracticeTrackSheet({
     super.key,
-    required this.songId,
+    required this.request,
     required this.score,
   });
 
-  final String songId;
+  final SongRequest request;
 
   /// As it sounds.
   final SongScore score;
@@ -87,7 +87,7 @@ class _PracticeTrackSheetState extends ConsumerState<PracticeTrackSheet> {
   void initState() {
     super.initState();
     _player;
-    final mine = ref.read(myPartProvider(widget.songId));
+    final mine = ref.read(myPartProvider(widget.request));
     final at = mine?.match.parts.firstOrNull ?? 0;
     _part = widget
         .score.parts[at < widget.score.parts.length ? at : 0].id;
@@ -104,7 +104,7 @@ class _PracticeTrackSheetState extends ConsumerState<PracticeTrackSheet> {
         velocities: trackVelocities(widget.score, _part, _mix),
         tempoFactor: _tempo,
         defaultBpm:
-            ref.read(songProvider(widget.songId)).value?.bpm?.toDouble() ??
+            ref.read(songVersionViewProvider(widget.request)).value?.song.bpm?.toDouble() ??
                 100,
         countIn: _countIn ? 1 : 0,
       );
@@ -113,7 +113,7 @@ class _PracticeTrackSheetState extends ConsumerState<PracticeTrackSheet> {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final repo = ref.read(songRepositoryProvider);
-    final song = ref.read(songProvider(widget.songId)).value;
+    final song = ref.read(songVersionViewProvider(widget.request)).value?.song;
     setState(() => _busy = true);
     try {
       await _player.stop();
@@ -125,7 +125,7 @@ class _PracticeTrackSheetState extends ConsumerState<PracticeTrackSheet> {
               (_tempo * 100).round())
           .replaceAll(RegExp(r'[\\/:*?"<>|]'), ' ');
       if (keep) {
-        await repo.addFile(widget.songId,
+        await repo.addFile(widget.request.songId,
             kind: 'audio', title: '$name.wav', bytes: wav);
         messenger.showSnackBar(SnackBar(content: Text(l10n.trackKept)));
       } else {

@@ -11,6 +11,7 @@ import 'package:songsetcentral/features/groups/group_dialogs.dart'
     show textDialog;
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/song_version_view.dart';
+import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -205,6 +206,63 @@ class CapoChoice extends StatelessWidget {
   }
 }
 
+/// [CapoChoice] for the song or version of [request]. A version of a group says
+/// where everyone starts; the person may play it otherwise, for themselves.
+class SongCapoChoice extends ConsumerWidget {
+  const SongCapoChoice({
+    super.key,
+    required this.request,
+    required this.sounding,
+  });
+
+  final SongRequest request;
+  final String? sounding;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final capo = ref.watch(songCapoProvider(request));
+    final version = capo.version;
+    final shared = version != null && version.workspaceId != null;
+    final edit = shared && ref.watch(versionRightsProvider(version)).edit;
+    String name(int fret) =>
+        fret == 0 ? l10n.viewCapoNone : l10n.viewCapoAt(fret);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CapoChoice(
+          capo: capo.fret,
+          sounding: sounding,
+          onCapo: (fret) => setSongCapo(ref, request, fret),
+        ),
+        if (shared && capo.own) ...[
+          Text(
+            l10n.capoOnlyMe(name(capo.usual)),
+            style: Theme.of(context)
+                .textTheme
+                .bodySmall
+                ?.copyWith(color: context.palette.muted),
+          ),
+          Wrap(
+            children: [
+              if (edit)
+                TextButton.icon(
+                  onPressed: () => keepSongCapo(ref, request, capo.fret),
+                  icon: const Icon(LucideIcons.users, size: 16),
+                  label: Text(l10n.capoForAll),
+                ),
+              TextButton(
+                onPressed: () => setSongCapo(ref, request, capo.usual),
+                child: Text(l10n.capoAsVersion),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 /// Asks for a name and keeps [song] moved by [steps] as an own version, which
 /// is then what the song opens with. False when cancelled.
 Future<bool> saveKeyAsVersion(
@@ -232,6 +290,7 @@ Future<bool> saveKeyAsVersion(
     from: view.version,
     steps: steps,
     name: name,
+    capo: ref.read(songCapoProvider(songRequest(song.id))).fret,
   );
   await repo.setActiveVersion(song.id, id);
   messenger.showSnackBar(SnackBar(content: Text(l10n.songKeySaved(name))));

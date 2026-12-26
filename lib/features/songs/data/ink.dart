@@ -77,6 +77,11 @@ InkTarget pdfInk(SongAttachment a) => (id: 'pdf/${a.id}', songId: a.songId);
 
 /// The marks on the notes belong to what is shown: with other parts or another
 /// version the bars look different.
+/// The version marks on notes belong to. A version of a set with the notes of
+/// the song has the marks of the song, too: they are at bars, not at pitches.
+String? inkVersion(SongVersion? v) =>
+    v != null && v.inSet && (v.scoreDoc ?? '').isEmpty ? null : v?.id;
+
 InkTarget scoreInk(String songId, String? versionId, Iterable<String> parts) =>
     (
       id: 'score/$songId/${versionId ?? ''}/${([...parts]..sort()).join(',')}',

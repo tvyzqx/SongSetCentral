@@ -199,7 +199,7 @@ class _SongBookScreenState extends ConsumerState<SongBookScreen> {
         final pitch =
             ref.read(readingPitchProvider).value ?? InstrumentPitch.c;
         final capo =
-            ref.read(songViewProvider(e.request.songId)).value?.capo ?? 0;
+            ref.read(songCapoProvider(e.request)).fret;
         final by = pitch.semitones - capo;
         var doc = ChordProDocument.parse(song.bodyChordPro);
         if (by != 0) {
@@ -306,10 +306,10 @@ class _SongBookScreenState extends ConsumerState<SongBookScreen> {
     final there = {for (final e in entries) e.key: _there(e)};
     // Looked at here, so that the choices are loaded when the book is made.
     for (final e in entries) {
-      ref.watch(songViewProvider(e.request.songId));
+      ref.watch(songCapoProvider(e.request));
       final score = ref.watch(combinedScoreProvider(e.request)).value;
       if (score != null) {
-        _looks[e.key] = ShownScore.watch(ref, e.request.songId, score);
+        _looks[e.key] = ShownScore.watch(ref, e.request, score);
       }
     }
     final parts = {

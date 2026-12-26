@@ -60,8 +60,14 @@ class SongViewNotifier extends AsyncNotifier<SongView> {
         clearLayers: layers == null || layers.isEmpty,
       ));
 
-  Future<void> setCapo(int fret) =>
-      _save(_current.copyWith(capo: fret.clamp(0, 11)));
+  /// Where the person's capo is: in the song itself, or in a version. Null = as
+  /// the version says.
+  Future<void> setCapo(int? fret, {String? version}) => _save(version == null
+      ? _current.copyWith(capo: (fret ?? 0).clamp(0, 11))
+      : _current.copyWith(capos: {
+          ..._current.capos,
+          version: ?fret?.clamp(0, 11),
+        }..removeWhere((k, _) => k == version && fret == null)));
 
   /// The verses under the notes; null = all.
   Future<void> setVerses(Set<int>? verses) => _save(_current.copyWith(

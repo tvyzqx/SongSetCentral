@@ -182,6 +182,20 @@ final setlistGroupsProvider = Provider<List<Workspace>>((ref) => [
           g,
     ]);
 
+/// Whether the person may change the set: a personal one, or one of a group
+/// they lead or plan for.
+final setlistEditableProvider = Provider.family<bool, String>((ref, id) {
+  final set = ref.watch(setlistProvider(id)).value;
+  if (set?.serverId == null) return set != null;
+  final group = ref
+      .watch(groupsProvider)
+      .value
+      ?.where((g) => g.id == set!.workspaceId)
+      .firstOrNull;
+  return group != null &&
+      maySetlists(group, ref.watch(organizationProvider(group.organizationId)));
+});
+
 bool maySetlists(Workspace group, Organization? organization) =>
     group.myRole == 'admin' ||
     group.myRole == 'planner' ||

@@ -56,7 +56,9 @@ class NotationView extends ConsumerStatefulWidget {
     super.key,
     required this.songId,
     this.mode = NotationMode.notes,
+    this.request,
     this.transpose = 0,
+    this.steps,
     this.onTranspose,
     this.onSaveKey,
   });
@@ -64,8 +66,14 @@ class NotationView extends ConsumerStatefulWidget {
   final String songId;
   final NotationMode mode;
 
+  /// The version to show; null = as in the library.
+  final SongRequest? request;
+
   /// The person's own moving, on top of version and setlist.
   final int transpose;
+
+  /// How far the version itself is moved, when that is what changes here.
+  final int? steps;
   final ValueChanged<int>? onTranspose;
 
   /// Keeps the key as a version; true = done.
@@ -76,6 +84,8 @@ class NotationView extends ConsumerStatefulWidget {
 }
 
 class _NotationViewState extends ConsumerState<NotationView> {
+  SongRequest get _request => widget.request ?? songRequest(widget.songId);
+
   String? _selectedId;
   MusicEvent? _selectedEvent;
   double _tempoFactor = 1.0;
@@ -131,7 +141,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
       {int? from, bool countIn = true}) async {
     final l10n = context.l10n;
     final bpm =
-        ref.read(songProvider(widget.songId)).value?.bpm?.toDouble() ?? 100.0;
+        ref.read(songVersionViewProvider(_request)).value?.song.bpm?.toDouble() ?? 100.0;
     final last = _maxMeasure(score, visible);
     final schedule = buildPlaybackSchedule(
       score,
@@ -224,7 +234,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
   /// What is shown, on paper: notes as they are engraved, or the sheet.
   Future<void> _printView(
       SongScore score, ShownScore shown, Set<ScoreLayer> layers) async {
-    final song = ref.read(songProvider(widget.songId)).value;
+    final song = ref.read(songVersionViewProvider(_request)).value?.song;
     if (song == null) return;
     if (layers.contains(ScoreLayer.notes) || layers.contains(ScoreLayer.tab)) {
       setState(() => _print = (
@@ -252,12 +262,12 @@ class _NotationViewState extends ConsumerState<NotationView> {
   }
 
   Future<void> _printed(List<Uint8List> pages) async {
-    final song = ref.read(songProvider(widget.songId)).value;
+    final song = ref.read(songVersionViewProvider(_request)).value?.song;
     if (song == null || pages.isEmpty) {
       _snack(context.l10n.viewPrintFailed);
       return;
     }
-    final capo = ref.read(songViewProvider(widget.songId)).value?.capo ?? 0;
+    final capo = ref.read(songCapoProvider(_request)).fret;
     await shareNotesPdf(song, pages,
         note: capo == 0 || widget.mode == NotationMode.notes
             ? ''
@@ -280,10 +290,10 @@ class _NotationViewState extends ConsumerState<NotationView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final combined = widget.mode == NotationMode.combined;
-    final request = songRequest(widget.songId);
+    final request = _request;
     final scoreAsync = combined
         ? ref.watch(combinedScoreProvider(request))
-        : ref.watch(songScoreProvider(widget.songId));
+        : ref.watch(songRequestScoreProvider(request));
     ref.watch(songViewProvider(widget.songId));
 
     return scoreAsync.when(
@@ -301,12 +311,17 @@ class _NotationViewState extends ConsumerState<NotationView> {
           );
         }
         final score = _moved(original);
-        final shown = ShownScore.watch(ref, widget.songId, score);
+        final steps = widget.steps ?? widget.transpose;
+        final key = keyOfScore(original);
+        final version = request.version == null || request.version!.isEmpty
+            ? ''
+            : '?version=${request.version}';
+        final shown = ShownScore.watch(ref, request, score);
         final layers = combined
             ? shown.layers
             : const {ScoreLayer.notes, ScoreLayer.text};
         final visible = shown.parts;
-        final mine = ref.watch(myPartProvider(widget.songId));
+        final mine = ref.watch(myPartProvider(request));
         final controller = ref.read(songViewProvider(widget.songId).notifier);
         final player = ref.watch(songPlayerProvider);
 
@@ -326,24 +341,26 @@ class _NotationViewState extends ConsumerState<NotationView> {
                   l10n.viewCapoAt(shown.capo),
                 if (shown.pitch != InstrumentPitch.c)
                   pitchName(l10n, shown.pitch),
-                if (widget.transpose != 0)
-                  [?keyOfScore(score), '(${signedSteps(widget.transpose)})']
+                if (steps != 0)
+                  [?keyOfScore(score), '(${signedSteps(steps)})']
                       .join(' '),
               ].where((t) => t.isNotEmpty).join(' · '),
               onView: () => showViewSheet(
                 context,
-                songId: widget.songId,
+                request: request,
                 score: score,
                 layers: combined,
-                songKey: keyOfScore(original),
-                transpose: widget.transpose,
+                songKey: key == null || widget.steps == null
+                    ? key
+                    : transposeKey(key, -steps),
+                transpose: steps,
                 onTranspose: widget.onTranspose,
                 onSaveKey: widget.onSaveKey,
                 onPrint: () => _printView(score, shown, layers),
               ),
               onEdit: () => context.push(combined
-                  ? '/songs/${widget.songId}/score-text'
-                  : '/songs/${widget.songId}/notation-edit'),
+                  ? '/songs/${widget.songId}/score-text$version'
+                  : '/songs/${widget.songId}/notation-edit$version'),
               editTooltip:
                   combined ? l10n.scoreTextEdit : l10n.notationEdit,
               playStatus: player.status,
@@ -353,8 +370,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
               onSettings: () => setState(() => _settings = !_settings),
               onTrack: () {
                 player.stop();
-                showPracticeTrack(context,
-                    songId: widget.songId, score: score);
+                showPracticeTrack(context, request: request, score: score);
               },
             ),
             if (mine != null)
@@ -392,7 +408,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
                 }),
               ),
             SequenceBar(
-              songId: widget.songId,
+              request: request,
               onStep: (s) => _goTo(score, visible, s),
             ),
             const Divider(height: 1),
@@ -460,11 +476,8 @@ class _NotationViewState extends ConsumerState<NotationView> {
     );
     final target = scoreInk(
       widget.songId,
-      ref
-          .watch(songVersionViewProvider(songRequest(widget.songId)))
-          .value
-          ?.version
-          ?.id,
+      inkVersion(
+          ref.watch(songVersionViewProvider(_request)).value?.version),
       visible,
     );
     final look = ref.watch(inkLookProvider(target));

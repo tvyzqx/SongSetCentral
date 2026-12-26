@@ -285,6 +285,8 @@ class SongRepository {
     int? bpm,
     String bodyChordPro = '',
     bool joined = false,
+    bool inSet = false,
+    int? capo,
   }) async {
     final id = newId();
     final now = DateTime.now();
@@ -327,6 +329,8 @@ class SongRepository {
             notes: Value(copyOf?.notes),
             scoreFileKey: Value(fileKey),
             joined: Value(joined),
+            inSet: Value(inSet),
+            capo: Value(capo ?? copyOf?.capo ?? 0),
             createdAt: Value(now),
             updatedAt: Value(now),
             dirty: const Value(true),
@@ -336,26 +340,35 @@ class SongRepository {
   }
 
   /// An own version of [song] that is [steps] semitones above what is shown now
-  /// ([from], or the song itself). What a version wrote down itself is moved,
-  /// what it takes from the song only gets more steps.
+  /// ([from], or the song itself).
   Future<String> createVersionInKey(
     Song song, {
     SongVersion? from,
     required int steps,
     required String name,
+    int? capo,
   }) =>
       _db.transaction(() async {
-        final id =
-            await createVersion(songId: song.id, name: name, copyOf: from);
-        var all = (from?.transpose ?? 0) + steps;
+        final id = await createVersion(
+            songId: song.id, name: name, copyOf: from, capo: capo);
+        await moveVersion(song, id, steps);
+        return id;
+      });
+
+  /// Moves a version of [song] by [steps] semitones. What it wrote down itself
+  /// is moved, what it takes from the song only gets more steps.
+  Future<void> moveVersion(Song song, String versionId, int steps) =>
+      _db.transaction(() async {
+        final v = await getVersion(versionId);
+        if (v == null || steps == 0) return;
+        var all = v.transpose + steps;
         if (all > 11) all -= 12;
         if (all < -11) all += 12;
-        final key = from?.songKey?.trim() ?? '';
-        final text = from?.bodyChordPro ?? '';
-        final notes = from?.scoreDoc ?? '';
+        final key = v.songKey?.trim() ?? '';
+        final text = v.bodyChordPro;
         final newKey = key.isEmpty ? null : transposeKey(key, steps);
         await updateVersion(
-          id,
+          versionId,
           SongVersionsCompanion(
             transpose: Value(all),
             songKey: Value(newKey),
@@ -369,16 +382,12 @@ class SongRepository {
                             ? null
                             : transposeKey(song.songKey!, all)),
                   ))),
-            scoreDoc: notes.isEmpty
-                ? const Value.absent()
-                : Value(encodeSongScore(
-                    transposeScore(decodeSongScore(notes), steps))),
-            // The file has the notes in the old key.
-            scoreFileKey:
-                notes.isEmpty ? const Value.absent() : const Value(null),
           ),
         );
-        return id;
+        if ((v.scoreDoc ?? '').isNotEmpty) {
+          await saveVersionScore(versionId,
+              transposeScore(decodeSongScore(v.scoreDoc!), steps));
+        }
       });
 
   /// Applies a partial update to a version. Never touches the song.

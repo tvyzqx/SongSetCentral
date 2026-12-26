@@ -198,7 +198,8 @@ void main() {
       expect(() => service.open(Uint8List.fromList(utf8.encode(bad))),
           throwsFormatException);
     }
-    final newer = json.replaceFirst('"schemaVersion": 8', '"schemaVersion": 99');
+    final newer = json.replaceFirst(
+        '"schemaVersion": ${db.schemaVersion}', '"schemaVersion": 99');
     expect(service.isCompatible(service.open(Uint8List.fromList(utf8.encode(newer)))), isFalse);
   });
 

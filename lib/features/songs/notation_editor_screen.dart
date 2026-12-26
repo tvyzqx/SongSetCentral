@@ -18,9 +18,12 @@ import 'package:songsetcentral/l10n/l10n.dart';
 /// [SongScore] and Verovio re-renders; tapping a note selects it (via the SVG
 /// element id ↔ model address contract). Edits only the first part.
 class NotationEditorScreen extends ConsumerStatefulWidget {
-  const NotationEditorScreen({super.key, required this.songId});
+  const NotationEditorScreen({super.key, required this.songId, this.version});
 
   final String songId;
+
+  /// The version to change; null = the one in use.
+  final String? version;
 
   @override
   ConsumerState<NotationEditorScreen> createState() =>
@@ -28,6 +31,9 @@ class NotationEditorScreen extends ConsumerStatefulWidget {
 }
 
 class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
+  SongRequest get _request =>
+      songRequest(widget.songId, version: widget.version);
+
   SongScore? _score;
   SongVersionView? _view;
   bool _hasOriginal = false;
@@ -51,8 +57,8 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
   Future<void> _load() async {
     // The notes as they are shown: those of the version in use, in its key.
     // The providers are kept alive by the watch in [build].
-    final song = await firstValue(ref, songVersionViewProvider(songRequest(widget.songId)));
-    final score = await firstValue(ref, songScoreProvider(widget.songId));
+    final song = await firstValue(ref, songVersionViewProvider(_request));
+    final score = await firstValue(ref, songRequestScoreProvider(_request));
     final original =
         await ref.read(songRepositoryProvider).originalScore(widget.songId);
     if (!mounted) return;

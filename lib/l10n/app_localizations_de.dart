@@ -2709,19 +2709,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get setlistPersonal => 'Nur für mich';
 
   @override
-  String get setlistVersion => 'Fassung';
-
-  @override
-  String get setlistVersionDefault => 'Standard der Gruppe';
-
-  @override
-  String get setlistKeyToday => 'Heute in anderer Tonart';
-
-  @override
-  String get setlistKeyAsVersion => 'wie die Fassung';
-
-  @override
-  String get setlistItemEdit => 'Fassung und Tonart';
+  String get setlistItemEdit => 'Ansehen und bearbeiten';
 
   @override
   String get setlistNotShared => 'Nicht für dich freigegeben';
@@ -5358,4 +5346,50 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String songShowsSet(String name) {
+    return 'Fassung der Setliste „$name“';
+  }
+
+  @override
+  String get setVersionEdit => 'Fassung bearbeiten';
+
+  @override
+  String get setVersionFrom => 'Von anderer Fassung neu beginnen';
+
+  @override
+  String get setVersionFromHint =>
+      'Ersetzt, was du in dieser Setliste an dem Song geändert hast.';
+
+  @override
+  String get setSongInLibrary => 'In der Bibliothek öffnen';
+
+  @override
+  String get setlistRunFrom => 'Ab hier abspielen';
+
+  @override
+  String get versionsInSets => 'In Setlisten';
+
+  @override
+  String get versionCapo => 'Kapo als Vorgabe';
+
+  @override
+  String get versionCapoHint =>
+      'Damit beginnen alle. Wer anders spielt, stellt es im Song für sich um.';
+
+  @override
+  String capoOnlyMe(String usual) {
+    return 'Nur für dich. In der Fassung: $usual.';
+  }
+
+  @override
+  String get capoForAll => 'Für alle übernehmen';
+
+  @override
+  String get capoAsVersion => 'Wie in der Fassung';
+
+  @override
+  String get helpViews5 =>
+      'In einer Setliste hat jeder Song seine eigene Fassung. Tippe dort auf den Song: Tonart, Kapo, Text und Ablauf gelten dann nur für diese Setliste. Unter „Fassungen“ siehst du, in welchen Setlisten ein Song steht.';
 }

@@ -14,6 +14,8 @@ import 'package:songsetcentral/features/songs/data/song_letters.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 import 'package:songsetcentral/features/songs/data/song_search.dart';
 import 'package:songsetcentral/features/songs/data/song_version_view.dart';
+import 'package:songsetcentral/features/songs/data/song_view.dart';
+import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
 
 final songRepositoryProvider = Provider<SongRepository>((ref) {
   return SongRepository(
@@ -341,6 +343,50 @@ final mergeShiftProvider = StreamProvider.family<int, String>((ref, id) {
 
 SongRequest songRequest(String id, {String? version, String? keyOverride}) =>
     (songId: id, version: version, keyOverride: keyOverride);
+
+/// Where the capo is for the person: [usual] is what the version says, [own]
+/// whether they chose something else.
+typedef SongCapo = ({int fret, int usual, bool own, SongVersion? version});
+
+final songCapoProvider = Provider.family<SongCapo, SongRequest>((ref, r) {
+  final view = ref.watch(songViewProvider(r.songId)).value ?? const SongView();
+  final version =
+      ref.watch(songVersionViewProvider(r).select((v) => v.value?.version));
+  if (version == null) {
+    return (fret: view.capo, usual: 0, own: false, version: null);
+  }
+  final own = view.capos[version.id];
+  return (
+    fret: own ?? version.capo,
+    usual: version.capo,
+    own: own != null && own != version.capo,
+    version: version,
+  );
+});
+
+/// Moves the person's capo. In a version of their own that is what it says.
+Future<void> setSongCapo(WidgetRef ref, SongRequest r, int fret) async {
+  final version = ref.read(songCapoProvider(r)).version;
+  if (version != null && version.workspaceId == null) {
+    return keepSongCapo(ref, r, fret);
+  }
+  await ref.read(songViewProvider(r.songId).notifier).setCapo(
+        fret == version?.capo ? null : fret,
+        version: version?.id,
+      );
+}
+
+/// Makes [fret] what the version says, for everyone who sees it.
+Future<void> keepSongCapo(WidgetRef ref, SongRequest r, int fret) async {
+  final version = ref.read(songCapoProvider(r)).version;
+  if (version == null) return;
+  await ref
+      .read(songRepositoryProvider)
+      .updateVersion(version.id, SongVersionsCompanion(capo: Value(fret)));
+  await ref
+      .read(songViewProvider(r.songId).notifier)
+      .setCapo(null, version: version.id);
+}
 
 /// The song as it is played: with the version in use applied.
 final songProvider = Provider.family<AsyncValue<Song?>, String>((ref, id) {

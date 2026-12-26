@@ -68,7 +68,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? openConnection());
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -111,6 +111,11 @@ class AppDatabase extends _$AppDatabase {
           if (from <= 5) await m.createTable(inkLayers);
           if (from <= 6) await _upgradeTo7(m, inkNew: from <= 5);
           if (from <= 7) await _upgradeTo8(m, from);
+          if (from <= 8) {
+            // v9: versions made for a set, and the capo of a version.
+            await m.addColumn(songVersions, songVersions.inSet);
+            await m.addColumn(songVersions, songVersions.capo);
+          }
         },
       );
 

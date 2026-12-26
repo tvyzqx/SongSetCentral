@@ -13,6 +13,7 @@ import 'package:songsetcentral/features/songs/data/my_voice.dart';
 import 'package:songsetcentral/features/songs/data/reading_profile.dart';
 import 'package:songsetcentral/features/songs/data/song_view.dart';
 import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
+import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/key_capo.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -63,11 +64,12 @@ class ShownScore {
   bool get drawn =>
       layers.contains(ScoreLayer.notes) || layers.contains(ScoreLayer.tab);
 
-  static ShownScore watch(WidgetRef ref, String songId, SongScore score) {
+  static ShownScore watch(WidgetRef ref, SongRequest request, SongScore score) {
+    final songId = request.songId;
     final view =
         ref.watch(songViewProvider(songId)).value ?? const SongView();
     final reading = ref.watch(songReadingProvider(songId));
-    final mine = ref.watch(myPartProvider(songId));
+    final mine = ref.watch(myPartProvider(request));
     final all = [for (final p in score.parts) p.id];
     final parts = view.visiblePartIds == null && (mine?.match.isClear ?? false)
         ? {
@@ -81,7 +83,7 @@ class ShownScore {
     return ShownScore(
       layers: view.layers ?? reading?.layers ?? ReadingView.singGuitar.layers,
       parts: parts,
-      capo: view.capo,
+      capo: ref.watch(songCapoProvider(request)).fret,
       ownLayers: view.layers != null,
       ownParts: view.visiblePartIds != null,
       view: view,
@@ -93,7 +95,7 @@ class ShownScore {
 /// Opens the choice of what is shown.
 Future<void> showViewSheet(
   BuildContext context, {
-  required String songId,
+  required SongRequest request,
   required SongScore score,
   bool layers = true,
   String? songKey,
@@ -112,7 +114,7 @@ Future<void> showViewSheet(
         maxHeight: MediaQuery.sizeOf(context).height * 0.8,
       ),
       builder: (context) => ViewSheet(
-        songId: songId,
+        request: request,
         score: score,
         layers: layers,
         songKey: songKey,
@@ -127,7 +129,7 @@ Future<void> showViewSheet(
 class ViewSheet extends ConsumerStatefulWidget {
   const ViewSheet({
     super.key,
-    required this.songId,
+    required this.request,
     required this.score,
     this.layers = true,
     this.songKey,
@@ -137,7 +139,8 @@ class ViewSheet extends ConsumerStatefulWidget {
     this.onPrint,
   });
 
-  final String songId;
+  final SongRequest request;
+  String get songId => request.songId;
   final SongScore score;
 
   /// Whether layers can be chosen (not in the plain notes).
@@ -196,7 +199,7 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final score = widget.score;
-    final shown = ShownScore.watch(ref, widget.songId, score);
+    final shown = ShownScore.watch(ref, widget.request, score);
     final notifier = ref.read(songViewProvider(widget.songId).notifier);
     final current = ReadingView.of(shown.layers);
     final key = widget.songKey ?? keyOfScore(score);
@@ -337,11 +340,7 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
             ],
             if (widget.layers && shown.layers.contains(ScoreLayer.chords)) ...[
               const SizedBox(height: AppTokens.space12),
-              CapoChoice(
-                capo: shown.capo,
-                sounding: sounding,
-                onCapo: notifier.setCapo,
-              ),
+              SongCapoChoice(request: widget.request, sounding: sounding),
             ],
             if (widget.onPrint != null)
               Padding(

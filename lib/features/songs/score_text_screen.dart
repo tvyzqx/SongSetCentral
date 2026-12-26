@@ -61,15 +61,21 @@ typedef _Step = ({SongScore score, List<MergeMark> marks});
 /// the places the joining was not sure about, one after the other. Nothing is
 /// stored before "Save", and every step can be undone.
 class ScoreTextScreen extends ConsumerStatefulWidget {
-  const ScoreTextScreen({super.key, required this.songId});
+  const ScoreTextScreen({super.key, required this.songId, this.version});
 
   final String songId;
+
+  /// The version to change; null = the one in use.
+  final String? version;
 
   @override
   ConsumerState<ScoreTextScreen> createState() => _ScoreTextScreenState();
 }
 
 class _ScoreTextScreenState extends ConsumerState<ScoreTextScreen> {
+  SongRequest get _request =>
+      songRequest(widget.songId, version: widget.version);
+
   final List<_Step> _steps = [];
   int _at = 0;
   int _saved = 0;
@@ -114,7 +120,7 @@ class _ScoreTextScreenState extends ConsumerState<ScoreTextScreen> {
 
   Future<void> _load() async {
     final view = await firstValue(
-        ref, songVersionViewProvider(songRequest(widget.songId)));
+        ref, songVersionViewProvider(_request));
     final repo = ref.read(songRepositoryProvider);
     final joiner = ref.read(songJoinerProvider);
     final merge = await joiner.mergeOf(widget.songId);
@@ -131,7 +137,7 @@ class _ScoreTextScreenState extends ConsumerState<ScoreTextScreen> {
       }
     }
     if (score == null) {
-      score = await firstValue(ref, songScoreProvider(widget.songId));
+      score = await firstValue(ref, songRequestScoreProvider(_request));
       _joined = false;
     }
     final original = await repo.originalScore(widget.songId);

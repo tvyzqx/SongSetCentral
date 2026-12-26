@@ -11,6 +11,7 @@ import 'package:songsetcentral/features/practice/data/practice_list.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/setlists/setlists_screen.dart';
 import 'package:songsetcentral/features/songs/data/song_join.dart';
+import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/song_versions_tab.dart';
@@ -21,8 +22,11 @@ import 'package:songsetcentral/l10n/l10n.dart';
 
 /// Opens the editor for what is shown: the version in use, else the song,
 /// else — it belongs to the group — a version of one's own.
-void editSong(BuildContext context, WidgetRef ref, String songId) {
-  final view = ref.read(songVersionViewProvider(songRequest(songId))).value;
+void editSong(BuildContext context, WidgetRef ref, String songId,
+    {SongRequest? request}) {
+  final view = ref
+      .read(songVersionViewProvider(request ?? songRequest(songId)))
+      .value;
   if (view == null) return;
   if (view.version case final version?) {
     context.push('/songs/$songId/version/${version.id}');
@@ -122,11 +126,54 @@ List<Setlist> setlistsForSong(WidgetRef ref, Song song) {
   ];
 }
 
+/// Adds a song to a set, with the version and the capo it is played with now.
+Future<void> addSongToSet(WidgetRef ref, String setId, String songId) async {
+  final view = await ref.read(songViewProvider(songId).future);
+  await ref
+      .read(setlistRepositoryProvider)
+      .addSong(setId, songId, capo: view.capo);
+}
+
+/// Lets the version of a set begin again as the original or as another
+/// version of the song.
+Future<void> startSetVersionFrom(BuildContext context, WidgetRef ref,
+    String songId, String itemId) async {
+  final l10n = context.l10n;
+  final repo = ref.read(setlistRepositoryProvider);
+  final versions = [
+    for (final v in await ref.read(songRepositoryProvider).getVersions(songId))
+      if (!v.inSet) v,
+  ];
+  if (!context.mounted) return;
+  final chosen = await showDialog<(SongVersion?,)>(
+    context: context,
+    builder: (context) => SimpleDialog(
+      title: Text(l10n.setVersionFrom),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+          child: Text(l10n.setVersionFromHint),
+        ),
+        SimpleDialogOption(
+          onPressed: () => Navigator.pop(context, (null,)),
+          child: Text(l10n.versionOriginal),
+        ),
+        for (final v in versions)
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, (v,)),
+            child: Text(v.name),
+          ),
+      ],
+    ),
+  );
+  if (chosen == null) return;
+  await repo.ownVersion(itemId, from: chosen.$1, fresh: true);
+}
+
 Future<void> addToSetlist(
     BuildContext context, WidgetRef ref, Song song) async {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
-  final repo = ref.read(setlistRepositoryProvider);
   // Both are streams nobody may be listening to yet.
   await ref.read(setlistsStreamProvider.future);
   await ref.read(songGroupsProvider(song).future);
@@ -150,7 +197,7 @@ Future<void> addToSetlist(
     ),
   );
   if (set == null) return;
-  await repo.addSong(set.id, song.id);
+  await addSongToSet(ref, set.id, song.id);
   messenger
       .showSnackBar(SnackBar(content: Text(l10n.songAddedToSet(set.name))));
 }

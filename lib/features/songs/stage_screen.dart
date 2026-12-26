@@ -584,11 +584,10 @@ class _StageScreenState extends ConsumerState<StageScreen>
               }
               _songBpm = song.bpm; // cache for the auto-scroll ticker
               final score = _scoreHere();
-              _capo =
-                  ref.watch(songViewProvider(widget.songId)).value?.capo ?? 0;
+              _capo = ref.watch(songCapoProvider(_request)).fret;
               final shown = score == null
                   ? null
-                  : ShownScore.watch(ref, widget.songId, score);
+                  : ShownScore.watch(ref, _request, score);
               final pdfs = pdfsOf(
                   ref.watch(songAttachmentsProvider(widget.songId)).value ??
                       const []);
@@ -859,7 +858,8 @@ class _StageScreenState extends ConsumerState<StageScreen>
         : {...shown.layers, ScoreLayer.notes};
     final target = scoreInk(
       widget.songId,
-      ref.watch(songVersionViewProvider(_request)).value?.version?.id,
+      inkVersion(
+          ref.watch(songVersionViewProvider(_request)).value?.version),
       shown.parts,
     );
     final look = ref.watch(inkLookProvider(target));
@@ -915,12 +915,9 @@ class _StageScreenState extends ConsumerState<StageScreen>
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(
                     AppTokens.space16, 0, AppTokens.space16, AppTokens.space16),
-                child: CapoChoice(
-                  capo: ref.watch(songViewProvider(widget.songId)).value?.capo ??
-                      0,
+                child: SongCapoChoice(
+                  request: _request,
                   sounding: song == null ? null : _sounding(song),
-                  onCapo:
-                      ref.read(songViewProvider(widget.songId).notifier).setCapo,
                 ),
               ),
             );
@@ -1150,7 +1147,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
                 icon: const Icon(LucideIcons.layers,
                     color: AppColorsStage.textStrong),
                 onPressed: () => showViewSheet(context,
-                    songId: widget.songId, score: score),
+                    request: _request, score: score),
               ),
             if (score == null && content == StageContent.sheet)
               IconButton(

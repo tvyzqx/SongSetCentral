@@ -94,7 +94,6 @@ class SelectionBar extends ConsumerWidget {
       BuildContext context, WidgetRef ref, List<String> ids) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
-    final repo = ref.read(setlistRepositoryProvider);
     final songs = await _songs(ref, ids);
     await ref.read(setlistsStreamProvider.future);
     // Sets that may hold all of them.
@@ -128,7 +127,7 @@ class SelectionBar extends ConsumerWidget {
     );
     if (set == null) return;
     for (final id in ids) {
-      await repo.addSong(set.id, id);
+      await addSongToSet(ref, set.id, id);
     }
     ref.read(songSelectionProvider.notifier).state = null;
     messenger.showSnackBar(

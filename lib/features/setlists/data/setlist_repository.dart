@@ -3,16 +3,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/utils/ids.dart';
+import 'package:songsetcentral/core/music/arrangement.dart'
+    show shortestTransposition;
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/songs/data/song_repository.dart';
+import 'package:songsetcentral/features/songs/data/song_version_view.dart';
+import 'package:songsetcentral/features/songs/data/songs_providers.dart'
+    show songRepositoryProvider;
+import 'package:songsetcentral/features/songs/data/version_rights.dart';
 
 /// Offline-first access to setlists and their ordered items. Surfaces the
 /// Smart-Setlist analysis engine (`core/music/setlist_analysis.dart`) via the
 /// builder UI. Multi-user workspaces arrive in Phase 6/8; until then everything
 /// lives in the [localWorkspace] bucket.
 class SetlistRepository {
-  SetlistRepository(this._db);
+  SetlistRepository(this._db, {SongRepository? songs})
+      : _songs = songs ?? SongRepository(_db);
 
   final AppDatabase _db;
+  final SongRepository _songs;
 
   /// Local-only workspace bucket used until multi-user workspaces exist.
   static const localWorkspace = 'local';
@@ -33,6 +42,10 @@ class SetlistRepository {
     return (_db.select(_db.setlists)..where((t) => t.id.equals(id)))
         .watchSingleOrNull();
   }
+
+  Future<Setlist?> _setlist(String id) =>
+      (_db.select(_db.setlists)..where((t) => t.id.equals(id)))
+          .getSingleOrNull();
 
   Future<String> createSetlist({
     required String name,
@@ -75,11 +88,19 @@ class SetlistRepository {
           eventId: eventId,
         );
         for (final i in await items(id)) {
+          final entry = newId();
           await _db.into(_db.setlistItems).insert(i.toCompanion(false).copyWith(
-                id: Value(newId()),
+                id: Value(entry),
                 setlistId: Value(copy),
                 dirty: const Value(true),
               ));
+          // What is changed in the copy must not change the first one.
+          if (await _setVersion(i.versionId) case final v?) {
+            if (await ownVersion(entry, from: v, fresh: true) == null) {
+              await updateItem(
+                  entry, const SetlistItemsCompanion(versionId: Value(null)));
+            }
+          }
         }
         return copy;
       });
@@ -107,7 +128,16 @@ class SetlistRepository {
     );
   }
 
-  Future<void> renameSetlist(String id, String name) async {
+  Future<void> renameSetlist(String id, String name) => _db.transaction(() async {
+    // The versions of its songs are called like the set.
+    final before = await _setlist(id);
+    for (final i in await items(id)) {
+      final v = await _setVersion(i.versionId);
+      if (v != null && v.name == before?.name) {
+        await _songs.updateVersion(
+            v.id, SongVersionsCompanion(name: Value(name)));
+      }
+    }
     await (_db.update(_db.setlists)..where((t) => t.id.equals(id))).write(
       SetlistsCompanion(
         name: Value(name),
@@ -115,7 +145,7 @@ class SetlistRepository {
         updatedAt: Value(DateTime.now()),
       ),
     );
-  }
+  });
 
   /// Keeps the set on top of the lists, for the person on this device only:
   /// nothing to send, and the set itself does not count as changed.
@@ -130,6 +160,8 @@ class SetlistRepository {
   Future<void> deleteSetlist(String id) async {
     await _db.transaction(() async {
       final now = DateTime.now();
+      final set = await _setlist(id);
+      final entries = await items(id);
       await (_db.update(_db.setlists)..where((t) => t.id.equals(id))).write(
         SetlistsCompanion(
           deleted: const Value(true),
@@ -146,6 +178,12 @@ class SetlistRepository {
           updatedAt: Value(now),
         ),
       );
+      // A group's set can come back from the trash, with its versions.
+      if (set?.serverId == null) {
+        for (final i in entries) {
+          await _dropUnused(i.versionId);
+        }
+      }
     });
   }
 
@@ -181,9 +219,87 @@ class SetlistRepository {
     if (item != null) await _changed(item.setlistId);
   }
 
-  /// Appends a song to the end of the setlist. Song metadata (key, duration)
-  /// stays referenced by [songId]; per-setlist overrides can be set later.
-  Future<String> addSong(String setlistId, String songId) async {
+  /// The version [id] when it was made for a set.
+  Future<SongVersion?> _setVersion(String? id) async {
+    if (id == null || id.isEmpty) return null;
+    final v = await _songs.getVersion(id);
+    return v != null && v.inSet && !v.deleted ? v : null;
+  }
+
+  /// Deletes the version [id] of a set when no entry names it any more.
+  Future<void> _dropUnused(String? id) async {
+    if (await _setVersion(id) == null) return;
+    final left = await (_db.select(_db.setlistItems)
+          ..where((t) => t.versionId.equals(id!) & t.deleted.equals(false))
+          ..limit(1))
+        .get();
+    if (left.isEmpty) await _songs.deleteVersion(id!);
+  }
+
+  /// The version of its own that the entry [itemId] has; made when it has none.
+  /// It begins as the song is played in that set now, or, with [fresh], as
+  /// [from] (null = the original). [capo] counts when nothing else says one.
+  /// Null when the group of the set cannot have a version of the song.
+  Future<String?> ownVersion(
+    String itemId, {
+    SongVersion? from,
+    bool fresh = false,
+    int? capo,
+  }) =>
+      _db.transaction(() async {
+        final item = await (_db.select(_db.setlistItems)
+              ..where((t) => t.id.equals(itemId)))
+            .getSingle();
+        final set = await _setlist(item.setlistId);
+        final song =
+            item.songId == null ? null : await _songs.getSong(item.songId!);
+        if (set == null || song == null) return null;
+        final home = set.serverId == null ? null : set.workspaceId;
+        if (home != null && song.serverId != set.serverId) return null;
+        final old = await _setVersion(item.versionId);
+        if (!fresh && old != null && old.workspaceId == home) return old.id;
+        var base = from;
+        if (!fresh && item.versionId != originalVersionId) {
+          final all = [
+            for (final v in await _songs.getVersions(song.id))
+              if (!v.inSet && (home == null || v.workspaceId == home)) v,
+          ];
+          base = old ??
+              chooseVersion(song, all,
+                  requested: item.versionId, currentGroup: home);
+        }
+        final id = await _songs.createVersion(
+          songId: song.id,
+          name: set.name,
+          workspaceId: home,
+          editPolicy: home == null ? null : policyLeaders,
+          copyOf: base,
+          inSet: true,
+          capo: base == null ? capo : null,
+        );
+        // "Today in another key" of earlier entries becomes the version's key.
+        final wanted = fresh ? '' : item.keyOverride ?? '';
+        if (wanted.isNotEmpty) {
+          final key =
+              viewSong(song, await _songs.getVersion(id)).song.songKey ?? '';
+          if (key.isNotEmpty) {
+            await _songs.moveVersion(
+                song, id, shortestTransposition(key, wanted));
+          }
+        }
+        await updateItem(
+          itemId,
+          SetlistItemsCompanion(
+              versionId: Value(id), keyOverride: const Value(null)),
+        );
+        if (old != null) await _dropUnused(old.id);
+        return id;
+      });
+
+  /// Appends a song to the end of the setlist, with a version of its own that
+  /// begins as the song is played now.
+  Future<String> addSong(String setlistId, String songId, {int? capo}) =>
+      _db.transaction(() async {
     final id = newId();
     final now = DateTime.now();
     final nextPos = await _nextPosition(setlistId);
@@ -203,8 +319,9 @@ class SetlistRepository {
           ),
         );
     await _changed(setlistId);
+    if (song != null) await ownVersion(id, capo: capo);
     return id;
-  }
+  });
 
   /// Adds a break or an announcement at the end, or below [after].
   Future<String> addBreak(
@@ -257,6 +374,9 @@ class SetlistRepository {
   }
 
   Future<void> removeItem(String itemId) async {
+    final item = await (_db.select(_db.setlistItems)
+          ..where((t) => t.id.equals(itemId)))
+        .getSingleOrNull();
     await (_db.update(_db.setlistItems)..where((t) => t.id.equals(itemId)))
         .write(
       SetlistItemsCompanion(
@@ -266,6 +386,7 @@ class SetlistRepository {
       ),
     );
     await _changedByItem(itemId);
+    await _dropUnused(item?.versionId);
   }
 
   /// Persists a new ordering. [orderedIds] is the full item list in the new
@@ -309,7 +430,8 @@ bool isSetlistBreak(SetlistItem i) =>
     (i.label != null || i.kind != null);
 
 final setlistRepositoryProvider = Provider<SetlistRepository>(
-  (ref) => SetlistRepository(ref.watch(appDatabaseProvider)),
+  (ref) => SetlistRepository(ref.watch(appDatabaseProvider),
+      songs: ref.watch(songRepositoryProvider)),
 );
 
 final setlistsStreamProvider = StreamProvider<List<Setlist>>(
@@ -331,6 +453,31 @@ final setlistProvider =
 final setlistItemsProvider =
     StreamProvider.family<List<SetlistItem>, String>((ref, setlistId) {
   return ref.watch(setlistRepositoryProvider).watchItems(setlistId);
+});
+
+/// Where a song is played with a version of its own: the entries of sets that
+/// name one, by the version's id. A version of a set that is not in here
+/// belongs to a set that is gone.
+typedef SetUse = ({Setlist set, SetlistItem item});
+
+final setsOfVersionsProvider =
+    StreamProvider.family<Map<String, SetUse>, String>((ref, songId) {
+  final db = ref.watch(appDatabaseProvider);
+  final query = db.select(db.setlistItems).join([
+    innerJoin(
+        db.setlists, db.setlists.id.equalsExp(db.setlistItems.setlistId)),
+  ])
+    ..where(db.setlistItems.songId.equals(songId) &
+        db.setlistItems.versionId.isNotNull() &
+        db.setlistItems.deleted.equals(false) &
+        db.setlists.deleted.equals(false));
+  return query.watch().map((rows) => {
+        for (final r in rows)
+          r.readTable(db.setlistItems).versionId!: (
+            set: r.readTable(db.setlists),
+            item: r.readTable(db.setlistItems),
+          ),
+      });
 });
 
 final setlistsForEventProvider =

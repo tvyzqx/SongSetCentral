@@ -40,6 +40,8 @@ Future<List<TrashEntry>> readTrash(
         sort: '-deleted_at',
       );
       for (final r in list) {
+        // They come and go with their set.
+        if (r['in_set'] == true) continue;
         final name = text(r[field]);
         out.add(TrashEntry(collection, r, name));
       }

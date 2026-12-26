@@ -62,12 +62,13 @@ class MyPart {
   final VoiceMatch match;
 }
 
-/// The person's part in the notes of [songId]: by what they set for the group
+/// The person's part in the notes of a song: by what they set for the group
 /// the song is opened in. The preferred kind first; the other one when that
 /// finds nothing (a singer who also plays the clarinet, in an instrumental
 /// piece). Null when nothing is set or there are no notes.
-final myPartProvider = Provider.family<MyPart?, String>((ref, songId) {
-  final score = ref.watch(songScoreProvider(songId)).value;
+final myPartProvider = Provider.family<MyPart?, SongRequest>((ref, r) {
+  final songId = r.songId;
+  final score = ref.watch(songRequestScoreProvider(r)).value;
   if (score == null || score.parts.isEmpty) return null;
   final group = ref.watch(songOpenGroupProvider(songId));
   final voices = ref.watch(myVoicesProvider(group)).value ?? const [];

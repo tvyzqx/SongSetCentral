@@ -4,6 +4,7 @@ import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/keys/app_shortcuts.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
@@ -12,6 +13,7 @@ import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/song_importer.dart';
 import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/import_screen.dart';
 import 'package:songsetcentral/features/songs/song_actions.dart';
 import 'package:songsetcentral/features/songs/widgets/collection_bar.dart';
 import 'package:songsetcentral/features/songs/widgets/group_filter_bar.dart';
@@ -122,6 +124,7 @@ class SongsScreen extends ConsumerWidget {
                     onAction: searching
                         ? null
                         : () => context.push('/songs/import'),
+                    below: searching ? null : const ExampleSongsButton(),
                   );
                 }
                 void open(String id) => context.push('/songs/$id');
@@ -233,6 +236,8 @@ class _ViewMenu extends ConsumerWidget {
           SongSort.artistAsc => l10n.songsSortArtist,
           SongSort.recent => l10n.songsSortRecent,
           SongSort.difficulty => l10n.songsSortDifficulty,
+          SongSort.longAgo => l10n.songsSortLongAgo,
+          SongSort.often => l10n.songsSortOften,
         };
     return PopupMenuButton<VoidCallback>(
       tooltip: l10n.songsSort,
@@ -286,6 +291,7 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
   Widget build(BuildContext context) {
     return TextField(
         controller: _controller,
+        focusNode: ref.watch(songSearchFocusProvider),
         onChanged: (v) => ref.read(songSearchProvider.notifier).state = v,
         decoration: InputDecoration(
           hintText: context.l10n.songsSearchHint,

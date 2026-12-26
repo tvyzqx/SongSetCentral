@@ -8629,6 +8629,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 song} other{{count} songs}}'**
   String bookSongs(int count);
+
+  /// No description provided for @backupAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up everything'**
+  String get backupAll;
+
+  /// No description provided for @backupAllHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One file with songs, notes, recordings, sets, dates, marks and settings'**
+  String get backupAllHint;
+
+  /// No description provided for @backupOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore a backup'**
+  String get backupOpen;
+
+  /// No description provided for @backupOpenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'First look at what is in it. Nothing is overwritten without asking.'**
+  String get backupOpenHint;
+
+  /// No description provided for @backupSongsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Export song texts only'**
+  String get backupSongsOnly;
+
+  /// No description provided for @backupSongsOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'As a JSON file, without notes and files'**
+  String get backupSongsOnlyHint;
+
+  /// No description provided for @backupMaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Making the backup …'**
+  String get backupMaking;
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get backupTitle;
+
+  /// No description provided for @backupFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup of {date}'**
+  String backupFrom(String date);
+
+  /// No description provided for @backupReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the backup …'**
+  String get backupReading;
+
+  /// No description provided for @backupInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is no backup of SongSetCentral.'**
+  String get backupInvalid;
+
+  /// No description provided for @backupNewer.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup is from a newer version of the app. Update the app first.'**
+  String get backupNewer;
+
+  /// No description provided for @backupLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{fresh} new, {there} here already'**
+  String backupLine(int fresh, int there);
+
+  /// No description provided for @backupLineFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} files'**
+  String backupLineFiles(int count);
+
+  /// No description provided for @backupAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add what is missing'**
+  String get backupAdd;
+
+  /// No description provided for @backupAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What is on this device already stays exactly as it is.'**
+  String get backupAddHint;
+
+  /// No description provided for @backupNothingNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in the backup is here already.'**
+  String get backupNothingNew;
+
+  /// No description provided for @backupReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace everything'**
+  String get backupReplace;
+
+  /// No description provided for @backupReplaceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletes everything in the app and loads only the backup.'**
+  String get backupReplaceHint;
+
+  /// No description provided for @backupDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing was new.} =1{1 entry added.} other{{count} entries added.}}'**
+  String backupDone(int count);
+
+  /// No description provided for @backupSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to the server again afterwards. The password is not in the backup.'**
+  String get backupSignIn;
+
+  /// No description provided for @backupVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'Versions'**
+  String get backupVersions;
+
+  /// No description provided for @backupFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get backupFiles;
+
+  /// No description provided for @backupMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks'**
+  String get backupMarks;
+
+  /// No description provided for @backupPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice'**
+  String get backupPractice;
+
+  /// No description provided for @backupOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get backupOther;
+
+  /// No description provided for @playedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Played'**
+  String get playedTitle;
+
+  /// No description provided for @playedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{once} =2{twice} other{{count} times}}, last on {date}'**
+  String playedLine(int count, String date);
+
+  /// No description provided for @playedNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in any past set yet'**
+  String get playedNever;
+
+  /// No description provided for @songsSortLongAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'Not played for long'**
+  String get songsSortLongAgo;
+
+  /// No description provided for @songsSortOften.
+  ///
+  /// In en, this message translates to:
+  /// **'Played often'**
+  String get songsSortOften;
+
+  /// No description provided for @pickSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions'**
+  String get pickSuggested;
+
+  /// No description provided for @pickSuggestedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What you play often but not lately. The last evening\'s songs come last.'**
+  String get pickSuggestedHint;
+
+  /// No description provided for @keysOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard shortcuts'**
+  String get keysOverview;
+
+  /// No description provided for @keysOverviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For working at a computer'**
+  String get keysOverviewHint;
+
+  /// No description provided for @keysEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Everywhere'**
+  String get keysEverywhere;
+
+  /// No description provided for @keysSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search songs'**
+  String get keysSearch;
+
+  /// No description provided for @keysClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close a sheet or menu'**
+  String get keysClose;
+
+  /// No description provided for @keysThis.
+  ///
+  /// In en, this message translates to:
+  /// **'This overview'**
+  String get keysThis;
+
+  /// No description provided for @keysOnPage.
+  ///
+  /// In en, this message translates to:
+  /// **'On a page'**
+  String get keysOnPage;
+
+  /// No description provided for @keysSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get keysSave;
+
+  /// No description provided for @keysEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit the song'**
+  String get keysEdit;
+
+  /// No description provided for @keysStage.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage mode'**
+  String get keysStage;
+
+  /// No description provided for @keysPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the notes, stop'**
+  String get keysPlay;
+
+  /// No description provided for @keysStageOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys and pedals on the stage'**
+  String get keysStageOwn;
+
+  /// No description provided for @examplesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add three sample songs'**
+  String get examplesAdd;
+
+  /// No description provided for @examplesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'To try things out: text with chords and notes, all public domain. One tap removes them later.'**
+  String get examplesHint;
+
+  /// No description provided for @examplesRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the sample songs'**
+  String get examplesRemove;
+
+  /// No description provided for @examplesRemoveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Even if you changed them. Those shared with a group stay.'**
+  String get examplesRemoveHint;
 }
 
 class _AppLocalizationsDelegate

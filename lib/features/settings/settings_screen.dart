@@ -19,7 +19,6 @@ import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/theme/theme_settings.dart';
-import 'package:songsetcentral/core/backup/db_backup_codec.dart';
 import 'package:songsetcentral/core/cache/attachment_cache.dart';
 import 'package:songsetcentral/core/profile/profile_settings.dart';
 import 'package:songsetcentral/core/profile/profile_settings_provider.dart';
@@ -32,11 +31,12 @@ import 'package:songsetcentral/core/sync/webdav_config.dart';
 import 'package:songsetcentral/core/sync/webdav_sync_provider.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
-import 'package:songsetcentral/db/db_backup.dart';
+import 'package:songsetcentral/db/full_backup.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/legal_links.dart';
 import 'package:songsetcentral/features/groups/sync_texts.dart';
 import 'package:songsetcentral/features/groups/my_voice_card.dart';
+import 'package:songsetcentral/features/settings/backup_screen.dart';
 import 'package:songsetcentral/features/settings/reminders_card.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
 import 'package:songsetcentral/features/songs/data/library_backup.dart';
@@ -88,6 +88,8 @@ class SettingsScreen extends ConsumerWidget {
               l10n.settingsMusicHint),
           entry(LucideIcons.footprints, l10n.keysTitle, l10n.settingsKeysHint,
               '/home/keys'),
+          entry(LucideIcons.keyboard, l10n.keysOverview,
+              l10n.keysOverviewHint, '/home/shortcuts'),
           section(SettingsSection.reminders, LucideIcons.bell,
               l10n.settingsRemindersHint),
           entry(LucideIcons.cloud, l10n.settingsServers,
@@ -947,156 +949,87 @@ class _ProfileHeaderCard extends ConsumerWidget {
 /// Backup & restore of the song library (Phase 8). Export writes every song to
 /// a JSON file via the share sheet; restore reads a backup file and adds its
 /// songs as new rows (additive — never overwrites existing songs).
-class _BackupCard extends ConsumerWidget {
+class _BackupCard extends ConsumerStatefulWidget {
   const _BackupCard();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_BackupCard> createState() => _BackupCardState();
+}
+
+class _BackupCardState extends ConsumerState<_BackupCard> {
+  bool _busy = false;
+
+  Future<void> _export() async {
+    setState(() => _busy = true);
+    try {
+      final bytes = await ref.read(fullBackupProvider).export();
+      final day = DateTime.now().toIso8601String().substring(0, 10);
+      await shareBytes(
+        bytes,
+        name: 'songsetcentral-$day.zip',
+        mimeType: 'application/zip',
+        subject: 'SongSetCentral',
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _open() async {
+    final file = await pickFile(extensions: const ['zip', 'json']);
+    if (file == null || !mounted) return;
+    // Song texts only, as an early version of the app exported them.
+    if (file.extension == 'json') {
+      final l10n = context.l10n;
+      final messenger = ScaffoldMessenger.of(context);
+      try {
+        final songs = decodeLibraryBackup(utf8.decode(file.bytes)).songs;
+        final n = await ref.read(songRepositoryProvider).restoreSongs(songs);
+        messenger.showSnackBar(
+            SnackBar(content: Text(l10n.settingsBackupRestored(n))));
+        return;
+      } catch (_) {
+        // Something else: the next page says what.
+      }
+    }
+    if (!mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => BackupScreen(file: file)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final songs = ref.watch(songsStreamProvider).value ?? const [];
+    final muted = Theme.of(context)
+        .textTheme
+        .bodySmall
+        ?.copyWith(color: context.palette.muted);
+    Widget entry(IconData icon, String title, String hint, VoidCallback? run) =>
+        ListTile(
+          leading: Icon(icon),
+          title: Text(title),
+          subtitle: Text(hint, style: muted),
+          enabled: run != null,
+          onTap: run,
+        );
     return GlassCard(
       padding: EdgeInsets.zero,
       child: Column(
         children: [
-          ListTile(
-            leading: const Icon(LucideIcons.download),
-            title: Text(l10n.settingsBackupExport),
-            subtitle: Text(
-              l10n.settingsBackupExportHint,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: context.palette.muted),
-            ),
-            enabled: songs.isNotEmpty,
-            onTap: songs.isEmpty ? null : () => shareLibraryBackup(songs),
-          ),
+          entry(LucideIcons.databaseBackup, l10n.backupAll,
+              _busy ? l10n.backupMaking : l10n.backupAllHint,
+              _busy ? null : _export),
+          if (_busy) const LinearProgressIndicator(),
           const Divider(height: 1),
-          ListTile(
-            leading: const Icon(LucideIcons.upload),
-            title: Text(l10n.settingsBackupRestore),
-            subtitle: Text(
-              l10n.settingsBackupRestoreHint,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: context.palette.muted),
-            ),
-            onTap: () => _restore(context, ref),
-          ),
+          entry(LucideIcons.upload, l10n.backupOpen, l10n.backupOpenHint,
+              _open),
           const Divider(height: 1),
-          ListTile(
-            leading: const Icon(LucideIcons.databaseBackup),
-            title: Text(l10n.settingsFullBackup),
-            subtitle: Text(
-              l10n.settingsFullBackupHint,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: context.palette.muted),
-            ),
-            onTap: () => _fullBackup(ref),
-          ),
-          const Divider(height: 1),
-          ListTile(
-            leading: const Icon(LucideIcons.database),
-            title: Text(l10n.settingsFullRestore),
-            subtitle: Text(
-              l10n.settingsFullRestoreHint,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: context.palette.warning),
-            ),
-            onTap: () => _fullRestore(context, ref),
-          ),
+          entry(LucideIcons.download, l10n.backupSongsOnly,
+              l10n.backupSongsOnlyHint,
+              songs.isEmpty ? null : () => shareLibraryBackup(songs)),
         ],
       ),
-    );
-  }
-
-  Future<void> _fullBackup(WidgetRef ref) async {
-    final jsonStr = await ref.read(databaseBackupProvider).exportToJson();
-    await shareText(
-      jsonStr,
-      name: 'songsetcentral-full-backup.json',
-      mimeType: 'application/json',
-      subject: 'SongSetCentral backup',
-    );
-  }
-
-  Future<void> _fullRestore(BuildContext context, WidgetRef ref) async {
-    final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
-    final file = await pickFile(extensions: const ['json']);
-    if (file == null) return;
-
-    final DbBackup backup;
-    try {
-      backup = decodeDbBackup(utf8.decode(file.bytes));
-    } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.settingsBackupInvalid)));
-      return;
-    }
-
-    final service = ref.read(databaseBackupProvider);
-    if (!service.isCompatible(backup)) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.settingsFullRestoreMismatch)),
-      );
-      return;
-    }
-
-    if (!context.mounted) return;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.settingsFullRestoreConfirmTitle),
-        content: Text(l10n.settingsFullRestoreConfirmBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.songCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.settingsFullRestoreConfirm),
-          ),
-        ],
-      ),
-    );
-    if (ok != true) return;
-
-    final restored = await service.restore(backup);
-    messenger.showSnackBar(
-      SnackBar(content: Text(l10n.settingsFullRestored(restored))),
-    );
-  }
-
-  Future<void> _restore(BuildContext context, WidgetRef ref) async {
-    final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
-    final file = await pickFile(extensions: const ['json']);
-    if (file == null) return;
-
-    int restored;
-    try {
-      final text = utf8.decode(file.bytes);
-      final backup = decodeLibraryBackup(text);
-      restored = await ref.read(songRepositoryProvider).restoreSongs(backup.songs);
-    } on FormatException {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.settingsBackupInvalid)),
-      );
-      return;
-    } catch (_) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.settingsBackupInvalid)),
-      );
-      return;
-    }
-    messenger.showSnackBar(
-      SnackBar(content: Text(l10n.settingsBackupRestored(restored))),
     );
   }
 }

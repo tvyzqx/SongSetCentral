@@ -4974,4 +4974,183 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get backupAll => 'Alles sichern';
+
+  @override
+  String get backupAllHint =>
+      'Eine Datei mit Songs, Noten, Aufnahmen, Setlisten, Terminen, Anmerkungen und Einstellungen';
+
+  @override
+  String get backupOpen => 'Sicherung zurückspielen';
+
+  @override
+  String get backupOpenHint =>
+      'Erst ansehen, was darin ist. Nichts wird ungefragt überschrieben.';
+
+  @override
+  String get backupSongsOnly => 'Nur Songtexte exportieren';
+
+  @override
+  String get backupSongsOnlyHint => 'Als JSON-Datei, ohne Noten und Dateien';
+
+  @override
+  String get backupMaking => 'Sicherung wird erstellt …';
+
+  @override
+  String get backupTitle => 'Sicherung';
+
+  @override
+  String backupFrom(String date) {
+    return 'Sicherung vom $date';
+  }
+
+  @override
+  String get backupReading => 'Sicherung wird gelesen …';
+
+  @override
+  String get backupInvalid =>
+      'Diese Datei ist keine Sicherung von SongSetCentral.';
+
+  @override
+  String get backupNewer =>
+      'Diese Sicherung ist aus einer neueren Version der App. Aktualisiere zuerst die App.';
+
+  @override
+  String backupLine(int fresh, int there) {
+    return '$fresh neu, $there schon da';
+  }
+
+  @override
+  String backupLineFiles(int count) {
+    return '$count Dateien';
+  }
+
+  @override
+  String get backupAdd => 'Fehlendes ergänzen';
+
+  @override
+  String get backupAddHint => 'Was schon auf dem Gerät ist, bleibt genau so.';
+
+  @override
+  String get backupNothingNew => 'Alles aus der Sicherung ist schon da.';
+
+  @override
+  String get backupReplace => 'Alles ersetzen';
+
+  @override
+  String get backupReplaceHint =>
+      'Löscht alles in der App und lädt nur die Sicherung.';
+
+  @override
+  String backupDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge ergänzt.',
+      one: '1 Eintrag ergänzt.',
+      zero: 'Nichts war neu.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupSignIn =>
+      'Danach bei der Zentrale neu anmelden. Das Passwort steht nicht in der Sicherung.';
+
+  @override
+  String get backupVersions => 'Fassungen';
+
+  @override
+  String get backupFiles => 'Dateien';
+
+  @override
+  String get backupMarks => 'Anmerkungen';
+
+  @override
+  String get backupPractice => 'Übungen';
+
+  @override
+  String get backupOther => 'Weiteres';
+
+  @override
+  String get playedTitle => 'Gespielt';
+
+  @override
+  String playedLine(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-mal',
+      one: '1-mal',
+    );
+    return '$_temp0, zuletzt am $date';
+  }
+
+  @override
+  String get playedNever => 'Noch in keinem vergangenen Set';
+
+  @override
+  String get songsSortLongAgo => 'Lange nicht gespielt';
+
+  @override
+  String get songsSortOften => 'Oft gespielt';
+
+  @override
+  String get pickSuggested => 'Vorschläge';
+
+  @override
+  String get pickSuggestedHint =>
+      'Was ihr oft, aber länger nicht gespielt habt. Der letzte Abend steht hinten.';
+
+  @override
+  String get keysOverview => 'Tastenkürzel';
+
+  @override
+  String get keysOverviewHint => 'Für die Arbeit am Computer';
+
+  @override
+  String get keysEverywhere => 'Überall';
+
+  @override
+  String get keysSearch => 'Songs suchen';
+
+  @override
+  String get keysClose => 'Blatt oder Menü schließen';
+
+  @override
+  String get keysThis => 'Diese Übersicht';
+
+  @override
+  String get keysOnPage => 'Auf einer Seite';
+
+  @override
+  String get keysSave => 'Speichern';
+
+  @override
+  String get keysEdit => 'Song bearbeiten';
+
+  @override
+  String get keysStage => 'Bühnenmodus';
+
+  @override
+  String get keysPlay => 'Noten abspielen, anhalten';
+
+  @override
+  String get keysStageOwn => 'Tasten und Pedale auf der Bühne';
+
+  @override
+  String get examplesAdd => 'Drei Beispielsongs laden';
+
+  @override
+  String get examplesHint =>
+      'Zum Ausprobieren: Text mit Akkorden und Noten, alles gemeinfrei. Später mit einem Tipp wieder weg.';
+
+  @override
+  String get examplesRemove => 'Beispielsongs löschen';
+
+  @override
+  String get examplesRemoveHint =>
+      'Auch wenn du sie verändert hast. Mit einer Gruppe geteilte bleiben.';
 }

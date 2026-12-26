@@ -10,6 +10,9 @@ import 'package:songsetcentral/core/widgets/info_pill.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/features/practice/data/practice_list.dart';
 import 'package:songsetcentral/features/practice/data/practice_stats.dart';
+import 'package:songsetcentral/features/setlists/data/played.dart';
+import 'package:songsetcentral/features/setlists/setlist_builder_screen.dart'
+    show playedLine;
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/song_actions.dart';
 import 'package:songsetcentral/features/songs/song_detail_screen.dart';
@@ -178,6 +181,13 @@ class SongInfoScreen extends ConsumerWidget {
                         : comments.first.body,
                     chevron: true,
                     onTap: () => open(SongTab.comments),
+                  ),
+                  StudioRow(
+                    icon: LucideIcons.history,
+                    title: l10n.playedTitle,
+                    subtitle: playedLine(
+                            context, ref.watch(playedProvider).value?[songId]) ??
+                        l10n.playedNever,
                   ),
                   SectionTitle(l10n.practiceTitle),
                   StudioRow(

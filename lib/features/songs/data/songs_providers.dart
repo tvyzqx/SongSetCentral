@@ -9,6 +9,7 @@ import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/setlists/data/played.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 import 'package:songsetcentral/features/songs/data/song_search.dart';
 import 'package:songsetcentral/features/songs/data/song_version_view.dart';
@@ -20,7 +21,7 @@ final songRepositoryProvider = Provider<SongRepository>((ref) {
   );
 });
 
-enum SongSort { titleAsc, artistAsc, recent, difficulty }
+enum SongSort { titleAsc, artistAsc, recent, difficulty, longAgo, often }
 
 enum SongLayout { list, grid }
 
@@ -187,6 +188,10 @@ final filteredSongsProvider = Provider<AsyncValue<List<Song>>>((ref) {
       ? null
       : ref.watch(songsOfGroupProvider(group)).value;
 
+  final played = sort == SongSort.longAgo || sort == SongSort.often
+      ? ref.watch(playedProvider).value ?? const <String, Played>{}
+      : const <String, Played>{};
+
   return asyncSongs.whenData((songs) {
     var list = songs;
     if (group == personalSongs) {
@@ -218,7 +223,7 @@ final filteredSongsProvider = Provider<AsyncValue<List<Song>>>((ref) {
           .where((s) => matchesQuery(texts[s.id] ?? songHaystack(s), query))
           .toList();
     }
-    final sorted = [...list];
+    var sorted = [...list];
     switch (sort) {
       case SongSort.titleAsc:
         final keys = {for (final s in sorted) s.id: s.title.toLowerCase()};
@@ -231,6 +236,10 @@ final filteredSongsProvider = Provider<AsyncValue<List<Song>>>((ref) {
             .compareTo(a.updatedAt ?? DateTime(0)));
       case SongSort.difficulty:
         sorted.sort((a, b) => (a.difficulty ?? 0).compareTo(b.difficulty ?? 0));
+      case SongSort.longAgo:
+        sorted = longAgoFirst(sorted, played);
+      case SongSort.often:
+        sorted = oftenFirst(sorted, played);
     }
     return sorted;
   });

@@ -6,6 +6,7 @@ import 'package:intl/intl.dart' show Intl;
 
 import 'package:songsetcentral/core/accessibility/accessibility_settings.dart';
 import 'package:songsetcentral/core/accessibility/accessibility_settings_provider.dart';
+import 'package:songsetcentral/core/keys/app_shortcuts.dart';
 import 'package:songsetcentral/core/locale/locale_settings.dart';
 import 'package:songsetcentral/core/notifications/notification_service.dart';
 import 'package:songsetcentral/core/notifications/reminder_scheduler.dart';
@@ -93,7 +94,12 @@ class SongSetCentralApp extends ConsumerWidget {
         } else if (!profile.onboardingComplete) {
           content = const OnboardingScreen();
         } else {
-          content = AppLockGate(child: child ?? const SizedBox.shrink());
+          content = AppLockGate(
+            child: AppShortcuts(
+              router: router,
+              child: child ?? const SizedBox.shrink(),
+            ),
+          );
         }
         return MediaQuery(
           // The in-app controls work even where the platform has none.

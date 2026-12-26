@@ -93,6 +93,7 @@ List<String> _pages({
       '/songs',
       '/home/help',
       '/home/keys',
+      '/home/shortcuts',
       '/home/settings/reminders',
       '/collaborate/calendar',
       '/collaborate/group/$group/follow',

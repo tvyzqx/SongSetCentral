@@ -16,6 +16,7 @@ import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
+import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/events/data/events_repository.dart';
 import 'package:songsetcentral/features/groups/cast_view.dart';
@@ -24,6 +25,7 @@ import 'package:songsetcentral/features/groups/data/cast.dart';
 import 'package:songsetcentral/features/groups/data/date_groups.dart';
 import 'package:songsetcentral/features/practice/data/practice_stats.dart';
 import 'package:songsetcentral/features/setlists/break_dialog.dart';
+import 'package:songsetcentral/features/setlists/data/played.dart';
 import 'package:songsetcentral/features/setlists/data/run_sheet.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_export.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
@@ -517,6 +519,7 @@ class SetlistBuilderScreen extends ConsumerWidget {
       isScrollControlled: true,
       showDragHandle: true,
       builder: (context) => SongPickerSheet(
+        suggestions: true,
         offered: (ref, songs) => _songsFor(ref, setlist, songs),
       ),
     );
@@ -1066,10 +1069,27 @@ List<Song> _songsFor(WidgetRef ref, Setlist? set, List<Song> songs) {
   ];
 }
 
+/// "4 times, last on 3 May"; null when never.
+String? playedLine(BuildContext context, Played? played) => played == null
+    ? null
+    : context.l10n.playedLine(
+        played.times,
+        DateFormat.yMMMd(Localizations.localeOf(context).toString())
+            .format(played.last));
+
+enum _PickOrder { title, suggested, often }
+
 /// Multi-select song picker presented as a bottom sheet. Returns the chosen
 /// song ids in selection order.
 class SongPickerSheet extends ConsumerStatefulWidget {
-  const SongPickerSheet({super.key, required this.offered});
+  const SongPickerSheet({
+    super.key,
+    required this.offered,
+    this.suggestions = false,
+  });
+
+  /// Offers what was played often but not lately.
+  final bool suggestions;
 
   /// The songs of the library that may be chosen.
   final List<Song> Function(WidgetRef ref, List<Song> songs) offered;
@@ -1081,11 +1101,15 @@ class SongPickerSheet extends ConsumerStatefulWidget {
 class _SongPickerSheetState extends ConsumerState<SongPickerSheet> {
   final _selected = <String>[];
   String _query = '';
+  _PickOrder _order = _PickOrder.title;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final played = widget.suggestions
+        ? ref.watch(playedProvider).value ?? const <String, Played>{}
+        : const <String, Played>{};
     final songsAsync = ref.watch(songsStreamProvider);
 
     return DraggableScrollableSheet(
@@ -1112,12 +1136,47 @@ class _SongPickerSheetState extends ConsumerState<SongPickerSheet> {
                 onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
               ),
             ),
+            if (played.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: AppTokens.space16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    WrappingChoice<_PickOrder>(
+                      segments: [
+                        ButtonSegment(
+                            value: _PickOrder.title,
+                            label: Text(l10n.songsSortTitle)),
+                        ButtonSegment(
+                            value: _PickOrder.suggested,
+                            label: Text(l10n.pickSuggested)),
+                        ButtonSegment(
+                            value: _PickOrder.often,
+                            label: Text(l10n.songsSortOften)),
+                      ],
+                      selected: {_order},
+                      onSelectionChanged: (s) =>
+                          setState(() => _order = s.first),
+                    ),
+                    if (_order == _PickOrder.suggested)
+                      Text(l10n.pickSuggestedHint,
+                          style: theme.textTheme.bodySmall
+                              ?.copyWith(color: context.palette.muted)),
+                  ],
+                ),
+              ),
             Expanded(
               child: songsAsync.when(
                 loading: () => const LoadingState(),
                 error: (_, _) => const ErrorState(),
                 data: (all) {
-                  final songs = widget.offered(ref, all);
+                  final offered = widget.offered(ref, all);
+                  final songs = switch (_order) {
+                    _PickOrder.title => offered,
+                    _PickOrder.suggested => suggested(offered, played),
+                    _PickOrder.often => oftenFirst(offered, played),
+                  };
                   final filtered = _query.isEmpty
                       ? songs
                       : songs
@@ -1150,9 +1209,13 @@ class _SongPickerSheetState extends ConsumerState<SongPickerSheet> {
                           }
                         }),
                         title: Text(song.title),
-                        subtitle: (song.artist ?? '').isEmpty
-                            ? null
-                            : Text(song.artist!),
+                        subtitle: switch ([
+                          if ((song.artist ?? '').isNotEmpty) song.artist!,
+                          ?playedLine(context, played[song.id]),
+                        ]) {
+                          [] => null,
+                          final lines => Text(lines.join('\n')),
+                        },
                         secondary: selectedIndex >= 0
                             ? CircleAvatar(
                                 radius: 12,

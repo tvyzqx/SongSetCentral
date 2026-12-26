@@ -4942,4 +4942,184 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get backupAll => 'Back up everything';
+
+  @override
+  String get backupAllHint =>
+      'One file with songs, notes, recordings, sets, dates, marks and settings';
+
+  @override
+  String get backupOpen => 'Restore a backup';
+
+  @override
+  String get backupOpenHint =>
+      'First look at what is in it. Nothing is overwritten without asking.';
+
+  @override
+  String get backupSongsOnly => 'Export song texts only';
+
+  @override
+  String get backupSongsOnlyHint => 'As a JSON file, without notes and files';
+
+  @override
+  String get backupMaking => 'Making the backup …';
+
+  @override
+  String get backupTitle => 'Backup';
+
+  @override
+  String backupFrom(String date) {
+    return 'Backup of $date';
+  }
+
+  @override
+  String get backupReading => 'Reading the backup …';
+
+  @override
+  String get backupInvalid => 'This file is no backup of SongSetCentral.';
+
+  @override
+  String get backupNewer =>
+      'This backup is from a newer version of the app. Update the app first.';
+
+  @override
+  String backupLine(int fresh, int there) {
+    return '$fresh new, $there here already';
+  }
+
+  @override
+  String backupLineFiles(int count) {
+    return '$count files';
+  }
+
+  @override
+  String get backupAdd => 'Add what is missing';
+
+  @override
+  String get backupAddHint =>
+      'What is on this device already stays exactly as it is.';
+
+  @override
+  String get backupNothingNew => 'Everything in the backup is here already.';
+
+  @override
+  String get backupReplace => 'Replace everything';
+
+  @override
+  String get backupReplaceHint =>
+      'Deletes everything in the app and loads only the backup.';
+
+  @override
+  String backupDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries added.',
+      one: '1 entry added.',
+      zero: 'Nothing was new.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupSignIn =>
+      'Sign in to the server again afterwards. The password is not in the backup.';
+
+  @override
+  String get backupVersions => 'Versions';
+
+  @override
+  String get backupFiles => 'Files';
+
+  @override
+  String get backupMarks => 'Marks';
+
+  @override
+  String get backupPractice => 'Practice';
+
+  @override
+  String get backupOther => 'Other';
+
+  @override
+  String get playedTitle => 'Played';
+
+  @override
+  String playedLine(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      two: 'twice',
+      one: 'once',
+    );
+    return '$_temp0, last on $date';
+  }
+
+  @override
+  String get playedNever => 'Not in any past set yet';
+
+  @override
+  String get songsSortLongAgo => 'Not played for long';
+
+  @override
+  String get songsSortOften => 'Played often';
+
+  @override
+  String get pickSuggested => 'Suggestions';
+
+  @override
+  String get pickSuggestedHint =>
+      'What you play often but not lately. The last evening\'s songs come last.';
+
+  @override
+  String get keysOverview => 'Keyboard shortcuts';
+
+  @override
+  String get keysOverviewHint => 'For working at a computer';
+
+  @override
+  String get keysEverywhere => 'Everywhere';
+
+  @override
+  String get keysSearch => 'Search songs';
+
+  @override
+  String get keysClose => 'Close a sheet or menu';
+
+  @override
+  String get keysThis => 'This overview';
+
+  @override
+  String get keysOnPage => 'On a page';
+
+  @override
+  String get keysSave => 'Save';
+
+  @override
+  String get keysEdit => 'Edit the song';
+
+  @override
+  String get keysStage => 'Stage mode';
+
+  @override
+  String get keysPlay => 'Play the notes, stop';
+
+  @override
+  String get keysStageOwn => 'Keys and pedals on the stage';
+
+  @override
+  String get examplesAdd => 'Add three sample songs';
+
+  @override
+  String get examplesHint =>
+      'To try things out: text with chords and notes, all public domain. One tap removes them later.';
+
+  @override
+  String get examplesRemove => 'Delete the sample songs';
+
+  @override
+  String get examplesRemoveHint =>
+      'Even if you changed them. Those shared with a group stay.';
 }

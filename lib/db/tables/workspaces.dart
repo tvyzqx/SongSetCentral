@@ -70,6 +70,10 @@ class Servers extends Table {
   /// together); null = not asked yet.
   TextColumn get features => text().nullable()();
 
+  /// The person's own songs of this device go to their private library there.
+  /// One server at most.
+  BoolColumn get libraryHere => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {id};
 }

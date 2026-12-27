@@ -48,6 +48,18 @@ class Songs extends Table with SyncColumns, RemoteColumns {
   BoolColumn get isFavorite => boolean().withDefault(const Constant(false))();
   BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
 
+  // --- schema 10 ---
+  /// In the person's private library on the server (`serverId`): theirs alone,
+  /// like a song only this device has. See core/sync/private_library.dart.
+  BoolColumn get inLibrary => boolean().withDefault(const Constant(false))();
+
+  /// The same song in groups, given from this one: JSON list of
+  /// [Edition]s. Goes to the person's other devices.
+  TextColumn get editionsJson => text().nullable()();
+
+  /// What this song and each of them last had in common; on this device only.
+  TextColumn get editionBaseJson => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }

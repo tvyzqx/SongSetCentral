@@ -18,6 +18,7 @@ import 'live_line.dart';
 import 'pocketbase_api.dart';
 import 'server_api.dart';
 import 'server_repository.dart';
+import 'private_library.dart';
 import 'session_store.dart';
 import 'stage_session.dart';
 import 'sync_engine.dart';
@@ -389,6 +390,10 @@ class SyncController extends Notifier<Map<String, SyncState>>
           if (part.length < 200) break;
         }
         bool admin(Record p) => p['role'] == 'admin';
+        // The private library goes with the account by itself.
+        final own = await libraryOn(ref.read(appDatabaseProvider), id);
+        people.removeWhere(
+            (p) => p['organization'] == own?.organization.remoteId);
         return [
           for (final m in people)
             if (m['user'] == me && admin(m))

@@ -8,6 +8,7 @@ import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 
 import 'merge.dart';
+import 'private_library.dart';
 import 'pocketbase_api.dart' show decodeJsonMap;
 import 'record_mapping.dart';
 import 'server_api.dart';
@@ -110,6 +111,8 @@ class ServerRepository {
 
   /// The account is gone; the data stays for reading.
   Future<void> accountDeleted(String id) async {
+    // The private library went with the account; here it stays.
+    await releaseLibrary(_db, _files, id);
     await _sessions.write(id, null);
     await (_db.update(_db.servers)..where((t) => t.id.equals(id)))
         .write(const ServersCompanion(lastError: Value(accountDeletedError)));
@@ -133,6 +136,7 @@ class ServerRepository {
   }
 
   Future<void> _forgetData(String id) async {
+    await releaseLibrary(_db, _files, id);
     await _db.transaction(() async {
       for (final song in await (_db.select(_db.songs)
             ..where((t) =>
@@ -203,6 +207,25 @@ class ServerRepository {
           .write(const ServersCompanion(cursorsJson: Value('{}')));
     });
     await _files.deleteSpace(id);
+  }
+
+  // ---- Private library ----
+
+  /// The person's own songs of this device go to their library on [id], or
+  /// with [on] false no longer do: then what the library holds stays here as
+  /// their own, and is not synced any more.
+  Future<void> useLibrary(String id, {required bool on}) async {
+    if (!on) return releaseLibrary(_db, _files, id);
+    await _db.transaction(() async {
+      // One home; moving there is leaving the other one first.
+      for (final s in await servers()) {
+        if (s.id != id && s.libraryHere) {
+          throw StateError('there is a library on another server');
+        }
+      }
+      await (_db.update(_db.servers)..where((t) => t.id.equals(id)))
+          .write(const ServersCompanion(libraryHere: Value(true)));
+    });
   }
 
   // ---- Sharing ----

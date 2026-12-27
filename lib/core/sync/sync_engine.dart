@@ -8,11 +8,16 @@ import 'package:songsetcentral/core/music/musicxml_score.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/utils/ids.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/songs/data/editions.dart';
+import 'package:songsetcentral/features/songs/data/song_repository.dart';
 
 import 'merge.dart';
+import 'private_library.dart';
 import 'pocketbase_api.dart' show decodeJsonMap;
 import 'record_mapping.dart';
 import 'server_api.dart';
+import 'server_repository.dart';
+import 'session_store.dart';
 
 part 'calendar_sync.dart';
 part 'ink_sync.dart';
@@ -180,6 +185,7 @@ class SyncEngine {
           e.key: {...(e.value! as Map).cast<String, Object?>()},
       };
       await _receiveStructure();
+      await _library();
       // A change made on an older state is merged first and then sent again.
       for (var round = 0; round < 3; round++) {
         _sendAgain = false;
@@ -202,6 +208,37 @@ class SyncEngine {
       ),
     );
     return _report;
+  }
+
+  /// The library can only be read any more: nothing of it is sent.
+  LibraryPlace? _frozen;
+
+  /// Fills the private library, or gives back what it held when it is gone.
+  Future<void> _library() async {
+    final place = await libraryOn(_db, serverId);
+    if (place == null) {
+      await releaseLibrary(_db, _files, serverId);
+      return;
+    }
+    if (place.organization.privateUntil != null) {
+      _frozen = place;
+      return;
+    }
+    _frozen = null;
+    final server = await (_db.select(_db.servers)
+          ..where((t) => t.id.equals(serverId)))
+        .getSingle();
+    if (!server.libraryHere) return;
+    final repo = ServerRepository(
+        _db, _files, MemorySessionStore(), SongRepository(_db, files: _files));
+    await fillLibrary(
+      _db,
+      place,
+      (id) => repo.shareSong(id,
+          organization: place.organization,
+          groups: [place.group],
+          allGroups: false),
+    );
   }
 
   /// Only receives what others changed, after the server said so
@@ -458,12 +495,14 @@ class SyncEngine {
           .go();
       _cursors.removeWhere((org, _) => !orgIds.containsKey(org));
       // Named after its address so far: the organization says more.
-      if (orgs.length == 1) {
+      if (orgs.where((o) => o['personal'] != true).length == 1) {
         await (_db.update(_db.servers)
               ..where((t) =>
                   t.id.equals(serverId) &
                   t.name.equals(Uri.parse(_api.url).host)))
-            .write(ServersCompanion(name: Value(text(orgs.single['name']))));
+            .write(ServersCompanion(
+                name: Value(text(orgs
+                    .singleWhere((o) => o['personal'] != true)['name']))));
       }
 
       // Other rights than last time: look at everything once more. Records
@@ -667,7 +706,8 @@ class SyncEngine {
       return;
     }
     final fields = songFields(r);
-    final org = (await _org(text(r['organization'])))!.id;
+    final home = (await _org(text(r['organization'])))!;
+    final org = home.id;
     if (row == null) {
       final id = await _freeId('songs', remote);
       await _db.into(_db.songs).insert(songCompanion(fields).copyWith(
@@ -675,6 +715,7 @@ class SyncEngine {
             serverId: Value(serverId),
             remoteId: Value(remote),
             organizationId: Value(org),
+            inLibrary: Value(home.personal),
             ownerUserId: Value(textOrNull(r['created_by'])),
             revision: Value(revisionOf(r)),
             baseJson: Value(jsonEncode(fields)),
@@ -694,15 +735,20 @@ class SyncEngine {
         return;
       }
     }
-    final merge = mergeRecord(
-        local: row.deleted ? base! : songFieldsOf(row, base ?? fields),
-        base: base,
-        remote: fields);
+    final mine = row.deleted ? {...base!} : songFieldsOf(row, base ?? fields);
+    if (home.personal && !row.deleted) {
+      // Two devices gave the song to different groups: both count.
+      const key = 'meta.editions';
+      mine[key] = joinEditions(mine[key], fields[key], base?[key]);
+      base?[key] = fields[key];
+    }
+    final merge = mergeRecord(local: mine, base: base, remote: fields);
     final open = openConflicts(merge, _conflict(row.conflictJson));
     if (open.isNotEmpty) _report.conflicts++;
     await (_db.update(_db.songs)..where((t) => t.id.equals(row.id))).write(
       songCompanion(merge.local).copyWith(
         organizationId: Value(org),
+        inLibrary: Value(home.personal),
         ownerUserId: Value(textOrNull(r['created_by'])),
         revision: Value(revisionOf(r)),
         baseJson: Value(jsonEncode(merge.base)),
@@ -887,6 +933,9 @@ class SyncEngine {
         ..where((t) => t.serverId.equals(serverId) & t.remoteId.equals(remote)))
       .getSingleOrNull();
 
+  Future<bool> _isLibrary(Workspace group) async =>
+      (await libraryOn(_db, serverId))?.group.id == group.id;
+
   Future<List<SetlistItem>> _items(String setlistId) =>
       (_db.select(_db.setlistItems)
             ..where((t) => t.setlistId.equals(setlistId) & t.deleted.equals(false))
@@ -932,6 +981,7 @@ class SyncEngine {
             template: Value(fields['template'] == true),
             eventId: Value(await _localOf('events', text(fields['event']))),
             castJson: Value(jsonOrNull(fields['cast'])),
+            inLibrary: Value(await _isLibrary(group)),
             serverId: Value(serverId),
             remoteId: Value(remote),
             revision: Value(revisionOf(r)),
@@ -976,7 +1026,10 @@ class SyncEngine {
         venue: Value(textOrNull(merge.local['venue'])),
         archived: Value(merge.local['archived'] == true),
         template: Value(merge.local['template'] == true),
-        eventId: Value(await _localOf('events', text(merge.local['event']))),
+        // A date of the person alone is not known there.
+        eventId: row.inLibrary && text(merge.local['event']).isEmpty
+            ? const Value.absent()
+            : Value(await _localOf('events', text(merge.local['event']))),
         castJson: merge.local.containsKey('cast')
             ? Value(jsonOrNull(merge.local['cast']))
             : const Value.absent(),
@@ -1016,6 +1069,13 @@ class SyncEngine {
 
   // ---- Sending ----
 
+  Expression<bool> _open(GeneratedColumn<bool> inLibrary) =>
+      _frozen == null ? const Constant(true) : inLibrary.equals(false);
+
+  JoinedSelectStatement _frozenSongs() => _db.selectOnly(_db.songs)
+    ..addColumns([_db.songs.id])
+    ..where(_db.songs.organizationId.equals(_frozen?.organization.id ?? ''));
+
   Future<void> _send() async {
     // Each record on its own: one the server refuses must not hold up the
     // others. Only a lost connection ends the run.
@@ -1047,17 +1107,26 @@ class SyncEngine {
           ..where((t) =>
               t.serverId.equals(serverId) &
               t.dirty.equals(true) &
+              _open(t.inLibrary) &
               t.conflictJson.isNull()))
         .get();
     await each(songs, _db.songs, (s) => s.id, _sendSong);
 
     final shares = await (_db.select(_db.songShares)
-          ..where((t) => t.serverId.equals(serverId) & t.dirty.equals(true)))
+          ..where((t) =>
+              t.serverId.equals(serverId) &
+              t.dirty.equals(true) &
+              t.organizationId
+                  .equals(_frozen?.organization.id ?? '')
+                  .not()))
         .get();
     await each(shares, _db.songShares, (s) => s.id, _sendShare);
 
     final attachments = await (_db.select(_db.songAttachments)
-          ..where((t) => t.serverId.equals(serverId) & t.dirty.equals(true)))
+          ..where((t) =>
+              t.serverId.equals(serverId) &
+              t.dirty.equals(true) &
+              t.songId.isNotInQuery(_frozenSongs())))
         .get();
     await each(attachments, _db.songAttachments, (a) => a.id, _sendAttachment);
 
@@ -1065,6 +1134,7 @@ class SyncEngine {
           ..where((t) =>
               t.serverId.equals(serverId) &
               t.workspaceId.isNotNull() &
+              t.workspaceId.equals(_frozen?.group.id ?? '').not() &
               t.dirty.equals(true) &
               t.conflictJson.isNull())
           // The version that becomes the default last: the server clears the
@@ -1079,6 +1149,7 @@ class SyncEngine {
           ..where((t) =>
               t.serverId.equals(serverId) &
               t.dirty.equals(true) &
+              _open(t.inLibrary) &
               t.conflictJson.isNull()))
         .get();
     await each(sets, _db.setlists, (s) => s.id, _sendSet);
@@ -2085,6 +2156,20 @@ Future<void> writeSetlistItems(
   Object? items,
 ) =>
     db.transaction(() async {
+      // Versions only this device has are not named there; they stay.
+      final own = {
+        for (final r in await (db.select(db.setlistItems).join([
+          innerJoin(db.songVersions,
+              db.songVersions.id.equalsExp(db.setlistItems.versionId)),
+        ])
+              ..where(db.setlistItems.setlistId.equals(setlistId) &
+                  db.songVersions.serverId.isNull()))
+            .get())
+          (
+            r.readTable(db.setlistItems).id.split('/').last,
+            r.readTable(db.setlistItems).songRemoteId,
+          ): r.readTable(db.songVersions).id,
+      };
       await (db.delete(db.setlistItems)
             ..where((t) => t.setlistId.equals(setlistId)))
           .go();
@@ -2120,7 +2205,7 @@ Future<void> writeSetlistItems(
               // shown until it arrives.
               versionId: version is String
                   ? (version.isEmpty ? '' : versionRow?.id ?? version)
-                  : null,
+                  : own[(id, song)],
               setlistId: setlistId,
               position: position,
               songId: songRow?.id,

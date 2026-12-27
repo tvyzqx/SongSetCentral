@@ -65,6 +65,9 @@ class Setlists extends Table with SyncColumns, RemoteColumns {
   /// On top of the lists, for the person on this device only.
   BoolColumn get pinned => boolean().withDefault(const Constant(false))();
 
+  /// In the person's private library on the server.
+  BoolColumn get inLibrary => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {id};
 }

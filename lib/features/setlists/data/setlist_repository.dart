@@ -362,7 +362,12 @@ class SetlistRepository {
         final song =
             item.songId == null ? null : await _songs.getSong(item.songId!);
         if (set == null || song == null) return null;
-        final home = set.serverId == null ? null : set.workspaceId;
+        // In the private library only own songs have versions; for a group's
+        // song it stays on this device.
+        final home =
+            set.serverId == null || (set.inLibrary && !song.inLibrary)
+                ? null
+                : set.workspaceId;
         if (home != null && song.serverId != set.serverId) return null;
         final old = await _setVersion(item.versionId);
         if (!fresh && old != null && old.workspaceId == home) return old.id;

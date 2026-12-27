@@ -167,6 +167,7 @@ extension _InkSync on SyncEngine {
           ..where(_db.songs.serverId.equals(serverId) &
               _db.songs.revision.isBiggerThanValue(notOnServer) &
               _db.songs.deleted.equals(false) &
+              _open(_db.songs.inLibrary) &
               (_db.inkLayers.dirty.equals(true) |
                   _db.inkLayers.baseJson.isNull())))
         .get();

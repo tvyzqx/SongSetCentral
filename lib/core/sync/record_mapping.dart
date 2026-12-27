@@ -27,7 +27,7 @@ String? textOrNull(Object? v) => v is String && v.isNotEmpty ? v : null;
 
 const _songMeta = {
   'artist', 'composer', 'lyricist', 'copyright', 'language', 'key', 'bpm',
-  'genre', 'difficulty', 'duration',
+  'genre', 'difficulty', 'duration', 'editions',
 };
 
 /// `meta.x` for every entry of the server's `meta`, also unknown ones: a newer
@@ -57,6 +57,7 @@ Fields songFieldsOf(Song s, Fields base) => {
       'meta.genre': s.genre,
       'meta.difficulty': s.difficulty,
       'meta.duration': s.durationSeconds,
+      'meta.editions': _json(s.editionsJson),
     };
 
 SongsCompanion songCompanion(Fields f) => SongsCompanion(
@@ -72,6 +73,7 @@ SongsCompanion songCompanion(Fields f) => SongsCompanion(
       genre: Value(textOrNull(f['meta.genre'])),
       difficulty: Value(number(f['meta.difficulty'])),
       durationSeconds: Value(number(f['meta.duration'])),
+      editionsJson: Value(jsonOrNull(f['meta.editions'])),
     );
 
 /// The request body for [changes]. `meta` is one field on the server, so it is

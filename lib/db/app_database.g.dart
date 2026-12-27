@@ -419,6 +419,43 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _inLibraryMeta = const VerificationMeta(
+    'inLibrary',
+  );
+  @override
+  late final GeneratedColumn<bool> inLibrary = GeneratedColumn<bool>(
+    'in_library',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("in_library" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _editionsJsonMeta = const VerificationMeta(
+    'editionsJson',
+  );
+  @override
+  late final GeneratedColumn<String> editionsJson = GeneratedColumn<String>(
+    'editions_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _editionBaseJsonMeta = const VerificationMeta(
+    'editionBaseJson',
+  );
+  @override
+  late final GeneratedColumn<String> editionBaseJson = GeneratedColumn<String>(
+    'edition_base_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     originInstance,
@@ -458,6 +495,9 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
     masteryLevel,
     isFavorite,
     isArchived,
+    inLibrary,
+    editionsJson,
+    editionBaseJson,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -730,6 +770,30 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
         isArchived.isAcceptableOrUnknown(data['is_archived']!, _isArchivedMeta),
       );
     }
+    if (data.containsKey('in_library')) {
+      context.handle(
+        _inLibraryMeta,
+        inLibrary.isAcceptableOrUnknown(data['in_library']!, _inLibraryMeta),
+      );
+    }
+    if (data.containsKey('editions_json')) {
+      context.handle(
+        _editionsJsonMeta,
+        editionsJson.isAcceptableOrUnknown(
+          data['editions_json']!,
+          _editionsJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('edition_base_json')) {
+      context.handle(
+        _editionBaseJsonMeta,
+        editionBaseJson.isAcceptableOrUnknown(
+          data['edition_base_json']!,
+          _editionBaseJsonMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -887,6 +951,18 @@ class $SongsTable extends Songs with TableInfo<$SongsTable, Song> {
         DriftSqlType.bool,
         data['${effectivePrefix}is_archived'],
       )!,
+      inLibrary: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}in_library'],
+      )!,
+      editionsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}editions_json'],
+      ),
+      editionBaseJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}edition_base_json'],
+      ),
     );
   }
 
@@ -949,6 +1025,17 @@ class Song extends DataClass implements Insertable<Song> {
   final String masteryLevel;
   final bool isFavorite;
   final bool isArchived;
+
+  /// In the person's private library on the server (`serverId`): theirs alone,
+  /// like a song only this device has. See core/sync/private_library.dart.
+  final bool inLibrary;
+
+  /// The same song in groups, given from this one: JSON list of
+  /// [Edition]s. Goes to the person's other devices.
+  final String? editionsJson;
+
+  /// What this song and each of them last had in common; on this device only.
+  final String? editionBaseJson;
   const Song({
     this.originInstance,
     this.userId,
@@ -987,6 +1074,9 @@ class Song extends DataClass implements Insertable<Song> {
     required this.masteryLevel,
     required this.isFavorite,
     required this.isArchived,
+    required this.inLibrary,
+    this.editionsJson,
+    this.editionBaseJson,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1084,6 +1174,13 @@ class Song extends DataClass implements Insertable<Song> {
     map['mastery_level'] = Variable<String>(masteryLevel);
     map['is_favorite'] = Variable<bool>(isFavorite);
     map['is_archived'] = Variable<bool>(isArchived);
+    map['in_library'] = Variable<bool>(inLibrary);
+    if (!nullToAbsent || editionsJson != null) {
+      map['editions_json'] = Variable<String>(editionsJson);
+    }
+    if (!nullToAbsent || editionBaseJson != null) {
+      map['edition_base_json'] = Variable<String>(editionBaseJson);
+    }
     return map;
   }
 
@@ -1180,6 +1277,13 @@ class Song extends DataClass implements Insertable<Song> {
       masteryLevel: Value(masteryLevel),
       isFavorite: Value(isFavorite),
       isArchived: Value(isArchived),
+      inLibrary: Value(inLibrary),
+      editionsJson: editionsJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(editionsJson),
+      editionBaseJson: editionBaseJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(editionBaseJson),
     );
   }
 
@@ -1226,6 +1330,9 @@ class Song extends DataClass implements Insertable<Song> {
       masteryLevel: serializer.fromJson<String>(json['masteryLevel']),
       isFavorite: serializer.fromJson<bool>(json['isFavorite']),
       isArchived: serializer.fromJson<bool>(json['isArchived']),
+      inLibrary: serializer.fromJson<bool>(json['inLibrary']),
+      editionsJson: serializer.fromJson<String?>(json['editionsJson']),
+      editionBaseJson: serializer.fromJson<String?>(json['editionBaseJson']),
     );
   }
   @override
@@ -1269,6 +1376,9 @@ class Song extends DataClass implements Insertable<Song> {
       'masteryLevel': serializer.toJson<String>(masteryLevel),
       'isFavorite': serializer.toJson<bool>(isFavorite),
       'isArchived': serializer.toJson<bool>(isArchived),
+      'inLibrary': serializer.toJson<bool>(inLibrary),
+      'editionsJson': serializer.toJson<String?>(editionsJson),
+      'editionBaseJson': serializer.toJson<String?>(editionBaseJson),
     };
   }
 
@@ -1310,6 +1420,9 @@ class Song extends DataClass implements Insertable<Song> {
     String? masteryLevel,
     bool? isFavorite,
     bool? isArchived,
+    bool? inLibrary,
+    Value<String?> editionsJson = const Value.absent(),
+    Value<String?> editionBaseJson = const Value.absent(),
   }) => Song(
     originInstance: originInstance.present
         ? originInstance.value
@@ -1358,6 +1471,11 @@ class Song extends DataClass implements Insertable<Song> {
     masteryLevel: masteryLevel ?? this.masteryLevel,
     isFavorite: isFavorite ?? this.isFavorite,
     isArchived: isArchived ?? this.isArchived,
+    inLibrary: inLibrary ?? this.inLibrary,
+    editionsJson: editionsJson.present ? editionsJson.value : this.editionsJson,
+    editionBaseJson: editionBaseJson.present
+        ? editionBaseJson.value
+        : this.editionBaseJson,
   );
   Song copyWithCompanion(SongsCompanion data) {
     return Song(
@@ -1428,6 +1546,13 @@ class Song extends DataClass implements Insertable<Song> {
       isArchived: data.isArchived.present
           ? data.isArchived.value
           : this.isArchived,
+      inLibrary: data.inLibrary.present ? data.inLibrary.value : this.inLibrary,
+      editionsJson: data.editionsJson.present
+          ? data.editionsJson.value
+          : this.editionsJson,
+      editionBaseJson: data.editionBaseJson.present
+          ? data.editionBaseJson.value
+          : this.editionBaseJson,
     );
   }
 
@@ -1470,7 +1595,10 @@ class Song extends DataClass implements Insertable<Song> {
           ..write('scoreSource: $scoreSource, ')
           ..write('masteryLevel: $masteryLevel, ')
           ..write('isFavorite: $isFavorite, ')
-          ..write('isArchived: $isArchived')
+          ..write('isArchived: $isArchived, ')
+          ..write('inLibrary: $inLibrary, ')
+          ..write('editionsJson: $editionsJson, ')
+          ..write('editionBaseJson: $editionBaseJson')
           ..write(')'))
         .toString();
   }
@@ -1514,6 +1642,9 @@ class Song extends DataClass implements Insertable<Song> {
     masteryLevel,
     isFavorite,
     isArchived,
+    inLibrary,
+    editionsJson,
+    editionBaseJson,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -1555,7 +1686,10 @@ class Song extends DataClass implements Insertable<Song> {
           other.scoreSource == this.scoreSource &&
           other.masteryLevel == this.masteryLevel &&
           other.isFavorite == this.isFavorite &&
-          other.isArchived == this.isArchived);
+          other.isArchived == this.isArchived &&
+          other.inLibrary == this.inLibrary &&
+          other.editionsJson == this.editionsJson &&
+          other.editionBaseJson == this.editionBaseJson);
 }
 
 class SongsCompanion extends UpdateCompanion<Song> {
@@ -1596,6 +1730,9 @@ class SongsCompanion extends UpdateCompanion<Song> {
   final Value<String> masteryLevel;
   final Value<bool> isFavorite;
   final Value<bool> isArchived;
+  final Value<bool> inLibrary;
+  final Value<String?> editionsJson;
+  final Value<String?> editionBaseJson;
   final Value<int> rowid;
   const SongsCompanion({
     this.originInstance = const Value.absent(),
@@ -1635,6 +1772,9 @@ class SongsCompanion extends UpdateCompanion<Song> {
     this.masteryLevel = const Value.absent(),
     this.isFavorite = const Value.absent(),
     this.isArchived = const Value.absent(),
+    this.inLibrary = const Value.absent(),
+    this.editionsJson = const Value.absent(),
+    this.editionBaseJson = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SongsCompanion.insert({
@@ -1675,6 +1815,9 @@ class SongsCompanion extends UpdateCompanion<Song> {
     this.masteryLevel = const Value.absent(),
     this.isFavorite = const Value.absent(),
     this.isArchived = const Value.absent(),
+    this.inLibrary = const Value.absent(),
+    this.editionsJson = const Value.absent(),
+    this.editionBaseJson = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title);
@@ -1716,6 +1859,9 @@ class SongsCompanion extends UpdateCompanion<Song> {
     Expression<String>? masteryLevel,
     Expression<bool>? isFavorite,
     Expression<bool>? isArchived,
+    Expression<bool>? inLibrary,
+    Expression<String>? editionsJson,
+    Expression<String>? editionBaseJson,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1757,6 +1903,9 @@ class SongsCompanion extends UpdateCompanion<Song> {
       if (masteryLevel != null) 'mastery_level': masteryLevel,
       if (isFavorite != null) 'is_favorite': isFavorite,
       if (isArchived != null) 'is_archived': isArchived,
+      if (inLibrary != null) 'in_library': inLibrary,
+      if (editionsJson != null) 'editions_json': editionsJson,
+      if (editionBaseJson != null) 'edition_base_json': editionBaseJson,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1799,6 +1948,9 @@ class SongsCompanion extends UpdateCompanion<Song> {
     Value<String>? masteryLevel,
     Value<bool>? isFavorite,
     Value<bool>? isArchived,
+    Value<bool>? inLibrary,
+    Value<String?>? editionsJson,
+    Value<String?>? editionBaseJson,
     Value<int>? rowid,
   }) {
     return SongsCompanion(
@@ -1839,6 +1991,9 @@ class SongsCompanion extends UpdateCompanion<Song> {
       masteryLevel: masteryLevel ?? this.masteryLevel,
       isFavorite: isFavorite ?? this.isFavorite,
       isArchived: isArchived ?? this.isArchived,
+      inLibrary: inLibrary ?? this.inLibrary,
+      editionsJson: editionsJson ?? this.editionsJson,
+      editionBaseJson: editionBaseJson ?? this.editionBaseJson,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1957,6 +2112,15 @@ class SongsCompanion extends UpdateCompanion<Song> {
     if (isArchived.present) {
       map['is_archived'] = Variable<bool>(isArchived.value);
     }
+    if (inLibrary.present) {
+      map['in_library'] = Variable<bool>(inLibrary.value);
+    }
+    if (editionsJson.present) {
+      map['editions_json'] = Variable<String>(editionsJson.value);
+    }
+    if (editionBaseJson.present) {
+      map['edition_base_json'] = Variable<String>(editionBaseJson.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2003,6 +2167,9 @@ class SongsCompanion extends UpdateCompanion<Song> {
           ..write('masteryLevel: $masteryLevel, ')
           ..write('isFavorite: $isFavorite, ')
           ..write('isArchived: $isArchived, ')
+          ..write('inLibrary: $inLibrary, ')
+          ..write('editionsJson: $editionsJson, ')
+          ..write('editionBaseJson: $editionBaseJson, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -12337,6 +12504,21 @@ class $ServersTable extends Servers with TableInfo<$ServersTable, Server> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _libraryHereMeta = const VerificationMeta(
+    'libraryHere',
+  );
+  @override
+  late final GeneratedColumn<bool> libraryHere = GeneratedColumn<bool>(
+    'library_here',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("library_here" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -12351,6 +12533,7 @@ class $ServersTable extends Servers with TableInfo<$ServersTable, Server> {
     lastError,
     cursorsJson,
     features,
+    libraryHere,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -12447,6 +12630,15 @@ class $ServersTable extends Servers with TableInfo<$ServersTable, Server> {
         features.isAcceptableOrUnknown(data['features']!, _featuresMeta),
       );
     }
+    if (data.containsKey('library_here')) {
+      context.handle(
+        _libraryHereMeta,
+        libraryHere.isAcceptableOrUnknown(
+          data['library_here']!,
+          _libraryHereMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -12504,6 +12696,10 @@ class $ServersTable extends Servers with TableInfo<$ServersTable, Server> {
         DriftSqlType.string,
         data['${effectivePrefix}features'],
       ),
+      libraryHere: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}library_here'],
+      )!,
     );
   }
 
@@ -12534,6 +12730,10 @@ class Server extends DataClass implements Insertable<Server> {
   /// board, recordings, marks for all, lineup, timetable, turning pages
   /// together); null = not asked yet.
   final String? features;
+
+  /// The person's own songs of this device go to their private library there.
+  /// One server at most.
+  final bool libraryHere;
   const Server({
     required this.id,
     required this.url,
@@ -12547,6 +12747,7 @@ class Server extends DataClass implements Insertable<Server> {
     this.lastError,
     required this.cursorsJson,
     this.features,
+    required this.libraryHere,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -12575,6 +12776,7 @@ class Server extends DataClass implements Insertable<Server> {
     if (!nullToAbsent || features != null) {
       map['features'] = Variable<String>(features);
     }
+    map['library_here'] = Variable<bool>(libraryHere);
     return map;
   }
 
@@ -12604,6 +12806,7 @@ class Server extends DataClass implements Insertable<Server> {
       features: features == null && nullToAbsent
           ? const Value.absent()
           : Value(features),
+      libraryHere: Value(libraryHere),
     );
   }
 
@@ -12625,6 +12828,7 @@ class Server extends DataClass implements Insertable<Server> {
       lastError: serializer.fromJson<String?>(json['lastError']),
       cursorsJson: serializer.fromJson<String>(json['cursorsJson']),
       features: serializer.fromJson<String?>(json['features']),
+      libraryHere: serializer.fromJson<bool>(json['libraryHere']),
     );
   }
   @override
@@ -12643,6 +12847,7 @@ class Server extends DataClass implements Insertable<Server> {
       'lastError': serializer.toJson<String?>(lastError),
       'cursorsJson': serializer.toJson<String>(cursorsJson),
       'features': serializer.toJson<String?>(features),
+      'libraryHere': serializer.toJson<bool>(libraryHere),
     };
   }
 
@@ -12659,6 +12864,7 @@ class Server extends DataClass implements Insertable<Server> {
     Value<String?> lastError = const Value.absent(),
     String? cursorsJson,
     Value<String?> features = const Value.absent(),
+    bool? libraryHere,
   }) => Server(
     id: id ?? this.id,
     url: url ?? this.url,
@@ -12672,6 +12878,7 @@ class Server extends DataClass implements Insertable<Server> {
     lastError: lastError.present ? lastError.value : this.lastError,
     cursorsJson: cursorsJson ?? this.cursorsJson,
     features: features.present ? features.value : this.features,
+    libraryHere: libraryHere ?? this.libraryHere,
   );
   Server copyWithCompanion(ServersCompanion data) {
     return Server(
@@ -12691,6 +12898,9 @@ class Server extends DataClass implements Insertable<Server> {
           ? data.cursorsJson.value
           : this.cursorsJson,
       features: data.features.present ? data.features.value : this.features,
+      libraryHere: data.libraryHere.present
+          ? data.libraryHere.value
+          : this.libraryHere,
     );
   }
 
@@ -12708,7 +12918,8 @@ class Server extends DataClass implements Insertable<Server> {
           ..write('lastSyncAt: $lastSyncAt, ')
           ..write('lastError: $lastError, ')
           ..write('cursorsJson: $cursorsJson, ')
-          ..write('features: $features')
+          ..write('features: $features, ')
+          ..write('libraryHere: $libraryHere')
           ..write(')'))
         .toString();
   }
@@ -12727,6 +12938,7 @@ class Server extends DataClass implements Insertable<Server> {
     lastError,
     cursorsJson,
     features,
+    libraryHere,
   );
   @override
   bool operator ==(Object other) =>
@@ -12743,7 +12955,8 @@ class Server extends DataClass implements Insertable<Server> {
           other.lastSyncAt == this.lastSyncAt &&
           other.lastError == this.lastError &&
           other.cursorsJson == this.cursorsJson &&
-          other.features == this.features);
+          other.features == this.features &&
+          other.libraryHere == this.libraryHere);
 }
 
 class ServersCompanion extends UpdateCompanion<Server> {
@@ -12759,6 +12972,7 @@ class ServersCompanion extends UpdateCompanion<Server> {
   final Value<String?> lastError;
   final Value<String> cursorsJson;
   final Value<String?> features;
+  final Value<bool> libraryHere;
   final Value<int> rowid;
   const ServersCompanion({
     this.id = const Value.absent(),
@@ -12773,6 +12987,7 @@ class ServersCompanion extends UpdateCompanion<Server> {
     this.lastError = const Value.absent(),
     this.cursorsJson = const Value.absent(),
     this.features = const Value.absent(),
+    this.libraryHere = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ServersCompanion.insert({
@@ -12788,6 +13003,7 @@ class ServersCompanion extends UpdateCompanion<Server> {
     this.lastError = const Value.absent(),
     this.cursorsJson = const Value.absent(),
     this.features = const Value.absent(),
+    this.libraryHere = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        url = Value(url),
@@ -12806,6 +13022,7 @@ class ServersCompanion extends UpdateCompanion<Server> {
     Expression<String>? lastError,
     Expression<String>? cursorsJson,
     Expression<String>? features,
+    Expression<bool>? libraryHere,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -12821,6 +13038,7 @@ class ServersCompanion extends UpdateCompanion<Server> {
       if (lastError != null) 'last_error': lastError,
       if (cursorsJson != null) 'cursors_json': cursorsJson,
       if (features != null) 'features': features,
+      if (libraryHere != null) 'library_here': libraryHere,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -12838,6 +13056,7 @@ class ServersCompanion extends UpdateCompanion<Server> {
     Value<String?>? lastError,
     Value<String>? cursorsJson,
     Value<String?>? features,
+    Value<bool>? libraryHere,
     Value<int>? rowid,
   }) {
     return ServersCompanion(
@@ -12853,6 +13072,7 @@ class ServersCompanion extends UpdateCompanion<Server> {
       lastError: lastError ?? this.lastError,
       cursorsJson: cursorsJson ?? this.cursorsJson,
       features: features ?? this.features,
+      libraryHere: libraryHere ?? this.libraryHere,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -12896,6 +13116,9 @@ class ServersCompanion extends UpdateCompanion<Server> {
     if (features.present) {
       map['features'] = Variable<String>(features.value);
     }
+    if (libraryHere.present) {
+      map['library_here'] = Variable<bool>(libraryHere.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -12917,6 +13140,7 @@ class ServersCompanion extends UpdateCompanion<Server> {
           ..write('lastError: $lastError, ')
           ..write('cursorsJson: $cursorsJson, ')
           ..write('features: $features, ')
+          ..write('libraryHere: $libraryHere, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -22472,6 +22696,21 @@ class $SetlistsTable extends Setlists with TableInfo<$SetlistsTable, Setlist> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _inLibraryMeta = const VerificationMeta(
+    'inLibrary',
+  );
+  @override
+  late final GeneratedColumn<bool> inLibrary = GeneratedColumn<bool>(
+    'in_library',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("in_library" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     originInstance,
@@ -22498,6 +22737,7 @@ class $SetlistsTable extends Setlists with TableInfo<$SetlistsTable, Setlist> {
     archived,
     template,
     pinned,
+    inLibrary,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -22670,6 +22910,12 @@ class $SetlistsTable extends Setlists with TableInfo<$SetlistsTable, Setlist> {
         pinned.isAcceptableOrUnknown(data['pinned']!, _pinnedMeta),
       );
     }
+    if (data.containsKey('in_library')) {
+      context.handle(
+        _inLibraryMeta,
+        inLibrary.isAcceptableOrUnknown(data['in_library']!, _inLibraryMeta),
+      );
+    }
     return context;
   }
 
@@ -22775,6 +23021,10 @@ class $SetlistsTable extends Setlists with TableInfo<$SetlistsTable, Setlist> {
         DriftSqlType.bool,
         data['${effectivePrefix}pinned'],
       )!,
+      inLibrary: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}in_library'],
+      )!,
     );
   }
 
@@ -22817,6 +23067,9 @@ class Setlist extends DataClass implements Insertable<Setlist> {
 
   /// On top of the lists, for the person on this device only.
   final bool pinned;
+
+  /// In the person's private library on the server.
+  final bool inLibrary;
   const Setlist({
     this.originInstance,
     this.userId,
@@ -22842,6 +23095,7 @@ class Setlist extends DataClass implements Insertable<Setlist> {
     required this.archived,
     required this.template,
     required this.pinned,
+    required this.inLibrary,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -22900,6 +23154,7 @@ class Setlist extends DataClass implements Insertable<Setlist> {
     map['archived'] = Variable<bool>(archived);
     map['template'] = Variable<bool>(template);
     map['pinned'] = Variable<bool>(pinned);
+    map['in_library'] = Variable<bool>(inLibrary);
     return map;
   }
 
@@ -22959,6 +23214,7 @@ class Setlist extends DataClass implements Insertable<Setlist> {
       archived: Value(archived),
       template: Value(template),
       pinned: Value(pinned),
+      inLibrary: Value(inLibrary),
     );
   }
 
@@ -22992,6 +23248,7 @@ class Setlist extends DataClass implements Insertable<Setlist> {
       archived: serializer.fromJson<bool>(json['archived']),
       template: serializer.fromJson<bool>(json['template']),
       pinned: serializer.fromJson<bool>(json['pinned']),
+      inLibrary: serializer.fromJson<bool>(json['inLibrary']),
     );
   }
   @override
@@ -23022,6 +23279,7 @@ class Setlist extends DataClass implements Insertable<Setlist> {
       'archived': serializer.toJson<bool>(archived),
       'template': serializer.toJson<bool>(template),
       'pinned': serializer.toJson<bool>(pinned),
+      'inLibrary': serializer.toJson<bool>(inLibrary),
     };
   }
 
@@ -23050,6 +23308,7 @@ class Setlist extends DataClass implements Insertable<Setlist> {
     bool? archived,
     bool? template,
     bool? pinned,
+    bool? inLibrary,
   }) => Setlist(
     originInstance: originInstance.present
         ? originInstance.value
@@ -23077,6 +23336,7 @@ class Setlist extends DataClass implements Insertable<Setlist> {
     archived: archived ?? this.archived,
     template: template ?? this.template,
     pinned: pinned ?? this.pinned,
+    inLibrary: inLibrary ?? this.inLibrary,
   );
   Setlist copyWithCompanion(SetlistsCompanion data) {
     return Setlist(
@@ -23112,6 +23372,7 @@ class Setlist extends DataClass implements Insertable<Setlist> {
       archived: data.archived.present ? data.archived.value : this.archived,
       template: data.template.present ? data.template.value : this.template,
       pinned: data.pinned.present ? data.pinned.value : this.pinned,
+      inLibrary: data.inLibrary.present ? data.inLibrary.value : this.inLibrary,
     );
   }
 
@@ -23141,7 +23402,8 @@ class Setlist extends DataClass implements Insertable<Setlist> {
           ..write('castJson: $castJson, ')
           ..write('archived: $archived, ')
           ..write('template: $template, ')
-          ..write('pinned: $pinned')
+          ..write('pinned: $pinned, ')
+          ..write('inLibrary: $inLibrary')
           ..write(')'))
         .toString();
   }
@@ -23172,6 +23434,7 @@ class Setlist extends DataClass implements Insertable<Setlist> {
     archived,
     template,
     pinned,
+    inLibrary,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -23200,7 +23463,8 @@ class Setlist extends DataClass implements Insertable<Setlist> {
           other.castJson == this.castJson &&
           other.archived == this.archived &&
           other.template == this.template &&
-          other.pinned == this.pinned);
+          other.pinned == this.pinned &&
+          other.inLibrary == this.inLibrary);
 }
 
 class SetlistsCompanion extends UpdateCompanion<Setlist> {
@@ -23228,6 +23492,7 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
   final Value<bool> archived;
   final Value<bool> template;
   final Value<bool> pinned;
+  final Value<bool> inLibrary;
   final Value<int> rowid;
   const SetlistsCompanion({
     this.originInstance = const Value.absent(),
@@ -23254,6 +23519,7 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
     this.archived = const Value.absent(),
     this.template = const Value.absent(),
     this.pinned = const Value.absent(),
+    this.inLibrary = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SetlistsCompanion.insert({
@@ -23281,6 +23547,7 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
     this.archived = const Value.absent(),
     this.template = const Value.absent(),
     this.pinned = const Value.absent(),
+    this.inLibrary = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        workspaceId = Value(workspaceId),
@@ -23310,6 +23577,7 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
     Expression<bool>? archived,
     Expression<bool>? template,
     Expression<bool>? pinned,
+    Expression<bool>? inLibrary,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -23337,6 +23605,7 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
       if (archived != null) 'archived': archived,
       if (template != null) 'template': template,
       if (pinned != null) 'pinned': pinned,
+      if (inLibrary != null) 'in_library': inLibrary,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -23366,6 +23635,7 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
     Value<bool>? archived,
     Value<bool>? template,
     Value<bool>? pinned,
+    Value<bool>? inLibrary,
     Value<int>? rowid,
   }) {
     return SetlistsCompanion(
@@ -23393,6 +23663,7 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
       archived: archived ?? this.archived,
       template: template ?? this.template,
       pinned: pinned ?? this.pinned,
+      inLibrary: inLibrary ?? this.inLibrary,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -23472,6 +23743,9 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
     if (pinned.present) {
       map['pinned'] = Variable<bool>(pinned.value);
     }
+    if (inLibrary.present) {
+      map['in_library'] = Variable<bool>(inLibrary.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -23505,6 +23779,7 @@ class SetlistsCompanion extends UpdateCompanion<Setlist> {
           ..write('archived: $archived, ')
           ..write('template: $template, ')
           ..write('pinned: $pinned, ')
+          ..write('inLibrary: $inLibrary, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -37414,6 +37689,9 @@ typedef $$SongsTableCreateCompanionBuilder =
       Value<String> masteryLevel,
       Value<bool> isFavorite,
       Value<bool> isArchived,
+      Value<bool> inLibrary,
+      Value<String?> editionsJson,
+      Value<String?> editionBaseJson,
       Value<int> rowid,
     });
 typedef $$SongsTableUpdateCompanionBuilder =
@@ -37455,6 +37733,9 @@ typedef $$SongsTableUpdateCompanionBuilder =
       Value<String> masteryLevel,
       Value<bool> isFavorite,
       Value<bool> isArchived,
+      Value<bool> inLibrary,
+      Value<String?> editionsJson,
+      Value<String?> editionBaseJson,
       Value<int> rowid,
     });
 
@@ -37648,6 +37929,21 @@ class $$SongsTableFilterComposer extends Composer<_$AppDatabase, $SongsTable> {
 
   ColumnFilters<bool> get isArchived => $composableBuilder(
     column: $table.isArchived,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get inLibrary => $composableBuilder(
+    column: $table.inLibrary,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get editionsJson => $composableBuilder(
+    column: $table.editionsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get editionBaseJson => $composableBuilder(
+    column: $table.editionBaseJson,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -37845,6 +38141,21 @@ class $$SongsTableOrderingComposer
     column: $table.isArchived,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get inLibrary => $composableBuilder(
+    column: $table.inLibrary,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get editionsJson => $composableBuilder(
+    column: $table.editionsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get editionBaseJson => $composableBuilder(
+    column: $table.editionBaseJson,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SongsTableAnnotationComposer
@@ -37996,6 +38307,19 @@ class $$SongsTableAnnotationComposer
     column: $table.isArchived,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get inLibrary =>
+      $composableBuilder(column: $table.inLibrary, builder: (column) => column);
+
+  GeneratedColumn<String> get editionsJson => $composableBuilder(
+    column: $table.editionsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get editionBaseJson => $composableBuilder(
+    column: $table.editionBaseJson,
+    builder: (column) => column,
+  );
 }
 
 class $$SongsTableTableManager
@@ -38063,6 +38387,9 @@ class $$SongsTableTableManager
                 Value<String> masteryLevel = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
+                Value<bool> inLibrary = const Value.absent(),
+                Value<String?> editionsJson = const Value.absent(),
+                Value<String?> editionBaseJson = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SongsCompanion(
                 originInstance: originInstance,
@@ -38102,6 +38429,9 @@ class $$SongsTableTableManager
                 masteryLevel: masteryLevel,
                 isFavorite: isFavorite,
                 isArchived: isArchived,
+                inLibrary: inLibrary,
+                editionsJson: editionsJson,
+                editionBaseJson: editionBaseJson,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -38143,6 +38473,9 @@ class $$SongsTableTableManager
                 Value<String> masteryLevel = const Value.absent(),
                 Value<bool> isFavorite = const Value.absent(),
                 Value<bool> isArchived = const Value.absent(),
+                Value<bool> inLibrary = const Value.absent(),
+                Value<String?> editionsJson = const Value.absent(),
+                Value<String?> editionBaseJson = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SongsCompanion.insert(
                 originInstance: originInstance,
@@ -38182,6 +38515,9 @@ class $$SongsTableTableManager
                 masteryLevel: masteryLevel,
                 isFavorite: isFavorite,
                 isArchived: isArchived,
+                inLibrary: inLibrary,
+                editionsJson: editionsJson,
+                editionBaseJson: editionBaseJson,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -42755,6 +43091,7 @@ typedef $$ServersTableCreateCompanionBuilder =
       Value<String?> lastError,
       Value<String> cursorsJson,
       Value<String?> features,
+      Value<bool> libraryHere,
       Value<int> rowid,
     });
 typedef $$ServersTableUpdateCompanionBuilder =
@@ -42771,6 +43108,7 @@ typedef $$ServersTableUpdateCompanionBuilder =
       Value<String?> lastError,
       Value<String> cursorsJson,
       Value<String?> features,
+      Value<bool> libraryHere,
       Value<int> rowid,
     });
 
@@ -42840,6 +43178,11 @@ class $$ServersTableFilterComposer
 
   ColumnFilters<String> get features => $composableBuilder(
     column: $table.features,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get libraryHere => $composableBuilder(
+    column: $table.libraryHere,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -42912,6 +43255,11 @@ class $$ServersTableOrderingComposer
     column: $table.features,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get libraryHere => $composableBuilder(
+    column: $table.libraryHere,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ServersTableAnnotationComposer
@@ -42962,6 +43310,11 @@ class $$ServersTableAnnotationComposer
 
   GeneratedColumn<String> get features =>
       $composableBuilder(column: $table.features, builder: (column) => column);
+
+  GeneratedColumn<bool> get libraryHere => $composableBuilder(
+    column: $table.libraryHere,
+    builder: (column) => column,
+  );
 }
 
 class $$ServersTableTableManager
@@ -43004,6 +43357,7 @@ class $$ServersTableTableManager
                 Value<String?> lastError = const Value.absent(),
                 Value<String> cursorsJson = const Value.absent(),
                 Value<String?> features = const Value.absent(),
+                Value<bool> libraryHere = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ServersCompanion(
                 id: id,
@@ -43018,6 +43372,7 @@ class $$ServersTableTableManager
                 lastError: lastError,
                 cursorsJson: cursorsJson,
                 features: features,
+                libraryHere: libraryHere,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -43034,6 +43389,7 @@ class $$ServersTableTableManager
                 Value<String?> lastError = const Value.absent(),
                 Value<String> cursorsJson = const Value.absent(),
                 Value<String?> features = const Value.absent(),
+                Value<bool> libraryHere = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ServersCompanion.insert(
                 id: id,
@@ -43048,6 +43404,7 @@ class $$ServersTableTableManager
                 lastError: lastError,
                 cursorsJson: cursorsJson,
                 features: features,
+                libraryHere: libraryHere,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -47290,6 +47647,7 @@ typedef $$SetlistsTableCreateCompanionBuilder =
       Value<bool> archived,
       Value<bool> template,
       Value<bool> pinned,
+      Value<bool> inLibrary,
       Value<int> rowid,
     });
 typedef $$SetlistsTableUpdateCompanionBuilder =
@@ -47318,6 +47676,7 @@ typedef $$SetlistsTableUpdateCompanionBuilder =
       Value<bool> archived,
       Value<bool> template,
       Value<bool> pinned,
+      Value<bool> inLibrary,
       Value<int> rowid,
     });
 
@@ -47447,6 +47806,11 @@ class $$SetlistsTableFilterComposer
 
   ColumnFilters<bool> get pinned => $composableBuilder(
     column: $table.pinned,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get inLibrary => $composableBuilder(
+    column: $table.inLibrary,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -47579,6 +47943,11 @@ class $$SetlistsTableOrderingComposer
     column: $table.pinned,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get inLibrary => $composableBuilder(
+    column: $table.inLibrary,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SetlistsTableAnnotationComposer
@@ -47669,6 +48038,9 @@ class $$SetlistsTableAnnotationComposer
 
   GeneratedColumn<bool> get pinned =>
       $composableBuilder(column: $table.pinned, builder: (column) => column);
+
+  GeneratedColumn<bool> get inLibrary =>
+      $composableBuilder(column: $table.inLibrary, builder: (column) => column);
 }
 
 class $$SetlistsTableTableManager
@@ -47723,6 +48095,7 @@ class $$SetlistsTableTableManager
                 Value<bool> archived = const Value.absent(),
                 Value<bool> template = const Value.absent(),
                 Value<bool> pinned = const Value.absent(),
+                Value<bool> inLibrary = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SetlistsCompanion(
                 originInstance: originInstance,
@@ -47749,6 +48122,7 @@ class $$SetlistsTableTableManager
                 archived: archived,
                 template: template,
                 pinned: pinned,
+                inLibrary: inLibrary,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -47777,6 +48151,7 @@ class $$SetlistsTableTableManager
                 Value<bool> archived = const Value.absent(),
                 Value<bool> template = const Value.absent(),
                 Value<bool> pinned = const Value.absent(),
+                Value<bool> inLibrary = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SetlistsCompanion.insert(
                 originInstance: originInstance,
@@ -47803,6 +48178,7 @@ class $$SetlistsTableTableManager
                 archived: archived,
                 template: template,
                 pinned: pinned,
+                inLibrary: inLibrary,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

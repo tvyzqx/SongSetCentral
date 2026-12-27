@@ -463,6 +463,7 @@ void main() {
             id: id,
             archived: false,
             pinned: pinned,
+            inLibrary: false,
             workspaceId: 'local',
             name: id,
             gigDate: gig,

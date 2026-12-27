@@ -121,7 +121,12 @@ class AppDatabase extends _$AppDatabase {
             // of organizations made on the way here has the columns already.
             await m.addColumn(workspaces, workspaces.leaveCopies);
             await m.addColumn(workspaces, workspaces.shareNotice);
+            await m.addColumn(songs, songs.inLibrary);
+            await m.addColumn(songs, songs.editionsJson);
+            await m.addColumn(songs, songs.editionBaseJson);
+            await m.addColumn(setlists, setlists.inLibrary);
             if (from > 3) {
+              await m.addColumn(servers, servers.libraryHere);
               await m.addColumn(organizations, organizations.privateLibraries);
               await m.addColumn(organizations, organizations.personal);
               await m.addColumn(organizations, organizations.privateUntil);

@@ -237,13 +237,13 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Versions'), findsNothing);
-      await tester.tap(find.text('Key G'));
+      await tester.tap(find.byTooltip('Key G'));
       await settle(tester);
       for (var i = 0; i < 2; i++) {
         await tester.tap(find.byTooltip('Transpose up'));
         await settle(tester);
       }
-      expect(find.text('Key A (+2, original G)'), findsOneWidget);
+      expect(find.byTooltip('Key A (+2, original G)'), findsOneWidget);
       expect(find.text('F#m'), findsOneWidget);
       expect((await versionOf(set)).transpose, 2);
       await tester.tap(find.byKey(const ValueKey('capo')));
@@ -264,14 +264,14 @@ void main() {
       expect(find.text('In sets'), findsOneWidget);
       await tester.tap(find.text('Konzert'));
       await settle(tester);
-      expect(find.text('Key A (+2, original G)'), findsOneWidget);
+      expect(find.byTooltip('Key A (+2, original G)'), findsOneWidget);
       // Leaves the tab with the versions.
       container.read(appRouterProvider).go('/home');
       await settle(tester);
       container.read(appRouterProvider).go('/songs/$song');
       await settle(tester);
-      expect(find.text('Key G'), findsOneWidget);
-      expect(find.text('No capo'), findsOneWidget);
+      expect(find.byTooltip('Key G'), findsOneWidget);
+      expect(find.byTooltip('No capo'), findsOneWidget);
       await close(tester);
     });
 
@@ -326,8 +326,8 @@ void main() {
       await start(tester, '/setlists/$set');
       await tester.tap(find.text('Lied'));
       await settle(tester);
-      expect(find.text('Capo 2 · shapes as in F'), findsOneWidget);
-      await tester.tap(find.text('Capo 2 · shapes as in F'));
+      expect(find.byTooltip('Capo 2 · shapes as in F'), findsOneWidget);
+      await tester.tap(find.byTooltip('Capo 2 · shapes as in F'));
       await settle(tester);
       await tester.tap(find.byKey(const ValueKey('capo')));
       await settle(tester);

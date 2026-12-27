@@ -39,7 +39,7 @@ TextTheme _withEmojiFallback(TextTheme t) {
 class AppColors {
   static const primary = Color(0xFFB62435); // Header, main actions, active tab.
   static const primaryDark = Color(0xFF901B2A); // The current set on Home.
-  static const brand = Color(0xFF8B0E1D); // Behind the logo.
+  static const brand = Color(0xFFA90F24); // Behind the logo.
   static const gold = Color(0xFFE8B83D); // Start, continue, favorites.
   static const goldSoft = Color(0xFFF6E3B0); // Selected chips and rows.
   static const goldText = Color(0xFF7A5A00); // Gold that is readable on paper.
@@ -71,13 +71,75 @@ class AppColorsDark {
   static const danger = Color(0xFFFFA59B);
 }
 
-/// True-black OLED palette for the stage / performance mode.
-class AppColorsStage {
-  static const background = Color(0xFF000000);
-  static const surface = Color(0xFF0A0A0A);
-  static const textStrong = Color(0xFFFFFFFF);
-  static const accent = AppColors.gold;
-  static const chord = Color(0xFFFFD166); // High-visibility chord color.
+/// Colours of the stage: white on black, or black on white for those who read
+/// better that way or play in daylight.
+@immutable
+class StageColors extends ThemeExtension<StageColors> {
+  const StageColors._({
+    required this.background,
+    required this.surface,
+    required this.textStrong,
+    required this.muted,
+    required this.accent,
+    required this.chord,
+  });
+
+  static const dark = StageColors._(
+    background: Color(0xFF000000),
+    surface: Color(0xFF0A0A0A),
+    textStrong: Color(0xFFFFFFFF),
+    muted: Color(0xFFC9BFB0),
+    accent: AppColors.gold,
+    chord: Color(0xFFFFD166), // High-visibility chord color.
+  );
+
+  static const light = StageColors._(
+    background: Color(0xFFFFFFFF),
+    surface: AppColors.surfaceAlt,
+    textStrong: AppColors.ink,
+    muted: AppColors.muted,
+    accent: AppColors.goldText,
+    chord: AppColors.primary,
+  );
+
+  final Color background;
+  final Color surface;
+  final Color textStrong;
+  final Color muted;
+
+  /// Titles of sections, sliders; not behind text, that is [AppColors.gold].
+  final Color accent;
+  final Color chord;
+
+  static StageColors of(BuildContext context) =>
+      Theme.of(context).extension<StageColors>() ?? dark;
+
+  /// The theme of everything on the stage.
+  ThemeData get theme =>
+      (this == light ? ThemeData.light() : ThemeData.dark()).copyWith(
+        scaffoldBackgroundColor: background,
+        colorScheme: (this == light
+                ? const ColorScheme.light()
+                : const ColorScheme.dark())
+            .copyWith(
+          primary: accent,
+          surface: background,
+          onSurface: textStrong,
+          outline: muted,
+          // Round buttons and what is chosen.
+          secondaryContainer:
+              this == light ? AppColors.goldSoft : const Color(0xFF3D3527),
+          onSecondaryContainer: textStrong,
+        ),
+        extensions: [this],
+      );
+
+  @override
+  StageColors copyWith() => this;
+
+  @override
+  StageColors lerp(StageColors? other, double t) =>
+      t < 0.5 ? this : other ?? this;
 }
 
 /// Builds the app [ThemeData] for both brightnesses.

@@ -6,6 +6,8 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/core/widgets/info_pill.dart';
+import 'package:songsetcentral/core/widgets/music_sign.dart';
+import 'package:songsetcentral/l10n/l10n.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
 
@@ -103,7 +105,10 @@ class SongGridCard extends StatelessWidget {
               runSpacing: 6,
               children: [
                 if (song.songKey != null && song.songKey!.isNotEmpty)
-                  InfoPill(label: song.songKey!, icon: LucideIcons.music2),
+                  InfoPill(
+                      sign: MusicSign.key,
+                      label: song.songKey!,
+                      name: context.l10n.songKeyNow(song.songKey!)),
                 if (song.bpm != null)
                   InfoPill(
                     label: '${song.bpm}',

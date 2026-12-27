@@ -6,12 +6,12 @@ die gemeinsamen Bausteine in `lib/core/widgets/studio.dart`.
 ## Regeln
 - **Rot** ist die Kopfzeile, die Hauptaktion und der aktive Bereich. **Gold** heißt Starten, Fortsetzen oder Favorit. Der Rest ist ruhig: warmes Papier, feine Linien statt Karten in Listen.
 - Goldene Schrift nur als `AppColors.goldText` (`colorScheme.tertiary`); das helle Gold ist auf Papier nicht lesbar. Zustände immer mit Text oder Symbol, nie nur mit Farbe. Kontraste prüft `test/studio_design_test.dart` (mindestens 4,5 : 1).
-- Der App-Name steht nur auf Home, sonst der Titel der Seite, einmal. Höchstens drei Aktionen in der Kopfzeile, der Rest im Menü.
+- Der App-Name steht nur auf Home, als „SongSet Central“; unter dem Symbol auf dem Gerät heißt sie kurz „SongSet“. Sonst der Titel der Seite, einmal. Höchstens drei Aktionen in der Kopfzeile, der Rest im Menü.
 - Fünf Bereiche: Home, Songs, Sets, Üben, Gruppen. Der Pfeil und die Zurück-Taste führen von dort zu Home. Alles andere liegt ohne Bereichsleiste darüber (`_page` in `app_router.dart`).
 - Ab 720 dp steht die Bereichsleiste an der Seite, ab 900 dp haben Reader und Setlisten-Ablauf eine ausblendbare Seitenleiste.
-- Das Logo liegt als Vektor in `assets/images/brand_mark.svg` (nachgezeichnet nach der Vorlage von Thomas), immer auf Dunkelrot `AppColors.brand`: `BrandMark` in der Kopfzeile, sonst `BrandTile`. App-Symbole und Startbilder erzeugen `dart run flutter_launcher_icons` und `dart run flutter_native_splash:create` aus `assets/icons/`; die Dateien in `web/icons` sind von Hand abgeleitet.
+- Das Logo liegt als Vektor in `assets/images/brand_mark.svg` (nachgezeichnet nach `Icon.png` von Thomas vom 2026-12-27: Note, Ring und Pegel), immer auf Rot: `AppColors.brand` (#A90F24) oder die Kopfzeile: `BrandMark` in der Kopfzeile, sonst `BrandTile`. App-Symbole und Startbilder erzeugen `dart run flutter_launcher_icons` und `dart run flutter_native_splash:create` aus `assets/icons/`; die Dateien in `web/icons` sind von Hand abgeleitet.
 - Die Seiten der Zentrale (Einrichtung, Einladung, Passwort) haben dieselben Farben: `server/pb_hooks/lib/page.js` und `setup/setup.css` im Server-Repo.
-- Hell ist die Voreinstellung, dunkel wählbar. Der Bühnenmodus bleibt schwarz.
+- Hell ist die Voreinstellung, dunkel wählbar. Die Bühne hat eigene Farben (`StageColors`): Weiß auf Schwarz als Vorgabe, Schwarz auf Weiß wählbar, auf der Bühne selbst oder unter Einstellungen → „Bühne“. Dort steht auch die Größe, mit der jeder Song beginnt.
 - Jede Seite muss bei 320 dp Breite, im Querformat und mit doppelter Schriftgröße passen; neue Seiten in die Liste in `studio_design_test.dart` aufnehmen.
 - Auf dem iPhone geht jede Seite über den Bereichen durch Wischen vom linken Rand zurück; das macht `_page` von selbst (`app_transitions.dart`). Seiten mit Eingaben, die erst „Speichern“ übernimmt, bekommen `UnsavedGuard`.
 - Pausen und Ansagen stehen in Setlisten auf der ruhigen Fläche (`surfaceAlt`) mit Symbol und ohne Nummer; gezählt werden nur Songs.
@@ -23,7 +23,11 @@ die gemeinsamen Bausteine in `lib/core/widgets/studio.dart`.
 - Nach Titel oder Interpret sortiert, hat die Songliste vor jedem Buchstaben eine Trennlinie. Sie und der Knopf A–Z öffnen die vorhandenen Buchstaben (`song_letter_list.dart`). Ä steht bei A, Zahlen und Zeichen stehen am Ende.
 - Was ein Knopf ist, ist ein Knopf: `ActionChip` meldet sich im Browser als Kontrollkästchen.
 - Stellen, die jemand ansehen soll, sind blau mit Wellenlinie (`notes.js`), die gewählte Note rot. Nie nur die Farbe.
-- Auf der Bühne blättert ein Tipp am linken oder rechten Rand, die Mitte blendet die Bedienung ein und aus. Noten stehen weiß auf schwarz, umschaltbar.
+- Auf der Bühne blättert ein Tipp am linken oder rechten Rand, die Mitte blendet die Bedienung ein und aus. Ein Wisch zur Seite wechselt in einer Setliste den Song, zwei Finger ändern die Größe (`stage_touch.dart`, in den Noten `notes.js`). Größe, Tempo und Bedienung bleiben beim Songwechsel (`StageLook`).
+- Auf der Bühne steht nichts vor dem Song, das man wegtippen muss. Ansagen und Pausen stehen als Zeile darüber.
+- Läuft der Text, hat der Finger Vorrang; danach läuft er von dort weiter.
+- Tonart und Kapo haben eigene Zeichen (`MusicSignIcon`: ♯♭ und Kapodaster). Daneben steht nur der Wert, das Wort sagt die Vorlesefunktion. In Blättern, in denen man sie ändert, steht das Wort.
+- Songzeilen brechen zwischen Wörtern um, nie im Wort (`chordWords`).
 - Zusagen immer mit Text und Zahl, dahinter die Namen (`RepliesCard`).
 - Knöpfe haben einen Namen für die Vorlesefunktion und mindestens 48 dp; `studio_design_test.dart` prüft das auf jeder Seite, ebenso die Tabulatortaste.
 - Die Schriftgröße des Systems gilt, mal der eigenen Einstellung, bis zum Doppelten.
@@ -44,6 +48,6 @@ die gemeinsamen Bausteine in `lib/core/widgets/studio.dart`.
 | Übefortschritt in Prozent | bewusst nicht: vier Stufen von Neu bis Auftrittsbereit |
 
 ## Vorschläge, noch nicht gebaut
-1. Eines der drei neuen App-Symbole ([`entwuerfe/symbol`](entwuerfe/symbol)) wählen; Texte und Bilder für den App Store liegen unter [`entwuerfe/appstore`](entwuerfe/appstore).
+1. Texte und Bilder für den App Store liegen unter [`entwuerfe/appstore`](entwuerfe/appstore); die Bilder zeigen noch das alte Symbol und die alte Bühne.
 2. Klangdatei mit echten Instrumenten statt der selbst erzeugten Töne (rund 30 MB, nur mit freier Lizenz).
 3. Gemeinsame Aufnahmen direkt in der App machen; bisher kommen sie als Datei. Braucht eine Mikrofon-Freigabe, die es für das Stimmgerät schon gibt.

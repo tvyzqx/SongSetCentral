@@ -2192,35 +2192,11 @@ abstract class AppLocalizations {
   /// **'Brightness boost'**
   String get stageBrightnessBoost;
 
-  /// No description provided for @stageReminderTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Up next'**
-  String get stageReminderTitle;
-
-  /// No description provided for @stageReminderKey.
-  ///
-  /// In en, this message translates to:
-  /// **'Key'**
-  String get stageReminderKey;
-
-  /// No description provided for @stageReminderCapo.
-  ///
-  /// In en, this message translates to:
-  /// **'Capo'**
-  String get stageReminderCapo;
-
-  /// No description provided for @stageReminderTempo.
+  /// No description provided for @songTempo.
   ///
   /// In en, this message translates to:
   /// **'Tempo'**
-  String get stageReminderTempo;
-
-  /// No description provided for @stageReminderStart.
-  ///
-  /// In en, this message translates to:
-  /// **'Start'**
-  String get stageReminderStart;
+  String get songTempo;
 
   /// No description provided for @stagePrevSong.
   ///
@@ -5051,7 +5027,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeBrand.
   ///
   /// In en, this message translates to:
-  /// **'SONGSET CENTRAL'**
+  /// **'SongSet Central'**
   String get homeBrand;
 
   /// No description provided for @homeCurrentSet.
@@ -9283,6 +9259,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In a set, every song has its own version. Tap the song there: key, capo, lyrics and order then only count for this set. “Versions” shows which sets a song is in.'**
   String get helpViews5;
+
+  /// No description provided for @songKeyMovedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{key} ({steps}, original {original})'**
+  String songKeyMovedShort(String key, String steps, String original);
+
+  /// No description provided for @capoShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{fret} · {shape} shapes'**
+  String capoShort(int fret, String shape);
+
+  /// No description provided for @stageSizeKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Always open songs at {percent}'**
+  String stageSizeKeep(String percent);
+
+  /// No description provided for @settingsStage.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage'**
+  String get settingsStage;
+
+  /// No description provided for @settingsStageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Size, light or dark'**
+  String get settingsStageHint;
+
+  /// No description provided for @settingsStageSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size of text and notes'**
+  String get settingsStageSize;
+
+  /// No description provided for @settingsStageSizeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every song begins with it. On stage you change the size with two fingers or with plus and minus.'**
+  String get settingsStageSizeHint;
+
+  /// No description provided for @settingsStageColours.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours'**
+  String get settingsStageColours;
+
+  /// No description provided for @helpStage6.
+  ///
+  /// In en, this message translates to:
+  /// **'In a setlist, swipe left or right for another song. Two fingers enlarge text, notes and PDF; the usual size and light or dark are under Settings → “Stage”.'**
+  String get helpStage6;
 }
 
 class _AppLocalizationsDelegate

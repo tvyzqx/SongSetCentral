@@ -77,7 +77,7 @@ class HelpScreen extends StatelessWidget {
         l10n.helpStage,
         [
           l10n.helpStage1, l10n.helpStage2, l10n.helpStage3, l10n.helpStage4, //
-          l10n.helpStage5,
+          l10n.helpStage6, l10n.helpStage5,
         ],
         l10n.keysTitle,
         '/home/keys',

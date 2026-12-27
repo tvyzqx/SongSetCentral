@@ -31,6 +31,14 @@ String capoText(AppLocalizations l10n, int fret, String? sounding) =>
             '${l10n.capoShapes(transposeKey(sounding!, -fret))}'
         : l10n.viewCapoAt(fret);
 
+/// The same beside the sign of a capo: "2 · F-Griffe", "–" without one.
+String capoShort(AppLocalizations l10n, int fret, String? sounding) =>
+    fret == 0
+        ? '–'
+        : isKey(sounding)
+            ? l10n.capoShort(fret, transposeKey(sounding!, -fret))
+            : '$fret';
+
 /// The key and the steps from the original one: two ways to say the same, so
 /// both are shown and both can be changed.
 class KeyChoice extends StatelessWidget {

@@ -9,6 +9,7 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/core/widgets/info_pill.dart';
+import 'package:songsetcentral/core/widgets/music_sign.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/data/date_groups.dart'
     show groupNameProvider;
@@ -220,9 +221,15 @@ class _SetVersionCard extends ConsumerWidget {
                     runSpacing: AppTokens.space4,
                     children: [
                       if ((played.songKey ?? '').isNotEmpty)
-                        InfoPill(label: played.songKey!),
+                        InfoPill(
+                            sign: MusicSign.key,
+                            label: played.songKey!,
+                            name: l10n.songKeyNow(played.songKey!)),
                       if (version.capo > 0)
-                        InfoPill(label: l10n.viewCapoAt(version.capo)),
+                        InfoPill(
+                            sign: MusicSign.capo,
+                            label: '${version.capo}',
+                            name: l10n.viewCapoAt(version.capo)),
                       if (played.bpm != null)
                         InfoPill(label: '${played.bpm} BPM'),
                     ],
@@ -346,8 +353,16 @@ class _VersionCard extends ConsumerWidget {
                           icon: LucideIcons.star,
                           color: Theme.of(context).colorScheme.primary,
                         ),
-                      if (key.isNotEmpty) InfoPill(label: key),
-                      if (v.capo > 0) InfoPill(label: l10n.viewCapoAt(v.capo)),
+                      if (key.isNotEmpty)
+                        InfoPill(
+                            sign: MusicSign.key,
+                            label: key,
+                            name: l10n.songKeyNow(key)),
+                      if (v.capo > 0)
+                        InfoPill(
+                            sign: MusicSign.capo,
+                            label: '${v.capo}',
+                            name: l10n.viewCapoAt(v.capo)),
                       if (view.song.bpm != null)
                         InfoPill(label: '${view.song.bpm} BPM'),
                       if ((v.timeSignature ?? '').isNotEmpty)

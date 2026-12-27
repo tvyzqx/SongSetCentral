@@ -42,7 +42,7 @@
          for every other address (normalizeServerUrl). -->
     <application
         android:usesCleartextTraffic="true"
-        android:label="SongSetCentral"
+        android:label="SongSet"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

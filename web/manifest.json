@@ -1,6 +1,6 @@
 {
     "name": "SongSetCentral",
-    "short_name": "SongSetCentral",
+    "short_name": "SongSet",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#FAF7EF",

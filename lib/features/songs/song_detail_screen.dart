@@ -14,6 +14,7 @@ import 'package:songsetcentral/core/music/read_as.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/info_pill.dart';
+import 'package:songsetcentral/core/widgets/music_sign.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/db/app_database.dart';
@@ -694,27 +695,29 @@ class _MetaHeader extends StatelessWidget {
                     ?.copyWith(color: context.palette.muted),
               ),
             if (sounding != null || transpose != 0)
-              OutlinedButton.icon(
-                style: _pill,
-                icon: const Icon(LucideIcons.music2, size: 15),
-                label: Text(
-                  transpose == 0
-                      ? l10n.songKeyNow(sounding!)
-                      : isKey(key)
-                          ? l10n.songKeyMoved(
-                              sounding!, signedSteps(transpose), key!)
-                          : [?key, signedSteps(transpose)].join(' '),
-                ),
-                onPressed: onTools,
+              _signButton(
+                MusicSign.key,
+                transpose == 0
+                    ? sounding!
+                    : isKey(key)
+                        ? l10n.songKeyMovedShort(
+                            sounding!, signedSteps(transpose), key!)
+                        : [?key, signedSteps(transpose)].join(' '),
+                transpose == 0
+                    ? l10n.songKeyNow(sounding!)
+                    : isKey(key)
+                        ? l10n.songKeyMoved(
+                            sounding!, signedSteps(transpose), key!)
+                        : '${l10n.songKeyTitle} '
+                            '${[?key, signedSteps(transpose)].join(' ')}',
               ),
             if (capo != null)
-              OutlinedButton.icon(
-                style: _pill,
-                icon: const Icon(LucideIcons.music3, size: 15),
-                label: Text(capo == 0
+              _signButton(
+                MusicSign.capo,
+                capoShort(l10n, capo!, sounding),
+                capo == 0
                     ? l10n.viewCapoNone
-                    : capoText(l10n, capo!, sounding)),
-                onPressed: onTools,
+                    : capoText(l10n, capo!, sounding),
               ),
             if (song.bpm != null)
               InfoPill(
@@ -733,6 +736,18 @@ class _MetaHeader extends StatelessWidget {
           ],
     );
   }
+
+  /// The sign says what it is; the word is for screen readers and on holding.
+  Widget _signButton(MusicSign sign, String text, String name) => Tooltip(
+        message: name,
+        excludeFromSemantics: true,
+        child: OutlinedButton.icon(
+          style: _pill,
+          icon: MusicSignIcon(sign, size: 16),
+          label: Text(text, semanticsLabel: name),
+          onPressed: onTools,
+        ),
+      );
 }
 
 class _Toolbar extends ConsumerWidget {

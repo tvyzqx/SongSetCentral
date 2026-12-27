@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
+import 'package:songsetcentral/core/widgets/music_sign.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// A small rounded label used for metadata chips (key, BPM, genre…).
@@ -10,11 +11,19 @@ class InfoPill extends StatelessWidget {
     super.key,
     required this.label,
     this.icon,
+    this.sign,
+    this.name,
     this.color,
   });
 
   final String label;
   final IconData? icon;
+
+  /// Instead of [icon].
+  final MusicSign? sign;
+
+  /// What screen readers say instead of [label], where the sign says a part.
+  final String? name;
   final Color? color;
 
   @override
@@ -35,8 +44,13 @@ class InfoPill extends StatelessWidget {
             Icon(icon, size: 13, color: c),
             const SizedBox(width: 4),
           ],
+          if (sign != null) ...[
+            MusicSignIcon(sign!, size: 14, color: c),
+            const SizedBox(width: 4),
+          ],
           Text(
             label,
+            semanticsLabel: name,
             style: theme.textTheme.labelSmall?.copyWith(
               color: theme.colorScheme.onSurface,
               fontWeight: FontWeight.w700,

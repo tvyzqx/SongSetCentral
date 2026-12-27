@@ -82,35 +82,35 @@ void main() {
   testWidgets('steps change the key, the key changes the steps',
       (tester) async {
     await show(tester, SongDetailScreen(songId: song));
-    await tester.tap(find.text('Key G'));
+    await tester.tap(find.byTooltip('Key G'));
     await settle(tester);
     expect(find.text('G (original)'), findsOneWidget);
     for (var i = 0; i < 2; i++) {
       await tester.tap(find.byTooltip('Transpose up'));
       await settle(tester);
     }
-    expect(find.text('Key A (+2, original G)'), findsOneWidget);
+    expect(find.byTooltip('Key A (+2, original G)'), findsOneWidget);
     expect(find.text('+2'), findsOneWidget);
     expect(find.text('F#m'), findsOneWidget);
 
     await choose(tester, 'key', 'F');
     expect(find.text('-2'), findsOneWidget);
-    expect(find.text('Key F (-2, original G)'), findsOneWidget);
+    expect(find.byTooltip('Key F (-2, original G)'), findsOneWidget);
     expect(find.text('Dm'), findsOneWidget);
     await choose(tester, 'key', 'G (original)');
     expect(find.text('0'), findsOneWidget);
-    expect(find.text('Key G'), findsOneWidget);
+    expect(find.byTooltip('Key G'), findsOneWidget);
     await close(tester);
   });
 
   testWidgets('a capo changes the shapes, not the key, and is kept',
       (tester) async {
     await show(tester, SongDetailScreen(songId: song));
-    await tester.tap(find.text('No capo'));
+    await tester.tap(find.byTooltip('No capo'));
     await settle(tester);
     await choose(tester, 'capo', 'Fret 2: shapes as in F');
-    expect(find.text('Key G'), findsOneWidget);
-    expect(find.text('Capo 2 · shapes as in F'), findsOneWidget);
+    expect(find.byTooltip('Key G'), findsOneWidget);
+    expect(find.byTooltip('Capo 2 · shapes as in F'), findsOneWidget);
     expect(find.text('C'), findsOneWidget);
     expect(find.text('Dm'), findsOneWidget);
     expect(find.text('Em'), findsNothing);
@@ -119,18 +119,18 @@ void main() {
       await tester.tap(find.byTooltip('Transpose up'));
       await settle(tester);
     }
-    expect(find.text('Capo 2 · shapes as in G'), findsOneWidget);
+    expect(find.byTooltip('Capo 2 · shapes as in G'), findsOneWidget);
     expect(find.text('Em'), findsOneWidget);
     await close(tester);
 
     // The song opens in its key again; the capo is still there, on the stage
     // of a song without notes too.
     await show(tester, SongDetailScreen(songId: song));
-    expect(find.text('Key G'), findsOneWidget);
-    expect(find.text('Capo 2 · shapes as in F'), findsOneWidget);
+    expect(find.byTooltip('Key G'), findsOneWidget);
+    expect(find.byTooltip('Capo 2 · shapes as in F'), findsOneWidget);
     await close(tester);
     await show(tester, StageScreen(songId: song));
-    expect(find.text('2 · F'), findsOneWidget);
+    expect(find.text('2 · F shapes'), findsOneWidget);
     expect(find.text('Dm'), findsOneWidget);
     await close(tester);
   });
@@ -138,7 +138,7 @@ void main() {
   testWidgets('a key saved as a version is what the song opens with',
       (tester) async {
     await show(tester, SongDetailScreen(songId: song));
-    await tester.tap(find.text('Key G'));
+    await tester.tap(find.byTooltip('Key G'));
     await settle(tester);
     expect(find.text('Save as version'), findsNothing);
     await choose(tester, 'key', 'Bb');
@@ -149,11 +149,11 @@ void main() {
     expect(find.text('In Bb'), findsOneWidget);
     await tester.tap(find.text('Save'));
     await settle(tester);
-    expect(find.text('Key Bb'), findsOneWidget);
+    expect(find.byTooltip('Key Bb'), findsOneWidget);
     await close(tester);
 
     await show(tester, SongDetailScreen(songId: song));
-    expect(find.text('Key Bb'), findsOneWidget);
+    expect(find.byTooltip('Key Bb'), findsOneWidget);
     expect(find.text('Gm'), findsOneWidget);
     expect((await repo.getSong(song))!.bodyChordPro, body);
     await close(tester);

@@ -1,5 +1,7 @@
 # App-Symbol und Startbild: drei Entwürfe
 
+**Überholt (2026-12-27):** Thomas hat ein eigenes Symbol geliefert, es ist eingebaut. Die Entwürfe bleiben nur zur Ansicht.
+
 Nur Entwürfe, nichts davon ist eingebaut. Überblick: [`uebersicht.png`](uebersicht.png).
 
 | Entwurf | Idee | Stärke | Schwäche |

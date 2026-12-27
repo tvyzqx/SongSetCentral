@@ -10,8 +10,8 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'package:songsetcentral/core/widgets/empty_state.dart';
+import 'package:songsetcentral/core/widgets/music_sign.dart';
 import 'package:songsetcentral/core/device/stage_brightness.dart';
-import 'package:songsetcentral/core/music/chord.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/music/read_as.dart';
@@ -33,6 +33,7 @@ import 'package:songsetcentral/features/songs/widgets/key_capo.dart';
 import 'package:songsetcentral/features/songs/widgets/notation_view.dart';
 import 'package:songsetcentral/features/songs/widgets/song_pdf_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/stage_pdf.dart';
+import 'package:songsetcentral/features/songs/widgets/stage_touch.dart';
 import 'package:songsetcentral/features/songs/widgets/view_sheet.dart';
 import 'package:songsetcentral/core/sync/stage_session.dart';
 import 'package:songsetcentral/features/groups/data/date_groups.dart';
@@ -40,6 +41,7 @@ import 'package:songsetcentral/features/groups/sync_texts.dart';
 import 'package:songsetcentral/features/songs/data/live_stage.dart';
 import 'package:songsetcentral/features/songs/data/song_extras.dart';
 import 'package:songsetcentral/features/songs/data/stage_keys.dart';
+import 'package:songsetcentral/features/songs/data/stage_settings.dart';
 import 'package:go_router/go_router.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -131,9 +133,22 @@ class StageFollow {
   final VoidCallback onReturn;
 }
 
-/// Full-screen performance view: OLED-black, high-contrast, large type, with
-/// hands-free auto-scroll and a keep-awake lock. Reuses [ChordProView] in its
-/// stage palette so the on-stage sheet matches the editor's rendering.
+/// What stays from one song of a set to the next.
+class StageLook {
+  StageLook(this.size);
+
+  /// Size of text and notes, 1 = as usual.
+  double size;
+  bool bright = false;
+  bool controls = true;
+  bool halfPages = false;
+  StageScrollMode mode = StageScrollMode.manual;
+  double pxPerSec = 24;
+}
+
+/// Full-screen performance view: high-contrast, large type, black or white,
+/// with hands-free auto-scroll and a keep-awake lock. Reuses [ChordProView] in
+/// its stage palette so the on-stage sheet matches the editor's rendering.
 class StageScreen extends ConsumerStatefulWidget {
   const StageScreen({
     super.key,
@@ -150,9 +165,13 @@ class StageScreen extends ConsumerStatefulWidget {
     this.setId = '',
     this.itemId = '',
     this.follow,
+    this.look,
   });
 
   final String songId;
+
+  /// Kept by whoever shows one song after the other.
+  final StageLook? look;
   final int transpose;
 
   /// Version and key of a setlist entry; null = as everywhere.
@@ -167,7 +186,7 @@ class StageScreen extends ConsumerStatefulWidget {
   final int? setlistPosition; // 1-based
   final int? setlistTotal;
 
-  /// Breaks and announcements before this song, shown until it starts.
+  /// Breaks and announcements before this song.
   final List<String> before;
 
   /// The set and its entry on the server, told to those who follow.
@@ -190,18 +209,19 @@ class _StageScreenState extends ConsumerState<StageScreen>
   late final Ticker _ticker;
   Duration _lastTick = Duration.zero;
 
-  bool _controlsVisible = true;
+  /// How many stages are open: the next song of a set opens its own before this
+  /// one is gone, and must keep the screen awake.
+  static int _open = 0;
+
+  late final StageLook _look =
+      widget.look ?? StageLook(ref.read(stageSettingsProvider).size);
+  StageColors _c = StageColors.dark;
   bool _playing = false;
-  bool _bright = false;
-  bool _showReminder = true; // pre-song key/capo/BPM helper
-  double _fontScale = 1.6;
-  double _manualPxPerSec = 24;
-  StageScrollMode _mode = StageScrollMode.manual;
+  bool _beforeShown = true; // announcements above notes and PDF pages
   int _timedSeconds = 180;
   StageContent? _content; // the person's choice; else by how they read
   int _pdfAt = 0;
   int _pdfPages = 0;
-  bool _halfPages = false;
   List<int> _pdfOrder = const [];
   bool _noteShown = true;
   ({String id, int request})? _jump;
@@ -209,21 +229,34 @@ class _StageScreenState extends ConsumerState<StageScreen>
   double _part = 0;
   Timer? _telling;
   late final StageLeader _leader = ref.read(stageLeaderProvider.notifier);
-  bool _light = false;
   int _turns = 0;
   ({double by, int request})? _turn;
   int? _bpm; // user override; falls back to the song's tempo
   int? _songBpm; // cached from the loaded song for the ticker
 
-  static const _minFont = 1.0;
-  static const _maxFont = 3.2;
+  /// Two fingers on the text: the size and the place they began with.
+  ({double size, double part})? _pinch;
+
+  /// The PDF page: how much larger than the screen, and where its corner is.
+  double _pdfZoom = 1;
+  Offset _pdfCorner = Offset.zero;
+
+  /// While two fingers are on it.
+  ({double by, Offset at})? _pdfPinch;
+  Size _pdfSpace = Size.zero;
+
+  static const double _pdfZoomMax = 4;
+
+  double get _fontScale => _look.size * 1.6;
 
   @override
   void initState() {
     super.initState();
-    // A browser may refuse it, for example in the background.
-    WakelockPlus.enable().catchError((Object _) {});
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    if (_open++ == 0) {
+      // A browser may refuse it, for example in the background.
+      WakelockPlus.enable().catchError((Object _) {});
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    }
     _leader; // needed when leaving, too late to look it up then
     // Runs only while the text scrolls by itself: it keeps the device drawing.
     _ticker = createTicker(_onTick);
@@ -233,7 +266,6 @@ class _StageScreenState extends ConsumerState<StageScreen>
     if (widget.follow == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _tell());
     } else {
-      _showReminder = false;
       WidgetsBinding.instance.addPostFrameCallback((_) => _go());
     }
   }
@@ -321,7 +353,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
             ? stagePdfFind(_pdfOrder, place.page!, _pdfAt)
             : (place.part * _pdfPages).floor() * 2;
         if (at != null) {
-          setState(() => _pdfAt = _halfPages || _sideways ? at : at - at % 2);
+          setState(() => _pdfAt = _look.halfPages || _sideways ? at : at - at % 2);
         }
     }
   }
@@ -339,15 +371,26 @@ class _StageScreenState extends ConsumerState<StageScreen>
     if (widget.follow == null) _leader.left();
     _ticker.dispose();
     _scroll.dispose();
-    WakelockPlus.disable().catchError((Object _) {});
-    StageBrightness.restore();
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    if (--_open == 0) {
+      WakelockPlus.disable().catchError((Object _) {});
+      StageBrightness.restore();
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    }
     super.dispose();
   }
 
+  /// Black or white, from now on.
+  void _toggleLight() {
+    final settings = ref.read(stageSettingsProvider);
+    ref.read(stageSettingsProvider.notifier).setLight(!settings.light);
+  }
+
+  String get _percent =>
+      '${((_shown == StageContent.pdf ? _pdfZoom : _look.size) * 100).round()} %';
+
   void _toggleBrightness() {
-    setState(() => _bright = !_bright);
-    if (_bright) {
+    setState(() => _look.bright = !_look.bright);
+    if (_look.bright) {
       StageBrightness.boost();
     } else {
       StageBrightness.restore();
@@ -358,10 +401,12 @@ class _StageScreenState extends ConsumerState<StageScreen>
     final dt = (elapsed - _lastTick).inMicroseconds / 1e6;
     _lastTick = elapsed;
     if (!_playing || !_scroll.hasClients) return;
+    // A finger or a pedal moves the text: go on from there afterwards.
+    if (_pinch != null || _scroll.position.isScrollingNotifier.value) return;
     final max = _scroll.position.maxScrollExtent;
     final speed = stageScrollSpeed(
-      mode: _mode,
-      manualPxPerSec: _manualPxPerSec,
+      mode: _look.mode,
+      manualPxPerSec: _look.pxPerSec,
       maxExtent: max,
       durationSeconds: _timedSeconds,
       bpm: _effectiveBpm,
@@ -396,15 +441,57 @@ class _StageScreenState extends ConsumerState<StageScreen>
   /// else a neutral 100.
   int get _effectiveBpm => _bpm ?? _songBpm ?? 100;
 
-  void _adjustFont(double delta) {
-    setState(() => _fontScale = (_fontScale + delta).clamp(_minFont, _maxFont));
+  /// Another size for text and notes; the place stays.
+  void _resize(double size, {double? part}) {
+    final at = part ?? _sheetPart;
+    setState(() {
+      _look.size = clampStageSize(size);
+      if (_shown == StageContent.notes && _bar != null && _part > 0) {
+        _jump = (id: 'bar:$_bar', request: ++_turns);
+      }
+    });
+    if (_shown != StageContent.sheet) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      final p = _scroll.position;
+      p.jumpTo((at * (p.maxScrollExtent + p.viewportDimension))
+          .clamp(0.0, p.maxScrollExtent));
+    });
   }
+
+  /// One step larger or smaller, in tenths.
+  void _step(int by) {
+    if (_shown != StageContent.pdf) {
+      return _resize(((_look.size * 10).round() + by) / 10);
+    }
+    _zoomPdf(_pdfZoom + by * 0.25 / _pdfZoom, _pdfSpace.center(Offset.zero));
+  }
+
+  /// Makes the PDF page [zoom] times as large as the screen; [at] stays.
+  void _zoomPdf(double zoom, Offset at) {
+    // Nearly the whole page is the whole page.
+    final to = zoom < 1.05 ? 1.0 : zoom.clamp(1.0, _pdfZoomMax);
+    setState(() {
+      _pdfCorner = _within(at - (at - _pdfCorner) * (to / _pdfZoom), to);
+      _pdfZoom = to;
+      _pdfPinch = null;
+    });
+  }
+
+  Offset _within(Offset corner, double zoom) => Offset(
+        corner.dx.clamp(-_pdfSpace.width * (zoom - 1), 0),
+        corner.dy.clamp(-_pdfSpace.height * (zoom - 1), 0),
+      );
+
+  void _swipe(int by) =>
+      by > 0 ? widget.onNextSong?.call() : widget.onPrevSong?.call();
 
   StageContent _shown = StageContent.sheet;
 
   /// One page on or back: by tap, pedal or key.
   void _turnPage(int by) {
     widget.follow?.onLeave();
+    _beforeShown = false;
     switch (_shown) {
       case StageContent.sheet:
         _pageBy(0.85 * by);
@@ -414,7 +501,9 @@ class _StageScreenState extends ConsumerState<StageScreen>
         final size = MediaQuery.sizeOf(context);
         setState(() => _pdfAt = size.width > size.height
             ? stagePdfTurnWide(_pdfAt, by, pages: _pdfPages)
-            : stagePdfTurn(_pdfAt, by, pages: _pdfPages, half: _halfPages));
+            : stagePdfTurn(_pdfAt, by, pages: _pdfPages, half: _look.halfPages));
+        // Enlarged: the next page begins at its top, too.
+        _pdfCorner = Offset(_pdfCorner.dx, 0);
         _tell();
     }
   }
@@ -426,7 +515,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
       case StagePedalAction.back:
         _turnPage(-1);
       case _:
-        setState(() => _controlsVisible = !_controlsVisible);
+        setState(() => _look.controls = !_look.controls);
     }
   }
 
@@ -562,24 +651,24 @@ class _StageScreenState extends ConsumerState<StageScreen>
         .watch(songVersionViewProvider(_request))
         .whenData((v) => v?.song);
 
+    final light = ref.watch(stageSettingsProvider).light;
+    _c = light ? StageColors.light : StageColors.dark;
     return Theme(
-      data: ThemeData.dark(useMaterial3: true).copyWith(
-        scaffoldBackgroundColor: AppColorsStage.background,
-      ),
+      data: _c.theme,
       child: Scaffold(
-        backgroundColor: AppColorsStage.background,
+        backgroundColor: _c.background,
         body: SafeArea(
           child: songAsync.when(
             loading: () => const LoadingState(),
             error: (e, _) => Center(
               child: Text('$e',
-                  style: const TextStyle(color: AppColorsStage.textStrong)),
+                  style: TextStyle(color: _c.textStrong)),
             ),
             data: (song) {
               if (song == null) {
-                return const Center(
+                return Center(
                   child: Text('Song not found',
-                      style: TextStyle(color: AppColorsStage.textStrong)),
+                      style: TextStyle(color: _c.textStrong)),
                 );
               }
               _songBpm = song.bpm; // cache for the auto-scroll ticker
@@ -621,11 +710,11 @@ class _StageScreenState extends ConsumerState<StageScreen>
                     StageContent.sheet =>
                       _sheetView(song, _sheet(song, score, shown), shown),
                     StageContent.notes => _notesView(score!, shown!),
-                    StageContent.pdf => _tapping(StagePdf(
+                    StageContent.pdf => _pdfView(StagePdf(
                         key: ValueKey(pdfs.first.id),
                         file: pdfs.first,
                         at: _pdfAt,
-                        dark: !_light,
+                        dark: !light,
                         onPages: (order) {
                           setState(() {
                             _pdfOrder = order;
@@ -635,12 +724,11 @@ class _StageScreenState extends ConsumerState<StageScreen>
                         },
                       )),
                   }),
-                  if (_controlsVisible)
+                  if (_look.controls)
                     _topBar(context, song.title, content, there, score, note,
                         pdfs.firstOrNull),
-                  if (_controlsVisible) _controls(content),
+                  if (_look.controls) _controls(content),
                   if (widget.follow != null) _followBar(widget.follow!),
-                  if (_showReminder) _reminderOverlay(context, song),
                 ],
                 ),
               );
@@ -653,12 +741,42 @@ class _StageScreenState extends ConsumerState<StageScreen>
 
   /// The person's own note above the music, so that nothing is covered.
   Widget _withNote(String note, StageContent content, Widget music) {
-    if (note.isEmpty || !_noteShown) return music;
+    // The text has them at its beginning.
+    final before = content == StageContent.sheet || !_beforeShown
+        ? const <String>[]
+        : widget.before;
+    if ((note.isEmpty || !_noteShown) && before.isEmpty) return music;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_controlsVisible) const SizedBox(height: kToolbarHeight),
-        ConstrainedBox(
+        if (_look.controls) const SizedBox(height: kToolbarHeight),
+        if (before.isNotEmpty)
+          Flexible(
+            flex: 0,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(context).height * 0.3),
+              child: ColoredBox(
+                color: _c.surface,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(AppTokens.space12),
+                        child: _announcements(before),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: context.l10n.a11yClose,
+                      icon: Icon(LucideIcons.x, color: _c.textStrong, size: 18),
+                      onPressed: () => setState(() => _beforeShown = false),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        if (note.isNotEmpty && _noteShown) ConstrainedBox(
           constraints: BoxConstraints(
               maxHeight: MediaQuery.sizeOf(context).height * 0.3),
           child: Semantics(
@@ -666,7 +784,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
             child: GestureDetector(
               onTap: () => _editNote(note),
               child: ColoredBox(
-                color: AppColorsStage.surface,
+                color: _c.surface,
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(
                       horizontal: AppTokens.space16,
@@ -674,7 +792,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
                   child: Text(
                     note,
                     style: TextStyle(
-                      color: AppColorsStage.accent,
+                      color: _c.accent,
                       fontSize: 20 * _fontScale.clamp(1.0, 2.0),
                       height: 1.2,
                       fontWeight: FontWeight.w800,
@@ -689,6 +807,46 @@ class _StageScreenState extends ConsumerState<StageScreen>
       ],
     );
   }
+
+  /// What is said or done before the song.
+  Widget _announcements(List<String> before) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final text in before)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppTokens.space4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(LucideIcons.megaphone, size: 18, color: _c.accent),
+                  const SizedBox(width: AppTokens.space12),
+                  Expanded(
+                    child: Text(text,
+                        style: TextStyle(color: _c.textStrong, fontSize: 18)),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      );
+
+  /// A sign with what it stands for; [name] is said to screen readers.
+  Widget _sign(Widget icon, String text, String name) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          icon,
+          const SizedBox(width: AppTokens.space4),
+          Flexible(
+            child: Text(text,
+                semanticsLabel: name,
+                style: TextStyle(
+                    color: _c.textStrong,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700)),
+          ),
+        ],
+      );
 
   Future<void> _editNote(String note) async {
     final l10n = context.l10n;
@@ -726,16 +884,16 @@ class _StageScreenState extends ConsumerState<StageScreen>
   /// Whom one follows, and the way back after turning pages oneself.
   Widget _followBar(StageFollow follow) {
     final l10n = context.l10n;
-    if ((follow.following || follow.ended) && !_controlsVisible) {
+    if ((follow.following || follow.ended) && !_look.controls) {
       return const SizedBox.shrink();
     }
     return Positioned(
       left: 0,
       right: 0,
-      top: _controlsVisible ? kToolbarHeight : 0,
+      top: _look.controls ? kToolbarHeight : 0,
       child: Align(
         child: Material(
-          color: AppColorsStage.surface,
+          color: _c.surface,
           borderRadius: BorderRadius.circular(AppTokens.radiusM),
           child: Padding(
             padding: const EdgeInsets.symmetric(
@@ -745,15 +903,15 @@ class _StageScreenState extends ConsumerState<StageScreen>
               alignment: WrapAlignment.center,
               spacing: AppTokens.space8,
               children: [
-                const Icon(LucideIcons.radio,
-                    size: 16, color: AppColorsStage.accent),
+                Icon(LucideIcons.radio,
+                    size: 16, color: _c.accent),
                 Text(
                   follow.ended
                       ? l10n.liveEnded
                       : follow.following
                           ? l10n.liveFollowing(follow.name)
                           : l10n.livePaused,
-                  style: const TextStyle(color: AppColorsStage.textStrong),
+                  style: TextStyle(color: _c.textStrong),
                 ),
                 if (!follow.following && !follow.ended)
                   FilledButton(
@@ -781,26 +939,75 @@ class _StageScreenState extends ConsumerState<StageScreen>
     }
   }
 
-  Widget _tapping(Widget child) => LayoutBuilder(
-        // Screen readers have the buttons; one name for the whole page would
-        // only stand in the way of the text.
-        builder: (context, box) => GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          excludeFromSemantics: true,
-          onTapUp: (d) => _tapAt(d.localPosition.dx / box.maxWidth),
-          child: child,
-        ),
+  ValueChanged<int>? get _swiping =>
+      widget.onNextSong == null && widget.onPrevSong == null ? null : _swipe;
+
+  /// The page of a PDF, which two fingers make larger and one finger moves then.
+  Widget _pdfView(Widget pdf) => LayoutBuilder(
+        builder: (context, box) {
+          if (box.biggest != _pdfSpace) {
+            // Turned, or the note went away.
+            _pdfSpace = box.biggest;
+            _pdfCorner = _within(_pdfCorner, _pdfZoom);
+          }
+          final pinch = _pdfPinch;
+          return StageTouch(
+            onTap: _tapAt,
+            onSwipe: _pdfZoom > 1 ? null : _swiping,
+            onPinch: (by, at) => setState(() => _pdfPinch = (
+                  by: (by * _pdfZoom).clamp(1.0, _pdfZoomMax) / _pdfZoom,
+                  at: at,
+                )),
+            onPinchEnd: () {
+              if (_pdfPinch case final p?) _zoomPdf(_pdfZoom * p.by, p.at);
+            },
+            onPan: _pdfZoom > 1
+                ? (by) => setState(
+                    () => _pdfCorner = _within(_pdfCorner + by, _pdfZoom))
+                : null,
+            child: ClipRect(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Positioned(
+                    left: _pdfCorner.dx,
+                    top: _pdfCorner.dy,
+                    width: box.maxWidth * _pdfZoom,
+                    height: box.maxHeight * _pdfZoom,
+                    // Drawn sharp again when the fingers are gone.
+                    child: Transform.scale(
+                      scale: pinch?.by ?? 1,
+                      origin: pinch == null ? Offset.zero : pinch.at - _pdfCorner,
+                      alignment: Alignment.topLeft,
+                      child: pdf,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       );
 
   Widget _sheetView(Song song, ChordProDocument doc, ShownScore? shown) =>
-      _tapping(
-        NotificationListener<UserScrollNotification>(
+      StageTouch(
+        onTap: _tapAt,
+        onSwipe: _swiping,
+        onPinchStart: () => setState(
+            () => _pinch = (size: _look.size, part: _sheetPart)),
+        onPinch: (by, _) {
+          if (_pinch case final p?) _resize(p.size * by, part: p.part);
+        },
+        onPinchEnd: () => setState(() => _pinch = null),
+        child: NotificationListener<UserScrollNotification>(
           onNotification: (n) {
             if (n.direction != ScrollDirection.idle) widget.follow?.onLeave();
             return false;
           },
           child: SingleChildScrollView(
           controller: _scroll,
+          physics:
+              _pinch == null ? null : const NeverScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(
             AppTokens.space20,
             // Below the bar at the top.
@@ -813,13 +1020,24 @@ class _StageScreenState extends ConsumerState<StageScreen>
             child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (widget.before.isNotEmpty)
+                Container(
+                  margin: const EdgeInsets.only(bottom: AppTokens.space16),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: AppTokens.space12,
+                      vertical: AppTokens.space8),
+                  decoration: BoxDecoration(
+                    border: Border(left: BorderSide(color: _c.accent, width: 3)),
+                  ),
+                  child: _announcements(widget.before),
+                ),
               AutoSizeText(
                 song.title,
                 maxLines: 2,
                 minFontSize: 18,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: AppColorsStage.textStrong,
+                  color: _c.textStrong,
                   fontSize: 24 * _fontScale.clamp(1.0, 2.0),
                   fontWeight: FontWeight.w800,
                 ),
@@ -827,16 +1045,31 @@ class _StageScreenState extends ConsumerState<StageScreen>
               if (song.artist != null && song.artist!.isNotEmpty)
                 Text(
                   song.artist!,
-                  style: const TextStyle(
-                    color: AppColorsStage.accent,
+                  style: TextStyle(
+                    color: _c.accent,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-              if (_capo > 0)
-                Text(
-                  capoText(context.l10n, _capo, _sounding(song)),
-                  style: const TextStyle(color: AppColorsStage.chord),
-                ),
+              const SizedBox(height: AppTokens.space8),
+              Wrap(
+                spacing: AppTokens.space16,
+                runSpacing: AppTokens.space4,
+                children: [
+                  if (_sounding(song) case final key?)
+                    _sign(
+                        MusicSignIcon(MusicSign.key, size: 18, color: _c.accent),
+                        key,
+                        context.l10n.songKeyNow(key)),
+                  if (_capo > 0)
+                    _sign(
+                        MusicSignIcon(MusicSign.capo, size: 18, color: _c.accent),
+                        capoShort(context.l10n, _capo, _sounding(song)),
+                        capoText(context.l10n, _capo, _sounding(song))),
+                  if (song.bpm != null)
+                    _sign(Icon(LucideIcons.activity, size: 18, color: _c.accent),
+                        '${song.bpm} BPM', '${song.bpm} BPM'),
+                ],
+              ),
               const SizedBox(height: AppTokens.space20),
               ChordProView(
                 document: doc,
@@ -865,9 +1098,12 @@ class _StageScreenState extends ConsumerState<StageScreen>
     final look = ref.watch(inkLookProvider(target));
     return Padding(
       // The bar would cover the first line.
-      padding: EdgeInsets.only(top: _controlsVisible ? kToolbarHeight : 0),
+      padding: EdgeInsets.only(top: _look.controls ? kToolbarHeight : 0),
       child: !verovioViewSupported
-          ? _tapping(Center(child: Text(context.l10n.notationUnsupported)))
+          ? StageTouch(
+              onTap: _tapAt,
+              onSwipe: _swiping,
+              child: Center(child: Text(context.l10n.notationUnsupported)))
           : VerovioView(
               musicXml: songScoreToMusicXml(
                 _read(score, shown.pitch),
@@ -878,8 +1114,8 @@ class _StageScreenState extends ConsumerState<StageScreen>
                     verses: shown.verses),
               ),
               stage: true,
-              dark: !_light,
-              zoom: _fontScale / 1.6,
+              dark: _c != StageColors.light,
+              zoom: _look.size,
               turn: _turn,
               scrollTo: _jump,
               // The own pen marks, to read.
@@ -891,6 +1127,11 @@ class _StageScreenState extends ConsumerState<StageScreen>
               onElementTap: (id) {
                 if (id.startsWith('tap:')) {
                   _tapAt(double.tryParse(id.substring(4)) ?? 0.5);
+                } else if (id.startsWith('pinch:')) {
+                  final by = double.tryParse(id.substring(6)) ?? 1;
+                  _resize((_look.size * by * 100).round() / 100);
+                } else if (id.startsWith('swipe:')) {
+                  _swipe(int.tryParse(id.substring(6)) ?? 0);
                 } else if (id.startsWith('bar:')) {
                   final at = id.split(':');
                   _bar = int.tryParse(at[1]);
@@ -925,153 +1166,6 @@ class _StageScreenState extends ConsumerState<StageScreen>
         ),
       );
 
-  /// Pre-song performance helper: a centered card with the sounding key, a
-  /// capo suggestion and the tempo, dismissed before the song starts. Uses only
-  /// existing song metadata (no schema change), and what the set has before the
-  /// song. Renders nothing when there's nothing to show.
-  Widget _reminderOverlay(BuildContext context, Song song) {
-    final l10n = context.l10n;
-
-    // Apply the active transpose so the displayed key is what's actually played.
-    final soundingKey = _sounding(song);
-    final capo = _capo > 0 || soundingKey == null
-        ? null
-        : capoSuggestion(soundingKey);
-
-    if (soundingKey == null && song.bpm == null && widget.before.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    return Positioned.fill(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true, // the button says it
-        onTap: () => setState(() => _showReminder = false),
-        child: ColoredBox(
-          color: Colors.black.withValues(alpha: 0.82),
-          child: Center(
-            child: Container(
-              margin: const EdgeInsets.all(AppTokens.space24),
-              padding: const EdgeInsets.all(AppTokens.space24),
-              decoration: BoxDecoration(
-                color: AppColorsStage.surface,
-                borderRadius: BorderRadius.circular(AppTokens.radiusL),
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final text in widget.before) ...[
-                      Text(
-                        text,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: AppColorsStage.textStrong,
-                          fontSize: 18,
-                        ),
-                      ),
-                      const SizedBox(height: AppTokens.space20),
-                    ],
-                    Text(
-                      l10n.stageReminderTitle,
-                      style: const TextStyle(
-                        color: AppColorsStage.accent,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 2,
-                      ),
-                    ),
-                    const SizedBox(height: AppTokens.space8),
-                    Text(
-                      song.title,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: AppColorsStage.textStrong,
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: AppTokens.space20),
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      spacing: AppTokens.space12,
-                      runSpacing: AppTokens.space12,
-                      children: [
-                        if (soundingKey != null)
-                          _reminderChip(l10n.stageReminderKey, soundingKey),
-                        if (_capo > 0)
-                          _reminderChip(
-                            l10n.stageReminderCapo,
-                            isKey(soundingKey)
-                                ? '$_capo · ${transposeKey(soundingKey!, -_capo)}'
-                                : '$_capo',
-                          ),
-                        if (capo != null)
-                          _reminderChip(
-                            l10n.stageReminderCapo,
-                            '${capo.fret} · ${capo.shape}',
-                          ),
-                        if (song.bpm != null)
-                          _reminderChip(
-                            l10n.stageReminderTempo,
-                            '${song.bpm} BPM',
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: AppTokens.space24),
-                    FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColorsStage.accent,
-                        foregroundColor: Colors.black,
-                      ),
-                      onPressed: () => setState(() => _showReminder = false),
-                      child: Text(l10n.stageReminderStart),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _reminderChip(String label, String value) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppTokens.space16,
-        vertical: AppTokens.space12,
-      ),
-      decoration: BoxDecoration(
-        color: AppColorsStage.background,
-        borderRadius: BorderRadius.circular(AppTokens.radiusM),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            label.toUpperCase(),
-            style: const TextStyle(
-              color: AppColorsStage.accent,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            style: const TextStyle(
-              color: AppColorsStage.textStrong,
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   static IconData _iconOf(StageContent c) => switch (c) {
         StageContent.sheet => LucideIcons.fileText,
         StageContent.notes => LucideIcons.music,
@@ -1090,7 +1184,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
       left: 0,
       right: 0,
       child: Container(
-        color: AppColorsStage.surface.withValues(alpha: 0.85),
+        color: _c.surface.withValues(alpha: 0.85),
         padding: const EdgeInsets.symmetric(
           horizontal: AppTokens.space8,
           vertical: AppTokens.space4,
@@ -1099,34 +1193,34 @@ class _StageScreenState extends ConsumerState<StageScreen>
           children: [
             IconButton(
               tooltip: context.l10n.a11yClose,
-              icon: const Icon(LucideIcons.x, color: AppColorsStage.textStrong),
+              icon: Icon(LucideIcons.x, color: _c.textStrong),
               onPressed: () => Navigator.of(context).maybePop(),
             ),
             if (widget.onToggleList != null)
               IconButton(
                 tooltip: context.l10n.stageToggleList,
-                icon: const Icon(LucideIcons.panelLeft,
-                    color: AppColorsStage.textStrong),
+                icon: Icon(LucideIcons.panelLeft,
+                    color: _c.textStrong),
                 onPressed: widget.onToggleList,
               ),
             if (widget.setlistTotal != null) ...[
               IconButton(
                 tooltip: context.l10n.stagePrevSong,
-                icon: const Icon(LucideIcons.skipBack,
-                    color: AppColorsStage.textStrong),
+                icon: Icon(LucideIcons.skipBack,
+                    color: _c.textStrong),
                 onPressed: widget.onPrevSong,
               ),
               Text(
                 '${widget.setlistPosition} / ${widget.setlistTotal}',
-                style: const TextStyle(
-                  color: AppColorsStage.accent,
+                style: TextStyle(
+                  color: _c.accent,
                   fontWeight: FontWeight.w700,
                 ),
               ),
               IconButton(
                 tooltip: context.l10n.stageNextSong,
-                icon: const Icon(LucideIcons.skipForward,
-                    color: AppColorsStage.textStrong),
+                icon: Icon(LucideIcons.skipForward,
+                    color: _c.textStrong),
                 onPressed: widget.onNextSong,
               ),
             ],
@@ -1135,8 +1229,8 @@ class _StageScreenState extends ConsumerState<StageScreen>
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColorsStage.textStrong,
+                style: TextStyle(
+                  color: _c.textStrong,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -1144,22 +1238,21 @@ class _StageScreenState extends ConsumerState<StageScreen>
             if (score != null && content != StageContent.pdf)
               IconButton(
                 tooltip: l10n.viewTitle,
-                icon: const Icon(LucideIcons.layers,
-                    color: AppColorsStage.textStrong),
+                icon: Icon(LucideIcons.layers,
+                    color: _c.textStrong),
                 onPressed: () => showViewSheet(context,
                     request: _request, score: score),
               ),
             if (score == null && content == StageContent.sheet)
               IconButton(
                 tooltip: l10n.viewCapo,
-                icon: const Icon(LucideIcons.music3,
-                    color: AppColorsStage.textStrong),
+                icon: MusicSignIcon(MusicSign.capo, color: _c.textStrong),
                 onPressed: _openCapo,
               ),
             if (there.length > 1)
               PopupMenuButton<StageContent>(
                 tooltip: l10n.stageShow,
-                icon: Icon(_iconOf(content), color: AppColorsStage.textStrong),
+                icon: Icon(_iconOf(content), color: _c.textStrong),
                 onSelected: (c) => setState(() => _content = c),
                 itemBuilder: (context) => [
                   for (final c in there)
@@ -1182,12 +1275,12 @@ class _StageScreenState extends ConsumerState<StageScreen>
                 child: Icon(
                     lead.offline ? LucideIcons.wifiOff : LucideIcons.radio,
                     size: 20,
-                    color: AppColorsStage.accent),
+                    color: _c.accent),
               ),
             PopupMenuButton<VoidCallback>(
               tooltip: l10n.menuMore,
-              icon: const Icon(LucideIcons.moreVertical,
-                  color: AppColorsStage.textStrong),
+              icon: Icon(LucideIcons.moreVertical,
+                  color: _c.textStrong),
               onSelected: (run) => run(),
               itemBuilder: (context) => [
                 if (widget.follow == null)
@@ -1213,8 +1306,22 @@ class _StageScreenState extends ConsumerState<StageScreen>
                       LucideIcons.crop,
                       l10n.pagesTitle),
                 menuItem(
+                    _toggleLight,
+                    _c == StageColors.light ? LucideIcons.moon : LucideIcons.sun,
+                    _c == StageColors.light
+                        ? l10n.stageDarkPages
+                        : l10n.stageLightPages),
+                if (content != StageContent.pdf &&
+                    _look.size != ref.read(stageSettingsProvider).size)
+                  menuItem(
+                      () => ref
+                          .read(stageSettingsProvider.notifier)
+                          .setSize(_look.size),
+                      LucideIcons.zoomIn,
+                      l10n.stageSizeKeep(_percent)),
+                menuItem(
                     _toggleBrightness,
-                    _bright ? LucideIcons.sunDim : LucideIcons.sun,
+                    _look.bright ? LucideIcons.sunDim : LucideIcons.sun,
                     l10n.stageBrightnessBoost),
               ],
             ),
@@ -1238,7 +1345,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
           AppTokens.space20,
         ),
         decoration: BoxDecoration(
-          color: AppColorsStage.surface.withValues(alpha: 0.92),
+          color: _c.surface.withValues(alpha: 0.92),
           borderRadius: const BorderRadius.vertical(
             top: Radius.circular(AppTokens.radiusL),
           ),
@@ -1250,18 +1357,18 @@ class _StageScreenState extends ConsumerState<StageScreen>
               children: [
                 _roundButton(
                   LucideIcons.minus,
-                  () => _adjustFont(-0.1),
+                  () => _step(-1),
                   context.l10n.a11yDecrease,
                 ),
                 const SizedBox(width: AppTokens.space8),
                 Text(
-                  '${(_fontScale * 100).round()}%',
-                  style: const TextStyle(color: AppColorsStage.textStrong),
+                  _percent,
+                  style: TextStyle(color: _c.textStrong),
                 ),
                 const SizedBox(width: AppTokens.space8),
                 _roundButton(
                   LucideIcons.plus,
-                  () => _adjustFont(0.1),
+                  () => _step(1),
                   context.l10n.a11yIncrease,
                 ),
                 const Spacer(),
@@ -1270,7 +1377,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
                   tooltip: _playing
                       ? context.l10n.a11yPause
                       : context.l10n.stageScrollStart,
-                  backgroundColor: AppColorsStage.accent,
+                  backgroundColor: AppColors.gold,
                   foregroundColor: Colors.black,
                   onPressed: _togglePlay,
                   child:
@@ -1294,7 +1401,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
       right: 0,
       bottom: 0,
       child: Container(
-        color: AppColorsStage.surface.withValues(alpha: 0.92),
+        color: _c.surface.withValues(alpha: 0.92),
         padding: const EdgeInsets.symmetric(
             horizontal: AppTokens.space12, vertical: AppTokens.space8),
         child: Wrap(
@@ -1304,33 +1411,28 @@ class _StageScreenState extends ConsumerState<StageScreen>
           children: [
             _roundButton(LucideIcons.chevronLeft, () => _turnPage(-1),
                 l10n.stagePageBack),
-            if (content == StageContent.notes) ...[
-              _roundButton(LucideIcons.minus, () => _adjustFont(-0.2),
-                  l10n.a11yDecrease),
-              Text(
-                '${(_fontScale / 1.6 * 100).round()} %',
-                style: const TextStyle(color: AppColorsStage.textStrong),
-              ),
-              _roundButton(LucideIcons.plus, () => _adjustFont(0.2),
-                  l10n.a11yIncrease),
-            ] else ...[
+            _roundButton(
+                LucideIcons.minus, () => _step(-1), l10n.a11yDecrease),
+            Text(_percent, style: TextStyle(color: _c.textStrong)),
+            _roundButton(LucideIcons.plus, () => _step(1), l10n.a11yIncrease),
+            if (content == StageContent.pdf) ...[
               Text(
                 _pdfPages == 0 ? '' : '${_pdfAt ~/ 2 + 1} / $_pdfPages',
-                style: const TextStyle(color: AppColorsStage.textStrong),
+                style: TextStyle(color: _c.textStrong),
               ),
               FilterChip(
                 label: Text(l10n.stageHalfPages),
-                selected: _halfPages,
+                selected: _look.halfPages,
                 onSelected: (v) => setState(() {
-                  _halfPages = v;
+                  _look.halfPages = v;
                   if (!v) _pdfAt -= _pdfAt % 2;
                 }),
               ),
             ],
             _roundButton(
-              _light ? LucideIcons.moon : LucideIcons.sun,
-              () => setState(() => _light = !_light),
-              _light ? l10n.stageDarkPages : l10n.stageLightPages,
+              _c == StageColors.light ? LucideIcons.moon : LucideIcons.sun,
+              _toggleLight,
+              _c == StageColors.light ? l10n.stageDarkPages : l10n.stageLightPages,
             ),
             _roundButton(LucideIcons.chevronRight, () => _turnPage(1),
                 l10n.stagePageNext),
@@ -1346,7 +1448,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
           showSelectedIcon: false,
           style: ButtonStyle(
             foregroundColor: WidgetStateProperty.all(
-                AppColorsStage.textStrong),
+                _c.textStrong),
           ),
           segments: [
             ButtonSegment(
@@ -1362,9 +1464,9 @@ class _StageScreenState extends ConsumerState<StageScreen>
               label: const Text('BPM'),
             ),
           ],
-          selected: {_mode},
+          selected: {_look.mode},
           onSelectionChanged: (s) =>
-              setState(() => _mode = s.first),
+              setState(() => _look.mode = s.first),
         );
     // Large text or a narrow phone: the slider gets its own line.
     if (largeText(context) || MediaQuery.sizeOf(context).width < 360) {
@@ -1385,24 +1487,24 @@ class _StageScreenState extends ConsumerState<StageScreen>
   }
 
   Widget _speedSlider() {
-    switch (_mode) {
+    switch (_look.mode) {
       case StageScrollMode.manual:
         return Slider(
-          value: _manualPxPerSec,
+          value: _look.pxPerSec,
           min: 4,
           max: 120,
-          activeColor: AppColorsStage.accent,
-          label: '${_manualPxPerSec.round()} px/s',
+          activeColor: _c.accent,
+          label: '${_look.pxPerSec.round()} px/s',
           semanticFormatterCallback: (v) => '${v.round()} px/s',
           divisions: 29,
-          onChanged: (v) => setState(() => _manualPxPerSec = v),
+          onChanged: (v) => setState(() => _look.pxPerSec = v),
         );
       case StageScrollMode.timed:
         return Slider(
           value: _timedSeconds.toDouble(),
           min: 30,
           max: 600,
-          activeColor: AppColorsStage.accent,
+          activeColor: _c.accent,
           label: _formatDuration(_timedSeconds),
           semanticFormatterCallback: (v) => _formatDuration(v.round()),
           divisions: 38,
@@ -1413,7 +1515,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
           value: _effectiveBpm.toDouble().clamp(40, 240),
           min: 40,
           max: 240,
-          activeColor: AppColorsStage.accent,
+          activeColor: _c.accent,
           label: '$_effectiveBpm BPM',
           semanticFormatterCallback: (v) => '${v.round()} BPM',
           divisions: 200,
@@ -1425,7 +1527,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
   Widget _roundButton(IconData icon, VoidCallback onTap, String tooltip) {
     return IconButton.filledTonal(
       tooltip: tooltip,
-      icon: Icon(icon, color: AppColorsStage.textStrong, size: 18),
+      icon: Icon(icon, color: _c.textStrong, size: 18),
       onPressed: onTap,
     );
   }

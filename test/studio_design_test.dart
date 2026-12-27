@@ -88,6 +88,7 @@ List<String> _pages({
       '/home/settings',
       '/home/settings/appearance',
       '/home/settings/music',
+      '/home/settings/stage',
       '/home/settings/ai',
       '/home/settings/backup',
       '/songs',
@@ -346,7 +347,7 @@ void main() {
     testWidgets('five areas; the name of the app only on Home',
         (tester) async {
       await start(tester);
-      expect(find.text('SONGSET CENTRAL'), findsOneWidget);
+      expect(find.text('SongSet Central'), findsOneWidget);
       for (final (label, heading) in [
         ('Songs', 'Library'),
         ('Sets', 'Setlists'),
@@ -355,10 +356,10 @@ void main() {
       ]) {
         await tapNav(tester, label);
         expect(find.widgetWithText(AppBar, heading), findsOneWidget);
-        expect(find.text('SONGSET CENTRAL'), findsNothing);
+        expect(find.text('SongSet Central'), findsNothing);
         await tester.tap(find.byTooltip('Back to Home'));
         await settle(tester);
-        expect(find.text('SONGSET CENTRAL'), findsOneWidget);
+        expect(find.text('SongSet Central'), findsOneWidget);
       }
       await close(tester);
     });
@@ -369,7 +370,7 @@ void main() {
       await tapNav(tester, 'Sets');
       expect(await tester.binding.handlePopRoute(), isTrue);
       await settle(tester);
-      expect(find.text('SONGSET CENTRAL'), findsOneWidget);
+      expect(find.text('SongSet Central'), findsOneWidget);
       await close(tester);
     });
 

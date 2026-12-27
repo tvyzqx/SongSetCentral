@@ -109,7 +109,7 @@ class SongInfoScreen extends ConsumerWidget {
                   ),
                   _Facts(facts: [
                     (l10n.fieldKey, song.songKey),
-                    (l10n.stageReminderTempo,
+                    (l10n.songTempo,
                         song.bpm == null ? null : '${song.bpm} BPM'),
                     (
                       l10n.songDuration,

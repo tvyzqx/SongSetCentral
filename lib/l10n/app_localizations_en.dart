@@ -1160,19 +1160,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stageBrightnessBoost => 'Brightness boost';
 
   @override
-  String get stageReminderTitle => 'Up next';
-
-  @override
-  String get stageReminderKey => 'Key';
-
-  @override
-  String get stageReminderCapo => 'Capo';
-
-  @override
-  String get stageReminderTempo => 'Tempo';
-
-  @override
-  String get stageReminderStart => 'Start';
+  String get songTempo => 'Tempo';
 
   @override
   String get stagePrevSong => 'Previous song';
@@ -2780,7 +2768,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterTitle => 'Filter';
 
   @override
-  String get homeBrand => 'SONGSET CENTRAL';
+  String get homeBrand => 'SongSet Central';
 
   @override
   String get homeCurrentSet => 'Current set';
@@ -5360,4 +5348,39 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpViews5 =>
       'In a set, every song has its own version. Tap the song there: key, capo, lyrics and order then only count for this set. “Versions” shows which sets a song is in.';
+
+  @override
+  String songKeyMovedShort(String key, String steps, String original) {
+    return '$key ($steps, original $original)';
+  }
+
+  @override
+  String capoShort(int fret, String shape) {
+    return '$fret · $shape shapes';
+  }
+
+  @override
+  String stageSizeKeep(String percent) {
+    return 'Always open songs at $percent';
+  }
+
+  @override
+  String get settingsStage => 'Stage';
+
+  @override
+  String get settingsStageHint => 'Size, light or dark';
+
+  @override
+  String get settingsStageSize => 'Size of text and notes';
+
+  @override
+  String get settingsStageSizeHint =>
+      'Every song begins with it. On stage you change the size with two fingers or with plus and minus.';
+
+  @override
+  String get settingsStageColours => 'Colours';
+
+  @override
+  String get helpStage6 =>
+      'In a setlist, swipe left or right for another song. Two fingers enlarge text, notes and PDF; the usual size and light or dark are under Settings → “Stage”.';
 }

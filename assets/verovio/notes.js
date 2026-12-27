@@ -39,7 +39,7 @@
       for (var i = 0; i < steps.length; i++) {
         var o = steps[i];
         // Lines as long as the view is wide, so notes are readable on a phone.
-        o.pageWidth = Math.max(700, Math.round(opt.width * 100 / scale));
+        o.pageWidth = Math.max(opt.stage ? 420 : 700, Math.round(opt.width * 100 / scale));
         o.scale = scale;
         tk.setOptions(o);
         tk.loadData(xml);
@@ -96,6 +96,54 @@
         var svg = svgs[i].replace(/(<svg[^>]*>)/, '$1<style>' + (window.sccFont || '') + '</style>');
         img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
       })(0);
+    },
+
+    // Fingers on the stage: two make the notes larger ('pinch:<by>'), one to
+    // the side goes to another song ('swipe:1' = on, 'swipe:-1' = back).
+    // area: gets the touches; el: has the drawing; on(): whether this is a stage.
+    touch: function (area, el, on, tell) {
+      if (area.sccTouch) return;
+      area.sccTouch = true;
+      var span = 0, by = 1, from = null;
+      function wide(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+      function look(part) {
+        all(el(), ':scope > svg').forEach(function (s) { s.style.width = part * 100 + '%'; });
+      }
+      area.addEventListener('touchstart', function (ev) {
+        if (!on()) return;
+        if (ev.touches.length === 2) {
+          span = wide(ev.touches);
+          by = 1;
+          from = null;
+        } else {
+          from = ev.touches.length === 1 && !span
+            ? { x: ev.touches[0].clientX, y: ev.touches[0].clientY, at: Date.now() } : null;
+        }
+      }, { passive: true });
+      area.addEventListener('touchmove', function (ev) {
+        if (!span || ev.touches.length < 2) return;
+        if (ev.cancelable) ev.preventDefault();
+        by = Math.max(0.3, Math.min(4, wide(ev.touches) / span));
+        look(by);
+      }, { passive: false });
+      function end(ev) {
+        if (span) {
+          if (ev.touches.length > 1) return;
+          span = 0;
+          // Drawn anew in the new size; until then as before.
+          look(1);
+          if (Math.abs(by - 1) > 0.02) tell('pinch:' + by.toFixed(3));
+          return;
+        }
+        if (!from || ev.type !== 'touchend' || !ev.changedTouches.length) { from = null; return; }
+        var x = ev.changedTouches[0].clientX - from.x, y = ev.changedTouches[0].clientY - from.y;
+        if (Math.abs(x) > 60 && Math.abs(x) > 2 * Math.abs(y) && Date.now() - from.at < 1000) {
+          tell('swipe:' + (x < 0 ? 1 : -1));
+        }
+        from = null;
+      }
+      area.addEventListener('touchend', end);
+      area.addEventListener('touchcancel', end);
     },
 
     // What was tapped: a chord, a syllable with its verse, a note; '' = none.

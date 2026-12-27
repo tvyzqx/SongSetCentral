@@ -96,6 +96,11 @@
     try {
       opt.width = el.clientWidth;
       el.style.background = opt.dark ? '#000' : '#fff';
+      el.style.touchAction = opt.stage ? 'pan-y' : '';
+      el.style.overflowX = opt.stage ? 'hidden' : '';
+      window.sccNotes.touch(el, function () { return el; },
+        function () { return !!(opts[el.id] || {}).stage; },
+        function (what) { window.sccWebOnTap(el.id, what); });
       window.sccNotes.draw(tk, el, xml, opt);
     } catch (e) {
       console.error('Verovio', e);

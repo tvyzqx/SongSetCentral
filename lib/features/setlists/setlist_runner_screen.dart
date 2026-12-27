@@ -9,6 +9,7 @@ import 'package:songsetcentral/features/setlists/break_dialog.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_runner.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/data/stage_settings.dart';
 import 'package:songsetcentral/features/songs/stage_screen.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -36,6 +37,16 @@ class SetlistRunnerScreen extends ConsumerStatefulWidget {
 class _SetlistRunnerScreenState extends ConsumerState<SetlistRunnerScreen> {
   int? _index;
 
+  /// Which way the last change went: 1 = on, -1 = back.
+  int _way = 0;
+
+  late final _look = StageLook(ref.read(stageSettingsProvider).size);
+
+  void _go(int index, int way) => setState(() {
+        _index = index;
+        _way = way;
+      });
+
   /// The running order beside the song, on wide screens.
   bool _list = true;
 
@@ -59,12 +70,7 @@ class _SetlistRunnerScreenState extends ConsumerState<SetlistRunnerScreen> {
         final songId = runner.currentSongId;
         if (songId == null) {
           return _StageScaffold(
-            child: Center(
-              child: Text(
-                context.l10n.stageSetlistEmpty,
-                style: const TextStyle(color: AppColorsStage.textStrong),
-              ),
-            ),
+            child: Center(child: Text(context.l10n.stageSetlistEmpty)),
           );
         }
 
@@ -85,9 +91,12 @@ class _SetlistRunnerScreenState extends ConsumerState<SetlistRunnerScreen> {
             ].join('\n'),
         ];
         final wide = MediaQuery.sizeOf(context).width >= kPanelBreakpoint;
-        final stage = StageScreen(
+        final stage = _SlideIn(
           key: ValueKey(entry.id),
+          from: _way,
+          child: StageScreen(
           songId: songId,
+          look: _look,
           versionId: entry.versionId,
           keyOverride: entry.keyOverride,
           setlistPosition: runner.position,
@@ -100,13 +109,13 @@ class _SetlistRunnerScreenState extends ConsumerState<SetlistRunnerScreen> {
               '',
           itemId: entry.id.split('/').last,
           onPrevSong: runner.hasPrev
-              ? () => setState(() => _index = runner.prev().index)
+              ? () => _go(runner.prev().index, -1)
               : null,
           onNextSong: runner.hasNext
-              ? () => setState(() => _index = runner.next().index)
+              ? () => _go(runner.next().index, 1)
               : null,
           onToggleList: wide ? () => setState(() => _list = !_list) : null,
-        );
+        ));
         if (!wide || !_list) return stage;
         return Row(
           children: [
@@ -115,8 +124,8 @@ class _SetlistRunnerScreenState extends ConsumerState<SetlistRunnerScreen> {
               child: _RunningOrder(
                 items: items,
                 current: entry.id,
-                onSelected: (id) => setState(() =>
-                    _index = entries.indexWhere((e) => e.id == id)),
+                onSelected: (id) =>
+                    _go(entries.indexWhere((e) => e.id == id), 0),
               ),
             ),
             Expanded(child: stage),
@@ -125,6 +134,28 @@ class _SetlistRunnerScreenState extends ConsumerState<SetlistRunnerScreen> {
       },
     );
   }
+}
+
+/// The next song comes in from the side it was called from.
+class _SlideIn extends StatelessWidget {
+  const _SlideIn({super.key, required this.from, required this.child});
+
+  final int from;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+        tween: Tween(begin: from * 0.3, end: 0),
+        duration: from == 0 || MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+        builder: (context, x, child) => FractionalTranslation(
+          translation: Offset(x, 0),
+          child: child,
+        ),
+        child: child,
+      );
 }
 
 /// The running order beside the stage view; songs can be chosen.
@@ -171,20 +202,21 @@ class _RunningOrder extends ConsumerWidget {
   }
 }
 
-/// OLED-black scaffold matching Stage Mode for the loading/error/empty gates.
-class _StageScaffold extends StatelessWidget {
+/// In the colours of the stage, for the running order and when there is no song.
+class _StageScaffold extends ConsumerWidget {
   const _StageScaffold({required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = ref.watch(stageSettingsProvider).light
+        ? StageColors.light
+        : StageColors.dark;
     return Theme(
-      data: ThemeData.dark(useMaterial3: true).copyWith(
-        scaffoldBackgroundColor: AppColorsStage.background,
-      ),
+      data: colors.theme,
       child: Scaffold(
-        backgroundColor: AppColorsStage.background,
+        backgroundColor: colors.background,
         body: SafeArea(child: child),
       ),
     );

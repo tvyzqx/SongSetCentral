@@ -105,6 +105,10 @@ class _StagePdfState extends ConsumerState<StagePdf> {
       ref.read(attachmentCacheServiceProvider).bytesOf(widget.file);
   String _told = '';
 
+  /// One for the whole life of the page: with a new one the package closes the
+  /// file and reads it again, on every movement of two fingers.
+  PdfDocumentRefData? _ref;
+
   @override
   Widget build(BuildContext context) {
     final plan = ref.watch(pagePlanProvider(widget.file.id));
@@ -117,7 +121,8 @@ class _StagePdfState extends ConsumerState<StagePdf> {
         final bytes = snap.data;
         if (bytes == null) return _message(context.l10n.pdfNotHere);
         return PdfDocumentViewBuilder(
-          documentRef: PdfDocumentRefData(bytes, sourceName: widget.file.id),
+          documentRef: _ref ??=
+              PdfDocumentRefData(bytes, sourceName: widget.file.id),
           errorBuilder: (context, _, _) => _message(context.l10n.pdfDamaged),
           builder: (context, document) {
             if (document == null) {
@@ -156,7 +161,7 @@ class _StagePdfState extends ConsumerState<StagePdf> {
           padding: AppTokens.pagePadding,
           child: Text(text,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColorsStage.textStrong)),
+              style: TextStyle(color: StageColors.of(context).textStrong)),
         ),
       );
 

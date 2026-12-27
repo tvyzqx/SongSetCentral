@@ -153,8 +153,8 @@ class VerovioView extends StatefulWidget {
   final bool dark;
 
   /// Taps are for turning pages: [onElementTap] gets `tap:<0..1 from left>`,
-  /// and `bar:<first bar seen>:<0..1 from the top>` after moving. [scrollTo]
-  /// takes `bar:<bar>`.
+  /// `bar:<first bar seen>:<0..1 from the top>` after moving, `pinch:<by>`
+  /// after two fingers and `swipe:<1|-1>`. [scrollTo] takes `bar:<bar>`.
   final bool stage;
 
   /// Taps choose bars: [onElementTap] gets `measure:<bar>`.

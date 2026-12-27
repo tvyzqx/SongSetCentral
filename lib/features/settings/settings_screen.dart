@@ -40,6 +40,7 @@ import 'package:songsetcentral/features/groups/sync_texts.dart';
 import 'package:songsetcentral/features/groups/my_voice_card.dart';
 import 'package:songsetcentral/features/settings/backup_screen.dart';
 import 'package:songsetcentral/features/settings/reminders_card.dart';
+import 'package:songsetcentral/features/settings/stage_card.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
 import 'package:songsetcentral/features/songs/data/library_backup.dart';
 import 'package:songsetcentral/features/songs/data/library_backup_io.dart';
@@ -50,6 +51,7 @@ import 'package:songsetcentral/l10n/l10n.dart';
 enum SettingsSection {
   appearance,
   music,
+  stage,
   reminders,
   security,
   ai,
@@ -88,6 +90,8 @@ class SettingsScreen extends ConsumerWidget {
               l10n.settingsAppearanceHint),
           section(SettingsSection.music, LucideIcons.music,
               l10n.settingsMusicHint),
+          section(SettingsSection.stage, LucideIcons.maximize,
+              l10n.settingsStageHint),
           entry(LucideIcons.footprints, l10n.keysTitle, l10n.settingsKeysHint,
               '/home/keys'),
           entry(LucideIcons.keyboard, l10n.keysOverview,
@@ -117,6 +121,7 @@ String settingsTitle(BuildContext context, SettingsSection section) {
   return switch (section) {
     SettingsSection.appearance => l10n.settingsAppearance,
     SettingsSection.music => l10n.settingsMusic,
+    SettingsSection.stage => l10n.settingsStage,
     SettingsSection.reminders => l10n.settingsReminders,
     SettingsSection.security => l10n.settingsSecurity,
     SettingsSection.ai => l10n.settingsAi,
@@ -145,6 +150,7 @@ class SettingsSectionScreen extends StatelessWidget {
               SettingsSection.music => const [
                   MyVoiceCard(groupId: personalSongs),
                 ],
+              SettingsSection.stage => const [StageCard()],
               SettingsSection.reminders => const [RemindersCard()],
               SettingsSection.security => const [
                   _SecurityCard(),

@@ -90,6 +90,11 @@
             opt = options ? JSON.parse(options) : {};
             opt.width = window.innerWidth;
             document.documentElement.style.background = document.body.style.background = opt.dark ? '#000' : '#fff';
+            // On the stage the fingers are read in notes.js; elsewhere the page is enlarged.
+            document.documentElement.style.touchAction = document.body.style.touchAction = opt.stage ? 'pan-y' : '';
+            document.documentElement.style.overflowX = opt.stage ? 'hidden' : '';
+            window.sccNotes.touch(document, out, function () { return !!opt.stage; },
+              function (what) { post('onElementTap', what); });
             window.sccNotes.draw(tk, document.getElementById('out'), xml, opt);
             window.sccNotes.mark(document.getElementById('out'), marks);
             if (selId) window.scc.highlight(selId);

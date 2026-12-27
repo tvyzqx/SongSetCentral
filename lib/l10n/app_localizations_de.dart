@@ -1178,19 +1178,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get stageBrightnessBoost => 'Helligkeit erhöhen';
 
   @override
-  String get stageReminderTitle => 'Als Nächstes';
-
-  @override
-  String get stageReminderKey => 'Tonart';
-
-  @override
-  String get stageReminderCapo => 'Kapo';
-
-  @override
-  String get stageReminderTempo => 'Tempo';
-
-  @override
-  String get stageReminderStart => 'Los';
+  String get songTempo => 'Tempo';
 
   @override
   String get stagePrevSong => 'Vorheriger Song';
@@ -2801,7 +2789,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get filterTitle => 'Filter';
 
   @override
-  String get homeBrand => 'SONGSET CENTRAL';
+  String get homeBrand => 'SongSet Central';
 
   @override
   String get homeCurrentSet => 'Aktuelles Set';
@@ -5392,4 +5380,39 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get helpViews5 =>
       'In einer Setliste hat jeder Song seine eigene Fassung. Tippe dort auf den Song: Tonart, Kapo, Text und Ablauf gelten dann nur für diese Setliste. Unter „Fassungen“ siehst du, in welchen Setlisten ein Song steht.';
+
+  @override
+  String songKeyMovedShort(String key, String steps, String original) {
+    return '$key ($steps, Original $original)';
+  }
+
+  @override
+  String capoShort(int fret, String shape) {
+    return '$fret · $shape-Griffe';
+  }
+
+  @override
+  String stageSizeKeep(String percent) {
+    return 'Songs immer mit $percent öffnen';
+  }
+
+  @override
+  String get settingsStage => 'Bühne';
+
+  @override
+  String get settingsStageHint => 'Größe, hell oder dunkel';
+
+  @override
+  String get settingsStageSize => 'Größe von Text und Noten';
+
+  @override
+  String get settingsStageSizeHint =>
+      'Damit beginnt jeder Song. Auf der Bühne änderst du die Größe mit zwei Fingern oder mit Plus und Minus.';
+
+  @override
+  String get settingsStageColours => 'Darstellung';
+
+  @override
+  String get helpStage6 =>
+      'In einer Setliste wechselst du mit einem Wisch nach links oder rechts den Song. Zwei Finger vergrößern Text, Noten und PDF; die übliche Größe und hell oder dunkel stehen unter Einstellungen → „Bühne“.';
 }

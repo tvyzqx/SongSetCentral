@@ -10,6 +10,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:pitch_detector_dart/pitch_detector.dart';
 import 'package:record/record.dart';
 
+import 'package:songsetcentral/core/audio/pcm.dart';
 import 'package:songsetcentral/core/audio/playback_schedule.dart';
 import 'package:songsetcentral/core/audio/song_player.dart';
 import 'package:songsetcentral/core/audio/song_player_provider.dart';
@@ -610,7 +611,7 @@ class _CaptureRangeSheetState extends ConsumerState<_CaptureRangeSheet> {
   }
 
   Future<void> _detect(Uint8List frame) async {
-    final result = await _detector.getPitchFromIntBuffer(frame);
+    final result = await _detector.getPitchFromFloatBuffer(pcm16ToFloat(frame));
     if (!mounted || !result.pitched || result.pitch <= 0) return;
     final midi = (69 + 12 * (math.log(result.pitch / 440.0) / math.ln2)).round();
     if (midi < _minMidi || midi > _maxMidi) return;

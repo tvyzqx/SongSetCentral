@@ -412,11 +412,7 @@
   "securityLockReason": "SongSetCentral entsperren",
 
   "stageBrightnessBoost": "Helligkeit erhöhen",
-  "stageReminderTitle": "Als Nächstes",
-  "stageReminderKey": "Tonart",
-  "stageReminderCapo": "Kapo",
-  "stageReminderTempo": "Tempo",
-  "stageReminderStart": "Los",
+  "songTempo": "Tempo",
   "stagePrevSong": "Vorheriger Song",
   "stageNextSong": "Nächster Song",
   "stageSetlistEmpty": "Keine Songs in dieser Setliste",
@@ -985,7 +981,7 @@
   "libraryTitle": "Bibliothek",
   "libraryScope": "Bibliothek von",
   "filterTitle": "Filter",
-  "homeBrand": "SONGSET CENTRAL",
+  "homeBrand": "SongSet Central",
   "homeCurrentSet": "Aktuelles Set",
   "homeNoSet": "Lege dein erstes Set an.",
   "homeRecent": "Zuletzt geöffnet",
@@ -1690,5 +1686,14 @@
   "capoOnlyMe": "Nur für dich. In der Fassung: {usual}.",
   "capoForAll": "Für alle übernehmen",
   "capoAsVersion": "Wie in der Fassung",
-  "helpViews5": "In einer Setliste hat jeder Song seine eigene Fassung. Tippe dort auf den Song: Tonart, Kapo, Text und Ablauf gelten dann nur für diese Setliste. Unter „Fassungen“ siehst du, in welchen Setlisten ein Song steht."
+  "helpViews5": "In einer Setliste hat jeder Song seine eigene Fassung. Tippe dort auf den Song: Tonart, Kapo, Text und Ablauf gelten dann nur für diese Setliste. Unter „Fassungen“ siehst du, in welchen Setlisten ein Song steht.",
+  "songKeyMovedShort": "{key} ({steps}, Original {original})",
+  "capoShort": "{fret} · {shape}-Griffe",
+  "stageSizeKeep": "Songs immer mit {percent} öffnen",
+  "settingsStage": "Bühne",
+  "settingsStageHint": "Größe, hell oder dunkel",
+  "settingsStageSize": "Größe von Text und Noten",
+  "settingsStageSizeHint": "Damit beginnt jeder Song. Auf der Bühne änderst du die Größe mit zwei Fingern oder mit Plus und Minus.",
+  "settingsStageColours": "Darstellung",
+  "helpStage6": "In einer Setliste wechselst du mit einem Wisch nach links oder rechts den Song. Zwei Finger vergrößern Text, Noten und PDF; die übliche Größe und hell oder dunkel stehen unter Einstellungen → „Bühne“."
 }

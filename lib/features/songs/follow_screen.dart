@@ -8,6 +8,7 @@ import 'package:songsetcentral/core/sync/stage_session.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/features/songs/data/live_stage.dart';
+import 'package:songsetcentral/features/songs/data/stage_settings.dart';
 import 'package:songsetcentral/features/songs/stage_screen.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -58,6 +59,8 @@ class _FollowScreenState extends ConsumerState<FollowScreen> {
   /// What was on the page when the person left; null = following.
   StageSession? _held;
 
+  late final _look = StageLook(ref.read(stageSettingsProvider).size);
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -79,6 +82,7 @@ class _FollowScreenState extends ConsumerState<FollowScreen> {
     return StageScreen(
       key: ValueKey((here.id, session.item)),
       songId: here.id,
+      look: _look,
       versionId: item?.versionId,
       keyOverride: item?.keyOverride,
       follow: StageFollow(
@@ -95,11 +99,14 @@ class _FollowScreenState extends ConsumerState<FollowScreen> {
     );
   }
 
-  Widget _message(String text) => Theme(
-        data: ThemeData.dark(useMaterial3: true)
-            .copyWith(scaffoldBackgroundColor: AppColorsStage.background),
+  Widget _message(String text) {
+    final colors = ref.watch(stageSettingsProvider).light
+        ? StageColors.light
+        : StageColors.dark;
+    return Theme(
+        data: colors.theme,
         child: Scaffold(
-          backgroundColor: AppColorsStage.background,
+          backgroundColor: colors.background,
           body: SafeArea(
             child: Stack(
               children: [
@@ -108,14 +115,14 @@ class _FollowScreenState extends ConsumerState<FollowScreen> {
                     padding: AppTokens.pagePadding,
                     child: Text(text,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                            color: AppColorsStage.textStrong, fontSize: 18)),
+                        style: TextStyle(
+                            color: colors.textStrong, fontSize: 18)),
                   ),
                 ),
                 IconButton(
                   tooltip: context.l10n.a11yClose,
-                  icon: const Icon(LucideIcons.x,
-                      color: AppColorsStage.textStrong),
+                  icon: Icon(LucideIcons.x,
+                      color: colors.textStrong),
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
               ],
@@ -123,4 +130,5 @@ class _FollowScreenState extends ConsumerState<FollowScreen> {
           ),
         ),
       );
+  }
 }

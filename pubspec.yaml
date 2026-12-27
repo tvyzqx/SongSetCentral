@@ -135,16 +135,16 @@ dev_dependencies:
   json_serializable: ^6.14.0
 
 flutter_native_splash:
-  color: "#8B0E1D"
-  color_dark: "#8B0E1D"
+  color: "#A90F24"
+  color_dark: "#A90F24"
   image: "assets/icons/splash_logo.png"
   image_dark: "assets/icons/splash_logo.png"
   android: true
   ios: true
   web: false
   android_12:
-    color: "#8B0E1D"
-    color_dark: "#8B0E1D"
+    color: "#A90F24"
+    color_dark: "#A90F24"
     image: "assets/icons/splash_logo.png"
     image_dark: "assets/icons/splash_logo.png"
 
@@ -191,7 +191,7 @@ flutter_launcher_icons:
   ios: true
   remove_alpha_ios: true
   image_path: "assets/icons/app_icon.png"
-  adaptive_icon_background: "#8B0E1D"
+  adaptive_icon_background: "#A90F24"
   adaptive_icon_foreground: "assets/icons/app_icon_foreground.png"
   windows:
     generate: true

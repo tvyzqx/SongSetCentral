@@ -31,10 +31,11 @@ class ChordProView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final stage = StageColors.of(context);
     final cColor = chordColor ??
-        (stageMode ? AppColorsStage.chord : theme.colorScheme.primary);
+        (stageMode ? stage.chord : theme.colorScheme.primary);
     final lyricColor =
-        stageMode ? AppColorsStage.textStrong : theme.colorScheme.onSurface;
+        stageMode ? stage.textStrong : theme.colorScheme.onSurface;
 
     final lyricStyle = TextStyle(
       fontSize: 17 * fontScale,
@@ -71,7 +72,7 @@ class ChordProView extends StatelessWidget {
                 lyricStyle: lyricStyle,
                 chordStyle: chordStyle,
                 showChords: showChords,
-                mutedColor: context.palette.muted,
+                mutedColor: stageMode ? stage.muted : context.palette.muted,
                 fontScale: fontScale,
                 stageMode: stageMode,
               ),
@@ -109,7 +110,7 @@ class _SectionHeader extends StatelessWidget {
     final label = section.label ?? sectionKindLabel(context, section.kind);
     if (label == null) return const SizedBox.shrink();
     final color = stageMode
-        ? AppColorsStage.accent
+        ? StageColors.of(context).accent
         : Theme.of(context).colorScheme.tertiary;
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
@@ -173,7 +174,7 @@ class _MarkerBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final color = stageMode
-        ? AppColorsStage.accent
+        ? StageColors.of(context).accent
         : switch (marker.kind) {
             PerformanceMarkerKind.dynamics => scheme.primary,
             PerformanceMarkerKind.repeat => scheme.tertiary,
@@ -247,24 +248,60 @@ class _Line extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.end,
-        children: [
-          for (final seg in line.segments)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (showChords)
-                  Text(seg.chord ?? '', style: chordStyle),
-                Text(
-                  seg.text.isEmpty ? ' ' : seg.text,
-                  style: lyricStyle,
+      // One line for screen readers, not one piece per word.
+      child: MergeSemantics(
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.end,
+          children: [
+            for (final word in chordWords(line.segments, chords: showChords))
+              if (word.length == 1)
+                _piece(word.single)
+              else
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.end,
+                  children: [for (final seg in word) _piece(seg)],
                 ),
-              ],
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
+
+  Widget _piece(ChordProSegment seg) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (showChords) Text(seg.chord ?? '', style: chordStyle),
+          Text(seg.text.isEmpty ? ' ' : seg.text, style: lyricStyle),
+        ],
+      );
+}
+
+/// The pieces of a line by words, so that it breaks between words and not
+/// where a chord happens to be. A word with a chord inside has several pieces.
+List<List<ChordProSegment>> chordWords(List<ChordProSegment> segments,
+    {bool chords = true}) {
+  final words = <List<ChordProSegment>>[];
+  var open = false; // the last word goes on
+  void add(ChordProSegment piece) {
+    open ? words.last.add(piece) : words.add([piece]);
+    open = piece.text.isNotEmpty && !RegExp(r'\s$').hasMatch(piece.text);
+  }
+
+  for (final seg in segments) {
+    var chord = seg.chord;
+    var text = '';
+    for (final m in RegExp(r'\s*\S+\s*').allMatches(seg.text)) {
+      text += m[0]!;
+      // A chord longer than its word would tear a hole into the line.
+      if (chords && text.length <= (chord?.length ?? 0)) continue;
+      add(ChordProSegment(chord: chord, text: text));
+      chord = null;
+      text = '';
+    }
+    if (text.isNotEmpty || chord != null || seg.text.trim().isEmpty) {
+      add(ChordProSegment(chord: chord, text: text.isEmpty ? seg.text : text));
+    }
+  }
+  return words;
 }

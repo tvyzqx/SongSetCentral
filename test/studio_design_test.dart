@@ -126,6 +126,8 @@ List<String> _pages({
       '/practice/session?songId=$song',
       '/practice/metronome',
       '/practice/progress',
+      '/practice/range',
+      '/songs/$joined/sing',
       '/practice/achievements',
       '/home/settings/security',
       '/collaborate',

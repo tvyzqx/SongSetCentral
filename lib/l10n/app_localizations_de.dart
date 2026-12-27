@@ -291,7 +291,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Tonleitern und Läufe, die sich an deiner Stimme orientieren';
 
   @override
-  String get vocalRangeLabel => 'Deine Range';
+  String get vocalRangeLabel => 'Dein Tonumfang';
 
   @override
   String get vocalRangeLow => 'Tiefster';
@@ -300,17 +300,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get vocalRangeHigh => 'Höchster';
 
   @override
-  String get vocalSingRange => 'Range einsingen';
+  String get vocalSingRange => 'Umfang einsingen';
 
   @override
   String get vocalSectionNormal => 'Aufwärmen & Beweglichkeit';
 
   @override
-  String get vocalSectionRange => 'Range erweitern';
+  String get vocalSectionRange => 'Umfang erweitern';
 
   @override
   String get vocalSectionRangeHint =>
-      'Diese gehen bewusst etwas über deine Range hinaus — taste dich heran.';
+      'Diese gehen bewusst etwas über deinen Umfang hinaus — taste dich heran.';
 
   @override
   String vocalReaches(String low, String high) {
@@ -340,7 +340,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get vocalSingUse => 'Range übernehmen';
+  String get vocalSingUse => 'Übernehmen';
 
   @override
   String get vocalSingNothing =>
@@ -348,7 +348,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get vocalMicDenied =>
-      'Für die Range-Erkennung wird Mikrofonzugriff benötigt.';
+      'Um den Umfang zu erkennen, braucht die App das Mikrofon.';
 
   @override
   String get vocalExFiveNoteName => 'Fünfton-Tonleiter';
@@ -411,7 +411,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get vocalExSirenOctaveDesc =>
-      'Eine Oktave gleiten — dehnt beide Enden deiner Range.';
+      'Eine Oktave gleiten — dehnt beide Enden deines Umfangs.';
 
   @override
   String get exercisesTitle => 'Übungen';
@@ -429,7 +429,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get profilePiano => 'Klavier';
 
   @override
-  String get vocalPlayRange => 'Range einspielen';
+  String get vocalPlayRange => 'Umfang einspielen';
 
   @override
   String get vocalPlayHint =>
@@ -437,7 +437,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get vocalMidiNoDevice =>
-      'Verbinde ein MIDI-Instrument, um deine Range zu erfassen.';
+      'Verbinde ein MIDI-Instrument, um deinen Umfang zu erfassen.';
 
   @override
   String get exScale5Name => 'Fünfton-Tonleiter';
@@ -5415,4 +5415,168 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get helpStage6 =>
       'In einer Setliste wechselst du mit einem Wisch nach links oder rechts den Song. Zwei Finger vergrößern Text, Noten und PDF; die übliche Größe und hell oder dunkel stehen unter Einstellungen → „Bühne“.';
+
+  @override
+  String get singTitle => 'Mitsingen';
+
+  @override
+  String get singOptions => 'Einstellungen zum Mitsingen';
+
+  @override
+  String get singStart => 'Los';
+
+  @override
+  String get singAgain => 'Noch einmal';
+
+  @override
+  String get singHear => 'Ton anhören';
+
+  @override
+  String get singSkip => 'Überspringen';
+
+  @override
+  String get singInTime => 'Im Tempo';
+
+  @override
+  String get singSteps => 'Ton für Ton';
+
+  @override
+  String get singTimeHint =>
+      'Ein Takt wird vorgezählt. Singe den Ton, der die Linie erreicht.';
+
+  @override
+  String get singStepsHint =>
+      'Es geht weiter, sobald du den Ton einen Moment hältst.';
+
+  @override
+  String singNow(String note) {
+    return 'Jetzt: $note';
+  }
+
+  @override
+  String singHigher(String note) {
+    return 'Höher, zu $note';
+  }
+
+  @override
+  String singLower(String note) {
+    return 'Tiefer, zu $note';
+  }
+
+  @override
+  String singResult(int sung, int all) {
+    return '$sung von $all Tönen getroffen';
+  }
+
+  @override
+  String get singAllRight => 'Alles getroffen.';
+
+  @override
+  String singBars(String bars) {
+    return 'Noch einmal üben: Takt $bars';
+  }
+
+  @override
+  String singBarsAgain(String bars) {
+    return 'Takt $bars wiederholen';
+  }
+
+  @override
+  String get singWhole => 'Ganzer Song';
+
+  @override
+  String singFromTo(int from, int to) {
+    return 'Takt $from bis $to';
+  }
+
+  @override
+  String get singGuide => 'Stimme mitspielen';
+
+  @override
+  String get singGuideHint =>
+      'Nur mit Kopfhörern, sonst hört das Gerät sich selbst.';
+
+  @override
+  String get singOctave => 'Andere Oktave zählt auch';
+
+  @override
+  String get singOctaveHint =>
+      'Zum Beispiel, wenn du eine Melodie eine Oktave tiefer singst.';
+
+  @override
+  String get singDenied =>
+      'Zum Mitsingen braucht die App das Mikrofon. Es wird nichts aufgenommen.';
+
+  @override
+  String get singMicProblem => 'Das Mikrofon ließ sich nicht öffnen.';
+
+  @override
+  String get singNothing => 'Nichts zum Mitsingen';
+
+  @override
+  String get singNothingHint => 'Diese Stimme hat keine Noten.';
+
+  @override
+  String get rangeTitle => 'Stimmumfang';
+
+  @override
+  String get rangeNone =>
+      'Singe einmal deinen tiefsten und deinen höchsten Ton ein.';
+
+  @override
+  String get rangeUse =>
+      'Bei Songs mit Noten siehst du dann, ob deine Stimme zu hoch oder zu tief liegt. Bleibt nur auf diesem Gerät.';
+
+  @override
+  String get rangeHistory => 'Verlauf';
+
+  @override
+  String rangeSemitones(int count) {
+    return '$count Halbtöne';
+  }
+
+  @override
+  String get rangeRemoveDay => 'Eintrag löschen';
+
+  @override
+  String get rangeAgain => 'Neu anfangen';
+
+  @override
+  String get rangeWide => 'Größer als dein Stimmumfang:';
+
+  @override
+  String rangeTooHigh(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Halbtöne',
+      one: '1 Halbton',
+    );
+    return '$_temp0 zu hoch für dich:';
+  }
+
+  @override
+  String rangeTooLow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Halbtöne',
+      one: '1 Halbton',
+    );
+    return '$_temp0 zu tief für dich:';
+  }
+
+  @override
+  String rangePart(String low, String high) {
+    return '$low bis $high';
+  }
+
+  @override
+  String rangeMove(String steps) {
+    return 'Umstellen ($steps)';
+  }
+
+  @override
+  String get helpPlay5 =>
+      'Das Mikrofon neben ▷ öffnet „Mitsingen“: Du siehst sofort, ob du den Ton triffst, im Tempo oder Ton für Ton. Nichts wird aufgenommen. Deinen Stimmumfang singst du unter Üben → „Stimmumfang“ ein.';
 }

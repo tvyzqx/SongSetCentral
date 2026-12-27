@@ -28,6 +28,8 @@ die gemeinsamen Bausteine in `lib/core/widgets/studio.dart`.
 - Läuft der Text, hat der Finger Vorrang; danach läuft er von dort weiter.
 - Tonart und Kapo haben eigene Zeichen (`MusicSignIcon`: ♯♭ und Kapodaster). Daneben steht nur der Wert, das Wort sagt die Vorlesefunktion. In Blättern, in denen man sie ändert, steht das Wort.
 - Songzeilen brechen zwischen Wörtern um, nie im Wort (`chordWords`).
+- Beim Mitsingen sagt immer auch ein Satz mit Pfeil, was zu tun ist („Höher, zu A4“); Farbe allein nie. Getroffene Töne sind gefüllt, verpasste nur umrandet. Das Mikrofon hört nur, solange die Seite offen ist, und nichts wird aufgenommen. Die Verzögerung des Mikrofons findet die App selbst (`SingScore.settle`), dafür gibt es keinen Regler.
+- Ob eine Stimme zu hoch oder zu tief liegt, steht nur da, wenn jemand seinen Umfang eingesungen hat und es wirklich nicht passt (`RangeHint`).
 - Zusagen immer mit Text und Zahl, dahinter die Namen (`RepliesCard`).
 - Knöpfe haben einen Namen für die Vorlesefunktion und mindestens 48 dp; `studio_design_test.dart` prüft das auf jeder Seite, ebenso die Tabulatortaste.
 - Die Schriftgröße des Systems gilt, mal der eigenen Einstellung, bis zum Doppelten.

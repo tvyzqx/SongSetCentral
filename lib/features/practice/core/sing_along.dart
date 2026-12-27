@@ -1,0 +1,332 @@
+/// Singing along with one part of a score: which note comes when, and whether
+/// it was sung. No sound and no widgets, so all of it can be tested.
+library;
+
+import 'package:songsetcentral/core/audio/playback_schedule.dart';
+import 'package:songsetcentral/core/music/score_time.dart';
+import 'package:songsetcentral/core/music/song_score.dart';
+
+/// One note to sing, in seconds from the start of the schedule.
+class SingNote {
+  const SingNote({
+    required this.midi,
+    required this.start,
+    required this.end,
+    required this.bar,
+    this.text = '',
+  });
+
+  final int midi;
+  final double start;
+  final double end;
+
+  /// Counted from 0.
+  final int bar;
+  final String text;
+}
+
+/// The notes of [partId] one after the other; of a chord the highest one.
+/// [schedule] is made of this part alone.
+List<SingNote> singNotes(
+    SongScore score, String partId, PlaybackSchedule schedule) {
+  final part = score.partById(partId);
+  if (part == null) return const [];
+  final notes = <({int midi, double start, double end})>[];
+  for (final n in schedule.notes) {
+    if (n.startSeconds < schedule.musicStart - 1e-6 || n.channel == 9) continue;
+    final last = notes.lastOrNull;
+    if (last != null && (n.startSeconds - last.start).abs() < 1e-4) {
+      // Sorted by pitch within one moment.
+      notes.last = (midi: n.key, start: last.start, end: n.endSeconds);
+    } else {
+      if (last != null && last.end > n.startSeconds) {
+        notes.last = (midi: last.midi, start: last.start, end: n.startSeconds);
+      }
+      notes.add((midi: n.key, start: n.startSeconds, end: n.endSeconds));
+    }
+  }
+
+  final out = <SingNote>[];
+  final times = <int, int>{}; // how often a bar has come
+  var i = 0;
+  for (final b in schedule.bars) {
+    final time = times[b.bar] = (times[b.bar] ?? 0) + 1;
+    final here = <({int midi, double start, double end})>[];
+    while (i < notes.length && notes[i].start < b.end - 1e-6) {
+      here.add(notes[i++]);
+    }
+    final texts = _texts(part, b.bar, time);
+    for (final (n, note) in here.indexed) {
+      out.add(SingNote(
+        midi: note.midi,
+        start: note.start,
+        end: note.end,
+        bar: b.bar,
+        // Only when they surely belong together.
+        text: texts.length == here.length ? texts[n] : '',
+      ));
+    }
+  }
+  return out;
+}
+
+/// The syllables of a bar, one for every note that begins in it.
+List<String> _texts(Part part, int bar, int verse) {
+  final measure = measureAt(part, bar);
+  if (measure == null || measure.voices.isEmpty) return const [];
+  return [
+    for (final e in measure.voices.first.events)
+      if (!e.isRest && !e.grace && !e.tieStop && e.pitches.isNotEmpty)
+        (e.lyrics.where((l) => l.verse == verse).firstOrNull ??
+                    e.lyrics.firstOrNull)
+                ?.text ??
+            '',
+  ];
+}
+
+/// Only the clicks of the count-in.
+PlaybackSchedule clicksOf(PlaybackSchedule s) {
+  final clicks = [
+    for (final n in s.notes)
+      if (n.startSeconds < s.musicStart - 1e-6) n,
+  ];
+  return PlaybackSchedule(
+    notes: clicks,
+    totalSeconds: clicks.lastOrNull?.endSeconds ?? 0,
+    channelPrograms: const {},
+  );
+}
+
+/// How far [heard] is from [target] in semitones, negative = too low. With
+/// [anyOctave] the nearest octave counts: men sing most melodies lower.
+double singDistance(double heard, int target, {bool anyOctave = true}) {
+  final d = heard - target;
+  return anyOctave ? d - (d / 12).round() * 12 : d;
+}
+
+/// As near as a choir needs it: well within the note, with some vibrato.
+const double singTolerance = 0.6;
+
+enum SungState { open, sung, missed }
+
+/// Keeps count while the song goes on in time.
+class SingScore {
+  SingScore(this.notes, {this.anyOctave = true, this.delay = 0.1})
+      : _right = List.filled(notes.length, 0),
+        _all = List.filled(notes.length, 0),
+        states = List.filled(notes.length, SungState.open);
+
+  final List<SingNote> notes;
+  final bool anyOctave;
+
+  /// Seconds from singing until it is heard here.
+  final double delay;
+  final List<int> _right;
+  final List<int> _all;
+  final List<SungState> states;
+  int _at = 0;
+  final List<({double time, double? midi})> _log = [];
+
+  /// So much of a note has to be right; its beginning is never quite clean.
+  static const _share = 0.5;
+
+  /// The note at [time]; null in a rest.
+  int? noteAt(double time) {
+    for (var i = _at; i < notes.length && notes[i].start <= time; i++) {
+      if (time < notes[i].end) return i;
+    }
+    return null;
+  }
+
+  void hear(double time, double? midi) {
+    _log.add((time: time, midi: midi));
+    final then = time - delay;
+    advance(time);
+    final i = noteAt(then);
+    if (i == null) return;
+    _all[i]++;
+    if (midi != null &&
+        singDistance(midi, notes[i].midi, anyOctave: anyOctave).abs() <=
+            singTolerance) {
+      _right[i]++;
+    }
+  }
+
+  /// Notes that are over get their result.
+  void advance(double time) {
+    while (_at < notes.length && notes[_at].end <= time - delay) {
+      _close(_at++);
+    }
+  }
+
+  /// The end; without [all] what has not come yet stays open.
+  void finish({bool all = true}) {
+    while (all && _at < notes.length) {
+      _close(_at++);
+    }
+  }
+
+  /// Nobody knows how long a microphone takes, and with some headphones it is a
+  /// third of a second. Tries what was heard against every delay and takes the
+  /// one that fits best; that many notes do not fit by chance. Gives the delay.
+  double settle() {
+    final over = states.lastIndexWhere((s) => s != SungState.open);
+    var best = this;
+    var most = states.where((s) => s == SungState.sung).length;
+    if (over < 7) return delay;
+    for (var d = 0.0; d < 0.46; d += 0.03) {
+      final other = SingScore(notes, anyOctave: anyOctave, delay: d);
+      for (final h in _log) {
+        other.hear(h.time, h.midi);
+      }
+      while (other._at <= over) {
+        other._close(other._at++);
+      }
+      final sung = other.states
+          .take(over + 1)
+          .where((s) => s == SungState.sung)
+          .length;
+      // A little more is no reason to change what is known.
+      final near = (d - delay).abs() < (best.delay - delay).abs();
+      if (sung > most || sung == most && best != this && near) {
+        most = sung;
+        best = other;
+      }
+    }
+    if (best == this || most * 2 < over + 1) return delay;
+    for (var i = 0; i <= over; i++) {
+      states[i] = best.states[i];
+    }
+    return best.delay;
+  }
+
+  void _close(int i) => states[i] =
+      _all[i] > 0 && _right[i] / _all[i] >= _share
+          ? SungState.sung
+          : SungState.missed;
+}
+
+/// Note by note: goes on when a note has been held.
+class SingSteps {
+  SingSteps(this.notes, {this.anyOctave = true, this.hold = 4})
+      : states = List.filled(notes.length, SungState.open);
+
+  final List<SingNote> notes;
+  final bool anyOctave;
+
+  /// So many moments in a row (one is about 50 ms).
+  final int hold;
+  final List<SungState> states;
+  int at = 0;
+  int _held = 0;
+
+  bool get done => at >= notes.length;
+
+  /// Whether the note was reached now.
+  bool hear(double? midi) {
+    if (done) return false;
+    final right = midi != null &&
+        singDistance(midi, notes[at].midi, anyOctave: anyOctave).abs() <=
+            singTolerance;
+    _held = right ? _held + 1 : 0;
+    if (_held < hold) return false;
+    _go(SungState.sung);
+    return true;
+  }
+
+  void skip() {
+    if (!done) _go(SungState.missed);
+  }
+
+  void _go(SungState state) {
+    states[at++] = state;
+    _held = 0;
+  }
+}
+
+/// How much was sung, and the bars (from 0) that need another try.
+({int sung, int all, List<int> bars}) singResult(
+    List<SingNote> notes, List<SungState> states) {
+  var sung = 0, all = 0;
+  final bars = <int>{};
+  for (final (i, s) in states.indexed) {
+    if (s == SungState.open) continue;
+    all++;
+    if (s == SungState.sung) {
+      sung++;
+    } else {
+      bars.add(notes[i].bar);
+    }
+  }
+  return (sung: sung, all: all, bars: bars.toList()..sort());
+}
+
+/// "3–5, 8" for bars counted from 0.
+String barList(List<int> bars) {
+  final out = <String>[];
+  for (var i = 0; i < bars.length; i++) {
+    var j = i;
+    while (j + 1 < bars.length && bars[j + 1] == bars[j] + 1) {
+      j++;
+    }
+    out.add(i == j ? '${bars[i] + 1}' : '${bars[i] + 1}–${bars[j] + 1}');
+    i = j;
+  }
+  return out.join(', ');
+}
+
+/// The lowest and highest sounding note of a part; null without notes.
+({int low, int high})? partSpan(SongScore score, String partId) {
+  final part = score.partById(partId);
+  if (part == null) return null;
+  int? low, high;
+  for (final m in part.measures) {
+    for (final v in m.voices) {
+      for (final e in v.events) {
+        if (e.isRest) continue;
+        for (final p in e.pitches) {
+          final midi = p.midiNote;
+          if (midi == null) continue;
+          final n = midi + part.transposeSemitones;
+          if (low == null || n < low) low = n;
+          if (high == null || n > high) high = n;
+        }
+      }
+    }
+  }
+  return low == null ? null : (low: low, high: high!);
+}
+
+/// Whether a part lies in someone's range. [move] is the fewest semitones that
+/// make it fit; null when nothing does, because it spans more than the voice.
+typedef RangeFit = ({bool fits, int tooHigh, int tooLow, int? move});
+
+/// Whole octaves count as fitting when [anyOctave]: a man sings a melody for
+/// women an octave lower without thinking about it.
+RangeFit rangeFit(({int low, int high}) part, ({int low, int high}) voice,
+    {bool anyOctave = true}) {
+  RangeFit at(int octave) {
+    final low = part.low + octave * 12, high = part.high + octave * 12;
+    final tooHigh = high > voice.high ? high - voice.high : 0;
+    final tooLow = low < voice.low ? voice.low - low : 0;
+    return (
+      fits: tooHigh == 0 && tooLow == 0,
+      tooHigh: tooHigh,
+      tooLow: tooLow,
+      move: tooHigh > 0 && tooLow > 0 ||
+              part.high - part.low > voice.high - voice.low
+          ? null
+          : tooLow - tooHigh,
+    );
+  }
+
+  final own = at(0);
+  if (own.fits || !anyOctave) return own;
+  RangeFit best = own;
+  int off(RangeFit f) => f.tooHigh + f.tooLow;
+  for (final octave in [-1, 1, -2, 2]) {
+    final f = at(octave);
+    if (off(f) < off(best)) best = f;
+  }
+  return best;
+}

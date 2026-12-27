@@ -9313,6 +9313,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'In a setlist, swipe left or right for another song. Two fingers enlarge text, notes and PDF; the usual size and light or dark are under Settings → “Stage”.'**
   String get helpStage6;
+
+  /// No description provided for @singTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sing along'**
+  String get singTitle;
+
+  /// No description provided for @singOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings for singing along'**
+  String get singOptions;
+
+  /// No description provided for @singStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get singStart;
+
+  /// No description provided for @singAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Once more'**
+  String get singAgain;
+
+  /// No description provided for @singHear.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear the note'**
+  String get singHear;
+
+  /// No description provided for @singSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get singSkip;
+
+  /// No description provided for @singInTime.
+  ///
+  /// In en, this message translates to:
+  /// **'In time'**
+  String get singInTime;
+
+  /// No description provided for @singSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Note by note'**
+  String get singSteps;
+
+  /// No description provided for @singTimeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One bar is counted in. Sing the note that reaches the line.'**
+  String get singTimeHint;
+
+  /// No description provided for @singStepsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It goes on as soon as you hold the note for a moment.'**
+  String get singStepsHint;
+
+  /// No description provided for @singNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now: {note}'**
+  String singNow(String note);
+
+  /// No description provided for @singHigher.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher, to {note}'**
+  String singHigher(String note);
+
+  /// No description provided for @singLower.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower, to {note}'**
+  String singLower(String note);
+
+  /// No description provided for @singResult.
+  ///
+  /// In en, this message translates to:
+  /// **'{sung} of {all} notes right'**
+  String singResult(int sung, int all);
+
+  /// No description provided for @singAllRight.
+  ///
+  /// In en, this message translates to:
+  /// **'All of them right.'**
+  String get singAllRight;
+
+  /// No description provided for @singBars.
+  ///
+  /// In en, this message translates to:
+  /// **'Practise again: bar {bars}'**
+  String singBars(String bars);
+
+  /// No description provided for @singBarsAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat bar {bars}'**
+  String singBarsAgain(String bars);
+
+  /// No description provided for @singWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole song'**
+  String get singWhole;
+
+  /// No description provided for @singFromTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar {from} to {to}'**
+  String singFromTo(int from, int to);
+
+  /// No description provided for @singGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the part as well'**
+  String get singGuide;
+
+  /// No description provided for @singGuideHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only with headphones, else the device hears itself.'**
+  String get singGuideHint;
+
+  /// No description provided for @singOctave.
+  ///
+  /// In en, this message translates to:
+  /// **'Another octave counts, too'**
+  String get singOctave;
+
+  /// No description provided for @singOctaveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example when you sing a melody an octave lower.'**
+  String get singOctaveHint;
+
+  /// No description provided for @singDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'To sing along the app needs the microphone. Nothing is recorded.'**
+  String get singDenied;
+
+  /// No description provided for @singMicProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone could not be opened.'**
+  String get singMicProblem;
+
+  /// No description provided for @singNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to sing'**
+  String get singNothing;
+
+  /// No description provided for @singNothingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This part has no notes.'**
+  String get singNothingHint;
+
+  /// No description provided for @rangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vocal range'**
+  String get rangeTitle;
+
+  /// No description provided for @rangeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sing your lowest and your highest note once.'**
+  String get rangeNone;
+
+  /// No description provided for @rangeUse.
+  ///
+  /// In en, this message translates to:
+  /// **'With songs that have notes you then see whether your part lies too high or too low. Stays on this device.'**
+  String get rangeUse;
+
+  /// No description provided for @rangeHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get rangeHistory;
+
+  /// No description provided for @rangeSemitones.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} semitones'**
+  String rangeSemitones(int count);
+
+  /// No description provided for @rangeRemoveDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete entry'**
+  String get rangeRemoveDay;
+
+  /// No description provided for @rangeAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Start again'**
+  String get rangeAgain;
+
+  /// No description provided for @rangeWide.
+  ///
+  /// In en, this message translates to:
+  /// **'Wider than your range:'**
+  String get rangeWide;
+
+  /// No description provided for @rangeTooHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 semitone} other{{count} semitones}} too high for you:'**
+  String rangeTooHigh(int count);
+
+  /// No description provided for @rangeTooLow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 semitone} other{{count} semitones}} too low for you:'**
+  String rangeTooLow(int count);
+
+  /// No description provided for @rangePart.
+  ///
+  /// In en, this message translates to:
+  /// **'{low} to {high}'**
+  String rangePart(String low, String high);
+
+  /// No description provided for @rangeMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move ({steps})'**
+  String rangeMove(String steps);
+
+  /// No description provided for @helpPlay5.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone next to ▷ opens “Sing along”: you see at once whether a note is right, in time or note by note. Nothing is recorded. Sing in your range under Practice → “Vocal range”.'**
+  String get helpPlay5;
 }
 
 class _AppLocalizationsDelegate

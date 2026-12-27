@@ -290,6 +290,7 @@ class _PracticeList extends ConsumerWidget {
         tool(LucideIcons.activity, l10n.tunerTitle, '/practice/tuner'),
         tool(LucideIcons.gauge, l10n.speedTrainerTitle, '/practice/speed'),
         tool(LucideIcons.target, l10n.intonationTitle, '/practice/intonation'),
+        tool(LucideIcons.moveVertical, l10n.rangeTitle, '/practice/range'),
         tool(LucideIcons.dumbbell, l10n.exercisesTitle, '/practice/vocal'),
       ],
     );

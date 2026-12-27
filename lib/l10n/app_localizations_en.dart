@@ -5383,4 +5383,167 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpStage6 =>
       'In a setlist, swipe left or right for another song. Two fingers enlarge text, notes and PDF; the usual size and light or dark are under Settings → “Stage”.';
+
+  @override
+  String get singTitle => 'Sing along';
+
+  @override
+  String get singOptions => 'Settings for singing along';
+
+  @override
+  String get singStart => 'Start';
+
+  @override
+  String get singAgain => 'Once more';
+
+  @override
+  String get singHear => 'Hear the note';
+
+  @override
+  String get singSkip => 'Skip';
+
+  @override
+  String get singInTime => 'In time';
+
+  @override
+  String get singSteps => 'Note by note';
+
+  @override
+  String get singTimeHint =>
+      'One bar is counted in. Sing the note that reaches the line.';
+
+  @override
+  String get singStepsHint =>
+      'It goes on as soon as you hold the note for a moment.';
+
+  @override
+  String singNow(String note) {
+    return 'Now: $note';
+  }
+
+  @override
+  String singHigher(String note) {
+    return 'Higher, to $note';
+  }
+
+  @override
+  String singLower(String note) {
+    return 'Lower, to $note';
+  }
+
+  @override
+  String singResult(int sung, int all) {
+    return '$sung of $all notes right';
+  }
+
+  @override
+  String get singAllRight => 'All of them right.';
+
+  @override
+  String singBars(String bars) {
+    return 'Practise again: bar $bars';
+  }
+
+  @override
+  String singBarsAgain(String bars) {
+    return 'Repeat bar $bars';
+  }
+
+  @override
+  String get singWhole => 'Whole song';
+
+  @override
+  String singFromTo(int from, int to) {
+    return 'Bar $from to $to';
+  }
+
+  @override
+  String get singGuide => 'Play the part as well';
+
+  @override
+  String get singGuideHint =>
+      'Only with headphones, else the device hears itself.';
+
+  @override
+  String get singOctave => 'Another octave counts, too';
+
+  @override
+  String get singOctaveHint =>
+      'For example when you sing a melody an octave lower.';
+
+  @override
+  String get singDenied =>
+      'To sing along the app needs the microphone. Nothing is recorded.';
+
+  @override
+  String get singMicProblem => 'The microphone could not be opened.';
+
+  @override
+  String get singNothing => 'Nothing to sing';
+
+  @override
+  String get singNothingHint => 'This part has no notes.';
+
+  @override
+  String get rangeTitle => 'Vocal range';
+
+  @override
+  String get rangeNone => 'Sing your lowest and your highest note once.';
+
+  @override
+  String get rangeUse =>
+      'With songs that have notes you then see whether your part lies too high or too low. Stays on this device.';
+
+  @override
+  String get rangeHistory => 'History';
+
+  @override
+  String rangeSemitones(int count) {
+    return '$count semitones';
+  }
+
+  @override
+  String get rangeRemoveDay => 'Delete entry';
+
+  @override
+  String get rangeAgain => 'Start again';
+
+  @override
+  String get rangeWide => 'Wider than your range:';
+
+  @override
+  String rangeTooHigh(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count semitones',
+      one: '1 semitone',
+    );
+    return '$_temp0 too high for you:';
+  }
+
+  @override
+  String rangeTooLow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count semitones',
+      one: '1 semitone',
+    );
+    return '$_temp0 too low for you:';
+  }
+
+  @override
+  String rangePart(String low, String high) {
+    return '$low to $high';
+  }
+
+  @override
+  String rangeMove(String steps) {
+    return 'Move ($steps)';
+  }
+
+  @override
+  String get helpPlay5 =>
+      'The microphone next to ▷ opens “Sing along”: you see at once whether a note is right, in time or note by note. Nothing is recorded. Sing in your range under Practice → “Vocal range”.';
 }

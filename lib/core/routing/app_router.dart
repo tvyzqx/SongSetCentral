@@ -25,6 +25,8 @@ import 'package:songsetcentral/features/polls/polls_screen.dart';
 import 'package:songsetcentral/features/practice/intonation_trainer_screen.dart';
 import 'package:songsetcentral/features/practice/speed_trainer_screen.dart';
 import 'package:songsetcentral/features/practice/progress_screen.dart';
+import 'package:songsetcentral/features/practice/range_screen.dart';
+import 'package:songsetcentral/features/practice/sing_screen.dart';
 import 'package:songsetcentral/features/practice/achievements_screen.dart';
 import 'package:songsetcentral/features/practice/core/practice_profile.dart';
 import 'package:songsetcentral/features/practice/exercises/exercise_trainer_screen.dart';
@@ -176,6 +178,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     attachmentId: s.pathParameters['attachment']!,
                   ),
                 ),
+                _page(
+                  'sing',
+                  (s) => SingScreen(
+                    songId: _id(s),
+                    version: s.uri.queryParameters['version'],
+                    keyOverride: s.uri.queryParameters['key'],
+                    transpose:
+                        int.tryParse(s.uri.queryParameters['t'] ?? '') ?? 0,
+                    part: s.uri.queryParameters['part'],
+                  ),
+                ),
                 _page('chords', (s) => TextReviewScreen(songId: _id(s))),
                 _page('score-text', (s) => ScoreTextScreen(
                     songId: _id(s), version: s.uri.queryParameters['version'])),
@@ -239,6 +252,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             _page('intonation', (_) => const IntonationTrainerScreen()),
             _page('vocal',
                 (_) => const ExerciseTrainerScreen(profile: voiceProfile)),
+            _page('range', (_) => const RangeScreen()),
             _page('progress', (_) => const ProgressScreen()),
             _page('achievements', (_) => const AchievementsScreen()),
           ]),

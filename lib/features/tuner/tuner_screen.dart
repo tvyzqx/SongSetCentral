@@ -1,13 +1,10 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:pitch_detector_dart/pitch_detector.dart';
-import 'package:record/record.dart';
 
-import 'package:songsetcentral/core/audio/pcm.dart';
+import 'package:songsetcentral/core/audio/pitch_listener.dart';
 import 'package:songsetcentral/core/music/instrument_tuning.dart';
 import 'package:songsetcentral/core/music/pitch.dart';
 import 'package:songsetcentral/core/permissions/permission_service.dart';
@@ -16,10 +13,8 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
-/// Chromatic microphone tuner. Streams PCM16 from the mic, runs the YIN pitch
-/// detector over a rolling window, and resolves each estimate to the nearest
-/// note + cents via the pure [pitchFromFrequency]. The audio plumbing lives
-/// here; the testable maths lives in `core/music/pitch.dart`.
+/// Chromatic microphone tuner. Listens through [PitchListener] and
+/// resolves each tone to the nearest note + cents via [pitchFromFrequency].
 class TunerScreen extends ConsumerStatefulWidget {
   const TunerScreen({super.key});
 
@@ -28,20 +23,9 @@ class TunerScreen extends ConsumerStatefulWidget {
 }
 
 class _TunerScreenState extends ConsumerState<TunerScreen> {
-  static const _sampleRate = 44100;
-  static const _bufferSize = 2048; // YIN window (samples)
-  static const _windowBytes = _bufferSize * 2; // PCM16 = 2 bytes/sample
-
-  final _recorder = AudioRecorder();
-  final _detector =
-      PitchDetector(audioSampleRate: _sampleRate * 1.0, bufferSize: _bufferSize);
-
-  StreamSubscription<Uint8List>? _sub;
-  final _window = BytesBuilder(copy: false);
-  bool _processing = false;
+  late final _listener = ref.read(pitchListenerProvider)();
 
   PitchReading? _reading;
-  double? _smoothHz; // EMA of frequency to steady the readout
   InstrumentTuning _tuning = tuningChromatic;
   bool _micDenied = false;
   DateTime _lastPitchAt = DateTime.fromMillisecondsSinceEpoch(0);
@@ -49,61 +33,37 @@ class _TunerScreenState extends ConsumerState<TunerScreen> {
   @override
   void initState() {
     super.initState();
+    _listener; // also needed when leaving without the microphone
     _start();
   }
 
   @override
   void dispose() {
-    _sub?.cancel();
-    _recorder.dispose();
+    _listener.dispose();
     super.dispose();
   }
 
   Future<void> _start() async {
     final granted =
         await ref.read(permissionServiceProvider).ensureMicrophone();
-    if (!granted) {
-      if (mounted) setState(() => _micDenied = true);
-      return;
-    }
-    final stream = await _recorder.startStream(
-      const RecordConfig(
-        encoder: AudioEncoder.pcm16bits,
-        sampleRate: _sampleRate,
-        numChannels: 1,
-      ),
-    );
-    _sub = stream.listen(_onChunk);
-  }
-
-  void _onChunk(Uint8List chunk) {
-    _window.add(chunk);
-    if (_window.length < _windowBytes || _processing) return;
-
-    // Keep only the most recent window's worth of audio.
-    final bytes = _window.takeBytes();
-    final start = bytes.length - _windowBytes;
-    final frame = Uint8List.sublistView(bytes, start < 0 ? 0 : start);
-    _processing = true;
-    _detect(frame).whenComplete(() => _processing = false);
-  }
-
-  Future<void> _detect(Uint8List frame) async {
-    final result = await _detector.getPitchFromFloatBuffer(pcm16ToFloat(frame));
     if (!mounted) return;
-    if (!result.pitched || result.pitch <= 0) {
+    if (!granted) return setState(() => _micDenied = true);
+    await _listener.start(_onHeard);
+  }
+
+  void _onHeard(Heard heard) {
+    if (!mounted) return;
+    final midi = heard.midi;
+    if (midi == null) {
       // Let a held note linger briefly before clearing on silence.
-      if (DateTime.now().difference(_lastPitchAt).inMilliseconds > 900) {
+      if (_reading != null &&
+          DateTime.now().difference(_lastPitchAt).inMilliseconds > 900) {
         setState(() => _reading = null);
       }
       return;
     }
     _lastPitchAt = DateTime.now();
-    final hz = _smoothHz == null
-        ? result.pitch
-        : _smoothHz! + 0.35 * (result.pitch - _smoothHz!);
-    _smoothHz = hz;
-    final reading = pitchFromFrequency(hz);
+    final reading = pitchFromFrequency(hzOfMidi(midi));
     if (reading != null) setState(() => _reading = reading);
   }
 

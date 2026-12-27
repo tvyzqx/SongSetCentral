@@ -22,6 +22,7 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/practice/widgets/range_hint.dart';
 import 'package:songsetcentral/features/songs/data/my_voice.dart';
 import 'package:songsetcentral/features/songs/data/reading_profile.dart';
 import 'package:songsetcentral/features/songs/data/song_export.dart';
@@ -368,6 +369,19 @@ class _NotationViewState extends ConsumerState<NotationView> {
               settings: _settings,
               changed: _tempoFactor != 1 || _loop,
               onSettings: () => setState(() => _settings = !_settings),
+              onSing: () {
+                player.stop();
+                final one = visible.length == 1 ? visible.first : null;
+                context.push(Uri(
+                  path: '/songs/${widget.songId}/sing',
+                  queryParameters: {
+                    'version': ?request.version,
+                    'key': ?request.keyOverride,
+                    if (widget.transpose != 0) 't': '${widget.transpose}',
+                    'part': ?one,
+                  },
+                ).toString());
+              },
               onTrack: () {
                 player.stop();
                 showPracticeTrack(context, request: request, score: score);
@@ -381,6 +395,15 @@ class _NotationViewState extends ConsumerState<NotationView> {
                 onChoose: controller.setVisible,
                 onShowAll: () => controller
                     .setVisible({for (final p in score.parts) p.id}),
+              ),
+            if (_singer(score, visible, mine) case final part?)
+              RangeHint(
+                score: score,
+                partId: part,
+                onMove: widget.onTranspose == null
+                    ? null
+                    : (by) =>
+                        widget.onTranspose!((steps + by).clamp(-11, 11)),
               ),
             if (combined)
               LayerNotes(songId: widget.songId, score: score, shown: shown),
@@ -425,6 +448,17 @@ class _NotationViewState extends ConsumerState<NotationView> {
         );
       },
     );
+  }
+
+  /// The part the person sings here, as far as that is clear.
+  String? _singer(SongScore score, Set<String> visible, MyPart? mine) {
+    if (visible.length != 1) return null;
+    final part = score.partById(visible.first);
+    if (part == null) return null;
+    final own = mine != null &&
+        mine.match.isClear &&
+        mine.match.parts.any((i) => score.parts[i].id == part.id);
+    return part.kind == PartKind.voice || own ? part.id : null;
   }
 
   SongScore? _base;
@@ -718,6 +752,7 @@ class _Header extends StatelessWidget {
     required this.settings,
     required this.changed,
     required this.onSettings,
+    required this.onSing,
     required this.onTrack,
   });
 
@@ -733,6 +768,7 @@ class _Header extends StatelessWidget {
   final bool settings;
   final bool changed;
   final VoidCallback onSettings;
+  final VoidCallback onSing;
   final VoidCallback onTrack;
 
   @override
@@ -784,10 +820,17 @@ class _Header extends StatelessWidget {
             ),
             onPressed: onSettings,
           ),
+          if (MediaQuery.sizeOf(context).width >= 380)
+            IconButton(
+              tooltip: l10n.singTitle,
+              icon: const Icon(LucideIcons.mic),
+              onPressed: onSing,
+            ),
           PopupMenuButton<VoidCallback>(
             tooltip: l10n.menuMore,
             onSelected: (run) => run(),
             itemBuilder: (_) => [
+              menuItem(onSing, LucideIcons.mic, l10n.singTitle),
               menuItem(onTrack, LucideIcons.headphones, l10n.trackTitle),
               menuItem(onEdit, LucideIcons.pencil, editTooltip),
             ],

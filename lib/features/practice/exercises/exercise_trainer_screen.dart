@@ -1,16 +1,11 @@
 import 'dart:async';
-import 'dart:math' as math;
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_midi_command/flutter_midi_command.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:pitch_detector_dart/pitch_detector.dart';
-import 'package:record/record.dart';
 
-import 'package:songsetcentral/core/audio/pcm.dart';
 import 'package:songsetcentral/core/audio/playback_schedule.dart';
 import 'package:songsetcentral/core/audio/song_player.dart';
 import 'package:songsetcentral/core/audio/song_player_provider.dart';
@@ -18,13 +13,13 @@ import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/music/song_score_musicxml.dart';
 import 'package:songsetcentral/core/music/song_score_projection.dart';
 import 'package:songsetcentral/core/notation/verovio_view.dart';
-import 'package:songsetcentral/core/permissions/permission_service.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/features/practice/core/pitch_range.dart';
 import 'package:songsetcentral/features/practice/core/practice_exercise.dart';
 import 'package:songsetcentral/features/practice/core/practice_exercise_generator.dart';
 import 'package:songsetcentral/features/practice/core/practice_profile.dart';
 import 'package:songsetcentral/features/practice/core/practice_range_provider.dart';
+import 'package:songsetcentral/features/practice/widgets/capture_range_sheet.dart';
 import 'package:songsetcentral/features/songs/data/song_view.dart' show NotationLens;
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
@@ -116,7 +111,7 @@ class _ExerciseTrainerScreenState extends ConsumerState<ExerciseTrainerScreen> {
       isScrollControlled: true,
       builder: (_) => byMidi
           ? const _MidiCaptureSheet()
-          : _CaptureRangeSheet(bySinging: _profile.id == 'voice'),
+          : CaptureRangeSheet(bySinging: _profile.id == 'voice'),
     );
     if (result != null) {
       await ref.read(practiceRangeProvider(_profile.id).notifier).set(result);
@@ -537,156 +532,6 @@ class _PreviewCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-// ── sing-your-range sheet ────────────────────────────────────────────────────
-
-class _CaptureRangeSheet extends ConsumerStatefulWidget {
-  const _CaptureRangeSheet({required this.bySinging});
-
-  final bool bySinging;
-
-  @override
-  ConsumerState<_CaptureRangeSheet> createState() => _CaptureRangeSheetState();
-}
-
-class _CaptureRangeSheetState extends ConsumerState<_CaptureRangeSheet> {
-  static const _sampleRate = 44100;
-  static const _bufferSize = 2048;
-  static const _windowBytes = _bufferSize * 2;
-  static const _minMidi = 35; // B1
-  static const _maxMidi = 84; // C6
-
-  final _recorder = AudioRecorder();
-  final _detector =
-      PitchDetector(audioSampleRate: _sampleRate * 1.0, bufferSize: _bufferSize);
-  StreamSubscription<Uint8List>? _sub;
-  final _window = BytesBuilder(copy: false);
-  bool _processing = false;
-
-  int? _low;
-  int? _high;
-  int? _current;
-  bool _micDenied = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _start();
-  }
-
-  @override
-  void dispose() {
-    _sub?.cancel();
-    _recorder.dispose();
-    super.dispose();
-  }
-
-  Future<void> _start() async {
-    final granted =
-        await ref.read(permissionServiceProvider).ensureMicrophone();
-    if (!granted) {
-      if (mounted) setState(() => _micDenied = true);
-      return;
-    }
-    final stream = await _recorder.startStream(const RecordConfig(
-      encoder: AudioEncoder.pcm16bits,
-      sampleRate: _sampleRate,
-      numChannels: 1,
-    ));
-    _sub = stream.listen(_onChunk);
-  }
-
-  void _onChunk(Uint8List chunk) {
-    _window.add(chunk);
-    if (_window.length < _windowBytes || _processing) return;
-    final bytes = _window.takeBytes();
-    final start = bytes.length - _windowBytes;
-    final frame = Uint8List.sublistView(bytes, start < 0 ? 0 : start);
-    _processing = true;
-    _detect(frame).whenComplete(() => _processing = false);
-  }
-
-  Future<void> _detect(Uint8List frame) async {
-    final result = await _detector.getPitchFromFloatBuffer(pcm16ToFloat(frame));
-    if (!mounted || !result.pitched || result.pitch <= 0) return;
-    final midi = (69 + 12 * (math.log(result.pitch / 440.0) / math.ln2)).round();
-    if (midi < _minMidi || midi > _maxMidi) return;
-    setState(() {
-      _current = midi;
-      _low = (_low == null || midi < _low!) ? midi : _low;
-      _high = (_high == null || midi > _high!) ? midi : _high;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        AppTokens.space24,
-        AppTokens.space24,
-        AppTokens.space24,
-        AppTokens.space24 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(widget.bySinging ? l10n.vocalSingRange : l10n.vocalPlayRange,
-              style: theme.textTheme.titleLarge),
-          const SizedBox(height: AppTokens.space8),
-          Text(
-            _micDenied
-                ? l10n.vocalMicDenied
-                : (widget.bySinging ? l10n.vocalSingHint : l10n.vocalPlayHint),
-            style: theme.textTheme.bodyMedium,
-          ),
-          const SizedBox(height: AppTokens.space24),
-          if (!_micDenied) ...[
-            Center(
-              child: Text(
-                _current == null ? '—' : noteName(_current!),
-                style: theme.textTheme.displaySmall,
-              ),
-            ),
-            const SizedBox(height: AppTokens.space8),
-            Center(
-              child: Text(
-                (_low == null || _high == null)
-                    ? l10n.vocalSingNothing
-                    : l10n.vocalSingCaptured(noteName(_low!), noteName(_high!)),
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(color: theme.colorScheme.primary),
-              ),
-            ),
-          ],
-          const SizedBox(height: AppTokens.space24),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(l10n.songCancel),
-                ),
-              ),
-              const SizedBox(width: AppTokens.space12),
-              Expanded(
-                child: FilledButton(
-                  onPressed: (_low != null && _high != null)
-                      ? () => Navigator.pop(
-                          context, PitchRange(lowMidi: _low!, highMidi: _high!))
-                      : null,
-                  child: Text(l10n.vocalSingUse),
-                ),
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }

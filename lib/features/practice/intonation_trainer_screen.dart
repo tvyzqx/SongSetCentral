@@ -1,14 +1,11 @@
 import 'dart:async';
 import 'dart:collection';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:pitch_detector_dart/pitch_detector.dart';
-import 'package:record/record.dart';
 
-import 'package:songsetcentral/core/audio/pcm.dart';
+import 'package:songsetcentral/core/audio/pitch_listener.dart';
 import 'package:songsetcentral/core/music/pitch.dart';
 import 'package:songsetcentral/core/permissions/permission_service.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
@@ -19,8 +16,7 @@ import 'package:songsetcentral/l10n/l10n.dart';
 
 /// Live intonation trainer (Phase 5): the user picks a target note, sings or
 /// plays it, and gets live feedback on how far off they are plus a rolling
-/// "hold steady" accuracy score. The audio plumbing mirrors the tuner; the
-/// scoring maths lives in the pure `data/intonation_trainer.dart`.
+/// "hold steady" accuracy score. The scoring maths lives in the pure `data/intonation_trainer.dart`.
 class IntonationTrainerScreen extends ConsumerStatefulWidget {
   const IntonationTrainerScreen({super.key});
 
@@ -31,24 +27,14 @@ class IntonationTrainerScreen extends ConsumerStatefulWidget {
 
 class _IntonationTrainerScreenState
     extends ConsumerState<IntonationTrainerScreen> {
-  static const _sampleRate = 44100;
-  static const _bufferSize = 2048; // YIN window (samples)
-  static const _windowBytes = _bufferSize * 2; // PCM16 = 2 bytes/sample
   static const _minMidi = 36; // C2
   static const _maxMidi = 84; // C6
   static const _holdWindow = 48; // rolling cents samples (~a few seconds)
 
-  final _recorder = AudioRecorder();
-  final _detector =
-      PitchDetector(audioSampleRate: _sampleRate * 1.0, bufferSize: _bufferSize);
-
-  StreamSubscription<Uint8List>? _sub;
-  final _window = BytesBuilder(copy: false);
-  bool _processing = false;
+  late final _listener = ref.read(pitchListenerProvider)();
 
   int _targetMidi = 69; // A4
   PitchReading? _reading;
-  double? _smoothHz;
   double? _centsToTarget;
   final Queue<double> _hold = Queue<double>();
   bool _micDenied = false;
@@ -57,48 +43,30 @@ class _IntonationTrainerScreenState
   @override
   void initState() {
     super.initState();
+    _listener; // also needed when leaving without the microphone
     _start();
   }
 
   @override
   void dispose() {
-    _sub?.cancel();
-    _recorder.dispose();
+    _listener.dispose();
     super.dispose();
   }
 
   Future<void> _start() async {
     final granted =
         await ref.read(permissionServiceProvider).ensureMicrophone();
-    if (!granted) {
-      if (mounted) setState(() => _micDenied = true);
-      return;
-    }
-    final stream = await _recorder.startStream(
-      const RecordConfig(
-        encoder: AudioEncoder.pcm16bits,
-        sampleRate: _sampleRate,
-        numChannels: 1,
-      ),
-    );
-    _sub = stream.listen(_onChunk);
-  }
-
-  void _onChunk(Uint8List chunk) {
-    _window.add(chunk);
-    if (_window.length < _windowBytes || _processing) return;
-    final bytes = _window.takeBytes();
-    final start = bytes.length - _windowBytes;
-    final frame = Uint8List.sublistView(bytes, start < 0 ? 0 : start);
-    _processing = true;
-    _detect(frame).whenComplete(() => _processing = false);
-  }
-
-  Future<void> _detect(Uint8List frame) async {
-    final result = await _detector.getPitchFromFloatBuffer(pcm16ToFloat(frame));
     if (!mounted) return;
-    if (!result.pitched || result.pitch <= 0) {
-      if (DateTime.now().difference(_lastPitchAt).inMilliseconds > 900) {
+    if (!granted) return setState(() => _micDenied = true);
+    await _listener.start(_onHeard);
+  }
+
+  void _onHeard(Heard heard) {
+    if (!mounted) return;
+    final midi = heard.midi;
+    if (midi == null) {
+      if (_reading != null &&
+          DateTime.now().difference(_lastPitchAt).inMilliseconds > 900) {
         setState(() {
           _reading = null;
           _centsToTarget = null;
@@ -107,11 +75,7 @@ class _IntonationTrainerScreenState
       return;
     }
     _lastPitchAt = DateTime.now();
-    final hz = _smoothHz == null
-        ? result.pitch
-        : _smoothHz! + 0.35 * (result.pitch - _smoothHz!);
-    _smoothHz = hz;
-    final reading = pitchFromFrequency(hz);
+    final hz = hzOfMidi(midi);
     final cents = centsToTarget(hz, _targetMidi);
     if (cents != null && isAttemptAtTarget(hz, _targetMidi)) {
       _hold.addLast(cents);
@@ -120,7 +84,7 @@ class _IntonationTrainerScreenState
       }
     }
     setState(() {
-      _reading = reading;
+      _reading = pitchFromFrequency(hz);
       _centsToTarget = cents;
     });
   }

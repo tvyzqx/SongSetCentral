@@ -62,7 +62,7 @@ class FullBackup {
   /// Settings that are the person's, by the beginning of their name. Never
   /// passwords, keys or addresses of services.
   static const _mine = [
-    'song_view_', 'reading_', 'read_pitch', 'ink_show_', 'stage_', //
+    'song_view_', 'reading_', 'read_pitch', 'ink_show_', 'stage_', 'sing_', //
     'reminders_', 'a11y_', 'theme_mode', 'app_locale', 'syllables_own',
     'recent_songs', 'example_songs', 'practice_range_', 'text_reviews', 'profile_', //
   ];

@@ -68,7 +68,9 @@ class HelpScreen extends StatelessWidget {
       (
         LucideIcons.play,
         l10n.helpPlay,
-        [l10n.helpPlay1, l10n.helpPlay2, l10n.helpPlay3, l10n.helpPlay4],
+        [l10n.helpPlay1, l10n.helpPlay2, l10n.helpPlay3, l10n.helpPlay4, //
+          l10n.helpPlay5,
+        ],
         null,
         null,
       ),

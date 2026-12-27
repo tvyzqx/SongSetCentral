@@ -2491,10 +2491,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get groupLeave => 'Gruppe verlassen';
 
   @override
-  String get groupLeaveBody =>
-      'Die Stücke dieser Gruppe verschwinden von deinem Gerät.';
-
-  @override
   String get groupRemoveMember => 'Aus der Gruppe entfernen';
 
   @override
@@ -5642,4 +5638,62 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sameTaken => 'Nichts weitergegeben, die Gruppe hat den Song schon';
+
+  @override
+  String get leaveNoSongs =>
+      'Keine Songs verschwinden. Eigene und die anderer Gruppen bleiben, wie sie sind.';
+
+  @override
+  String leaveSongs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Songs dieser Gruppe verschwinden',
+      one: '1 Song dieser Gruppe verschwindet',
+    );
+    return '$_temp0 von deinem Gerät. Was angekreuzt ist, bleibt als deine eigene Kopie.';
+  }
+
+  @override
+  String get leaveKeepAll => 'Alle behalten';
+
+  @override
+  String get leaveKeepNone => 'Alle entfernen';
+
+  @override
+  String get leaveMarked => 'Vorgemerkt, bleibt immer';
+
+  @override
+  String get leaveSets =>
+      'Setlisten und Termine der Gruppe verschwinden. Kopien bleiben nur auf diesem Gerät.';
+
+  @override
+  String leaveFailed(String titles) {
+    return 'Diese Songs ließen sich nicht behalten: $titles';
+  }
+
+  @override
+  String leaveMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien fehlen',
+      one: '1 Datei fehlt',
+    );
+    return '$_temp0 in den Kopien, weil sie nicht auf diesem Gerät war.';
+  }
+
+  @override
+  String get keepTitle => 'Beim Verlassen der Gruppe';
+
+  @override
+  String get keepAsk => 'Dann entscheiden';
+
+  @override
+  String get keepOriginal => 'Kopie behalten: Original';
+
+  @override
+  String keepVersion(String name) {
+    return 'Kopie behalten: $name';
+  }
 }

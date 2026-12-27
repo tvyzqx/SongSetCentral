@@ -34,6 +34,7 @@ die gemeinsamen Bausteine in `lib/core/widgets/studio.dart`.
 - Knöpfe haben einen Namen für die Vorlesefunktion und mindestens 48 dp; `studio_design_test.dart` prüft das auf jeder Seite, ebenso die Tabulatortaste.
 - Die Schriftgröße des Systems gilt, mal der eigenen Einstellung, bis zum Doppelten.
 - Eine Setliste muss keiner Gruppe gehören. „Einer Gruppe geben“ fragt jedes Mal, ob sie verschoben oder kopiert wird, und sagt vorher, welche Songs mitgehen und welche den anderen fehlen.
+- Hat die Gruppe einen Song schon, fragt die App einmal gesammelt, statt ihn still doppelt zu geben. Beim Verlassen einer Gruppe wählt man, was als Kopie bleibt; Vorgemerktes steht angekreuzt und gesperrt da. Das Vormerken steht nur beim Bearbeiten.
 - Was jemand für eine Gruppe tut, steht immer dabei: „Alle in … sehen das“ beim Zeichnen, „Geteilt mit …“ an der Datei. Eigenes und Gemeinsames nie nur durch Farbe unterscheiden.
 - Der klingende Takt ist golden hinterlegt; die Takte der Schleife sind blau hinterlegt und unterstrichen, damit sie nicht nur an der Farbe zu erkennen sind.
 - Tastenkürzel drücken den Knopf gleichen Namens (`core/keys/app_shortcuts.dart`): „Speichern“ und „Song bearbeiten“ heißen deshalb überall so. Escape schließt jedes Blatt, das man auch durch Tippen daneben schließen kann.

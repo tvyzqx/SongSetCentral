@@ -895,7 +895,6 @@
   "groupInviteCopied": "Link kopiert.",
   "copyLink": "Link kopieren",
   "groupLeave": "Gruppe verlassen",
-  "groupLeaveBody": "Die Stücke dieser Gruppe verschwinden von deinem Gerät.",
   "groupRemoveMember": "Aus der Gruppe entfernen",
   "roleLeader": "Leitung",
   "rolePlanner": "Planer (Setlisten)",
@@ -1748,5 +1747,17 @@
   "sameHint": "Nimmst du den vorhandenen, steht der Song dort nur einmal. Dein eigener bleibt bei dir.",
   "sameTake": "Vorhandenen nehmen",
   "sameGive": "Trotzdem geben",
-  "sameTaken": "Nichts weitergegeben, die Gruppe hat den Song schon"
+  "sameTaken": "Nichts weitergegeben, die Gruppe hat den Song schon",
+  "leaveNoSongs": "Keine Songs verschwinden. Eigene und die anderer Gruppen bleiben, wie sie sind.",
+  "leaveSongs": "{count, plural, one{1 Song dieser Gruppe verschwindet} other{{count} Songs dieser Gruppe verschwinden}} von deinem Gerät. Was angekreuzt ist, bleibt als deine eigene Kopie.",
+  "leaveKeepAll": "Alle behalten",
+  "leaveKeepNone": "Alle entfernen",
+  "leaveMarked": "Vorgemerkt, bleibt immer",
+  "leaveSets": "Setlisten und Termine der Gruppe verschwinden. Kopien bleiben nur auf diesem Gerät.",
+  "leaveFailed": "Diese Songs ließen sich nicht behalten: {titles}",
+  "leaveMissing": "{count, plural, one{1 Datei fehlt} other{{count} Dateien fehlen}} in den Kopien, weil sie nicht auf diesem Gerät war.",
+  "keepTitle": "Beim Verlassen der Gruppe",
+  "keepAsk": "Dann entscheiden",
+  "keepOriginal": "Kopie behalten: Original",
+  "keepVersion": "Kopie behalten: {name}"
 }

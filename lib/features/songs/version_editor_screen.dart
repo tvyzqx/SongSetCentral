@@ -20,6 +20,7 @@ import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_rights.dart';
 import 'package:songsetcentral/features/songs/widgets/chordpro_editor.dart';
+import 'package:songsetcentral/features/songs/widgets/keep_copy_row.dart';
 import 'package:songsetcentral/features/songs/widgets/song_versions_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/version_history.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -315,6 +316,7 @@ class _VersionEditorScreenState extends ConsumerState<VersionEditorScreen> {
           ),
           const SizedBox(height: AppTokens.space16),
           _textCard(context, song, edit),
+          if (!version.inSet) KeepCopyRow(songId: widget.songId),
           if (version.scoreDoc != null) ...[
             const SizedBox(height: AppTokens.space16),
             GlassCard(

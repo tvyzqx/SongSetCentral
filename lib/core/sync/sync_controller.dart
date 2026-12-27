@@ -328,6 +328,20 @@ class SyncController extends Notifier<Map<String, SyncState>>
     }
   }
 
+  /// Runs [action] while this server is not synced, then syncs it: for work
+  /// that a sync in between would undo. Unsent changes go out first.
+  Future<void> alone(String id, Future<void> Function() action) async {
+    await sync(id);
+    _held.add(id);
+    try {
+      await _stopped(id);
+      await action();
+    } finally {
+      _held.remove(id);
+    }
+    await sync(id);
+  }
+
   /// Deletes the person's account on the server for good, closing
   /// [closeOrganizations] (remote ids) first. Throws [ServerException] when
   /// the server refuses it; then nothing changed on this device. With

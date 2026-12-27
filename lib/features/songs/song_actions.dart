@@ -15,6 +15,7 @@ import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/song_versions_tab.dart';
+import 'package:songsetcentral/features/songs/widgets/keep_copy_row.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 // What can be done with a song, for the library's menu, its details and the
@@ -274,6 +275,10 @@ Future<void> showSongMenu(
                       : l10n.shareWithGroup,
                   () => shareSongDialog(context, ref, original),
                 ),
+              // Who may not edit it has no other place for this.
+              if (original.serverId != null && !editable)
+                entry(LucideIcons.copy, l10n.keepTitle,
+                    () => keepCopyDialog(context, ref, original)),
               if (editable)
                 entry(LucideIcons.trash2, l10n.songDelete,
                     () => deleteSong(context, ref, song.id)),

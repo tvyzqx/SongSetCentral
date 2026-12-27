@@ -4514,12 +4514,6 @@ abstract class AppLocalizations {
   /// **'Leave group'**
   String get groupLeave;
 
-  /// No description provided for @groupLeaveBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The songs of this group disappear from your device.'**
-  String get groupLeaveBody;
-
   /// No description provided for @groupRemoveMember.
   ///
   /// In en, this message translates to:
@@ -9631,6 +9625,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing given, the group has the song already'**
   String get sameTaken;
+
+  /// No description provided for @leaveNoSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'No songs disappear. Your own and those of other groups stay as they are.'**
+  String get leaveNoSongs;
+
+  /// No description provided for @leaveSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 song of this group disappears} other{{count} songs of this group disappear}} from your device. What is ticked stays as your own copy.'**
+  String leaveSongs(int count);
+
+  /// No description provided for @leaveKeepAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep all'**
+  String get leaveKeepAll;
+
+  /// No description provided for @leaveKeepNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove all'**
+  String get leaveKeepNone;
+
+  /// No description provided for @leaveMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked, always stays'**
+  String get leaveMarked;
+
+  /// No description provided for @leaveSets.
+  ///
+  /// In en, this message translates to:
+  /// **'Setlists and dates of the group disappear. Copies stay on this device only.'**
+  String get leaveSets;
+
+  /// No description provided for @leaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'These songs could not be kept: {titles}'**
+  String leaveFailed(String titles);
+
+  /// No description provided for @leaveMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 file is} other{{count} files are}} missing in the copies because it was not on this device.'**
+  String leaveMissing(int count);
+
+  /// No description provided for @keepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When leaving the group'**
+  String get keepTitle;
+
+  /// No description provided for @keepAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Decide then'**
+  String get keepAsk;
+
+  /// No description provided for @keepOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep a copy: original'**
+  String get keepOriginal;
+
+  /// No description provided for @keepVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep a copy: {name}'**
+  String keepVersion(String name);
 }
 
 class _AppLocalizationsDelegate

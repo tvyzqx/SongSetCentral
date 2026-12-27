@@ -16,6 +16,7 @@ import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/board_view.dart';
 import 'package:songsetcentral/features/groups/data/board.dart';
 import 'package:songsetcentral/features/groups/group_dialogs.dart';
+import 'package:songsetcentral/features/groups/leave_group_dialog.dart';
 import 'package:songsetcentral/features/groups/my_voice_card.dart';
 import 'package:songsetcentral/features/groups/sync_texts.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
@@ -355,15 +356,15 @@ class _MemberMenu extends ConsumerWidget {
             ),
         PopupMenuItem(
           value: () async {
+            if (isMe) return leaveGroup(context, ref, group, member);
             if (!await confirmDialog(
               context,
-              title: isMe ? l10n.groupLeave : l10n.groupRemoveMember,
-              body: isMe ? l10n.groupLeaveBody : member.displayName ?? '',
+              title: l10n.groupRemoveMember,
+              body: member.displayName ?? '',
             )) {
               return;
             }
             await change({'deleted': true});
-            if (isMe && context.mounted) context.go('/collaborate');
           },
           child: Text(isMe ? l10n.groupLeave : l10n.groupRemoveMember),
         ),

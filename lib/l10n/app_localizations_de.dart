@@ -5706,4 +5706,60 @@ class AppLocalizationsDe extends AppLocalizations {
   String accountFailed(String code) {
     return 'Das hat nicht geklappt. Bitte gib diese Kennung weiter: $code';
   }
+
+  @override
+  String ruleByKind(String value) {
+    return 'Wie üblich ($value)';
+  }
+
+  @override
+  String get ruleYes => 'Ja';
+
+  @override
+  String get ruleNo => 'Nein';
+
+  @override
+  String get groupLeaveCopies => 'Kopien beim Verlassen erlauben';
+
+  @override
+  String get groupLeaveCopiesHint =>
+      'Bei Nein nimmt niemand Songs der Gruppe mit, der sie verlässt. Eigene Songs behält jeder.';
+
+  @override
+  String get groupShareNotice => 'Hinweis „Darfst du das teilen?“';
+
+  @override
+  String get groupShareNoticeHint =>
+      'Steht im Fenster, mit dem jemand der Gruppe einen Song gibt.';
+
+  @override
+  String get copiesYes => 'Wer geht, darf Kopien behalten';
+
+  @override
+  String get copiesNo => 'Wer geht, behält keine Kopien';
+
+  @override
+  String get shareNotice =>
+      'Darfst du das teilen? Erlaubt sind gemeinfreie und eigene Stücke und solche, für die ihr eine Erlaubnis habt.';
+
+  @override
+  String leaveNoCopies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Songs verschwinden',
+      one: '1 Song verschwindet',
+    );
+    return 'Diese Gruppe erlaubt keine Kopien. $_temp0 von deinem Gerät. Eigene Songs bleiben.';
+  }
+
+  @override
+  String get leaveSetsOnly => 'Setlisten und Termine der Gruppe verschwinden.';
+
+  @override
+  String get privateAllow => 'Private Bibliotheken erlauben';
+
+  @override
+  String get privateAllowHint =>
+      'Mitglieder dürfen eigene Songs über diese Zentrale auf ihre Geräte abgleichen. Ihr seht diese Songs nicht. Schaltest du aus, bleiben 30 Tage zum Lesen und Abgleichen.';
 }

@@ -91,6 +91,34 @@ class ServerInfo {
   }
 }
 
+/// The person's private library on a server, and whether they may have one.
+class PrivateLibrary {
+  const PrivateLibrary({
+    required this.mode,
+    required this.allowed,
+    this.organization,
+    this.group,
+    this.until,
+    this.usedBytes = 0,
+    this.limitBytes = 0,
+  });
+
+  /// What the operator chose: off|on|organizations.
+  final String mode;
+  final bool allowed;
+
+  /// Remote ids; null = there is none.
+  final String? organization;
+  final String? group;
+
+  /// Nobody allows it any more: until then it can be read.
+  final DateTime? until;
+  final int usedBytes;
+  final int limitBytes;
+
+  bool get active => organization != null;
+}
+
 /// The first version with the account page and with limits for invitations.
 const String accountPageVersion = '0.1.6';
 
@@ -238,6 +266,15 @@ abstract class ServerApi {
     int perPage = 200,
     int page = 1,
   });
+  /// Null = the server does not know private libraries.
+  Future<PrivateLibrary?> privateLibrary();
+
+  /// Starts it, or gives the one that is there.
+  Future<PrivateLibrary> startPrivateLibrary();
+
+  /// Deletes it on the server for good.
+  Future<void> deletePrivateLibrary();
+
   Future<Record> view(String collection, String id);
   /// [onProgress] tells how much of the file is on its way, 0..1; in the
   /// browser it cannot be known.

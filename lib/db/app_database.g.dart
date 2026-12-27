@@ -13115,6 +13115,46 @@ class $OrganizationsTable extends Organizations
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _privateLibrariesMeta = const VerificationMeta(
+    'privateLibraries',
+  );
+  @override
+  late final GeneratedColumn<bool> privateLibraries = GeneratedColumn<bool>(
+    'private_libraries',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("private_libraries" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _personalMeta = const VerificationMeta(
+    'personal',
+  );
+  @override
+  late final GeneratedColumn<bool> personal = GeneratedColumn<bool>(
+    'personal',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("personal" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _privateUntilMeta = const VerificationMeta(
+    'privateUntil',
+  );
+  @override
+  late final GeneratedColumn<DateTime> privateUntil = GeneratedColumn<DateTime>(
+    'private_until',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     originInstance,
@@ -13134,6 +13174,9 @@ class $OrganizationsTable extends Organizations
     id,
     name,
     myRole,
+    privateLibraries,
+    personal,
+    privateUntil,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -13259,6 +13302,30 @@ class $OrganizationsTable extends Organizations
         myRole.isAcceptableOrUnknown(data['my_role']!, _myRoleMeta),
       );
     }
+    if (data.containsKey('private_libraries')) {
+      context.handle(
+        _privateLibrariesMeta,
+        privateLibraries.isAcceptableOrUnknown(
+          data['private_libraries']!,
+          _privateLibrariesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('personal')) {
+      context.handle(
+        _personalMeta,
+        personal.isAcceptableOrUnknown(data['personal']!, _personalMeta),
+      );
+    }
+    if (data.containsKey('private_until')) {
+      context.handle(
+        _privateUntilMeta,
+        privateUntil.isAcceptableOrUnknown(
+          data['private_until']!,
+          _privateUntilMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -13336,6 +13403,18 @@ class $OrganizationsTable extends Organizations
         DriftSqlType.string,
         data['${effectivePrefix}my_role'],
       ),
+      privateLibraries: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}private_libraries'],
+      ),
+      personal: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}personal'],
+      )!,
+      privateUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}private_until'],
+      ),
     );
   }
 
@@ -13365,6 +13444,16 @@ class Organization extends DataClass implements Insertable<Organization> {
 
   /// The own role: admin|librarian|member.
   final String? myRole;
+
+  /// Whether it allows its members a private library; null = the server does
+  /// not know them.
+  final bool? privateLibraries;
+
+  /// The person's private library: an organization with only them.
+  final bool personal;
+
+  /// Until when a private library nobody allows any more can be read.
+  final DateTime? privateUntil;
   const Organization({
     this.originInstance,
     this.userId,
@@ -13383,6 +13472,9 @@ class Organization extends DataClass implements Insertable<Organization> {
     required this.id,
     required this.name,
     this.myRole,
+    this.privateLibraries,
+    required this.personal,
+    this.privateUntil,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -13427,6 +13519,13 @@ class Organization extends DataClass implements Insertable<Organization> {
     map['name'] = Variable<String>(name);
     if (!nullToAbsent || myRole != null) {
       map['my_role'] = Variable<String>(myRole);
+    }
+    if (!nullToAbsent || privateLibraries != null) {
+      map['private_libraries'] = Variable<bool>(privateLibraries);
+    }
+    map['personal'] = Variable<bool>(personal);
+    if (!nullToAbsent || privateUntil != null) {
+      map['private_until'] = Variable<DateTime>(privateUntil);
     }
     return map;
   }
@@ -13474,6 +13573,13 @@ class Organization extends DataClass implements Insertable<Organization> {
       myRole: myRole == null && nullToAbsent
           ? const Value.absent()
           : Value(myRole),
+      privateLibraries: privateLibraries == null && nullToAbsent
+          ? const Value.absent()
+          : Value(privateLibraries),
+      personal: Value(personal),
+      privateUntil: privateUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(privateUntil),
     );
   }
 
@@ -13500,6 +13606,9 @@ class Organization extends DataClass implements Insertable<Organization> {
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       myRole: serializer.fromJson<String?>(json['myRole']),
+      privateLibraries: serializer.fromJson<bool?>(json['privateLibraries']),
+      personal: serializer.fromJson<bool>(json['personal']),
+      privateUntil: serializer.fromJson<DateTime?>(json['privateUntil']),
     );
   }
   @override
@@ -13523,6 +13632,9 @@ class Organization extends DataClass implements Insertable<Organization> {
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
       'myRole': serializer.toJson<String?>(myRole),
+      'privateLibraries': serializer.toJson<bool?>(privateLibraries),
+      'personal': serializer.toJson<bool>(personal),
+      'privateUntil': serializer.toJson<DateTime?>(privateUntil),
     };
   }
 
@@ -13544,6 +13656,9 @@ class Organization extends DataClass implements Insertable<Organization> {
     String? id,
     String? name,
     Value<String?> myRole = const Value.absent(),
+    Value<bool?> privateLibraries = const Value.absent(),
+    bool? personal,
+    Value<DateTime?> privateUntil = const Value.absent(),
   }) => Organization(
     originInstance: originInstance.present
         ? originInstance.value
@@ -13564,6 +13679,11 @@ class Organization extends DataClass implements Insertable<Organization> {
     id: id ?? this.id,
     name: name ?? this.name,
     myRole: myRole.present ? myRole.value : this.myRole,
+    privateLibraries: privateLibraries.present
+        ? privateLibraries.value
+        : this.privateLibraries,
+    personal: personal ?? this.personal,
+    privateUntil: privateUntil.present ? privateUntil.value : this.privateUntil,
   );
   Organization copyWithCompanion(OrganizationsCompanion data) {
     return Organization(
@@ -13590,6 +13710,13 @@ class Organization extends DataClass implements Insertable<Organization> {
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       myRole: data.myRole.present ? data.myRole.value : this.myRole,
+      privateLibraries: data.privateLibraries.present
+          ? data.privateLibraries.value
+          : this.privateLibraries,
+      personal: data.personal.present ? data.personal.value : this.personal,
+      privateUntil: data.privateUntil.present
+          ? data.privateUntil.value
+          : this.privateUntil,
     );
   }
 
@@ -13612,7 +13739,10 @@ class Organization extends DataClass implements Insertable<Organization> {
           ..write('syncError: $syncError, ')
           ..write('id: $id, ')
           ..write('name: $name, ')
-          ..write('myRole: $myRole')
+          ..write('myRole: $myRole, ')
+          ..write('privateLibraries: $privateLibraries, ')
+          ..write('personal: $personal, ')
+          ..write('privateUntil: $privateUntil')
           ..write(')'))
         .toString();
   }
@@ -13636,6 +13766,9 @@ class Organization extends DataClass implements Insertable<Organization> {
     id,
     name,
     myRole,
+    privateLibraries,
+    personal,
+    privateUntil,
   );
   @override
   bool operator ==(Object other) =>
@@ -13657,7 +13790,10 @@ class Organization extends DataClass implements Insertable<Organization> {
           other.syncError == this.syncError &&
           other.id == this.id &&
           other.name == this.name &&
-          other.myRole == this.myRole);
+          other.myRole == this.myRole &&
+          other.privateLibraries == this.privateLibraries &&
+          other.personal == this.personal &&
+          other.privateUntil == this.privateUntil);
 }
 
 class OrganizationsCompanion extends UpdateCompanion<Organization> {
@@ -13678,6 +13814,9 @@ class OrganizationsCompanion extends UpdateCompanion<Organization> {
   final Value<String> id;
   final Value<String> name;
   final Value<String?> myRole;
+  final Value<bool?> privateLibraries;
+  final Value<bool> personal;
+  final Value<DateTime?> privateUntil;
   final Value<int> rowid;
   const OrganizationsCompanion({
     this.originInstance = const Value.absent(),
@@ -13697,6 +13836,9 @@ class OrganizationsCompanion extends UpdateCompanion<Organization> {
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.myRole = const Value.absent(),
+    this.privateLibraries = const Value.absent(),
+    this.personal = const Value.absent(),
+    this.privateUntil = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   OrganizationsCompanion.insert({
@@ -13717,6 +13859,9 @@ class OrganizationsCompanion extends UpdateCompanion<Organization> {
     required String id,
     required String name,
     this.myRole = const Value.absent(),
+    this.privateLibraries = const Value.absent(),
+    this.personal = const Value.absent(),
+    this.privateUntil = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name);
@@ -13738,6 +13883,9 @@ class OrganizationsCompanion extends UpdateCompanion<Organization> {
     Expression<String>? id,
     Expression<String>? name,
     Expression<String>? myRole,
+    Expression<bool>? privateLibraries,
+    Expression<bool>? personal,
+    Expression<DateTime>? privateUntil,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -13758,6 +13906,9 @@ class OrganizationsCompanion extends UpdateCompanion<Organization> {
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (myRole != null) 'my_role': myRole,
+      if (privateLibraries != null) 'private_libraries': privateLibraries,
+      if (personal != null) 'personal': personal,
+      if (privateUntil != null) 'private_until': privateUntil,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -13780,6 +13931,9 @@ class OrganizationsCompanion extends UpdateCompanion<Organization> {
     Value<String>? id,
     Value<String>? name,
     Value<String?>? myRole,
+    Value<bool?>? privateLibraries,
+    Value<bool>? personal,
+    Value<DateTime?>? privateUntil,
     Value<int>? rowid,
   }) {
     return OrganizationsCompanion(
@@ -13800,6 +13954,9 @@ class OrganizationsCompanion extends UpdateCompanion<Organization> {
       id: id ?? this.id,
       name: name ?? this.name,
       myRole: myRole ?? this.myRole,
+      privateLibraries: privateLibraries ?? this.privateLibraries,
+      personal: personal ?? this.personal,
+      privateUntil: privateUntil ?? this.privateUntil,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -13858,6 +14015,15 @@ class OrganizationsCompanion extends UpdateCompanion<Organization> {
     if (myRole.present) {
       map['my_role'] = Variable<String>(myRole.value);
     }
+    if (privateLibraries.present) {
+      map['private_libraries'] = Variable<bool>(privateLibraries.value);
+    }
+    if (personal.present) {
+      map['personal'] = Variable<bool>(personal.value);
+    }
+    if (privateUntil.present) {
+      map['private_until'] = Variable<DateTime>(privateUntil.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -13884,6 +14050,9 @@ class OrganizationsCompanion extends UpdateCompanion<Organization> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('myRole: $myRole, ')
+          ..write('privateLibraries: $privateLibraries, ')
+          ..write('personal: $personal, ')
+          ..write('privateUntil: $privateUntil, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -14145,6 +14314,28 @@ class $WorkspacesTable extends Workspaces
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _leaveCopiesMeta = const VerificationMeta(
+    'leaveCopies',
+  );
+  @override
+  late final GeneratedColumn<String> leaveCopies = GeneratedColumn<String>(
+    'leave_copies',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _shareNoticeMeta = const VerificationMeta(
+    'shareNotice',
+  );
+  @override
+  late final GeneratedColumn<String> shareNotice = GeneratedColumn<String>(
+    'share_notice',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _myRoleMeta = const VerificationMeta('myRole');
   @override
   late final GeneratedColumn<String> myRole = GeneratedColumn<String>(
@@ -14179,6 +14370,8 @@ class $WorkspacesTable extends Workspaces
     joinToken,
     organizationId,
     versionPolicy,
+    leaveCopies,
+    shareNotice,
     myRole,
   ];
   @override
@@ -14350,6 +14543,24 @@ class $WorkspacesTable extends Workspaces
         ),
       );
     }
+    if (data.containsKey('leave_copies')) {
+      context.handle(
+        _leaveCopiesMeta,
+        leaveCopies.isAcceptableOrUnknown(
+          data['leave_copies']!,
+          _leaveCopiesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('share_notice')) {
+      context.handle(
+        _shareNoticeMeta,
+        shareNotice.isAcceptableOrUnknown(
+          data['share_notice']!,
+          _shareNoticeMeta,
+        ),
+      );
+    }
     if (data.containsKey('my_role')) {
       context.handle(
         _myRoleMeta,
@@ -14457,6 +14668,14 @@ class $WorkspacesTable extends Workspaces
         DriftSqlType.string,
         data['${effectivePrefix}version_policy'],
       ),
+      leaveCopies: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}leave_copies'],
+      ),
+      shareNotice: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}share_notice'],
+      ),
       myRole: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}my_role'],
@@ -14497,6 +14716,12 @@ class Workspace extends DataClass implements Insertable<Workspace> {
   /// Edit policy of new versions: leaders|all; null = by [kind].
   final String? versionPolicy;
 
+  /// Whether people who leave may keep copies of the songs, and whether the
+  /// app asks "May you share this?": yes|no; '' = by [kind], null = the server
+  /// does not know the switch. See features/groups/data/group_rules.dart.
+  final String? leaveCopies;
+  final String? shareNotice;
+
   /// The own role: admin (leader)|planner|member; null = not a member.
   final String? myRole;
   const Workspace({
@@ -14523,6 +14748,8 @@ class Workspace extends DataClass implements Insertable<Workspace> {
     this.joinToken,
     this.organizationId,
     this.versionPolicy,
+    this.leaveCopies,
+    this.shareNotice,
     this.myRole,
   });
   @override
@@ -14584,6 +14811,12 @@ class Workspace extends DataClass implements Insertable<Workspace> {
     }
     if (!nullToAbsent || versionPolicy != null) {
       map['version_policy'] = Variable<String>(versionPolicy);
+    }
+    if (!nullToAbsent || leaveCopies != null) {
+      map['leave_copies'] = Variable<String>(leaveCopies);
+    }
+    if (!nullToAbsent || shareNotice != null) {
+      map['share_notice'] = Variable<String>(shareNotice);
     }
     if (!nullToAbsent || myRole != null) {
       map['my_role'] = Variable<String>(myRole);
@@ -14650,6 +14883,12 @@ class Workspace extends DataClass implements Insertable<Workspace> {
       versionPolicy: versionPolicy == null && nullToAbsent
           ? const Value.absent()
           : Value(versionPolicy),
+      leaveCopies: leaveCopies == null && nullToAbsent
+          ? const Value.absent()
+          : Value(leaveCopies),
+      shareNotice: shareNotice == null && nullToAbsent
+          ? const Value.absent()
+          : Value(shareNotice),
       myRole: myRole == null && nullToAbsent
           ? const Value.absent()
           : Value(myRole),
@@ -14685,6 +14924,8 @@ class Workspace extends DataClass implements Insertable<Workspace> {
       joinToken: serializer.fromJson<String?>(json['joinToken']),
       organizationId: serializer.fromJson<String?>(json['organizationId']),
       versionPolicy: serializer.fromJson<String?>(json['versionPolicy']),
+      leaveCopies: serializer.fromJson<String?>(json['leaveCopies']),
+      shareNotice: serializer.fromJson<String?>(json['shareNotice']),
       myRole: serializer.fromJson<String?>(json['myRole']),
     );
   }
@@ -14715,6 +14956,8 @@ class Workspace extends DataClass implements Insertable<Workspace> {
       'joinToken': serializer.toJson<String?>(joinToken),
       'organizationId': serializer.toJson<String?>(organizationId),
       'versionPolicy': serializer.toJson<String?>(versionPolicy),
+      'leaveCopies': serializer.toJson<String?>(leaveCopies),
+      'shareNotice': serializer.toJson<String?>(shareNotice),
       'myRole': serializer.toJson<String?>(myRole),
     };
   }
@@ -14743,6 +14986,8 @@ class Workspace extends DataClass implements Insertable<Workspace> {
     Value<String?> joinToken = const Value.absent(),
     Value<String?> organizationId = const Value.absent(),
     Value<String?> versionPolicy = const Value.absent(),
+    Value<String?> leaveCopies = const Value.absent(),
+    Value<String?> shareNotice = const Value.absent(),
     Value<String?> myRole = const Value.absent(),
   }) => Workspace(
     originInstance: originInstance.present
@@ -14774,6 +15019,8 @@ class Workspace extends DataClass implements Insertable<Workspace> {
     versionPolicy: versionPolicy.present
         ? versionPolicy.value
         : this.versionPolicy,
+    leaveCopies: leaveCopies.present ? leaveCopies.value : this.leaveCopies,
+    shareNotice: shareNotice.present ? shareNotice.value : this.shareNotice,
     myRole: myRole.present ? myRole.value : this.myRole,
   );
   Workspace copyWithCompanion(WorkspacesCompanion data) {
@@ -14813,6 +15060,12 @@ class Workspace extends DataClass implements Insertable<Workspace> {
       versionPolicy: data.versionPolicy.present
           ? data.versionPolicy.value
           : this.versionPolicy,
+      leaveCopies: data.leaveCopies.present
+          ? data.leaveCopies.value
+          : this.leaveCopies,
+      shareNotice: data.shareNotice.present
+          ? data.shareNotice.value
+          : this.shareNotice,
       myRole: data.myRole.present ? data.myRole.value : this.myRole,
     );
   }
@@ -14843,6 +15096,8 @@ class Workspace extends DataClass implements Insertable<Workspace> {
           ..write('joinToken: $joinToken, ')
           ..write('organizationId: $organizationId, ')
           ..write('versionPolicy: $versionPolicy, ')
+          ..write('leaveCopies: $leaveCopies, ')
+          ..write('shareNotice: $shareNotice, ')
           ..write('myRole: $myRole')
           ..write(')'))
         .toString();
@@ -14873,6 +15128,8 @@ class Workspace extends DataClass implements Insertable<Workspace> {
     joinToken,
     organizationId,
     versionPolicy,
+    leaveCopies,
+    shareNotice,
     myRole,
   ]);
   @override
@@ -14902,6 +15159,8 @@ class Workspace extends DataClass implements Insertable<Workspace> {
           other.joinToken == this.joinToken &&
           other.organizationId == this.organizationId &&
           other.versionPolicy == this.versionPolicy &&
+          other.leaveCopies == this.leaveCopies &&
+          other.shareNotice == this.shareNotice &&
           other.myRole == this.myRole);
 }
 
@@ -14929,6 +15188,8 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
   final Value<String?> joinToken;
   final Value<String?> organizationId;
   final Value<String?> versionPolicy;
+  final Value<String?> leaveCopies;
+  final Value<String?> shareNotice;
   final Value<String?> myRole;
   final Value<int> rowid;
   const WorkspacesCompanion({
@@ -14955,6 +15216,8 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
     this.joinToken = const Value.absent(),
     this.organizationId = const Value.absent(),
     this.versionPolicy = const Value.absent(),
+    this.leaveCopies = const Value.absent(),
+    this.shareNotice = const Value.absent(),
     this.myRole = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -14982,6 +15245,8 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
     this.joinToken = const Value.absent(),
     this.organizationId = const Value.absent(),
     this.versionPolicy = const Value.absent(),
+    this.leaveCopies = const Value.absent(),
+    this.shareNotice = const Value.absent(),
     this.myRole = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -15010,6 +15275,8 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
     Expression<String>? joinToken,
     Expression<String>? organizationId,
     Expression<String>? versionPolicy,
+    Expression<String>? leaveCopies,
+    Expression<String>? shareNotice,
     Expression<String>? myRole,
     Expression<int>? rowid,
   }) {
@@ -15037,6 +15304,8 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
       if (joinToken != null) 'join_token': joinToken,
       if (organizationId != null) 'organization_id': organizationId,
       if (versionPolicy != null) 'version_policy': versionPolicy,
+      if (leaveCopies != null) 'leave_copies': leaveCopies,
+      if (shareNotice != null) 'share_notice': shareNotice,
       if (myRole != null) 'my_role': myRole,
       if (rowid != null) 'rowid': rowid,
     });
@@ -15066,6 +15335,8 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
     Value<String?>? joinToken,
     Value<String?>? organizationId,
     Value<String?>? versionPolicy,
+    Value<String?>? leaveCopies,
+    Value<String?>? shareNotice,
     Value<String?>? myRole,
     Value<int>? rowid,
   }) {
@@ -15093,6 +15364,8 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
       joinToken: joinToken ?? this.joinToken,
       organizationId: organizationId ?? this.organizationId,
       versionPolicy: versionPolicy ?? this.versionPolicy,
+      leaveCopies: leaveCopies ?? this.leaveCopies,
+      shareNotice: shareNotice ?? this.shareNotice,
       myRole: myRole ?? this.myRole,
       rowid: rowid ?? this.rowid,
     );
@@ -15170,6 +15443,12 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
     if (versionPolicy.present) {
       map['version_policy'] = Variable<String>(versionPolicy.value);
     }
+    if (leaveCopies.present) {
+      map['leave_copies'] = Variable<String>(leaveCopies.value);
+    }
+    if (shareNotice.present) {
+      map['share_notice'] = Variable<String>(shareNotice.value);
+    }
     if (myRole.present) {
       map['my_role'] = Variable<String>(myRole.value);
     }
@@ -15205,6 +15484,8 @@ class WorkspacesCompanion extends UpdateCompanion<Workspace> {
           ..write('joinToken: $joinToken, ')
           ..write('organizationId: $organizationId, ')
           ..write('versionPolicy: $versionPolicy, ')
+          ..write('leaveCopies: $leaveCopies, ')
+          ..write('shareNotice: $shareNotice, ')
           ..write('myRole: $myRole, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -42810,6 +43091,9 @@ typedef $$OrganizationsTableCreateCompanionBuilder =
       required String id,
       required String name,
       Value<String?> myRole,
+      Value<bool?> privateLibraries,
+      Value<bool> personal,
+      Value<DateTime?> privateUntil,
       Value<int> rowid,
     });
 typedef $$OrganizationsTableUpdateCompanionBuilder =
@@ -42831,6 +43115,9 @@ typedef $$OrganizationsTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> name,
       Value<String?> myRole,
+      Value<bool?> privateLibraries,
+      Value<bool> personal,
+      Value<DateTime?> privateUntil,
       Value<int> rowid,
     });
 
@@ -42925,6 +43212,21 @@ class $$OrganizationsTableFilterComposer
 
   ColumnFilters<String> get myRole => $composableBuilder(
     column: $table.myRole,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get privateLibraries => $composableBuilder(
+    column: $table.privateLibraries,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get personal => $composableBuilder(
+    column: $table.personal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get privateUntil => $composableBuilder(
+    column: $table.privateUntil,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -43022,6 +43324,21 @@ class $$OrganizationsTableOrderingComposer
     column: $table.myRole,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get privateLibraries => $composableBuilder(
+    column: $table.privateLibraries,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get personal => $composableBuilder(
+    column: $table.personal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get privateUntil => $composableBuilder(
+    column: $table.privateUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$OrganizationsTableAnnotationComposer
@@ -43089,6 +43406,19 @@ class $$OrganizationsTableAnnotationComposer
 
   GeneratedColumn<String> get myRole =>
       $composableBuilder(column: $table.myRole, builder: (column) => column);
+
+  GeneratedColumn<bool> get privateLibraries => $composableBuilder(
+    column: $table.privateLibraries,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get personal =>
+      $composableBuilder(column: $table.personal, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get privateUntil => $composableBuilder(
+    column: $table.privateUntil,
+    builder: (column) => column,
+  );
 }
 
 class $$OrganizationsTableTableManager
@@ -43139,6 +43469,9 @@ class $$OrganizationsTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String?> myRole = const Value.absent(),
+                Value<bool?> privateLibraries = const Value.absent(),
+                Value<bool> personal = const Value.absent(),
+                Value<DateTime?> privateUntil = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => OrganizationsCompanion(
                 originInstance: originInstance,
@@ -43158,6 +43491,9 @@ class $$OrganizationsTableTableManager
                 id: id,
                 name: name,
                 myRole: myRole,
+                privateLibraries: privateLibraries,
+                personal: personal,
+                privateUntil: privateUntil,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -43179,6 +43515,9 @@ class $$OrganizationsTableTableManager
                 required String id,
                 required String name,
                 Value<String?> myRole = const Value.absent(),
+                Value<bool?> privateLibraries = const Value.absent(),
+                Value<bool> personal = const Value.absent(),
+                Value<DateTime?> privateUntil = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => OrganizationsCompanion.insert(
                 originInstance: originInstance,
@@ -43198,6 +43537,9 @@ class $$OrganizationsTableTableManager
                 id: id,
                 name: name,
                 myRole: myRole,
+                privateLibraries: privateLibraries,
+                personal: personal,
+                privateUntil: privateUntil,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -43250,6 +43592,8 @@ typedef $$WorkspacesTableCreateCompanionBuilder =
       Value<String?> joinToken,
       Value<String?> organizationId,
       Value<String?> versionPolicy,
+      Value<String?> leaveCopies,
+      Value<String?> shareNotice,
       Value<String?> myRole,
       Value<int> rowid,
     });
@@ -43278,6 +43622,8 @@ typedef $$WorkspacesTableUpdateCompanionBuilder =
       Value<String?> joinToken,
       Value<String?> organizationId,
       Value<String?> versionPolicy,
+      Value<String?> leaveCopies,
+      Value<String?> shareNotice,
       Value<String?> myRole,
       Value<int> rowid,
     });
@@ -43403,6 +43749,16 @@ class $$WorkspacesTableFilterComposer
 
   ColumnFilters<String> get versionPolicy => $composableBuilder(
     column: $table.versionPolicy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get leaveCopies => $composableBuilder(
+    column: $table.leaveCopies,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get shareNotice => $composableBuilder(
+    column: $table.shareNotice,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -43536,6 +43892,16 @@ class $$WorkspacesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get leaveCopies => $composableBuilder(
+    column: $table.leaveCopies,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get shareNotice => $composableBuilder(
+    column: $table.shareNotice,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get myRole => $composableBuilder(
     column: $table.myRole,
     builder: (column) => ColumnOrderings(column),
@@ -43632,6 +43998,16 @@ class $$WorkspacesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get leaveCopies => $composableBuilder(
+    column: $table.leaveCopies,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get shareNotice => $composableBuilder(
+    column: $table.shareNotice,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get myRole =>
       $composableBuilder(column: $table.myRole, builder: (column) => column);
 }
@@ -43690,6 +44066,8 @@ class $$WorkspacesTableTableManager
                 Value<String?> joinToken = const Value.absent(),
                 Value<String?> organizationId = const Value.absent(),
                 Value<String?> versionPolicy = const Value.absent(),
+                Value<String?> leaveCopies = const Value.absent(),
+                Value<String?> shareNotice = const Value.absent(),
                 Value<String?> myRole = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WorkspacesCompanion(
@@ -43716,6 +44094,8 @@ class $$WorkspacesTableTableManager
                 joinToken: joinToken,
                 organizationId: organizationId,
                 versionPolicy: versionPolicy,
+                leaveCopies: leaveCopies,
+                shareNotice: shareNotice,
                 myRole: myRole,
                 rowid: rowid,
               ),
@@ -43744,6 +44124,8 @@ class $$WorkspacesTableTableManager
                 Value<String?> joinToken = const Value.absent(),
                 Value<String?> organizationId = const Value.absent(),
                 Value<String?> versionPolicy = const Value.absent(),
+                Value<String?> leaveCopies = const Value.absent(),
+                Value<String?> shareNotice = const Value.absent(),
                 Value<String?> myRole = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => WorkspacesCompanion.insert(
@@ -43770,6 +44152,8 @@ class $$WorkspacesTableTableManager
                 joinToken: joinToken,
                 organizationId: organizationId,
                 versionPolicy: versionPolicy,
+                leaveCopies: leaveCopies,
+                shareNotice: shareNotice,
                 myRole: myRole,
                 rowid: rowid,
               ),

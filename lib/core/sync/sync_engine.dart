@@ -388,6 +388,10 @@ class SyncEngine {
                 id: id,
                 name: text(o['name']),
                 myRole: Value(_orgRoles[remote]),
+                privateLibraries: Value(o['private_libraries'] as bool?),
+                personal: Value(o['personal'] == true),
+                privateUntil: Value(
+                    DateTime.tryParse(text(o['private_until']))?.toLocal()),
                 serverId: Value(serverId),
                 remoteId: Value(remote),
                 revision: Value(revisionOf(o)),
@@ -409,6 +413,9 @@ class SyncEngine {
                 name: text(g['name']),
                 kind: Value(text(g['kind']).isEmpty ? 'other' : text(g['kind'])),
                 versionPolicy: Value(textOrNull(g['version_policy'])),
+                // Not there at all: an older server.
+                leaveCopies: Value(g['leave_copies'] as String?),
+                shareNotice: Value(g['share_notice'] as String?),
                 myRole: Value(_groupRoles[remote]),
                 organizationId: Value(org),
                 serverId: Value(serverId),

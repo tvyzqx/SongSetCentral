@@ -123,6 +123,10 @@ Future<void> createGroupDialog(
   final name = TextEditingController(text: group?.name);
   var kind = group?.kind ?? 'band';
   String? policy = group?.versionPolicy;
+  // An older server knows neither of the two and would forget the choice.
+  final rules = organization.privateLibraries != null;
+  var copies = group?.leaveCopies ?? '';
+  var notice = group?.shareNotice ?? '';
   final ok = await showDialog<bool>(
     context: context,
     builder: (context) => StatefulBuilder(
@@ -166,6 +170,22 @@ Future<void> createGroupDialog(
                   selected: {effective},
                   onSelectionChanged: (s) => setState(() => policy = s.first),
                 ),
+                if (rules) ...[
+                  _RuleChoice(
+                    title: l10n.groupLeaveCopies,
+                    hint: l10n.groupLeaveCopiesHint,
+                    value: copies,
+                    usual: kind == 'band',
+                    onChanged: (v) => setState(() => copies = v),
+                  ),
+                  _RuleChoice(
+                    title: l10n.groupShareNotice,
+                    hint: l10n.groupShareNoticeHint,
+                    value: notice,
+                    usual: kind != 'band',
+                    onChanged: (v) => setState(() => notice = v),
+                  ),
+                ],
               ],
             ),
           ),
@@ -190,6 +210,7 @@ Future<void> createGroupDialog(
     'kind': kind,
     'version_policy':
         policy ?? (kind == 'band' ? policyAll : policyLeaders),
+    if (rules) ...{'leave_copies': copies, 'share_notice': notice},
   };
   await tryOnline(
     context,
@@ -201,6 +222,52 @@ Future<void> createGroupDialog(
               : api.update('bands', group.remoteId!, body),
         ),
   );
+}
+
+/// Yes, no, or what is usual for this kind of group ('').
+class _RuleChoice extends StatelessWidget {
+  const _RuleChoice({
+    required this.title,
+    required this.hint,
+    required this.value,
+    required this.usual,
+    required this.onChanged,
+  });
+
+  final String title;
+  final String hint;
+  final String value;
+  final bool usual;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: AppTokens.space16),
+        DropdownButtonFormField<String>(
+          initialValue: value,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: title,
+            helperText: hint,
+            helperMaxLines: 6,
+          ),
+          items: [
+            DropdownMenuItem(
+              value: '',
+              child: Text(l10n.ruleByKind(usual ? l10n.ruleYes : l10n.ruleNo)),
+            ),
+            DropdownMenuItem(value: 'yes', child: Text(l10n.ruleYes)),
+            DropdownMenuItem(value: 'no', child: Text(l10n.ruleNo)),
+          ],
+          onChanged: (v) => onChanged(v!),
+        ),
+      ],
+    );
+  }
 }
 
 /// How long an invitation is valid and for how many people; null = cancelled.

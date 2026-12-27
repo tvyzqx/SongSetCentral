@@ -5673,4 +5673,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String accountFailed(String code) {
     return 'That did not work. Please pass on this code: $code';
   }
+
+  @override
+  String ruleByKind(String value) {
+    return 'Usual ($value)';
+  }
+
+  @override
+  String get ruleYes => 'Yes';
+
+  @override
+  String get ruleNo => 'No';
+
+  @override
+  String get groupLeaveCopies => 'Allow copies when leaving';
+
+  @override
+  String get groupLeaveCopiesHint =>
+      'With No, nobody who leaves takes the group\'s songs along. Everyone keeps their own.';
+
+  @override
+  String get groupShareNotice => 'Notice “May you share this?”';
+
+  @override
+  String get groupShareNoticeHint =>
+      'Shown where somebody gives the group a song.';
+
+  @override
+  String get copiesYes => 'People who leave may keep copies';
+
+  @override
+  String get copiesNo => 'People who leave keep no copies';
+
+  @override
+  String get shareNotice =>
+      'May you share this? Allowed are songs in the public domain, your own, and those you have permission for.';
+
+  @override
+  String leaveNoCopies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs disappear',
+      one: '1 song disappears',
+    );
+    return 'This group allows no copies. $_temp0 from your device. Your own songs stay.';
+  }
+
+  @override
+  String get leaveSetsOnly => 'The group\'s sets and dates disappear.';
+
+  @override
+  String get privateAllow => 'Allow private libraries';
+
+  @override
+  String get privateAllowHint =>
+      'Members may sync their own songs to their devices through this server. You do not see those songs. When you turn it off, 30 days remain for reading and syncing.';
 }

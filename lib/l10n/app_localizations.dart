@@ -9709,6 +9709,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That did not work. Please pass on this code: {code}'**
   String accountFailed(String code);
+
+  /// No description provided for @ruleByKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Usual ({value})'**
+  String ruleByKind(String value);
+
+  /// No description provided for @ruleYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get ruleYes;
+
+  /// No description provided for @ruleNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get ruleNo;
+
+  /// No description provided for @groupLeaveCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow copies when leaving'**
+  String get groupLeaveCopies;
+
+  /// No description provided for @groupLeaveCopiesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'With No, nobody who leaves takes the group\'s songs along. Everyone keeps their own.'**
+  String get groupLeaveCopiesHint;
+
+  /// No description provided for @groupShareNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Notice “May you share this?”'**
+  String get groupShareNotice;
+
+  /// No description provided for @groupShareNoticeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown where somebody gives the group a song.'**
+  String get groupShareNoticeHint;
+
+  /// No description provided for @copiesYes.
+  ///
+  /// In en, this message translates to:
+  /// **'People who leave may keep copies'**
+  String get copiesYes;
+
+  /// No description provided for @copiesNo.
+  ///
+  /// In en, this message translates to:
+  /// **'People who leave keep no copies'**
+  String get copiesNo;
+
+  /// No description provided for @shareNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'May you share this? Allowed are songs in the public domain, your own, and those you have permission for.'**
+  String get shareNotice;
+
+  /// No description provided for @leaveNoCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'This group allows no copies. {count, plural, one{1 song disappears} other{{count} songs disappear}} from your device. Your own songs stay.'**
+  String leaveNoCopies(int count);
+
+  /// No description provided for @leaveSetsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'The group\'s sets and dates disappear.'**
+  String get leaveSetsOnly;
+
+  /// No description provided for @privateAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow private libraries'**
+  String get privateAllow;
+
+  /// No description provided for @privateAllowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Members may sync their own songs to their devices through this server. You do not see those songs. When you turn it off, 30 days remain for reading and syncing.'**
+  String get privateAllowHint;
 }
 
 class _AppLocalizationsDelegate

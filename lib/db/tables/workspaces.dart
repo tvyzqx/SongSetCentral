@@ -17,6 +17,12 @@ class Workspaces extends Table with SyncColumns, RemoteColumns {
   /// Edit policy of new versions: leaders|all; null = by [kind].
   TextColumn get versionPolicy => text().nullable()();
 
+  /// Whether people who leave may keep copies of the songs, and whether the
+  /// app asks "May you share this?": yes|no; '' = by [kind], null = the server
+  /// does not know the switch. See features/groups/data/group_rules.dart.
+  TextColumn get leaveCopies => text().nullable()();
+  TextColumn get shareNotice => text().nullable()();
+
   /// The own role: admin (leader)|planner|member; null = not a member.
   TextColumn get myRole => text().nullable()();
 
@@ -75,6 +81,16 @@ class Organizations extends Table with SyncColumns, RemoteColumns {
 
   /// The own role: admin|librarian|member.
   TextColumn get myRole => text().nullable()();
+
+  /// Whether it allows its members a private library; null = the server does
+  /// not know them.
+  BoolColumn get privateLibraries => boolean().nullable()();
+
+  /// The person's private library: an organization with only them.
+  BoolColumn get personal => boolean().withDefault(const Constant(false))();
+
+  /// Until when a private library nobody allows any more can be read.
+  DateTimeColumn get privateUntil => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

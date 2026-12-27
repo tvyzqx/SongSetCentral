@@ -68,7 +68,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? openConnection());
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -115,6 +115,17 @@ class AppDatabase extends _$AppDatabase {
             // v9: versions made for a set, and the capo of a version.
             await m.addColumn(songVersions, songVersions.inSet);
             await m.addColumn(songVersions, songVersions.capo);
+          }
+          if (from <= 9) {
+            // v10: what a group allows and asks; private libraries. The table
+            // of organizations made on the way here has the columns already.
+            await m.addColumn(workspaces, workspaces.leaveCopies);
+            await m.addColumn(workspaces, workspaces.shareNotice);
+            if (from > 3) {
+              await m.addColumn(organizations, organizations.privateLibraries);
+              await m.addColumn(organizations, organizations.personal);
+              await m.addColumn(organizations, organizations.privateUntil);
+            }
           }
         },
       );

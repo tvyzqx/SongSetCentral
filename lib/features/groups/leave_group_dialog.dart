@@ -7,13 +7,15 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/data/group_rules.dart';
 import 'package:songsetcentral/features/groups/data/leave_group.dart';
 import 'package:songsetcentral/features/groups/sync_texts.dart';
 import 'package:songsetcentral/features/songs/data/keep_copies.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// Leaves [group], after asking which of its songs stay as copies. What was
-/// marked before (see [KeepCopies]) stays in any case.
+/// marked before (see [KeepCopies]) stays in any case. Where the group allows
+/// no copies, nothing is asked and marks do not count.
 Future<void> leaveGroup(BuildContext context, WidgetRef ref, Workspace group,
     WorkspaceMember me) async {
   final l10n = context.l10n;
@@ -22,9 +24,10 @@ Future<void> leaveGroup(BuildContext context, WidgetRef ref, Workspace group,
   final router = GoRouter.of(context);
   final leaver = ref.read(groupLeaverProvider);
   final plan = await leaver.plan(group);
-  final marked = ref.read(keepCopiesProvider);
+  final may = copiesAllowed(group);
+  final marked = may ? ref.read(keepCopiesProvider) : const <String, String>{};
   if (!context.mounted) return;
-  final chosen = {for (final s in plan.going) s.id};
+  final chosen = {if (may) for (final s in plan.going) s.id};
   final ok = await showDialog<bool>(
     context: context,
     builder: (context) => StatefulBuilder(builder: (context, setState) {
@@ -47,6 +50,8 @@ Future<void> leaveGroup(BuildContext context, WidgetRef ref, Workspace group,
               children: [
                 if (plan.going.isEmpty)
                   Text(l10n.leaveNoSongs)
+                else if (!may)
+                  Text(l10n.leaveNoCopies(plan.going.length))
                 else ...[
                   Text(l10n.leaveSongs(plan.going.length)),
                   const SizedBox(height: AppTokens.space8),
@@ -81,7 +86,7 @@ Future<void> leaveGroup(BuildContext context, WidgetRef ref, Workspace group,
                     ),
                 ],
                 const SizedBox(height: AppTokens.space8),
-                Text(l10n.leaveSets, style: muted),
+                Text(may ? l10n.leaveSets : l10n.leaveSetsOnly, style: muted),
               ],
             ),
           ),

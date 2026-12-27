@@ -1,5 +1,5 @@
 // The app of server 0.1.3 had database version 6, that of 0.1.4 version 7, those
-// of 0.1.5 and 0.1.6 version 8. What
+// of 0.1.5 and 0.1.6 version 8, those of 0.1.7 to 0.1.9 version 9. What
 // people have in there must be the same after the update, in every table and
 // column.
 import 'dart:io';
@@ -16,7 +16,7 @@ void main() {
   const tables = "SELECT name FROM sqlite_master WHERE type = 'table' "
       "AND name NOT LIKE 'sqlite_%' ORDER BY name";
 
-  for (final version in [6, 7, 8]) {
+  for (final version in [6, 7, 8, 9]) {
   test('version $version with something in every table', () async {
     final before = <String, List<Row>>{};
     final db = AppDatabase(NativeDatabase.memory(setup: (raw) {

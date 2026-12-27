@@ -228,6 +228,40 @@ class PocketBaseApi implements ServerApi {
         return [for (final x in r.items) x.toJson()];
       });
 
+  static const _library = '/api/ssc/private-library';
+
+  static PrivateLibrary _privateLibrary(Map<String, dynamic> r) {
+    final active = r['active'] == true;
+    return PrivateLibrary(
+      mode: '${r['mode'] ?? 'off'}',
+      allowed: r['allowed'] == true,
+      organization: active ? r['organization'] as String : null,
+      group: active ? r['band'] as String : null,
+      until: DateTime.tryParse('${r['until'] ?? ''}')?.toLocal(),
+      usedBytes: (r['usedBytes'] as num?)?.toInt() ?? 0,
+      limitBytes: (r['limitBytes'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  @override
+  Future<PrivateLibrary?> privateLibrary() async {
+    try {
+      return _privateLibrary(
+          await _run(() => _pb.send<Map<String, dynamic>>(_library)));
+    } on ServerException catch (e) {
+      if (e.problem == SyncProblem.notFound) return null;
+      rethrow;
+    }
+  }
+
+  @override
+  Future<PrivateLibrary> startPrivateLibrary() async => _privateLibrary(
+      await _run(() => _pb.send<Map<String, dynamic>>(_library, method: 'POST')));
+
+  @override
+  Future<void> deletePrivateLibrary() =>
+      _run(() => _pb.send<dynamic>(_library, method: 'DELETE'));
+
   @override
   Future<Record> view(String collection, String id) =>
       _run(() async => (await _pb.collection(collection).getOne(id)).toJson());

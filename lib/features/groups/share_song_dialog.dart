@@ -7,6 +7,7 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/same_song_dialog.dart';
+import 'package:songsetcentral/features/groups/share_notice.dart';
 import 'package:songsetcentral/features/songs/data/same_song.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
@@ -74,6 +75,9 @@ Future<void> shareSongDialog(
     }
   }
   if (!context.mounted) return;
+  // Who sees it already is not asked about again.
+  final had = {if (onServer) ...chosen};
+  final hadAll = onServer && all;
 
   final ok = await showDialog<bool>(
     context: context,
@@ -136,6 +140,14 @@ Future<void> shareSongDialog(
                         style: muted?.copyWith(color: context.palette.warning))
                   else if (!onServer)
                     Text(l10n.shareHint, style: muted),
+                  if (!hadAll)
+                    ShareNotice([
+                      for (final g in all
+                          ? groups.where(
+                              (g) => g.organizationId == organization.id)
+                          : targets.where((g) => chosen.contains(g.id)))
+                        if (!had.contains(g.id)) g,
+                    ]),
                 ],
               ),
             ),
@@ -261,6 +273,10 @@ Future<bool> shareSongsDialog(
                   onChanged: (v) => setState(
                       () => v! ? chosen.add(g.id) : chosen.remove(g.id)),
                 ),
+              ShareNotice([
+                for (final (_, g) in targets)
+                  if (chosen.contains(g.id)) g,
+              ]),
             ],
           ),
         ),

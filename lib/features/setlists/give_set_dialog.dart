@@ -8,6 +8,7 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/same_song_dialog.dart';
+import 'package:songsetcentral/features/groups/share_notice.dart';
 import 'package:songsetcentral/features/groups/share_song_dialog.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/setlists/setlists_screen.dart'
@@ -131,6 +132,7 @@ Future<void> giveSetDialog(
                 if (give.isNotEmpty) ...[
                   const SizedBox(height: AppTokens.space12),
                   Text(l10n.giveSetSongs(give.length)),
+                  ShareNotice([group]),
                 ],
                 if (left.isNotEmpty) ...[
                   const SizedBox(height: AppTokens.space12),

@@ -38,8 +38,37 @@ void main() {
     expect(find.text('When leaving the group'), findsNothing,
         reason: 'a personal song stays anyway');
     await (db.update(db.songs)..where((s) => s.id.equals(id)))
-        .write(const SongsCompanion(serverId: Value('s')));
+        .write(SongsCompanion(serverId: const Value('s'), remoteId: Value(id)));
+    Future<void> group(String copies, {String kind = 'choir'}) async {
+      await db.into(db.workspaces).insertOnConflictUpdate(
+          WorkspacesCompanion.insert(
+              id: 'g',
+              name: 'Chor',
+              kind: Value(kind),
+              serverId: const Value('s'),
+              remoteId: const Value('g'),
+              organizationId: const Value('o'),
+              myRole: const Value('member'),
+              leaveCopies: Value(copies)));
+      await settle();
+    }
+
+    await group('');
+    await db.into(db.songShares).insert(SongSharesCompanion.insert(
+        id: 'x',
+        songRemoteId: id,
+        organizationId: 'o',
+        serverId: const Value('s'),
+        remoteId: const Value('x'),
+        workspaceId: const Value('g')));
     await settle();
+    expect(find.text('When leaving the group'), findsNothing,
+        reason: 'a choir keeps its scores');
+    await group('', kind: 'band');
+    expect(find.text('Decide then'), findsOneWidget);
+    await group('no', kind: 'band');
+    expect(find.text('When leaving the group'), findsNothing);
+    await group('yes');
     expect(find.text('Decide then'), findsOneWidget);
     await choose('Tief');
     expect(find.text('Keep a copy: Tief'), findsOneWidget);

@@ -4,6 +4,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/data/group_rules.dart';
 import 'package:songsetcentral/features/songs/data/keep_copies.dart';
 import 'package:songsetcentral/features/songs/data/song_version_view.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
@@ -11,7 +12,8 @@ import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// While editing a song of a group: whether a copy stays when the person
-/// leaves, and of which version. Nothing for personal songs.
+/// leaves, and of which version. Nothing for personal songs, and where no
+/// group of the person that plays it allows copies.
 class KeepCopyRow extends ConsumerWidget {
   const KeepCopyRow({super.key, required this.songId});
 
@@ -22,6 +24,17 @@ class KeepCopyRow extends ConsumerWidget {
     final l10n = context.l10n;
     final song = ref.watch(originalSongProvider(songId)).value;
     if (song?.serverId == null) return const SizedBox.shrink();
+    final key = (song!.serverId!, song.remoteId ?? '');
+    final groups = [
+      for (final g in ref.watch(groupsProvider).value ?? const <Workspace>[])
+        if (g.serverId == song.serverId && g.myRole != null) g,
+    ];
+    if (!groups.any((g) =>
+        copiesAllowed(g) &&
+        (ref.watch(songsOfGroupProvider(g.id)).value?.contains(key) ??
+            false))) {
+      return const SizedBox.shrink();
+    }
     final mark = ref.watch(keepCopiesProvider)[songId];
     final versions = ref.watch(songVersionsProvider(songId)).value ?? const [];
     final version = versions.where((v) => v.id == mark).firstOrNull;
@@ -34,7 +47,7 @@ class KeepCopyRow extends ConsumerWidget {
               ? l10n.keepOriginal
               : l10n.keepVersion(version.name),
       chevron: true,
-      onTap: () => keepCopyDialog(context, ref, song!),
+      onTap: () => keepCopyDialog(context, ref, song),
     );
   }
 }

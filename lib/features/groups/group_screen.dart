@@ -15,6 +15,7 @@ import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/board_view.dart';
 import 'package:songsetcentral/features/groups/data/board.dart';
+import 'package:songsetcentral/features/groups/data/group_rules.dart';
 import 'package:songsetcentral/features/groups/group_dialogs.dart';
 import 'package:songsetcentral/features/groups/leave_group_dialog.dart';
 import 'package:songsetcentral/features/groups/my_voice_card.dart';
@@ -280,6 +281,11 @@ class _Manage extends ConsumerWidget {
               ? l10n.versionPolicyAll
               : l10n.versionPolicyLeaders,
         ),
+        StudioRow(
+          icon: LucideIcons.copy,
+          title: l10n.groupLeave,
+          subtitle: copiesAllowed(group) ? l10n.copiesYes : l10n.copiesNo,
+        ),
         if (leads) ...[
           StudioRow(
             icon: LucideIcons.settings,
@@ -413,6 +419,9 @@ class _OrganizationScreenState extends ConsumerState<OrganizationScreen> {
   Map<Object?, String> _names = const {};
   Object? _error;
 
+  /// The operator leaves private libraries to the organizations.
+  bool _decides = false;
+
   @override
   void initState() {
     super.initState();
@@ -430,8 +439,11 @@ class _OrganizationScreenState extends ConsumerState<OrganizationScreen> {
               filter: 'organization = {:o} && deleted = false',
               params: {'o': org.remoteId});
           final users = await api.list('users', sort: 'name');
+          final decides = org.privateLibraries != null &&
+              (await api.privateLibrary())?.mode == 'organizations';
           if (!mounted) return;
           setState(() {
+            _decides = decides;
             _names = {for (final u in users) u['id']: '${u['name']}'};
             _people = [...people]..sort((a, b) => (_names[a['user']] ?? '')
                 .toLowerCase()
@@ -475,6 +487,25 @@ class _OrganizationScreenState extends ConsumerState<OrganizationScreen> {
                               ?.copyWith(color: context.palette.muted),
                         ),
                         const SizedBox(height: AppTokens.space12),
+                        if (_decides && org.myRole == 'admin')
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(l10n.privateAllow),
+                            subtitle: Text(l10n.privateAllowHint),
+                            value: org.privateLibraries ?? false,
+                            onChanged: (on) => tryOnline(
+                              context,
+                              () => ref
+                                  .read(syncControllerProvider.notifier)
+                                  .online(
+                                    org.serverId!,
+                                    (api) => api.update(
+                                        'organizations',
+                                        org.remoteId!,
+                                        {'private_libraries': on}),
+                                  ),
+                            ),
+                          ),
                         for (final p in people)
                           ListTile(
                             contentPadding: EdgeInsets.zero,

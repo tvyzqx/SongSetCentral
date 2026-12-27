@@ -1,0 +1,172 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:songsetcentral/core/styles/tokens.dart';
+import 'package:songsetcentral/core/sync/sync_controller.dart';
+import 'package:songsetcentral/core/theme.dart';
+import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
+import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/share_song_dialog.dart';
+import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
+import 'package:songsetcentral/features/setlists/setlists_screen.dart'
+    show setlistGroupsProvider;
+import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/data/version_providers.dart';
+import 'package:songsetcentral/l10n/l10n.dart';
+
+/// What giving a set to a group does with its songs: those that go with it,
+/// and those the person cannot give. Songs the group has are in neither.
+typedef _Songs = ({Organization? organization, List<Song> give, List<Song> left});
+
+/// The present value of a stream nobody on the page listens to: without a
+/// listener it stands still and never says anything.
+Future<T> _now<T>(WidgetRef ref, StreamProvider<T> provider) async {
+  final listening = ref.listenManual(provider, (_, _) {});
+  try {
+    return await ref.read(provider.future);
+  } finally {
+    listening.close();
+  }
+}
+
+Future<_Songs> _songsFor(
+    WidgetRef ref, Setlist set, Workspace group) async {
+  final has = await _now(ref, songsOfGroupProvider(group.id));
+  final organization = (await _now(ref, organizationsProvider))
+      .where((o) => o.id == group.organizationId)
+      .firstOrNull;
+  final may = organization != null &&
+      shareTargets(organization, ref.read(groupsProvider).value ?? const [])
+          .any((g) => g.id == group.id);
+  final give = <Song>[], left = <Song>[];
+  final seen = <String>{};
+  for (final i in await ref.read(setlistRepositoryProvider).items(set.id)) {
+    if (i.songId == null || !seen.add(i.songId!)) continue;
+    final song = await ref.read(songRepositoryProvider).getSong(i.songId!);
+    if (song == null || has.contains((song.serverId ?? '', song.remoteId ?? ''))) {
+      continue;
+    }
+    // A song belongs to one organization.
+    final fits = song.serverId == null ||
+        song.organizationId == group.organizationId &&
+            (ref.read(songEditableProvider(song)) ||
+                await _now(ref, ownSongProvider(song.id)));
+    (may && fits ? give : left).add(song);
+  }
+  return (organization: organization, give: give, left: left);
+}
+
+/// Gives a personal set to a group, afterwards: asks which one, and whether the
+/// set itself goes there or a copy. Says before what happens to its songs.
+Future<void> giveSetDialog(
+    BuildContext context, WidgetRef ref, Setlist set) async {
+  final l10n = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
+  final groups = ref.read(setlistGroupsProvider);
+  if (groups.isEmpty) return;
+  final current = ref.read(currentGroupProvider);
+  final songs = {for (final g in groups) g.id: await _songsFor(ref, set, g)};
+  if (!context.mounted) return;
+  var group = groups.where((g) => g.id == current).firstOrNull ?? groups.first;
+  var move = true;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => StatefulBuilder(builder: (context, setState) {
+      final text = Theme.of(context).textTheme;
+      final muted = text.bodySmall?.copyWith(color: context.palette.muted);
+      final (:organization, :give, :left) = songs[group.id]!;
+      return AlertDialog(
+        title: Text(l10n.shareWithGroup),
+        content: SizedBox(
+          width: 420,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButton<String>(
+                  key: const ValueKey('group'),
+                  isExpanded: true,
+                  value: group.id,
+                  onChanged: (id) => setState(
+                      () => group = groups.firstWhere((g) => g.id == id)),
+                  items: [
+                    for (final g in groups)
+                      DropdownMenuItem(
+                        value: g.id,
+                        child: Text(g.name, overflow: TextOverflow.ellipsis),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppTokens.space12),
+                WrappingChoice<bool>(
+                  segments: [
+                    ButtonSegment(value: true, label: Text(l10n.giveSetMove)),
+                    ButtonSegment(value: false, label: Text(l10n.giveSetCopy)),
+                  ],
+                  selected: {move},
+                  onSelectionChanged: (s) => setState(() => move = s.first),
+                ),
+                const SizedBox(height: AppTokens.space4),
+                Text(move ? l10n.giveSetMoveHint : l10n.giveSetCopyHint,
+                    style: muted),
+                if (give.isNotEmpty) ...[
+                  const SizedBox(height: AppTokens.space12),
+                  Text(l10n.giveSetSongs(give.length)),
+                ],
+                if (left.isNotEmpty) ...[
+                  const SizedBox(height: AppTokens.space12),
+                  Text(
+                    l10n.giveSetLeft(
+                        left.length, [for (final s in left) s.title].join(', ')),
+                    style: text.bodyMedium
+                        ?.copyWith(color: context.palette.warning),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.songCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(move ? l10n.giveSetMove : l10n.giveSetCopy),
+          ),
+        ],
+      );
+    }),
+  );
+  if (ok != true || !context.mounted) return;
+  final server = ref.read(serverRepositoryProvider);
+  final repo = ref.read(setlistRepositoryProvider);
+  final all = ref.read(groupsProvider).value ?? const <Workspace>[];
+  final (:organization, :give, left: _) = songs[group.id]!;
+  // First the songs: the group's set refers to them.
+  for (final song in give) {
+    if (song.serverId == null) {
+      await server.shareSong(song.id,
+          organization: organization!, groups: [group], allGroups: false);
+      continue;
+    }
+    final now = await server.sharesOf(song);
+    final has = {for (final s in now) s.workspaceId, group.id};
+    await server.setShares(
+      song,
+      organization!,
+      groups: [
+        for (final g in all)
+          if (has.contains(g.id)) g,
+      ],
+      allGroups: now.any((s) => s.allGroups),
+    );
+  }
+  await repo.giveToGroup(set.id, group.id, move: move);
+  messenger.showSnackBar(SnackBar(
+      content: Text(move
+          ? l10n.giveSetDone(set.name, group.name)
+          : l10n.giveSetCopied(set.name, group.name))));
+}

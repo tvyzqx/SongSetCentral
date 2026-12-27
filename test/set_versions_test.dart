@@ -275,6 +275,115 @@ void main() {
       await close(tester);
     });
 
+    /// A band and a choir; the person has [role] in both. A set of their own with
+    /// a personal song and one of another organization.
+    Future<String> own(String role) async {
+      await db.into(db.servers).insert(ServersCompanion.insert(
+          id: 'srv', url: 'http://x', name: 'X', addedAt: DateTime(2026)));
+      await db.into(db.organizations).insert(OrganizationsCompanion.insert(
+          id: 'org', name: 'Org', serverId: const Value('srv')));
+      for (final (id, name) in [('grp', 'Band'), ('chor', 'Chor')]) {
+        await db.into(db.workspaces).insert(WorkspacesCompanion.insert(
+            id: id,
+            name: name,
+            serverId: const Value('srv'),
+            organizationId: const Value('org'),
+            myRole: Value(role)));
+      }
+      final foreign = await songs.createSong(title: 'Fremd');
+      await (db.update(db.songs)..where((s) => s.id.equals(foreign))).write(
+          const SongsCompanion(
+              serverId: Value('srv'),
+              remoteId: Value('f'),
+              organizationId: Value('other')));
+      final id = await sets.createSetlist(name: 'Gig');
+      await sets.addSong(id, song, capo: 2);
+      await sets.addSong(id, foreign);
+      return id;
+    }
+
+    Future<void> menu(WidgetTester tester) async {
+      await tester.tap(find.byTooltip('More actions').first);
+      await settle(tester);
+    }
+
+    /// In real time: nested transactions stand still in the time of a test.
+    Future<void> give(WidgetTester tester) async {
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Give to a group'));
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 60));
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+        }
+      });
+    }
+
+    testWidgets('an own set is given to a group afterwards', (tester) async {
+      final set = (await tester.runAsync(() => own('admin')))!;
+      await start(tester, '/setlists');
+      await menu(tester);
+      await give(tester);
+      expect(find.text('1 song goes to the group with it.'), findsOneWidget);
+      expect(find.textContaining('Fremd'), findsOneWidget);
+      expect(find.textContaining('There is still one setlist'), findsOneWidget);
+      await tester.tap(find.text('Copy'));
+      await settle(tester);
+      expect(find.textContaining('The group gets a copy'), findsOneWidget);
+      // Not yet.
+      await tester.tap(find.text('Cancel'));
+      await settle(tester);
+      expect((await tester.runAsync(() => sets.watchSetlists().first))!.single.serverId, isNull);
+
+      await menu(tester);
+      await give(tester);
+      await tester.tap(find.byKey(const ValueKey('group')));
+      await settle(tester);
+      await tester.tap(find.text('Chor').last);
+      await settle(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Move'));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 60));
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 60)));
+      }
+      await settle(tester);
+      expect(tester.takeException(), isNull);
+      final now = (await tester.runAsync(() => sets.watchSetlists().first))!.single;
+      expect((now.id, now.workspaceId, now.serverId, now.dirty),
+          (set, 'chor', 'srv', true));
+      final items = await sets.items(set);
+      final v = (await songs.getVersion(items.first.versionId!))!;
+      expect((v.workspaceId, v.capo, v.inSet), ('chor', 2, true));
+      expect((await songs.getSong(song))!.serverId, 'srv');
+      expect(items.first.songRemoteId, (await songs.getSong(song))!.remoteId);
+      // The other one stays in the list, without a version nobody could see.
+      expect((items.last.songRemoteId, items.last.versionId), ('f', null));
+      expect(find.textContaining('now belongs to Chor'), findsOneWidget);
+      await menu(tester);
+      expect(find.text('Give to a group'), findsNothing);
+      await close(tester);
+    });
+
+    testWidgets('a planner cannot give songs; a member gives no set', (
+      tester,
+    ) async {
+      await tester.runAsync(() => own('planner'));
+      await start(tester, '/setlists');
+      await menu(tester);
+      await give(tester);
+      expect(find.textContaining('goes to the group'), findsNothing);
+      expect(find.textContaining('Lied, Fremd'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await settle(tester);
+      await tester.runAsync(() => db
+          .update(db.workspaces)
+          .write(const WorkspacesCompanion(myRole: Value('member'))));
+      await settle(tester);
+      await menu(tester);
+      expect(find.text('Give to a group'), findsNothing);
+      await close(tester);
+    });
+
     testWidgets("a member starts with the version's capo and plays their own", (
       tester,
     ) async {

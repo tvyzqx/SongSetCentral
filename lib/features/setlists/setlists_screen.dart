@@ -13,6 +13,7 @@ import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/events/data/events_repository.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
+import 'package:songsetcentral/features/setlists/give_set_dialog.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -415,6 +416,10 @@ List<PopupMenuEntry<VoidCallback>> setlistKeepingItems(
       setlist.pinned ? Icons.push_pin : Icons.push_pin_outlined,
       setlist.pinned ? l10n.setlistUnpin : l10n.setlistPin,
     ),
+    if (setlist.serverId == null &&
+        ref.read(setlistGroupsProvider).isNotEmpty)
+      menuItem(() => giveSetDialog(context, ref, setlist), LucideIcons.users,
+          l10n.shareWithGroup),
     if (editable) ...[
       menuItem(
         () => repo.duplicate(setlist.id,

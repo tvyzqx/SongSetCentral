@@ -340,6 +340,73 @@ void main() {
       expect((await s.bert.sync(s.bertId)).sent, 0);
     });
 
+    for (final move in [true, false]) {
+      test('a personal set is given to a group: ${move ? 'moved' : 'copied'}',
+          () async {
+        final v = await Verein.found(z);
+        final anna = v.anna;
+        final group = await anna.group('A');
+        final shared = await v.song('Da', text: '{key: G}\n[G]Da');
+        final own = await anna.songs
+            .createSong(title: 'Eigen', bodyChordPro: '{key: C}\n[C]Eigen');
+        final set = await anna.sets.createSetlist(
+            name: 'Probe', gigDate: DateTime(2027, 3, 1, 19, 30));
+        await anna.sets.addSong(set, own);
+        await anna.sets
+            .addBreak(set, kind: talkKind, label: 'Hallo', seconds: 60);
+        await anna.sets.addSong(set, shared);
+        final first = (await anna.sets.items(set)).first;
+        await anna.songs.moveVersion(
+            (await anna.songs.getSong(own))!, first.versionId!, 2);
+        await anna.songs.updateVersion(
+            first.versionId!, const SongVersionsCompanion(capo: Value(3)));
+        // Personal: nothing of it goes to the server.
+        expect((await anna.sync(v.annaId)).waiting, 0);
+        final (bert, bertId) = await v.join('Bert', groups: [v.a]);
+        expect(await bert.sets.watchSetlists().first, isEmpty);
+
+        await anna.repo.shareSong(own,
+            organization: await anna.org(), groups: [group], allGroups: false);
+        final given = await anna.sets.giveToGroup(set, group.id, move: move);
+        expect(given == set, move);
+        final report = await anna.sync(v.annaId);
+        expect((report.ok, report.waiting, report.conflicts), (true, 0, 0));
+        expect(await anna.notices(), isEmpty);
+
+        await bert.sync(bertId);
+        final got = (await bert.sets.watchSetlists().first).single;
+        expect((got.name, got.gigDate), ('Probe', DateTime(2027, 3, 1, 19, 30)));
+        final items = await bert.sets.items(got.id);
+        expect([for (final i in items) i.label], [null, 'Hallo', null]);
+        final his = (await bert.songs.getVersion(items.first.versionId!))!;
+        expect((his.transpose, his.capo, his.inSet), (2, 3, true));
+        expect((await bert.songs.getSong(items.first.songId!))!.title, 'Eigen');
+        expect(items.last.songId, isNotNull);
+
+        // A change arrives, and an own set that stayed is not touched by it.
+        await anna.songs.updateVersion((await anna.sets.items(given))
+            .first
+            .versionId!, const SongVersionsCompanion(capo: Value(1)));
+        await anna.sync(v.annaId);
+        await bert.sync(bertId);
+        expect((await bert.songs.getVersion(items.first.versionId!))!.capo, 1);
+        final sets = await anna.sets.watchSetlists().first;
+        expect(sets.length, move ? 1 : 2);
+        if (!move) {
+          final mine = sets.singleWhere((s) => s.serverId == null);
+          expect(mine.id, set);
+          final old = await anna.songs
+              .getVersion((await anna.sets.items(set)).first.versionId!);
+          expect((old!.capo, old.transpose, old.serverId), (3, 2, null));
+        }
+        expect((await anna.sync(v.annaId)).sent, 0);
+        expect((await bert.sync(bertId)).sent, 0);
+        expect(
+            () => anna.sets.giveToGroup(given, group.id, move: true),
+            throwsStateError);
+      });
+    }
+
     test('breaks and announcements arrive, move and change', () async {
       final s = await withSet();
       final song = (await s.v.anna.sets.watchItems(s.set).first).single.id;

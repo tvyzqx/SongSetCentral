@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:songsetcentral/core/providers.dart';
+import 'package:songsetcentral/core/sync/record_mapping.dart' show notOnServer;
 import 'package:songsetcentral/core/utils/ids.dart';
 import 'package:songsetcentral/core/music/arrangement.dart'
     show shortestTransposition;
@@ -103,6 +104,72 @@ class SetlistRepository {
           }
         }
         return copy;
+      });
+
+  /// Whether [song] is shared with [group].
+  Future<bool> _has(Workspace group, Song song) async =>
+      song.remoteId != null &&
+      song.serverId == group.serverId &&
+      (await (_db.select(_db.songShares)
+                ..where((t) =>
+                    t.serverId.equals(group.serverId!) &
+                    t.songRemoteId.equals(song.remoteId!) &
+                    t.deleted.equals(false) &
+                    (t.workspaceId.equals(group.id) |
+                        t.allGroups.equals(true) &
+                            t.organizationId.equals(group.organizationId ?? '')))
+                ..limit(1))
+              .get())
+          .isNotEmpty;
+
+  /// Gives a personal set to a group: the set itself with [move], else a copy
+  /// of it. Every song keeps the key, capo and text it has in the set. Songs the
+  /// group does not have, see [ServerRepository.shareSong], are not seen there
+  /// and lose what was changed for this set. Returns the group's set.
+  Future<String> giveToGroup(String id, String workspaceId,
+          {required bool move}) =>
+      _db.transaction(() async {
+        final from = await _setlist(id);
+        final group = await (_db.select(_db.workspaces)
+              ..where((t) => t.id.equals(workspaceId)))
+            .getSingle();
+        if (from == null || from.serverId != null || group.serverId == null) {
+          throw StateError('only a personal set can be given to a group');
+        }
+        // Entries of before have no version yet: as they are played now.
+        for (final i in await items(id)) {
+          if (i.songId != null) await ownVersion(i.id);
+        }
+        final to = move ? id : await duplicate(id, name: from.name);
+        await updateSetlist(
+          to,
+          SetlistsCompanion(
+            workspaceId: Value(group.id),
+            serverId: Value(group.serverId),
+            remoteId: const Value(null),
+            revision: const Value(notOnServer),
+            baseJson: const Value(null),
+            // A date of the person alone says nothing to the group.
+            eventId: const Value(null),
+            gigDate: Value(from.gigDate),
+            venue: Value(from.venue),
+          ),
+        );
+        for (final i in await items(to)) {
+          if (i.songId == null) continue;
+          final song = await _songs.getSong(i.songId!);
+          await updateItem(i.id,
+              SetlistItemsCompanion(songRemoteId: Value(song?.remoteId)));
+          if (song != null &&
+              await _has(group, song) &&
+              await ownVersion(i.id) != null) {
+            continue;
+          }
+          await updateItem(
+              i.id, const SetlistItemsCompanion(versionId: Value(null)));
+          await _dropUnused(i.versionId);
+        }
+        return to;
       });
 
   /// A template is not played itself, but copied for new sets.

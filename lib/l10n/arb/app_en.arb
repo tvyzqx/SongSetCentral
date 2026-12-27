@@ -1383,7 +1383,7 @@
   "helpInvite": "Inviting others",
   "helpInvite1": "You need a server: Groups → plus, enter its address or scan the QR code.",
   "helpInvite2": "Open the group → Manage → Invite. Share the link or show the QR code.",
-  "helpInvite3": "Share songs from their menu → “Share with a group”, several at once if you like.",
+  "helpInvite3": "Share songs from their menu → “Share with a group”, several at once if you like. You can also give a set that is only for you to a group later, in its menu.",
   "helpDates": "Dates and polls",
   "helpDates1": "Under Groups you find events, rehearsals and polls. When you make one, you choose which group it is for.",
   "helpDates2": "Everyone in the group says yes or no, and everyone sees who is coming.",
@@ -1886,5 +1886,17 @@
   "@rangePart": {"placeholders": {"low": {"type": "String"}, "high": {"type": "String"}}},
   "rangeMove": "Move ({steps})",
   "@rangeMove": {"placeholders": {"steps": {"type": "String"}}},
-  "helpPlay5": "The microphone next to ▷ opens “Sing along”: you see at once whether a note is right, in time or note by note. Nothing is recorded. Sing in your range under Practice → “Vocal range”."
+  "helpPlay5": "The microphone next to ▷ opens “Sing along”: you see at once whether a note is right, in time or note by note. Nothing is recorded. Sing in your range under Practice → “Vocal range”.",
+  "giveSetMove": "Move",
+  "giveSetMoveHint": "There is still one setlist. It belongs to the group then.",
+  "giveSetCopy": "Copy",
+  "giveSetCopyHint": "Your own stays as it is. The group gets a copy.",
+  "giveSetSongs": "{count, plural, one{1 song goes} other{{count} songs go}} to the group with it.",
+  "@giveSetSongs": {"placeholders": {"count": {"type": "int"}}},
+  "giveSetLeft": "{count, plural, one{1 song you cannot give to the group; the others will not see it} other{{count} songs you cannot give to the group; the others will not see them}}: {titles}",
+  "@giveSetLeft": {"placeholders": {"count": {"type": "int"}, "titles": {"type": "String"}}},
+  "giveSetDone": "“{name}” now belongs to {group}.",
+  "@giveSetDone": {"placeholders": {"name": {"type": "String"}, "group": {"type": "String"}}},
+  "giveSetCopied": "{group} has a copy of “{name}”.",
+  "@giveSetCopied": {"placeholders": {"name": {"type": "String"}, "group": {"type": "String"}}}
 }

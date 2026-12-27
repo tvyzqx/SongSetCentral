@@ -3990,7 +3990,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpInvite3 =>
-      'Songs gibst du über ihr Menü → „Einer Gruppe geben“ weiter, auch mehrere auf einmal.';
+      'Songs gibst du über ihr Menü → „Einer Gruppe geben“ weiter, auch mehrere auf einmal. Auch eine Setliste „Nur für mich“ kannst du später einer Gruppe geben, über ihr Menü.';
 
   @override
   String get helpDates => 'Termine und Umfragen';
@@ -5579,4 +5579,51 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get helpPlay5 =>
       'Das Mikrofon neben ▷ öffnet „Mitsingen“: Du siehst sofort, ob du den Ton triffst, im Tempo oder Ton für Ton. Nichts wird aufgenommen. Deinen Stimmumfang singst du unter Üben → „Stimmumfang“ ein.';
+
+  @override
+  String get giveSetMove => 'Verschieben';
+
+  @override
+  String get giveSetMoveHint =>
+      'Es bleibt eine Setliste. Sie gehört danach der Gruppe.';
+
+  @override
+  String get giveSetCopy => 'Kopieren';
+
+  @override
+  String get giveSetCopyHint =>
+      'Deine eigene bleibt, wie sie ist. Die Gruppe bekommt eine Kopie.';
+
+  @override
+  String giveSetSongs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Songs kommen',
+      one: '1 Song kommt',
+    );
+    return '$_temp0 mit in die Gruppe.';
+  }
+
+  @override
+  String giveSetLeft(int count, String titles) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Songs kannst du der Gruppe nicht geben, sie fehlen den anderen',
+      one: '1 Song kannst du der Gruppe nicht geben, er fehlt den anderen',
+    );
+    return '$_temp0: $titles';
+  }
+
+  @override
+  String giveSetDone(String name, String group) {
+    return '„$name“ gehört jetzt $group.';
+  }
+
+  @override
+  String giveSetCopied(String name, String group) {
+    return '$group hat eine Kopie von „$name“.';
+  }
 }

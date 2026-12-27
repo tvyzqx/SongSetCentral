@@ -7013,7 +7013,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpInvite3.
   ///
   /// In en, this message translates to:
-  /// **'Share songs from their menu → “Share with a group”, several at once if you like.'**
+  /// **'Share songs from their menu → “Share with a group”, several at once if you like. You can also give a set that is only for you to a group later, in its menu.'**
   String get helpInvite3;
 
   /// No description provided for @helpDates.
@@ -9553,6 +9553,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The microphone next to ▷ opens “Sing along”: you see at once whether a note is right, in time or note by note. Nothing is recorded. Sing in your range under Practice → “Vocal range”.'**
   String get helpPlay5;
+
+  /// No description provided for @giveSetMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get giveSetMove;
+
+  /// No description provided for @giveSetMoveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'There is still one setlist. It belongs to the group then.'**
+  String get giveSetMoveHint;
+
+  /// No description provided for @giveSetCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get giveSetCopy;
+
+  /// No description provided for @giveSetCopyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own stays as it is. The group gets a copy.'**
+  String get giveSetCopyHint;
+
+  /// No description provided for @giveSetSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 song goes} other{{count} songs go}} to the group with it.'**
+  String giveSetSongs(int count);
+
+  /// No description provided for @giveSetLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 song you cannot give to the group; the others will not see it} other{{count} songs you cannot give to the group; the others will not see them}}: {titles}'**
+  String giveSetLeft(int count, String titles);
+
+  /// No description provided for @giveSetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” now belongs to {group}.'**
+  String giveSetDone(String name, String group);
+
+  /// No description provided for @giveSetCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'{group} has a copy of “{name}”.'**
+  String giveSetCopied(String name, String group);
 }
 
 class _AppLocalizationsDelegate

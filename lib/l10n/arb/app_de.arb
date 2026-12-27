@@ -1312,7 +1312,7 @@
   "helpInvite": "Andere einladen",
   "helpInvite1": "Du brauchst eine Zentrale: Gruppen → Plus, Adresse eingeben oder QR-Code scannen.",
   "helpInvite2": "Öffne die Gruppe → Verwaltung → Einladen. Teile den Link oder zeige den QR-Code.",
-  "helpInvite3": "Songs gibst du über ihr Menü → „Einer Gruppe geben“ weiter, auch mehrere auf einmal.",
+  "helpInvite3": "Songs gibst du über ihr Menü → „Einer Gruppe geben“ weiter, auch mehrere auf einmal. Auch eine Setliste „Nur für mich“ kannst du später einer Gruppe geben, über ihr Menü.",
   "helpDates": "Termine und Umfragen",
   "helpDates1": "Unter Gruppen findest du Termine, Proben und Umfragen. Beim Anlegen wählst du, für welche Gruppe sie sind.",
   "helpDates2": "Alle in der Gruppe sagen zu oder ab, und alle sehen, wer kommt.",
@@ -1735,5 +1735,13 @@
   "rangeTooLow": "{count, plural, one{1 Halbton} other{{count} Halbtöne}} zu tief für dich:",
   "rangePart": "{low} bis {high}",
   "rangeMove": "Umstellen ({steps})",
-  "helpPlay5": "Das Mikrofon neben ▷ öffnet „Mitsingen“: Du siehst sofort, ob du den Ton triffst, im Tempo oder Ton für Ton. Nichts wird aufgenommen. Deinen Stimmumfang singst du unter Üben → „Stimmumfang“ ein."
+  "helpPlay5": "Das Mikrofon neben ▷ öffnet „Mitsingen“: Du siehst sofort, ob du den Ton triffst, im Tempo oder Ton für Ton. Nichts wird aufgenommen. Deinen Stimmumfang singst du unter Üben → „Stimmumfang“ ein.",
+  "giveSetMove": "Verschieben",
+  "giveSetMoveHint": "Es bleibt eine Setliste. Sie gehört danach der Gruppe.",
+  "giveSetCopy": "Kopieren",
+  "giveSetCopyHint": "Deine eigene bleibt, wie sie ist. Die Gruppe bekommt eine Kopie.",
+  "giveSetSongs": "{count, plural, one{1 Song kommt} other{{count} Songs kommen}} mit in die Gruppe.",
+  "giveSetLeft": "{count, plural, one{1 Song kannst du der Gruppe nicht geben, er fehlt den anderen} other{{count} Songs kannst du der Gruppe nicht geben, sie fehlen den anderen}}: {titles}",
+  "giveSetDone": "„{name}“ gehört jetzt {group}.",
+  "giveSetCopied": "{group} hat eine Kopie von „{name}“."
 }

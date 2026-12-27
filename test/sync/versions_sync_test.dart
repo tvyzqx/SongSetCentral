@@ -9,6 +9,7 @@ import 'package:songsetcentral/core/music/musicxml_score.dart';
 import 'package:songsetcentral/core/sync/server_api.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
+import 'package:songsetcentral/features/songs/data/same_song.dart';
 import 'package:songsetcentral/features/songs/data/song_version_view.dart';
 
 import 'zentrale.dart';
@@ -406,6 +407,55 @@ void main() {
             throwsStateError);
       });
     }
+
+    test('the group has the song already: the set plays that one', () async {
+      final v = await Verein.found(z);
+      final anna = v.anna;
+      final group = await anna.group('A');
+      final theirs = await v.song('Oh! Susanna', text: '{key: G}\n[G]Oh');
+      await (anna.db.update(anna.db.songs)..where((t) => t.id.equals(theirs)))
+          .write(const SongsCompanion(songKey: Value('G'), dirty: Value(true)));
+      final mine = await anna.songs
+          .createSong(title: 'oh susanna', bodyChordPro: '{key: C}\n[C]Oh');
+      await (anna.db.update(anna.db.songs)..where((t) => t.id.equals(mine)))
+          .write(const SongsCompanion(songKey: Value('C')));
+      final own = (await anna.songs.getSong(mine))!;
+      expect(
+          (await sameSongsInGroup(anna.db, group, [own]))[mine]?.id, theirs);
+      expect(await sameSongsInGroup(anna.db, await anna.group('B'), [own]),
+          isEmpty);
+      expect(
+          await sameSongsInGroup(
+              anna.db, group, [(await anna.songs.getSong(theirs))!]),
+          isEmpty,
+          reason: 'it is not twice itself');
+
+      final set = await anna.sets.createSetlist(name: 'Probe');
+      await anna.sets.addSong(set, mine);
+      final version = (await anna.sets.items(set)).single.versionId!;
+      await anna.songs.moveVersion(own, version, 2); // in D
+      await anna.songs.updateVersion(
+          version,
+          const SongVersionsCompanion(
+              capo: Value(2), bodyChordPro: Value('[D]Oh, anders')));
+      await anna.sets.giveToGroup(set, group.id,
+          move: true, instead: {mine: theirs});
+      expect((await anna.sync(v.annaId)).waiting, 0);
+      expect(await anna.notices(), isEmpty);
+
+      final (bert, bertId) = await v.join('Bert', groups: [v.a]);
+      await bert.sync(bertId);
+      expect((await bert.allSongs()).length, 1);
+      final got = (await bert.sets.watchSetlists().first).single;
+      final item = (await bert.sets.items(got.id)).single;
+      final his = (await bert.songs.getVersion(item.versionId!))!;
+      expect((his.transpose, his.capo), (-5, 2), reason: 'G down to D');
+      // Hers is still there and personal, with what she wrote for the set.
+      expect((await anna.songs.getSong(mine))!.serverId, isNull);
+      final kept = (await anna.songs.getVersion(version))!;
+      expect((kept.inSet, kept.deleted, kept.bodyChordPro),
+          (false, false, '[D]Oh, anders'));
+    });
 
     test('breaks and announcements arrive, move and change', () async {
       final s = await withSet();

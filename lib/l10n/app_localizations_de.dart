@@ -5626,4 +5626,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String giveSetCopied(String name, String group) {
     return '$group hat eine Kopie von „$name“.';
   }
+
+  @override
+  String get sameTitle => 'Schon in der Gruppe';
+
+  @override
+  String get sameHint =>
+      'Nimmst du den vorhandenen, steht der Song dort nur einmal. Dein eigener bleibt bei dir.';
+
+  @override
+  String get sameTake => 'Vorhandenen nehmen';
+
+  @override
+  String get sameGive => 'Trotzdem geben';
+
+  @override
+  String get sameTaken => 'Nichts weitergegeben, die Gruppe hat den Song schon';
 }

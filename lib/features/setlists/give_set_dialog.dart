@@ -1,22 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/same_song_dialog.dart';
 import 'package:songsetcentral/features/groups/share_song_dialog.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/setlists/setlists_screen.dart'
     show setlistGroupsProvider;
+import 'package:songsetcentral/features/songs/data/same_song.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// What giving a set to a group does with its songs: those that go with it,
 /// and those the person cannot give. Songs the group has are in neither.
-typedef _Songs = ({Organization? organization, List<Song> give, List<Song> left});
+///
+/// [same]: what the group has already as another entry, by the id of the
+/// person's song.
+typedef _Songs = ({
+  Organization? organization,
+  List<Song> give,
+  List<Song> left,
+  Map<String, Song> same,
+});
 
 /// The present value of a stream nobody on the page listens to: without a
 /// listener it stands still and never says anything.
@@ -53,7 +64,9 @@ Future<_Songs> _songsFor(
                 await _now(ref, ownSongProvider(song.id)));
     (may && fits ? give : left).add(song);
   }
-  return (organization: organization, give: give, left: left);
+  final same = await sameSongsInGroup(
+      ref.read(appDatabaseProvider), group, [...give, ...left]);
+  return (organization: organization, give: give, left: left, same: same);
 }
 
 /// Gives a personal set to a group, afterwards: asks which one, and whether the
@@ -74,7 +87,12 @@ Future<void> giveSetDialog(
     builder: (context) => StatefulBuilder(builder: (context, setState) {
       final text = Theme.of(context).textTheme;
       final muted = text.bodySmall?.copyWith(color: context.palette.muted);
-      final (:organization, :give, :left) = songs[group.id]!;
+      final here = songs[group.id]!;
+      List<Song> others(List<Song> list) => [
+            for (final s in list)
+              if (!here.same.containsKey(s.id)) s,
+          ];
+      final give = others(here.give), left = others(here.left);
       return AlertDialog(
         title: Text(l10n.shareWithGroup),
         content: SizedBox(
@@ -144,9 +162,21 @@ Future<void> giveSetDialog(
   final server = ref.read(serverRepositoryProvider);
   final repo = ref.read(setlistRepositoryProvider);
   final all = ref.read(groupsProvider).value ?? const <Workspace>[];
-  final (:organization, :give, left: _) = songs[group.id]!;
+  final (:organization, :give, :left, :same) = songs[group.id]!;
+  var instead = const <String, String>{};
+  if (same.isNotEmpty) {
+    final answer = await askSameSongs(context, [
+      for (final s in [...give, ...left])
+        if (same.containsKey(s.id)) '${s.title} (${group.name})',
+    ]);
+    if (answer == null || !context.mounted) return;
+    if (answer == SameSongs.take) {
+      instead = {for (final e in same.entries) e.key: e.value.id};
+    }
+  }
   // First the songs: the group's set refers to them.
   for (final song in give) {
+    if (instead.containsKey(song.id)) continue;
     if (song.serverId == null) {
       await server.shareSong(song.id,
           organization: organization!, groups: [group], allGroups: false);
@@ -164,7 +194,7 @@ Future<void> giveSetDialog(
       allGroups: now.any((s) => s.allGroups),
     );
   }
-  await repo.giveToGroup(set.id, group.id, move: move);
+  await repo.giveToGroup(set.id, group.id, move: move, instead: instead);
   messenger.showSnackBar(SnackBar(
       content: Text(move
           ? l10n.giveSetDone(set.name, group.name)

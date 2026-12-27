@@ -1898,5 +1898,10 @@
   "giveSetDone": "“{name}” now belongs to {group}.",
   "@giveSetDone": {"placeholders": {"name": {"type": "String"}, "group": {"type": "String"}}},
   "giveSetCopied": "{group} has a copy of “{name}”.",
-  "@giveSetCopied": {"placeholders": {"name": {"type": "String"}, "group": {"type": "String"}}}
+  "@giveSetCopied": {"placeholders": {"name": {"type": "String"}, "group": {"type": "String"}}},
+  "sameTitle": "Already in the group",
+  "sameHint": "If you take the one that is there, the group has the song only once. Your own stays with you.",
+  "sameTake": "Take the one there",
+  "sameGive": "Give anyway",
+  "sameTaken": "Nothing given, the group has the song already"
 }

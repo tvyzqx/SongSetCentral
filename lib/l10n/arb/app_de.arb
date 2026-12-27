@@ -1743,5 +1743,10 @@
   "giveSetSongs": "{count, plural, one{1 Song kommt} other{{count} Songs kommen}} mit in die Gruppe.",
   "giveSetLeft": "{count, plural, one{1 Song kannst du der Gruppe nicht geben, er fehlt den anderen} other{{count} Songs kannst du der Gruppe nicht geben, sie fehlen den anderen}}: {titles}",
   "giveSetDone": "„{name}“ gehört jetzt {group}.",
-  "giveSetCopied": "{group} hat eine Kopie von „{name}“."
+  "giveSetCopied": "{group} hat eine Kopie von „{name}“.",
+  "sameTitle": "Schon in der Gruppe",
+  "sameHint": "Nimmst du den vorhandenen, steht der Song dort nur einmal. Dein eigener bleibt bei dir.",
+  "sameTake": "Vorhandenen nehmen",
+  "sameGive": "Trotzdem geben",
+  "sameTaken": "Nichts weitergegeben, die Gruppe hat den Song schon"
 }

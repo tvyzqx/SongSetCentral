@@ -364,6 +364,66 @@ void main() {
       await close(tester);
     });
 
+    Future<void> real(WidgetTester tester, Finder what) async {
+      await tester.runAsync(() async {
+        await tester.tap(what);
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 60));
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+        }
+      });
+    }
+
+    testWidgets('the group has the song already: asked, nothing given twice', (
+      tester,
+    ) async {
+      await tester.runAsync(() async {
+        await own('admin');
+        final theirs = await songs.createSong(title: 'LIED!');
+        await (db.update(db.songs)..where((s) => s.id.equals(theirs))).write(
+            const SongsCompanion(
+                serverId: Value('srv'),
+                remoteId: Value('t'),
+                organizationId: Value('org')));
+        await db.into(db.songShares).insert(SongSharesCompanion.insert(
+            id: 'sh',
+            organizationId: 'org',
+            songRemoteId: 't',
+            serverId: const Value('srv'),
+            workspaceId: const Value('grp')));
+      });
+      Future<Song> mine() async =>
+          (await tester.runAsync(() => songs.getSong(song)))!;
+      Future<void> share(String answer) async {
+        await start(tester, '/songs');
+        await tester.longPress(find.text('Lied'));
+        await settle(tester);
+        await tester.scrollUntilVisible(find.text('Give to a group'), 100,
+            scrollable: find.byType(Scrollable).last);
+        await real(tester, find.text('Give to a group'));
+        await tester.tap(find.text('Band').last);
+        await settle(tester);
+        await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+        for (var i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 60));
+          await tester.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 40)));
+        }
+        expect(find.text('• Lied (Band)'), findsOneWidget);
+        await real(tester, find.text(answer));
+        await settle(tester);
+        expect(tester.takeException(), isNull);
+      }
+
+      await share('Take the one there');
+      expect((await mine()).serverId, isNull);
+      expect(find.textContaining('Nothing given'), findsOneWidget);
+      await close(tester);
+      await share('Give anyway');
+      expect((await mine()).serverId, 'srv');
+      await close(tester);
+    });
+
     testWidgets('a planner cannot give songs; a member gives no set', (
       tester,
     ) async {

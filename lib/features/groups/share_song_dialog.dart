@@ -4,7 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/core/theme.dart';
+import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/same_song_dialog.dart';
+import 'package:songsetcentral/features/songs/data/same_song.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -158,7 +161,49 @@ Future<void> shareSongDialog(
   if (ok != true || !context.mounted) return;
   final messenger = ScaffoldMessenger.of(context);
   final done = context.l10n.shareDone;
+  final taken = context.l10n.sameTaken;
   final targets = shareTargets(organization, groups);
+  // Groups that did not see it until now and have the same song already.
+  final before = {
+    if (onServer)
+      for (final s in await repo.sharesOf(song))
+        if (s.allGroups)
+          for (final g in groups) g.id
+        else
+          s.workspaceId,
+  };
+  final twice = <Workspace>[
+    for (final g in groups)
+      if (g.organizationId == organization.id &&
+          !before.contains(g.id) &&
+          (all || chosen.contains(g.id)) &&
+          (await sameSongsInGroup(ref.read(appDatabaseProvider), g, [song]))
+              .isNotEmpty)
+        g,
+  ];
+  if (twice.isNotEmpty) {
+    if (!context.mounted) return;
+    final answer = await askSameSongs(
+        context, [for (final g in twice) '${song.title} (${g.name})']);
+    if (answer == null) return;
+    if (answer == SameSongs.take) {
+      if (all) {
+        // Not for all any more, but for those without it.
+        all = false;
+        chosen.addAll([
+          for (final g in groups)
+            if (g.organizationId == organization.id) g.id,
+        ]);
+      }
+      chosen.removeAll([for (final g in twice) g.id]);
+      final left = groups.any((g) =>
+          g.organizationId == organization.id && chosen.contains(g.id));
+      if (!left && !onServer) {
+        messenger.showSnackBar(SnackBar(content: Text(taken)));
+        return;
+      }
+    }
+  }
   if (onServer) {
     await repo.setShares(
       song,
@@ -234,12 +279,34 @@ Future<bool> shareSongsDialog(
     ),
   );
   if (ok != true) return false;
+  // By group: the songs it has already as another entry.
+  final db = ref.read(appDatabaseProvider);
+  final twice = {
+    for (final (_, g) in targets)
+      if (chosen.contains(g.id)) g.id: await sameSongsInGroup(db, g, songs),
+  };
+  var skip = false;
+  if (twice.values.any((m) => m.isNotEmpty)) {
+    if (!context.mounted) return false;
+    final answer = await askSameSongs(context, [
+      for (final (_, g) in targets)
+        for (final s in songs)
+          if (twice[g.id]?.containsKey(s.id) ?? false) '${s.title} (${g.name})',
+    ]);
+    if (answer == null) return false;
+    skip = answer == SameSongs.take;
+  }
+  bool wanted(Song s, String group) =>
+      chosen.contains(group) &&
+      !(skip && (twice[group]?.containsKey(s.id) ?? false));
   var left = 0;
   for (final song in songs) {
+    // Every chosen group has it.
+    if (!targets.any((t) => wanted(song, t.$2.id))) continue;
     // A song belongs to one organization: the first one with a chosen group.
     final organization = targets
         .where((t) =>
-            chosen.contains(t.$2.id) &&
+            wanted(song, t.$2.id) &&
             (song.serverId == null || t.$1.id == song.organizationId))
         .firstOrNull
         ?.$1;
@@ -250,7 +317,7 @@ Future<bool> shareSongsDialog(
     }
     final to = [
       for (final (o, g) in targets)
-        if (o.id == organization.id && chosen.contains(g.id)) g,
+        if (o.id == organization.id && wanted(song, g.id)) g,
     ];
     if (song.serverId == null) {
       await repo.shareSong(song.id, organization: organization, groups: to, allGroups: false);

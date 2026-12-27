@@ -9601,6 +9601,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{group} has a copy of “{name}”.'**
   String giveSetCopied(String name, String group);
+
+  /// No description provided for @sameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in the group'**
+  String get sameTitle;
+
+  /// No description provided for @sameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If you take the one that is there, the group has the song only once. Your own stays with you.'**
+  String get sameHint;
+
+  /// No description provided for @sameTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the one there'**
+  String get sameTake;
+
+  /// No description provided for @sameGive.
+  ///
+  /// In en, this message translates to:
+  /// **'Give anyway'**
+  String get sameGive;
+
+  /// No description provided for @sameTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing given, the group has the song already'**
+  String get sameTaken;
 }
 
 class _AppLocalizationsDelegate

@@ -106,6 +106,41 @@ class SetlistRepository {
         return copy;
       });
 
+  /// The entry [item] plays the song [other] from now on, as it was played
+  /// before: same key, same capo. With [keep], text and notes that were changed
+  /// for the set stay as a version of the first song.
+  Future<void> _playInstead(SetlistItem item, String other,
+      {required bool keep}) async {
+    final song = await _songs.getSong(item.songId!);
+    final to = await _songs.getSong(other);
+    if (song == null || to == null) return;
+    final old = await _setVersion(item.versionId);
+    final key = viewSong(song, old).song.songKey ?? '';
+    await updateItem(
+      item.id,
+      SetlistItemsCompanion(
+        songId: Value(to.id),
+        songRemoteId: Value(to.remoteId),
+        versionId: const Value(null),
+        keyOverride: Value(key.isEmpty ? null : key),
+      ),
+    );
+    final id = await ownVersion(item.id);
+    if (id != null) {
+      await _songs.updateVersion(
+          id, SongVersionsCompanion(capo: Value(old?.capo ?? 0)));
+    }
+    if (old == null) return;
+    if (keep &&
+        (old.bodyChordPro.trim().isNotEmpty ||
+            (old.scoreDoc ?? '').isNotEmpty)) {
+      await _songs.updateVersion(
+          old.id, const SongVersionsCompanion(inSet: Value(false)));
+    } else {
+      await _dropUnused(old.id);
+    }
+  }
+
   /// Whether [song] is shared with [group].
   Future<bool> _has(Workspace group, Song song) async =>
       song.remoteId != null &&
@@ -126,8 +161,10 @@ class SetlistRepository {
   /// of it. Every song keeps the key, capo and text it has in the set. Songs the
   /// group does not have, see [ServerRepository.shareSong], are not seen there
   /// and lose what was changed for this set. Returns the group's set.
+  /// [instead] names songs of the group that are played in place of the
+  /// person's own ones, in the key and with the capo of the set.
   Future<String> giveToGroup(String id, String workspaceId,
-          {required bool move}) =>
+          {required bool move, Map<String, String> instead = const {}}) =>
       _db.transaction(() async {
         final from = await _setlist(id);
         final group = await (_db.select(_db.workspaces)
@@ -157,6 +194,10 @@ class SetlistRepository {
         );
         for (final i in await items(to)) {
           if (i.songId == null) continue;
+          if (instead[i.songId] case final other?) {
+            await _playInstead(i, other, keep: move);
+            continue;
+          }
           final song = await _songs.getSong(i.songId!);
           await updateItem(i.id,
               SetlistItemsCompanion(songRemoteId: Value(song?.remoteId)));

@@ -43,6 +43,7 @@ import 'package:songsetcentral/features/songs/widgets/song_versions_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/song_voices_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/version_banner.dart';
 import 'package:songsetcentral/features/songs/widgets/view_sheet.dart';
+import 'package:songsetcentral/features/songs/widgets/edition_widgets.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// The tabs of the reader, by the names used in its address.
@@ -524,6 +525,7 @@ class _SheetTab extends ConsumerWidget {
                 capo: !showChords || nashville ? null : capo,
                 onTools: onTools,
               ),
+              EditionBar(songId: versionView.original.id),
               VersionBanner(view: versionView),
               _Conflicts(view: versionView),
               if (pitch != InstrumentPitch.c)

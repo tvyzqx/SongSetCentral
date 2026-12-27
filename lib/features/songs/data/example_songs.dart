@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:songsetcentral/core/sync/private_library.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/features/songs/data/song_importer.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
@@ -24,7 +25,7 @@ class ExampleSongs extends AsyncNotifier<List<String>> {
   Future<void> add() async {
     for (final id in await future) {
       final song = await ref.read(songRepositoryProvider).getSong(id);
-      if (song != null && !song.deleted && song.serverId == null) return;
+      if (song != null && !song.deleted && song.isPersonal) return;
     }
     final importer = ref.read(songImporterProvider);
     final ids = <String>[];
@@ -43,7 +44,7 @@ class ExampleSongs extends AsyncNotifier<List<String>> {
     final songs = ref.read(songRepositoryProvider);
     for (final id in await future) {
       final song = await songs.getSong(id);
-      if (song == null || song.deleted || song.serverId != null) continue;
+      if (song == null || song.deleted || !song.isPersonal) continue;
       await songs.deleteSong(id);
     }
     await _keep(const []);

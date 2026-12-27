@@ -5003,7 +5003,7 @@ abstract class AppLocalizations {
   /// No description provided for @libraryTitle.
   ///
   /// In en, this message translates to:
-  /// **'Library'**
+  /// **'Private library'**
   String get libraryTitle;
 
   /// No description provided for @libraryScope.
@@ -9793,6 +9793,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Members may sync their own songs to their devices through this server. You do not see those songs. When you turn it off, 30 days remain for reading and syncing.'**
   String get privateAllowHint;
+
+  /// No description provided for @editionMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get editionMine;
+
+  /// No description provided for @editionNews.
+  ///
+  /// In en, this message translates to:
+  /// **'{group} changed something: {fields}. Your edition is unchanged.'**
+  String editionNews(String group, String fields);
+
+  /// No description provided for @editionTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take over'**
+  String get editionTake;
+
+  /// No description provided for @editionLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep mine'**
+  String get editionLeave;
+
+  /// No description provided for @editionText.
+  ///
+  /// In en, this message translates to:
+  /// **'text'**
+  String get editionText;
+
+  /// No description provided for @editionFacts.
+  ///
+  /// In en, this message translates to:
+  /// **'details of the song'**
+  String get editionFacts;
+
+  /// No description provided for @editionTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintain together with {group}'**
+  String editionTogether(String group);
+
+  /// No description provided for @editionTogetherOn.
+  ///
+  /// In en, this message translates to:
+  /// **'What you change here also counts for {group}.'**
+  String editionTogetherOn(String group);
+
+  /// No description provided for @editionTogetherOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes stay with you.'**
+  String get editionTogetherOff;
+
+  /// No description provided for @editionMayNot.
+  ///
+  /// In en, this message translates to:
+  /// **'You may not change the song of {group}. Your changes stay with you.'**
+  String editionMayNot(String group);
+
+  /// No description provided for @editionAlsoMine.
+  ///
+  /// In en, this message translates to:
+  /// **'What you change here also counts for your own edition.'**
+  String get editionAlsoMine;
+
+  /// No description provided for @editionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Editions'**
+  String get editionsTitle;
+
+  /// No description provided for @editionOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the edition of {name}'**
+  String editionOpen(String name);
+
+  /// No description provided for @editionSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop bundling'**
+  String get editionSplit;
+
+  /// No description provided for @editionGiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The group gets an edition of its own, yours stays in your private library. Both are one entry in the list and are maintained together.'**
+  String get editionGiveHint;
+
+  /// No description provided for @libraryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own songs on all your devices'**
+  String get libraryHint;
+
+  /// No description provided for @libraryWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own songs, scores, recordings, versions, sets and pen marks are then also on {server} and get to your other devices from there.'**
+  String libraryWhat(String server);
+
+  /// No description provided for @libraryWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody else sees them, not even the admins of your groups. Whoever runs the server can technically look inside. Videos, the practice list and your own dates stay on the device.'**
+  String get libraryWho;
+
+  /// No description provided for @libraryStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get libraryStart;
+
+  /// No description provided for @libraryJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync the songs of this device, too'**
+  String get libraryJoin;
+
+  /// No description provided for @libraryThere.
+  ///
+  /// In en, this message translates to:
+  /// **'You have a private library here. What is in it you can see already. {count, plural, =0{Nothing on this device is missing in it.} one{1 song is only on this device.} other{{count} songs are only on this device.}}'**
+  String libraryThere(int count);
+
+  /// No description provided for @libraryOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get libraryOn;
+
+  /// No description provided for @libraryUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {limit} used'**
+  String libraryUsed(String used, String limit);
+
+  /// No description provided for @libraryNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Private libraries are not allowed on {server}. The operator or the admins of your organization decide that.'**
+  String libraryNotAllowed(String server);
+
+  /// No description provided for @libraryNoServer.
+  ///
+  /// In en, this message translates to:
+  /// **'You need an account on a server that allows private libraries. You can connect under “Groups”.'**
+  String get libraryNoServer;
+
+  /// No description provided for @libraryUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'The private library is no longer allowed. Until {date} your songs still get to your devices, new things are not synced any more. After that everything stays on the devices that loaded it by then.'**
+  String libraryUntil(String date);
+
+  /// No description provided for @libraryOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get libraryOff;
+
+  /// No description provided for @libraryOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off the private library?'**
+  String get libraryOffTitle;
+
+  /// No description provided for @libraryOffText.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything stays on this device. What should happen to the songs on the server?'**
+  String get libraryOffText;
+
+  /// No description provided for @libraryOffKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave them there'**
+  String get libraryOffKeep;
+
+  /// No description provided for @libraryOffKeepHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New songs from this device are not added any more. What is in the library already stays in sync on all devices.'**
+  String get libraryOffKeepHint;
+
+  /// No description provided for @libraryOffDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete them there'**
+  String get libraryOffDelete;
+
+  /// No description provided for @libraryOffDeleteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'All your devices keep what they loaded by then. Older backups of the server may still contain the songs.'**
+  String get libraryOffDeleteHint;
+
+  /// No description provided for @libraryElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Your private library is on {server}. Turn it off there if you want to move it here.'**
+  String libraryElsewhere(String server);
+
+  /// No description provided for @librarySameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'These songs are there already'**
+  String get librarySameTitle;
+
+  /// No description provided for @librarySameText.
+  ///
+  /// In en, this message translates to:
+  /// **'In your private library and on this device:'**
+  String get librarySameText;
+
+  /// No description provided for @librarySameJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get librarySameJoin;
+
+  /// No description provided for @librarySameBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep both'**
+  String get librarySameBoth;
+
+  /// No description provided for @librarySameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When merging, a different text stays as the version “{name}”.'**
+  String librarySameHint(String name);
+
+  /// No description provided for @librarySameVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'From this device'**
+  String get librarySameVersion;
 }
 
 class _AppLocalizationsDelegate

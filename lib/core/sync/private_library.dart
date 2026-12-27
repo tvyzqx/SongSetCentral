@@ -25,6 +25,26 @@ extension SetlistHome on Setlist {
   bool get isPersonal => serverId == null || inLibrary;
 }
 
+/// As the pages see it: what is in the library is simply the person's own. Only
+/// the sync and the repositories look at the record behind it.
+extension OwnSong on Song {
+  Song get asOwn => inLibrary
+      ? copyWith(
+          serverId: const Value(null),
+          remoteId: const Value(null),
+          organizationId: const Value(null))
+      : this;
+}
+
+extension OwnSetlist on Setlist {
+  Setlist get asOwn => inLibrary
+      ? copyWith(
+          serverId: const Value(null),
+          remoteId: const Value(null),
+          workspaceId: 'local')
+      : this;
+}
+
 typedef LibraryPlace = ({Organization organization, Workspace group});
 
 /// The library on [serverId], null when there is none.
@@ -267,6 +287,14 @@ Future<void> _releaseSong(AppDatabase db, FileStore files, Song song) =>
       await (db.update(db.setlistItems)
             ..where((t) => t.songId.equals(song.id)))
           .write(const SetlistItemsCompanion(songRemoteId: Value(null)));
+      await (db.update(db.inkLayers)..where((t) => t.songId.equals(song.id)))
+          .write(const InkLayersCompanion(
+        serverId: Value(null),
+        remoteId: Value(null),
+        revision: Value(null),
+        baseJson: Value(null),
+        dirty: Value(true),
+      ));
       await (db.update(db.songs)..where((t) => t.id.equals(song.id)))
           .write(const SongsCompanion(
         serverId: Value(null),
@@ -277,8 +305,7 @@ Future<void> _releaseSong(AppDatabase db, FileStore files, Song song) =>
         conflictJson: Value(null),
         syncError: Value(null),
         originInstance: Value(null),
+        // Its editions in groups go on being the same song.
         inLibrary: Value(false),
-        editionBaseJson: Value(null),
-        editionsJson: Value(null),
       ));
     });

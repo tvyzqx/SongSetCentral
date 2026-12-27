@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:songsetcentral/core/sync/private_library.dart';
 import 'package:songsetcentral/core/logging/app_logger.dart';
 import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
@@ -177,7 +178,7 @@ class SongJoiner {
   /// Two songs of a server would have to be deleted for the whole group; only
   /// a personal one can go into another.
   static bool canJoin(Song a, Song b) =>
-      a.id == b.id || a.serverId == null || b.serverId == null;
+      a.id == b.id || a.isPersonal || b.isPersonal;
 
   /// Whether the text was written by someone, not made from the notes when
   /// they were imported.

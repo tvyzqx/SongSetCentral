@@ -2,12 +2,14 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
+import 'package:songsetcentral/core/sync/private_library.dart';
 import 'package:songsetcentral/core/files/file_store.dart';
 import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/music/chord.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
+import 'package:songsetcentral/features/songs/data/edition_providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/setlists/data/played.dart';
 import 'package:songsetcentral/features/songs/data/song_letters.dart';
@@ -150,9 +152,26 @@ final songTagIdsProvider = Provider.family<Set<String>, String>((ref, songId) {
       );
 });
 
+/// The groups that are private libraries, one per server at most. No page shows
+/// them: what is in there is the person's own.
+final libraryGroupsProvider = StreamProvider<Set<String>>((ref) {
+  final db = ref.watch(appDatabaseProvider);
+  final query = db.select(db.workspaces).join([
+    innerJoin(db.organizations,
+        db.organizations.id.equalsExp(db.workspaces.organizationId)),
+  ])
+    ..where(db.organizations.personal.equals(true));
+  return query
+      .watch()
+      .map((rows) => {for (final r in rows) r.readTable(db.workspaces).id});
+});
+
 /// Raw stream of non-archived, non-deleted songs.
 final songsStreamProvider = StreamProvider<List<Song>>((ref) {
-  return ref.watch(songRepositoryProvider).watchSongs();
+  return ref
+      .watch(songRepositoryProvider)
+      .watchSongs()
+      .map((songs) => [for (final s in songs) s.asOwn]);
 });
 
 /// Filters [songs] down to a smart [collection]. "recent" keeps songs touched
@@ -199,7 +218,11 @@ final filteredSongsProvider = Provider<AsyncValue<List<Song>>>((ref) {
     var list = songs;
     if (group == personalSongs) {
       list = list.where((s) => s.serverId == null).toList();
-    } else if (group != null) {
+    } else if (group == null) {
+      // Editions of an own song stand under it, see [SongCard].
+      final bundled = ref.watch(bundledIdsProvider);
+      list = list.where((s) => !bundled.contains(s.id)).toList();
+    } else {
       list = list
           .where((s) =>
               groupSongs?.contains((s.serverId ?? '', s.remoteId ?? '')) ??
@@ -290,7 +313,10 @@ final songsOfGroupProvider =
 /// The song as stored, without any version.
 final originalSongProvider =
     StreamProvider.family<Song?, String>((ref, id) {
-  return ref.watch(songRepositoryProvider).watchSong(id);
+  return ref
+      .watch(songRepositoryProvider)
+      .watchSong(id)
+      .map((song) => song?.asOwn);
 });
 
 /// Which song to show, and how: [version] null = the usual choice
@@ -402,12 +428,30 @@ final songSectionsProvider =
 
 final songVersionsProvider =
     StreamProvider.family<List<SongVersion>, String>((ref, songId) {
-  return ref.watch(songRepositoryProvider).watchVersions(songId);
+  final library = ref.watch(libraryGroupsProvider).value ?? const {};
+  return ref
+      .watch(songRepositoryProvider)
+      .watchVersions(songId)
+      .map((versions) => [
+            for (final v in versions)
+              library.contains(v.workspaceId)
+                  ? v.copyWith(workspaceId: const Value(null))
+                  : v,
+          ]);
 });
 
 final songAttachmentsProvider =
     StreamProvider.family<List<SongAttachment>, String>((ref, songId) {
-  return ref.watch(songRepositoryProvider).watchAttachments(songId);
+  final library = ref.watch(libraryGroupsProvider).value ?? const {};
+  return ref
+      .watch(songRepositoryProvider)
+      .watchAttachments(songId)
+      .map((files) => [
+            for (final a in files)
+              library.contains(a.workspaceId)
+                  ? a.copyWith(workspaceId: const Value(null))
+                  : a,
+          ]);
 });
 
 final songCommentsProvider =

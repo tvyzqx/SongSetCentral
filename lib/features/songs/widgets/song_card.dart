@@ -5,8 +5,10 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:songsetcentral/core/accessibility/semantic_labels.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
+import 'package:songsetcentral/core/widgets/info_pill.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/songs/data/edition_providers.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -33,6 +35,12 @@ class SongCard extends ConsumerWidget {
     final formats = ref.watch(songFormatsProvider(song));
     final songKey = song.songKey ?? '';
     final artist = song.artist ?? '';
+    final editions = ref.watch(editionsProvider)[song.id] ?? const [];
+    // Only where there is more than one: whose they are.
+    final whose = [
+      if (editions.isNotEmpty) context.l10n.editionMine,
+      for (final e in editions) e.name,
+    ];
     return LayoutBuilder(builder: (context, box) {
       final below = largeText(context) || box.maxWidth < 340;
       final facts = [
@@ -76,6 +84,7 @@ class SongCard extends ConsumerWidget {
                               song.songKey,
                               if (song.bpm != null) '${song.bpm} BPM',
                               for (final f in formats) f.label,
+                              ...whose,
                             ]),
                             excludeSemantics: true,
                             child: Row(
@@ -105,6 +114,19 @@ class SongCard extends ConsumerWidget {
                                               ?.copyWith(
                                                   color:
                                                       context.palette.muted),
+                                        ),
+                                      if (whose.isNotEmpty)
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                              top: AppTokens.space4),
+                                          child: Wrap(
+                                            spacing: AppTokens.space4,
+                                            runSpacing: AppTokens.space4,
+                                            children: [
+                                              for (final w in whose)
+                                                InfoPill(label: w),
+                                            ],
+                                          ),
                                         ),
                                       if (below)
                                         Wrap(

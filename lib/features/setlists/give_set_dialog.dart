@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:songsetcentral/core/sync/private_library.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/sync/sync_controller.dart';
@@ -59,7 +60,7 @@ Future<_Songs> _songsFor(
       continue;
     }
     // A song belongs to one organization.
-    final fits = song.serverId == null ||
+    final fits = song.isPersonal ||
         song.organizationId == group.organizationId &&
             (ref.read(songEditableProvider(song)) ||
                 await _now(ref, ownSongProvider(song.id)));
@@ -174,14 +175,21 @@ Future<void> giveSetDialog(
     if (answer == null || !context.mounted) return;
     if (answer == SameSongs.take) {
       instead = {for (final e in same.entries) e.key: e.value.id};
+      for (final s in [...give, ...left]) {
+        if (s.inLibrary && instead.containsKey(s.id)) {
+          await server.joinEdition(s.id, instead[s.id]!);
+        }
+      }
     }
   }
   // First the songs: the group's set refers to them.
   for (final song in give) {
     if (instead.containsKey(song.id)) continue;
-    if (song.serverId == null) {
-      await server.shareSong(song.id,
+    if (song.isPersonal) {
+      final id = await server.shareSong(song.id,
           organization: organization!, groups: [group], allGroups: false);
+      // From the private library the group got an edition of its own.
+      if (id != song.id) instead = {...instead, song.id: id};
       continue;
     }
     final now = await server.sharesOf(song);

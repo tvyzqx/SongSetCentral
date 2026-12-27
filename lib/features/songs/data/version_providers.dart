@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:songsetcentral/core/sync/private_library.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/version_rights.dart';
@@ -9,7 +10,13 @@ import 'package:songsetcentral/features/songs/data/version_rights.dart';
 final groupsProvider = StreamProvider<List<Workspace>>((ref) {
   final db = ref.watch(appDatabaseProvider);
   return (db.select(db.workspaces)
-        ..where((t) => t.deleted.equals(false) & t.serverId.isNotNull())
+        ..where((t) =>
+            t.deleted.equals(false) &
+            t.serverId.isNotNull() &
+            // The private library is no group.
+            t.organizationId.isNotInQuery(db.selectOnly(db.organizations)
+              ..addColumns([db.organizations.id])
+              ..where(db.organizations.personal.equals(true))))
         ..orderBy([(t) => OrderingTerm(expression: t.name)]))
       .watch();
 });
@@ -17,7 +24,7 @@ final groupsProvider = StreamProvider<List<Workspace>>((ref) {
 final organizationsProvider = StreamProvider<List<Organization>>((ref) {
   final db = ref.watch(appDatabaseProvider);
   return (db.select(db.organizations)
-        ..where((t) => t.deleted.equals(false))
+        ..where((t) => t.deleted.equals(false) & t.personal.equals(false))
         ..orderBy([(t) => OrderingTerm(expression: t.name)]))
       .watch();
 });
@@ -75,7 +82,7 @@ final versionRightsProvider = Provider.family<VersionRights, SongVersion>(
 /// Whether the person may change the song itself: always when it is personal,
 /// on a server as librarian or admin, or as the leader who created it.
 final songEditableProvider = Provider.family<bool, Song>((ref, song) {
-  if (song.serverId == null) return true;
+  if (song.isPersonal) return true;
   final role = ref.watch(organizationProvider(song.organizationId))?.myRole;
   if (role == 'admin' || role == 'librarian') return true;
   final db = ref.watch(ownSongProvider(song.id)).value ?? false;

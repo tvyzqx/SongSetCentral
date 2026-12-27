@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:songsetcentral/core/files/file_store.dart';
 import 'package:songsetcentral/core/providers.dart';
+import 'package:songsetcentral/core/sync/editions_sync.dart';
 import 'package:songsetcentral/core/sync/sync_engine.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
@@ -55,6 +56,10 @@ class GroupLeaver {
         elsewhere.add(s.songRemoteId);
       }
     }
+    // Of these the person has their own one anyway.
+    final editions = {
+      for (final (_, _, s) in await editionsHere(_db)) s.id,
+    };
     final going = <Song>[], staying = <Song>[];
     for (final s in await (_db.select(_db.songs)
           ..where((t) =>
@@ -62,7 +67,7 @@ class GroupLeaver {
               t.deleted.equals(false))
           ..orderBy([(t) => OrderingTerm(expression: t.title)]))
         .get()) {
-      if (!here.contains(s.remoteId)) continue;
+      if (!here.contains(s.remoteId) || editions.contains(s.id)) continue;
       final stays = manages ||
           elsewhere.contains(s.remoteId) ||
           s.originInstance == ownSongOrigin;

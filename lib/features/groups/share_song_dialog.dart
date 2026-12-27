@@ -139,7 +139,11 @@ Future<void> shareSongDialog(
                     Text(l10n.shareNone,
                         style: muted?.copyWith(color: context.palette.warning))
                   else if (!onServer)
-                    Text(l10n.shareHint, style: muted),
+                    Text(
+                        song.inLibrary
+                            ? l10n.editionGiveHint
+                            : l10n.shareHint,
+                        style: muted),
                   if (!hadAll)
                     ShareNotice([
                       for (final g in all
@@ -199,6 +203,14 @@ Future<void> shareSongDialog(
         context, [for (final g in twice) '${song.title} (${g.name})']);
     if (answer == null) return;
     if (answer == SameSongs.take) {
+      if (song.inLibrary) {
+        // The group's one and the own one are the same song from now on.
+        for (final g in twice) {
+          final same = await sameSongsInGroup(
+              ref.read(appDatabaseProvider), g, [song]);
+          if (same[song.id] case final s?) await repo.joinEdition(song.id, s.id);
+        }
+      }
       if (all) {
         // Not for all any more, but for those without it.
         all = false;
@@ -311,6 +323,14 @@ Future<bool> shareSongsDialog(
     ]);
     if (answer == null) return false;
     skip = answer == SameSongs.take;
+    if (skip) {
+      for (final s in songs) {
+        if (!s.inLibrary) continue;
+        for (final m in twice.values) {
+          if (m[s.id] case final same?) await repo.joinEdition(s.id, same.id);
+        }
+      }
+    }
   }
   bool wanted(Song s, String group) =>
       chosen.contains(group) &&

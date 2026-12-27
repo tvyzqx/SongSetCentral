@@ -2776,7 +2776,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get menuMore => 'Weitere Aktionen';
 
   @override
-  String get libraryTitle => 'Bibliothek';
+  String get libraryTitle => 'Private Bibliothek';
 
   @override
   String get libraryScope => 'Bibliothek von';
@@ -5762,4 +5762,163 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get privateAllowHint =>
       'Mitglieder dürfen eigene Songs über diese Zentrale auf ihre Geräte abgleichen. Ihr seht diese Songs nicht. Schaltest du aus, bleiben 30 Tage zum Lesen und Abgleichen.';
+
+  @override
+  String get editionMine => 'Meine';
+
+  @override
+  String editionNews(String group, String fields) {
+    return '$group hat etwas geändert: $fields. Deine Ausgabe ist unverändert.';
+  }
+
+  @override
+  String get editionTake => 'Übernehmen';
+
+  @override
+  String get editionLeave => 'Meine behalten';
+
+  @override
+  String get editionText => 'Text';
+
+  @override
+  String get editionFacts => 'Angaben zum Song';
+
+  @override
+  String editionTogether(String group) {
+    return 'Zusammen mit $group pflegen';
+  }
+
+  @override
+  String editionTogetherOn(String group) {
+    return 'Was du hier änderst, gilt auch für $group.';
+  }
+
+  @override
+  String get editionTogetherOff => 'Deine Änderungen bleiben bei dir.';
+
+  @override
+  String editionMayNot(String group) {
+    return 'Den Song von $group darfst du nicht ändern. Deine Änderungen bleiben bei dir.';
+  }
+
+  @override
+  String get editionAlsoMine =>
+      'Was du hier änderst, gilt auch für deine eigene Ausgabe.';
+
+  @override
+  String get editionsTitle => 'Ausgaben';
+
+  @override
+  String editionOpen(String name) {
+    return 'Ausgabe von $name öffnen';
+  }
+
+  @override
+  String get editionSplit => 'Nicht mehr bündeln';
+
+  @override
+  String get editionGiveHint =>
+      'Die Gruppe bekommt eine eigene Ausgabe, deine bleibt in deiner privaten Bibliothek. Beide stehen als ein Eintrag da und werden zusammen gepflegt.';
+
+  @override
+  String get libraryHint => 'Eigene Songs auf allen deinen Geräten';
+
+  @override
+  String libraryWhat(String server) {
+    return 'Deine eigenen Songs, Noten, Aufnahmen, Fassungen, Setlisten und Anmerkungen liegen dann auch auf $server und kommen von dort auf deine anderen Geräte.';
+  }
+
+  @override
+  String get libraryWho =>
+      'Andere sehen sie nicht, auch nicht die Admins deiner Gruppen. Wer den Server betreibt, kann technisch hineinsehen. Videos, Übeliste und eigene Termine bleiben auf dem Gerät.';
+
+  @override
+  String get libraryStart => 'Einschalten';
+
+  @override
+  String get libraryJoin => 'Auch Songs von diesem Gerät abgleichen';
+
+  @override
+  String libraryThere(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Songs liegen nur auf diesem Gerät.',
+      one: '1 Song liegt nur auf diesem Gerät.',
+      zero: 'Auf diesem Gerät liegt nichts, was fehlt.',
+    );
+    return 'Du hast hier eine private Bibliothek. Was darin ist, siehst du schon. $_temp0';
+  }
+
+  @override
+  String get libraryOn => 'Eingeschaltet';
+
+  @override
+  String libraryUsed(String used, String limit) {
+    return '$used von $limit belegt';
+  }
+
+  @override
+  String libraryNotAllowed(String server) {
+    return 'Auf $server sind private Bibliotheken nicht erlaubt. Das entscheiden der Betreiber oder die Admins deiner Organisation.';
+  }
+
+  @override
+  String get libraryNoServer =>
+      'Dafür brauchst du ein Konto auf einem Server, der private Bibliotheken erlaubt. Verbinden kannst du dich unter „Gruppen“.';
+
+  @override
+  String libraryUntil(String date) {
+    return 'Die private Bibliothek ist nicht mehr erlaubt. Bis zum $date kommen deine Songs noch auf deine Geräte, Neues wird nicht mehr abgeglichen. Danach bleibt alles auf den Geräten, die es bis dahin geladen haben.';
+  }
+
+  @override
+  String get libraryOff => 'Ausschalten';
+
+  @override
+  String get libraryOffTitle => 'Private Bibliothek ausschalten?';
+
+  @override
+  String get libraryOffText =>
+      'Auf diesem Gerät bleibt alles. Was soll mit den Songs auf dem Server geschehen?';
+
+  @override
+  String get libraryOffKeep => 'Dort lassen';
+
+  @override
+  String get libraryOffKeepHint =>
+      'Neue Songs von diesem Gerät kommen nicht mehr dazu. Was schon in der Bibliothek ist, bleibt auf allen Geräten abgeglichen.';
+
+  @override
+  String get libraryOffDelete => 'Dort löschen';
+
+  @override
+  String get libraryOffDeleteHint =>
+      'Alle deine Geräte behalten, was sie bis dahin geladen haben. Ältere Sicherungen des Servers können die Songs noch enthalten.';
+
+  @override
+  String libraryElsewhere(String server) {
+    return 'Deine private Bibliothek ist auf $server. Schalte sie dort aus, wenn du sie hierher umziehen möchtest.';
+  }
+
+  @override
+  String get librarySameTitle => 'Diese Songs gibt es schon';
+
+  @override
+  String get librarySameText =>
+      'In deiner privaten Bibliothek und auf diesem Gerät:';
+
+  @override
+  String get librarySameJoin => 'Zusammenlegen';
+
+  @override
+  String get librarySameBoth => 'Beide behalten';
+
+  @override
+  String librarySameHint(String name) {
+    return 'Beim Zusammenlegen bleibt ein abweichender Text als Fassung „$name“ erhalten.';
+  }
+
+  @override
+  String get librarySameVersion => 'Von diesem Gerät';
 }

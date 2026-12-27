@@ -11,6 +11,7 @@ import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/editions.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 
+import 'editions_sync.dart';
 import 'merge.dart';
 import 'private_library.dart';
 import 'pocketbase_api.dart' show decodeJsonMap;
@@ -186,11 +187,14 @@ class SyncEngine {
       };
       await _receiveStructure();
       await _library();
+      await syncEditions(_db);
       // A change made on an older state is merged first and then sent again.
       for (var round = 0; round < 3; round++) {
         _sendAgain = false;
         await _send();
         await _receiveContent();
+        // What both have now is what the next change is measured by.
+        if (await syncEditions(_db)) _sendAgain = true;
         if (!_sendAgain) break;
       }
       await _removeWithdrawn();
@@ -271,6 +275,7 @@ class SyncEngine {
         _groupRoles[g.remoteId!] = g.myRole!;
       }
       await _receiveContent();
+      await syncEditions(_db);
       await _removeWithdrawn();
       await _fetchFiles();
       await _linkSetItems();

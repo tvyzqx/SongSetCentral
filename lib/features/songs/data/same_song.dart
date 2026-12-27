@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/songs/data/editions.dart';
 
 /// Without case, signs and double spaces: "Oh! Susanna" is "oh susanna".
 String foldTitle(String text) => text
@@ -18,7 +19,8 @@ bool sameSong(Song a, Song b) {
 }
 
 /// Which of [songs] the group has already as another song: by the id of the
-/// given one. Songs that are in the group themselves are not in it.
+/// given one. Songs that are in the group themselves are not in it, nor those
+/// whose edition the group has.
 Future<Map<String, Song>> sameSongsInGroup(
     AppDatabase db, Workspace group, List<Song> songs) async {
   final query = db.select(db.songs).join([
@@ -41,6 +43,10 @@ Future<Map<String, Song>> sameSongsInGroup(
   return {
     for (final s in songs)
       if (!there.containsKey(s.id))
-        s.id: ?there.values.where((t) => sameSong(s, t)).firstOrNull,
+        s.id: ?there.values
+            .where((t) =>
+                sameSong(s, t) &&
+                !Edition.parse(s.editionsJson).any((e) => e.song == t.remoteId))
+            .firstOrNull,
   };
 }

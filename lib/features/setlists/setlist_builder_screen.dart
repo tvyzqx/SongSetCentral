@@ -30,6 +30,7 @@ import 'package:songsetcentral/features/setlists/data/setlist_export.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/setlists/setlists_screen.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
+import 'package:songsetcentral/features/songs/data/edition_providers.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/song_actions.dart' show addSongToSet;
 import 'package:songsetcentral/l10n/app_localizations.dart';
@@ -981,7 +982,13 @@ class _SongRow extends StatelessWidget {
 
 /// Only songs the members of the set's group can see: those of the group.
 List<Song> _songsFor(WidgetRef ref, Setlist? set, List<Song> songs) {
-  if (set?.serverId == null) return songs;
+  if (set?.serverId == null) {
+    final bundled = ref.watch(bundledIdsProvider);
+    return [
+      for (final s in songs)
+        if (!bundled.contains(s.id)) s,
+    ];
+  }
   final shared = ref.watch(songsOfGroupProvider(set!.workspaceId)).value;
   return [
     for (final s in songs)

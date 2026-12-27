@@ -12,6 +12,7 @@ import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/chordpro_editor.dart';
 import 'package:songsetcentral/features/songs/widgets/keep_copy_row.dart';
+import 'package:songsetcentral/features/songs/widgets/edition_widgets.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// Create/edit form for a song: metadata + ChordPro body.
@@ -208,6 +209,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
                     onChanged: (s) => setState(() => _selectedTags = s),
                   ),
                 ),
+                EditionRows(songId: widget.songId),
                 KeepCopyRow(songId: widget.songId),
                 const SizedBox(height: AppTokens.space16),
                 GlassCard(

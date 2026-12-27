@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/styles/tokens.dart';
+import 'package:songsetcentral/core/sync/private_library.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/share_song_dialog.dart';
@@ -87,7 +88,7 @@ class SelectionBar extends ConsumerWidget {
 
   Future<List<Song>> _songs(WidgetRef ref, List<String> ids) async {
     final repo = ref.read(songRepositoryProvider);
-    return [for (final id in ids) ?await repo.getSong(id)];
+    return [for (final id in ids) ?(await repo.getSong(id))?.asOwn];
   }
 
   Future<void> _toSet(

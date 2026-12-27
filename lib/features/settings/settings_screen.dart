@@ -45,6 +45,7 @@ import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart
 import 'package:songsetcentral/features/songs/data/library_backup.dart';
 import 'package:songsetcentral/features/songs/data/library_backup_io.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/settings/library_card.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// The pages of the settings; the names are used in their addresses.
@@ -53,6 +54,7 @@ enum SettingsSection {
   music,
   stage,
   reminders,
+  library,
   security,
   ai,
   backup,
@@ -100,6 +102,8 @@ class SettingsScreen extends ConsumerWidget {
               l10n.settingsRemindersHint),
           entry(LucideIcons.cloud, l10n.settingsServers,
               l10n.settingsServersHint, '/collaborate'),
+          section(
+              SettingsSection.library, LucideIcons.library, l10n.libraryHint),
           section(SettingsSection.backup, LucideIcons.archive,
               l10n.settingsBackupHint),
           section(SettingsSection.security, LucideIcons.lock,
@@ -123,6 +127,7 @@ String settingsTitle(BuildContext context, SettingsSection section) {
     SettingsSection.music => l10n.settingsMusic,
     SettingsSection.stage => l10n.settingsStage,
     SettingsSection.reminders => l10n.settingsReminders,
+    SettingsSection.library => l10n.libraryTitle,
     SettingsSection.security => l10n.settingsSecurity,
     SettingsSection.ai => l10n.settingsAi,
     SettingsSection.backup => l10n.settingsBackup,
@@ -152,6 +157,7 @@ class SettingsSectionScreen extends StatelessWidget {
                 ],
               SettingsSection.stage => const [StageCard()],
               SettingsSection.reminders => const [RemindersCard()],
+              SettingsSection.library => const [LibraryCard()],
               SettingsSection.security => const [
                   _SecurityCard(),
                   _AccountsCard(),

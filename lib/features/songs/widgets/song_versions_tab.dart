@@ -18,6 +18,7 @@ import 'package:songsetcentral/features/songs/data/song_version_view.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_rights.dart';
+import 'package:songsetcentral/features/songs/widgets/edition_widgets.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// The versions of a song: the original, those of the person's groups and
@@ -56,6 +57,7 @@ class SongVersionsTab extends ConsumerWidget {
               AppTokens.space16, AppTokens.space12, AppTokens.space16, 96),
           children: [
             _OriginalCard(song: song, shown: view.version == null),
+            EditionsSection(songId: songId),
             for (final group in groups)
               _VersionSection(
                 title: group.name,

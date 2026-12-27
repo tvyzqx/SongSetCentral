@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:songsetcentral/core/sync/private_library.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/sync/record_mapping.dart' show notOnServer;
 import 'package:songsetcentral/core/utils/ids.dart';
@@ -85,7 +86,9 @@ class SetlistRepository {
             .getSingle();
         final copy = await createSetlist(
           name: name,
-          workspaceId: workspaceId ?? from.workspaceId,
+          // The next sync takes it into the library, too.
+          workspaceId: workspaceId ??
+              (from.inLibrary ? localWorkspace : from.workspaceId),
           eventId: eventId,
         );
         for (final i in await items(id)) {
@@ -170,14 +173,17 @@ class SetlistRepository {
         final group = await (_db.select(_db.workspaces)
               ..where((t) => t.id.equals(workspaceId)))
             .getSingle();
-        if (from == null || from.serverId != null || group.serverId == null) {
+        if (from == null || !from.isPersonal || group.serverId == null) {
           throw StateError('only a personal set can be given to a group');
         }
         // Entries of before have no version yet: as they are played now.
         for (final i in await items(id)) {
           if (i.songId != null) await ownVersion(i.id);
         }
-        final to = move ? id : await duplicate(id, name: from.name);
+        // A set of the library cannot change its place on the server.
+        final to = move && !from.inLibrary
+            ? id
+            : await duplicate(id, name: from.name);
         await updateSetlist(
           to,
           SetlistsCompanion(
@@ -210,6 +216,7 @@ class SetlistRepository {
               i.id, const SetlistItemsCompanion(versionId: Value(null)));
           await _dropUnused(i.versionId);
         }
+        if (move && to != id) await deleteSetlist(id);
         return to;
       });
 
@@ -548,7 +555,10 @@ final setlistRepositoryProvider = Provider<SetlistRepository>(
 );
 
 final setlistsStreamProvider = StreamProvider<List<Setlist>>(
-  (ref) => ref.watch(setlistRepositoryProvider).watchSetlists(),
+  (ref) => ref
+      .watch(setlistRepositoryProvider)
+      .watchSetlists()
+      .map((sets) => [for (final s in sets) s.asOwn]),
 );
 
 /// Without those in the archive.
@@ -560,7 +570,10 @@ final activeSetlistsProvider = Provider<List<Setlist>>((ref) => [
 
 final setlistProvider =
     StreamProvider.family<Setlist?, String>((ref, id) {
-  return ref.watch(setlistRepositoryProvider).watchSetlist(id);
+  return ref
+      .watch(setlistRepositoryProvider)
+      .watchSetlist(id)
+      .map((set) => set?.asOwn);
 });
 
 final setlistItemsProvider =
@@ -587,7 +600,7 @@ final setsOfVersionsProvider =
   return query.watch().map((rows) => {
         for (final r in rows)
           r.readTable(db.setlistItems).versionId!: (
-            set: r.readTable(db.setlists),
+            set: r.readTable(db.setlists).asOwn,
             item: r.readTable(db.setlistItems),
           ),
       });
@@ -595,5 +608,8 @@ final setsOfVersionsProvider =
 
 final setlistsForEventProvider =
     StreamProvider.family<List<Setlist>, String>((ref, eventId) {
-  return ref.watch(setlistRepositoryProvider).watchSetlistsForEvent(eventId);
+  return ref
+      .watch(setlistRepositoryProvider)
+      .watchSetlistsForEvent(eventId)
+      .map((sets) => [for (final s in sets) s.asOwn]);
 });

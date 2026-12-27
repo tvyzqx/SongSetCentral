@@ -5,8 +5,10 @@ import 'package:drift/drift.dart';
 import 'package:songsetcentral/core/files/file_store.dart';
 import 'package:songsetcentral/core/utils/ids.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/songs/data/editions.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 
+import 'editions_sync.dart';
 import 'merge.dart';
 import 'private_library.dart';
 import 'pocketbase_api.dart' show decodeJsonMap;
@@ -212,35 +214,40 @@ class ServerRepository {
   // ---- Private library ----
 
   /// The person's own songs of this device go to their library on [id], or
-  /// with [on] false no longer do: then what the library holds stays here as
-  /// their own, and is not synced any more.
+  /// with [on] false new ones no longer do; what is in it stays in sync. That it
+  /// is deleted there shows in the next sync, see [releaseLibrary].
   Future<void> useLibrary(String id, {required bool on}) async {
-    if (!on) return releaseLibrary(_db, _files, id);
     await _db.transaction(() async {
       // One home; moving there is leaving the other one first.
       for (final s in await servers()) {
-        if (s.id != id && s.libraryHere) {
+        if (on && s.id != id && s.libraryHere) {
           throw StateError('there is a library on another server');
         }
       }
       await (_db.update(_db.servers)..where((t) => t.id.equals(id)))
-          .write(const ServersCompanion(libraryHere: Value(true)));
+          .write(ServersCompanion(libraryHere: Value(on)));
     });
   }
 
   // ---- Sharing ----
 
   /// Gives a personal song to [organization] for [groups], or for all groups.
+  /// One in the private library stays there: the groups get an edition of their
+  /// own, and both are kept together (editions_sync.dart). Returns the id of
+  /// the song the groups have.
   /// The song with its files is sent by the next sync; until then it stays
   /// usable as it is.
-  Future<void> shareSong(
+  Future<String> shareSong(
     String songId, {
     required Organization organization,
     required List<Workspace> groups,
     required bool allGroups,
   }) async {
     final song = await _songs.getSong(songId);
-    if (song == null || song.serverId != null) return;
+    if (song != null && song.inLibrary) {
+      return _giveEdition(song, organization, groups, allGroups);
+    }
+    if (song == null || song.serverId != null) return songId;
     // Notes that were only written in the app become a file the others get.
     final score = await _songs.loadSongScore(songId);
     if (score != null && await _songs.originalScore(songId) == null) {
@@ -274,7 +281,82 @@ class ServerRepository {
       await _setShares(serverId, remoteId, organization,
           groups: groups, allGroups: allGroups);
     });
+    return songId;
   }
+
+  Future<String> _giveEdition(Song own, Organization organization,
+          List<Workspace> groups, bool allGroups) =>
+      _db.transaction(() async {
+        for (final (o, _, song) in await editionsHere(_db)) {
+          if (o.id != own.id || song.organizationId != organization.id) continue;
+          // The organization has it: more groups see it now.
+          final now = await sharesOf(song);
+          final has = {for (final s in now) s.workspaceId};
+          await setShares(song, organization,
+              groups: [
+                ...groups,
+                for (final g in await (_db.select(_db.workspaces)
+                      ..where((t) => t.organizationId.equals(organization.id)))
+                    .get())
+                  if (has.contains(g.id) && !groups.any((x) => x.id == g.id)) g,
+              ],
+              allGroups: allGroups || now.any((s) => s.allGroups));
+          return song.id;
+        }
+        final id = await copyToPersonal(own.id,
+            kinds: const {'score', 'pdf', 'image'});
+        await (_db.update(_db.songs)..where((t) => t.id.equals(id))).write(
+            const SongsCompanion(
+                editionsJson: Value(null), editionBaseJson: Value(null)));
+        await shareSong(id,
+            organization: organization, groups: groups, allGroups: allGroups);
+        // When the group withdraws it, the person still has their own.
+        await (_db.update(_db.songs)..where((t) => t.id.equals(id)))
+            .write(const SongsCompanion(originInstance: Value(null)));
+        await joinEdition(own.id, id);
+        return id;
+      });
+
+  /// From now on [songId] of a group is the same song as the person's own one.
+  Future<void> joinEdition(String ownId, String songId) =>
+      _db.transaction(() async {
+        final own = (await _songs.getSong(ownId))!;
+        final song = (await _songs.getSong(songId))!;
+        final server = await this.server(song.serverId!);
+        final edition = Edition(server: server!.url, song: song.remoteId!);
+        final list = Edition.parse(own.editionsJson);
+        if (list.any((e) => e.key == edition.key)) return;
+        final (mine, theirs) = (editionFields(own), editionFields(song));
+        await (_db.update(_db.songs)..where((t) => t.id.equals(ownId))).write(
+          SongsCompanion(
+            editionsJson: Value(Edition.write([...list, edition])),
+            editionBaseJson: Value(withEditionBase(own, edition, {
+              for (final e in mine.entries)
+                if (sameValue(e.value, theirs[e.key])) e.key: e.value,
+            })),
+            dirty: const Value(true),
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
+      });
+
+  /// Whether the two are kept together, or null: they are two songs.
+  Future<void> setEdition(String ownId, Edition edition, {bool? together}) =>
+      _db.transaction(() async {
+        final own = (await _songs.getSong(ownId))!;
+        await (_db.update(_db.songs)..where((t) => t.id.equals(ownId)))
+            .write(SongsCompanion(
+          editionsJson: Value(Edition.write([
+            for (final e in Edition.parse(own.editionsJson))
+              if (e.key != edition.key)
+                e
+              else if (together != null)
+                Edition(server: e.server, song: e.song, together: together),
+          ])),
+          dirty: const Value(true),
+          updatedAt: Value(DateTime.now()),
+        ));
+      });
 
   /// The groups a song of a server is shared with now.
   Future<List<SongShare>> sharesOf(Song song) => (_db.select(_db.songShares)
@@ -338,7 +420,8 @@ class ServerRepository {
   }
 
   /// Copies a song to the personal library: the way to another server.
-  Future<String> copyToPersonal(String songId) async {
+  /// Only the files of [kinds] go along, if given.
+  Future<String> copyToPersonal(String songId, {Set<String>? kinds}) async {
     final song = (await _songs.getSong(songId))!;
     final id = newId();
     await _db.transaction(() async {
@@ -351,6 +434,7 @@ class ServerRepository {
             ownerUserId: const Value(null),
             originInstance: const Value(null),
             activeVersionId: const Value(null),
+            inLibrary: const Value(false),
             revision: const Value(notOnServer),
             baseJson: const Value(null),
             conflictJson: const Value(null),
@@ -362,6 +446,7 @@ class ServerRepository {
       for (final a in await (_db.select(_db.songAttachments)
             ..where((t) => t.songId.equals(songId) & t.deleted.equals(false)))
           .get()) {
+        if (kinds != null && !kinds.contains(a.kind)) continue;
         final bytes = a.fileKey == null ? null : await _files.read(a.fileKey!);
         if (a.fileKey != null && bytes == null) continue;
         final key = bytes == null

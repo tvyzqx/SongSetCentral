@@ -152,20 +152,6 @@ final songTagIdsProvider = Provider.family<Set<String>, String>((ref, songId) {
       );
 });
 
-/// The groups that are private libraries, one per server at most. No page shows
-/// them: what is in there is the person's own.
-final libraryGroupsProvider = StreamProvider<Set<String>>((ref) {
-  final db = ref.watch(appDatabaseProvider);
-  final query = db.select(db.workspaces).join([
-    innerJoin(db.organizations,
-        db.organizations.id.equalsExp(db.workspaces.organizationId)),
-  ])
-    ..where(db.organizations.personal.equals(true));
-  return query
-      .watch()
-      .map((rows) => {for (final r in rows) r.readTable(db.workspaces).id});
-});
-
 /// Raw stream of non-archived, non-deleted songs.
 final songsStreamProvider = StreamProvider<List<Song>>((ref) {
   return ref
@@ -428,30 +414,12 @@ final songSectionsProvider =
 
 final songVersionsProvider =
     StreamProvider.family<List<SongVersion>, String>((ref, songId) {
-  final library = ref.watch(libraryGroupsProvider).value ?? const {};
-  return ref
-      .watch(songRepositoryProvider)
-      .watchVersions(songId)
-      .map((versions) => [
-            for (final v in versions)
-              library.contains(v.workspaceId)
-                  ? v.copyWith(workspaceId: const Value(null))
-                  : v,
-          ]);
+  return ref.watch(songRepositoryProvider).watchVersions(songId);
 });
 
 final songAttachmentsProvider =
     StreamProvider.family<List<SongAttachment>, String>((ref, songId) {
-  final library = ref.watch(libraryGroupsProvider).value ?? const {};
-  return ref
-      .watch(songRepositoryProvider)
-      .watchAttachments(songId)
-      .map((files) => [
-            for (final a in files)
-              library.contains(a.workspaceId)
-                  ? a.copyWith(workspaceId: const Value(null))
-                  : a,
-          ]);
+  return ref.watch(songRepositoryProvider).watchAttachments(songId);
 });
 
 final songCommentsProvider =

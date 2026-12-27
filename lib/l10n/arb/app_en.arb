@@ -1003,7 +1003,7 @@
   "navGroups": "Groups",
   "a11yBackHome": "Back to Home",
   "menuMore": "More actions",
-  "libraryTitle": "Private library",
+  "libraryTitle": "Library",
   "libraryScope": "Library of",
   "filterTitle": "Filter",
   "homeBrand": "SongSet Central",
@@ -1990,5 +1990,6 @@
   "librarySameBoth": "Keep both",
   "librarySameHint": "When merging, a different text stays as the version “{name}”.",
   "@librarySameHint": {"placeholders": {"name": {"type": "String"}}},
-  "librarySameVersion": "From this device"
+  "librarySameVersion": "From this device",
+  "privateLibraryTitle": "Private library"
 }

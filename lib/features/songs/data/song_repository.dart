@@ -253,14 +253,28 @@ class SongRepository {
 
   // ---- Versions ----
 
+  /// For the pages: versions of a song in the private library are the person's
+  /// own, without a group.
   Stream<List<SongVersion>> watchVersions(String songId) {
-    return (_db.select(_db.songVersions)
-          ..where((t) => t.songId.equals(songId) & t.deleted.equals(false))
-          ..orderBy([
-            (t) => OrderingTerm(expression: t.createdAt),
-            (t) => OrderingTerm(expression: t.name),
-          ]))
-        .watch();
+    final query = _db.select(_db.songVersions).join([
+      leftOuterJoin(_db.songs, _db.songs.id.equalsExp(_db.songVersions.songId),
+          useColumns: false),
+    ])
+      ..addColumns([_db.songs.inLibrary])
+      ..where(_db.songVersions.songId.equals(songId) &
+          _db.songVersions.deleted.equals(false))
+      ..orderBy([
+        OrderingTerm(expression: _db.songVersions.createdAt),
+        OrderingTerm(expression: _db.songVersions.name),
+      ]);
+    return query.watch().map((rows) => [
+          for (final r in rows)
+            r.read(_db.songs.inLibrary) ?? false
+                ? r
+                    .readTable(_db.songVersions)
+                    .copyWith(workspaceId: const Value(null))
+                : r.readTable(_db.songVersions),
+        ]);
   }
 
   Future<List<SongVersion>> getVersions(String songId) =>
@@ -486,11 +500,24 @@ class SongRepository {
 
   // ---- Attachments ----
 
+  /// For the pages, see [watchVersions].
   Stream<List<SongAttachment>> watchAttachments(String songId) {
-    return (_db.select(_db.songAttachments)
-          ..where((t) => t.songId.equals(songId) & t.deleted.equals(false))
-          ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
-        .watch();
+    final query = _db.select(_db.songAttachments).join([
+      leftOuterJoin(_db.songs, _db.songs.id.equalsExp(_db.songAttachments.songId),
+          useColumns: false),
+    ])
+      ..addColumns([_db.songs.inLibrary])
+      ..where(_db.songAttachments.songId.equals(songId) &
+          _db.songAttachments.deleted.equals(false))
+      ..orderBy([OrderingTerm(expression: _db.songAttachments.createdAt)]);
+    return query.watch().map((rows) => [
+          for (final r in rows)
+            r.read(_db.songs.inLibrary) ?? false
+                ? r
+                    .readTable(_db.songAttachments)
+                    .copyWith(workspaceId: const Value(null))
+                : r.readTable(_db.songAttachments),
+        ]);
   }
 
   Future<void> addAttachment({

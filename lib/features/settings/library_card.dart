@@ -71,14 +71,19 @@ class _ServerCardState extends ConsumerState<_ServerCard> {
     try {
       await tryOnline(context, work);
     } finally {
-      ref.invalidate(_libraryProvider(_server.id));
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        ref.invalidate(_libraryProvider(_server.id));
+        setState(() => _busy = false);
+      }
     }
   }
 
   Future<void> _start() => _run(() async {
         final sync = ref.read(syncControllerProvider.notifier);
         final db = ref.read(appDatabaseProvider);
+        // Read first: it goes on when the page is left meanwhile.
+        final songs = ref.read(songRepositoryProvider);
+        final repo = ref.read(serverRepositoryProvider);
         await sync.online(_server.id, (api) => api.startPrivateLibrary());
         // What is in it is here now: ask once about songs both have.
         final twice = await songsInBoth(db, _server.id);
@@ -90,14 +95,12 @@ class _ServerCardState extends ConsumerState<_ServerCard> {
             if (!mounted) return;
             final name = context.l10n.librarySameVersion;
             for (final (here, there) in twice) {
-              await mergeIntoLibrary(db, ref.read(songRepositoryProvider),
+              await mergeIntoLibrary(db, songs,
                   here: here, there: there, versionName: name);
             }
           }
         }
-        await ref
-            .read(serverRepositoryProvider)
-            .useLibrary(_server.id, on: true);
+        await repo.useLibrary(_server.id, on: true);
         await sync.sync(_server.id);
       });
 
@@ -133,6 +136,7 @@ class _ServerCardState extends ConsumerState<_ServerCard> {
     if (delete == null || !mounted) return;
     await _run(() async {
       final sync = ref.read(syncControllerProvider.notifier);
+      final repo = ref.read(serverRepositoryProvider);
       if (delete) {
         // First everything there comes here, then it goes there.
         final report = await sync.sync(_server.id);
@@ -141,9 +145,7 @@ class _ServerCardState extends ConsumerState<_ServerCard> {
         }
         await sync.online(_server.id, (api) => api.deletePrivateLibrary());
       } else {
-        await ref
-            .read(serverRepositoryProvider)
-            .useLibrary(_server.id, on: false);
+        await repo.useLibrary(_server.id, on: false);
       }
     });
   }

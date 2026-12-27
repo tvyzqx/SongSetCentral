@@ -2755,7 +2755,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuMore => 'More actions';
 
   @override
-  String get libraryTitle => 'Private library';
+  String get libraryTitle => 'Library';
 
   @override
   String get libraryScope => 'Library of';
@@ -5887,4 +5887,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get librarySameVersion => 'From this device';
+
+  @override
+  String get privateLibraryTitle => 'Private library';
 }

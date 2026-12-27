@@ -127,7 +127,7 @@ String settingsTitle(BuildContext context, SettingsSection section) {
     SettingsSection.music => l10n.settingsMusic,
     SettingsSection.stage => l10n.settingsStage,
     SettingsSection.reminders => l10n.settingsReminders,
-    SettingsSection.library => l10n.libraryTitle,
+    SettingsSection.library => l10n.privateLibraryTitle,
     SettingsSection.security => l10n.settingsSecurity,
     SettingsSection.ai => l10n.settingsAi,
     SettingsSection.backup => l10n.settingsBackup,

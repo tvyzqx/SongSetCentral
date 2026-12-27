@@ -95,8 +95,12 @@ void main() {
     expect(find.byType(SongCard), findsOneWidget);
     expect(find.descendant(of: find.byType(SongCard), matching: find.text('Band')),
         findsOneWidget);
-    expect(find.widgetWithText(ChoiceChip, 'Band'), findsOneWidget);
-    expect(find.widgetWithText(ChoiceChip, 'Mine'), findsOneWidget);
+    for (final name in ['Mine', 'Band']) {
+      expect(
+          find.descendant(
+              of: find.byType(EditionBar), matching: find.text(name)),
+          findsOneWidget);
+    }
     expect(find.text('Private Bibliothek'), findsNothing);
     expect(find.text('What you change here also counts for Band.'),
         findsOneWidget);

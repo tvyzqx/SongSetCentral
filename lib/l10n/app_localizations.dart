@@ -5003,7 +5003,7 @@ abstract class AppLocalizations {
   /// No description provided for @libraryTitle.
   ///
   /// In en, this message translates to:
-  /// **'Private library'**
+  /// **'Library'**
   String get libraryTitle;
 
   /// No description provided for @libraryScope.
@@ -10033,6 +10033,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'From this device'**
   String get librarySameVersion;
+
+  /// No description provided for @privateLibraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Private library'**
+  String get privateLibraryTitle;
 }
 
 class _AppLocalizationsDelegate

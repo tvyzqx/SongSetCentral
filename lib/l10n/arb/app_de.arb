@@ -977,7 +977,7 @@
   "navGroups": "Gruppen",
   "a11yBackHome": "Zurück zu Home",
   "menuMore": "Weitere Aktionen",
-  "libraryTitle": "Private Bibliothek",
+  "libraryTitle": "Bibliothek",
   "libraryScope": "Bibliothek von",
   "filterTitle": "Filter",
   "homeBrand": "SongSet Central",
@@ -1815,5 +1815,6 @@
   "librarySameJoin": "Zusammenlegen",
   "librarySameBoth": "Beide behalten",
   "librarySameHint": "Beim Zusammenlegen bleibt ein abweichender Text als Fassung „{name}“ erhalten.",
-  "librarySameVersion": "Von diesem Gerät"
+  "librarySameVersion": "Von diesem Gerät",
+  "privateLibraryTitle": "Private Bibliothek"
 }

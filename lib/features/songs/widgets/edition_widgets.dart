@@ -9,6 +9,7 @@ import 'package:songsetcentral/core/sync/editions_sync.dart';
 import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
+import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/features/songs/data/edition_providers.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -35,19 +36,19 @@ class EditionBar extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Wrap(
-            spacing: AppTokens.space8,
-            children: [
-              for (final (id, name) in [
-                (of?.own.id ?? songId, l10n.editionMine),
-                for (final e in all) (e.song.id, e.name),
-              ])
-                ChoiceChip(
-                  label: Text(name),
-                  selected: id == songId,
-                  onSelected: (_) => open(id),
-                ),
-            ],
+          Align(
+            alignment: Alignment.centerLeft,
+            child: WrappingChoice<String>(
+              segments: [
+                for (final (id, name) in [
+                  (of?.own.id ?? songId, l10n.editionMine),
+                  for (final e in all) (e.song.id, e.name),
+                ])
+                  ButtonSegment(value: id, label: Text(name)),
+              ],
+              selected: {songId},
+              onSelectionChanged: (s) => open(s.first),
+            ),
           ),
           for (final e in mine)
             if (e.news.isNotEmpty) _News(e),

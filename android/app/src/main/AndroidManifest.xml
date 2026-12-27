@@ -66,6 +66,12 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- app_links takes the invitation links; Flutter would open them
+                 a second time, as a page that does not exist. -->
+            <meta-data
+              android:name="flutter_deeplinking_enabled"
+              android:value="false"
+              />
             <!-- Invitation links of any server. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>

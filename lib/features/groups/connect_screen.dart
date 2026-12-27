@@ -6,9 +6,11 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
+import 'package:songsetcentral/core/logging/app_logger.dart';
 import 'package:songsetcentral/core/permissions/permission_service.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/sync/server_api.dart';
+import 'package:songsetcentral/core/sync/session_store.dart';
 import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
@@ -52,9 +54,28 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
   bool _busy = false;
   String? _error;
 
+  /// The server took the sign-in; what fails now fails on this device.
+  bool _accepted = false;
+
   @override
   void initState() {
     super.initState();
+    _start();
+  }
+
+  @override
+  void didUpdateWidget(ConnectScreen old) {
+    super.didUpdateWidget(old);
+    // Another invitation was opened while this page was still there.
+    if (widget.link != old.link && widget.link != null && !_busy) {
+      _info = null;
+      _invite = null;
+      _error = null;
+      _start();
+    }
+  }
+
+  void _start() {
     final link = widget.link;
     final server = widget.server ?? webServerUrl;
     if (link != null) {
@@ -86,14 +107,26 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
       ref.read(apiFactoryProvider)(_url!, session);
 
   Future<void> _guard(Future<void> Function() action) async {
+    // The keyboard's own button works while the page is busy.
+    if (_busy) return;
     setState(() {
       _busy = true;
+      _accepted = false;
       _error = null;
     });
     try {
       await action();
     } on ServerException catch (e) {
       if (mounted) _error = _explain(e);
+    } catch (e, st) {
+      // Never silently: the page would just stand there.
+      final code = errorCode(e);
+      talker.error('Connecting failed ($code)', null, st);
+      if (mounted) {
+        _error = _accepted
+            ? context.l10n.accountNotKept(code)
+            : context.l10n.accountFailed(code);
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -139,8 +172,13 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
           final known =
               await ref.read(serverRepositoryProvider).serverByUrl(url);
           if (known != null && (invite?.valid ?? false)) {
-            final session =
-                await ref.read(sessionStoreProvider).read(known.id);
+            ServerSession? session;
+            try {
+              session = await ref.read(sessionStoreProvider).read(known.id);
+            } catch (e) {
+              // Not readable is like not signed in.
+              talker.warning('Session not readable (${errorCode(e)})');
+            }
             if (session != null) await _finish(session);
           }
         } finally {
@@ -167,6 +205,9 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
       });
 
   Future<void> _finish(ServerSession session) async {
+    // Read first: the sign-in is kept even if the page is left meanwhile.
+    final servers = ref.read(serverRepositoryProvider);
+    final sync = ref.read(syncControllerProvider.notifier);
     if (_token != null && (_invite?.valid ?? false)) {
       final api = await _api(session);
       try {
@@ -175,10 +216,15 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
         api.close();
       }
     }
-    final id = await ref
-        .read(serverRepositoryProvider)
-        .signedIn(_url!, session, name: _invite?.organization);
-    await ref.read(syncControllerProvider.notifier).sync(id);
+    _accepted = true;
+    final id =
+        await servers.signedIn(_url!, session, name: _invite?.organization);
+    try {
+      await sync.sync(id);
+    } catch (e, st) {
+      // Signed in all the same; the group page tells how the sync went.
+      talker.handle(e, st, 'First sync failed');
+    }
     if (mounted) context.go('/collaborate');
   }
 

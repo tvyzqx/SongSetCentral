@@ -5696,4 +5696,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String keepVersion(String name) {
     return 'Kopie behalten: $name';
   }
+
+  @override
+  String accountNotKept(String code) {
+    return 'Die Zentrale hat dich angemeldet, aber dieses Gerät konnte die Anmeldung nicht speichern. Bitte gib diese Kennung weiter: $code';
+  }
+
+  @override
+  String accountFailed(String code) {
+    return 'Das hat nicht geklappt. Bitte gib diese Kennung weiter: $code';
+  }
 }

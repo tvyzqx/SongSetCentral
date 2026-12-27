@@ -1918,5 +1918,9 @@
   "keepAsk": "Decide then",
   "keepOriginal": "Keep a copy: original",
   "keepVersion": "Keep a copy: {name}",
-  "@keepVersion": {"placeholders": {"name": {"type": "String"}}}
+  "@keepVersion": {"placeholders": {"name": {"type": "String"}}},
+  "accountNotKept": "The server signed you in, but this device could not keep the sign-in. Please pass on this code: {code}",
+  "@accountNotKept": {"placeholders": {"code": {"type": "String"}}},
+  "accountFailed": "That did not work. Please pass on this code: {code}",
+  "@accountFailed": {"placeholders": {"code": {"type": "String"}}}
 }

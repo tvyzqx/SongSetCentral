@@ -1759,5 +1759,7 @@
   "keepTitle": "Beim Verlassen der Gruppe",
   "keepAsk": "Dann entscheiden",
   "keepOriginal": "Kopie behalten: Original",
-  "keepVersion": "Kopie behalten: {name}"
+  "keepVersion": "Kopie behalten: {name}",
+  "accountNotKept": "Die Zentrale hat dich angemeldet, aber dieses Gerät konnte die Anmeldung nicht speichern. Bitte gib diese Kennung weiter: {code}",
+  "accountFailed": "Das hat nicht geklappt. Bitte gib diese Kennung weiter: {code}"
 }

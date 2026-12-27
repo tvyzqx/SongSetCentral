@@ -9697,6 +9697,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep a copy: {name}'**
   String keepVersion(String name);
+
+  /// No description provided for @accountNotKept.
+  ///
+  /// In en, this message translates to:
+  /// **'The server signed you in, but this device could not keep the sign-in. Please pass on this code: {code}'**
+  String accountNotKept(String code);
+
+  /// No description provided for @accountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work. Please pass on this code: {code}'**
+  String accountFailed(String code);
 }
 
 class _AppLocalizationsDelegate

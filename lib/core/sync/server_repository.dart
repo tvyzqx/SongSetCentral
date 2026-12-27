@@ -57,7 +57,7 @@ class ServerRepository {
       if (known.userId != null && known.userId != session.userId) {
         await _forgetData(known.id);
       }
-      await _sessions.write(known.id, session);
+      await _keepSession(known.id, session);
       await (_db.update(_db.servers)..where((t) => t.id.equals(known.id)))
           .write(ServersCompanion(
         userId: Value(session.userId),
@@ -68,7 +68,7 @@ class ServerRepository {
       return known.id;
     }
     final id = newId();
-    await _sessions.write(id, session);
+    await _keepSession(id, session);
     await _db.into(_db.servers).insert(ServersCompanion.insert(
           id: id,
           url: url,
@@ -80,6 +80,14 @@ class ServerRepository {
           addedAt: DateTime.now(),
         ));
     return id;
+  }
+
+  /// Without the session every later sync would just say "signed out".
+  Future<void> _keepSession(String id, ServerSession session) async {
+    await _sessions.write(id, session);
+    if (await _sessions.read(id) == null) {
+      throw const SessionStoreFailure('lost');
+    }
   }
 
   Future<void> rename(String id, String name) =>

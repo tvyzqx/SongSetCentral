@@ -5663,4 +5663,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String keepVersion(String name) {
     return 'Keep a copy: $name';
   }
+
+  @override
+  String accountNotKept(String code) {
+    return 'The server signed you in, but this device could not keep the sign-in. Please pass on this code: $code';
+  }
+
+  @override
+  String accountFailed(String code) {
+    return 'That did not work. Please pass on this code: $code';
+  }
 }

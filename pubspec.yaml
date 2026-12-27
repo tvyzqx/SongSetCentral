@@ -122,6 +122,12 @@ dependencies:
   json_annotation: ^4.12.0
   pdfrx: ^2.4.7
 
+dependency_overrides:
+  # Finds and replaces keychain entries more reliably. It comes with
+  # flutter_secure_storage 11, which needs newer major versions of three other
+  # packages because of Windows; drop this line together with that upgrade.
+  flutter_secure_storage_darwin: 0.4.3
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

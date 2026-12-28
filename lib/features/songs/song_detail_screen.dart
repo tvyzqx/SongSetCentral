@@ -29,6 +29,7 @@ import 'package:songsetcentral/features/songs/data/song_midi_export.dart';
 import 'package:songsetcentral/features/songs/data/song_score_export.dart';
 import 'package:songsetcentral/features/songs/data/song_version_view.dart';
 import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
+import 'package:songsetcentral/features/songs/data/edition_providers.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/song_actions.dart';
@@ -918,6 +919,9 @@ class _OverflowMenu extends ConsumerWidget {
     final editable = song == null || ref.watch(songEditableProvider(song));
     final targets = ref.watch(songTargetsProvider);
     final shared = song?.serverId != null;
+    final copyable = song != null &&
+        ref.watch(editionOfProvider(songId)) == null &&
+        ref.watch(songCopyableProvider(song));
     final practicing =
         ref.watch(practiceSongIdsProvider).value?.contains(songId) ?? false;
     return PopupMenuButton<String>(
@@ -1027,7 +1031,7 @@ class _OverflowMenu extends ConsumerWidget {
         if (value == 'copy_personal') {
           final messenger = ScaffoldMessenger.of(context);
           final id =
-              await ref.read(serverRepositoryProvider).copyToPersonal(songId);
+              await ref.read(serverRepositoryProvider).takeCopy(songId);
           messenger
               .showSnackBar(SnackBar(content: Text(l10n.versionCopied)));
           if (context.mounted) context.push('/songs/$id');
@@ -1090,7 +1094,9 @@ class _OverflowMenu extends ConsumerWidget {
         ),
         if (entry == null && (shared ? editable : targets.isNotEmpty))
           menuItem('share', LucideIcons.users, shared ? l10n.shareChange : l10n.shareWithGroup),
-        if (entry == null && shared)
+        if (entry == null &&
+            shared &&
+            copyable)
           menuItem('copy_personal', LucideIcons.copy, l10n.copyToPersonal),
         const PopupMenuDivider(),
         menuItem('export_cho', LucideIcons.fileText, l10n.songExportChordPro),

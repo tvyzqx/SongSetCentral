@@ -9731,13 +9731,13 @@ abstract class AppLocalizations {
   /// No description provided for @groupLeaveCopies.
   ///
   /// In en, this message translates to:
-  /// **'Allow copies when leaving'**
+  /// **'Allow own copies'**
   String get groupLeaveCopies;
 
   /// No description provided for @groupLeaveCopiesHint.
   ///
   /// In en, this message translates to:
-  /// **'With No, nobody who leaves takes the group\'s songs along. Everyone keeps their own.'**
+  /// **'With Yes, members may copy the group\'s songs to their own library and keep them when they leave. Leaders always may. Everyone keeps their own songs.'**
   String get groupLeaveCopiesHint;
 
   /// No description provided for @groupShareNotice.
@@ -9755,13 +9755,13 @@ abstract class AppLocalizations {
   /// No description provided for @copiesYes.
   ///
   /// In en, this message translates to:
-  /// **'People who leave may keep copies'**
+  /// **'Members may copy songs for themselves'**
   String get copiesYes;
 
   /// No description provided for @copiesNo.
   ///
   /// In en, this message translates to:
-  /// **'People who leave keep no copies'**
+  /// **'Only leaders may copy songs for themselves'**
   String get copiesNo;
 
   /// No description provided for @shareNotice.
@@ -9881,7 +9881,7 @@ abstract class AppLocalizations {
   /// No description provided for @editionGiveHint.
   ///
   /// In en, this message translates to:
-  /// **'The group gets an edition of its own, yours stays in your private library. Both are one entry in the list and are maintained together.'**
+  /// **'Your song stays with you, the group gets an edition of its own. Both are one entry in the list and are maintained together. Your part, marks and own versions do not go along.'**
   String get editionGiveHint;
 
   /// No description provided for @libraryHint.
@@ -10039,6 +10039,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Private library'**
   String get privateLibraryTitle;
+
+  /// No description provided for @groupCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'Own copies'**
+  String get groupCopies;
+
+  /// No description provided for @copiedToMine.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing copied} one{1 song copied} other{{count} songs copied}}'**
+  String copiedToMine(int count);
+
+  /// No description provided for @copiedLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 song left out: yours already, or the group allows no copies} other{{count} songs left out: yours already, or the group allows no copies}}'**
+  String copiedLeft(int count);
 }
 
 class _AppLocalizationsDelegate

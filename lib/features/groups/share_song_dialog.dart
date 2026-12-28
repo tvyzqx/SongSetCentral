@@ -139,11 +139,7 @@ Future<void> shareSongDialog(
                     Text(l10n.shareNone,
                         style: muted?.copyWith(color: context.palette.warning))
                   else if (!onServer)
-                    Text(
-                        song.inLibrary
-                            ? l10n.editionGiveHint
-                            : l10n.shareHint,
-                        style: muted),
+                    Text(l10n.editionGiveHint, style: muted),
                   if (!hadAll)
                     ShareNotice([
                       for (final g in all
@@ -203,7 +199,7 @@ Future<void> shareSongDialog(
         context, [for (final g in twice) '${song.title} (${g.name})']);
     if (answer == null) return;
     if (answer == SameSongs.take) {
-      if (song.inLibrary) {
+      if (!onServer) {
         // The group's one and the own one are the same song from now on.
         for (final g in twice) {
           final same = await sameSongsInGroup(
@@ -239,7 +235,7 @@ Future<void> shareSongDialog(
       allGroups: all,
     );
   } else {
-    await repo.shareSong(
+    await repo.giveSong(
       song.id,
       organization: organization,
       groups: [
@@ -325,7 +321,7 @@ Future<bool> shareSongsDialog(
     skip = answer == SameSongs.take;
     if (skip) {
       for (final s in songs) {
-        if (!s.inLibrary) continue;
+        if (s.serverId != null) continue;
         for (final m in twice.values) {
           if (m[s.id] case final same?) await repo.joinEdition(s.id, same.id);
         }
@@ -356,7 +352,7 @@ Future<bool> shareSongsDialog(
         if (o.id == organization.id && wanted(song, g.id)) g,
     ];
     if (song.serverId == null) {
-      await repo.shareSong(song.id, organization: organization, groups: to, allGroups: false);
+      await repo.giveSong(song.id, organization: organization, groups: to, allGroups: false);
       continue;
     }
     final now = await repo.sharesOf(song);

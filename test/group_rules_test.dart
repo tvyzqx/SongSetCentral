@@ -45,6 +45,20 @@ void main() {
     }
   });
 
+  test('leaders may always copy, members as the group says', () {
+    for (final (role, copies, may) in [
+      ('admin', 'no', true),
+      ('planner', 'no', false),
+      ('member', 'no', false),
+      ('member', 'yes', true),
+      ('member', '', false),
+    ]) {
+      final group =
+          _group('choir', copies: copies).copyWith(myRole: Value(role));
+      expect(mayCopyFrom(group, null), may, reason: '$role $copies');
+    }
+  });
+
   late AppDatabase db;
   late SharedPreferences prefs;
   late WidgetRef ref;
@@ -153,6 +167,8 @@ void main() {
           serverId: const Value('s'),
           remoteId: Value('x$g'),
           workspaceId: Value(g)));
+      await (db.update(db.workspaces)..where((w) => w.id.equals(g)))
+          .write(const WorkspacesCompanion(myRole: Value('member')));
       group = await (db.select(db.workspaces)..where((w) => w.id.equals(g)))
           .getSingle();
       await t.tap(find.text('go'));
@@ -181,7 +197,7 @@ void main() {
           .getSingle();
       await t.tap(find.text('go'));
       await settle(t);
-      expect(find.text('Allow copies when leaving'),
+      expect(find.text('Allow own copies'),
           knows ? findsOneWidget : findsNothing);
       expect(find.text('Usual (No)'), knows ? findsOneWidget : findsNothing);
       expect(find.text('Usual (Yes)'), knows ? findsOneWidget : findsNothing);

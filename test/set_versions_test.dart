@@ -354,8 +354,12 @@ void main() {
       final items = await sets.items(set);
       final v = (await songs.getVersion(items.first.versionId!))!;
       expect((v.workspaceId, v.capo, v.inSet), ('chor', 2, true));
-      expect((await songs.getSong(song))!.serverId, 'srv');
-      expect(items.first.songRemoteId, (await songs.getSong(song))!.remoteId);
+      // The own song stays; the group plays an edition of its own.
+      expect((await songs.getSong(song))!.serverId, isNull);
+      expect(items.first.songId, isNot(song));
+      final given = (await songs.getSong(items.first.songId!))!;
+      expect((given.serverId, given.title), ('srv', 'Lied'));
+      expect(items.first.songRemoteId, given.remoteId);
       // The other one stays in the list, without a version nobody could see.
       expect((items.last.songRemoteId, items.last.versionId), ('f', null));
       expect(find.textContaining('now belongs to Chor'), findsOneWidget);
@@ -418,9 +422,18 @@ void main() {
       await share('Take the one there');
       expect((await mine()).serverId, isNull);
       expect(find.textContaining('Nothing given'), findsOneWidget);
+      // From now on both are one entry.
+      expect((await mine()).editionsJson, contains('"t"'));
       await close(tester);
+      await tester.runAsync(() => (db.update(db.songs)
+            ..where((s) => s.id.equals(song)))
+          .write(const SongsCompanion(
+              editionsJson: Value(null), editionBaseJson: Value(null))));
       await share('Give anyway');
-      expect((await mine()).serverId, 'srv');
+      expect((await mine()).serverId, isNull);
+      expect((await mine()).editionsJson, isNot(contains('"t"')));
+      final all = await tester.runAsync(() => db.select(db.songs).get());
+      expect(all!.where((s) => s.organizationId == 'org'), hasLength(greaterThan(1)));
       await close(tester);
     });
 

@@ -5686,11 +5686,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ruleNo => 'No';
 
   @override
-  String get groupLeaveCopies => 'Allow copies when leaving';
+  String get groupLeaveCopies => 'Allow own copies';
 
   @override
   String get groupLeaveCopiesHint =>
-      'With No, nobody who leaves takes the group\'s songs along. Everyone keeps their own.';
+      'With Yes, members may copy the group\'s songs to their own library and keep them when they leave. Leaders always may. Everyone keeps their own songs.';
 
   @override
   String get groupShareNotice => 'Notice “May you share this?”';
@@ -5700,10 +5700,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Shown where somebody gives the group a song.';
 
   @override
-  String get copiesYes => 'People who leave may keep copies';
+  String get copiesYes => 'Members may copy songs for themselves';
 
   @override
-  String get copiesNo => 'People who leave keep no copies';
+  String get copiesNo => 'Only leaders may copy songs for themselves';
 
   @override
   String get shareNotice =>
@@ -5785,7 +5785,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editionGiveHint =>
-      'The group gets an edition of its own, yours stays in your private library. Both are one entry in the list and are maintained together.';
+      'Your song stays with you, the group gets an edition of its own. Both are one entry in the list and are maintained together. Your part, marks and own versions do not go along.';
 
   @override
   String get libraryHint => 'Your own songs on all your devices';
@@ -5890,4 +5890,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privateLibraryTitle => 'Private library';
+
+  @override
+  String get groupCopies => 'Own copies';
+
+  @override
+  String copiedToMine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs copied',
+      one: '1 song copied',
+      zero: 'Nothing copied',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String copiedLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count songs left out: yours already, or the group allows no copies',
+      one: '1 song left out: yours already, or the group allows no copies',
+    );
+    return '$_temp0';
+  }
 }

@@ -176,7 +176,7 @@ Future<void> giveSetDialog(
     if (answer == SameSongs.take) {
       instead = {for (final e in same.entries) e.key: e.value.id};
       for (final s in [...give, ...left]) {
-        if (s.inLibrary && instead.containsKey(s.id)) {
+        if (s.isPersonal && instead.containsKey(s.id)) {
           await server.joinEdition(s.id, instead[s.id]!);
         }
       }
@@ -186,10 +186,10 @@ Future<void> giveSetDialog(
   for (final song in give) {
     if (instead.containsKey(song.id)) continue;
     if (song.isPersonal) {
-      final id = await server.shareSong(song.id,
+      final id = await server.giveSong(song.id,
           organization: organization!, groups: [group], allGroups: false);
-      // From the private library the group got an edition of its own.
-      if (id != song.id) instead = {...instead, song.id: id};
+      // The group's set plays the group's edition.
+      instead = {...instead, song.id: id};
       continue;
     }
     final now = await server.sharesOf(song);

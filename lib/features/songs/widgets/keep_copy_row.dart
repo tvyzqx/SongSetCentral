@@ -7,6 +7,7 @@ import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/data/group_rules.dart';
 import 'package:songsetcentral/features/songs/data/keep_copies.dart';
 import 'package:songsetcentral/features/songs/data/song_version_view.dart';
+import 'package:songsetcentral/features/songs/data/edition_providers.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -23,14 +24,18 @@ class KeepCopyRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final song = ref.watch(originalSongProvider(songId)).value;
-    if (song?.serverId == null) return const SizedBox.shrink();
+    // Who has an own edition keeps that one.
+    if (song?.serverId == null ||
+        ref.watch(editionOfProvider(songId)) != null) {
+      return const SizedBox.shrink();
+    }
     final key = (song!.serverId!, song.remoteId ?? '');
     final groups = [
       for (final g in ref.watch(groupsProvider).value ?? const <Workspace>[])
         if (g.serverId == song.serverId && g.myRole != null) g,
     ];
     if (!groups.any((g) =>
-        copiesAllowed(g) &&
+        mayCopyFrom(g, ref.watch(organizationProvider(g.organizationId))) &&
         (ref.watch(songsOfGroupProvider(g.id)).value?.contains(key) ??
             false))) {
       return const SizedBox.shrink();

@@ -11,6 +11,7 @@ import 'package:songsetcentral/features/groups/data/group_rules.dart';
 import 'package:songsetcentral/features/groups/data/leave_group.dart';
 import 'package:songsetcentral/features/groups/sync_texts.dart';
 import 'package:songsetcentral/features/songs/data/keep_copies.dart';
+import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// Leaves [group], after asking which of its songs stay as copies. What was
@@ -24,7 +25,8 @@ Future<void> leaveGroup(BuildContext context, WidgetRef ref, Workspace group,
   final router = GoRouter.of(context);
   final leaver = ref.read(groupLeaverProvider);
   final plan = await leaver.plan(group);
-  final may = copiesAllowed(group);
+  final may = mayCopyFrom(
+      group, ref.read(organizationProvider(group.organizationId)));
   final marked = may ? ref.read(keepCopiesProvider) : const <String, String>{};
   if (!context.mounted) return;
   final chosen = {if (may) for (final s in plan.going) s.id};

@@ -283,7 +283,7 @@ class _Manage extends ConsumerWidget {
         ),
         StudioRow(
           icon: LucideIcons.copy,
-          title: l10n.groupLeave,
+          title: l10n.groupCopies,
           subtitle: copiesAllowed(group) ? l10n.copiesYes : l10n.copiesNo,
         ),
         if (leads) ...[

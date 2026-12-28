@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:songsetcentral/core/sync/private_library.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/data/group_rules.dart';
 import 'package:songsetcentral/features/songs/data/version_rights.dart';
 
 /// All groups on this device, by name.
@@ -87,6 +88,16 @@ final songEditableProvider = Provider.family<bool, Song>((ref, song) {
   if (role == 'admin' || role == 'librarian') return true;
   final db = ref.watch(ownSongProvider(song.id)).value ?? false;
   return db;
+});
+
+/// Whether the person may copy [song] of a group for themselves: who may change
+/// it, and otherwise what one of their groups that has it allows.
+final songCopyableProvider = Provider.family<bool, Song>((ref, song) {
+  if (song.isPersonal) return false;
+  if (ref.watch(songEditableProvider(song))) return true;
+  final organization = ref.watch(organizationProvider(song.organizationId));
+  return (ref.watch(songGroupsProvider(song)).value ?? const [])
+      .any((g) => g.myRole != null && mayCopyFrom(g, organization));
 });
 
 /// Whether the signed-in person created the song and leads a group: leaders

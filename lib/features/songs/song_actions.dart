@@ -12,6 +12,7 @@ import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/setlists/setlists_screen.dart';
 import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
+import 'package:songsetcentral/features/songs/data/edition_providers.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/song_versions_tab.dart';
@@ -276,7 +277,9 @@ Future<void> showSongMenu(
                   () => shareSongDialog(context, ref, original),
                 ),
               // Who may not edit it has no other place for this.
-              if (original.serverId != null && !editable)
+              if (!editable &&
+                  watch.watch(editionOfProvider(song.id)) == null &&
+                  watch.watch(songCopyableProvider(original)))
                 entry(LucideIcons.copy, l10n.keepTitle,
                     () => keepCopyDialog(context, ref, original)),
               if (editable)

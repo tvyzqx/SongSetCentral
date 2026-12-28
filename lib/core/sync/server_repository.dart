@@ -231,23 +231,18 @@ class ServerRepository {
 
   // ---- Sharing ----
 
-  /// Gives a personal song to [organization] for [groups], or for all groups.
-  /// One in the private library stays there: the groups get an edition of their
-  /// own, and both are kept together (editions_sync.dart). Returns the id of
-  /// the song the groups have.
+  /// Moves a personal song itself to [organization] for [groups], or for all
+  /// groups. People give songs with [giveSong], which leaves them their own.
   /// The song with its files is sent by the next sync; until then it stays
   /// usable as it is.
-  Future<String> shareSong(
+  Future<void> shareSong(
     String songId, {
     required Organization organization,
     required List<Workspace> groups,
     required bool allGroups,
   }) async {
     final song = await _songs.getSong(songId);
-    if (song != null && song.inLibrary) {
-      return _giveEdition(song, organization, groups, allGroups);
-    }
-    if (song == null || song.serverId != null) return songId;
+    if (song == null || song.serverId != null) return;
     // Notes that were only written in the app become a file the others get.
     final score = await _songs.loadSongScore(songId);
     if (score != null && await _songs.originalScore(songId) == null) {
@@ -281,12 +276,20 @@ class ServerRepository {
       await _setShares(serverId, remoteId, organization,
           groups: groups, allGroups: allGroups);
     });
-    return songId;
   }
 
-  Future<String> _giveEdition(Song own, Organization organization,
-          List<Workspace> groups, bool allGroups) =>
+  /// Gives a personal song to [organization] for [groups], or for all groups.
+  /// It stays the person's: the groups get an edition of their own, and both
+  /// are kept together (editions_sync.dart). Returns the id of that edition.
+  Future<String> giveSong(
+    String songId, {
+    required Organization organization,
+    required List<Workspace> groups,
+    required bool allGroups,
+  }) =>
       _db.transaction(() async {
+        final own = (await _songs.getSong(songId))!;
+        if (!own.isPersonal) throw StateError('only a personal song is given');
         for (final (o, _, song) in await editionsHere(_db)) {
           if (o.id != own.id || song.organizationId != organization.id) continue;
           // The organization has it: more groups see it now.
@@ -314,6 +317,18 @@ class ServerRepository {
         await (_db.update(_db.songs)..where((t) => t.id.equals(id)))
             .write(const SongsCompanion(originInstance: Value(null)));
         await joinEdition(own.id, id);
+        return id;
+      });
+
+  /// Makes the person an own copy of [songId] of a group, bundled with it and
+  /// kept together where they may change both. Returns the id of the copy; the
+  /// one there is when they have it already.
+  Future<String> takeCopy(String songId) => _db.transaction(() async {
+        for (final (own, _, song) in await editionsHere(_db)) {
+          if (song.id == songId) return own.id;
+        }
+        final id = await copyToPersonal(songId);
+        await joinEdition(id, songId);
         return id;
       });
 
@@ -447,6 +462,8 @@ class ServerRepository {
             ..where((t) => t.songId.equals(songId) & t.deleted.equals(false)))
           .get()) {
         if (kinds != null && !kinds.contains(a.kind)) continue;
+        // Recordings given to a group are the group's.
+        if (a.workspaceId != null && !song.inLibrary) continue;
         final bytes = a.fileKey == null ? null : await _files.read(a.fileKey!);
         if (a.fileKey != null && bytes == null) continue;
         final key = bytes == null

@@ -118,6 +118,24 @@ class SetlistRepository {
     final to = await _songs.getSong(other);
     if (song == null || to == null) return;
     final old = await _setVersion(item.versionId);
+    if (old != null &&
+        song.bodyChordPro == to.bodyChordPro &&
+        song.songKey == to.songKey) {
+      // The same content: what was changed for the set goes along whole.
+      await updateItem(
+        item.id,
+        SetlistItemsCompanion(
+          songId: Value(to.id),
+          songRemoteId: Value(to.remoteId),
+          versionId: const Value(null),
+          keyOverride: const Value(null),
+        ),
+      );
+      if (await ownVersion(item.id, from: old, fresh: true) != null) {
+        await _dropUnused(old.id);
+        return;
+      }
+    }
     final key = viewSong(song, old).song.songKey ?? '';
     await updateItem(
       item.id,

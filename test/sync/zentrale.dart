@@ -210,7 +210,9 @@ class Device {
   Future<Workspace> group(String name) async =>
       (await (db.select(db.workspaces)..where((t) => t.name.equals(name)))
           .getSingle());
-  Future<Organization> org() => db.select(db.organizations).getSingle();
+  Future<Organization> org() => (db.select(db.organizations)
+        ..where((t) => t.personal.equals(false)))
+      .getSingle();
 
   Future<void> close() => db.close();
 }

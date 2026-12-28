@@ -154,7 +154,7 @@ void main() {
     }
 
     Future<void> give() async {
-      await anna.repo.shareSong(
+      await anna.repo.giveSong(
         (await own(anna)).id,
         organization: await verein(anna),
         groups: [await anna.group('A')],
@@ -188,7 +188,7 @@ void main() {
         );
       }
       // Giving it to another group is no third edition.
-      await anna.repo.shareSong(
+      await anna.repo.giveSong(
         (await own(anna)).id,
         organization: await verein(anna),
         groups: [await anna.group('B')],
@@ -269,6 +269,67 @@ void main() {
       await all();
       expect(await editionsHere(tablet.db), isEmpty);
       expect(await tablet.allSongs(), hasLength(2));
+    });
+
+    test('without a private library the own song stays, too', () async {
+      final (carla, carlaId) =
+          await v.join('Carla', groups: [v.a], role: 'admin');
+      final mine = await carla.songs
+          .createSong(title: 'Carlas Lied', bodyChordPro: '[C]Eins');
+      final set = await carla.sets.createSetlist(name: 'Abend');
+      await carla.sets.addSong(set, mine);
+      final version = (await carla.sets.items(set)).single.versionId!;
+      await carla.songs.updateVersion(
+          version,
+          const SongVersionsCompanion(
+              bodyChordPro: Value('[D]Nur heute'), capo: Value(3)));
+      final a = await carla.group('A');
+      final given = await carla.repo.giveSong(mine,
+          organization: await verein(carla), groups: [a], allGroups: false);
+      expect((await carla.songs.getSong(mine))!.serverId, isNull);
+      // The group's set plays the group's edition, as it was changed for it.
+      await carla.sets
+          .giveToGroup(set, a.id, move: true, instead: {mine: given});
+      expect((await carla.sync(carlaId)).ok, isTrue);
+      await bert.sync(bertId);
+      final there = (await bert.db.select(bert.db.setlists).get()).single;
+      final item = (await bert.sets.items(there.id)).single;
+      final played = (await bert.songs.getVersion(item.versionId!))!;
+      expect([played.bodyChordPro, played.capo], ['[D]Nur heute', 3]);
+      // Kept together all the same.
+      await write(carla, (await carla.songs.getSong(mine))!, '[C]Zwei');
+      await carla.sync(carlaId);
+      await bert.sync(bertId);
+      expect((await bert.songs.getSong(item.songId!))!.bodyChordPro, '[C]Zwei');
+      // The group deletes it: the own one is still there.
+      await bert.songs.deleteSong(item.songId!);
+      await bert.sync(bertId);
+      await carla.sync(carlaId);
+      expect([
+        for (final s in await carla.allSongs())
+          if (!s.deleted) s.id,
+      ], [mine]);
+    });
+
+    test('an own copy of a song of the group is bundled, and only one',
+        () async {
+      final song = await v.song('Vom Verein', text: '[C]Eins');
+      await bert.sync(bertId);
+      final there = (await bert.allSongs()).single;
+      final copy = await bert.repo.takeCopy(there.id);
+      expect(await bert.repo.takeCopy(there.id), copy);
+      expect(await bert.allSongs(), hasLength(2));
+      final (own, e, s) = (await editionsHere(bert.db)).single;
+      expect([own.id, s.id, e.together], [copy, there.id, true]);
+      expect((await bert.sync(bertId)).sent, 0);
+      await write(anna, (await anna.songs.getSong(song))!, '[C]Zwei');
+      await anna.sync(id);
+      await bert.sync(bertId);
+      expect((await bert.songs.getSong(copy))!.bodyChordPro, '[C]Eins');
+      expect(await news(bert), {'chordpro'});
+      final plan = await GroupLeaver(bert.db, bert.files, bert.songs)
+          .plan(await bert.group('A'));
+      expect(plan.going, isEmpty);
     });
 
     test(

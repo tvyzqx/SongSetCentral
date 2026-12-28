@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import 'package:songsetcentral/core/files/file_store.dart';
 import 'package:songsetcentral/core/utils/ids.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/data/group_rules.dart';
 import 'package:songsetcentral/features/songs/data/editions.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 
@@ -319,6 +320,28 @@ class ServerRepository {
         await joinEdition(own.id, id);
         return id;
       });
+
+  /// Whether the person may copy [songId] of a group for themselves and has no
+  /// own edition of it yet; the pages ask `songCopyableProvider`.
+  Future<bool> mayTakeCopy(String songId) async {
+    final song = await _songs.getSong(songId);
+    if (song == null || song.isPersonal || song.deleted) return false;
+    if ((await editionsHere(_db)).any((e) => e.$3.id == songId)) return false;
+    if (await maySong(_db, song)) return true;
+    final organization = await (_db.select(_db.organizations)
+          ..where((t) => t.id.equals(song.organizationId ?? '')))
+        .getSingleOrNull();
+    final shares = await sharesOf(song);
+    return [
+      for (final g in await (_db.select(_db.workspaces)
+            ..where((t) =>
+                t.organizationId.equals(song.organizationId ?? '') &
+                t.deleted.equals(false) &
+                t.myRole.isNotNull()))
+          .get())
+        if (shares.any((s) => s.allGroups || s.workspaceId == g.id)) g,
+    ].any((g) => mayCopyFrom(g, organization));
+  }
 
   /// Makes the person an own copy of [songId] of a group, bundled with it and
   /// kept together where they may change both. Returns the id of the copy; the

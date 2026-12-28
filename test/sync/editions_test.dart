@@ -316,7 +316,19 @@ void main() {
       final song = await v.song('Vom Verein', text: '[C]Eins');
       await bert.sync(bertId);
       final there = (await bert.allSongs()).single;
+      // Bert is a librarian; Carla, a plain member, as the group says.
+      final (carla, carlaId) = await v.join('Carla', groups: [v.a]);
+      final hers = (await carla.allSongs()).single.id;
+      expect(await bert.repo.mayTakeCopy(there.id), isTrue);
+      expect(await carla.repo.mayTakeCopy(hers), isTrue);
+      final api = await anna.api(id);
+      await api.update('bands', v.a, {'leave_copies': 'no'});
+      await carla.sync(carlaId);
+      expect(await carla.repo.mayTakeCopy(hers), isFalse);
+      expect(await bert.repo.mayTakeCopy(there.id), isTrue);
       final copy = await bert.repo.takeCopy(there.id);
+      expect(await bert.repo.mayTakeCopy(there.id), isFalse);
+      expect(await bert.repo.mayTakeCopy(copy), isFalse);
       expect(await bert.repo.takeCopy(there.id), copy);
       expect(await bert.allSongs(), hasLength(2));
       final (own, e, s) = (await editionsHere(bert.db)).single;

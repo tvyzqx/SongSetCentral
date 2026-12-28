@@ -11,7 +11,6 @@ import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/share_song_dialog.dart';
 import 'package:songsetcentral/features/practice/data/practice_list.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
-import 'package:songsetcentral/features/songs/data/edition_providers.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/song_actions.dart';
@@ -158,35 +157,17 @@ class SelectionBar extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     final repo = ref.read(serverRepositoryProvider);
     final selection = ref.read(songSelectionProvider.notifier);
-    final songs = await _songs(ref, ids);
-    // The groups of each song come from the database.
-    final open = [
-      for (final s in songs)
-        ref.listenManual(songCopyableProvider(s), (_, _) {}),
-    ];
-    final asked = [
-      for (final s in songs)
-        if (!s.isPersonal) ref.listenManual(songGroupsProvider(s), (_, _) {}),
-    ];
     var copied = 0;
-    try {
-      for (final s in songs) {
-        if (s.isPersonal || ref.read(editionOfProvider(s.id)) != null) continue;
-        await ref.read(songGroupsProvider(s).future);
-        if (!ref.read(songCopyableProvider(s))) continue;
-        await repo.takeCopy(s.id);
-        copied++;
-      }
-    } finally {
-      for (final l in [...open, ...asked]) {
-        l.close();
-      }
+    for (final id in ids) {
+      if (!await repo.mayTakeCopy(id)) continue;
+      await repo.takeCopy(id);
+      copied++;
     }
     selection.state = null;
     messenger.showSnackBar(SnackBar(
         content: Text([
       l10n.copiedToMine(copied),
-      if (copied < songs.length) l10n.copiedLeft(songs.length - copied),
+      if (copied < ids.length) l10n.copiedLeft(ids.length - copied),
     ].join('. '))));
   }
 

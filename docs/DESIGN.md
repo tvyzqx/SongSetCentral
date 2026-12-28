@@ -24,6 +24,7 @@ die gemeinsamen Bausteine in `lib/core/widgets/studio.dart`.
 - Was ein Knopf ist, ist ein Knopf: `ActionChip` meldet sich im Browser als Kontrollkästchen.
 - Stellen, die jemand ansehen soll, sind blau mit Wellenlinie (`notes.js`), die gewählte Note rot. Nie nur die Farbe.
 - Auf der Bühne blättert ein Tipp am linken oder rechten Rand, die Mitte blendet die Bedienung ein und aus. Ein Wisch zur Seite wechselt in einer Setliste den Song, zwei Finger ändern die Größe (`stage_touch.dart`, in den Noten `notes.js`). Größe, Tempo und Bedienung bleiben beim Songwechsel (`StageLook`).
+- „Mitsingen für Gäste“ (`guests_screen.dart`): QR-Code zuoberst, sobald etwas offen ist; der Hinweis zu Liedtexten steht über „Freigeben“, ohne eigenes Fenster. An der Setliste erinnert eine Zeile daran, dass sie offen ist. Die Seite der Gäste gehört der Zentrale (`/setlist`) und nutzt deren Farben.
 - Auf der Bühne steht nichts vor dem Song, das man wegtippen muss. Ansagen und Pausen stehen als Zeile darüber.
 - Läuft der Text, hat der Finger Vorrang; danach läuft er von dort weiter.
 - Tonart und Kapo haben eigene Zeichen (`MusicSignIcon`: ♯♭ und Kapodaster). Daneben steht nur der Wert, das Wort sagt die Vorlesefunktion. In Blättern, in denen man sie ändert, steht das Wort.

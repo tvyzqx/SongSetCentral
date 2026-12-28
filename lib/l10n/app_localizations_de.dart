@@ -6044,7 +6044,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guestsAskAdmin =>
-      'Admins der Organisation schalten es in der Gruppe unter „Personen und Rollen“ ein.';
+      'Admins der Organisation schalten es in der Gruppe unter Verwaltung → „Organisation“ ein.';
 
   @override
   String get guestsAskOperator =>
@@ -6056,4 +6056,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get guestsAllowHint =>
       'Leitung und Planer dürfen Setlisten für einige Stunden ohne Konto lesbar machen. Nur für den privaten Rahmen. Schaltest du aus, enden laufende Freigaben sofort.';
+
+  @override
+  String get organizationTitle => 'Organisation';
+
+  @override
+  String get organizationRename => 'Organisation umbenennen';
 }

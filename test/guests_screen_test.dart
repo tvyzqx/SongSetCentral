@@ -173,7 +173,7 @@ void main() {
       (tester) async {
     for (final (state, text) in [
       (_state('off'), 'Wer die Zentrale betreibt'),
-      (_state('organizations'), 'Personen und Rollen'),
+      (_state('organizations'), 'Verwaltung → „Organisation“'),
       (_state('off', known: false), '0.1.12'),
       (null, 'privaten Bibliothek'),
       (_state('offline'), ''),

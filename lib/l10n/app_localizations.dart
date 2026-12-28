@@ -10211,7 +10211,7 @@ abstract class AppLocalizations {
   /// No description provided for @guestsAskAdmin.
   ///
   /// In en, this message translates to:
-  /// **'Admins of the organization turn it on in the group under “People and roles”.'**
+  /// **'Admins of the organization turn it on in the group under Manage → “Organization”.'**
   String get guestsAskAdmin;
 
   /// No description provided for @guestsAskOperator.
@@ -10231,6 +10231,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leaders and planners may make sets readable without an account for some hours. For private occasions only. If you turn it off, what is shown at the moment ends at once.'**
   String get guestsAllowHint;
+
+  /// No description provided for @organizationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Organization'**
+  String get organizationTitle;
+
+  /// No description provided for @organizationRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename organization'**
+  String get organizationRename;
 }
 
 class _AppLocalizationsDelegate

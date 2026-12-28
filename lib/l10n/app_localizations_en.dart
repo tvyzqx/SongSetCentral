@@ -6009,7 +6009,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guestsAskAdmin =>
-      'Admins of the organization turn it on in the group under “People and roles”.';
+      'Admins of the organization turn it on in the group under Manage → “Organization”.';
 
   @override
   String get guestsAskOperator =>
@@ -6021,4 +6021,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get guestsAllowHint =>
       'Leaders and planners may make sets readable without an account for some hours. For private occasions only. If you turn it off, what is shown at the moment ends at once.';
+
+  @override
+  String get organizationTitle => 'Organization';
+
+  @override
+  String get organizationRename => 'Rename organization';
 }

@@ -308,7 +308,7 @@ class _ServerSection extends ConsumerWidget {
                     onPressed: () =>
                         context.push('/collaborate/organization/${o.id}'),
                     icon: const Icon(LucideIcons.users, size: 18),
-                    label: Text(l10n.organizationPeople),
+                    label: Text(l10n.organizationTitle),
                   ),
                 ],
               ),

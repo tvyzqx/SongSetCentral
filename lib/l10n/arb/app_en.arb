@@ -2025,8 +2025,10 @@
   "guestsNotAllowed": "Singing along for guests is not allowed here",
   "guestsNoServer": "The set has to belong to a group or be in your private library on a server.",
   "guestsOldServer": "This server cannot do that yet. It needs version 0.1.12 or later, and you have to be allowed to plan the sets of the group.",
-  "guestsAskAdmin": "Admins of the organization turn it on in the group under “People and roles”.",
+  "guestsAskAdmin": "Admins of the organization turn it on in the group under Manage → “Organization”.",
   "guestsAskOperator": "Whoever runs the server turns it on on the operator’s page.",
   "guestsAllow": "Allow singing along for guests",
-  "guestsAllowHint": "Leaders and planners may make sets readable without an account for some hours. For private occasions only. If you turn it off, what is shown at the moment ends at once."
+  "guestsAllowHint": "Leaders and planners may make sets readable without an account for some hours. For private occasions only. If you turn it off, what is shown at the moment ends at once.",
+  "organizationTitle": "Organization",
+  "organizationRename": "Rename organization"
 }

@@ -312,8 +312,8 @@ class _Manage extends ConsumerWidget {
           ),
         if (organization.myRole == 'admin')
           StudioRow(
-            icon: LucideIcons.users,
-            title: l10n.organizationPeople,
+            icon: LucideIcons.building,
+            title: l10n.organizationTitle,
             subtitle: organization.name,
             chevron: true,
             onTap: () => context
@@ -403,6 +403,45 @@ Future<bool> confirmDialog(
     ) ??
     false;
 
+/// Asks for the new name of [org] and gives it to the server, for everyone.
+Future<void> _renameOrganization(
+    BuildContext context, WidgetRef ref, Organization org) async {
+  final l10n = context.l10n;
+  final controller = TextEditingController(text: org.name);
+  final name = await showDialog<String>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.organizationRename),
+      content: TextField(
+        controller: controller,
+        autofocus: true,
+        maxLength: 200,
+        decoration: InputDecoration(labelText: l10n.organizationName),
+        onSubmitted: (text) => Navigator.pop(context, text),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, controller.text),
+          child: Text(l10n.save),
+        ),
+      ],
+    ),
+  );
+  final next = name?.trim() ?? '';
+  if (next.isEmpty || next == org.name || !context.mounted) return;
+  await tryOnline(
+    context,
+    () => ref.read(syncControllerProvider.notifier).online(
+          org.serverId!,
+          (api) => api.update('organizations', org.remoteId!, {'name': next}),
+        ),
+  );
+}
+
 /// The people of an organization and their roles there. Only read when opened:
 /// it is a list for admins, not something needed offline.
 class OrganizationScreen extends ConsumerStatefulWidget {
@@ -476,7 +515,7 @@ class _OrganizationScreenState extends ConsumerState<OrganizationScreen> {
     final org = ref.watch(organizationProvider(widget.organizationId));
     final people = _people;
     return Scaffold(
-      appBar: AppBar(title: Text(org?.name ?? '')),
+      appBar: AppBar(title: Text(l10n.organizationTitle)),
       body: org == null
           ? const SizedBox.shrink()
           : _error != null
@@ -491,6 +530,26 @@ class _OrganizationScreenState extends ConsumerState<OrganizationScreen> {
                   : ListView(
                       padding: AppTokens.pagePadding,
                       children: [
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(LucideIcons.building),
+                          title: Text(
+                            org.name,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                          trailing: org.myRole == 'admin'
+                              ? IconButton(
+                                  tooltip: l10n.organizationRename,
+                                  icon: const Icon(LucideIcons.pencil,
+                                      size: 20),
+                                  onPressed: () =>
+                                      _renameOrganization(context, ref, org),
+                                )
+                              : null,
+                        ),
                         Text(
                           l10n.organizationRights,
                           style: Theme.of(context)
@@ -538,6 +597,7 @@ class _OrganizationScreenState extends ConsumerState<OrganizationScreen> {
                               await _load();
                             },
                           ),
+                        SectionTitle(l10n.organizationPeople),
                         for (final p in people)
                           ListTile(
                             contentPadding: EdgeInsets.zero,

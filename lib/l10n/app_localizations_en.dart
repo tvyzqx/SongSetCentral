@@ -5917,4 +5917,108 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get guestsTitle => 'Singing along for guests';
+
+  @override
+  String get guestsName => 'Guests';
+
+  @override
+  String get guestsOpen => 'Guests can sing along';
+
+  @override
+  String guestsUntil(String time) {
+    return 'Open until $time';
+  }
+
+  @override
+  String get guestsCode => 'QR code';
+
+  @override
+  String get guestsIntro =>
+      'Guests scan a QR code and read the lyrics in their browser, without the app and without an account. They always see the song on your stage.';
+
+  @override
+  String get guestsRights =>
+      'Most lyrics are protected. Only show what you may show, and only on private occasions. That it works does not mean that it is allowed.';
+
+  @override
+  String get guestsScan => 'Scan with the camera and sing along:';
+
+  @override
+  String get guestsHow =>
+      'Start the set on this device: it leads what the guests see. With a bad connection they turn to the next song themselves.';
+
+  @override
+  String get guestsTime => 'For how long?';
+
+  @override
+  String get guestsTimeFromNow => 'From now on; the address stays the same.';
+
+  @override
+  String guestsHours(int count) {
+    return '$count hours';
+  }
+
+  @override
+  String get guestsChords => 'Show chords';
+
+  @override
+  String get guestsChordsHint =>
+      'For guests who play along. Otherwise they only see the lyrics.';
+
+  @override
+  String get guestsSongs => 'Which songs?';
+
+  @override
+  String get guestsNoText => 'No lyrics';
+
+  @override
+  String get guestsStart => 'Show to guests';
+
+  @override
+  String get guestsApply => 'Apply changes';
+
+  @override
+  String get guestsEnd => 'End';
+
+  @override
+  String guestsElsewhere(String time) {
+    return 'Your group already shows something to guests, open until $time, from another device. A new one replaces it.';
+  }
+
+  @override
+  String get guestsOffline =>
+      'No connection to the server. Guests who are already there can turn to the next song themselves.';
+
+  @override
+  String get guestsNotSynced =>
+      'The set is not completely on the server yet. Try again after the sync.';
+
+  @override
+  String get guestsNotAllowed => 'Singing along for guests is not allowed here';
+
+  @override
+  String get guestsNoServer =>
+      'The set has to belong to a group or be in your private library on a server.';
+
+  @override
+  String get guestsOldServer =>
+      'This server cannot do that yet. It needs version 0.1.12 or later, and you have to be allowed to plan the sets of the group.';
+
+  @override
+  String get guestsAskAdmin =>
+      'Admins of the organization turn it on in the group under “People and roles”.';
+
+  @override
+  String get guestsAskOperator =>
+      'Whoever runs the server turns it on on the operator’s page.';
+
+  @override
+  String get guestsAllow => 'Allow singing along for guests';
+
+  @override
+  String get guestsAllowHint =>
+      'Leaders and planners may make sets readable without an account for some hours. For private occasions only. If you turn it off, what is shown at the moment ends at once.';
 }

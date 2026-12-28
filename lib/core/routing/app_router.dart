@@ -35,6 +35,7 @@ import 'package:songsetcentral/features/rehearsals/rehearsals_screen.dart';
 import 'package:songsetcentral/features/settings/help_screen.dart';
 import 'package:songsetcentral/features/settings/settings_screen.dart';
 import 'package:songsetcentral/features/settings/shortcuts_screen.dart';
+import 'package:songsetcentral/features/setlists/guests_screen.dart';
 import 'package:songsetcentral/features/setlists/setlist_song_screen.dart';
 import 'package:songsetcentral/features/setlists/setlist_builder_screen.dart';
 import 'package:songsetcentral/features/setlists/setlist_runner_screen.dart';
@@ -229,6 +230,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     itemId: s.uri.queryParameters['item'] ?? '',
                   ),
                 ),
+                _page('guests', (s) => GuestsScreen(setlistId: _id(s))),
                 _page(
                   'run',
                   (s) => SetlistRunnerScreen(

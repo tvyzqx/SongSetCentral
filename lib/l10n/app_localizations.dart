@@ -10057,6 +10057,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{1 song left out: yours already, or the group allows no copies} other{{count} songs left out: yours already, or the group allows no copies}}'**
   String copiedLeft(int count);
+
+  /// No description provided for @guestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Singing along for guests'**
+  String get guestsTitle;
+
+  /// No description provided for @guestsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Guests'**
+  String get guestsName;
+
+  /// No description provided for @guestsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Guests can sing along'**
+  String get guestsOpen;
+
+  /// No description provided for @guestsUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Open until {time}'**
+  String guestsUntil(String time);
+
+  /// No description provided for @guestsCode.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code'**
+  String get guestsCode;
+
+  /// No description provided for @guestsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Guests scan a QR code and read the lyrics in their browser, without the app and without an account. They always see the song on your stage.'**
+  String get guestsIntro;
+
+  /// No description provided for @guestsRights.
+  ///
+  /// In en, this message translates to:
+  /// **'Most lyrics are protected. Only show what you may show, and only on private occasions. That it works does not mean that it is allowed.'**
+  String get guestsRights;
+
+  /// No description provided for @guestsScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with the camera and sing along:'**
+  String get guestsScan;
+
+  /// No description provided for @guestsHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the set on this device: it leads what the guests see. With a bad connection they turn to the next song themselves.'**
+  String get guestsHow;
+
+  /// No description provided for @guestsTime.
+  ///
+  /// In en, this message translates to:
+  /// **'For how long?'**
+  String get guestsTime;
+
+  /// No description provided for @guestsTimeFromNow.
+  ///
+  /// In en, this message translates to:
+  /// **'From now on; the address stays the same.'**
+  String get guestsTimeFromNow;
+
+  /// No description provided for @guestsHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} hours'**
+  String guestsHours(int count);
+
+  /// No description provided for @guestsChords.
+  ///
+  /// In en, this message translates to:
+  /// **'Show chords'**
+  String get guestsChords;
+
+  /// No description provided for @guestsChordsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For guests who play along. Otherwise they only see the lyrics.'**
+  String get guestsChordsHint;
+
+  /// No description provided for @guestsSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'Which songs?'**
+  String get guestsSongs;
+
+  /// No description provided for @guestsNoText.
+  ///
+  /// In en, this message translates to:
+  /// **'No lyrics'**
+  String get guestsNoText;
+
+  /// No description provided for @guestsStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Show to guests'**
+  String get guestsStart;
+
+  /// No description provided for @guestsApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply changes'**
+  String get guestsApply;
+
+  /// No description provided for @guestsEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get guestsEnd;
+
+  /// No description provided for @guestsElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Your group already shows something to guests, open until {time}, from another device. A new one replaces it.'**
+  String guestsElsewhere(String time);
+
+  /// No description provided for @guestsOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection to the server. Guests who are already there can turn to the next song themselves.'**
+  String get guestsOffline;
+
+  /// No description provided for @guestsNotSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'The set is not completely on the server yet. Try again after the sync.'**
+  String get guestsNotSynced;
+
+  /// No description provided for @guestsNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Singing along for guests is not allowed here'**
+  String get guestsNotAllowed;
+
+  /// No description provided for @guestsNoServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The set has to belong to a group or be in your private library on a server.'**
+  String get guestsNoServer;
+
+  /// No description provided for @guestsOldServer.
+  ///
+  /// In en, this message translates to:
+  /// **'This server cannot do that yet. It needs version 0.1.12 or later, and you have to be allowed to plan the sets of the group.'**
+  String get guestsOldServer;
+
+  /// No description provided for @guestsAskAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admins of the organization turn it on in the group under “People and roles”.'**
+  String get guestsAskAdmin;
+
+  /// No description provided for @guestsAskOperator.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever runs the server turns it on on the operator’s page.'**
+  String get guestsAskOperator;
+
+  /// No description provided for @guestsAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow singing along for guests'**
+  String get guestsAllow;
+
+  /// No description provided for @guestsAllowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaders and planners may make sets readable without an account for some hours. For private occasions only. If you turn it off, what is shown at the moment ends at once.'**
+  String get guestsAllowHint;
 }
 
 class _AppLocalizationsDelegate

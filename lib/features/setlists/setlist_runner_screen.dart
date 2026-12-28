@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/setlists/break_dialog.dart';
+import 'package:songsetcentral/features/setlists/data/guest_release.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_runner.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
@@ -49,6 +51,19 @@ class _SetlistRunnerScreenState extends ConsumerState<SetlistRunnerScreen> {
 
   /// The running order beside the song, on wide screens.
   bool _list = true;
+
+  @override
+  void initState() {
+    super.initState();
+    // Guests see what is on this stage, if the set was released here.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      await ref.read(sharedPreferencesProvider.future);
+      if (mounted) {
+        await ref.read(guestReleasesProvider.notifier).lead(widget.setlistId);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +117,9 @@ class _SetlistRunnerScreenState extends ConsumerState<SetlistRunnerScreen> {
           setlistPosition: runner.position,
           setlistTotal: runner.total,
           before: before,
-          setId: ref
+          setId: ref.watch(guestReleasesProvider
+                  .select((r) => r[widget.setlistId]?.set)) ??
+              ref
                   .watch(setlistProvider(widget.setlistId))
                   .value
                   ?.remoteId ??

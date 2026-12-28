@@ -422,6 +422,10 @@ class _OrganizationScreenState extends ConsumerState<OrganizationScreen> {
   /// The operator leaves private libraries to the organizations.
   bool _decides = false;
 
+  /// Whether the organization lets sets be shown to guests; null = it is not
+  /// up to the organization.
+  bool? _guests;
+
   @override
   void initState() {
     super.initState();
@@ -441,9 +445,17 @@ class _OrganizationScreenState extends ConsumerState<OrganizationScreen> {
           final users = await api.list('users', sort: 'name');
           final decides = org.privateLibraries != null &&
               (await api.privateLibrary())?.mode == 'organizations';
+          // The switch for guests is asked for here only, so the app does not
+          // keep it.
+          final config = await api.call('GET', '/api/ssc/config');
+          final guests = config['guestSets'] == 'organizations'
+              ? (await api.view('organizations', org.remoteId!))['guest_sets'] ==
+                  true
+              : null;
           if (!mounted) return;
           setState(() {
             _decides = decides;
+            _guests = guests;
             _names = {for (final u in users) u['id']: '${u['name']}'};
             _people = [...people]..sort((a, b) => (_names[a['user']] ?? '')
                 .toLowerCase()
@@ -505,6 +517,26 @@ class _OrganizationScreenState extends ConsumerState<OrganizationScreen> {
                                         {'private_libraries': on}),
                                   ),
                             ),
+                          ),
+                        if (_guests != null && org.myRole == 'admin')
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(l10n.guestsAllow),
+                            subtitle: Text(l10n.guestsAllowHint),
+                            value: _guests!,
+                            onChanged: (on) async {
+                              await tryOnline(
+                                context,
+                                () => ref
+                                    .read(syncControllerProvider.notifier)
+                                    .online(
+                                      org.serverId!,
+                                      (api) => api.update('organizations',
+                                          org.remoteId!, {'guest_sets': on}),
+                                    ),
+                              );
+                              await _load();
+                            },
                           ),
                         for (final p in people)
                           ListTile(

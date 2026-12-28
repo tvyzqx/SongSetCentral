@@ -133,10 +133,14 @@ final stageSessionsProvider =
 /// Whom the person leads at the moment, and whether the server hears it.
 @immutable
 class StageLead {
-  const StageLead({required this.group, this.offline = false});
+  const StageLead({required this.group, this.set = '', this.offline = false});
 
   /// The group on this device.
   final String group;
+
+  /// Only while this set of the server is on the stage: guests without the app
+  /// sing along. '' = whatever the person shows.
+  final String set;
   final bool offline;
 }
 
@@ -170,9 +174,24 @@ class StageLeader extends Notifier<StageLead?> {
     _api = null;
   }
 
-  /// Begins to lead [groupId]. Throws [ServerException] when that is not
-  /// possible right now.
-  Future<void> start(String groupId) async {
+  String _group = '';
+
+  /// Begins to lead [groupId], with [set] only while that one is shown. Throws
+  /// [ServerException] when that is not possible right now; [patient]: begins
+  /// anyway and tells the present place as soon as there is a connection.
+  Future<void> start(String groupId,
+      {String set = '', bool patient = false}) async {
+    _close();
+    _api = null;
+    _group = groupId;
+    _next = null;
+    _last = const {};
+    if (!patient) await _connect();
+    state = StageLead(group: groupId, set: set, offline: patient);
+  }
+
+  Future<ServerApi> _connect() async {
+    final groupId = _group;
     final db = ref.read(appDatabaseProvider);
     final group = await (db.select(db.workspaces)
           ..where((t) => t.id.equals(groupId)))
@@ -183,14 +202,21 @@ class StageLeader extends Notifier<StageLead?> {
     final session = await sessions.read(server.id);
     if (session == null) throw const ServerException(SyncProblem.signedOut);
     _api?.close();
-    final api = _api = await ref.read(apiFactoryProvider)(server.url, session);
+    _api = null;
+    final api = await ref.read(apiFactoryProvider)(server.url, session);
     _band = group.remoteId!;
-    final there = await api.list(_collection,
-        filter: 'band = {:band}', params: {'band': _band}, sort: '-updated');
+    final List<Record> there;
+    try {
+      there = await api.list(_collection,
+          filter: 'band = {:band}', params: {'band': _band}, sort: '-updated');
+    } catch (_) {
+      api.close();
+      rethrow;
+    }
+    _api = api;
     _record = there.isEmpty ? null : text(there.first['id']);
     _step = number(there.firstOrNull?['step']) ?? 0;
-    _last = const {};
-    state = StageLead(group: groupId);
+    return api;
   }
 
   /// Where the person is now.
@@ -223,6 +249,8 @@ class StageLeader extends Notifier<StageLead?> {
     _leaving?.cancel();
     if (state == null) return;
     state = null;
+    // Nothing was shown yet.
+    if (_last.isEmpty) return _close();
     _put({..._last, 'active': false});
   }
 
@@ -242,10 +270,11 @@ class StageLeader extends Notifier<StageLead?> {
     _retry?.cancel();
     try {
       while (_next != null) {
-        final api = _api;
         final body = _next!;
-        if (api == null || !ref.mounted && body['active'] == true) return;
+        if (!ref.mounted && (_api == null || body['active'] == true)) return;
         try {
+          final api = _api ?? await _connect();
+          if (!identical(_next, body)) continue;
           final full = {...body, 'step': ++_step};
           final id = _record;
           if (id == null) {
@@ -279,7 +308,7 @@ class StageLeader extends Notifier<StageLead?> {
     if (!ref.mounted) return;
     final now = state;
     if (now != null && now.offline != value) {
-      state = StageLead(group: now.group, offline: value);
+      state = StageLead(group: now.group, set: now.set, offline: value);
     }
   }
 }

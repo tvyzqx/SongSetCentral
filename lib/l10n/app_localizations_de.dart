@@ -5952,4 +5952,108 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get guestsTitle => 'Mitsingen für Gäste';
+
+  @override
+  String get guestsName => 'Gäste';
+
+  @override
+  String get guestsOpen => 'Gäste können mitsingen';
+
+  @override
+  String guestsUntil(String time) {
+    return 'Offen bis $time';
+  }
+
+  @override
+  String get guestsCode => 'QR-Code';
+
+  @override
+  String get guestsIntro =>
+      'Gäste scannen einen QR-Code und lesen die Texte im Browser mit, ohne App und ohne Konto. Sie sehen immer das Lied, das auf deiner Bühne steht.';
+
+  @override
+  String get guestsRights =>
+      'Liedtexte sind meist geschützt. Zeige nur, was du zeigen darfst, und nur im privaten Rahmen. Dass es technisch geht, heißt nicht, dass es erlaubt ist.';
+
+  @override
+  String get guestsScan => 'Mit der Kamera scannen und mitsingen:';
+
+  @override
+  String get guestsHow =>
+      'Starte die Setliste auf diesem Gerät: Es steuert, was die Gäste sehen. Bei schlechter Verbindung blättern sie selbst weiter.';
+
+  @override
+  String get guestsTime => 'Wie lange?';
+
+  @override
+  String get guestsTimeFromNow => 'Ab jetzt neu, die Adresse bleibt gleich.';
+
+  @override
+  String guestsHours(int count) {
+    return '$count Stunden';
+  }
+
+  @override
+  String get guestsChords => 'Akkorde zeigen';
+
+  @override
+  String get guestsChordsHint =>
+      'Für Gäste, die mitspielen. Sonst sehen sie nur den Text.';
+
+  @override
+  String get guestsSongs => 'Welche Lieder?';
+
+  @override
+  String get guestsNoText => 'Kein Text vorhanden';
+
+  @override
+  String get guestsStart => 'Freigeben';
+
+  @override
+  String get guestsApply => 'Änderungen übernehmen';
+
+  @override
+  String get guestsEnd => 'Beenden';
+
+  @override
+  String guestsElsewhere(String time) {
+    return 'Eure Gruppe zeigt Gästen schon etwas, offen bis $time, von einem anderen Gerät. Eine neue Freigabe ersetzt sie.';
+  }
+
+  @override
+  String get guestsOffline =>
+      'Keine Verbindung zur Zentrale. Gäste, die schon dabei sind, können selbst weiterblättern.';
+
+  @override
+  String get guestsNotSynced =>
+      'Die Setliste ist noch nicht vollständig auf der Zentrale. Versuche es nach dem Abgleich noch einmal.';
+
+  @override
+  String get guestsNotAllowed => 'Mitsingen für Gäste ist hier nicht erlaubt';
+
+  @override
+  String get guestsNoServer =>
+      'Dafür muss die Setliste einer Gruppe gehören oder in deiner privaten Bibliothek auf einer Zentrale liegen.';
+
+  @override
+  String get guestsOldServer =>
+      'Diese Zentrale kann das noch nicht. Sie braucht die Version 0.1.12 oder neuer, und du musst die Setlisten der Gruppe planen dürfen.';
+
+  @override
+  String get guestsAskAdmin =>
+      'Admins der Organisation schalten es in der Gruppe unter „Personen und Rollen“ ein.';
+
+  @override
+  String get guestsAskOperator =>
+      'Wer die Zentrale betreibt, schaltet es auf der Betreiberseite ein.';
+
+  @override
+  String get guestsAllow => 'Mitsingen für Gäste erlauben';
+
+  @override
+  String get guestsAllowHint =>
+      'Leitung und Planer dürfen Setlisten für einige Stunden ohne Konto lesbar machen. Nur für den privaten Rahmen. Schaltest du aus, enden laufende Freigaben sofort.';
 }

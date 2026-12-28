@@ -28,6 +28,7 @@ import 'package:songsetcentral/features/setlists/data/played.dart';
 import 'package:songsetcentral/features/setlists/data/run_sheet.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_export.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
+import 'package:songsetcentral/features/setlists/guests_screen.dart';
 import 'package:songsetcentral/features/setlists/setlists_screen.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
 import 'package:songsetcentral/features/songs/data/edition_providers.dart';
@@ -83,6 +84,12 @@ class SetlistBuilderScreen extends ConsumerWidget {
                           .renameSetlist(setlistId, name);
                     }
                   }, LucideIcons.pencil, l10n.setlistRename),
+                if (filled && editable && ref.read(setOnServerProvider(setlistId)))
+                  menuItem(
+                    () => context.push('/setlists/$setlistId/guests'),
+                    LucideIcons.qrCode,
+                    l10n.guestsTitle,
+                  ),
                 if (filled) ...[
                   menuItem(
                     () => _downloadOffline(context, ref, itemsAsync.value!),
@@ -190,6 +197,7 @@ class SetlistBuilderScreen extends ConsumerWidget {
                     ? () => context.push('/setlists/$setlistId/run')
                     : null,
               ),
+              GuestsRow(setlistId: setlistId),
               const Divider(),
               ReorderableListView.builder(
                 shrinkWrap: true,

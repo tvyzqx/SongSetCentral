@@ -294,15 +294,19 @@ class _StageScreenState extends ConsumerState<StageScreen>
   void _tellNow() {
     final song = ref.read(originalSongProvider(widget.songId)).value;
     final lead = ref.read(stageLeaderProvider);
-    if (song?.remoteId == null || lead == null) return;
-    // A song the group does not have is not shown to it.
-    if (!ref
-        .read(leadableGroupsProvider(widget.songId))
-        .any((g) => g.id == lead.group)) {
+    if (lead == null) return;
+    if (lead.set.isNotEmpty) {
+      // For guests the entry of the set counts, whoever has the song.
+      if (lead.set != widget.setId) return;
+    } else if (song?.remoteId == null ||
+        // A song the group does not have is not shown to it.
+        !ref
+            .read(leadableGroupsProvider(widget.songId))
+            .any((g) => g.id == lead.group)) {
       return;
     }
     _leader.show(
-      song: song!.remoteId!,
+      song: song?.remoteId ?? '',
       set: widget.setId,
       item: widget.itemId,
       place: switch (_shown) {
@@ -651,6 +655,10 @@ class _StageScreenState extends ConsumerState<StageScreen>
         .watch(songVersionViewProvider(_request))
         .whenData((v) => v?.song);
 
+    // Leading may begin after this page opened.
+    ref.listen(stageLeaderProvider, (before, now) {
+      if (before == null && now != null) _tell();
+    });
     final light = ref.watch(stageSettingsProvider).light;
     _c = light ? StageColors.light : StageColors.dark;
     return Theme(
@@ -1177,8 +1185,11 @@ class _StageScreenState extends ConsumerState<StageScreen>
       SongAttachment? pdf) {
     final l10n = context.l10n;
     final lead = ref.watch(stageLeaderProvider);
-    final leadName =
-        lead == null ? '' : ref.watch(groupNameProvider(lead.group)) ?? '';
+    final leadName = lead == null
+        ? ''
+        : lead.set.isNotEmpty
+            ? l10n.guestsName
+            : ref.watch(groupNameProvider(lead.group)) ?? '';
     return Positioned(
       top: 0,
       left: 0,

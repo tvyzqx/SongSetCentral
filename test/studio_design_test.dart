@@ -121,6 +121,7 @@ List<String> _pages({
       '/songs/$song/stage',
       '/setlists',
       '/setlists/$set',
+      '/setlists/$set/guests',
       '/practice',
       '/practice/session',
       '/practice/session?songId=$song',

@@ -53,9 +53,11 @@ void main() {
     await wait();
     expect(told.first, [1, 2]);
     busy = false;
+    final before = told.length;
     api.changes.add(song(3));
     await wait(60);
-    expect(told.last.toSet(), containsAll([1, 2, 3]));
+    // Together, or the kept ones just before when the retry was quicker.
+    expect(told.skip(before).expand((r) => r).toSet(), {1, 2, 3});
     final n = told.length;
     await wait();
     expect(told, hasLength(n));

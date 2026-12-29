@@ -6210,4 +6210,20 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get partsManage => 'Stimmen zuordnen, duplizieren, ergänzen';
+
+  @override
+  String get helpPlay6 =>
+      'Unter Üben → „Übungen“ zeigt jede Übung zuerst ein Beispiel. „Übung starten“ öffnet sie groß, ein Punkt zeigt deine Stimme.';
+
+  @override
+  String get helpViews6 =>
+      'Unter „Ansicht“ → „Stimmen zuordnen …“ sagst du, wer welche Stimme singt oder spielt, duplizierst sie oder ergänzt eine aus einer anderen Datei.';
+
+  @override
+  String get helpStart5 =>
+      'Dateien aus Mail oder „Dateien“ öffnest du auch direkt: Teilen oder „Öffnen mit“ → SongSet.';
+
+  @override
+  String get helpStage7 =>
+      'Auf großen Bildschirmen steht der ganze Text in Spalten, so groß wie möglich. Bühne → Menü → „Spalten für den Text“ ändert das.';
 }

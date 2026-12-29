@@ -2080,5 +2080,9 @@
   "instrumentTrumpet": "Trumpet",
   "instrumentHorn": "Horn",
   "instrumentTrombone": "Trombone",
-  "partsManage": "Assign, duplicate and add parts"
+  "partsManage": "Assign, duplicate and add parts",
+  "helpPlay6": "Under Practice → “Exercises” every exercise first shows an example. “Start exercise” opens it large, and a dot shows your voice.",
+  "helpViews6": "Under “View” → “Assign, duplicate …” you say who sings or plays which part, duplicate it or add one from another file.",
+  "helpStart5": "Files from mail or “Files” open directly, too: share or “Open with” → SongSet.",
+  "helpStage7": "On large screens the whole text stands in columns, as large as possible. Stage → menu → “Text columns” changes that."
 }

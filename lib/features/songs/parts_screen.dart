@@ -238,8 +238,11 @@ class _PartsScreenState extends ConsumerState<PartsScreen> {
             subtitle: [
               if (partSpan(score, part.id) case final span?)
                 '${noteName(span.low)} – ${noteName(span.high)}',
-              if (part.instrument?.name != part.name)
-                part.instrument?.name ?? '',
+              // Files often only count them.
+              if (part.instrument?.name case final name
+                  when name != part.name &&
+                      !RegExp(r'^Instrument \d+$').hasMatch(name ?? ''))
+                name ?? '',
             ].where((t) => t.isNotEmpty).join(' · '),
             onTap: _busy ? null : () => _assign(part),
             trailing: PopupMenuButton<VoidCallback>(
@@ -382,7 +385,7 @@ class _AddPartsDialogState extends State<_AddPartsDialog> {
               value: _fitKey,
               onChanged: (v) => setState(() => _fitKey = v),
             ),
-          ] else if (fit.key != null && fit.otherKey != null)
+          ] else if (fit.key != null && fit.key == fit.otherKey)
             Text(l10n.partsSameKey(fit.key!)),
           if (fit.bars != fit.otherBars) ...[
             const SizedBox(height: AppTokens.space8),

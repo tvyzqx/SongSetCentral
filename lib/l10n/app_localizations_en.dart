@@ -6175,4 +6175,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get partsManage => 'Assign, duplicate and add parts';
+
+  @override
+  String get helpPlay6 =>
+      'Under Practice → “Exercises” every exercise first shows an example. “Start exercise” opens it large, and a dot shows your voice.';
+
+  @override
+  String get helpViews6 =>
+      'Under “View” → “Assign, duplicate …” you say who sings or plays which part, duplicate it or add one from another file.';
+
+  @override
+  String get helpStart5 =>
+      'Files from mail or “Files” open directly, too: share or “Open with” → SongSet.';
+
+  @override
+  String get helpStage7 =>
+      'On large screens the whole text stands in columns, as large as possible. Stage → menu → “Text columns” changes that.';
 }

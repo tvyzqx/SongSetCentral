@@ -28,7 +28,12 @@ die gemeinsamen Bausteine in `lib/core/widgets/studio.dart`.
 - Auf der Bühne steht nichts vor dem Song, das man wegtippen muss. Ansagen und Pausen stehen als Zeile darüber.
 - Läuft der Text, hat der Finger Vorrang; danach läuft er von dort weiter.
 - Tonart und Kapo haben eigene Zeichen (`MusicSignIcon`: ♯♭ und Kapodaster). Daneben steht nur der Wert, das Wort sagt die Vorlesefunktion. In Blättern, in denen man sie ändert, steht das Wort.
-- Songzeilen brechen zwischen Wörtern um, nie im Wort (`chordWords`).
+- Songzeilen brechen zwischen Wörtern um, nie im Wort (`chordWords`). Akkorde ohne Text dazwischen stehen klar auseinander, weiter dort, wo in der Zeile eine Lücke steht (`chordGap`): Was zusammen notiert ist, bleibt zusammen.
+- Ab Tablet-Größe steht der Text auf der Bühne in ein bis drei Spalten, so groß, dass alles ohne Scrollen zu sehen ist (`stage_columns.dart`). Strophen bleiben ganz, wenn das wenig Größe kostet, Zeilen brechen möglichst nicht. Reicht der Platz nicht, bleibt die Schrift lesbar und man blättert um ganze Seiten. Umstellbar im Bühnenmenü und unter Einstellungen → „Bühne“.
+- Eine Übung hat drei Seiten: Liste, Beispiel mit „Übung starten“ (immer sichtbar am unteren Rand) und die Übung selbst im ganzen Fenster, mit derselben Anzeige wie beim Mitsingen (`SingScreen.exercise`).
+- Der Schlüssel richtet sich in Übungen nach der Tonlage (`auto_clef.dart`) und wechselt nur, wenn die Noten länger im anderen Bereich liegen. In Songs gilt der Schlüssel der Datei; „Schlüssel nach Tonlage“ unter „Ansicht“ ändert ihn nur für die Person. Eigene Striche können dann versetzt stehen.
+- Stimmen in den Noten (`parts_screen.dart`) sind etwas anderes als die Stimmen für Dateien (`song_voices_tab.dart`). Jede Änderung wird sofort gespeichert; Originalnoten und Fremdes bleiben, dann entsteht einmal eine Fassung. Passt die Tonart einer Datei nicht, wird sie nach den Vorzeichen verglichen und das Anpassen angeboten.
+- Womit das System die App öffnet, kommt an einer Stelle an (`opened_with.dart`): Einladungen und Dateien.
 - Beim Mitsingen sagt immer auch ein Satz mit Pfeil, was zu tun ist („Höher, zu A4“); Farbe allein nie. Getroffene Töne sind gefüllt, verpasste nur umrandet. Das Mikrofon hört nur, solange die Seite offen ist, und nichts wird aufgenommen. Die Verzögerung des Mikrofons findet die App selbst (`SingScore.settle`), dafür gibt es keinen Regler.
 - Ob eine Stimme zu hoch oder zu tief liegt, steht nur da, wenn jemand seinen Umfang eingesungen hat und es wirklich nicht passt (`RangeHint`).
 - Zusagen immer mit Text und Zahl, dahinter die Namen (`RepliesCard`).
@@ -59,5 +64,4 @@ die gemeinsamen Bausteine in `lib/core/widgets/studio.dart`.
 
 ## Vorschläge, noch nicht gebaut
 1. Texte und Bilder für den App Store liegen unter [`entwuerfe/appstore`](entwuerfe/appstore); die Bilder zeigen noch das alte Symbol und die alte Bühne.
-2. Klangdatei mit echten Instrumenten statt der selbst erzeugten Töne (rund 30 MB, nur mit freier Lizenz).
-3. Gemeinsame Aufnahmen direkt in der App machen; bisher kommen sie als Datei. Braucht eine Mikrofon-Freigabe, die es für das Stimmgerät schon gibt.
+2. Gemeinsame Aufnahmen direkt in der App machen; bisher kommen sie als Datei. Braucht eine Mikrofon-Freigabe, die es für das Stimmgerät schon gibt.

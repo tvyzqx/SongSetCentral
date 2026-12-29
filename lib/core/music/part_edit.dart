@@ -2,7 +2,7 @@
 /// less, or one more from another file.
 library;
 
-import 'arrangement.dart' show keyOfScore, shortestTransposition, transposeKey, transposeScore;
+import 'arrangement.dart' show keyOfScore, transposeKey, transposeScore;
 import 'score_time.dart' show barCount;
 import 'song_score.dart';
 
@@ -87,6 +87,14 @@ String? soundingKey(SongScore score) {
   return transposeKey(key, score.parts.first.transposeSemitones);
 }
 
+/// Its signs, as fifths: major and minor with the same signs are one.
+int? _soundingFifths(SongScore score) {
+  final fifths = score.global.keySignatures.firstOrNull?.fifths;
+  if (fifths == null || score.parts.isEmpty) return fifths;
+  if (score.parts.any((p) => p.transposeSemitones % 12 == 0)) return fifths;
+  return fifths + 7 * score.parts.first.transposeSemitones;
+}
+
 /// How a file fits to the notes that are there.
 typedef PartFit = ({
   String? key,
@@ -100,12 +108,16 @@ typedef PartFit = ({
 
 PartFit comparePart(SongScore score, SongScore other) {
   final key = soundingKey(score), otherKey = soundingKey(other);
+  final a = _soundingFifths(score), b = _soundingFifths(other);
+  final up = a == null || b == null ? 0 : (a - b) * 7 % 12;
   return (
     key: key,
     otherKey: otherKey,
     move: key == null || otherKey == null
         ? 0
-        : shortestTransposition(otherKey, key),
+        : up > 6
+            ? up - 12
+            : up,
     bars: barCount(score),
     otherBars: barCount(other),
   );

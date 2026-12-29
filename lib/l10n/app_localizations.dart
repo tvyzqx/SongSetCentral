@@ -10507,6 +10507,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Assign, duplicate and add parts'**
   String get partsManage;
+
+  /// No description provided for @helpPlay6.
+  ///
+  /// In en, this message translates to:
+  /// **'Under Practice → “Exercises” every exercise first shows an example. “Start exercise” opens it large, and a dot shows your voice.'**
+  String get helpPlay6;
+
+  /// No description provided for @helpViews6.
+  ///
+  /// In en, this message translates to:
+  /// **'Under “View” → “Assign, duplicate …” you say who sings or plays which part, duplicate it or add one from another file.'**
+  String get helpViews6;
+
+  /// No description provided for @helpStart5.
+  ///
+  /// In en, this message translates to:
+  /// **'Files from mail or “Files” open directly, too: share or “Open with” → SongSet.'**
+  String get helpStart5;
+
+  /// No description provided for @helpStage7.
+  ///
+  /// In en, this message translates to:
+  /// **'On large screens the whole text stands in columns, as large as possible. Stage → menu → “Text columns” changes that.'**
+  String get helpStage7;
 }
 
 class _AppLocalizationsDelegate

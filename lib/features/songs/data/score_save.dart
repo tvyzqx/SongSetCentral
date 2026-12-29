@@ -11,13 +11,17 @@ import 'package:songsetcentral/features/songs/data/version_providers.dart';
 
 /// The first value of a provider that loads.
 Future<T> firstValue<T>(
-    WidgetRef ref, ProviderListenable<AsyncValue<T>> provider) {
+    WidgetRef ref, ProviderListenable<AsyncValue<T>> provider,
+    {bool Function(T value)? where}) {
   final done = Completer<T>();
   late final ProviderSubscription<AsyncValue<T>> sub;
   sub = ref.listenManual(provider, (_, v) {
     if (done.isCompleted) return;
-    if (v.hasValue) done.complete(v.value as T);
-    if (v.hasError) done.completeError(v.error!, v.stackTrace);
+    if (v.hasValue && (where?.call(v.value as T) ?? true)) {
+      done.complete(v.value as T);
+    } else if (v.hasError) {
+      done.completeError(v.error!, v.stackTrace);
+    }
   }, fireImmediately: true);
   return done.future.whenComplete(() => sub.close());
 }
@@ -50,8 +54,11 @@ Future<SongVersionView?> saveEditedScore(
         songId: songId, name: versionName, copyOf: version);
     await repo.saveVersionScore(id, score);
     await repo.setActiveVersion(songId, id);
+    // Not the first one: a provider that was asleep begins with what it knew
+    // before, and the next change would make a version again.
     return firstValue(
-        ref, songVersionViewProvider(songRequest(songId, version: id)));
+        ref, songVersionViewProvider(songRequest(songId, version: id)),
+        where: (v) => v?.version?.id == id);
   }
   if (version != null) {
     await repo.saveVersionScore(version.id, score);

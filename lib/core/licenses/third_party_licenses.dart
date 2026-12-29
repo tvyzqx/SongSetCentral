@@ -50,12 +50,11 @@ void registerThirdPartyLicenses() {
     }
   });
 
-  // Bundled SoundFont for per-part playback — only present once an .sf2 +
-  // LICENSE.txt are dropped into assets/soundfonts (see its README).
+  // The instruments for playback (see assets/soundfonts/README.md).
   LicenseRegistry.addLicense(() async* {
     final license = await _load('assets/soundfonts/LICENSE.txt');
     if (license != null) {
-      yield LicenseEntryWithLineBreaks(const ['SoundFont'], license);
+      yield LicenseEntryWithLineBreaks(const ['Fluid R3 GM SoundFont'], license);
     }
   });
 }

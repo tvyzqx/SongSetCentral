@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:songsetcentral/core/files/file_store.dart';
 import 'package:songsetcentral/core/files/pick_file.dart';
 import 'package:songsetcentral/core/music/musicxml_score.dart';
 import 'package:songsetcentral/core/music/part_edit.dart';
@@ -88,6 +89,16 @@ void main() {
     expect(comparePart(song, song).move, 0);
   });
 
+  test('minor and major are compared by their signs', () {
+    final fSharpMinor = _score(_xml('Bass', ['F#'], fifths: 3)
+        .replaceFirst('</fifths>', '</fifths><mode>minor</mode>'));
+    final g = _score(_xml('Alt', ['G'], fifths: 1));
+    final fit = comparePart(fSharpMinor, g);
+    expect((fit.key, fit.otherKey, fit.move), ('F#m', 'G', 2));
+    expect(comparePart(fSharpMinor, _score(_xml('Alt', ['A'], fifths: 3))).move,
+        0);
+  });
+
   test('a clarinet written in D sounds in C and keeps its own key', () {
     final clarinet =
         _score(_xml('Klarinette', ['D', 'F#', 'A'], fifths: 2, chromatic: -2));
@@ -112,11 +123,12 @@ void main() {
     late SharedPreferences prefs;
     late SongRepository repo;
     late String id;
+    final files = MemoryFileStore();
     setUp(() async {
       db = AppDatabase(NativeDatabase.memory());
       SharedPreferences.setMockInitialValues({});
       prefs = await SharedPreferences.getInstance();
-      repo = SongRepository(db);
+      repo = SongRepository(db, files: files);
       id = await repo.importSongScore(song, fallbackTitle: 'Lied');
     });
     tearDown(() => db.close());
@@ -162,6 +174,42 @@ void main() {
 
       final saved = (await t.runAsync(() => repo.loadSongScore(id)))!;
       expect([for (final p in saved.parts) p.name], ['Sopran', 'Cello']);
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 3));
+    });
+
+    testWidgets('the notes of a file stay; all changes go into one version',
+        (t) async {
+      Future<void> settle() async {
+        for (var i = 0; i < 14; i++) {
+          await t.pump(const Duration(milliseconds: 60));
+        }
+      }
+
+      final xml = Uint8List.fromList(utf8.encode(_xml('Sopran', ['C', 'E'])));
+      final own = (await t.runAsync(() => repo.importSongScore(
+          _score(_xml('Sopran', ['C', 'E'])),
+          fallbackTitle: 'Datei', original: xml, fileName: 'a.musicxml')))!;
+      await t.pumpWidget(harness(
+          db,
+          prefs,
+          MediaQuery(
+            data: const MediaQueryData(size: Size(800, 600)),
+            child: PartsScreen(songId: own),
+          ),
+          files: files));
+      await settle();
+      for (var i = 0; i < 3; i++) {
+        await t.tap(find.byTooltip('More actions').first);
+        await settle();
+        await t.tap(find.text('Duplicate'));
+        await settle();
+      }
+      final versions = (await t.runAsync(() => repo.getVersions(own)))!;
+      expect(versions, hasLength(1));
+      expect(find.textContaining('original notes'), findsNothing);
+      expect((await t.runAsync(() => repo.loadSongScore(own)))!.parts,
+          hasLength(1));
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(seconds: 3));
     });

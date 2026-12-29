@@ -1898,5 +1898,9 @@
   "helpPlay6": "Unter Üben → „Übungen“ zeigt jede Übung zuerst ein Beispiel. „Übung starten“ öffnet sie groß, ein Punkt zeigt deine Stimme.",
   "helpViews6": "Unter „Ansicht“ → „Stimmen zuordnen …“ sagst du, wer welche Stimme singt oder spielt, duplizierst sie oder ergänzt eine aus einer anderen Datei.",
   "helpStart5": "Dateien aus Mail oder „Dateien“ öffnest du auch direkt: Teilen oder „Öffnen mit“ → SongSet.",
-  "helpStage7": "Auf großen Bildschirmen steht der ganze Text in Spalten, so groß wie möglich. Bühne → Menü → „Spalten für den Text“ ändert das."
+  "helpStage7": "Auf großen Bildschirmen steht der ganze Text in Spalten, so groß wie möglich. Bühne → Menü → „Spalten für den Text“ ändert das.",
+  "notesDrawing": "Noten werden gezeichnet …",
+  "notesFailed": "Die Noten ließen sich nicht zeichnen.",
+  "notesRetry": "Nochmal versuchen",
+  "notesCode": "Kennung: {code}"
 }

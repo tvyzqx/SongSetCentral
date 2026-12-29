@@ -6191,4 +6191,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpStage7 =>
       'On large screens the whole text stands in columns, as large as possible. Stage → menu → “Text columns” changes that.';
+
+  @override
+  String get notesDrawing => 'Drawing the notes …';
+
+  @override
+  String get notesFailed => 'The notes could not be drawn.';
+
+  @override
+  String get notesRetry => 'Try again';
+
+  @override
+  String notesCode(String code) {
+    return 'Code: $code';
+  }
 }

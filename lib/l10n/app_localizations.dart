@@ -10531,6 +10531,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On large screens the whole text stands in columns, as large as possible. Stage → menu → “Text columns” changes that.'**
   String get helpStage7;
+
+  /// No description provided for @notesDrawing.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawing the notes …'**
+  String get notesDrawing;
+
+  /// No description provided for @notesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The notes could not be drawn.'**
+  String get notesFailed;
+
+  /// No description provided for @notesRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get notesRetry;
+
+  /// No description provided for @notesCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code: {code}'**
+  String notesCode(String code);
 }
 
 class _AppLocalizationsDelegate

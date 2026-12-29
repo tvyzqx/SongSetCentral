@@ -44,6 +44,7 @@
       window.addEventListener('resize', function () {
         if (last === null || Math.abs(window.innerWidth - width) < 20) return;
         width = window.innerWidth;
+        delete opt.step;
         window.scc.render(last, JSON.stringify(opt));
       });
 
@@ -83,6 +84,8 @@
       }
 
       window.scc = {
+        alive: function () { return !!tk; },
+        drawn: function () { return !!tk && !!out().querySelector('svg'); },
         render: function (xml, options) {
           if (!tk) { pending = [xml, options]; return; }
           try {
@@ -100,6 +103,9 @@
             if (selId) window.scc.highlight(selId);
             applyInk();
             if (playing) window.scc.play(playing);
+            post('onDrawn', opt.step || 0);
+            // Only comes when the page is really to be seen.
+            requestAnimationFrame(function () { requestAnimationFrame(function () { post('onPainted', true); }); });
           } catch (e) {
             post('onError', '' + e);
           }
@@ -132,7 +138,13 @@
         }
       };
 
-      verovio.module.onRuntimeInitialized = function () {
+      // The toolkit starts by itself and may be done before this line, when the
+      // scripts between take longer: then nobody would call this any more.
+      if (verovio.module.calledRun) start();
+      else verovio.module.onRuntimeInitialized = start;
+
+      function start() {
+        if (tk) return;
         tk = new verovio.toolkit();
         tk.setOptions({
           scale: 40,
@@ -149,7 +161,7 @@
           post('onReady', true);
           if (pending !== null) { window.scc.render(pending[0], pending[1]); pending = null; }
         });
-      };
+      }
     })();
   </script>
 </body>

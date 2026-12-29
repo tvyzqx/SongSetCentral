@@ -6226,4 +6226,18 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get helpStage7 =>
       'Auf großen Bildschirmen steht der ganze Text in Spalten, so groß wie möglich. Bühne → Menü → „Spalten für den Text“ ändert das.';
+
+  @override
+  String get notesDrawing => 'Noten werden gezeichnet …';
+
+  @override
+  String get notesFailed => 'Die Noten ließen sich nicht zeichnen.';
+
+  @override
+  String get notesRetry => 'Nochmal versuchen';
+
+  @override
+  String notesCode(String code) {
+    return 'Kennung: $code';
+  }
 }

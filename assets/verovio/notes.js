@@ -27,7 +27,8 @@
   }
 
   window.sccNotes = {
-    // tk: the toolkit; el: gets the drawing; opt: {zoom, dark, width}.
+    // tk: the toolkit; el: gets the drawing; opt: {zoom, dark, width, step}.
+    // opt.step: where to begin with the room for syllables; then what was needed.
     draw: function (tk, el, xml, opt) {
       var scale = SCALE * (opt.zoom || 1);
       var steps = [
@@ -36,8 +37,9 @@
         { spacingLinear: 0.45, spacingNonLinear: 0.65, lyricWordSpace: 2.4 },
         { spacingLinear: 0.6, spacingNonLinear: 0.7, lyricWordSpace: 3 }
       ];
-      for (var i = 0; i < steps.length; i++) {
+      for (var i = Math.min(opt.step || 0, steps.length - 1); i < steps.length; i++) {
         var o = steps[i];
+        opt.step = i;
         // Lines as long as the view is wide, so notes are readable on a phone.
         o.pageWidth = Math.max(opt.stage ? 420 : 700, Math.round(opt.width * 100 / scale));
         o.scale = scale;

@@ -102,8 +102,10 @@
         function () { return !!(opts[el.id] || {}).stage; },
         function (what) { window.sccWebOnTap(el.id, what); });
       window.sccNotes.draw(tk, el, xml, opt);
+      if (window.sccWebOnDrawn) window.sccWebOnDrawn(el.id, opt.step || 0);
     } catch (e) {
       console.error('Verovio', e);
+      if (window.sccWebOnDrawn) window.sccWebOnDrawn(el.id, -1);
     }
   }
 

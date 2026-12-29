@@ -15,6 +15,8 @@ import 'dart:ui_web' as ui_web;
 import 'package:flutter/material.dart';
 import 'package:web/web.dart' as web;
 
+import 'notes_status.dart';
+
 /// Verovio notation rendering is available on web builds.
 const bool verovioViewSupported = true;
 
@@ -26,6 +28,10 @@ bool _bootstrapStarted = false;
 
 /// Per-view tap callbacks, keyed by the embedded div id.
 final Map<String, ValueChanged<String>> _tapHandlers = {};
+
+/// Told when a view is drawn: the room its syllables needed (`notes.js`), or
+/// -1 when it failed.
+final Map<String, ValueChanged<int>> _drawnHandlers = {};
 
 @JS('sccWebReady')
 external JSBoolean? get _sccWebReady;
@@ -65,11 +71,8 @@ final Map<String, ValueChanged<String>> _pageHandlers = {};
 external void _sccWebDispose(JSString divId);
 
 /// Injects the toolkit + JS shim once; resolves when the toolkit is initialized.
-Future<void> _ensureBootstrap() async {
-  if (_bootstrapStarted) {
-    await _waitForReady();
-    return;
-  }
+Future<bool> _ensureBootstrap() async {
+  if (_bootstrapStarted) return _waitForReady();
   _bootstrapStarted = true;
 
   // Dart dispatcher the shim calls on note taps.
@@ -94,16 +97,27 @@ Future<void> _ensureBootstrap() async {
     }).toJS,
   );
 
+  globalContext.setProperty(
+    'sccWebOnDrawn'.toJS,
+    ((JSString divId, JSNumber step) {
+      _drawnHandlers[divId.toDart]?.call(step.toDartInt);
+    }).toJS,
+  );
+
   web.document.head!.appendChild(web.HTMLScriptElement()..src = _kShimUrl);
 
-  await _waitForReady();
+  return _waitForReady();
 }
 
-Future<void> _waitForReady() async {
+/// The engraver is 7 MB: on a slow line it takes a while. Trying again loads
+/// it anew when it did not come.
+Future<bool> _waitForReady() async {
   for (var i = 0; i < 600; i++) {
-    if (_sccWebReady?.toDart ?? false) return;
+    if (_sccWebReady?.toDart ?? false) return true;
     await Future<void>.delayed(const Duration(milliseconds: 50));
   }
+  _bootstrapStarted = false;
+  return false;
 }
 
 /// Engraves [musicXml] with Verovio on the web. API-compatible with the native
@@ -197,7 +211,16 @@ class _VerovioViewState extends State<VerovioView> {
         'dark': widget.dark,
         'stage': widget.stage,
         'bars': widget.barTaps,
+        'step': ?_steps[_stepKey],
       });
+
+  static final _steps = <int, int>{};
+  int get _stepKey => Object.hash(widget.musicXml, widget.zoom, widget.stage,
+      MediaQuery.sizeOf(context).width);
+
+  bool _drawn = false;
+  String? _failure;
+
 
   late final String _divId = 'scc-verovio-${_viewSeq++}';
   late final String _viewType = 'scc-verovio-view-$_divId';
@@ -219,12 +242,34 @@ class _VerovioViewState extends State<VerovioView> {
     _tapHandlers[_divId] = (id) => widget.onElementTap?.call(id);
     _pageHandlers[_divId] = _pages;
     _inkHandlers[_divId] = (json) => widget.onInk?.call(json);
+    _drawnHandlers[_divId] = (step) {
+      if (step >= 0) {
+        if (_steps.length > 200) _steps.clear();
+        _steps[_stepKey] = step;
+      }
+      final failure = step < 0 ? 'draw' : null;
+      if (!mounted || _drawn && failure == null) return;
+      setState(() {
+        _drawn = failure == null;
+        _failure = failure;
+      });
+      if (failure != null) widget.onError?.call(failure);
+    };
     _boot();
   }
 
+  void _retry() {
+    setState(() => _failure = null);
+    _ready ? _render() : _boot();
+  }
+
   Future<void> _boot() async {
-    await _ensureBootstrap();
+    final there = await _ensureBootstrap();
     if (!mounted) return;
+    if (!there) {
+      setState(() => _failure = 'silent');
+      return;
+    }
     setState(() => _ready = true);
     widget.onReady?.call();
     _render();
@@ -287,6 +332,7 @@ class _VerovioViewState extends State<VerovioView> {
   @override
   void dispose() {
     _tapHandlers.remove(_divId);
+    _drawnHandlers.remove(_divId);
     _inkHandlers.remove(_divId);
     _pageHandlers.remove(_divId);
     if (_ready) _sccWebDispose(_divId.toJS);
@@ -296,9 +342,11 @@ class _VerovioViewState extends State<VerovioView> {
   @override
   Widget build(BuildContext context) {
     return Stack(
+      fit: StackFit.expand,
       children: [
         HtmlElementView(viewType: _viewType),
-        if (!_ready) const Center(child: CircularProgressIndicator()),
+        if (!_drawn)
+          NotesStatus(dark: widget.dark, code: _failure, onRetry: _retry),
       ],
     );
   }

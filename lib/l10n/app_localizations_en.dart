@@ -6009,7 +6009,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guestsAskAdmin =>
-      'Admins of the organization turn it on in the group under Manage → “Organization”.';
+      'Admins of the organization turn it on in the group under Manage → “Organization” → “Rules”.';
 
   @override
   String get guestsAskOperator =>

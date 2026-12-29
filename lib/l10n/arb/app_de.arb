@@ -1845,7 +1845,7 @@
   "guestsNotAllowed": "Mitsingen für Gäste ist hier nicht erlaubt",
   "guestsNoServer": "Dafür muss die Setliste einer Gruppe gehören oder in deiner privaten Bibliothek auf einer Zentrale liegen.",
   "guestsOldServer": "Diese Zentrale kann das noch nicht. Sie braucht die Version 0.1.12 oder neuer, und du musst die Setlisten der Gruppe planen dürfen.",
-  "guestsAskAdmin": "Admins der Organisation schalten es in der Gruppe unter Verwaltung → „Organisation“ ein.",
+  "guestsAskAdmin": "Admins der Organisation schalten es in der Gruppe unter Verwaltung → „Organisation“ → „Regeln“ ein.",
   "guestsAskOperator": "Wer die Zentrale betreibt, schaltet es auf der Betreiberseite ein.",
   "guestsAllow": "Mitsingen für Gäste erlauben",
   "guestsAllowHint": "Leitung und Planer dürfen Setlisten für einige Stunden ohne Konto lesbar machen. Nur für den privaten Rahmen. Schaltest du aus, enden laufende Freigaben sofort.",

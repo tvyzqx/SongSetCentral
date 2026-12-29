@@ -6045,7 +6045,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guestsAskAdmin =>
-      'Admins der Organisation schalten es in der Gruppe unter Verwaltung → „Organisation“ ein.';
+      'Admins der Organisation schalten es in der Gruppe unter Verwaltung → „Organisation“ → „Regeln“ ein.';
 
   @override
   String get guestsAskOperator =>

@@ -19,7 +19,13 @@ Struktur: `lib/core` (übergreifend), `lib/db` (Datenbank), `lib/features/<name>
 | 6 Rollen/Zusammenarbeit, 8 Sync/Offline/Settings | Zentrale in `main`, Gerätetest offen |
 | 10 Polish/QA/Release | offen |
 
-Zuletzt (2026-12-25 nachts, für Zentrale 0.1.4):
+Zuletzt (2026-12-30, für Zentrale 0.1.15; was davor geschah, steht in `docs/FORTSCHRITT.md` im Server-Repo):
+- „Verstehen“ unter Üben: 64 Karten zu Gesang, Theorie, Instrumenten und Üben, Quelle `tool/learn`
+- Stimmgerät neu: eigene Messung ab 26 Hz, Zeiger oder Streifen, 17 Stimmungen, Kammerton, Referenzton
+- Übungen mit Atempause, nächstem Anfangston, Referenz und Lautstärke
+- Seite für Admins einer Organisation; Kopieren aus der Gruppe in die eigene Bibliothek. Datenbank Version 11
+
+Davor (2026-12-25 nachts, für Zentrale 0.1.4):
 - Ein Song, jeder sieht was er braucht: „ChordPro“, „Noten“, „Kombiniert“ mit Ebenen, „So lese ich“, Kapo, Drucken
 - Text mit Akkorden und Noten werden ein Song: Paare finden, Silben unterlegen, Akkorde setzen, „Bitte ansehen“, wieder trennen. Zahlen: `docs/ZUSAMMENFUEHREN.md` im Server-Repo
 - MusicXML verliert nichts mehr: Bindebögen, Abschnitte, Wiederholungen, Voltenklammern, Fermaten, Balken

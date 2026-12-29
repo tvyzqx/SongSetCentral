@@ -10211,7 +10211,7 @@ abstract class AppLocalizations {
   /// No description provided for @guestsAskAdmin.
   ///
   /// In en, this message translates to:
-  /// **'Admins of the organization turn it on in the group under Manage → “Organization”.'**
+  /// **'Admins of the organization turn it on in the group under Manage → “Organization” → “Rules”.'**
   String get guestsAskAdmin;
 
   /// No description provided for @guestsAskOperator.

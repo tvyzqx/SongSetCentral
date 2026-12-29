@@ -10285,6 +10285,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Low passages are in the bass clef, high ones in the treble clef. Only for you.'**
   String get viewAutoClefHint;
+
+  /// No description provided for @stageColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Text columns'**
+  String get stageColumns;
+
+  /// No description provided for @stageColumnsAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get stageColumnsAuto;
+
+  /// No description provided for @stageColumnsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On large screens the whole song stands side by side, as large as possible. With 1 it runs in one column that scrolls.'**
+  String get stageColumnsHint;
+
+  /// No description provided for @stageFitAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show everything at once'**
+  String get stageFitAll;
 }
 
 class _AppLocalizationsDelegate

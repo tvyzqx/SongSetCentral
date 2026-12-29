@@ -1857,5 +1857,9 @@
   "exerciseAllNotes": "Alle Noten zeigen",
   "exerciseHow": "Die Noten laufen auf eine Linie zu. Ein Punkt zeigt, wo deine Stimme gerade ist, und die Zeile darunter, ob du höher oder tiefer musst.",
   "viewAutoClef": "Schlüssel nach Tonlage",
-  "viewAutoClefHint": "Tiefe Stellen stehen im Bassschlüssel, hohe im Violinschlüssel. Nur für dich."
+  "viewAutoClefHint": "Tiefe Stellen stehen im Bassschlüssel, hohe im Violinschlüssel. Nur für dich.",
+  "stageColumns": "Spalten für den Text",
+  "stageColumnsAuto": "Automatisch",
+  "stageColumnsHint": "Auf großen Bildschirmen steht der ganze Song nebeneinander, so groß wie möglich. Mit 1 läuft er in einer Spalte zum Scrollen.",
+  "stageFitAll": "Alles auf einmal zeigen"
 }

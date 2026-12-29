@@ -32,6 +32,9 @@ import 'package:songsetcentral/features/songs/widgets/chordpro_view.dart';
 import 'package:songsetcentral/features/songs/widgets/key_capo.dart';
 import 'package:songsetcentral/features/songs/widgets/notation_view.dart';
 import 'package:songsetcentral/features/songs/widgets/song_pdf_tab.dart';
+import 'package:songsetcentral/features/settings/stage_card.dart'
+    show stageColumnsLabel;
+import 'package:songsetcentral/features/songs/widgets/stage_columns.dart';
 import 'package:songsetcentral/features/songs/widgets/stage_pdf.dart';
 import 'package:songsetcentral/features/songs/widgets/stage_touch.dart';
 import 'package:songsetcentral/features/songs/widgets/view_sheet.dart';
@@ -140,6 +143,9 @@ class StageLook {
   /// Size of text and notes, 1 = as usual.
   double size;
   bool bright = false;
+
+  /// In columns: the size the person chose; null = as large as it goes.
+  double? columnSize;
   bool controls = true;
   bool halfPages = false;
   StageScrollMode mode = StageScrollMode.manual;
@@ -364,6 +370,17 @@ class _StageScreenState extends ConsumerState<StageScreen>
 
   int _measures = 0;
 
+  /// How the text is set in columns; null = in one that scrolls.
+  StageFit? _fit;
+
+  /// 0..3 as in the settings when the text goes into columns here.
+  int? _columnsFor(BoxConstraints box) {
+    final wish = ref.watch(stageSettingsProvider).columns;
+    if (wish == 1) return null;
+    if (wish > 1) return wish;
+    return box.maxWidth >= 600 && box.maxHeight >= 500 ? 0 : null;
+  }
+
   bool get _sideways {
     final size = MediaQuery.sizeOf(context);
     return size.width > size.height;
@@ -390,7 +407,12 @@ class _StageScreenState extends ConsumerState<StageScreen>
   }
 
   String get _percent =>
-      '${((_shown == StageContent.pdf ? _pdfZoom : _look.size) * 100).round()} %';
+      '${((_shown == StageContent.pdf ? _pdfZoom : _columnScale ?? _look.size) * 100).round()} %';
+
+  /// The size in columns, counted like [StageLook.size].
+  double? get _columnScale => _shown == StageContent.sheet && _fit != null
+      ? _look.columnSize ?? _fit!.size / 1.6
+      : null;
 
   void _toggleBrightness() {
     setState(() => _look.bright = !_look.bright);
@@ -437,6 +459,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
       );
 
   void _togglePlay() {
+    if (_fit != null) return; // pages are turned there
     widget.follow?.onLeave();
     _play(!_playing);
   }
@@ -449,6 +472,10 @@ class _StageScreenState extends ConsumerState<StageScreen>
   void _resize(double size, {double? part}) {
     final at = part ?? _sheetPart;
     setState(() {
+      if (_columnScale != null) {
+        _look.columnSize = clampStageSize(size);
+        return;
+      }
       _look.size = clampStageSize(size);
       if (_shown == StageContent.notes && _bar != null && _part > 0) {
         _jump = (id: 'bar:$_bar', request: ++_turns);
@@ -466,7 +493,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
   /// One step larger or smaller, in tenths.
   void _step(int by) {
     if (_shown != StageContent.pdf) {
-      return _resize(((_look.size * 10).round() + by) / 10);
+      return _resize((((_columnScale ?? _look.size) * 10).round() + by) / 10);
     }
     _zoomPdf(_pdfZoom + by * 0.25 / _pdfZoom, _pdfSpace.center(Offset.zero));
   }
@@ -498,7 +525,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
     _beforeShown = false;
     switch (_shown) {
       case StageContent.sheet:
-        _pageBy(0.85 * by);
+        _pageBy(_fit == null ? 0.85 * by : 1.0 * by);
       case StageContent.notes:
         setState(() => _turn = (by: by * 0.95, request: ++_turns));
       case StageContent.pdf:
@@ -998,11 +1025,105 @@ class _StageScreenState extends ConsumerState<StageScreen>
       );
 
   Widget _sheetView(Song song, ChordProDocument doc, ShownScore? shown) =>
-      StageTouch(
+      LayoutBuilder(builder: (context, box) {
+        final columns = _columnsFor(box);
+        if (columns == null) {
+          if (_fit != null) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) setState(() => _fit = null);
+            });
+          }
+          return _scrollingSheet(song, doc, shown);
+        }
+        return _columnSheet(song, doc, shown, columns);
+      });
+
+  /// Text side by side, with everything in sight where the screen allows it.
+  Widget _columnSheet(
+      Song song, ChordProDocument doc, ShownScore? shown, int columns) {
+    final chords =
+        shown == null || shown.layers.contains(ScoreLayer.chords);
+    final blocks = [
+      (
+        begins: true,
+        wide: true,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: AppTokens.space12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (widget.before.isNotEmpty) _announcements(widget.before),
+              Text(song.title,
+                  style: TextStyle(
+                      color: _c.textStrong,
+                      fontSize: 22,
+                      height: 1.2,
+                      fontWeight: FontWeight.w800)),
+              if ((song.artist ?? '').isNotEmpty)
+                Text(song.artist!,
+                    style: TextStyle(
+                        color: _c.accent, fontWeight: FontWeight.w600)),
+              _facts(song),
+            ],
+          ),
+        ),
+      ),
+      ...ChordProView(document: doc, stageMode: true, showChords: chords)
+          .blocks(context),
+    ];
+    return _sheetTouch(
+      child: Padding(
+        // Clear of both bars, so that nothing moves when they come and go.
+        padding: const EdgeInsets.fromLTRB(AppTokens.space20,
+            kToolbarHeight + AppTokens.space4, AppTokens.space20, 64),
+        child: LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
+            controller: _scroll,
+            physics: _pinch == null
+                ? const PageScrollPhysics()
+                : const NeverScrollableScrollPhysics(),
+            child: RepaintBoundary(
+              child: StageColumns(
+                blocks: blocks,
+                height: box.maxHeight,
+                columns: columns,
+                size: _look.columnSize == null ? null : _look.columnSize! * 1.6,
+                onFit: (fit) {
+                  if (mounted && fit != _fit) setState(() => _fit = fit);
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Key, capo and tempo.
+  Widget _facts(Song song) => Wrap(
+        spacing: AppTokens.space16,
+        runSpacing: AppTokens.space4,
+        children: [
+          if (_sounding(song) case final key?)
+            _sign(MusicSignIcon(MusicSign.key, size: 18, color: _c.accent), key,
+                context.l10n.songKeyNow(key)),
+          if (_capo > 0)
+            _sign(
+                MusicSignIcon(MusicSign.capo, size: 18, color: _c.accent),
+                capoShort(context.l10n, _capo, _sounding(song)),
+                capoText(context.l10n, _capo, _sounding(song))),
+          if (song.bpm != null)
+            _sign(Icon(LucideIcons.activity, size: 18, color: _c.accent),
+                '${song.bpm} BPM', '${song.bpm} BPM'),
+        ],
+      );
+
+  Widget _sheetTouch({required Widget child}) => StageTouch(
         onTap: _tapAt,
         onSwipe: _swiping,
         onPinchStart: () => setState(
-            () => _pinch = (size: _look.size, part: _sheetPart)),
+            () => _pinch =
+                (size: _columnScale ?? _look.size, part: _sheetPart)),
         onPinch: (by, _) {
           if (_pinch case final p?) _resize(p.size * by, part: p.part);
         },
@@ -1012,7 +1133,14 @@ class _StageScreenState extends ConsumerState<StageScreen>
             if (n.direction != ScrollDirection.idle) widget.follow?.onLeave();
             return false;
           },
-          child: SingleChildScrollView(
+          child: child,
+        ),
+      );
+
+  Widget _scrollingSheet(
+          Song song, ChordProDocument doc, ShownScore? shown) =>
+      _sheetTouch(
+        child: SingleChildScrollView(
           controller: _scroll,
           physics:
               _pinch == null ? null : const NeverScrollableScrollPhysics(),
@@ -1059,25 +1187,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
                   ),
                 ),
               const SizedBox(height: AppTokens.space8),
-              Wrap(
-                spacing: AppTokens.space16,
-                runSpacing: AppTokens.space4,
-                children: [
-                  if (_sounding(song) case final key?)
-                    _sign(
-                        MusicSignIcon(MusicSign.key, size: 18, color: _c.accent),
-                        key,
-                        context.l10n.songKeyNow(key)),
-                  if (_capo > 0)
-                    _sign(
-                        MusicSignIcon(MusicSign.capo, size: 18, color: _c.accent),
-                        capoShort(context.l10n, _capo, _sounding(song)),
-                        capoText(context.l10n, _capo, _sounding(song))),
-                  if (song.bpm != null)
-                    _sign(Icon(LucideIcons.activity, size: 18, color: _c.accent),
-                        '${song.bpm} BPM', '${song.bpm} BPM'),
-                ],
-              ),
+              _facts(song),
               const SizedBox(height: AppTokens.space20),
               ChordProView(
                 document: doc,
@@ -1089,7 +1199,6 @@ class _StageScreenState extends ConsumerState<StageScreen>
             ],
           ),
           ),
-        ),
         ),
       );
 
@@ -1174,6 +1283,35 @@ class _StageScreenState extends ConsumerState<StageScreen>
           },
         ),
       );
+
+  Future<void> _chooseColumns() async {
+    final l10n = context.l10n;
+    final now = ref.read(stageSettingsProvider).columns;
+    final chosen = await showDialog<int>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(l10n.stageColumns),
+        children: [
+          for (final n in const [0, 1, 2, 3])
+            ListTile(
+              leading: Icon(n == now
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_unchecked),
+              title: Text(stageColumnsLabel(l10n, n)),
+              onTap: () => Navigator.pop(context, n),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+            child: Text(l10n.stageColumnsHint),
+          ),
+        ],
+      ),
+    );
+    if (chosen == null || !mounted) return;
+    _play(false);
+    setState(() => _look.columnSize = null);
+    await ref.read(stageSettingsProvider.notifier).setColumns(chosen);
+  }
 
   static IconData _iconOf(StageContent c) => switch (c) {
         StageContent.sheet => LucideIcons.fileText,
@@ -1323,7 +1461,11 @@ class _StageScreenState extends ConsumerState<StageScreen>
                     _c == StageColors.light
                         ? l10n.stageDarkPages
                         : l10n.stageLightPages),
+                if (content == StageContent.sheet)
+                  menuItem(_chooseColumns, LucideIcons.columns,
+                      l10n.stageColumns),
                 if (content != StageContent.pdf &&
+                    _columnScale == null &&
                     _look.size != ref.read(stageSettingsProvider).size)
                   menuItem(
                       () => ref
@@ -1344,7 +1486,9 @@ class _StageScreenState extends ConsumerState<StageScreen>
   }
 
   Widget _controls(StageContent content) {
-    if (content != StageContent.sheet) return _pageControls(content);
+    if (content != StageContent.sheet || _fit != null) {
+      return _pageControls(content);
+    }
     return Positioned(
       left: 0,
       right: 0,
@@ -1408,6 +1552,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
   /// Size, colours and turning for notes and PDF pages.
   Widget _pageControls(StageContent content) {
     final l10n = context.l10n;
+    final turns = content != StageContent.sheet || _fit!.pages > 1;
     return Positioned(
       left: 0,
       right: 0,
@@ -1421,12 +1566,18 @@ class _StageScreenState extends ConsumerState<StageScreen>
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: AppTokens.space8,
           children: [
-            _roundButton(LucideIcons.chevronLeft, () => _turnPage(-1),
-                l10n.stagePageBack),
+            if (turns)
+              _roundButton(LucideIcons.chevronLeft, () => _turnPage(-1),
+                  l10n.stagePageBack),
             _roundButton(
                 LucideIcons.minus, () => _step(-1), l10n.a11yDecrease),
             Text(_percent, style: TextStyle(color: _c.textStrong)),
             _roundButton(LucideIcons.plus, () => _step(1), l10n.a11yIncrease),
+            // Back to as large as it goes.
+            if (content == StageContent.sheet && _look.columnSize != null)
+              _roundButton(LucideIcons.maximize,
+                  () => setState(() => _look.columnSize = null),
+                  l10n.stageFitAll),
             if (content == StageContent.pdf) ...[
               Text(
                 _pdfPages == 0 ? '' : '${_pdfAt ~/ 2 + 1} / $_pdfPages',
@@ -1446,8 +1597,9 @@ class _StageScreenState extends ConsumerState<StageScreen>
               _toggleLight,
               _c == StageColors.light ? l10n.stageDarkPages : l10n.stageLightPages,
             ),
-            _roundButton(LucideIcons.chevronRight, () => _turnPage(1),
-                l10n.stagePageNext),
+            if (turns)
+              _roundButton(LucideIcons.chevronRight, () => _turnPage(1),
+                  l10n.stagePageNext),
           ],
         ),
       ),

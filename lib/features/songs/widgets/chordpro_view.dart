@@ -4,6 +4,8 @@ import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/performance_markup.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
+import 'package:songsetcentral/features/songs/widgets/stage_columns.dart'
+    show StageBlock;
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// Renders a [ChordProDocument] as chords sitting above their lyrics, grouped
@@ -29,7 +31,14 @@ class ChordProView extends StatelessWidget {
   final bool stageMode;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [for (final b in blocks(context)) b.child],
+      );
+
+  /// The song in pieces that belong together: lines, the first of a section
+  /// with its heading.
+  List<StageBlock> blocks(BuildContext context) {
     final theme = Theme.of(context);
     final stage = StageColors.of(context);
     final cColor = chordColor ??
@@ -50,21 +59,21 @@ class ChordProView extends StatelessWidget {
       fontWeight: FontWeight.w800,
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final section in document.sections) ...[
-          _SectionHeader(section: section, stageMode: stageMode),
-          const SizedBox(height: AppTokens.space4),
-          if (section.kind == 'tab')
-            _TabSection(
-              section: section,
-              fontScale: fontScale,
-              color: lyricColor,
-            )
-          else
-            for (final line in section.lines)
-              if (showText || line.isMarker || line.isComment || _chordsOf(line).isNotEmpty)
+    final out = <StageBlock>[];
+    for (final section in document.sections) {
+      final lines = <Widget>[
+        if (section.kind == 'tab')
+          _TabSection(
+            section: section,
+            fontScale: fontScale,
+            color: lyricColor,
+          )
+        else
+          for (final line in section.lines)
+            if (showText ||
+                line.isMarker ||
+                line.isComment ||
+                _chordsOf(line).isNotEmpty)
               _Line(
                 line: showText || line.isMarker || line.isComment
                     ? line
@@ -76,10 +85,35 @@ class ChordProView extends StatelessWidget {
                 fontScale: fontScale,
                 stageMode: stageMode,
               ),
-          const SizedBox(height: AppTokens.space16),
-        ],
-      ],
-    );
+      ];
+      final wide = section.kind == 'tab';
+      out.add((
+        begins: true,
+        wide: wide,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _SectionHeader(section: section, stageMode: stageMode),
+            const SizedBox(height: AppTokens.space4),
+            ?lines.firstOrNull,
+            if (lines.length < 2) const SizedBox(height: AppTokens.space16),
+          ],
+        ),
+      ));
+      for (final (i, line) in lines.indexed.skip(1)) {
+        out.add((
+          begins: false,
+          wide: wide,
+          child: i < lines.length - 1
+              ? line
+              : Padding(
+                  padding: const EdgeInsets.only(bottom: AppTokens.space16),
+                  child: line,
+                ),
+        ));
+      }
+    }
+    return out;
   }
 }
 

@@ -2037,5 +2037,9 @@
   "exerciseAllNotes": "Show all notes",
   "exerciseHow": "The notes move towards a line. A dot shows where your voice is, and the line below says whether to go higher or lower.",
   "viewAutoClef": "Clef by pitch",
-  "viewAutoClefHint": "Low passages are in the bass clef, high ones in the treble clef. Only for you."
+  "viewAutoClefHint": "Low passages are in the bass clef, high ones in the treble clef. Only for you.",
+  "stageColumns": "Text columns",
+  "stageColumnsAuto": "Automatic",
+  "stageColumnsHint": "On large screens the whole song stands side by side, as large as possible. With 1 it runs in one column that scrolls.",
+  "stageFitAll": "Show everything at once"
 }

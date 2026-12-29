@@ -9,7 +9,11 @@ import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/features/songs/data/stage_settings.dart';
 import 'package:songsetcentral/features/songs/widgets/chordpro_view.dart';
+import 'package:songsetcentral/l10n/app_localizations.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
+
+String stageColumnsLabel(AppLocalizations l10n, int n) =>
+    n == 0 ? l10n.stageColumnsAuto : '$n';
 
 /// How every song begins on the stage, with a line to see it.
 class StageCard extends ConsumerWidget {
@@ -47,6 +51,22 @@ class StageCard extends ConsumerWidget {
             selected: {now.light},
             onSelectionChanged: (s) => notifier.setLight(s.first),
           ),
+          const SizedBox(height: AppTokens.space20),
+          Text(l10n.stageColumns, style: title),
+          const SizedBox(height: AppTokens.space12),
+          WrappingChoice<int>(
+            segments: [
+              for (final n in const [0, 1, 2, 3])
+                ButtonSegment(
+                    value: n, label: Text(stageColumnsLabel(l10n, n))),
+            ],
+            selected: {now.columns},
+            onSelectionChanged: (s) => notifier.setColumns(s.first),
+          ),
+          const SizedBox(height: AppTokens.space4),
+          Text(l10n.stageColumnsHint,
+              style:
+                  text.bodySmall?.copyWith(color: context.palette.muted)),
           const SizedBox(height: AppTokens.space20),
           Row(
             children: [

@@ -6085,4 +6085,17 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get viewAutoClefHint =>
       'Tiefe Stellen stehen im Bassschlüssel, hohe im Violinschlüssel. Nur für dich.';
+
+  @override
+  String get stageColumns => 'Spalten für den Text';
+
+  @override
+  String get stageColumnsAuto => 'Automatisch';
+
+  @override
+  String get stageColumnsHint =>
+      'Auf großen Bildschirmen steht der ganze Song nebeneinander, so groß wie möglich. Mit 1 läuft er in einer Spalte zum Scrollen.';
+
+  @override
+  String get stageFitAll => 'Alles auf einmal zeigen';
 }

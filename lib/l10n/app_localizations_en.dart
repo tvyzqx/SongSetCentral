@@ -6050,4 +6050,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get viewAutoClefHint =>
       'Low passages are in the bass clef, high ones in the treble clef. Only for you.';
+
+  @override
+  String get stageColumns => 'Text columns';
+
+  @override
+  String get stageColumnsAuto => 'Automatic';
+
+  @override
+  String get stageColumnsHint =>
+      'On large screens the whole song stands side by side, as large as possible. With 1 it runs in one column that scrolls.';
+
+  @override
+  String get stageFitAll => 'Show everything at once';
 }

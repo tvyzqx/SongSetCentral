@@ -7,6 +7,7 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -727,7 +728,11 @@ void main() {
     await settle(tester);
     expect(tester.getRect(find.byType(StageScreen)),
         const Rect.fromLTRB(264, 0, 1180, 800));
-    expect(tester.getBottomRight(find.byType(Slider)).dy, greaterThan(700));
+    // Everything is in sight: nothing to scroll, but a size to choose.
+    expect(find.byType(Slider), findsNothing);
+    expect(
+        tester.getBottomRight(find.byIcon(LucideIcons.plus).last).dy,
+        greaterThan(700));
     // Another song from the running order at the side.
     await tester.tap(find.text('City Vibes'));
     await settle(tester);

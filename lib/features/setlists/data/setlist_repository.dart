@@ -30,14 +30,19 @@ class SetlistRepository {
 
   // ---- Setlists ----
 
-  Stream<List<Setlist>> watchSetlists() {
+  Stream<List<Setlist>> watchSetlists() => _sets().watch();
+
+  /// As they are now, also when nothing listens to them.
+  Future<List<Setlist>> setlists() => _sets().get();
+
+  Selectable<Setlist> _sets() {
     final query = _db.select(_db.setlists)
       ..where((t) => t.deleted.equals(false))
       ..orderBy([
         (t) => OrderingTerm(expression: t.pinned, mode: OrderingMode.desc),
         (t) => OrderingTerm(expression: t.name),
       ]);
-    return query.watch();
+    return query;
   }
 
   Stream<Setlist?> watchSetlist(String id) {

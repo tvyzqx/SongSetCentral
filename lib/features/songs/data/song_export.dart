@@ -307,7 +307,10 @@ pw.Widget _lineBlock(ChordProLine line, pw.Font mono, pw.Font monoBold,
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
                 if (look.chords)
-                  pw.Text(s.chord == null ? '' : '${s.chord} ',
+                  pw.Text(
+                      s.chord == null
+                          ? ''
+                          : '${s.chord} ${s.text.trim().isNotEmpty ? '' : s.text.isEmpty ? ' ' : '  '}',
                       style: pw.TextStyle(
                           font: monoBold, fontSize: 10, color: _chordColor)),
                 t.text(s.text.isEmpty ? ' ' : s.text),

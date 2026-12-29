@@ -110,6 +110,8 @@ List<String> renderLineMonospace(ChordProLine line) {
     }
     if (seg.chord != null && seg.chord!.isNotEmpty) {
       chords.write('${seg.chord} ');
+      // Without words between them they stand further apart, see [chordGap].
+      if (seg.text.trim().isEmpty) chords.write(seg.text.isEmpty ? ' ' : '  ');
     }
     lyrics.write(seg.text);
     // Let the lyric row catch up so the next chord doesn't overlap this one.

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/sync/private_library.dart';
 import 'package:songsetcentral/core/widgets/info_pill.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
@@ -13,6 +14,8 @@ import 'package:songsetcentral/features/setlists/setlists_screen.dart';
 import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
 import 'package:songsetcentral/features/songs/data/edition_providers.dart';
+import 'package:songsetcentral/features/songs/data/score_save.dart'
+    show firstValue;
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/song_versions_tab.dart';
@@ -111,21 +114,67 @@ Future<void> togglePractice(
       content: Text(there ? l10n.practiceListRemoved : l10n.practiceListAdded)));
 }
 
-/// The sets [song] may be added to: personal ones, and those of a group the
-/// person plans for that also sees the song.
-List<Setlist> setlistsForSong(WidgetRef ref, Song song) {
+/// The sets all of [songs] may be added to: personal ones, and those of a group
+/// the person plans for that also sees them. Asked of the database itself: a
+/// stream nobody listens to stands still, so waiting for it never ends.
+Future<List<Setlist>> setlistsForSongs(WidgetRef ref, List<Song> songs) async {
+  final sets = await ref.read(setlistRepositoryProvider).setlists();
+  await firstValue(ref, groupsProvider);
   final planned = {for (final g in ref.read(setlistGroupsProvider)) g.id};
-  final seen = {
-    for (final g in ref.read(songGroupsProvider(song)).value ??
-        const <Workspace>[])
-      g.id,
-  };
+  Set<String>? seen;
+  for (final song in songs) {
+    final groups = {
+      for (final g in await firstValue(ref, songGroupsProvider(song))) g.id,
+    };
+    seen = seen == null ? groups : seen.intersection(groups);
+  }
   return [
-    for (final s in ref.read(activeSetlistsProvider))
-      if (s.serverId == null ||
-          (planned.contains(s.workspaceId) && seen.contains(s.workspaceId)))
-        s,
+    for (final s in sets.map((s) => s.asOwn))
+      if (!s.archived && !s.template)
+        if (s.serverId == null ||
+            (planned.contains(s.workspaceId) &&
+                (seen?.contains(s.workspaceId) ?? false)))
+          s,
   ];
+}
+
+/// Lets the person choose one of the sets for [songs], or begin a new one.
+Future<({String id, String name})?> chooseSetlist(
+    BuildContext context, WidgetRef ref, List<Song> songs) async {
+  final sets = await setlistsForSongs(ref, songs);
+  if (!context.mounted) return null;
+  final l10n = context.l10n;
+  final chosen = await showDialog<({String id, String name})>(
+    context: context,
+    builder: (context) => SimpleDialog(
+      title: Text(l10n.songAddToSet),
+      children: [
+        for (final s in sets)
+          SimpleDialogOption(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+            onPressed: () => Navigator.pop(context, (id: s.id, name: s.name)),
+            child: Text(s.name),
+          ),
+        SimpleDialogOption(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          onPressed: () => Navigator.pop(context, (id: '', name: '')),
+          child: Row(
+            children: [
+              const Icon(LucideIcons.plus, size: 18),
+              const SizedBox(width: 8),
+              Expanded(child: Text(l10n.setlistCreate)),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+  if (chosen == null || chosen.id.isNotEmpty || !context.mounted) return chosen;
+  final name = await promptSetlistName(context);
+  if (name == null || name.isEmpty) return null;
+  final id =
+      await ref.read(setlistRepositoryProvider).createSetlist(name: name);
+  return (id: id, name: name);
 }
 
 /// Adds a song to a set, with the version and the capo it is played with now.
@@ -176,28 +225,7 @@ Future<void> addToSetlist(
     BuildContext context, WidgetRef ref, Song song) async {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
-  // Both are streams nobody may be listening to yet.
-  await ref.read(setlistsStreamProvider.future);
-  await ref.read(songGroupsProvider(song).future);
-  if (!context.mounted) return;
-  final sets = setlistsForSong(ref, song);
-  if (sets.isEmpty) {
-    messenger.showSnackBar(SnackBar(content: Text(l10n.setlistsEmptyTitle)));
-    return;
-  }
-  final set = await showDialog<Setlist>(
-    context: context,
-    builder: (context) => SimpleDialog(
-      title: Text(l10n.songAddToSet),
-      children: [
-        for (final s in sets)
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(context, s),
-            child: Text(s.name),
-          ),
-      ],
-    ),
-  );
+  final set = await chooseSetlist(context, ref, [song]);
   if (set == null) return;
   await addSongToSet(ref, set.id, song.id);
   messenger

@@ -33,4 +33,12 @@ void main() {
       expect(pieces.map((p) => p.chord).nonNulls, segments.map((p) => p.chord).nonNulls);
     }
   });
+
+  test('chords without words stand apart, further where the line has a gap', () {
+    double gap(String line) => chordGap(ChordProDocument.parse(line)
+        .sections.first.lines.first.segments.first);
+    expect(gap('[C][G]'), greaterThan(gap('[C]Hallo')));
+    expect(gap('[C] [G]'), greaterThan(gap('[C][G]') * 1.5));
+    expect(gap('[C]   [G]'), greaterThan(gap('[C] [G]')));
+  });
 }

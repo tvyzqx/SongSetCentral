@@ -85,7 +85,8 @@ class ChordProView extends StatelessWidget {
 
 List<ChordProSegment> _chordsOf(ChordProLine line) => [
       for (final s in line.segments)
-        if (s.chord != null) ChordProSegment(chord: '${s.chord}   ', text: ''),
+        if (s.chord != null)
+          ChordProSegment(chord: s.chord, text: s.text.isEmpty ? '' : ' '),
     ];
 
 /// What a kind of section is called when it has no name of its own.
@@ -271,10 +272,24 @@ class _Line extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (showChords) Text(seg.chord ?? '', style: chordStyle),
+          if (showChords)
+            Padding(
+              padding: EdgeInsets.only(
+                  right: chordGap(seg) * (chordStyle.fontSize ?? 14)),
+              child: Text(seg.chord ?? '', style: chordStyle),
+            ),
           Text(seg.text.isEmpty ? ' ' : seg.text, style: lyricStyle),
         ],
       );
+}
+
+/// The room after a chord, in heights of its letters. Chords without words
+/// between them stand clearly apart, and further where the line has a gap: what
+/// was written together stays together.
+double chordGap(ChordProSegment seg) {
+  if (seg.chord == null) return 0;
+  if (seg.text.trim().isNotEmpty) return 0.35;
+  return seg.text.isEmpty ? 0.8 : 1.6 + 0.4 * (seg.text.length - 1).clamp(0, 6);
 }
 
 /// The pieces of a line by words, so that it breaks between words and not

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 import 'package:songsetcentral/features/songs/songs_screen.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
@@ -95,4 +96,42 @@ void main() {
     expect(find.text('Wonderwall'), findsNothing);
     await settle(tester);
   });
+
+  // Nobody has opened the sets since the app began: nothing listens to them.
+  for (final there in [true, false]) {
+    testWidgets('the menu adds a song to ${there ? 'a' : 'a new'} set',
+        (tester) async {
+      await SongRepository(db).createSong(title: 'Africa', artist: 'Toto');
+      final sets = SetlistRepository(db);
+      if (there) await sets.createSetlist(name: 'Sommerfest');
+      Future<void> go() async {
+        for (var i = 0; i < 12; i++) {
+          await tester.pump(const Duration(milliseconds: 60));
+        }
+      }
+
+      await tester.pumpWidget(harness(db, prefs, const SongsScreen()));
+      await go();
+      await tester.longPress(find.text('Africa').first);
+      await go();
+      await tester.ensureVisible(find.text('Add to a setlist'));
+      await tester.tap(find.text('Add to a setlist'));
+      await go();
+      if (there) {
+        await tester.tap(find.text('Sommerfest'));
+      } else {
+        await tester.tap(find.text('New setlist'));
+        await go();
+        await tester.enterText(find.byType(TextField).last, 'Sommerfest');
+        await tester.tap(find.text('Save'));
+      }
+      await go();
+      final set = (await tester
+              .runAsync(() => db.select(db.setlists).get()))!
+          .single;
+      expect(set.name, 'Sommerfest');
+      expect((await tester.runAsync(() => sets.items(set.id)))!, hasLength(1));
+      await settle(tester);
+    });
+  }
 }

@@ -10,7 +10,6 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/share_song_dialog.dart';
 import 'package:songsetcentral/features/practice/data/practice_list.dart';
-import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/song_actions.dart';
@@ -102,36 +101,8 @@ class SelectionBar extends ConsumerWidget {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final songs = await _songs(ref, ids);
-    await ref.read(setlistsStreamProvider.future);
-    // Sets that may hold all of them.
-    List<Setlist>? sets;
-    for (final s in songs) {
-      final fit = setlistsForSong(ref, s);
-      sets = sets == null
-          ? fit
-          : [
-              for (final x in sets)
-                if (fit.any((y) => y.id == x.id)) x,
-            ];
-    }
     if (!context.mounted) return;
-    if (sets == null || sets.isEmpty) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.setlistsEmptyTitle)));
-      return;
-    }
-    final set = await showDialog<Setlist>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: Text(l10n.songAddToSet),
-        children: [
-          for (final s in sets!)
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, s),
-              child: Text(s.name),
-            ),
-        ],
-      ),
-    );
+    final set = await chooseSetlist(context, ref, songs);
     if (set == null) return;
     for (final id in ids) {
       await addSongToSet(ref, set.id, id);

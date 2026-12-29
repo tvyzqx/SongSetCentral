@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/music/auto_clef.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/music/song_score_edit.dart';
@@ -61,6 +62,18 @@ void main() {
         songScoreToMusicXml(low,
             options: const MusicXmlOptions.view(autoClef: true)),
         allOf(contains('<sign>F</sign>'), isNot(contains('<sign>G</sign>'))));
+  });
+
+  test('moved by octaves the clef follows, within one it stays', () {
+    final high = _score([72, 74, 76]);
+    String clef(int by) =>
+        transposeScore(high, by).parts.first.clefs.first.sign;
+    expect([for (final by in [-11, -12, -24, -36, 12]) clef(by)],
+        ['G', 'G', 'F', 'F', 'G']);
+    final back = transposeScore(transposeScore(high, -36), 36).parts.first;
+    expect(back.clefs.first.sign, 'G');
+    expect([for (final m in back.measures) m.voices.first.events.first.pitches.first.midiNote],
+        [72, 74, 76]);
   });
 
   test('exercises of a low voice begin in the bass clef and never need more '

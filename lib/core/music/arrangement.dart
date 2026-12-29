@@ -6,6 +6,7 @@ library;
 
 import 'dart:convert';
 
+import 'auto_clef.dart';
 import 'chord.dart';
 import 'chordpro.dart';
 import 'song_score.dart';
@@ -251,9 +252,15 @@ const _lineOfFifths = ['F', 'C', 'G', 'D', 'A', 'E', 'B'];
 /// [score] moved by [semitones] with correct spelling: every note moves by the
 /// same interval as the key (C major up two is D major with F sharp, not
 /// G flat). Frets move along; where a string runs out they are dropped, the
-/// notes stay.
+/// notes stay. From an octave on the clefs follow where the notes are now:
+/// nobody reads a soprano's line for a bass in the treble clef.
 SongScore transposeScore(SongScore score, int semitones) {
   if (semitones == 0) return score;
+  final moved = _moveScore(score, semitones);
+  return semitones.abs() < 12 ? moved : autoClefs(moved);
+}
+
+SongScore _moveScore(SongScore score, int semitones) {
   final keys = score.global.keySignatures;
   final firstKey = keys.isNotEmpty
       ? keys.first.fifths

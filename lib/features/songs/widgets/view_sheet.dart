@@ -7,6 +7,7 @@ import 'package:songsetcentral/core/music/arrangement.dart'
 import 'package:songsetcentral/core/music/musicxml_writer.dart' show ScoreLayer;
 import 'package:songsetcentral/core/music/read_as.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
+import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/features/songs/data/my_voice.dart';
@@ -393,7 +394,7 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
 
 String pitchName(AppLocalizations l10n, InstrumentPitch p) => switch (p) {
       InstrumentPitch.c => l10n.pitchC,
-      InstrumentPitch.bFlat => l10n.pitchBb,
+      InstrumentPitch.bFlat => spelled('B♭'),
       InstrumentPitch.eFlat => l10n.pitchEb,
       InstrumentPitch.f => l10n.pitchF,
       InstrumentPitch.a => l10n.pitchA,

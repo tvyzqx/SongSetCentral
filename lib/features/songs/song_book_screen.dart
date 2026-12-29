@@ -226,7 +226,10 @@ class _SongBookScreenState extends ConsumerState<SongBookScreen> {
             readAs(score, shown.pitch),
             visibleParts: shown.parts,
             options: MusicXmlOptions.view(
-                layers: layers, capo: shown.capo, verses: shown.verses),
+                layers: layers, 
+                capo: shown.capo,
+                autoClef: shown.view.autoClef,
+                verses: shown.verses),
           )),
         );
       case BookPart.pdf:

@@ -13,12 +13,6 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
-// Not the package's main library: it also exports a MIDI file reader that does
-// not compile to JavaScript.
-import 'package:dart_melty_soundfont/array_int16.dart';
-import 'package:dart_melty_soundfont/audio_renderer_ex.dart';
-import 'package:dart_melty_soundfont/synthesizer.dart';
-import 'package:dart_melty_soundfont/synthesizer_settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_soloud/flutter_soloud.dart';
@@ -26,11 +20,11 @@ import 'package:flutter_soloud/flutter_soloud.dart';
 import 'load_wav.dart';
 import 'playback_schedule.dart';
 import 'song_player.dart';
+import 'soundfont_render.dart';
 import 'tone_synth.dart';
 import 'wav.dart';
 
-/// Bundled General-MIDI SoundFont. Drop a permissively-licensed `.sf2` here and
-/// register its licence (see `assets/soundfonts/README.md`).
+/// The bundled instruments (see `assets/soundfonts/README.md`).
 const String kSoundfontAsset = 'assets/soundfonts/general.sf2';
 
 const int _sampleRate = 44100;
@@ -140,7 +134,17 @@ class SoundfontSongPlayer implements SongPlayer {
     // The engine is only touched when something was played.
     if (_handle case final handle?) {
       _handle = null;
-      await SoLoud.instance.stop(handle);
+      final soloud = SoLoud.instance;
+      // Cut off at once it would click.
+      if (_status.value == PlaybackStatus.playing) {
+        try {
+          soloud.fadeVolume(handle, 0, const Duration(milliseconds: 25));
+          await Future<void>.delayed(const Duration(milliseconds: 30));
+        } catch (_) {
+          // Over already.
+        }
+      }
+      await soloud.stop(handle);
     }
     if (_source case final source?) {
       _source = null;
@@ -220,73 +224,14 @@ Uint8List _renderScheduleToWav(_RenderRequest req) {
     return buildPcm16Wav(tones.buffer.asUint8List(),
         sampleRate: rate, channels: 1);
   }
-  final synth = Synthesizer.loadByteData(
-    ByteData.view(sf2.buffer, sf2.offsetInBytes, sf2.lengthInBytes),
-    SynthesizerSettings(sampleRate: req.sampleRate),
+  final samples = renderWithSoundfont(
+    sf2,
+    req.notes,
+    programs: req.programs,
+    totalSeconds: req.totalSeconds,
+    sampleRate: req.sampleRate,
+    mono: req.mono,
   );
-  synth.reset();
-  req.programs.forEach((channel, program) {
-    if (channel != 9) synth.selectPreset(channel: channel, preset: program);
-  });
-
-  final totalFrames = (req.totalSeconds * req.sampleRate).ceil();
-  final buf = ArrayInt16.zeros(numShorts: totalFrames * 2);
-
-  // Sample-indexed events: note-offs before note-ons at the same frame so
-  // polyphony is freed before retriggers.
-  final events = <_RenderEvent>[];
-  for (final n in req.notes) {
-    final on = (n.startSeconds * req.sampleRate).round();
-    final off = (n.endSeconds * req.sampleRate).round();
-    events.add(_RenderEvent(on.clamp(0, totalFrames), false, n.channel, n.key, n.velocity));
-    events.add(_RenderEvent(off.clamp(0, totalFrames), true, n.channel, n.key, 0));
-  }
-  events.sort((a, b) => a.frame != b.frame
-      ? a.frame - b.frame
-      : (a.isOff == b.isOff ? 0 : (a.isOff ? -1 : 1)));
-
-  var cursor = 0;
-  void renderTo(int frame) {
-    final len = frame - cursor;
-    if (len <= 0) return;
-    synth.renderInterleavedInt16(buf, offset: cursor * 2, length: len);
-    cursor = frame;
-  }
-
-  for (final e in events) {
-    renderTo(e.frame);
-    if (e.isOff) {
-      synth.noteOff(channel: e.channel, key: e.key);
-    } else {
-      synth.noteOn(channel: e.channel, key: e.key, velocity: e.velocity);
-    }
-  }
-  renderTo(totalFrames); // tail
-
-  final pcm = buf.bytes.buffer.asUint8List();
-  if (!req.mono) {
-    return buildPcm16Wav(pcm, sampleRate: req.sampleRate, channels: 2);
-  }
-  final both = ByteData.sublistView(pcm);
-  final one = ByteData(totalFrames * 2);
-  for (var i = 0; i < totalFrames; i++) {
-    one.setInt16(
-      i * 2,
-      (both.getInt16(i * 4, Endian.little) +
-              both.getInt16(i * 4 + 2, Endian.little)) ~/
-          2,
-      Endian.little,
-    );
-  }
-  return buildPcm16Wav(one.buffer.asUint8List(),
-      sampleRate: req.sampleRate, channels: 1);
-}
-
-class _RenderEvent {
-  const _RenderEvent(this.frame, this.isOff, this.channel, this.key, this.velocity);
-  final int frame;
-  final bool isOff;
-  final int channel;
-  final int key;
-  final int velocity;
+  return buildPcm16Wav(samples.buffer.asUint8List(),
+      sampleRate: req.sampleRate, channels: req.mono ? 1 : 2);
 }

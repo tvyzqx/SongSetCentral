@@ -10243,6 +10243,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rename organization'**
   String get organizationRename;
+
+  /// No description provided for @exerciseStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start exercise'**
+  String get exerciseStart;
+
+  /// No description provided for @exerciseHear.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear the example'**
+  String get exerciseHear;
+
+  /// No description provided for @exerciseExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Example'**
+  String get exerciseExample;
+
+  /// No description provided for @exerciseAllNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all notes'**
+  String get exerciseAllNotes;
+
+  /// No description provided for @exerciseHow.
+  ///
+  /// In en, this message translates to:
+  /// **'The notes move towards a line. A dot shows where your voice is, and the line below says whether to go higher or lower.'**
+  String get exerciseHow;
+
+  /// No description provided for @viewAutoClef.
+  ///
+  /// In en, this message translates to:
+  /// **'Clef by pitch'**
+  String get viewAutoClef;
+
+  /// No description provided for @viewAutoClefHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Low passages are in the bass clef, high ones in the treble clef. Only for you.'**
+  String get viewAutoClefHint;
 }
 
 class _AppLocalizationsDelegate

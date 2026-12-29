@@ -89,7 +89,20 @@ class SingScreen extends ConsumerStatefulWidget {
     this.keyOverride,
     this.transpose = 0,
     this.part,
-  });
+  })  : exercise = null,
+        title = null;
+
+  /// The same with an exercise instead of a song.
+  const SingScreen.exercise(SongScore this.exercise,
+      {super.key, required String this.title})
+      : songId = '',
+        version = null,
+        keyOverride = null,
+        transpose = 0,
+        part = null;
+
+  final SongScore? exercise;
+  final String? title;
 
   final String songId;
   final String? version;
@@ -374,7 +387,7 @@ class _SingScreenState extends ConsumerState<SingScreen>
     await ref.read(practiceRepositoryProvider).logSession(
           startedAt: _began,
           durationSeconds: seconds,
-          songId: widget.songId,
+          songId: widget.exercise == null ? widget.songId : null,
           mode: 'sing',
           score: result.sung / result.all,
         );
@@ -411,13 +424,18 @@ class _SingScreenState extends ConsumerState<SingScreen>
     final l10n = context.l10n;
     final look = ref.watch(singLookProvider);
     ref.watch(myPartProvider(_request));
-    final title =
+    final title = widget.title ??
         ref.watch(songVersionViewProvider(_request)).value?.song.title;
-    final base = ref.watch(songRequestScoreProvider(_request));
+    final exercise = widget.exercise;
+    final AsyncValue<SongScore?> base = exercise != null
+        ? AsyncData(exercise)
+        : ref.watch(songRequestScoreProvider(_request));
     return Scaffold(
       appBar: AppBar(
         title: Text(
-            title == null ? l10n.singTitle : '${l10n.singTitle}: $title',
+            exercise != null
+                ? title!
+                : title == null ? l10n.singTitle : '${l10n.singTitle}: $title',
             overflow: TextOverflow.ellipsis),
         actions: [
           IconButton(
@@ -482,7 +500,8 @@ class _SingScreenState extends ConsumerState<SingScreen>
               ],
             ),
           ),
-        if (!_running)
+        // An exercise is made for the person's range already.
+        if (!_running && widget.exercise == null)
           RangeHint(
             score: score,
             partId: part,

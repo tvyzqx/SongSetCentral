@@ -6,12 +6,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/audio/pitch_listener.dart';
+import 'package:songsetcentral/core/audio/playback_schedule.dart';
+import 'package:songsetcentral/core/audio/song_player.dart';
+import 'package:songsetcentral/core/audio/song_player_provider.dart';
 import 'package:songsetcentral/core/music/pitch.dart';
 import 'package:songsetcentral/core/permissions/permission_service.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/features/practice/data/intonation_trainer.dart';
+import 'package:songsetcentral/features/practice/widgets/note_picker.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// Live intonation trainer (Phase 5): the user picks a target note, sings or
@@ -38,17 +42,22 @@ class _IntonationTrainerScreenState
   double? _centsToTarget;
   final Queue<double> _hold = Queue<double>();
   bool _micDenied = false;
+  late final SongPlayer _player = ref.read(songPlayerProvider);
+  bool _sounded = false;
+  DateTime _deafUntil = DateTime.fromMillisecondsSinceEpoch(0);
   DateTime _lastPitchAt = DateTime.fromMillisecondsSinceEpoch(0);
 
   @override
   void initState() {
     super.initState();
+    _player;
     _listener; // also needed when leaving without the microphone
     _start();
   }
 
   @override
   void dispose() {
+    if (_sounded) _player.stop();
     _listener.dispose();
     super.dispose();
   }
@@ -63,7 +72,8 @@ class _IntonationTrainerScreenState
 
   void _onHeard(Heard heard) {
     if (!mounted) return;
-    final midi = heard.midi;
+    final midi =
+        DateTime.now().isBefore(_deafUntil) ? null : heard.midi;
     if (midi == null) {
       if (_reading != null &&
           DateTime.now().difference(_lastPitchAt).inMilliseconds > 900) {
@@ -89,12 +99,41 @@ class _IntonationTrainerScreenState
     });
   }
 
-  void _stepTarget(int delta) {
+  void _stepTarget(int delta) => _choose(_targetMidi + delta);
+
+  void _choose(int midi) {
     setState(() {
-      _targetMidi = (_targetMidi + delta).clamp(_minMidi, _maxMidi);
+      _targetMidi = midi.clamp(_minMidi, _maxMidi);
       _hold.clear();
       _centsToTarget = null;
     });
+  }
+
+  /// Lets the note sound; meanwhile the microphone hears it and not the voice.
+  Future<void> _hear() async {
+    const length = 1.2;
+    _deafUntil = DateTime.now().add(const Duration(milliseconds: 1700));
+    _sounded = true;
+    try {
+      await _player.play(PlaybackSchedule(
+        notes: [
+          ScheduledNote(
+            startSeconds: 0,
+            durationSeconds: length,
+            channel: 0,
+            program: 0,
+            key: _targetMidi,
+            velocity: 90,
+          ),
+        ],
+        totalSeconds: length,
+        channelPrograms: const {0: 0},
+      ));
+    } on PlaybackException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.l10n.playbackError)));
+    }
   }
 
   void _resetHold() => setState(_hold.clear);
@@ -152,7 +191,8 @@ class _IntonationTrainerScreenState
     final theme = Theme.of(context);
     final label = pitchFromFrequency(frequencyForMidi(_targetMidi))?.label ?? '–';
     return GlassCard(
-      child: Row(
+      child: Column(children: [
+       Row(
         children: [
           IconButton.filledTonal(
             tooltip: context.l10n.a11yDecrease,
@@ -173,6 +213,12 @@ class _IntonationTrainerScreenState
                   style: theme.textTheme.headlineMedium
                       ?.copyWith(fontWeight: FontWeight.w800),
                 ),
+                NoteOnStaff(
+                  midi: _targetMidi,
+                  min: _minMidi,
+                  max: _maxMidi,
+                  onChanged: _choose,
+                ),
               ],
             ),
           ),
@@ -183,7 +229,21 @@ class _IntonationTrainerScreenState
             icon: const Icon(LucideIcons.plus),
           ),
         ],
-      ),
+       ),
+       const SizedBox(height: AppTokens.space12),
+       NoteKeyboard(
+         midi: _targetMidi,
+         min: _minMidi,
+         max: _maxMidi,
+         onChanged: _choose,
+       ),
+       const SizedBox(height: AppTokens.space8),
+       TextButton.icon(
+         onPressed: _hear,
+         icon: const Icon(LucideIcons.volume2, size: 18),
+         label: Text(l10n.singHear),
+       ),
+      ]),
     );
   }
 
@@ -229,11 +289,14 @@ class _IntonationTrainerScreenState
             if (reading != null && grade == IntonationGrade.inTune)
               Icon(LucideIcons.check, color: color, size: 20),
             const SizedBox(width: AppTokens.space4),
-            Text(
-              hint,
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: color,
-                fontWeight: FontWeight.w700,
+            Flexible(
+              child: Text(
+                hint,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],

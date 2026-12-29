@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:songsetcentral/features/practice/core/pitch_range.dart'
@@ -84,9 +86,12 @@ class SingBand extends CustomPainter {
     final line = _names + (size.width - _names) * 0.28;
     double x(double t) => line + (t - time) * _perSecond;
 
-    final mean = notes.fold<double>(0, (s, n) => s + n.midi) / notes.length;
     final pen = Paint()..color = colors.outlineVariant;
-    for (final m in mean >= 59 ? _treble : _bass) {
+    // The staff the notes lie on, or both when they go through both.
+    final lowest = notes.map((n) => n.midi).reduce(math.min);
+    final highest = notes.map((n) => n.midi).reduce(math.max);
+    final up = highest > 62 || lowest >= 59;
+    for (final m in [if (up) ..._treble, if (lowest < 55 || !up) ..._bass]) {
       if (m < low || m > high) continue;
       canvas.drawLine(Offset(_names, y(m.toDouble())),
           Offset(size.width, y(m.toDouble())), pen);

@@ -1,36 +1,24 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_midi_command/flutter_midi_command.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
-import 'package:songsetcentral/core/audio/playback_schedule.dart';
-import 'package:songsetcentral/core/audio/song_player.dart';
 import 'package:songsetcentral/core/audio/song_player_provider.dart';
-import 'package:songsetcentral/core/music/song_score.dart';
-import 'package:songsetcentral/core/music/song_score_musicxml.dart';
-import 'package:songsetcentral/core/music/song_score_projection.dart';
-import 'package:songsetcentral/core/notation/verovio_view.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/features/practice/core/pitch_range.dart';
 import 'package:songsetcentral/features/practice/core/practice_exercise.dart';
-import 'package:songsetcentral/features/practice/core/practice_exercise_generator.dart';
 import 'package:songsetcentral/features/practice/core/practice_profile.dart';
 import 'package:songsetcentral/features/practice/core/practice_range_provider.dart';
 import 'package:songsetcentral/features/practice/widgets/capture_range_sheet.dart';
-import 'package:songsetcentral/features/songs/data/song_view.dart' show NotationLens;
-import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
-/// Range-oriented practice exercises for one [PracticeProfile] (voice today;
-/// instruments later). Pick an exercise → it's generated as a [SongScore] that
-/// follows the user's stored range (normal patterns stay inside it,
-/// range-builders push past it), rendered with Verovio and played through the
-/// per-part synth. The range is set with steppers or — when the profile captures
-/// by ear — by singing (mic + pitch detection).
+/// The practice exercises for one [PracticeProfile] and the range they follow.
+/// The range is set with steppers or — when the profile captures by ear — by
+/// singing. An exercise opens on its own page (`exercise_screen.dart`).
 class ExerciseTrainerScreen extends ConsumerStatefulWidget {
   const ExerciseTrainerScreen({super.key, required this.profile});
 
@@ -42,64 +30,13 @@ class ExerciseTrainerScreen extends ConsumerStatefulWidget {
 }
 
 class _ExerciseTrainerScreenState extends ConsumerState<ExerciseTrainerScreen> {
-  PracticeExercise? _selected;
-  double _tempoFactor = 1.0;
   late String _profileId = widget.profile.id;
 
   PracticeProfile get _profile => profileById(_profileId);
 
-  @override
-  void dispose() {
-    ref.read(songPlayerProvider).stop();
-    super.dispose();
-  }
-
   void _switchProfile(String id) {
     if (id == _profileId) return;
-    ref.read(songPlayerProvider).stop();
-    setState(() {
-      _profileId = id;
-      _selected = null;
-    });
-  }
-
-  SongScore _generate(PitchRange range) => generateExercise(
-        _selected!,
-        range,
-        voicing: _profile.voicing,
-        bpm: _profile.bpm,
-      );
-
-  Future<void> _togglePlay(SongScore score) async {
-    final l10n = context.l10n;
-    final player = ref.read(songPlayerProvider);
-    final status = player.status.value;
-    if (status == PlaybackStatus.playing || status == PlaybackStatus.loading) {
-      await player.stop();
-      return;
-    }
-    final schedule = buildPlaybackSchedule(score, tempoFactor: _tempoFactor);
-    if (schedule.isEmpty) return;
-    try {
-      await player.play(schedule);
-    } on PlaybackException catch (e) {
-      _snack(e.reason == PlaybackException.noSoundfont
-          ? l10n.playbackNoSoundfont
-          : l10n.playbackError);
-    }
-  }
-
-  Future<void> _save(SongScore score, String name) async {
-    final l10n = context.l10n;
-    final score2 = SongScore(
-      work: Work(title: name),
-      global: score.global,
-      parts: score.parts,
-    );
-    await ref
-        .read(songRepositoryProvider)
-        .importSongScore(score2, fallbackTitle: name);
-    _snack(l10n.vocalSaved);
+    setState(() => _profileId = id);
   }
 
   Future<void> _captureRange() async {
@@ -118,11 +55,8 @@ class _ExerciseTrainerScreenState extends ConsumerState<ExerciseTrainerScreen> {
     }
   }
 
-  void _snack(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
-  }
+  void _open(PracticeExercise e) =>
+      context.push('/practice/vocal/${_profile.id}/${e.id}');
 
   @override
   Widget build(BuildContext context) {
@@ -176,48 +110,21 @@ class _ExerciseTrainerScreenState extends ConsumerState<ExerciseTrainerScreen> {
           _SectionHeader(title: l10n.vocalSectionNormal),
           for (final e in _profile.normalExercises)
             _ExerciseTile(
-              name: _exName(l10n, e.id),
-              description: _exDesc(l10n, e.id),
+              name: exerciseName(l10n, e.id),
+              description: exerciseDescription(l10n, e.id),
               icon: _shapeIcon(e.shape),
-              selected: _selected?.id == e.id,
-              onTap: () => setState(() => _selected = e),
+              onTap: () => _open(e),
             ),
           const SizedBox(height: AppTokens.space16),
           _SectionHeader(
               title: l10n.vocalSectionRange, hint: l10n.vocalSectionRangeHint),
           for (final e in _profile.rangeBuilders)
             _ExerciseTile(
-              name: _exName(l10n, e.id),
-              description: _exDesc(l10n, e.id),
+              name: exerciseName(l10n, e.id),
+              description: exerciseDescription(l10n, e.id),
               icon: _shapeIcon(e.shape),
-              selected: _selected?.id == e.id,
               accent: true,
-              onTap: () => setState(() => _selected = e),
-            ),
-          const SizedBox(height: AppTokens.space16),
-          if (_selected == null)
-            Padding(
-              padding: const EdgeInsets.all(AppTokens.space16),
-              child: Text(
-                l10n.vocalPickExercise,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.outline,
-                    ),
-              ),
-            )
-          else
-            _PreviewCard(
-              key: ValueKey(
-                  '${_selected!.id}_${range.lowMidi}_${range.highMidi}'),
-              score: _generate(range),
-              exerciseName: _exName(l10n, _selected!.id),
-              lens: _profile.defaultLens,
-              tempoFactor: _tempoFactor,
-              playStatus: ref.watch(songPlayerProvider).status,
-              onTempo: (v) => setState(() => _tempoFactor = v),
-              onPlayStop: _togglePlay,
-              onSave: _save,
+              onTap: () => _open(e),
             ),
         ],
       ),
@@ -256,22 +163,19 @@ class _RangeCard extends StatelessWidget {
           children: [
             Text(l10n.vocalRangeLabel, style: theme.textTheme.titleMedium),
             const SizedBox(height: AppTokens.space12),
-            Row(
+            Wrap(
+              alignment: WrapAlignment.spaceEvenly,
+              runSpacing: AppTokens.space8,
               children: [
-                Expanded(
-                  child: _NoteStepper(
-                    label: l10n.vocalRangeLow,
-                    midi: range.lowMidi,
-                    onDelta: onLow,
-                  ),
+                _NoteStepper(
+                  label: l10n.vocalRangeLow,
+                  midi: range.lowMidi,
+                  onDelta: onLow,
                 ),
-                const SizedBox(width: AppTokens.space12),
-                Expanded(
-                  child: _NoteStepper(
-                    label: l10n.vocalRangeHigh,
-                    midi: range.highMidi,
-                    onDelta: onHigh,
-                  ),
+                _NoteStepper(
+                  label: l10n.vocalRangeHigh,
+                  midi: range.highMidi,
+                  onDelta: onHigh,
                 ),
               ],
             ),
@@ -309,14 +213,15 @@ class _NoteStepper extends StatelessWidget {
         Text(label, style: theme.textTheme.labelMedium),
         const SizedBox(height: AppTokens.space4),
         Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
+              tooltip: '$label: ${context.l10n.a11yDecrease}',
               onPressed: () => onDelta(-1),
               icon: const Icon(Icons.remove_circle_outline),
             ),
-            SizedBox(
-              width: 52,
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 52),
               child: Text(
                 noteName(midi),
                 textAlign: TextAlign.center,
@@ -324,6 +229,7 @@ class _NoteStepper extends StatelessWidget {
               ),
             ),
             IconButton(
+              tooltip: '$label: ${context.l10n.a11yIncrease}',
               onPressed: () => onDelta(1),
               icon: const Icon(Icons.add_circle_outline),
             ),
@@ -368,7 +274,6 @@ class _ExerciseTile extends StatelessWidget {
     required this.name,
     required this.description,
     required this.icon,
-    required this.selected,
     required this.onTap,
     this.accent = false,
   });
@@ -376,7 +281,6 @@ class _ExerciseTile extends StatelessWidget {
   final String name;
   final String description;
   final IconData icon;
-  final bool selected;
   final bool accent;
   final VoidCallback onTap;
 
@@ -387,11 +291,6 @@ class _ExerciseTile extends StatelessWidget {
         accent ? theme.colorScheme.tertiary : theme.colorScheme.primary;
     return Card(
       margin: const EdgeInsets.only(bottom: AppTokens.space8),
-      color: selected ? color.withValues(alpha: 0.12) : null,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppTokens.radiusM),
-        side: selected ? BorderSide(color: color, width: 1.5) : BorderSide.none,
-      ),
       child: ListTile(
         leading: CircleAvatar(
           backgroundColor: color.withValues(alpha: 0.16),
@@ -400,138 +299,8 @@ class _ExerciseTile extends StatelessWidget {
         ),
         title: Text(name),
         subtitle: Text(description),
-        trailing: selected ? Icon(Icons.check_circle, color: color) : null,
+        trailing: const Icon(LucideIcons.chevronRight, size: 18),
         onTap: onTap,
-      ),
-    );
-  }
-}
-
-// ── preview + playback ───────────────────────────────────────────────────────
-
-class _PreviewCard extends StatelessWidget {
-  const _PreviewCard({
-    super.key,
-    required this.score,
-    required this.exerciseName,
-    required this.lens,
-    required this.tempoFactor,
-    required this.playStatus,
-    required this.onTempo,
-    required this.onPlayStop,
-    required this.onSave,
-  });
-
-  final SongScore score;
-  final String exerciseName;
-  final NotationLens lens;
-  final double tempoFactor;
-  final ValueListenable<PlaybackStatus> playStatus;
-  final ValueChanged<double> onTempo;
-  final Future<void> Function(SongScore) onPlayStop;
-  final Future<void> Function(SongScore, String) onSave;
-
-  static const List<double> _tempoSteps = [0.5, 0.75, 1.0, 1.25, 1.5];
-
-  Widget _preview(BuildContext context) {
-    final l10n = context.l10n;
-    if (lens == NotationLens.tab) {
-      final raw = songScorePartToTab(score, score.parts.first.id);
-      final tab = (raw ?? '')
-          .split('\n')
-          .where((l) => !l.trimLeft().startsWith('{'))
-          .join('\n')
-          .trim();
-      if (tab.isEmpty) return Center(child: Text(l10n.notationNoTab));
-      return SingleChildScrollView(
-        padding: const EdgeInsets.all(AppTokens.space8),
-        child: SelectableText(
-          tab,
-          style: const TextStyle(fontFamily: 'monospace', height: 1.4),
-        ),
-      );
-    }
-    if (!verovioViewSupported) {
-      return Center(child: Text(l10n.notationUnsupported));
-    }
-    return VerovioView(musicXml: songScoreToMusicXml(score));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final span = scoreMidiSpan(score);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppTokens.space12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (span != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppTokens.space8),
-                child: Text(
-                  l10n.vocalReaches(noteName(span.low), noteName(span.high)),
-                  style: Theme.of(context).textTheme.labelLarge,
-                ),
-              ),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppTokens.radiusS),
-              child: SizedBox(
-                height: 220,
-                child: _preview(context),
-              ),
-            ),
-            const SizedBox(height: AppTokens.space12),
-            Row(
-              children: [
-                ValueListenableBuilder<PlaybackStatus>(
-                  valueListenable: playStatus,
-                  builder: (context, status, _) {
-                    final busy = status == PlaybackStatus.playing ||
-                        status == PlaybackStatus.loading;
-                    return FilledButton.icon(
-                      onPressed: () => onPlayStop(score),
-                      icon: status == PlaybackStatus.loading
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2))
-                          : Icon(busy
-                              ? Icons.stop_rounded
-                              : Icons.play_arrow_rounded),
-                      label: Text(busy ? l10n.playbackStop : l10n.playbackPlay),
-                    );
-                  },
-                ),
-                const SizedBox(width: AppTokens.space8),
-                PopupMenuButton<double>(
-                  tooltip: l10n.playbackTempo,
-                  initialValue: tempoFactor,
-                  onSelected: onTempo,
-                  itemBuilder: (context) => [
-                    for (final f in _tempoSteps)
-                      PopupMenuItem<double>(
-                        value: f,
-                        child: Text(l10n.playbackTempoValue((f * 100).round())),
-                      ),
-                  ],
-                  child: Chip(
-                    avatar: const Icon(Icons.speed_outlined, size: 16),
-                    label: Text(
-                        l10n.playbackTempoValue((tempoFactor * 100).round())),
-                  ),
-                ),
-                const Spacer(),
-                TextButton.icon(
-                  onPressed: () => onSave(score, exerciseName),
-                  icon: const Icon(Icons.library_add_outlined),
-                  label: Text(l10n.vocalSaveAsSong),
-                ),
-              ],
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -674,7 +443,7 @@ String _profileTitle(AppLocalizations l10n, String id) => switch (id) {
       _ => l10n.exercisesTitle,
     };
 
-String _exName(AppLocalizations l10n, String id) => switch (id) {
+String exerciseName(AppLocalizations l10n, String id) => switch (id) {
       'five_note' => l10n.vocalExFiveNoteName,
       'major_arpeggio' => l10n.vocalExMajorArpeggioName,
       'octave_scale' => l10n.vocalExOctaveScaleName,
@@ -694,7 +463,7 @@ String _exName(AppLocalizations l10n, String id) => switch (id) {
       _ => id,
     };
 
-String _exDesc(AppLocalizations l10n, String id) => switch (id) {
+String exerciseDescription(AppLocalizations l10n, String id) => switch (id) {
       'five_note' => l10n.vocalExFiveNoteDesc,
       'major_arpeggio' => l10n.vocalExMajorArpeggioDesc,
       'octave_scale' => l10n.vocalExOctaveScaleDesc,

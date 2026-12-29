@@ -244,6 +244,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
                 options: MusicXmlOptions.view(
                     layers: layers,
                     capo: shown.capo,
+                    autoClef: shown.view.autoClef,
                     verses: shown.verses)),
             ratio: notesPageHeight / notesPageWidth,
             request: (_print?.request ?? 0) + 1,
@@ -506,7 +507,10 @@ class _NotationViewState extends ConsumerState<NotationView> {
       score,
       visibleParts: visible,
       options: MusicXmlOptions.view(
-          layers: layers, capo: shown.capo, verses: shown.verses),
+          layers: layers,
+          capo: shown.capo,
+          autoClef: shown.view.autoClef,
+          verses: shown.verses),
     );
     final target = scoreInk(
       widget.songId,

@@ -6027,4 +6027,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get organizationRename => 'Rename organization';
+
+  @override
+  String get exerciseStart => 'Start exercise';
+
+  @override
+  String get exerciseHear => 'Hear the example';
+
+  @override
+  String get exerciseExample => 'Example';
+
+  @override
+  String get exerciseAllNotes => 'Show all notes';
+
+  @override
+  String get exerciseHow =>
+      'The notes move towards a line. A dot shows where your voice is, and the line below says whether to go higher or lower.';
+
+  @override
+  String get viewAutoClef => 'Clef by pitch';
+
+  @override
+  String get viewAutoClefHint =>
+      'Low passages are in the bass clef, high ones in the treble clef. Only for you.';
 }

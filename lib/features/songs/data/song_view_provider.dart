@@ -73,6 +73,9 @@ class SongViewNotifier extends AsyncNotifier<SongView> {
   Future<void> setVerses(Set<int>? verses) => _save(_current.copyWith(
       verses: () => verses == null || verses.isEmpty ? null : verses));
 
+  /// Whether the clef follows the height of the notes.
+  Future<void> setAutoClef(bool on) => _save(_current.copyWith(autoClef: on));
+
   /// Saves the current effective visibility + lens as a named preset (replacing
   /// any existing preset of the same name).
   Future<void> savePreset(String name, Set<String> visible,

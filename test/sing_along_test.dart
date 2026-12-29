@@ -14,8 +14,11 @@ import 'package:songsetcentral/core/permissions/permission_service.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/practice/core/pitch_range.dart';
+import 'package:songsetcentral/features/practice/core/practice_exercise_generator.dart';
+import 'package:songsetcentral/features/practice/core/practice_profile.dart';
 import 'package:songsetcentral/features/practice/core/practice_range_provider.dart';
 import 'package:songsetcentral/features/practice/core/sing_along.dart';
+import 'package:songsetcentral/features/practice/widgets/sing_band.dart';
 import 'package:songsetcentral/features/practice/range_screen.dart';
 import 'package:songsetcentral/features/practice/sing_screen.dart';
 import 'package:songsetcentral/features/practice/widgets/capture_range_sheet.dart';
@@ -384,6 +387,30 @@ void main() {
       expect(find.text('Practise again: bar 1'), findsOneWidget);
       await close(t);
       expect(ear.gone, isTrue);
+    });
+
+    testWidgets('an exercise is done like a song, with the dot', (t) async {
+      final range = PitchRange(lowMidi: 45, highMidi: 57);
+      await prefs.setString('sing_along', '{"steps": true}');
+      await show(
+          t,
+          SingScreen.exercise(
+              generateExercise(voiceProfile.exercises.first, range,
+                  voicing: voiceProfile.voicing),
+              title: 'Five notes'));
+      expect(find.text('Five notes'), findsOneWidget);
+      await tap(t, 'Start');
+      hold(43, 1);
+      await t.pump();
+      expect(find.text('Higher, to A2'), findsOneWidget);
+      final band = t
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((p) => p.painter)
+          .whereType<SingBand>()
+          .single;
+      expect(band.trail.last.midi, 43);
+      await tap(t, 'Stop');
+      await close(t);
     });
 
     for (final real in [false, true]) {

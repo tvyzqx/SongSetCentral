@@ -6062,4 +6062,27 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get organizationRename => 'Organisation umbenennen';
+
+  @override
+  String get exerciseStart => 'Übung starten';
+
+  @override
+  String get exerciseHear => 'Beispiel anhören';
+
+  @override
+  String get exerciseExample => 'Beispiel';
+
+  @override
+  String get exerciseAllNotes => 'Alle Noten zeigen';
+
+  @override
+  String get exerciseHow =>
+      'Die Noten laufen auf eine Linie zu. Ein Punkt zeigt, wo deine Stimme gerade ist, und die Zeile darunter, ob du höher oder tiefer musst.';
+
+  @override
+  String get viewAutoClef => 'Schlüssel nach Tonlage';
+
+  @override
+  String get viewAutoClefHint =>
+      'Tiefe Stellen stehen im Bassschlüssel, hohe im Violinschlüssel. Nur für dich.';
 }

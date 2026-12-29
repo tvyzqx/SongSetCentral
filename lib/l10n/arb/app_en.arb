@@ -2030,5 +2030,12 @@
   "guestsAllow": "Allow singing along for guests",
   "guestsAllowHint": "Leaders and planners may make sets readable without an account for some hours. For private occasions only. If you turn it off, what is shown at the moment ends at once.",
   "organizationTitle": "Organization",
-  "organizationRename": "Rename organization"
+  "organizationRename": "Rename organization",
+  "exerciseStart": "Start exercise",
+  "exerciseHear": "Hear the example",
+  "exerciseExample": "Example",
+  "exerciseAllNotes": "Show all notes",
+  "exerciseHow": "The notes move towards a line. A dot shows where your voice is, and the line below says whether to go higher or lower.",
+  "viewAutoClef": "Clef by pitch",
+  "viewAutoClefHint": "Low passages are in the bass clef, high ones in the treble clef. Only for you."
 }

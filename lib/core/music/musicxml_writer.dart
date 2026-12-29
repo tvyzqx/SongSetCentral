@@ -6,6 +6,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'auto_clef.dart';
 import 'harmony_text.dart';
 import 'song_score.dart';
 import 'score_time.dart';
@@ -23,6 +24,7 @@ class MusicXmlOptions {
       : view = false,
         layers = const {ScoreLayer.notes, ScoreLayer.text, ScoreLayer.chords},
         capo = 0,
+        autoClef = false,
         verses = null;
 
   /// The feed for the engraver.
@@ -33,6 +35,7 @@ class MusicXmlOptions {
       ScoreLayer.chords,
     },
     this.capo = 0,
+    this.autoClef = false,
     this.verses,
   }) : view = true;
 
@@ -41,6 +44,9 @@ class MusicXmlOptions {
 
   /// Chords are written as they are gripped with a capo at this fret.
   final int capo;
+
+  /// The clef follows the height of the notes instead of the file.
+  final bool autoClef;
 
   /// Only these verses; null = all.
   final Set<int>? verses;
@@ -51,7 +57,8 @@ class MusicXmlOptions {
 
 /// Writes one score.
 class MusicXmlWriter {
-  MusicXmlWriter(this.score, this.options);
+  MusicXmlWriter(SongScore score, this.options)
+      : score = options.autoClef ? autoClefs(score) : score;
 
   final SongScore score;
   final MusicXmlOptions options;

@@ -1850,5 +1850,12 @@
   "guestsAllow": "Mitsingen für Gäste erlauben",
   "guestsAllowHint": "Leitung und Planer dürfen Setlisten für einige Stunden ohne Konto lesbar machen. Nur für den privaten Rahmen. Schaltest du aus, enden laufende Freigaben sofort.",
   "organizationTitle": "Organisation",
-  "organizationRename": "Organisation umbenennen"
+  "organizationRename": "Organisation umbenennen",
+  "exerciseStart": "Übung starten",
+  "exerciseHear": "Beispiel anhören",
+  "exerciseExample": "Beispiel",
+  "exerciseAllNotes": "Alle Noten zeigen",
+  "exerciseHow": "Die Noten laufen auf eine Linie zu. Ein Punkt zeigt, wo deine Stimme gerade ist, und die Zeile darunter, ob du höher oder tiefer musst.",
+  "viewAutoClef": "Schlüssel nach Tonlage",
+  "viewAutoClefHint": "Tiefe Stellen stehen im Bassschlüssel, hohe im Violinschlüssel. Nur für dich."
 }

@@ -4,6 +4,7 @@
 /// unit-tested; instrument-agnostic (the voicing carries clef/program/kind).
 library;
 
+import '../../../core/music/auto_clef.dart';
 import '../../../core/music/song_score.dart';
 import '../../../core/music/song_score_edit.dart' show pitchFromMidi;
 import 'pitch_range.dart';
@@ -85,7 +86,7 @@ SongScore generateExercise(
       ? const [Clef(sign: 'G', line: 2), Clef(sign: 'F', line: 4)]
       : [Clef(sign: voicing.clefSign, line: voicing.clefLine)];
 
-  return SongScore(
+  return autoClefs(SongScore(
     global: GlobalTimeline(
       tempoMap: [TempoChange(measureIndex: 0, bpm: bpm.toDouble())],
       timeSignatures: [
@@ -113,7 +114,21 @@ SongScore generateExercise(
         measures: measures,
       ),
     ],
-  );
+  ));
+}
+
+/// A few bars from the middle of the way up, to show what an exercise is like.
+SongScore exampleOf(PracticeExercise ex, SongScore score) {
+  final all = score.parts.first.measures;
+  final n = ex.pattern.length <= 3 ? 3 : 1;
+  final up = ex.roundTrip ? (all.length + 1) ~/ 2 : all.length;
+  final from = ((up - n) ~/ 2).clamp(0, all.length - 1);
+  final part = score.parts.first;
+  return autoClefs(score.copyWith(parts: [
+    part.copyWith(measures: [
+      for (final (i, m) in all.skip(from).take(n).indexed) m.copyWith(index: i),
+    ]),
+  ]));
 }
 
 /// Assigns a fret position for [midi] on [tuningHighToLow] (open-string MIDI,

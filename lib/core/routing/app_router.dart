@@ -29,6 +29,7 @@ import 'package:songsetcentral/features/practice/range_screen.dart';
 import 'package:songsetcentral/features/practice/sing_screen.dart';
 import 'package:songsetcentral/features/practice/achievements_screen.dart';
 import 'package:songsetcentral/features/practice/core/practice_profile.dart';
+import 'package:songsetcentral/features/practice/exercises/exercise_screen.dart';
 import 'package:songsetcentral/features/practice/exercises/exercise_trainer_screen.dart';
 import 'package:songsetcentral/features/rehearsals/rehearsal_detail_screen.dart';
 import 'package:songsetcentral/features/rehearsals/rehearsals_screen.dart';
@@ -253,7 +254,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             _page('speed', (_) => const SpeedTrainerScreen()),
             _page('intonation', (_) => const IntonationTrainerScreen()),
             _page('vocal',
-                (_) => const ExerciseTrainerScreen(profile: voiceProfile)),
+                (_) => const ExerciseTrainerScreen(profile: voiceProfile),
+                routes: [
+                  for (final page in ExercisePage.values)
+                    _page(
+                      page == ExercisePage.about
+                          ? ':profile/:exercise'
+                          : ':profile/:exercise/${page.name}',
+                      (s) => ExerciseScreen(
+                        profile: profileById(s.pathParameters['profile']!),
+                        exerciseId: s.pathParameters['exercise']!,
+                        page: page,
+                      ),
+                    ),
+                ]),
             _page('range', (_) => const RangeScreen()),
             _page('progress', (_) => const ProgressScreen()),
             _page('achievements', (_) => const AchievementsScreen()),

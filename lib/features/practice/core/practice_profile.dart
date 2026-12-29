@@ -52,6 +52,7 @@ const PracticeProfile voiceProfile = PracticeProfile(
   rangeCapture: RangeCapture.micPitch,
   voicing: ExerciseVoicing(
     partName: 'Voice',
+    midiProgram: 0,
     kind: PartKind.voice,
     attachLyrics: true,
   ),

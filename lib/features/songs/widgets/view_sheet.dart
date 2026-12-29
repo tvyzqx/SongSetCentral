@@ -318,6 +318,17 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
                 ],
               ),
             ],
+            if (score.parts.any((p) =>
+                shown.parts.contains(p.id) &&
+                p.staffCount == 1 &&
+                !p.isFretted))
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.viewAutoClef),
+                subtitle: Text(l10n.viewAutoClefHint),
+                value: shown.view.autoClef,
+                onChanged: notifier.setAutoClef,
+              ),
             title(l10n.pitchTitle),
             const PitchChoice(),
             if (widget.onTranspose != null) ...[

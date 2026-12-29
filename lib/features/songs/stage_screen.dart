@@ -1119,6 +1119,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
                 options: MusicXmlOptions.view(
                     layers: layers,
                     capo: shown.capo,
+                    autoClef: shown.view.autoClef,
                     verses: shown.verses),
               ),
               stage: true,

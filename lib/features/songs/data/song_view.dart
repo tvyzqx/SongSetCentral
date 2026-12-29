@@ -82,7 +82,11 @@ class SongView {
     this.capo = 0,
     this.capos = const {},
     this.verses,
+    this.autoClef = false,
   });
+
+  /// The clef follows the height of the notes.
+  final bool autoClef;
 
   /// The verses shown under the notes; null = all.
   final Set<int>? verses;
@@ -107,6 +111,7 @@ class SongView {
     int? capo,
     Map<String, int>? capos,
     Set<int>? Function()? verses,
+    bool? autoClef,
     Set<String>? visiblePartIds,
     bool clearVisible = false,
     NotationLens? lens,
@@ -120,6 +125,7 @@ class SongView {
       capo: capo ?? this.capo,
       capos: capos ?? this.capos,
       verses: verses == null ? this.verses : verses(),
+      autoClef: autoClef ?? this.autoClef,
     );
   }
 
@@ -151,6 +157,7 @@ class SongView {
         if (capo != 0) 'capo': capo,
         if (capos.isNotEmpty) 'capos': capos,
         if (verses != null) 'verses': verses!.toList(),
+        if (autoClef) 'autoClef': true,
       };
 
   factory SongView.fromJson(Map<String, Object?> json) {
@@ -177,6 +184,7 @@ class SongView {
           l.whereType<int>().toSet(),
         _ => null,
       },
+      autoClef: json['autoClef'] == true,
     );
   }
 

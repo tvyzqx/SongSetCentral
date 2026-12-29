@@ -54,7 +54,7 @@ class SoundfontSongPlayer implements SongPlayer {
     await stop();
     _set(PlaybackStatus.loading);
     try {
-      final sf2 = await _loadSoundfont();
+      final sf2 = schedule.a4 == null ? await _loadSoundfont() : null;
       await _ensureEngine();
 
       // A loop ends exactly with its last bar, so that the beat goes on;
@@ -69,6 +69,7 @@ class SoundfontSongPlayer implements SongPlayer {
         notes: schedule.notes,
         programs: schedule.channelPrograms,
         totalSeconds: total,
+        a4: schedule.a4,
       ));
 
       final soloud = SoLoud.instance;
@@ -203,7 +204,9 @@ class _RenderRequest {
     required this.totalSeconds,
     this.sampleRate = _sampleRate,
     this.mono = false,
+    this.a4,
   });
+  final double? a4;
   final int sampleRate;
   final bool mono;
   final Uint8List? sf2;
@@ -221,8 +224,9 @@ Uint8List _renderScheduleToWav(_RenderRequest req) {
     final rate = math.min(req.sampleRate, 32000);
     final tones = renderTones(req.notes,
         totalSeconds: req.totalSeconds, sampleRate: rate);
+    // Played a little faster or slower for another A4.
     return buildPcm16Wav(tones.buffer.asUint8List(),
-        sampleRate: rate, channels: 1);
+        sampleRate: (rate * (req.a4 ?? 440) / 440).round(), channels: 1);
   }
   final samples = renderWithSoundfont(
     sf2,

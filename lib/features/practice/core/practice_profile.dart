@@ -28,6 +28,7 @@ class PracticeProfile {
     required this.voicing,
     required this.exercises,
     this.bpm = 96,
+    this.pause = 0,
   });
 
   /// Stable id; the UI maps it to a localised title.
@@ -37,6 +38,9 @@ class PracticeProfile {
   final ExerciseVoicing voicing;
   final List<PracticeExercise> exercises;
   final int bpm;
+
+  /// Beats to breathe after each repetition, unless the person chose others.
+  final int pause;
 
   List<PracticeExercise> get normalExercises =>
       [for (final e in exercises) if (!e.isRangeBuilder) e];
@@ -48,6 +52,7 @@ class PracticeProfile {
 /// pitch; the singer's vocal range is captured by ear (mic + pitch detection).
 const PracticeProfile voiceProfile = PracticeProfile(
   id: 'voice',
+  pause: 2,
   defaultLens: NotationLens.staff,
   rangeCapture: RangeCapture.micPitch,
   voicing: ExerciseVoicing(
@@ -63,6 +68,7 @@ const PracticeProfile voiceProfile = PracticeProfile(
 /// Standard notation, flute timbre, no lyrics.
 const PracticeProfile fluteProfile = PracticeProfile(
   id: 'flute',
+  pause: 2,
   defaultLens: NotationLens.staff,
   rangeCapture: RangeCapture.micPitch,
   bpm: 100,
@@ -142,7 +148,7 @@ const List<PracticeExercise> _voiceExercises = [
     id: 'agility_run',
     pattern: [0, 2, 4, 5, 7, 5, 4, 2, 0],
     shape: ExerciseShape.agility,
-    noteBase: 'sixteenth',
+    noteBase: 'eighth',
     stepSemitones: 2,
     syllable: 'ne',
   ),
@@ -211,7 +217,7 @@ const List<PracticeExercise> _instrumentExercises = [
     id: 'agility',
     pattern: [0, 2, 4, 5, 7, 5, 4, 2, 0],
     shape: ExerciseShape.agility,
-    noteBase: 'sixteenth',
+    noteBase: 'eighth',
     stepSemitones: 2,
   ),
   PracticeExercise(

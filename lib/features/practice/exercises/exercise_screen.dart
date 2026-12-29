@@ -15,6 +15,7 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
+import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/features/practice/core/pitch_range.dart';
 import 'package:songsetcentral/features/practice/core/practice_exercise.dart';
 import 'package:songsetcentral/features/practice/core/practice_exercise_generator.dart';
@@ -55,11 +56,14 @@ class ExerciseScreen extends ConsumerWidget {
         body: exercise == null ? const ErrorState() : const LoadingState(),
       );
     }
+    final pause =
+        ref.watch(singLookProvider).pauses[profile.id] ?? profile.pause;
     final score = generateExercise(
       exercise,
       range.value ?? PitchRange.defaultRange,
       voicing: profile.voicing,
       bpm: profile.bpm,
+      pause: pause,
     );
     final name = exerciseName(context.l10n, exerciseId);
     return switch (page) {
@@ -68,6 +72,7 @@ class ExerciseScreen extends ConsumerWidget {
           exercise: exercise,
           score: score,
           name: name,
+          pause: pause,
         ),
       ExercisePage.start => _Doing(score: score, name: name),
       ExercisePage.notes => Scaffold(
@@ -138,12 +143,14 @@ class _About extends ConsumerStatefulWidget {
     required this.exercise,
     required this.score,
     required this.name,
+    required this.pause,
   });
 
   final PracticeProfile profile;
   final PracticeExercise exercise;
   final SongScore score;
   final String name;
+  final int pause;
 
   @override
   ConsumerState<_About> createState() => _AboutState();
@@ -279,16 +286,33 @@ class _AboutState extends ConsumerState<_About> {
               label: '${(tempo * 100).round()} %',
               semanticFormatterCallback: (v) => '${(v * 100).round()} %',
               onChanged: (v) {
-                final look = ref.read(singLookProvider);
-                ref.read(singLookProvider.notifier).set((
-                  steps: look.steps,
-                  tempo: v,
-                  anyOctave: look.anyOctave,
-                  guide: look.guide,
-                  delay: look.delay,
-                ));
+                ref
+                    .read(singLookProvider.notifier)
+                    .set(ref.read(singLookProvider).copyWith(tempo: v));
               },
             ),
+            const SizedBox(height: AppTokens.space8),
+            Text(l10n.exercisePause, style: theme.textTheme.titleSmall),
+            const SizedBox(height: AppTokens.space8),
+            WrappingChoice<int>(
+              segments: [
+                for (final (beats, name) in [
+                  (0, l10n.exercisePauseNone),
+                  (2, l10n.exercisePauseShort),
+                  (4, l10n.exercisePauseLong),
+                ])
+                  ButtonSegment(value: beats, label: Text(name)),
+              ],
+              selected: {widget.pause},
+              onSelectionChanged: (s) {
+                final look = ref.read(singLookProvider);
+                ref.read(singLookProvider.notifier).set(look.copyWith(
+                    pauses: {...look.pauses, widget.profile.id: s.first}));
+              },
+            ),
+            const SizedBox(height: AppTokens.space8),
+            const SingSound(cue: true),
+            const SizedBox(height: AppTokens.space8),
             Text(l10n.exerciseHow,
                 style: theme.textTheme.bodyMedium
                     ?.copyWith(color: context.palette.muted)),

@@ -90,6 +90,11 @@ class Organizations extends Table with SyncColumns, RemoteColumns {
   /// not know them.
   BoolColumn get privateLibraries => boolean().nullable()();
 
+  /// Whether members may copy songs for themselves, as the server or the
+  /// organization decided: yes|no|groups; null = an older server, where only
+  /// the groups decide.
+  TextColumn get copies => text().nullable()();
+
   /// The person's private library: an organization with only them.
   BoolColumn get personal => boolean().withDefault(const Constant(false))();
 

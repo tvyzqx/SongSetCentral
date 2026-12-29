@@ -68,7 +68,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? openConnection());
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -131,6 +131,10 @@ class AppDatabase extends _$AppDatabase {
               await m.addColumn(organizations, organizations.personal);
               await m.addColumn(organizations, organizations.privateUntil);
             }
+          }
+          // v11: what the organization decides about copies of songs.
+          if (from <= 10 && from > 3) {
+            await m.addColumn(organizations, organizations.copies);
           }
         },
       );

@@ -97,6 +97,76 @@ PlaybackSchedule clicksOf(PlaybackSchedule s) {
   );
 }
 
+/// Time to breathe between two phrases, or the count-in; [next] is the note
+/// after it.
+typedef Breath = ({double start, double end, int next});
+
+/// Where nothing is to be sung for at least [least] seconds, from the start of
+/// the clock on.
+List<Breath> breathsOf(List<SingNote> notes, {double least = 0.6}) {
+  final out = <Breath>[];
+  var from = 0.0;
+  for (final n in notes) {
+    if (n.start - from >= least) {
+      out.add((start: from, end: n.start, next: n.midi));
+    }
+    if (n.end > from) from = n.end;
+  }
+  return out;
+}
+
+/// What sounds while an exercise is done: the count-in, with [guide] the notes
+/// as well, and with [cue] softly the next first note before it has to be
+/// sung. [volume] (0 to 1) is that of the notes, not of the count-in.
+PlaybackSchedule soundsOf(
+  PlaybackSchedule s,
+  List<Breath> breaths, {
+  required bool guide,
+  required bool cue,
+  required double volume,
+}) {
+  // The upper half of the scale is what is well heard on a phone.
+  final loud = (28 + 99 * volume.clamp(0.0, 1.0)).round();
+  ScheduledNote note(ScheduledNote n) => ScheduledNote(
+        startSeconds: n.startSeconds,
+        durationSeconds: n.durationSeconds,
+        channel: n.channel,
+        program: n.program,
+        key: n.key,
+        velocity: loud,
+      );
+  final clicks = clicksOf(s).notes;
+  final tone = s.notes.where((n) => n.startSeconds >= s.musicStart - 1e-6);
+  final channel = tone.firstOrNull?.channel ?? 0;
+  final program = tone.firstOrNull?.program ?? 0;
+  final notes = [
+    ...clicks,
+    if (guide)
+      for (final n in tone) note(n),
+    if (cue)
+      for (final b in breaths)
+        // In the last half, with a little silence before the voice begins.
+        if ((b.end - b.start) / 2 case final half)
+          ScheduledNote(
+            startSeconds: b.end - (half > 1.2 ? 1.2 : half),
+            durationSeconds: (half > 1.2 ? 1.2 : half) * 0.8,
+            channel: channel,
+            program: program,
+            key: b.next,
+            velocity: loud,
+          ),
+  ]..sort((a, b) => a.startSeconds.compareTo(b.startSeconds));
+  return PlaybackSchedule(
+    notes: notes,
+    totalSeconds:
+        notes.fold(0, (m, n) => n.endSeconds > m ? n.endSeconds : m),
+    channelPrograms: {if (guide || cue) channel: program},
+    bars: s.bars,
+    musicStart: s.musicStart,
+    musicEnd: s.musicEnd,
+  );
+}
+
 /// How far [heard] is from [target] in semitones, negative = too low. With
 /// [anyOctave] the nearest octave counts: men sing most melodies lower.
 double singDistance(double heard, int target, {bool anyOctave = true}) {

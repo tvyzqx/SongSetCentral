@@ -431,6 +431,7 @@ class SyncEngine {
                 name: text(o['name']),
                 myRole: Value(_orgRoles[remote]),
                 privateLibraries: Value(o['private_libraries'] as bool?),
+                copies: Value(textOrNull(o['copies_rule'])),
                 personal: Value(o['personal'] == true),
                 privateUntil: Value(
                     DateTime.tryParse(text(o['private_until']))?.toLocal()),

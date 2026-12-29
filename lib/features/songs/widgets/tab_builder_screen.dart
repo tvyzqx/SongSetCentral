@@ -7,6 +7,8 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
+import 'package:songsetcentral/features/tuner/tuner_screen.dart'
+    show instrumentName, variantName;
 import 'package:songsetcentral/l10n/app_localizations.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -343,22 +345,8 @@ class _TabBuilderScreenState extends State<TabBuilderScreen> {
     );
   }
 
-  String _tuningName(AppLocalizations l10n, InstrumentTuning t) {
-    switch (t.id) {
-      case 'guitar':
-        return l10n.tuningGuitar;
-      case 'guitar_drop_d':
-        return l10n.tuningGuitarDropD;
-      case 'bass':
-        return l10n.tuningBass;
-      case 'ukulele':
-        return l10n.tuningUkulele;
-      case 'violin':
-        return l10n.tuningViolin;
-      default:
-        return t.name;
-    }
-  }
+  String _tuningName(AppLocalizations l10n, InstrumentTuning t) =>
+      '${instrumentName(l10n, t.instrument)} · ${variantName(l10n, t)}';
 }
 
 class _Cell extends StatelessWidget {

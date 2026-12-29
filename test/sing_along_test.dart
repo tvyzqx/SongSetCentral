@@ -141,6 +141,35 @@ void main() {
       expect(clicksOf(p).totalSeconds, lessThan(4));
     });
 
+    test('an exercise: four clicks, a pause, and the next note before it', () {
+      final score = generateExercise(voiceProfile.exercises.first,
+          PitchRange(lowMidi: 60, highMidi: 69),
+          voicing: voiceProfile.voicing, bpm: 60, pause: 2);
+      final s = buildPlaybackSchedule(score, countInBeats: 4);
+      expect(s.musicStart, 4);
+      final notes = singNotes(score, score.parts.single.id, s);
+      final breaths = breathsOf(notes);
+      expect([for (final b in breaths.take(2)) (b.start, b.end, b.next)],
+          [(0.0, 4.0, 60), (13.0, 15.0, 61)]);
+      expect(breaths, hasLength(score.parts.single.measures.length));
+
+      PlaybackSchedule sound({bool guide = false, bool cue = true, double v = 1}) =>
+          soundsOf(s, breaths, guide: guide, cue: cue, volume: v);
+      expect(sound(cue: false).notes, hasLength(4));
+      final cued = sound().notes;
+      expect(cued, hasLength(4 + breaths.length));
+      final second = cued[5];
+      expect((second.key, second.startSeconds, second.endSeconds <= 15), (61, 14.0, true));
+      final all = sound(guide: true);
+      expect(all.notes, hasLength(s.notes.length + breaths.length));
+      expect(all.channelPrograms, s.channelPrograms);
+      // The volume is that of the notes; the clicks stay as they are.
+      final (soft, loud) = (sound(guide: true, v: 0.1), all);
+      expect(soft.notes.first.velocity, loud.notes.first.velocity);
+      expect(soft.notes.last.velocity, lessThan(50));
+      expect(loud.notes.last.velocity, 127);
+    });
+
     test('bars in words', () {
       expect(barList([0, 1, 2, 4, 6, 7]), '1–3, 5, 7–8');
       expect(barList([]), '');
@@ -409,6 +438,48 @@ void main() {
           .whereType<SingBand>()
           .single;
       expect(band.trail.last.midi, 43);
+      await tap(t, 'Stop');
+      await close(t);
+    });
+
+    testWidgets('an exercise in time: breathing, with the next note in words',
+        (t) async {
+      final range = PitchRange(lowMidi: 60, highMidi: 69);
+      await show(
+          t,
+          SingScreen.exercise(
+              generateExercise(voiceProfile.exercises.first, range,
+                  voicing: voiceProfile.voicing, bpm: 60, pause: 2),
+              title: 'Five notes'));
+      await tap(t, 'Start');
+      expect(player.played.single.notes.length, greaterThan(4));
+      expect(find.text('Breathe, then on with C4'), findsOneWidget);
+      for (var i = 0; i < 140; i++) {
+        ear.say!((midi: null, loud: 0));
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text('Breathe, then on with C♯4'), findsOneWidget);
+      await tap(t, 'Stop');
+      await close(t);
+    });
+
+    testWidgets('the notes as reference and their volume, kept', (t) async {
+      await show(t, SingScreen(songId: song));
+      await t.tap(find.byTooltip('Settings for singing along'));
+      await settle(t);
+      expect(find.textContaining('Volume of the notes'), findsNothing);
+      expect(find.text('Give the next first note'), findsNothing);
+      await tap(t, 'Play the notes, too');
+      expect(find.text('Volume of the notes: 60 %'), findsOneWidget);
+      t.widgetList<Slider>(find.byType(Slider)).last.onChanged!(0.2);
+      await settle(t);
+      expect(prefs.getString('sing_along'), contains('"volume":0.2'));
+      await t.tapAt(const Offset(160, 5));
+      await settle(t);
+      await tap(t, 'Start');
+      final played = player.played.single.notes;
+      expect(played, hasLength(8));
+      expect(played.last.velocity, lessThan(60));
       await tap(t, 'Stop');
       await close(t);
     });

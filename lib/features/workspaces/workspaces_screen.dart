@@ -278,7 +278,15 @@ class _ServerSection extends ConsumerWidget {
           ),
           for (final o in organizations) ...[
             const SizedBox(height: AppTokens.space8),
-            if (organizations.length > 1 || o.name != server.name)
+            if (o.myRole == 'admin' && !signedOut(server))
+              StudioRow(
+                icon: LucideIcons.building,
+                title: o.name,
+                subtitle: l10n.orgManage,
+                chevron: true,
+                onTap: () => context.push('/collaborate/organization/${o.id}'),
+              )
+            else if (organizations.length > 1 || o.name != server.name)
               Padding(
                 padding: const EdgeInsets.symmetric(
                     horizontal: AppTokens.space12, vertical: AppTokens.space4),
@@ -296,21 +304,10 @@ class _ServerSection extends ConsumerWidget {
                       state.waiting == 0,
                 ),
             if (o.myRole == 'admin' && !signedOut(server))
-              Wrap(
-                spacing: AppTokens.space8,
-                children: [
-                  TextButton.icon(
-                    onPressed: () => createGroupDialog(context, ref, o),
-                    icon: const Icon(LucideIcons.plus, size: 18),
-                    label: Text(l10n.groupCreate),
-                  ),
-                  TextButton.icon(
-                    onPressed: () =>
-                        context.push('/collaborate/organization/${o.id}'),
-                    icon: const Icon(LucideIcons.users, size: 18),
-                    label: Text(l10n.organizationTitle),
-                  ),
-                ],
+              TextButton.icon(
+                onPressed: () => createGroupDialog(context, ref, o),
+                icon: const Icon(LucideIcons.plus, size: 18),
+                label: Text(l10n.groupCreate),
               ),
           ],
           if (organizations.isEmpty &&
@@ -390,6 +387,11 @@ class _ServerMenu extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final repo = ref.read(serverRepositoryProvider);
+    final organizations = [
+      for (final o
+          in ref.watch(organizationsProvider).value ?? const <Organization>[])
+        if (o.serverId == server.id) o,
+    ];
     return PopupMenuButton<VoidCallback>(
       onSelected: (run) => run(),
       itemBuilder: (_) => [
@@ -408,6 +410,18 @@ class _ServerMenu extends ConsumerWidget {
             value: () => openAccountPage(context, ref, server),
             child: Text(l10n.accountInBrowser),
           ),
+          // Every organization's admin sees it: who runs the server signs in
+          // there with another access.
+          if (organizations.any((o) => o.myRole == 'admin')) ...[
+            PopupMenuItem(
+              value: () => createOrganizationDialog(context, ref, server),
+              child: Text(l10n.organizationCreate),
+            ),
+            PopupMenuItem(
+              value: () => openOperatorPage(server),
+              child: Text(l10n.orgOperator),
+            ),
+          ],
           PopupMenuItem(
             value: () => repo.signOut(server.id),
             child: Text(l10n.zentraleSignOut),

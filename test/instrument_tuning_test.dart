@@ -57,4 +57,19 @@ void main() {
     expect(tuningViolin.strings.length, 4);
     expect(tuningChromatic.isChromatic, isTrue);
   });
+
+  test('every string says what it sounds', () {
+    const steps = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11};
+    expect({for (final t in builtInTunings) t.id}, hasLength(builtInTunings.length));
+    for (final t in builtInTunings) {
+      for (final s in t.strings) {
+        final m = RegExp(r'^([A-G])([#b]?)(\d)$').firstMatch(s.label)!;
+        expect(
+            steps[m[1]]! + {'#': 1, 'b': -1, '': 0}[m[2]]! +
+                12 * (int.parse(m[3]!) + 1),
+            s.midi,
+            reason: '${t.id} ${s.label}');
+      }
+    }
+  });
 }

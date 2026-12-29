@@ -23,6 +23,8 @@ import 'package:songsetcentral/features/groups/my_voice_card.dart';
 import 'package:songsetcentral/features/groups/sync_texts.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/setlists/setlists_screen.dart';
+import 'package:songsetcentral/features/songs/copy_to_mine.dart';
+import 'package:songsetcentral/features/songs/data/edition_providers.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_rights.dart';
@@ -169,19 +171,37 @@ class _GroupSongs extends ConsumerWidget {
     // The songs opened from here are played the way this group plays them.
     void choose() =>
         ref.read(currentGroupProvider.notifier).state = group.id;
+    final mine = ref.watch(bundledIdsProvider);
+    final copies = songs.any((s) =>
+        !mine.contains(s.id) && ref.watch(songCopyableProvider(s)));
     return ListView.builder(
       itemCount: songs.length + 1,
       itemBuilder: (context, i) {
         if (i == 0) {
-          return SectionTitle(
-            l10n.setlistSongCount(songs.length),
-            trailing: TextButton(
-              onPressed: () {
-                choose();
-                context.go('/songs');
-              },
-              child: Text(l10n.groupInLibrary),
-            ),
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SectionTitle(
+                l10n.setlistSongCount(songs.length),
+                trailing: TextButton(
+                  onPressed: () {
+                    choose();
+                    context.go('/songs');
+                  },
+                  child: Text(l10n.groupInLibrary),
+                ),
+              ),
+              if (copies)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                      AppTokens.space12, 0, AppTokens.space12, AppTokens.space8),
+                  child: OutlinedButton.icon(
+                    onPressed: () => chooseCopies(context, ref, songs),
+                    icon: const Icon(LucideIcons.copy, size: 18),
+                    label: Text(l10n.copyToPersonal),
+                  ),
+                ),
+            ],
           );
         }
         final song = songs[i - 1];
@@ -191,6 +211,7 @@ class _GroupSongs extends ConsumerWidget {
           subtitle: [
             if ((song.artist ?? '').isNotEmpty) song.artist!,
             if ((song.songKey ?? '').isNotEmpty) spelled(song.songKey!),
+            if (mine.contains(song.id)) l10n.copyIsHere,
           ].join(' · '),
           chevron: true,
           onTap: () {
@@ -285,7 +306,11 @@ class _Manage extends ConsumerWidget {
         StudioRow(
           icon: LucideIcons.copy,
           title: l10n.groupCopies,
-          subtitle: copiesAllowed(group) ? l10n.copiesYes : l10n.copiesNo,
+          subtitle: switch (copiesRule(organization)) {
+            true => l10n.copiesRuleYes,
+            false => l10n.copiesRuleNo,
+            _ => copiesAllowed(group) ? l10n.copiesYes : l10n.copiesNo,
+          },
         ),
         if (leads) ...[
           StudioRow(
@@ -403,237 +428,3 @@ Future<bool> confirmDialog(
       ),
     ) ??
     false;
-
-/// Asks for the new name of [org] and gives it to the server, for everyone.
-Future<void> _renameOrganization(
-    BuildContext context, WidgetRef ref, Organization org) async {
-  final l10n = context.l10n;
-  final controller = TextEditingController(text: org.name);
-  final name = await showDialog<String>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(l10n.organizationRename),
-      content: TextField(
-        controller: controller,
-        autofocus: true,
-        maxLength: 200,
-        decoration: InputDecoration(labelText: l10n.organizationName),
-        onSubmitted: (text) => Navigator.pop(context, text),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, controller.text),
-          child: Text(l10n.save),
-        ),
-      ],
-    ),
-  );
-  final next = name?.trim() ?? '';
-  if (next.isEmpty || next == org.name || !context.mounted) return;
-  await tryOnline(
-    context,
-    () => ref.read(syncControllerProvider.notifier).online(
-          org.serverId!,
-          (api) => api.update('organizations', org.remoteId!, {'name': next}),
-        ),
-  );
-}
-
-/// The people of an organization and their roles there. Only read when opened:
-/// it is a list for admins, not something needed offline.
-class OrganizationScreen extends ConsumerStatefulWidget {
-  const OrganizationScreen({super.key, required this.organizationId});
-
-  final String organizationId;
-
-  @override
-  ConsumerState<OrganizationScreen> createState() => _OrganizationScreenState();
-}
-
-class _OrganizationScreenState extends ConsumerState<OrganizationScreen> {
-  List<Record>? _people;
-  Map<Object?, String> _names = const {};
-  Object? _error;
-
-  /// The operator leaves private libraries to the organizations.
-  bool _decides = false;
-
-  /// Whether the organization lets sets be shown to guests; null = it is not
-  /// up to the organization.
-  bool? _guests;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
-  }
-
-  Future<void> _load() async {
-    final org = ref.read(organizationProvider(widget.organizationId));
-    if (org == null) return;
-    try {
-      await ref.read(syncControllerProvider.notifier).online(
-        org.serverId!,
-        (api) async {
-          final people = await api.list('org_memberships',
-              filter: 'organization = {:o} && deleted = false',
-              params: {'o': org.remoteId});
-          final users = await api.list('users', sort: 'name');
-          final decides = org.privateLibraries != null &&
-              (await api.privateLibrary())?.mode == 'organizations';
-          // The switch for guests is asked for here only, so the app does not
-          // keep it.
-          final config = await api.call('GET', '/api/ssc/config');
-          final guests = config['guestSets'] == 'organizations'
-              ? (await api.view('organizations', org.remoteId!))['guest_sets'] ==
-                  true
-              : null;
-          if (!mounted) return;
-          setState(() {
-            _decides = decides;
-            _guests = guests;
-            _names = {for (final u in users) u['id']: '${u['name']}'};
-            _people = [...people]..sort((a, b) => (_names[a['user']] ?? '')
-                .toLowerCase()
-                .compareTo((_names[b['user']] ?? '').toLowerCase()));
-            _error = null;
-          });
-        },
-        thenSync: false,
-      );
-    } on ServerException catch (e) {
-      if (mounted) setState(() => _error = e);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final org = ref.watch(organizationProvider(widget.organizationId));
-    final people = _people;
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.organizationTitle)),
-      body: org == null
-          ? const SizedBox.shrink()
-          : _error != null
-              ? Center(
-                  child: Padding(
-                    padding: AppTokens.pagePadding,
-                    child: Text(problemText(context, _error!)),
-                  ),
-                )
-              : people == null
-                  ? const LoadingState()
-                  : ListView(
-                      padding: AppTokens.pagePadding,
-                      children: [
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(LucideIcons.building),
-                          title: Text(
-                            org.name,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleLarge
-                                ?.copyWith(fontWeight: FontWeight.w800),
-                          ),
-                          trailing: org.myRole == 'admin'
-                              ? IconButton(
-                                  tooltip: l10n.organizationRename,
-                                  icon: const Icon(LucideIcons.pencil,
-                                      size: 20),
-                                  onPressed: () =>
-                                      _renameOrganization(context, ref, org),
-                                )
-                              : null,
-                        ),
-                        Text(
-                          l10n.organizationRights,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(color: context.palette.muted),
-                        ),
-                        const SizedBox(height: AppTokens.space12),
-                        if (_decides && org.myRole == 'admin')
-                          SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(l10n.privateAllow),
-                            subtitle: Text(l10n.privateAllowHint),
-                            value: org.privateLibraries ?? false,
-                            onChanged: (on) => tryOnline(
-                              context,
-                              () => ref
-                                  .read(syncControllerProvider.notifier)
-                                  .online(
-                                    org.serverId!,
-                                    (api) => api.update(
-                                        'organizations',
-                                        org.remoteId!,
-                                        {'private_libraries': on}),
-                                  ),
-                            ),
-                          ),
-                        if (_guests != null && org.myRole == 'admin')
-                          SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(l10n.guestsAllow),
-                            subtitle: Text(l10n.guestsAllowHint),
-                            value: _guests!,
-                            onChanged: (on) async {
-                              await tryOnline(
-                                context,
-                                () => ref
-                                    .read(syncControllerProvider.notifier)
-                                    .online(
-                                      org.serverId!,
-                                      (api) => api.update('organizations',
-                                          org.remoteId!, {'guest_sets': on}),
-                                    ),
-                              );
-                              await _load();
-                            },
-                          ),
-                        SectionTitle(l10n.organizationPeople),
-                        for (final p in people)
-                          ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            leading: const Icon(LucideIcons.user),
-                            title: Text(_names[p['user']] ?? ''),
-                            subtitle: Text(organizationRoleName(
-                                context, p['role'] as String?)),
-                            trailing: PopupMenuButton<String>(
-                              tooltip: l10n.roleChange,
-                              onSelected: (role) async {
-                                await tryOnline(
-                                  context,
-                                  () => ref
-                                      .read(syncControllerProvider.notifier)
-                                      .online(
-                                        org.serverId!,
-                                        (api) => api.update('org_memberships',
-                                            p['id']! as String, {'role': role}),
-                                      ),
-                                );
-                                await _load();
-                              },
-                              itemBuilder: (_) => [
-                                for (final r in ['admin', 'librarian', 'member'])
-                                  CheckedPopupMenuItem(
-                                    value: r,
-                                    checked: p['role'] == r,
-                                    child:
-                                        Text(organizationRoleName(context, r)),
-                                  ),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
-    );
-  }
-}

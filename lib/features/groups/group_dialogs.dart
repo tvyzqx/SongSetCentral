@@ -13,6 +13,7 @@ import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/legal_links.dart'
     show webServerUrl;
+import 'package:songsetcentral/features/groups/data/group_rules.dart';
 import 'package:songsetcentral/features/groups/sync_texts.dart';
 import 'package:songsetcentral/features/songs/data/version_rights.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -61,6 +62,13 @@ Future<String?> textDialog(
   final text = result?.trim() ?? '';
   return text.isEmpty ? null : text;
 }
+
+/// Opens the page for whoever runs [server] in the browser; it asks for its
+/// own sign-in.
+Future<void> openOperatorPage(Server server) => launchUrl(
+    Uri.parse('${(webServerUrl ?? server.url).replaceFirst(RegExp(r'/+$'), '')}'
+        '/operator'),
+    mode: LaunchMode.externalApplication);
 
 /// Opens the account page of [server] in the browser: own data as a file,
 /// signing out everywhere, invitations and the log.
@@ -173,7 +181,12 @@ Future<void> createGroupDialog(
                 if (rules) ...[
                   _RuleChoice(
                     title: l10n.groupLeaveCopies,
-                    hint: l10n.groupLeaveCopiesHint,
+                    hint: switch (copiesRule(organization)) {
+                      true => l10n.copiesRuleYes,
+                      false => l10n.copiesRuleNo,
+                      _ => l10n.groupLeaveCopiesHint,
+                    },
+                    enabled: copiesRule(organization) == null,
                     value: copies,
                     usual: kind == 'band',
                     onChanged: (v) => setState(() => copies = v),
@@ -232,8 +245,10 @@ class _RuleChoice extends StatelessWidget {
     required this.value,
     required this.usual,
     required this.onChanged,
+    this.enabled = true,
   });
 
+  final bool enabled;
   final String title;
   final String hint;
   final String value;
@@ -263,7 +278,7 @@ class _RuleChoice extends StatelessWidget {
             DropdownMenuItem(value: 'yes', child: Text(l10n.ruleYes)),
             DropdownMenuItem(value: 'no', child: Text(l10n.ruleNo)),
           ],
-          onChanged: (v) => onChanged(v!),
+          onChanged: enabled ? (v) => onChanged(v!) : null,
         ),
       ],
     );
@@ -346,7 +361,7 @@ Future<void> inviteDialog(
   BuildContext context,
   WidgetRef ref,
   Organization organization,
-  Workspace group,
+  Workspace? group,
 ) async {
   final sync = ref.read(syncControllerProvider.notifier);
   var limited = false;
@@ -368,7 +383,7 @@ Future<void> inviteDialog(
           organization.serverId!,
           (api) => api.createInvite(
             organization: organization.remoteId!,
-            group: group.remoteId,
+            group: group?.remoteId,
             days: limits?.days,
             maxUses: limits?.maxUses,
           ),
@@ -376,9 +391,24 @@ Future<void> inviteDialog(
         );
   });
   if (!ok || !context.mounted) return;
+  await showInvite(
+    context,
+    name: group?.name ?? organization.name,
+    url: invite!.url,
+    until: invite!.expires,
+    maxUses: limits?.maxUses,
+  );
+}
+
+/// The link of an invitation, as text and as a QR code.
+Future<void> showInvite(
+  BuildContext context, {
+  required String name,
+  required String url,
+  DateTime? until,
+  int? maxUses,
+}) async {
   final l10n = context.l10n;
-  final url = invite!.url;
-  final until = invite!.expires;
   await showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
@@ -389,13 +419,13 @@ Future<void> inviteDialog(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(l10n.groupInviteBody(group.name)),
+              Text(l10n.groupInviteBody(name)),
               if (until != null)
                 Text(
                   [
                     l10n.inviteUntil(MaterialLocalizations.of(context)
                         .formatMediumDate(until.toLocal())),
-                    if (limits?.maxUses case final n?) l10n.inviteForPeople(n),
+                    if (maxUses case final n?) l10n.inviteForPeople(n),
                   ].join(' · '),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),

@@ -11,6 +11,7 @@ import 'package:songsetcentral/features/groups/share_song_dialog.dart';
 import 'package:songsetcentral/features/practice/data/practice_list.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/setlists/setlists_screen.dart';
+import 'package:songsetcentral/features/songs/copy_to_mine.dart';
 import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
 import 'package:songsetcentral/features/songs/data/edition_providers.dart';
@@ -304,6 +305,13 @@ Future<void> showSongMenu(
                       : l10n.shareWithGroup,
                   () => shareSongDialog(context, ref, original),
                 ),
+              if (watch.watch(editionOfProvider(song.id)) case final e?)
+                entry(LucideIcons.check, l10n.copyIsHere,
+                    () => context.push('/songs/${e.own.id}'))
+              else if (original.serverId != null &&
+                  watch.watch(songCopyableProvider(original)))
+                entry(LucideIcons.copy, l10n.copyToPersonal,
+                    () => copyToMine(context, ref, [song.id])),
               // Who may not edit it has no other place for this.
               if (!editable &&
                   watch.watch(editionOfProvider(song.id)) == null &&

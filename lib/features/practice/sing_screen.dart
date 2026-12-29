@@ -36,15 +36,56 @@ import 'package:songsetcentral/features/songs/widgets/key_capo.dart'
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// How someone sings along; the same for every song, only on this device.
-typedef SingLook = ({
-  bool steps,
-  double tempo,
-  bool anyOctave,
-  bool guide,
+class SingLook {
+  const SingLook({
+    this.steps = false,
+    this.tempo = 1,
+    this.anyOctave = true,
+    this.guide = false,
+    this.volume = 0.6,
+    this.cue = true,
+    this.delay = 0.1,
+    this.pauses = const {},
+  });
+
+  final bool steps;
+  final double tempo;
+  final bool anyOctave;
+
+  /// Whether the notes sound as well, and how loud (0 to 1).
+  final bool guide;
+  final double volume;
+
+  /// Whether exercises give the next first note in the pause.
+  final bool cue;
 
   /// Seconds the microphone takes; found while singing.
-  double delay,
-});
+  final double delay;
+
+  /// Beats to breathe in exercises, by profile, where the person chose them.
+  final Map<String, int> pauses;
+
+  SingLook copyWith({
+    bool? steps,
+    double? tempo,
+    bool? anyOctave,
+    bool? guide,
+    double? volume,
+    bool? cue,
+    double? delay,
+    Map<String, int>? pauses,
+  }) =>
+      SingLook(
+        steps: steps ?? this.steps,
+        tempo: tempo ?? this.tempo,
+        anyOctave: anyOctave ?? this.anyOctave,
+        guide: guide ?? this.guide,
+        volume: volume ?? this.volume,
+        cue: cue ?? this.cue,
+        delay: delay ?? this.delay,
+        pauses: pauses ?? this.pauses,
+      );
+}
 
 class SingLookNotifier extends Notifier<SingLook> {
   static const _key = 'sing_along';
@@ -58,12 +99,19 @@ class SingLookNotifier extends Notifier<SingLook> {
     } catch (_) {/* as usual */}
     double number(String k, double usual, double min, double max) =>
         m[k] is num ? (m[k]! as num).toDouble().clamp(min, max) : usual;
-    return (
+    return SingLook(
       steps: m['steps'] == true,
       tempo: number('tempo', 1, 0.4, 1.2),
       anyOctave: m['octave'] != false,
       guide: m['guide'] == true,
+      volume: number('volume', 0.6, 0.1, 1),
+      cue: m['cue'] != false,
       delay: number('delay', 0.1, 0, 0.5),
+      pauses: {
+        if (m['pauses'] case final Map<String, Object?> p)
+          for (final e in p.entries)
+            if (e.value is int) e.key: (e.value! as int).clamp(0, 8),
+      },
     );
   }
 
@@ -73,7 +121,8 @@ class SingLookNotifier extends Notifier<SingLook> {
         _key,
         jsonEncode({
           'steps': s.steps, 'tempo': s.tempo, 'octave': s.anyOctave, //
-          'guide': s.guide, 'delay': s.delay,
+          'guide': s.guide, 'volume': s.volume, 'cue': s.cue, //
+          'delay': s.delay, 'pauses': s.pauses,
         }));
   }
 }
@@ -139,6 +188,7 @@ class _SingScreenState extends ConsumerState<SingScreen>
 
   PlaybackSchedule _schedule = PlaybackSchedule.empty;
   List<SingNote> _notes = const [];
+  List<Breath> _breaths = const [];
   Object? _made; // what [_notes] were made of
 
   SingScore? _inTime;
@@ -226,9 +276,12 @@ class _SingScreenState extends ConsumerState<SingScreen>
               fromMeasure: _bars!.start.round().clamp(0, count - 1),
               toMeasure: _bars!.end.round().clamp(0, count - 1),
             ),
-      countIn: 1,
+      // A bar of an exercise is as long as its pattern: too long to count in.
+      countIn: widget.exercise == null ? 1 : 0,
+      countInBeats: widget.exercise == null ? null : 4,
     );
     _notes = singNotes(score, part, _schedule);
+    _breaths = breathsOf(_notes);
     _reset();
   }
 
@@ -263,7 +316,13 @@ class _SingScreenState extends ConsumerState<SingScreen>
         _inTime = SingScore(_notes,
             anyOctave: look.anyOctave, delay: look.delay);
         _now = 0;
-        await _sound(look.guide ? _schedule : clicksOf(_schedule));
+        await _sound(soundsOf(
+          _schedule,
+          _breaths,
+          guide: look.guide,
+          cue: look.cue && widget.exercise != null,
+          volume: look.volume,
+        ));
         await _sounding();
         if (!mounted) return;
       }
@@ -371,13 +430,9 @@ class _SingScreenState extends ConsumerState<SingScreen>
       final delay = score.settle();
       if ((delay - look.delay).abs() > 0.02) {
         // For the next time on this device.
-        ref.read(singLookProvider.notifier).set((
-          steps: look.steps,
-          tempo: look.tempo,
-          anyOctave: look.anyOctave,
-          guide: look.guide,
-          delay: delay,
-        ));
+        ref
+            .read(singLookProvider.notifier)
+            .set(look.copyWith(delay: delay));
       }
     }
     final result = singResult(_notes, _states);
@@ -569,6 +624,10 @@ class _SingScreenState extends ConsumerState<SingScreen>
               now: () => _now,
               current: () => _current,
               trail: _trail,
+              breaths: widget.exercise == null || _steps != null
+                  ? const []
+                  : _breaths,
+              breathe: context.l10n.singBreathe,
               colors: Theme.of(context).colorScheme,
               good: context.palette.success,
               text: MediaQuery.textScalerOf(context),
@@ -622,6 +681,13 @@ class _SingScreenState extends ConsumerState<SingScreen>
           text = off < 0 ? l10n.singHigher(note) : l10n.singLower(note);
           color = theme.colorScheme.error;
         }
+      }
+    }
+    if (_running && i == null && _inTime != null && widget.exercise != null) {
+      for (final b in _breaths) {
+        if (_now < b.start || _now >= b.end) continue;
+        icon = LucideIcons.wind;
+        text = l10n.singBreatheNext(noteName(b.next));
       }
     }
     return Padding(
@@ -698,19 +764,8 @@ class _SingScreenState extends ConsumerState<SingScreen>
           final l10n = context.l10n;
           final text = Theme.of(context).textTheme;
           final look = ref.watch(singLookProvider);
-          void set({
-            bool? steps,
-            double? tempo,
-            bool? anyOctave,
-            bool? guide,
-          }) =>
-              ref.read(singLookProvider.notifier).set((
-                steps: steps ?? look.steps,
-                tempo: tempo ?? look.tempo,
-                anyOctave: anyOctave ?? look.anyOctave,
-                guide: guide ?? look.guide,
-                delay: look.delay,
-              ));
+          void set(SingLook next) =>
+              ref.read(singLookProvider.notifier).set(next);
           final last = (barCount(_score!) - 1).toDouble();
           return SafeArea(
             child: SingleChildScrollView(
@@ -725,7 +780,8 @@ class _SingScreenState extends ConsumerState<SingScreen>
                       ButtonSegment(value: true, label: Text(l10n.singSteps)),
                     ],
                     selected: {look.steps},
-                    onSelectionChanged: (s) => set(steps: s.first),
+                    onSelectionChanged: (s) =>
+                        set(look.copyWith(steps: s.first)),
                   ),
                   if (last > 0) ...[
                     const SizedBox(height: AppTokens.space12),
@@ -763,22 +819,16 @@ class _SingScreenState extends ConsumerState<SingScreen>
                       max: 1.2,
                       divisions: 16,
                       label: '${(look.tempo * 100).round()} %',
-                      onChanged: (v) => set(tempo: v),
+                      onChanged: (v) => set(look.copyWith(tempo: v)),
                     ),
-                    SwitchListTile.adaptive(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(l10n.singGuide),
-                      subtitle: Text(l10n.singGuideHint),
-                      value: look.guide,
-                      onChanged: (v) => set(guide: v),
-                    ),
+                    SingSound(cue: widget.exercise != null),
                   ],
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
                     title: Text(l10n.singOctave),
                     subtitle: Text(l10n.singOctaveHint),
                     value: look.anyOctave,
-                    onChanged: (v) => set(anyOctave: v),
+                    onChanged: (v) => set(look.copyWith(anyOctave: v)),
                   ),
                 ],
               ),
@@ -786,4 +836,53 @@ class _SingScreenState extends ConsumerState<SingScreen>
           );
         }),
       );
+}
+
+/// Whether the notes sound while singing, and how loud; with [cue] also the
+/// first note of the next repetition in the pause. The same before an exercise
+/// and among the options while singing.
+class SingSound extends ConsumerWidget {
+  const SingSound({super.key, required this.cue});
+
+  final bool cue;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final look = ref.watch(singLookProvider);
+    void set(SingLook next) => ref.read(singLookProvider.notifier).set(next);
+    final percent = '${(look.volume * 100).round()} %';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SwitchListTile.adaptive(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.singGuide),
+          subtitle: Text(l10n.singGuideHint),
+          value: look.guide,
+          onChanged: (v) => set(look.copyWith(guide: v)),
+        ),
+        if (cue)
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.singCue),
+            subtitle: Text(l10n.singCueHint),
+            value: look.cue,
+            onChanged: (v) => set(look.copyWith(cue: v)),
+          ),
+        if (look.guide || cue && look.cue) ...[
+          Text('${l10n.singVolume}: $percent',
+              style: Theme.of(context).textTheme.titleSmall),
+          Slider(
+            value: look.volume,
+            min: 0.1,
+            divisions: 9,
+            label: percent,
+            semanticFormatterCallback: (v) => '${(v * 100).round()} %',
+            onChanged: (v) => set(look.copyWith(volume: v)),
+          ),
+        ],
+      ],
+    );
+  }
 }

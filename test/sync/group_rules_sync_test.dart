@@ -31,6 +31,67 @@ void main() {
         throwsA(isA<ServerException>()));
   });
 
+  test('copies: the server first, then the organization, then the group',
+      () async {
+    final v = await Verein.found(z);
+    await v.song('Frei', groups: ['A']);
+    await v.song('Zu', groups: ['B']);
+    final (bert, id) = await v.join('Bert', groups: [v.a, v.b]);
+    Future<List<String>> free() async {
+      await bert.sync(id);
+      final plan = await bert.repo.planCopies([
+        for (final s in await bert.allSongs())
+          if (s.serverId != null) s.id,
+      ]);
+      expect(plan.free.length + plan.refused.length, 2);
+      return [for (final s in plan.free) s.title];
+    }
+
+    expect((await bert.org()).copies, 'groups');
+    expect(await free(), ['Frei']);
+    final anna = await v.anna.api(v.annaId);
+    await anna.update('organizations', v.orgId, {'copies': 'yes'});
+    expect(await free(), unorderedEquals(['Frei', 'Zu']));
+    await z.admin('POST', '/api/ssc/operator/copies', {'mode': 'off'});
+    expect(await free(), isEmpty);
+    // Not even for those who may change the songs.
+    await v.anna.sync(v.annaId);
+    final hers = await v.anna.allSongs();
+    expect(
+        (await v.anna.repo.planCopies([for (final s in hers) s.id])).free,
+        isEmpty);
+    await z.admin('POST', '/api/ssc/operator/copies', {'mode': 'organizations'});
+    await anna.update('organizations', v.orgId, {'copies': ''});
+    expect(await free(), ['Frei']);
+  });
+
+  test('a song of the same name is found and joined, not doubled', () async {
+    final v = await Verein.found(z);
+    await v.song('Abendlied');
+    await v.song('Morgenlied');
+    final (bert, id) = await v.join('Bert', groups: [v.a]);
+    final own = await bert.songs
+        .createSong(title: 'Abendlied!', bodyChordPro: '[G]Meins');
+    await bert.sync(id);
+    final theirs = [
+      for (final s in await bert.allSongs())
+        if (s.serverId != null) s,
+    ];
+    final plan = await bert.repo.planCopies([for (final s in theirs) s.id]);
+    expect([for (final s in plan.free) s.title], ['Morgenlied']);
+    expect([for (final (s, mine) in plan.same) (s.title, mine.id)],
+        [('Abendlied', own)]);
+    await bert.repo.joinEdition(own, plan.same.single.$1.id);
+    await bert.sync(id);
+    // Nothing is overwritten, on neither side.
+    expect((await bert.songs.getSong(own))!.bodyChordPro, '[G]Meins');
+    expect((await bert.songs.getSong(plan.same.single.$1.id))!.bodyChordPro,
+        contains('Hallo'));
+    final again = await bert.repo.planCopies([for (final s in theirs) s.id]);
+    expect([for (final s in again.here) s.title], ['Abendlied']);
+    expect(await bert.allSongs(), hasLength(3));
+  });
+
   test('private libraries: allowed by an organization, started, ending, deleted',
       () async {
     final v = await Verein.found(z);

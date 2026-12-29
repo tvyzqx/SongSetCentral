@@ -41,6 +41,39 @@ void main() {
   group('generateExercise', () {
     final range = PitchRange(lowMidi: 60, highMidi: 72); // C4–C5
 
+    test('a pause to breathe after every repetition, on a full beat', () {
+      for (final profile in kPracticeProfiles) {
+        for (final ex in profile.exercises) {
+          for (final pause in [0, 2, 4]) {
+            final why = '${profile.id} ${ex.id} $pause';
+            final score = generateExercise(ex, range,
+                voicing: profile.voicing, pause: pause);
+            final sign = score.global.timeSignatures.single;
+            final part = score.parts.single;
+            for (final m in part.measures) {
+              for (final v in m.voices) {
+                final rests = v.events.where((e) => e.isRest);
+                final rest = rests.fold(
+                    0.0, (sum, e) => sum + e.duration.quarterLength);
+                final all = v.events
+                    .fold(0.0, (sum, e) => sum + e.duration.quarterLength);
+                expect(all, closeTo(sign.beats * 4 / sign.beatType, 1e-9),
+                    reason: why);
+                if (pause == 0) {
+                  expect(rests, isEmpty, reason: why);
+                } else {
+                  expect(rest, inInclusiveRange(pause, pause + 1),
+                      reason: why);
+                  expect(all, all.roundToDouble(), reason: why);
+                  expect(v.events.first.isRest, isFalse, reason: why);
+                }
+              }
+            }
+          }
+        }
+      }
+    });
+
     test('a normal exercise stays within the range', () {
       const ex = PracticeExercise(
         id: 'x',

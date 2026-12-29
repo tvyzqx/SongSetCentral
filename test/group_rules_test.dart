@@ -59,6 +59,26 @@ void main() {
     }
   });
 
+  test('the server and the organization decide before the group', () {
+    Organization org(String? copies, {String? role}) => Organization(
+        id: 'o', name: 'O', myRole: role, copies: copies, personal: false, //
+        dirty: false, deleted: false, revision: 0);
+    final open = _group('band').copyWith(myRole: const Value('admin'));
+    final shut = _group('choir', copies: 'no')
+        .copyWith(myRole: const Value('member'));
+    for (final (rule, openMay, shutMay) in [
+      (null, true, false), // an older server
+      ('groups', true, false),
+      ('yes', true, true),
+      ('no', false, false),
+    ]) {
+      expect(mayCopyFrom(open, org(rule, role: 'admin')), openMay,
+          reason: '$rule');
+      expect(mayCopyFrom(shut, org(rule)), shutMay, reason: '$rule');
+      expect(copiesAllowed(shut, org(rule)), shutMay, reason: '$rule');
+    }
+  });
+
   late AppDatabase db;
   late SharedPreferences prefs;
   late WidgetRef ref;

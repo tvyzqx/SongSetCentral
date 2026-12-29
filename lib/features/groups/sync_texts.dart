@@ -14,6 +14,7 @@ String problemText(BuildContext context, Object error) {
     SyncProblem.signedOut => l10n.syncSignedOut,
     SyncProblem.appOutdated => l10n.syncAppOutdated,
     SyncProblem.notAServer => l10n.zentraleNotFound,
+    _ when error.has('founder_invitation_required') => l10n.orgNewHint,
     SyncProblem.forbidden || SyncProblem.notFound => l10n.actionRefused,
     _ when error.has('invalid_password') => l10n.accountDeleteWrong,
     _ when error.has('last_admin') => l10n.lastLeader,

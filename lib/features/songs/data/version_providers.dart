@@ -94,8 +94,9 @@ final songEditableProvider = Provider.family<bool, Song>((ref, song) {
 /// it, and otherwise what one of their groups that has it allows.
 final songCopyableProvider = Provider.family<bool, Song>((ref, song) {
   if (song.isPersonal) return false;
-  if (ref.watch(songEditableProvider(song))) return true;
   final organization = ref.watch(organizationProvider(song.organizationId));
+  if (copiesRule(organization) == false) return false;
+  if (ref.watch(songEditableProvider(song))) return true;
   return (ref.watch(songGroupsProvider(song)).value ?? const [])
       .any((g) => g.myRole != null && mayCopyFrom(g, organization));
 });

@@ -9425,7 +9425,7 @@ abstract class AppLocalizations {
   /// No description provided for @singGuide.
   ///
   /// In en, this message translates to:
-  /// **'Play the part as well'**
+  /// **'Play the notes, too'**
   String get singGuide;
 
   /// No description provided for @singGuideHint.
@@ -10705,6 +10705,738 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{voices} (as in the settings)'**
   String myVoiceInherited(String voices);
+
+  /// No description provided for @copyJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 song joined with yours} other{{count} songs joined with yours}}'**
+  String copyJoined(int count);
+
+  /// No description provided for @copyHere.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 was in your library already} other{{count} were in your library already}}'**
+  String copyHere(int count);
+
+  /// No description provided for @copyRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 left out: copies are not allowed there} other{{count} left out: copies are not allowed there}}'**
+  String copyRefused(int count);
+
+  /// No description provided for @copyIsHere.
+  ///
+  /// In en, this message translates to:
+  /// **'In your library already'**
+  String get copyIsHere;
+
+  /// No description provided for @copyWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'The copies are yours and stay, even when you leave the group. Copy and song of the group stand as one entry.'**
+  String get copyWhat;
+
+  /// No description provided for @copyChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Choose songs} one{Copy 1 song} other{Copy {count} songs}}'**
+  String copyChosen(int count);
+
+  /// No description provided for @copySameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You have this under the same name already'**
+  String get copySameTitle;
+
+  /// No description provided for @copySameMore.
+  ///
+  /// In en, this message translates to:
+  /// **'and {count} more'**
+  String copySameMore(int count);
+
+  /// No description provided for @copySameJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join with my song'**
+  String get copySameJoin;
+
+  /// No description provided for @copySameJoinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Both then stand as one entry. Your song stays as it is; what is the same is kept together.'**
+  String get copySameJoinHint;
+
+  /// No description provided for @copySameCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as well'**
+  String get copySameCopy;
+
+  /// No description provided for @copySameCopyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You then have the song twice.'**
+  String get copySameCopyHint;
+
+  /// No description provided for @copySameLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out'**
+  String get copySameLeave;
+
+  /// No description provided for @copiesRuleYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed everywhere. The organization or the server decided this.'**
+  String get copiesRuleYes;
+
+  /// No description provided for @copiesRuleNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed, not even for leaders. The organization or the server decided this.'**
+  String get copiesRuleNo;
+
+  /// No description provided for @orgAdminsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This page is for admins of the organization.'**
+  String get orgAdminsOnly;
+
+  /// No description provided for @orgManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage organization'**
+  String get orgManage;
+
+  /// No description provided for @orgOperator.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage server (operator)'**
+  String get orgOperator;
+
+  /// No description provided for @orgNewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The operator of the server makes further organizations.'**
+  String get orgNewHint;
+
+  /// No description provided for @orgTabGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get orgTabGroups;
+
+  /// No description provided for @orgTabPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get orgTabPeople;
+
+  /// No description provided for @orgTabInvites.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations'**
+  String get orgTabInvites;
+
+  /// No description provided for @orgTabRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get orgTabRules;
+
+  /// No description provided for @orgTabLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Log'**
+  String get orgTabLog;
+
+  /// No description provided for @orgNoGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'No group yet. Songs and sets always belong to a group.'**
+  String get orgNoGroups;
+
+  /// No description provided for @orgGroupDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete group'**
+  String get orgGroupDelete;
+
+  /// No description provided for @orgGroupDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}” with all its sets, dates and versions? Songs stay in the organization. You can restore the group for 30 days.'**
+  String orgGroupDeleteBody(String name);
+
+  /// No description provided for @orgGroupsDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted groups'**
+  String get orgGroupsDeleted;
+
+  /// No description provided for @orgGroupsDeletedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'They stay here for 30 days. Invitations do not come back.'**
+  String get orgGroupsDeletedHint;
+
+  /// No description provided for @orgStorageFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Space: {used} used'**
+  String orgStorageFree(String used);
+
+  /// No description provided for @orgStorageTrash.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of it in the trash'**
+  String orgStorageTrash(String used);
+
+  /// No description provided for @orgPeopleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Admins manage everything. Librarians look after all songs. Who leads a group or plans sets stands with the group.'**
+  String get orgPeopleHint;
+
+  /// No description provided for @orgLastAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'An organization always keeps one admin. Make somebody else an admin first if you want to hand it over.'**
+  String get orgLastAdmin;
+
+  /// No description provided for @orgPersonGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups and roles …'**
+  String get orgPersonGroups;
+
+  /// No description provided for @orgPersonGroupsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups of {name}'**
+  String orgPersonGroupsOf(String name);
+
+  /// No description provided for @orgNotIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in it'**
+  String get orgNotIn;
+
+  /// No description provided for @orgPersonRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from the organization'**
+  String get orgPersonRemove;
+
+  /// No description provided for @orgPersonRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} loses access to all groups and songs of “{org}”. The account stays.'**
+  String orgPersonRemoveBody(String name, String org);
+
+  /// No description provided for @orgInviteWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite to where?'**
+  String get orgInviteWhere;
+
+  /// No description provided for @orgInviteOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only to the organization, no group yet'**
+  String get orgInviteOnly;
+
+  /// No description provided for @orgInvitesOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open invitations'**
+  String get orgInvitesOpen;
+
+  /// No description provided for @orgInvitesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No open invitation.'**
+  String get orgInvitesNone;
+
+  /// No description provided for @orgInviteUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{not used yet} one{used once} other{used {count} times}}'**
+  String orgInviteUsed(int count);
+
+  /// No description provided for @orgInviteUsedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max} used'**
+  String orgInviteUsedOf(int count, int max);
+
+  /// No description provided for @orgInviteRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Take back invitation'**
+  String get orgInviteRevoke;
+
+  /// No description provided for @orgInviteRevokeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The link does not work any more. Whoever has joined stays.'**
+  String get orgInviteRevokeBody;
+
+  /// No description provided for @orgRulesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These count for all groups of this organization.'**
+  String get orgRulesHint;
+
+  /// No description provided for @orgRuleServerYes.
+  ///
+  /// In en, this message translates to:
+  /// **'The operator of the server allows it everywhere.'**
+  String get orgRuleServerYes;
+
+  /// No description provided for @orgRuleServerNo.
+  ///
+  /// In en, this message translates to:
+  /// **'The operator of the server does not allow it.'**
+  String get orgRuleServerNo;
+
+  /// No description provided for @orgCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'Copying songs into one\'s own library'**
+  String get orgCopies;
+
+  /// No description provided for @orgCopiesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the groups decide, leaders always may, members in bands, too, elsewhere not unless the group says so.'**
+  String get orgCopiesHint;
+
+  /// No description provided for @orgCopiesGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Each group decides'**
+  String get orgCopiesGroups;
+
+  /// No description provided for @orgCopiesYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed everywhere'**
+  String get orgCopiesYes;
+
+  /// No description provided for @orgCopiesNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed nowhere, not even for leaders'**
+  String get orgCopiesNo;
+
+  /// No description provided for @orgMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get orgMore;
+
+  /// No description provided for @orgAccountPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Access for your own website'**
+  String get orgAccountPage;
+
+  /// No description provided for @orgAccountPageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show dates, sets or song titles on your website. Opens the account page in the browser.'**
+  String get orgAccountPageHint;
+
+  /// No description provided for @orgClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close organization'**
+  String get orgClose;
+
+  /// No description provided for @orgCloseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes groups, songs and sets from all members. The operator can restore it for 30 days.'**
+  String get orgCloseHint;
+
+  /// No description provided for @orgCloseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All members lose access to groups, songs and sets at once. Own songs and accounts stay. The operator of the server can restore everything for 30 days, then it is deleted for good.'**
+  String get orgCloseBody;
+
+  /// No description provided for @orgCloseType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type “{name}” to confirm'**
+  String orgCloseType(String name);
+
+  /// No description provided for @orgLogNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries yet.'**
+  String get orgLogNone;
+
+  /// No description provided for @orgLogHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Who changed roles, invited, removed or deleted? The server deletes older entries by itself.'**
+  String get orgLogHint;
+
+  /// No description provided for @orgLogOperator.
+  ///
+  /// In en, this message translates to:
+  /// **'Operator of the server'**
+  String get orgLogOperator;
+
+  /// No description provided for @orgLogGone.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted account'**
+  String get orgLogGone;
+
+  /// No description provided for @orgLogSomebody.
+  ///
+  /// In en, this message translates to:
+  /// **'Somebody'**
+  String get orgLogSomebody;
+
+  /// No description provided for @orgLogGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get orgLogGroup;
+
+  /// No description provided for @orgLogRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role of {person}: {from} → {to}'**
+  String orgLogRole(String person, String from, String to);
+
+  /// No description provided for @orgLogAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{person} added ({role})'**
+  String orgLogAdded(String person, String role);
+
+  /// No description provided for @orgLogRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{person} removed'**
+  String orgLogRemoved(String person);
+
+  /// No description provided for @orgLogLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get orgLogLeft;
+
+  /// No description provided for @orgLogJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined with an invitation'**
+  String get orgLogJoined;
+
+  /// No description provided for @orgLogInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, one{Invitation made, valid for 1 day} other{Invitation made, valid for {days} days}}'**
+  String orgLogInvite(int days);
+
+  /// No description provided for @orgLogInviteRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation taken back'**
+  String get orgLogInviteRevoked;
+
+  /// No description provided for @orgLogDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{what} deleted'**
+  String orgLogDeleted(String what);
+
+  /// No description provided for @orgLogRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'{what} restored'**
+  String orgLogRestored(String what);
+
+  /// No description provided for @orgLogPurged.
+  ///
+  /// In en, this message translates to:
+  /// **'{what} deleted for good'**
+  String orgLogPurged(String what);
+
+  /// No description provided for @orgLogGroupCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Group made'**
+  String get orgLogGroupCreated;
+
+  /// No description provided for @orgLogRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Renamed: {from} → {to}'**
+  String orgLogRenamed(String from, String to);
+
+  /// No description provided for @orgLogRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule changed: {rule}'**
+  String orgLogRule(String rule);
+
+  /// No description provided for @orgLogLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Space limit'**
+  String get orgLogLimit;
+
+  /// No description provided for @orgLogAccountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deleted'**
+  String get orgLogAccountDeleted;
+
+  /// No description provided for @orgLogKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Access for websites changed'**
+  String get orgLogKeys;
+
+  /// No description provided for @orgLogExported.
+  ///
+  /// In en, this message translates to:
+  /// **'Organization exported'**
+  String get orgLogExported;
+
+  /// No description provided for @orgLogImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Organization taken over from another server'**
+  String get orgLogImported;
+
+  /// No description provided for @singCue.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the next first note'**
+  String get singCue;
+
+  /// No description provided for @singCueHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds briefly in the pause before it is your turn again.'**
+  String get singCueHint;
+
+  /// No description provided for @singVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume of the notes'**
+  String get singVolume;
+
+  /// No description provided for @singBreathe.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathe'**
+  String get singBreathe;
+
+  /// No description provided for @singBreatheNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathe, then on with {note}'**
+  String singBreatheNext(String note);
+
+  /// No description provided for @exercisePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause to breathe'**
+  String get exercisePause;
+
+  /// No description provided for @exercisePauseNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get exercisePauseNone;
+
+  /// No description provided for @exercisePauseShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Short (2 beats)'**
+  String get exercisePauseShort;
+
+  /// No description provided for @exercisePauseLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Long (4 beats)'**
+  String get exercisePauseLong;
+
+  /// No description provided for @tunerPluck.
+  ///
+  /// In en, this message translates to:
+  /// **'Pluck or bow a string …'**
+  String get tunerPluck;
+
+  /// No description provided for @tuningViola.
+  ///
+  /// In en, this message translates to:
+  /// **'Viola'**
+  String get tuningViola;
+
+  /// No description provided for @tuningCello.
+  ///
+  /// In en, this message translates to:
+  /// **'Cello'**
+  String get tuningCello;
+
+  /// No description provided for @tuningMandolin.
+  ///
+  /// In en, this message translates to:
+  /// **'Mandolin'**
+  String get tuningMandolin;
+
+  /// No description provided for @tuningBanjo.
+  ///
+  /// In en, this message translates to:
+  /// **'Banjo (5 strings)'**
+  String get tuningBanjo;
+
+  /// No description provided for @tuningStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get tuningStandard;
+
+  /// No description provided for @tuningChromaticHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Any note, also for winds and singing'**
+  String get tuningChromaticHint;
+
+  /// No description provided for @tuningHalfDown.
+  ///
+  /// In en, this message translates to:
+  /// **'A semitone lower'**
+  String get tuningHalfDown;
+
+  /// No description provided for @tuningFiveStrings.
+  ///
+  /// In en, this message translates to:
+  /// **'5 strings'**
+  String get tuningFiveStrings;
+
+  /// No description provided for @tuningBaritone.
+  ///
+  /// In en, this message translates to:
+  /// **'Baritone'**
+  String get tuningBaritone;
+
+  /// No description provided for @tunerLow.
+  ///
+  /// In en, this message translates to:
+  /// **'{cents} cents too low'**
+  String tunerLow(int cents);
+
+  /// No description provided for @tunerHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'{cents} cents too high'**
+  String tunerHigh(int cents);
+
+  /// No description provided for @tunerMuchLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Much too low'**
+  String get tunerMuchLow;
+
+  /// No description provided for @tunerMuchHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Much too high'**
+  String get tunerMuchHigh;
+
+  /// No description provided for @tunerTighten.
+  ///
+  /// In en, this message translates to:
+  /// **'tighten the string'**
+  String get tunerTighten;
+
+  /// No description provided for @tunerLoosen.
+  ///
+  /// In en, this message translates to:
+  /// **'loosen the string'**
+  String get tunerLoosen;
+
+  /// No description provided for @tunerHz.
+  ///
+  /// In en, this message translates to:
+  /// **'{hz} Hz, goal {goal} Hz'**
+  String tunerHz(String hz, String goal);
+
+  /// No description provided for @tunerGiving.
+  ///
+  /// In en, this message translates to:
+  /// **'This is {note}'**
+  String tunerGiving(String note);
+
+  /// No description provided for @tunerGive.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear {note}'**
+  String tunerGive(String note);
+
+  /// No description provided for @tunerAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All strings in tune'**
+  String get tunerAllDone;
+
+  /// No description provided for @tunerString.
+  ///
+  /// In en, this message translates to:
+  /// **'String {note}: hear and tune'**
+  String tunerString(String note);
+
+  /// No description provided for @tunerAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'The app finds the string. Tap one to hear it and to tune only this one.'**
+  String get tunerAuto;
+
+  /// No description provided for @tunerAutoAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the string automatically again'**
+  String get tunerAutoAgain;
+
+  /// No description provided for @tunerAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get tunerAgain;
+
+  /// No description provided for @tunerA4.
+  ///
+  /// In en, this message translates to:
+  /// **'Concert pitch'**
+  String get tunerA4;
+
+  /// No description provided for @tunerA4Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how high the A is. 440 Hz is usual, orchestras often play at 442 or 443 Hz, early music at 415 Hz. All instruments must be set alike.'**
+  String get tunerA4Hint;
+
+  /// No description provided for @tunerShowStrobe.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as stripes'**
+  String get tunerShowStrobe;
+
+  /// No description provided for @tunerShowArc.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as a pointer'**
+  String get tunerShowArc;
 }
 
 class _AppLocalizationsDelegate

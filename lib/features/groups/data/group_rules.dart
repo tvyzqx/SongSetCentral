@@ -9,14 +9,25 @@ bool _rule(String? chosen, {required bool byKind}) => switch (chosen) {
       _ => byKind,
     };
 
+/// What the server or the organization decided about copies for all its
+/// groups; null = each group decides.
+bool? copiesRule(Organization? organization) => switch (organization?.copies) {
+      'yes' => true,
+      'no' => false,
+      _ => null,
+    };
+
 /// Whether members may copy songs of [group] for themselves, at any time and
-/// when they leave. Its leaders always may: they keep the songs anyway.
-bool copiesAllowed(Workspace group) =>
+/// when they leave. Where the group decides, its leaders always may: they keep
+/// the songs anyway.
+bool copiesAllowed(Workspace group, [Organization? organization]) =>
+    copiesRule(organization) ??
     _rule(group.leaveCopies, byKind: group.kind == 'band');
 
 /// The same for this person.
 bool mayCopyFrom(Workspace group, Organization? organization) =>
-    copiesAllowed(group) || leadsGroup(group, organization);
+    copiesRule(organization) ??
+    (copiesAllowed(group) || leadsGroup(group, organization));
 
 /// Whether the app asks "May you share this?" when [group] gets a song.
 bool asksRights(Workspace group) =>

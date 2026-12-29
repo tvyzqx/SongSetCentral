@@ -13353,6 +13353,15 @@ class $OrganizationsTable extends Organizations
       'CHECK ("private_libraries" IN (0, 1))',
     ),
   );
+  static const VerificationMeta _copiesMeta = const VerificationMeta('copies');
+  @override
+  late final GeneratedColumn<String> copies = GeneratedColumn<String>(
+    'copies',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _personalMeta = const VerificationMeta(
     'personal',
   );
@@ -13399,6 +13408,7 @@ class $OrganizationsTable extends Organizations
     name,
     myRole,
     privateLibraries,
+    copies,
     personal,
     privateUntil,
   ];
@@ -13535,6 +13545,12 @@ class $OrganizationsTable extends Organizations
         ),
       );
     }
+    if (data.containsKey('copies')) {
+      context.handle(
+        _copiesMeta,
+        copies.isAcceptableOrUnknown(data['copies']!, _copiesMeta),
+      );
+    }
     if (data.containsKey('personal')) {
       context.handle(
         _personalMeta,
@@ -13631,6 +13647,10 @@ class $OrganizationsTable extends Organizations
         DriftSqlType.bool,
         data['${effectivePrefix}private_libraries'],
       ),
+      copies: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}copies'],
+      ),
       personal: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}personal'],
@@ -13673,6 +13693,11 @@ class Organization extends DataClass implements Insertable<Organization> {
   /// not know them.
   final bool? privateLibraries;
 
+  /// Whether members may copy songs for themselves, as the server or the
+  /// organization decided: yes|no|groups; null = an older server, where only
+  /// the groups decide.
+  final String? copies;
+
   /// The person's private library: an organization with only them.
   final bool personal;
 
@@ -13697,6 +13722,7 @@ class Organization extends DataClass implements Insertable<Organization> {
     required this.name,
     this.myRole,
     this.privateLibraries,
+    this.copies,
     required this.personal,
     this.privateUntil,
   });
@@ -13746,6 +13772,9 @@ class Organization extends DataClass implements Insertable<Organization> {
     }
     if (!nullToAbsent || privateLibraries != null) {
       map['private_libraries'] = Variable<bool>(privateLibraries);
+    }
+    if (!nullToAbsent || copies != null) {
+      map['copies'] = Variable<String>(copies);
     }
     map['personal'] = Variable<bool>(personal);
     if (!nullToAbsent || privateUntil != null) {
@@ -13800,6 +13829,9 @@ class Organization extends DataClass implements Insertable<Organization> {
       privateLibraries: privateLibraries == null && nullToAbsent
           ? const Value.absent()
           : Value(privateLibraries),
+      copies: copies == null && nullToAbsent
+          ? const Value.absent()
+          : Value(copies),
       personal: Value(personal),
       privateUntil: privateUntil == null && nullToAbsent
           ? const Value.absent()
@@ -13831,6 +13863,7 @@ class Organization extends DataClass implements Insertable<Organization> {
       name: serializer.fromJson<String>(json['name']),
       myRole: serializer.fromJson<String?>(json['myRole']),
       privateLibraries: serializer.fromJson<bool?>(json['privateLibraries']),
+      copies: serializer.fromJson<String?>(json['copies']),
       personal: serializer.fromJson<bool>(json['personal']),
       privateUntil: serializer.fromJson<DateTime?>(json['privateUntil']),
     );
@@ -13857,6 +13890,7 @@ class Organization extends DataClass implements Insertable<Organization> {
       'name': serializer.toJson<String>(name),
       'myRole': serializer.toJson<String?>(myRole),
       'privateLibraries': serializer.toJson<bool?>(privateLibraries),
+      'copies': serializer.toJson<String?>(copies),
       'personal': serializer.toJson<bool>(personal),
       'privateUntil': serializer.toJson<DateTime?>(privateUntil),
     };
@@ -13881,6 +13915,7 @@ class Organization extends DataClass implements Insertable<Organization> {
     String? name,
     Value<String?> myRole = const Value.absent(),
     Value<bool?> privateLibraries = const Value.absent(),
+    Value<String?> copies = const Value.absent(),
     bool? personal,
     Value<DateTime?> privateUntil = const Value.absent(),
   }) => Organization(
@@ -13906,6 +13941,7 @@ class Organization extends DataClass implements Insertable<Organization> {
     privateLibraries: privateLibraries.present
         ? privateLibraries.value
         : this.privateLibraries,
+    copies: copies.present ? copies.value : this.copies,
     personal: personal ?? this.personal,
     privateUntil: privateUntil.present ? privateUntil.value : this.privateUntil,
   );
@@ -13937,6 +13973,7 @@ class Organization extends DataClass implements Insertable<Organization> {
       privateLibraries: data.privateLibraries.present
           ? data.privateLibraries.value
           : this.privateLibraries,
+      copies: data.copies.present ? data.copies.value : this.copies,
       personal: data.personal.present ? data.personal.value : this.personal,
       privateUntil: data.privateUntil.present
           ? data.privateUntil.value
@@ -13965,6 +14002,7 @@ class Organization extends DataClass implements Insertable<Organization> {
           ..write('name: $name, ')
           ..write('myRole: $myRole, ')
           ..write('privateLibraries: $privateLibraries, ')
+          ..write('copies: $copies, ')
           ..write('personal: $personal, ')
           ..write('privateUntil: $privateUntil')
           ..write(')'))
@@ -13972,7 +14010,7 @@ class Organization extends DataClass implements Insertable<Organization> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     originInstance,
     userId,
     createdAt,
@@ -13991,9 +14029,10 @@ class Organization extends DataClass implements Insertable<Organization> {
     name,
     myRole,
     privateLibraries,
+    copies,
     personal,
     privateUntil,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -14016,6 +14055,7 @@ class Organization extends DataClass implements Insertable<Organization> {
           other.name == this.name &&
           other.myRole == this.myRole &&
           other.privateLibraries == this.privateLibraries &&
+          other.copies == this.copies &&
           other.personal == this.personal &&
           other.privateUntil == this.privateUntil);
 }
@@ -14039,6 +14079,7 @@ class OrganizationsCompanion extends UpdateCompanion<Organization> {
   final Value<String> name;
   final Value<String?> myRole;
   final Value<bool?> privateLibraries;
+  final Value<String?> copies;
   final Value<bool> personal;
   final Value<DateTime?> privateUntil;
   final Value<int> rowid;
@@ -14061,6 +14102,7 @@ class OrganizationsCompanion extends UpdateCompanion<Organization> {
     this.name = const Value.absent(),
     this.myRole = const Value.absent(),
     this.privateLibraries = const Value.absent(),
+    this.copies = const Value.absent(),
     this.personal = const Value.absent(),
     this.privateUntil = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -14084,6 +14126,7 @@ class OrganizationsCompanion extends UpdateCompanion<Organization> {
     required String name,
     this.myRole = const Value.absent(),
     this.privateLibraries = const Value.absent(),
+    this.copies = const Value.absent(),
     this.personal = const Value.absent(),
     this.privateUntil = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -14108,6 +14151,7 @@ class OrganizationsCompanion extends UpdateCompanion<Organization> {
     Expression<String>? name,
     Expression<String>? myRole,
     Expression<bool>? privateLibraries,
+    Expression<String>? copies,
     Expression<bool>? personal,
     Expression<DateTime>? privateUntil,
     Expression<int>? rowid,
@@ -14131,6 +14175,7 @@ class OrganizationsCompanion extends UpdateCompanion<Organization> {
       if (name != null) 'name': name,
       if (myRole != null) 'my_role': myRole,
       if (privateLibraries != null) 'private_libraries': privateLibraries,
+      if (copies != null) 'copies': copies,
       if (personal != null) 'personal': personal,
       if (privateUntil != null) 'private_until': privateUntil,
       if (rowid != null) 'rowid': rowid,
@@ -14156,6 +14201,7 @@ class OrganizationsCompanion extends UpdateCompanion<Organization> {
     Value<String>? name,
     Value<String?>? myRole,
     Value<bool?>? privateLibraries,
+    Value<String?>? copies,
     Value<bool>? personal,
     Value<DateTime?>? privateUntil,
     Value<int>? rowid,
@@ -14179,6 +14225,7 @@ class OrganizationsCompanion extends UpdateCompanion<Organization> {
       name: name ?? this.name,
       myRole: myRole ?? this.myRole,
       privateLibraries: privateLibraries ?? this.privateLibraries,
+      copies: copies ?? this.copies,
       personal: personal ?? this.personal,
       privateUntil: privateUntil ?? this.privateUntil,
       rowid: rowid ?? this.rowid,
@@ -14242,6 +14289,9 @@ class OrganizationsCompanion extends UpdateCompanion<Organization> {
     if (privateLibraries.present) {
       map['private_libraries'] = Variable<bool>(privateLibraries.value);
     }
+    if (copies.present) {
+      map['copies'] = Variable<String>(copies.value);
+    }
     if (personal.present) {
       map['personal'] = Variable<bool>(personal.value);
     }
@@ -14275,6 +14325,7 @@ class OrganizationsCompanion extends UpdateCompanion<Organization> {
           ..write('name: $name, ')
           ..write('myRole: $myRole, ')
           ..write('privateLibraries: $privateLibraries, ')
+          ..write('copies: $copies, ')
           ..write('personal: $personal, ')
           ..write('privateUntil: $privateUntil, ')
           ..write('rowid: $rowid')
@@ -43449,6 +43500,7 @@ typedef $$OrganizationsTableCreateCompanionBuilder =
       required String name,
       Value<String?> myRole,
       Value<bool?> privateLibraries,
+      Value<String?> copies,
       Value<bool> personal,
       Value<DateTime?> privateUntil,
       Value<int> rowid,
@@ -43473,6 +43525,7 @@ typedef $$OrganizationsTableUpdateCompanionBuilder =
       Value<String> name,
       Value<String?> myRole,
       Value<bool?> privateLibraries,
+      Value<String?> copies,
       Value<bool> personal,
       Value<DateTime?> privateUntil,
       Value<int> rowid,
@@ -43574,6 +43627,11 @@ class $$OrganizationsTableFilterComposer
 
   ColumnFilters<bool> get privateLibraries => $composableBuilder(
     column: $table.privateLibraries,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get copies => $composableBuilder(
+    column: $table.copies,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -43687,6 +43745,11 @@ class $$OrganizationsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get copies => $composableBuilder(
+    column: $table.copies,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get personal => $composableBuilder(
     column: $table.personal,
     builder: (column) => ColumnOrderings(column),
@@ -43769,6 +43832,9 @@ class $$OrganizationsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get copies =>
+      $composableBuilder(column: $table.copies, builder: (column) => column);
+
   GeneratedColumn<bool> get personal =>
       $composableBuilder(column: $table.personal, builder: (column) => column);
 
@@ -43827,6 +43893,7 @@ class $$OrganizationsTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<String?> myRole = const Value.absent(),
                 Value<bool?> privateLibraries = const Value.absent(),
+                Value<String?> copies = const Value.absent(),
                 Value<bool> personal = const Value.absent(),
                 Value<DateTime?> privateUntil = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -43849,6 +43916,7 @@ class $$OrganizationsTableTableManager
                 name: name,
                 myRole: myRole,
                 privateLibraries: privateLibraries,
+                copies: copies,
                 personal: personal,
                 privateUntil: privateUntil,
                 rowid: rowid,
@@ -43873,6 +43941,7 @@ class $$OrganizationsTableTableManager
                 required String name,
                 Value<String?> myRole = const Value.absent(),
                 Value<bool?> privateLibraries = const Value.absent(),
+                Value<String?> copies = const Value.absent(),
                 Value<bool> personal = const Value.absent(),
                 Value<DateTime?> privateUntil = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -43895,6 +43964,7 @@ class $$OrganizationsTableTableManager
                 name: name,
                 myRole: myRole,
                 privateLibraries: privateLibraries,
+                copies: copies,
                 personal: personal,
                 privateUntil: privateUntil,
                 rowid: rowid,

@@ -23,6 +23,8 @@ class SingBand extends CustomPainter {
     required this.colors,
     required this.good,
     required this.text,
+    this.breaths = const [],
+    this.breathe = '',
     super.repaint,
   });
 
@@ -35,6 +37,10 @@ class SingBand extends CustomPainter {
   final ColorScheme colors;
   final Color good;
   final TextScaler text;
+
+  /// Pauses of an exercise, with the word that stands in them.
+  final List<Breath> breaths;
+  final String breathe;
 
   static const _perSecond = 90.0;
   static const _names = 34.0; // the column with the names of the lines
@@ -107,6 +113,17 @@ class SingBand extends CustomPainter {
       canvas.drawLine(Offset(at, top), Offset(at, size.height), pen);
       _write(canvas, '${b.bar + 1}', Offset(at + 4, 10),
           size: 11, color: colors.onSurfaceVariant);
+    }
+
+    for (final b in breaths) {
+      final from = x(b.start), to = x(b.end);
+      if (to < _names || from > size.width) continue;
+      canvas.drawRect(
+        Rect.fromLTRB(from + 4, top, to - 4, size.height),
+        Paint()..color = colors.secondaryContainer.withValues(alpha: 0.35),
+      );
+      _write(canvas, breathe, Offset((from + to) / 2, top + 14),
+          size: 14, middle: true, bold: true, color: colors.tertiary);
     }
 
     final height = (row * 1.6).clamp(12.0, 26.0);

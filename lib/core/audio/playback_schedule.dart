@@ -74,6 +74,7 @@ class PlaybackSchedule {
     this.bars = const [],
     this.musicStart = 0,
     this.musicEnd = 0,
+    this.a4,
   });
 
   static const PlaybackSchedule empty =
@@ -95,6 +96,10 @@ class PlaybackSchedule {
   /// loop, exactly in time.
   final double musicStart;
   final double musicEnd;
+
+  /// For a reference to tune to: plain tones that are exactly right, with this
+  /// frequency for A4. The recorded instruments are off by some cents.
+  final double? a4;
 
   bool get isEmpty => notes.isEmpty;
 
@@ -134,7 +139,8 @@ const int _clickLow = 77;
 ///   and re-zero time to its start — the "loop/practise this passage" control.
 ///   null = the whole score, with its repeats.
 /// - [from]: begins at this bar, the first time it comes.
-/// - [countIn]: bars of clicks before the music.
+/// - [countIn]: bars of clicks before the music; [countInBeats] quarter notes
+///   instead, where a bar is no measure to count in.
 /// - [voice]: what sung parts sound like, whatever the file says.
 PlaybackSchedule buildPlaybackSchedule(
   SongScore score, {
@@ -146,6 +152,7 @@ PlaybackSchedule buildPlaybackSchedule(
   ({int fromMeasure, int toMeasure})? region,
   int? from,
   int countIn = 0,
+  int? countInBeats,
   VoiceSound voice = VoiceSound.piano,
 }) {
   final factor = tempoFactor <= 0 ? 1.0 : tempoFactor;
@@ -196,7 +203,20 @@ PlaybackSchedule buildPlaybackSchedule(
   }
 
   var now = 0.0;
-  if (countIn > 0) {
+  if (countInBeats != null && countInBeats > 0) {
+    final length = tempo.seconds(order.first, 0, 1);
+    for (var i = 0; i < countInBeats; i++) {
+      notes.add(ScheduledNote(
+        startSeconds: now,
+        durationSeconds: length * 0.4,
+        channel: _clickChannel,
+        program: 0,
+        key: i == 0 ? _clickHigh : _clickLow,
+        velocity: 110,
+      ));
+      now += length;
+    }
+  } else if (countIn > 0) {
     // In the beat of the first bar; before an upbeat only what is missing to
     // the full bar, after the counted ones.
     final first = order.first;
@@ -271,7 +291,8 @@ PlaybackSchedule buildPlaybackSchedule(
     now += seconds;
   }
 
-  if (notes.length <= (countIn > 0 ? _clicks(notes) : 0)) {
+  if (notes.length <=
+      (countIn > 0 || countInBeats != null ? _clicks(notes) : 0)) {
     return PlaybackSchedule.empty;
   }
   notes.sort((a, b) => a.startSeconds != b.startSeconds

@@ -22,6 +22,7 @@ import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/conflict_card.dart';
 import 'package:songsetcentral/features/groups/share_song_dialog.dart';
 import 'package:songsetcentral/features/practice/data/practice_list.dart';
+import 'package:songsetcentral/features/songs/copy_to_mine.dart';
 import 'package:songsetcentral/features/songs/data/recent_songs.dart';
 import 'package:songsetcentral/features/songs/data/song_export.dart';
 import 'package:songsetcentral/features/songs/data/reading_profile.dart';
@@ -921,8 +922,9 @@ class _OverflowMenu extends ConsumerWidget {
     final editable = song == null || ref.watch(songEditableProvider(song));
     final targets = ref.watch(songTargetsProvider);
     final shared = song?.serverId != null;
+    final edition = ref.watch(editionOfProvider(songId));
     final copyable = song != null &&
-        ref.watch(editionOfProvider(songId)) == null &&
+        edition == null &&
         ref.watch(songCopyableProvider(song));
     final practicing =
         ref.watch(practiceSongIdsProvider).value?.contains(songId) ?? false;
@@ -1031,12 +1033,12 @@ class _OverflowMenu extends ConsumerWidget {
           return;
         }
         if (value == 'copy_personal') {
-          final messenger = ScaffoldMessenger.of(context);
-          final id =
-              await ref.read(serverRepositoryProvider).takeCopy(songId);
-          messenger
-              .showSnackBar(SnackBar(content: Text(l10n.versionCopied)));
-          if (context.mounted) context.push('/songs/$id');
+          final id = await copyToMine(context, ref, [songId]);
+          if (id != null && context.mounted) context.push('/songs/$id');
+          return;
+        }
+        if (value == 'own') {
+          context.push('/songs/${edition!.own.id}');
           return;
         }
         if (value == 'edit_original') {
@@ -1100,6 +1102,8 @@ class _OverflowMenu extends ConsumerWidget {
             shared &&
             copyable)
           menuItem('copy_personal', LucideIcons.copy, l10n.copyToPersonal),
+        if (entry == null && edition != null)
+          menuItem('own', LucideIcons.check, l10n.copyIsHere),
         const PopupMenuDivider(),
         menuItem('export_cho', LucideIcons.fileText, l10n.songExportChordPro),
         menuItem('export_pdf', LucideIcons.fileDown, l10n.songExportPdf),

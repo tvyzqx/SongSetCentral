@@ -5,11 +5,11 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/sync/private_library.dart';
-import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/share_song_dialog.dart';
 import 'package:songsetcentral/features/practice/data/practice_list.dart';
+import 'package:songsetcentral/features/songs/copy_to_mine.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/song_actions.dart';
@@ -124,22 +124,9 @@ class SelectionBar extends ConsumerWidget {
 
   Future<void> _toMine(
       BuildContext context, WidgetRef ref, List<String> ids) async {
-    final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
-    final repo = ref.read(serverRepositoryProvider);
     final selection = ref.read(songSelectionProvider.notifier);
-    var copied = 0;
-    for (final id in ids) {
-      if (!await repo.mayTakeCopy(id)) continue;
-      await repo.takeCopy(id);
-      copied++;
-    }
+    await copyToMine(context, ref, ids);
     selection.state = null;
-    messenger.showSnackBar(SnackBar(
-        content: Text([
-      l10n.copiedToMine(copied),
-      if (copied < ids.length) l10n.copiedLeft(ids.length - copied),
-    ].join('. '))));
   }
 
   Future<void> _toGroup(

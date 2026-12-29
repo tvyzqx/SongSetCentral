@@ -6,7 +6,7 @@
 /// in l10n keyed by [id].
 library;
 
-import '../../../core/music/song_score.dart' show PartKind;
+import '../../../core/music/song_score.dart' show NoteDuration, PartKind;
 
 /// Whether/where an exercise pushes beyond the stored range to grow it.
 enum RangeExtend { none, top, bottom, both }
@@ -36,7 +36,7 @@ class PracticeExercise {
   final ExerciseShape shape;
 
   /// Note value for every pattern note: 'whole' | 'half' | 'quarter' | 'eighth'
-  /// | 'sixteenth'. Uniform so each repetition is one tidy measure.
+  /// | '16th'. Uniform so each repetition is one tidy measure.
   final String noteBase;
 
   /// Transpose increment between repetitions (1 = chromatic, 2 = whole steps).
@@ -54,6 +54,10 @@ class PracticeExercise {
 
   int get patternMin => pattern.reduce((a, b) => a < b ? a : b);
   int get patternMax => pattern.reduce((a, b) => a > b ? a : b);
+  /// Length of the pattern in quarter notes.
+  double get quarters =>
+      pattern.length * NoteDuration(base: noteBase).quarterLength;
+
   bool get isRangeBuilder => extend != RangeExtend.none;
 }
 

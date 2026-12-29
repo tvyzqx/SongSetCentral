@@ -12,6 +12,7 @@ import 'package:songsetcentral/features/groups/connect_screen.dart';
 import 'package:songsetcentral/features/groups/delete_account_screen.dart';
 import 'package:songsetcentral/features/groups/board_view.dart';
 import 'package:songsetcentral/features/groups/group_screen.dart';
+import 'package:songsetcentral/features/groups/organization_screen.dart';
 import 'package:songsetcentral/features/groups/trash_screen.dart';
 import 'package:songsetcentral/features/home/home_screen.dart';
 import 'package:songsetcentral/features/home/home_shell.dart';

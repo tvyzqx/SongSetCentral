@@ -5454,7 +5454,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get singGuide => 'Play the part as well';
+  String get singGuide => 'Play the notes, too';
 
   @override
   String get singGuideHint =>
@@ -6294,4 +6294,485 @@ class AppLocalizationsEn extends AppLocalizations {
   String myVoiceInherited(String voices) {
     return '$voices (as in the settings)';
   }
+
+  @override
+  String copyJoined(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs joined with yours',
+      one: '1 song joined with yours',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String copyHere(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count were in your library already',
+      one: '1 was in your library already',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String copyRefused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count left out: copies are not allowed there',
+      one: '1 left out: copies are not allowed there',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get copyIsHere => 'In your library already';
+
+  @override
+  String get copyWhat =>
+      'The copies are yours and stay, even when you leave the group. Copy and song of the group stand as one entry.';
+
+  @override
+  String copyChosen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Copy $count songs',
+      one: 'Copy 1 song',
+      zero: 'Choose songs',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get copySameTitle => 'You have this under the same name already';
+
+  @override
+  String copySameMore(int count) {
+    return 'and $count more';
+  }
+
+  @override
+  String get copySameJoin => 'Join with my song';
+
+  @override
+  String get copySameJoinHint =>
+      'Both then stand as one entry. Your song stays as it is; what is the same is kept together.';
+
+  @override
+  String get copySameCopy => 'Copy as well';
+
+  @override
+  String get copySameCopyHint => 'You then have the song twice.';
+
+  @override
+  String get copySameLeave => 'Leave out';
+
+  @override
+  String get copiesRuleYes =>
+      'Allowed everywhere. The organization or the server decided this.';
+
+  @override
+  String get copiesRuleNo =>
+      'Not allowed, not even for leaders. The organization or the server decided this.';
+
+  @override
+  String get orgAdminsOnly => 'This page is for admins of the organization.';
+
+  @override
+  String get orgManage => 'Manage organization';
+
+  @override
+  String get orgOperator => 'Manage server (operator)';
+
+  @override
+  String get orgNewHint =>
+      'The operator of the server makes further organizations.';
+
+  @override
+  String get orgTabGroups => 'Groups';
+
+  @override
+  String get orgTabPeople => 'People';
+
+  @override
+  String get orgTabInvites => 'Invitations';
+
+  @override
+  String get orgTabRules => 'Rules';
+
+  @override
+  String get orgTabLog => 'Log';
+
+  @override
+  String get orgNoGroups =>
+      'No group yet. Songs and sets always belong to a group.';
+
+  @override
+  String get orgGroupDelete => 'Delete group';
+
+  @override
+  String orgGroupDeleteBody(String name) {
+    return 'Delete “$name” with all its sets, dates and versions? Songs stay in the organization. You can restore the group for 30 days.';
+  }
+
+  @override
+  String get orgGroupsDeleted => 'Deleted groups';
+
+  @override
+  String get orgGroupsDeletedHint =>
+      'They stay here for 30 days. Invitations do not come back.';
+
+  @override
+  String orgStorageFree(String used) {
+    return 'Space: $used used';
+  }
+
+  @override
+  String orgStorageTrash(String used) {
+    return '$used of it in the trash';
+  }
+
+  @override
+  String get orgPeopleHint =>
+      'Admins manage everything. Librarians look after all songs. Who leads a group or plans sets stands with the group.';
+
+  @override
+  String get orgLastAdmin =>
+      'An organization always keeps one admin. Make somebody else an admin first if you want to hand it over.';
+
+  @override
+  String get orgPersonGroups => 'Groups and roles …';
+
+  @override
+  String orgPersonGroupsOf(String name) {
+    return 'Groups of $name';
+  }
+
+  @override
+  String get orgNotIn => 'Not in it';
+
+  @override
+  String get orgPersonRemove => 'Remove from the organization';
+
+  @override
+  String orgPersonRemoveBody(String name, String org) {
+    return '$name loses access to all groups and songs of “$org”. The account stays.';
+  }
+
+  @override
+  String get orgInviteWhere => 'Invite to where?';
+
+  @override
+  String get orgInviteOnly => 'Only to the organization, no group yet';
+
+  @override
+  String get orgInvitesOpen => 'Open invitations';
+
+  @override
+  String get orgInvitesNone => 'No open invitation.';
+
+  @override
+  String orgInviteUsed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'used $count times',
+      one: 'used once',
+      zero: 'not used yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String orgInviteUsedOf(int count, int max) {
+    return '$count of $max used';
+  }
+
+  @override
+  String get orgInviteRevoke => 'Take back invitation';
+
+  @override
+  String get orgInviteRevokeBody =>
+      'The link does not work any more. Whoever has joined stays.';
+
+  @override
+  String get orgRulesHint => 'These count for all groups of this organization.';
+
+  @override
+  String get orgRuleServerYes =>
+      'The operator of the server allows it everywhere.';
+
+  @override
+  String get orgRuleServerNo => 'The operator of the server does not allow it.';
+
+  @override
+  String get orgCopies => 'Copying songs into one\'s own library';
+
+  @override
+  String get orgCopiesHint =>
+      'Where the groups decide, leaders always may, members in bands, too, elsewhere not unless the group says so.';
+
+  @override
+  String get orgCopiesGroups => 'Each group decides';
+
+  @override
+  String get orgCopiesYes => 'Allowed everywhere';
+
+  @override
+  String get orgCopiesNo => 'Allowed nowhere, not even for leaders';
+
+  @override
+  String get orgMore => 'More';
+
+  @override
+  String get orgAccountPage => 'Access for your own website';
+
+  @override
+  String get orgAccountPageHint =>
+      'Show dates, sets or song titles on your website. Opens the account page in the browser.';
+
+  @override
+  String get orgClose => 'Close organization';
+
+  @override
+  String get orgCloseHint =>
+      'Takes groups, songs and sets from all members. The operator can restore it for 30 days.';
+
+  @override
+  String get orgCloseBody =>
+      'All members lose access to groups, songs and sets at once. Own songs and accounts stay. The operator of the server can restore everything for 30 days, then it is deleted for good.';
+
+  @override
+  String orgCloseType(String name) {
+    return 'Type “$name” to confirm';
+  }
+
+  @override
+  String get orgLogNone => 'No entries yet.';
+
+  @override
+  String get orgLogHint =>
+      'Who changed roles, invited, removed or deleted? The server deletes older entries by itself.';
+
+  @override
+  String get orgLogOperator => 'Operator of the server';
+
+  @override
+  String get orgLogGone => 'Deleted account';
+
+  @override
+  String get orgLogSomebody => 'Somebody';
+
+  @override
+  String get orgLogGroup => 'Group';
+
+  @override
+  String orgLogRole(String person, String from, String to) {
+    return 'Role of $person: $from → $to';
+  }
+
+  @override
+  String orgLogAdded(String person, String role) {
+    return '$person added ($role)';
+  }
+
+  @override
+  String orgLogRemoved(String person) {
+    return '$person removed';
+  }
+
+  @override
+  String get orgLogLeft => 'Left';
+
+  @override
+  String get orgLogJoined => 'Joined with an invitation';
+
+  @override
+  String orgLogInvite(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Invitation made, valid for $days days',
+      one: 'Invitation made, valid for 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orgLogInviteRevoked => 'Invitation taken back';
+
+  @override
+  String orgLogDeleted(String what) {
+    return '$what deleted';
+  }
+
+  @override
+  String orgLogRestored(String what) {
+    return '$what restored';
+  }
+
+  @override
+  String orgLogPurged(String what) {
+    return '$what deleted for good';
+  }
+
+  @override
+  String get orgLogGroupCreated => 'Group made';
+
+  @override
+  String orgLogRenamed(String from, String to) {
+    return 'Renamed: $from → $to';
+  }
+
+  @override
+  String orgLogRule(String rule) {
+    return 'Rule changed: $rule';
+  }
+
+  @override
+  String get orgLogLimit => 'Space limit';
+
+  @override
+  String get orgLogAccountDeleted => 'Account deleted';
+
+  @override
+  String get orgLogKeys => 'Access for websites changed';
+
+  @override
+  String get orgLogExported => 'Organization exported';
+
+  @override
+  String get orgLogImported => 'Organization taken over from another server';
+
+  @override
+  String get singCue => 'Give the next first note';
+
+  @override
+  String get singCueHint =>
+      'Sounds briefly in the pause before it is your turn again.';
+
+  @override
+  String get singVolume => 'Volume of the notes';
+
+  @override
+  String get singBreathe => 'Breathe';
+
+  @override
+  String singBreatheNext(String note) {
+    return 'Breathe, then on with $note';
+  }
+
+  @override
+  String get exercisePause => 'Pause to breathe';
+
+  @override
+  String get exercisePauseNone => 'None';
+
+  @override
+  String get exercisePauseShort => 'Short (2 beats)';
+
+  @override
+  String get exercisePauseLong => 'Long (4 beats)';
+
+  @override
+  String get tunerPluck => 'Pluck or bow a string …';
+
+  @override
+  String get tuningViola => 'Viola';
+
+  @override
+  String get tuningCello => 'Cello';
+
+  @override
+  String get tuningMandolin => 'Mandolin';
+
+  @override
+  String get tuningBanjo => 'Banjo (5 strings)';
+
+  @override
+  String get tuningStandard => 'Standard';
+
+  @override
+  String get tuningChromaticHint => 'Any note, also for winds and singing';
+
+  @override
+  String get tuningHalfDown => 'A semitone lower';
+
+  @override
+  String get tuningFiveStrings => '5 strings';
+
+  @override
+  String get tuningBaritone => 'Baritone';
+
+  @override
+  String tunerLow(int cents) {
+    return '$cents cents too low';
+  }
+
+  @override
+  String tunerHigh(int cents) {
+    return '$cents cents too high';
+  }
+
+  @override
+  String get tunerMuchLow => 'Much too low';
+
+  @override
+  String get tunerMuchHigh => 'Much too high';
+
+  @override
+  String get tunerTighten => 'tighten the string';
+
+  @override
+  String get tunerLoosen => 'loosen the string';
+
+  @override
+  String tunerHz(String hz, String goal) {
+    return '$hz Hz, goal $goal Hz';
+  }
+
+  @override
+  String tunerGiving(String note) {
+    return 'This is $note';
+  }
+
+  @override
+  String tunerGive(String note) {
+    return 'Hear $note';
+  }
+
+  @override
+  String get tunerAllDone => 'All strings in tune';
+
+  @override
+  String tunerString(String note) {
+    return 'String $note: hear and tune';
+  }
+
+  @override
+  String get tunerAuto =>
+      'The app finds the string. Tap one to hear it and to tune only this one.';
+
+  @override
+  String get tunerAutoAgain => 'Find the string automatically again';
+
+  @override
+  String get tunerAgain => 'Start over';
+
+  @override
+  String get tunerA4 => 'Concert pitch';
+
+  @override
+  String get tunerA4Hint =>
+      'This is how high the A is. 440 Hz is usual, orchestras often play at 442 or 443 Hz, early music at 415 Hz. All instruments must be set alike.';
+
+  @override
+  String get tunerShowStrobe => 'Show as stripes';
+
+  @override
+  String get tunerShowArc => 'Show as a pointer';
 }

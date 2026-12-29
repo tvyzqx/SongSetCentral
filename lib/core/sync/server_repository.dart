@@ -7,6 +7,7 @@ import 'package:songsetcentral/core/utils/ids.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/data/group_rules.dart';
 import 'package:songsetcentral/features/songs/data/editions.dart';
+import 'package:songsetcentral/features/songs/data/same_song.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 
 import 'editions_sync.dart';
@@ -327,10 +328,11 @@ class ServerRepository {
     final song = await _songs.getSong(songId);
     if (song == null || song.isPersonal || song.deleted) return false;
     if ((await editionsHere(_db)).any((e) => e.$3.id == songId)) return false;
-    if (await maySong(_db, song)) return true;
     final organization = await (_db.select(_db.organizations)
           ..where((t) => t.id.equals(song.organizationId ?? '')))
         .getSingleOrNull();
+    if (copiesRule(organization) == false) return false;
+    if (await maySong(_db, song)) return true;
     final shares = await sharesOf(song);
     return [
       for (final g in await (_db.select(_db.workspaces)
@@ -341,6 +343,37 @@ class ServerRepository {
           .get())
         if (shares.any((s) => s.allGroups || s.workspaceId == g.id)) g,
     ].any((g) => mayCopyFrom(g, organization));
+  }
+
+  /// Sorts songs of groups the person wants in their own library.
+  Future<CopyPlan> planCopies(List<String> songIds) async {
+    final has = {for (final e in await editionsHere(_db)) e.$3.id};
+    final own = [
+      for (final s in await (_db.select(_db.songs)
+            ..where((t) => t.deleted.equals(false)))
+          .get())
+        if (s.isPersonal) s,
+    ];
+    final plan = CopyPlan();
+    final taken = <String>{};
+    for (final id in songIds) {
+      final song = await _songs.getSong(id);
+      if (song == null || song.deleted) continue;
+      if (song.isPersonal || has.contains(id)) {
+        plan.here.add(song);
+      } else if (!await mayTakeCopy(id)) {
+        plan.refused.add(song);
+      } else if (own
+              .where((o) => !taken.contains(o.id) && sameSong(song, o))
+              .firstOrNull
+          case final same?) {
+        taken.add(same.id);
+        plan.same.add((song, same));
+      } else {
+        plan.free.add(song);
+      }
+    }
+    return plan;
   }
 
   /// Makes the person an own copy of [songId] of a group, bundled with it and
@@ -608,4 +641,19 @@ class ServerRepository {
 
   static Map<String, Object?> noticeArgs(AppNotification n) =>
       (jsonDecode(n.body ?? '{}') as Map).cast<String, Object?>();
+}
+
+/// What becomes of songs of groups that are wanted in the own library.
+class CopyPlan {
+  /// Can be copied.
+  final List<Song> free = [];
+
+  /// The person has a song of the same name that is not joined with it.
+  final List<(Song, Song)> same = [];
+
+  /// Is in the own library already.
+  final List<Song> here = [];
+
+  /// The group, its organization or the server does not allow it.
+  final List<Song> refused = [];
 }

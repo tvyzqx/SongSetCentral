@@ -14,7 +14,8 @@ import 'practice_exercise.dart';
 /// [PracticeExercise.stepSemitones] each repetition until it reaches the top of
 /// the (optionally extended) window, then back down for a round trip.
 /// Range-builders push [stretchSemitones] past the stored top/bottom. Each
-/// repetition is one measure; the result is a single [voicing] part ready to
+/// repetition is one measure, with a rest of at least [pause] beats at its end
+/// to breathe; the result is a single [voicing] part ready to
 /// render and play.
 SongScore generateExercise(
   PracticeExercise ex,
@@ -23,6 +24,7 @@ SongScore generateExercise(
   int bpm = 96,
   int stretchSemitones = 3,
   int maxRepetitions = 80,
+  int pause = 0,
 }) {
   final patternMin = ex.patternMin;
   final patternMax = ex.patternMax;
@@ -56,6 +58,10 @@ SongScore generateExercise(
 
   final attach = voicing.attachLyrics && ex.syllable != null;
   final tuning = voicing.stringTuning;
+  // The bar ends on a beat, so what is missing to it is rest as well.
+  final rests = pause <= 0
+      ? const <MusicEvent>[]
+      : restsOf((ex.quarters + pause).ceilToDouble() - ex.quarters);
 
   Voice voiceFor(int start, int shift) => Voice(
         events: [
@@ -71,6 +77,7 @@ SongScore generateExercise(
                 lyrics: attach ? [Lyric(verse: 1, text: ex.syllable!)] : const [],
               );
             }(),
+          for (final r in rests) r,
         ],
       );
 
@@ -92,8 +99,10 @@ SongScore generateExercise(
       timeSignatures: [
         TimeSignatureChange(
           measureIndex: 0,
-          beats: ex.pattern.length,
-          beatType: _denominator(ex.noteBase),
+          beats: pause <= 0
+              ? ex.pattern.length
+              : (ex.quarters + pause).ceil(),
+          beatType: pause <= 0 ? _denominator(ex.noteBase) : 4,
         ),
       ],
       keySignatures: const [KeySignatureChange(measureIndex: 0, fifths: 0)],
@@ -115,6 +124,21 @@ SongScore generateExercise(
       ),
     ],
   ));
+}
+
+/// Rests that last [quarters] together, the long ones first.
+List<MusicEvent> restsOf(double quarters) {
+  final out = <MusicEvent>[];
+  var left = quarters;
+  for (final base in const ['whole', 'half', 'quarter', 'eighth', '16th']) {
+    final length = NoteDuration(base: base).quarterLength;
+    while (left >= length - 1e-6) {
+      out.add(MusicEvent(
+          type: EventType.rest, duration: NoteDuration(base: base)));
+      left -= length;
+    }
+  }
+  return out;
 }
 
 /// A few bars from the middle of the way up, to show what an exercise is like.
@@ -178,6 +202,6 @@ int _denominator(String base) => switch (base) {
       'half' => 2,
       'quarter' => 4,
       'eighth' => 8,
-      'sixteenth' => 16,
+      '16th' => 16,
       _ => 4,
     };

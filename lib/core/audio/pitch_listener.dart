@@ -7,6 +7,7 @@ import 'package:pitch_detector_dart/pitch_detector.dart';
 import 'package:record/record.dart';
 
 import 'package:songsetcentral/core/audio/pcm.dart';
+import 'package:songsetcentral/core/audio/tuner_pitch.dart';
 
 /// What the microphone hears in one moment. [midi] is the note with its
 /// fraction (69 = A4), null when there is no clear tone.
@@ -58,7 +59,16 @@ abstract class PitchListener {
 }
 
 class MicPitchListener implements PitchListener {
-  MicPitchListener({this.quiet = 0.004, this.sure = 0.5});
+  MicPitchListener({this.quiet = 0.004, this.sure = 0.5}) : _fine = null;
+
+  /// For tuning: slower, but exact, and down to the lowest strings.
+  MicPitchListener.fine({this.quiet = 0.002, this.sure = 0.6})
+      : _fine = TunerPitch(rate: _rate);
+
+  final TunerPitch? _fine;
+
+  /// The last samples, as many as the fine search needs.
+  final List<double> _past = [];
 
   /// Below this loudness (0..1) it is silence.
   final double quiet;
@@ -92,9 +102,11 @@ class MicPitchListener implements PitchListener {
       _busy = true;
       try {
         final bytes = _window.takeBytes();
-        // Only the latest: what waited is already past.
-        final heard = await _hear(
-            pcm16ToFloat(Uint8List.sublistView(bytes, bytes.length - _size * 2)));
+        // Only the latest: what waited is already past. The fine search puts
+        // the pieces together again and must not miss one.
+        final heard = await _hear(pcm16ToFloat(_fine != null
+            ? bytes
+            : Uint8List.sublistView(bytes, bytes.length - _size * 2)));
         if (!_gone) onHeard(heard);
       } finally {
         _busy = false;
@@ -103,6 +115,7 @@ class MicPitchListener implements PitchListener {
   }
 
   Future<Heard> _hear(List<double> samples) async {
+    if (_fine case final fine?) return _hearFine(fine, samples);
     var sum = 0.0;
     for (final s in samples) {
       sum += s * s;
@@ -114,6 +127,24 @@ class MicPitchListener implements PitchListener {
     return (midi: _line.add(clear ? midiOfHz(r.pitch) : null), loud: loud);
   }
 
+  Heard _hearFine(TunerPitch fine, List<double> samples) {
+    _past.addAll(samples);
+    if (_past.length > TunerPitch.size) {
+      _past.removeRange(0, _past.length - TunerPitch.size);
+    }
+    var sum = 0.0;
+    for (final s in samples) {
+      sum += s * s;
+    }
+    final loud = math.sqrt(sum / samples.length);
+    if (loud < quiet) return (midi: null, loud: loud);
+    final found = fine.find(_past);
+    return (
+      midi: found == null || found.sure < sure ? null : midiOfHz(found.hz),
+      loud: loud,
+    );
+  }
+
   @override
   Future<void> dispose() async {
     _gone = true;
@@ -121,6 +152,10 @@ class MicPitchListener implements PitchListener {
     await _recorder.dispose();
   }
 }
+
+/// The same for the tuner.
+final tunerListenerProvider =
+    Provider<PitchListener Function()>((ref) => MicPitchListener.fine);
 
 /// Makes a listener for one page; another one in tests.
 final pitchListenerProvider =

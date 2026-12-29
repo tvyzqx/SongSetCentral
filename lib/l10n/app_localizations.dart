@@ -10309,6 +10309,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show everything at once'**
   String get stageFitAll;
+
+  /// No description provided for @partsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts in the notes'**
+  String get partsTitle;
+
+  /// No description provided for @partsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a part to assign it to another voice or instrument. To change single notes you can duplicate it first.'**
+  String get partsHint;
+
+  /// No description provided for @partsAssign.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign a voice or instrument'**
+  String get partsAssign;
+
+  /// No description provided for @partsAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'“{before}” is now “{now}”.'**
+  String partsAssigned(String before, String now);
+
+  /// No description provided for @partsDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get partsDuplicate;
+
+  /// No description provided for @partsUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get partsUp;
+
+  /// No description provided for @partsDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get partsDown;
+
+  /// No description provided for @partsRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove part'**
+  String get partsRemove;
+
+  /// No description provided for @partsRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove “{name}” and all its notes from this song?'**
+  String partsRemoveBody(String name);
+
+  /// No description provided for @partsFromFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Part from a file'**
+  String get partsFromFile;
+
+  /// No description provided for @partsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get partsAdd;
+
+  /// No description provided for @partsVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get partsVoice;
+
+  /// No description provided for @partsInstrument.
+  ///
+  /// In en, this message translates to:
+  /// **'Instrument'**
+  String get partsInstrument;
+
+  /// No description provided for @partsOwnName.
+  ///
+  /// In en, this message translates to:
+  /// **'A name of your own'**
+  String get partsOwnName;
+
+  /// No description provided for @partsOtherKey.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is in {file}, the song in {song}.'**
+  String partsOtherKey(String file, String song);
+
+  /// No description provided for @partsFitKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to {key} ({steps})'**
+  String partsFitKey(String key, String steps);
+
+  /// No description provided for @partsSameKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Same key: {key}'**
+  String partsSameKey(String key);
+
+  /// No description provided for @partsOtherBars.
+  ///
+  /// In en, this message translates to:
+  /// **'The file has {file} bars, the song {song}. Check afterwards that everything fits together.'**
+  String partsOtherBars(int file, int song);
+
+  /// No description provided for @instrumentOrgan.
+  ///
+  /// In en, this message translates to:
+  /// **'Organ'**
+  String get instrumentOrgan;
+
+  /// No description provided for @instrumentElectricGuitar.
+  ///
+  /// In en, this message translates to:
+  /// **'Electric guitar'**
+  String get instrumentElectricGuitar;
+
+  /// No description provided for @instrumentBassGuitar.
+  ///
+  /// In en, this message translates to:
+  /// **'Bass guitar'**
+  String get instrumentBassGuitar;
+
+  /// No description provided for @instrumentViolin.
+  ///
+  /// In en, this message translates to:
+  /// **'Violin'**
+  String get instrumentViolin;
+
+  /// No description provided for @instrumentViola.
+  ///
+  /// In en, this message translates to:
+  /// **'Viola'**
+  String get instrumentViola;
+
+  /// No description provided for @instrumentCello.
+  ///
+  /// In en, this message translates to:
+  /// **'Cello'**
+  String get instrumentCello;
+
+  /// No description provided for @instrumentDoubleBass.
+  ///
+  /// In en, this message translates to:
+  /// **'Double bass'**
+  String get instrumentDoubleBass;
+
+  /// No description provided for @instrumentFlute.
+  ///
+  /// In en, this message translates to:
+  /// **'Flute'**
+  String get instrumentFlute;
+
+  /// No description provided for @instrumentOboe.
+  ///
+  /// In en, this message translates to:
+  /// **'Oboe'**
+  String get instrumentOboe;
+
+  /// No description provided for @instrumentClarinet.
+  ///
+  /// In en, this message translates to:
+  /// **'Clarinet'**
+  String get instrumentClarinet;
+
+  /// No description provided for @instrumentSaxophone.
+  ///
+  /// In en, this message translates to:
+  /// **'Saxophone'**
+  String get instrumentSaxophone;
+
+  /// No description provided for @instrumentTrumpet.
+  ///
+  /// In en, this message translates to:
+  /// **'Trumpet'**
+  String get instrumentTrumpet;
+
+  /// No description provided for @instrumentHorn.
+  ///
+  /// In en, this message translates to:
+  /// **'Horn'**
+  String get instrumentHorn;
+
+  /// No description provided for @instrumentTrombone.
+  ///
+  /// In en, this message translates to:
+  /// **'Trombone'**
+  String get instrumentTrombone;
+
+  /// No description provided for @partsManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign, duplicate and add parts'**
+  String get partsManage;
 }
 
 class _AppLocalizationsDelegate

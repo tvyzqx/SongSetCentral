@@ -6098,4 +6098,116 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get stageFitAll => 'Alles auf einmal zeigen';
+
+  @override
+  String get partsTitle => 'Stimmen in den Noten';
+
+  @override
+  String get partsHint =>
+      'Tippe eine Stimme an, um ihr eine andere Stimme oder ein Instrument zuzuordnen. Zum Ändern einzelner Töne kannst du sie vorher duplizieren.';
+
+  @override
+  String get partsAssign => 'Stimme oder Instrument zuordnen';
+
+  @override
+  String partsAssigned(String before, String now) {
+    return '„$before“ ist jetzt „$now“.';
+  }
+
+  @override
+  String get partsDuplicate => 'Duplizieren';
+
+  @override
+  String get partsUp => 'Nach oben';
+
+  @override
+  String get partsDown => 'Nach unten';
+
+  @override
+  String get partsRemove => 'Stimme entfernen';
+
+  @override
+  String partsRemoveBody(String name) {
+    return '„$name“ mit allen Noten aus diesem Song entfernen?';
+  }
+
+  @override
+  String get partsFromFile => 'Stimme aus Datei';
+
+  @override
+  String get partsAdd => 'Hinzufügen';
+
+  @override
+  String get partsVoice => 'Gesang';
+
+  @override
+  String get partsInstrument => 'Instrument';
+
+  @override
+  String get partsOwnName => 'Eigener Name';
+
+  @override
+  String partsOtherKey(String file, String song) {
+    return 'Die Datei steht in $file, der Song in $song.';
+  }
+
+  @override
+  String partsFitKey(String key, String steps) {
+    return 'An $key anpassen ($steps)';
+  }
+
+  @override
+  String partsSameKey(String key) {
+    return 'Gleiche Tonart: $key';
+  }
+
+  @override
+  String partsOtherBars(int file, int song) {
+    return 'Die Datei hat $file Takte, der Song $song. Prüfe danach, ob alles zusammenpasst.';
+  }
+
+  @override
+  String get instrumentOrgan => 'Orgel';
+
+  @override
+  String get instrumentElectricGuitar => 'E-Gitarre';
+
+  @override
+  String get instrumentBassGuitar => 'E-Bass';
+
+  @override
+  String get instrumentViolin => 'Violine';
+
+  @override
+  String get instrumentViola => 'Viola';
+
+  @override
+  String get instrumentCello => 'Cello';
+
+  @override
+  String get instrumentDoubleBass => 'Kontrabass';
+
+  @override
+  String get instrumentFlute => 'Flöte';
+
+  @override
+  String get instrumentOboe => 'Oboe';
+
+  @override
+  String get instrumentClarinet => 'Klarinette';
+
+  @override
+  String get instrumentSaxophone => 'Saxophon';
+
+  @override
+  String get instrumentTrumpet => 'Trompete';
+
+  @override
+  String get instrumentHorn => 'Horn';
+
+  @override
+  String get instrumentTrombone => 'Posaune';
+
+  @override
+  String get partsManage => 'Stimmen zuordnen, duplizieren, ergänzen';
 }

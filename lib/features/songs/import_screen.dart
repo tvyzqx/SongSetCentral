@@ -13,6 +13,7 @@ import 'package:songsetcentral/core/ai/ai_providers.dart';
 import 'package:songsetcentral/core/files/pick_file.dart';
 import 'package:songsetcentral/core/media/image_compression.dart';
 import 'package:songsetcentral/core/permissions/permission_service.dart';
+import 'package:songsetcentral/core/routing/opened_with.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
@@ -55,11 +56,32 @@ class ExampleSongsButton extends ConsumerWidget {
 /// The ways a song gets into the library. Scanning with AI is only offered
 /// when a proxy is configured. Afterwards the new song opens in place of this
 /// page.
-class ImportScreen extends ConsumerWidget {
+class ImportScreen extends ConsumerStatefulWidget {
   const ImportScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ImportScreen> createState() => _ImportScreenState();
+}
+
+class _ImportScreenState extends ConsumerState<ImportScreen> {
+  @override
+  void initState() {
+    super.initState();
+    _takeOpened();
+  }
+
+  /// Files the system opened the app with, also while this page is open.
+  void _takeOpened() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final files = ref.read(openedFilesProvider.notifier).take();
+        if (files.isNotEmpty) _import(files);
+      });
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(openedFilesProvider, (_, now) {
+      if (now.isNotEmpty) _takeOpened();
+    });
     final l10n = context.l10n;
     final ai = ref.watch(aiClientProvider);
     Widget way(IconData icon, String title, String hint,
@@ -155,15 +177,18 @@ class ImportScreen extends ConsumerWidget {
 
   /// One file opens as a song when it is read; with several the queue shows
   /// how far it is.
-  Future<void> _importFiles(BuildContext context, WidgetRef ref) async {
+  Future<void> _importFiles(BuildContext _, WidgetRef _) async {
     final files = await ref.read(filesChooserProvider)();
-    if (files.isEmpty) return;
+    if (files.isNotEmpty && mounted) await _import(files);
+  }
+
+  Future<void> _import(List<ChosenFile> files) async {
     final queue = ref.read(importQueueProvider.notifier);
     final idle =
         ref.read(importQueueProvider).every((j) => j.finished);
     if (idle) queue.clear();
     await queue.add(files);
-    if (!context.mounted || !idle) return;
+    if (!mounted || !idle) return;
     final fresh = {
       for (final j in ref.read(importQueueProvider)) ?j.songId,
     };
@@ -174,13 +199,13 @@ class ImportScreen extends ConsumerWidget {
         if (p.sure && !p.same && p.text.serverId == null && p.notes.serverId == null)
           p,
     ];
-    if (!context.mounted) return;
+    if (!mounted) return;
     if (pairs.isNotEmpty) {
       await ref
           .read(joinQueueProvider.notifier)
           .run(pairs, versionName: context.l10n.joinVersionName);
     }
-    if (!context.mounted || files.length > 1) return;
+    if (!mounted || files.length > 1) return;
     var id = ref.read(importQueueProvider).singleOrNull?.songId;
     if (id == null) return;
     // The new file may have gone into a song that was there.
@@ -188,7 +213,7 @@ class ImportScreen extends ConsumerWidget {
       final song = await ref.read(songRepositoryProvider).getSong(id!);
       if (song?.deleted ?? false) id = p.text.id == id ? p.notes.id : p.text.id;
     }
-    if (!context.mounted) return;
+    if (!mounted) return;
     queue.clear();
     context.pushReplacement(ref.read(textReviewsProvider).containsKey(id)
         ? '/songs/$id/chords'

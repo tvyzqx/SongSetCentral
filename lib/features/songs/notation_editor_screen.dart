@@ -16,9 +16,13 @@ import 'package:songsetcentral/l10n/l10n.dart';
 
 /// Stage-1 structured notation editor (§5A): a palette mutates the canonical
 /// [SongScore] and Verovio re-renders; tapping a note selects it (via the SVG
-/// element id ↔ model address contract). Edits only the first part.
+/// element id ↔ model address contract). Edits one part at a time.
 class NotationEditorScreen extends ConsumerStatefulWidget {
-  const NotationEditorScreen({super.key, required this.songId, this.version});
+  const NotationEditorScreen(
+      {super.key, required this.songId, this.version, this.part});
+
+  /// The part to change; null = the first.
+  final String? part;
 
   final String songId;
 
@@ -73,7 +77,12 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
   bool get _savesAsVersion =>
       savesAsVersion(ref, _view, hasOriginal: _hasOriginal);
 
-  String get _partId => _score!.parts.first.id;
+  int get _part {
+    final i = _score!.parts.indexWhere((p) => p.id == widget.part);
+    return i < 0 ? 0 : i;
+  }
+
+  String get _partId => _score!.parts[_part].id;
 
   void _apply(SongScore Function(SongScore) op) {
     setState(() {
@@ -135,7 +144,7 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
             eventIndex: _sel!.eventIndex + 1,
           )));
     } else {
-      final part = _score!.parts.first;
+      final part = _score!.parts[_part];
       final mIndex =
           part.measures.isEmpty ? 0 : part.measures.last.index;
       final prevLen = part.measures.isEmpty
@@ -143,9 +152,9 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
           : (part.measures.last.voices.isEmpty
               ? 0
               : part.measures.last.voices.first.events.length);
-      _apply((s) => appendEvent(s, 0, mIndex, 0, event));
+      _apply((s) => appendEvent(s, _part, mIndex, 0, event));
       setState(() => _selectAddress(ScoreAddress(
-          partIndex: 0,
+          partIndex: _part,
           measureIndex: mIndex,
           voiceIndex: 0,
           eventIndex: prevLen)));
@@ -166,7 +175,13 @@ class _NotationEditorScreenState extends ConsumerState<NotationEditorScreen> {
     });
   }
 
-  void _addMeasure() => _apply((s) => appendMeasure(s, 0));
+  void _addMeasure() => _apply((s) {
+        // All parts have the same bars.
+        for (var i = 0; i < s.parts.length; i++) {
+          s = appendMeasure(s, i);
+        }
+        return s;
+      });
 
   Future<void> _save() async {
     if (_score == null) return;

@@ -115,6 +115,7 @@ List<String> _pages({
       '/songs/$joined?tab=combined',
       '/songs/$joined?tab=score',
       '/songs/$joined/score-text',
+      '/songs/$joined/parts',
       '/songs/$song',
       '/songs/$song/details',
       '/songs/$song/edit',

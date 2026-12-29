@@ -84,7 +84,7 @@ void main() {
         final box = t.renderObject<RenderStageColumns>(find.byType(StageColumns));
         final all = lines(t);
         // Screen readers get it, too.
-        expect(find.bySemanticsLabel(RegExp('Vers 1 Z1')), findsOneWidget);
+        expect(find.bySemanticsLabel('STROPHE 2'), findsOneWidget);
         expect(all, hasLength(greaterThanOrEqualTo(verses * 4)));
         for (final r in all) {
           expect(r.left, greaterThanOrEqualTo(0));

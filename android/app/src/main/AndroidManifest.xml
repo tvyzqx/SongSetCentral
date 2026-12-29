@@ -79,6 +79,21 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="songsetcentral" android:host="invite"/>
             </intent-filter>
+            <!-- "Open with". Notes and chords often come without a type of
+                 their own, as octet-stream; what cannot be read is said. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:mimeType="application/vnd.recordare.musicxml+xml"/>
+                <data android:mimeType="application/vnd.recordare.musicxml"/>
+                <data android:mimeType="application/xml"/>
+                <data android:mimeType="text/xml"/>
+                <data android:mimeType="text/plain"/>
+                <data android:mimeType="application/pdf"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/octet-stream"/>
+            </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

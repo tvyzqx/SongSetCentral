@@ -6063,4 +6063,116 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stageFitAll => 'Show everything at once';
+
+  @override
+  String get partsTitle => 'Parts in the notes';
+
+  @override
+  String get partsHint =>
+      'Tap a part to assign it to another voice or instrument. To change single notes you can duplicate it first.';
+
+  @override
+  String get partsAssign => 'Assign a voice or instrument';
+
+  @override
+  String partsAssigned(String before, String now) {
+    return '“$before” is now “$now”.';
+  }
+
+  @override
+  String get partsDuplicate => 'Duplicate';
+
+  @override
+  String get partsUp => 'Move up';
+
+  @override
+  String get partsDown => 'Move down';
+
+  @override
+  String get partsRemove => 'Remove part';
+
+  @override
+  String partsRemoveBody(String name) {
+    return 'Remove “$name” and all its notes from this song?';
+  }
+
+  @override
+  String get partsFromFile => 'Part from a file';
+
+  @override
+  String get partsAdd => 'Add';
+
+  @override
+  String get partsVoice => 'Voice';
+
+  @override
+  String get partsInstrument => 'Instrument';
+
+  @override
+  String get partsOwnName => 'A name of your own';
+
+  @override
+  String partsOtherKey(String file, String song) {
+    return 'The file is in $file, the song in $song.';
+  }
+
+  @override
+  String partsFitKey(String key, String steps) {
+    return 'Move to $key ($steps)';
+  }
+
+  @override
+  String partsSameKey(String key) {
+    return 'Same key: $key';
+  }
+
+  @override
+  String partsOtherBars(int file, int song) {
+    return 'The file has $file bars, the song $song. Check afterwards that everything fits together.';
+  }
+
+  @override
+  String get instrumentOrgan => 'Organ';
+
+  @override
+  String get instrumentElectricGuitar => 'Electric guitar';
+
+  @override
+  String get instrumentBassGuitar => 'Bass guitar';
+
+  @override
+  String get instrumentViolin => 'Violin';
+
+  @override
+  String get instrumentViola => 'Viola';
+
+  @override
+  String get instrumentCello => 'Cello';
+
+  @override
+  String get instrumentDoubleBass => 'Double bass';
+
+  @override
+  String get instrumentFlute => 'Flute';
+
+  @override
+  String get instrumentOboe => 'Oboe';
+
+  @override
+  String get instrumentClarinet => 'Clarinet';
+
+  @override
+  String get instrumentSaxophone => 'Saxophone';
+
+  @override
+  String get instrumentTrumpet => 'Trumpet';
+
+  @override
+  String get instrumentHorn => 'Horn';
+
+  @override
+  String get instrumentTrombone => 'Trombone';
+
+  @override
+  String get partsManage => 'Assign, duplicate and add parts';
 }

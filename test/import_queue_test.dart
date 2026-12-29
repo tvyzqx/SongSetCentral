@@ -12,7 +12,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:songsetcentral/core/files/file_store.dart';
 import 'package:songsetcentral/core/files/pick_file.dart';
+import 'package:go_router/go_router.dart';
 import 'package:songsetcentral/core/providers.dart';
+import 'package:songsetcentral/core/routing/app_router.dart';
+import 'package:songsetcentral/core/routing/opened_with.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/song_importer.dart';
 import 'package:songsetcentral/features/songs/import_screen.dart';
@@ -156,5 +159,74 @@ void main() {
     expect(find.text('eins.cho'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('files the system opens the app with, the same one twice, '
+      'and an invitation', (tester) async {
+    tester.view.physicalSize = const Size(390, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final inbox = Directory(
+        '${Directory.systemTemp.createTempSync('ssc').path}/Inbox')
+      ..createSync();
+    addTearDown(() => inbox.parent.deleteSync(recursive: true));
+    final file = File('${inbox.path}/Mein Lied.cho');
+    final opened = StreamController<Uri>();
+    addTearDown(opened.close);
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    late GoRouter router;
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        fileStoreProvider.overrideWithValue(files),
+        sharedPreferencesInstanceProvider.overrideWithValue(prefs),
+        sharedPreferencesProvider.overrideWith((ref) async => prefs),
+        openedAddressesProvider.overrideWithValue(opened.stream),
+      ],
+      child: Consumer(builder: (context, ref, _) {
+        ref.listen(openedWithProvider, (_, _) {});
+        router = ref.watch(appRouterProvider);
+        return MaterialApp.router(
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          routerConfig: router,
+        );
+      }),
+    ));
+    Future<void> settle() async {
+      for (var i = 0; i < 12; i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 10)));
+        await tester.pump(const Duration(milliseconds: 60));
+      }
+    }
+
+    await settle();
+    file.writeAsStringSync('{title: Mein Lied}\n[C]Hallo');
+    opened.add(file.uri);
+    await settle();
+    final songs = (await tester.runAsync(() => db.select(db.songs).get()))!;
+    expect(songs.single.title, 'Mein Lied');
+    expect(router.state.uri.path, '/songs/${songs.single.id}');
+    expect(file.existsSync(), isFalse, reason: 'the copy is cleared away');
+
+    file.writeAsStringSync('{title: Mein Lied}\n[C]Hallo');
+    opened.add(file.uri);
+    await settle();
+    expect(find.text('Keep both'), findsOneWidget,
+        reason: 'opened again it asks instead of doing nothing');
+
+    opened.add(Uri.parse(
+        'songsetcentral://invite/${'a' * 43}?server=https%3A%2F%2Fa.example'));
+    await settle();
+    expect(router.state.uri.path, '/collaborate/connect');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 3));
   });
 }

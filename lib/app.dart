@@ -12,7 +12,7 @@ import 'package:songsetcentral/core/notifications/notification_service.dart';
 import 'package:songsetcentral/core/notifications/reminder_scheduler.dart';
 import 'package:songsetcentral/core/profile/profile_settings_provider.dart';
 import 'package:songsetcentral/core/routing/app_router.dart';
-import 'package:songsetcentral/core/routing/invite_links.dart';
+import 'package:songsetcentral/core/routing/opened_with.dart';
 import 'package:songsetcentral/core/security/app_lock_gate.dart';
 import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/core/theme.dart';
@@ -52,14 +52,7 @@ class SongSetCentralApp extends ConsumerWidget {
       if (webOpenedWith.startsWith('/join/')) return;
       router.go('/collaborate/connect');
     });
-    ref.listen(inviteLinksProvider, (_, link) {
-      if (link.value case final link?) {
-        router.go(Uri(
-          path: '/collaborate/connect',
-          queryParameters: {'link': link},
-        ).toString());
-      }
-    });
+    ref.listen(openedWithProvider, (_, _) {});
 
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appTitle,

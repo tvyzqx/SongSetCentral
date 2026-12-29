@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/music/arrangement.dart'
@@ -295,6 +296,24 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
                 ],
               ),
             ],
+            if (widget.onTranspose != null)
+              TextButton.icon(
+                onPressed: () {
+                  final version = widget.request.version ??
+                      ref
+                          .read(songVersionViewProvider(widget.request))
+                          .value
+                          ?.version
+                          ?.id;
+                  Navigator.pop(context);
+                  GoRouter.of(context).push(Uri(
+                    path: '/songs/${widget.songId}/parts',
+                    queryParameters: {'version': ?version},
+                  ).toString());
+                },
+                icon: const Icon(LucideIcons.users, size: 18),
+                label: Text(l10n.partsManage),
+              ),
             if (versesOf(score, shown.parts) case final verses
                 when verses.length > 1) ...[
               title(l10n.viewVerses),

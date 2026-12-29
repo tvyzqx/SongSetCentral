@@ -84,7 +84,7 @@ class StageColumns extends MultiChildRenderObjectWidget {
   static const double largest = 3.2;
 
   /// From this size on a line is not broken only to be still larger.
-  static const double comfortable = 1.3;
+  static const double comfortable = 1.05;
 
   @override
   RenderStageColumns createRenderObject(BuildContext context) =>
@@ -174,12 +174,13 @@ class RenderStageColumns extends RenderBox
 
   @override
   void performLayout() {
-    var longest = 0.0;
+    final widths = <double>[];
     for (var (c, i) = (firstChild, 0); c != null; c = childAfter(c), i++) {
-      if (!_wide[i]) {
-        longest = math.max(longest, c.getMaxIntrinsicWidth(double.infinity));
-      }
+      if (!_wide[i]) widths.add(c.getMaxIntrinsicWidth(double.infinity));
     }
+    widths.sort();
+    // A few very long lines may break; they must not make everything small.
+    final longest = widths.isEmpty ? 0.0 : widths[(widths.length * 0.9).floor()];
 
     final tried = _columns == 0 ? const [1, 2, 3] : [_columns];
     var n = _columns;

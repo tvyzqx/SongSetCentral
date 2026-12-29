@@ -281,8 +281,12 @@ class _Line extends StatelessWidget {
       );
     }
 
+    // A line of chords alone needs no room for words.
+    final words = !showChords ||
+        line.segments.every((s) => s.chord == null) ||
+        line.segments.any((s) => s.text.trim().isNotEmpty);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: EdgeInsets.symmetric(vertical: words ? 2 : 6 * fontScale),
       // One line for screen readers, not one piece per word.
       child: MergeSemantics(
         child: Wrap(
@@ -290,11 +294,11 @@ class _Line extends StatelessWidget {
           children: [
             for (final word in chordWords(line.segments, chords: showChords))
               if (word.length == 1)
-                _piece(word.single)
+                _piece(word.single, words: words)
               else
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.end,
-                  children: [for (final seg in word) _piece(seg)],
+                  children: [for (final seg in word) _piece(seg, words: words)],
                 ),
           ],
         ),
@@ -302,7 +306,7 @@ class _Line extends StatelessWidget {
     );
   }
 
-  Widget _piece(ChordProSegment seg) => Column(
+  Widget _piece(ChordProSegment seg, {required bool words}) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -312,7 +316,8 @@ class _Line extends StatelessWidget {
                   right: chordGap(seg) * (chordStyle.fontSize ?? 14)),
               child: Text(seg.chord ?? '', style: chordStyle),
             ),
-          Text(seg.text.isEmpty ? ' ' : seg.text, style: lyricStyle),
+          if (words)
+            Text(seg.text.isEmpty ? ' ' : seg.text, style: lyricStyle),
         ],
       );
 }

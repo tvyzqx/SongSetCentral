@@ -125,7 +125,8 @@ SongScore exampleOf(PracticeExercise ex, SongScore score) {
   final from = ((up - n) ~/ 2).clamp(0, all.length - 1);
   final part = score.parts.first;
   return autoClefs(score.copyWith(parts: [
-    part.copyWith(measures: [
+    // Its name would only take room from the notes.
+    part.copyWith(name: '', measures: [
       for (final (i, m) in all.skip(from).take(n).indexed) m.copyWith(index: i),
     ]),
   ]));

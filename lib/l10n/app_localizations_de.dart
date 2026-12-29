@@ -6812,4 +6812,100 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tunerShowArc => 'Als Zeiger zeigen';
+
+  @override
+  String get learnTitle => 'Verstehen';
+
+  @override
+  String get learnHint => 'Gesang, Instrumente und Theorie kurz erklärt';
+
+  @override
+  String get learnVoice => 'Gesang';
+
+  @override
+  String get learnTheory => 'Theorie';
+
+  @override
+  String get learnPractice => 'Richtig üben, zusammen spielen';
+
+  @override
+  String get learnDrums => 'Schlagzeug';
+
+  @override
+  String get learnSearch => 'Suchen, zum Beispiel „atmen“';
+
+  @override
+  String get learnSearchClear => 'Suche löschen';
+
+  @override
+  String get learnNothing =>
+      'Dazu gibt es noch keine Karte. Versuch ein anderes Wort.';
+
+  @override
+  String get learnProblems => 'Was klappt nicht?';
+
+  @override
+  String learnMore(int count) {
+    return 'Alle $count zeigen';
+  }
+
+  @override
+  String get learnWays => 'Von Anfang an';
+
+  @override
+  String learnProgress(int done, int all) {
+    return '$done von $all ausprobiert';
+  }
+
+  @override
+  String get learnLevel1 => 'Zum Anfangen';
+
+  @override
+  String get learnLevel2 => 'Wenn das sitzt';
+
+  @override
+  String get learnLevel3 => 'Für Fortgeschrittene';
+
+  @override
+  String get learnFirst => 'Das hilft sofort';
+
+  @override
+  String get learnBehind => 'Das steckt meist dahinter';
+
+  @override
+  String get learnGist => 'Kurz gesagt';
+
+  @override
+  String get learnTry => 'Jetzt ausprobieren';
+
+  @override
+  String get learnMistake => 'Häufiger Fehler';
+
+  @override
+  String learnMyth(String what) {
+    return 'Irrtum: $what';
+  }
+
+  @override
+  String get learnSign => 'Daran merkst du, dass es klappt';
+
+  @override
+  String get learnCare => 'Wann zum Arzt';
+
+  @override
+  String get learnTried => 'Ausprobiert';
+
+  @override
+  String learnNext(String title) {
+    return 'Weiter: $title';
+  }
+
+  @override
+  String learnGoExercise(String name) {
+    return 'Übung: $name';
+  }
+
+  @override
+  String get learnExercises =>
+      'So geht es richtig, häufige Fehler und Irrtümer';
 }

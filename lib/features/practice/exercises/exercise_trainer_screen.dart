@@ -8,6 +8,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/audio/song_player_provider.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/features/practice/core/pitch_range.dart';
 import 'package:songsetcentral/features/practice/core/practice_exercise.dart';
 import 'package:songsetcentral/features/practice/core/practice_profile.dart';
@@ -105,6 +106,14 @@ class _ExerciseTrainerScreenState extends ConsumerState<ExerciseTrainerScreen> {
             onLow: (d) => rangeCtl.setLow(range.lowMidi + d),
             onHigh: (d) => rangeCtl.setHigh(range.highMidi + d),
             onCapture: _captureRange,
+          ),
+          const SizedBox(height: AppTokens.space16),
+          StudioRow(
+            icon: LucideIcons.lightbulb,
+            title: l10n.learnTitle,
+            subtitle: l10n.learnExercises,
+            chevron: true,
+            onTap: () => context.push('/practice/learn/area/${_profile.id}'),
           ),
           const SizedBox(height: AppTokens.space16),
           _SectionHeader(title: l10n.vocalSectionNormal),

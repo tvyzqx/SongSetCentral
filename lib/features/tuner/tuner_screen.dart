@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -481,6 +482,8 @@ class _TunerScreenState extends ConsumerState<TunerScreen>
     final target = _target;
     final midi = _giving ?? target?.midi;
     final right = _track.right && target != null;
+    final number =
+        NumberFormat('0.0', Localizations.localeOf(context).toString());
     final say = _say(settings);
     final name = midi == null
         ? null
@@ -520,7 +523,8 @@ class _TunerScreenState extends ConsumerState<TunerScreen>
           children: [
             Expanded(
               child: Stack(
-                alignment: Alignment.bottomCenter,
+                // As large as the face, not as the letter in it.
+                fit: StackFit.expand,
                 children: [
                   Positioned.fill(
                     child: ExcludeSemantics(
@@ -549,7 +553,8 @@ class _TunerScreenState extends ConsumerState<TunerScreen>
                     ),
                   ),
                   FractionallySizedBox(
-                    heightFactor: settings.look == TunerLook.arc ? 0.42 : 0.46,
+                    alignment: Alignment.bottomCenter,
+                    heightFactor: settings.look == TunerLook.arc ? 0.42 : 0.44,
                     child: FittedBox(
                       child: Text.rich(
                         TextSpan(
@@ -606,9 +611,9 @@ class _TunerScreenState extends ConsumerState<TunerScreen>
               _hz == null
                   ? 'A4 = ${settings.a4.round()} Hz'
                   : l10n.tunerHz(
-                      _hz!.toStringAsFixed(1),
-                      frequencyForMidi(target!.midi, a4: settings.a4)
-                          .toStringAsFixed(1)),
+                      number.format(_hz),
+                      number.format(
+                          frequencyForMidi(target!.midi, a4: settings.a4))),
               style: text.bodySmall?.copyWith(color: TunerColors.muted),
             ),
             const SizedBox(height: AppTokens.space8),

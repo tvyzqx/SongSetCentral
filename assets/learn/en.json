@@ -1,0 +1,1425 @@
+{
+ "cards": [
+  {
+   "id": "voice_breath",
+   "area": "voice",
+   "level": 1,
+   "title": "Breathing: low, not a lot",
+   "gist": "Good air goes down and to the sides, not into the shoulders.",
+   "text": "When you breathe in, the diaphragm goes down. Belly, sides and lower back get wider, the shoulders stay calm. You do not need full lungs: too much air makes the throat tight.",
+   "steps": [
+    "Put one hand on your belly, one on your ribs. Breathe out completely and wait a moment.",
+    "Let the air fall in by itself, quietly and through the open mouth.",
+    "Do that five times. Then a long “sss” on one breath."
+   ],
+   "mistake": "Gasping for air, loud and hectic, with the shoulders going up.",
+   "sign": "The ribs widen, and one hardly hears you breathe in.",
+   "go": [
+    "ex:voice/sustain"
+   ],
+   "myth": {
+    "wrong": "“You breathe into your belly.”",
+    "right": "The air stays in the lungs. The belly only makes room because the diaphragm pushes down."
+   }
+  },
+  {
+   "id": "voice_support",
+   "area": "voice",
+   "level": 1,
+   "title": "Support: slowing the air down",
+   "gist": "Support means letting the air go slowly and evenly, not pressing.",
+   "text": "After breathing in, the air wants to leave by itself. Keep the ribs wide for a while, as if still breathing in. Then there is always just as much air as the note needs.",
+   "steps": [
+    "Breathe in and let a soft “sss” run, 15 seconds, without wobbling.",
+    "Notice: the ribs only fall in at the end.",
+    "The same with a sung note, middle range, not loud."
+   ],
+   "mistake": "Pulling the belly in hard, or pushing it out. That raises the pressure, and the throat closes.",
+   "sign": "The note stays equally loud and does not sag at the end.",
+   "go": [
+    "ex:voice/sustain"
+   ],
+   "myth": {
+    "wrong": "“More support means more force.”",
+    "right": "Less pressure usually helps. Soft and calm is the best practice for support."
+   }
+  },
+  {
+   "id": "voice_posture",
+   "area": "voice",
+   "level": 1,
+   "title": "Posture: upright and loose",
+   "gist": "A free throat needs a body that carries without being stiff.",
+   "text": "Stand on both feet, knees not locked. The head sits above the shoulders, the chin is level. Whoever sings up to the microphone or down to a phone stretches the throat.",
+   "steps": [
+    "Pull the shoulders up, hold, let them drop. Three times.",
+    "Put the device at eye level.",
+    "Sing a line and gently move your head as in a small no."
+   ],
+   "mistake": "Sticking the chin out as soon as it gets high.",
+   "sign": "You can move head and jaw at any time while singing."
+  },
+  {
+   "id": "voice_warmup",
+   "area": "voice",
+   "level": 1,
+   "title": "Warming up in five minutes",
+   "gist": "Wake up first, then sing: from humming to the song.",
+   "text": "Lip trills, humming and singing through a straw are gentle: the half-closed mouth takes load off the vocal folds. Many singers find their voice easier afterwards.",
+   "steps": [
+    "One minute of lip trills, up and down like a small siren.",
+    "One minute of humming until nose and lips tingle.",
+    "Three minutes of the five-note exercise, starting in the middle."
+   ],
+   "mistake": "Starting with the loudest or highest song.",
+   "sign": "The voice no longer cracks in the morning, and high notes come without a run-up.",
+   "go": [
+    "ex:voice/five_note"
+   ]
+  },
+  {
+   "id": "voice_onset",
+   "area": "voice",
+   "level": 1,
+   "title": "Starting softly",
+   "gist": "Tone and air begin at the same moment.",
+   "text": "If you press the vocal folds together first, the start clicks. If air comes first, it sounds breathy. In between lies the soft start, which is kindest to the voice.",
+   "steps": [
+    "Sigh an “hm” as in “yes, right”.",
+    "Turn it into “myam”, then “ya” on one note.",
+    "Sing the first line of your song and mind only the beginnings."
+   ],
+   "mistake": "Clicking every word that starts with a vowel to make it clearer.",
+   "sign": "No click and no hiss before the note.",
+   "go": [
+    "ex:voice/octave_leap"
+   ]
+  },
+  {
+   "id": "voice_pitch",
+   "area": "voice",
+   "level": 1,
+   "title": "Hitting the notes",
+   "gist": "Hear first, then think, then sing.",
+   "text": "Almost everybody can learn to hit notes. Often it is not the ear that is missing but the moment of imagining the note. Too little or too much air bends notes, too.",
+   "steps": [
+    "Play a note and go on hearing it inside for two seconds.",
+    "Hum it. The trainer shows whether you must go higher or lower.",
+    "Hold it until the display stands still."
+   ],
+   "mistake": "Sliding into every note from below.",
+   "sign": "You notice yourself that it is off, before anybody says so.",
+   "go": [
+    "intonation",
+    "range"
+   ],
+   "myth": {
+    "wrong": "“I am tone-deaf, I never hit a note.”",
+    "right": "Only few people are really tone-deaf. Mostly it is practice with feedback that is missing."
+   }
+  },
+  {
+   "id": "voice_range",
+   "area": "voice",
+   "level": 1,
+   "title": "Which key suits me?",
+   "gist": "You do not fit the song, the song fits you.",
+   "text": "The original was made for another voice. Choose the key so that the highest spot lies one or two notes below your limit. Moving a song by a few semitones is perfectly normal.",
+   "steps": [
+    "Measure your range when you are warmed up.",
+    "Open a song and change the key until the highest spot is comfortable.",
+    "Save that as a version."
+   ],
+   "mistake": "Staying in the original key and pushing the chorus.",
+   "sign": "You can sing the song twice in a row without getting hoarse.",
+   "go": [
+    "range"
+   ],
+   "myth": {
+    "wrong": "“Transposing is cheating.”",
+    "right": "Professionals sing the same song in different keys, depending on the night."
+   }
+  },
+  {
+   "id": "voice_health",
+   "area": "voice",
+   "level": 1,
+   "title": "Keeping the voice healthy",
+   "gist": "Singing may be work, but it must never hurt.",
+   "text": "Drink throughout the day, take breaks and speak little after loud rehearsals. Clearing the throat and whispering are a strain: better swallow, take a sip or speak softly. When you are hoarse or have a cold, do not sing against it.",
+   "steps": [
+    "Count today how often you clear your throat.",
+    "Swallow or drink instead every time.",
+    "After 40 minutes of singing be quiet for ten."
+   ],
+   "mistake": "Taking painkillers or lozenges to go on singing. They only take the warning away.",
+   "sign": "The voice sounds the same after singing as before.",
+   "myth": {
+    "wrong": "“Being hoarse after a rehearsal is normal.”",
+    "right": "Hoarseness means overload. Sing softer, lower or shorter next time."
+   },
+   "care": "See a doctor, best an ear, nose and throat specialist, if hoarseness lasts longer than four weeks. At once with pain, blood, trouble breathing or swallowing, or if the voice suddenly goes while singing."
+  },
+  {
+   "id": "voice_registers",
+   "area": "voice",
+   "level": 2,
+   "title": "Chest, head and the break between",
+   "gist": "The voice changes gears like a bicycle: the change is normal, and it can be made smooth.",
+   "text": "Low down the vocal folds vibrate thick and strong (chest voice), high up thin and light (head voice). In between it flips until you learn to mix both. That works better softly than loudly.",
+   "steps": [
+    "Glide on “woo” from low to high and back, very softly.",
+    "Remember at which note it flips.",
+    "Begin to get lighter earlier, two notes before."
+   ],
+   "mistake": "Pushing the chest voice up with force. It sounds like shouting and tires quickly.",
+   "sign": "The siren runs through without a jump, even if it is soft.",
+   "go": [
+    "ex:voice/siren_octave",
+    "ex:voice/major_arpeggio"
+   ]
+  },
+  {
+   "id": "voice_high",
+   "area": "voice",
+   "level": 2,
+   "title": "High notes without pressure",
+   "gist": "High means vibrating faster, not pushing harder.",
+   "text": "For high notes the vocal folds stretch. They need a little more air pressure for that, but far less than one thinks. More room in the mouth helps more than more force: drop the jaw, round the vowel a little.",
+   "steps": [
+    "Sing the hard spot a fourth lower until it is easy.",
+    "Then a semitone higher each time.",
+    "At the first feeling of pressure go back two semitones."
+   ],
+   "mistake": "Taking an extra big breath before the high note and holding it.",
+   "sign": "The high note can be sung softly, too.",
+   "go": [
+    "ex:voice/stretch_top"
+   ]
+  },
+  {
+   "id": "voice_low",
+   "area": "voice",
+   "level": 2,
+   "title": "Low notes that carry",
+   "gist": "Low comes from letting go, not from pushing.",
+   "text": "Down there the vocal folds are loose. Whoever presses the larynx down gets a dull, quiet note. Spoken clearly and close, low notes sound stronger than growled.",
+   "steps": [
+    "Speak the line in your normal voice.",
+    "Speak it on the low pitch, like an announcement.",
+    "Let it turn into singing without changing the mouth."
+   ],
+   "mistake": "Pulling the chin onto the chest.",
+   "sign": "The words can be understood even in the lowest line.",
+   "go": [
+    "ex:voice/stretch_bottom"
+   ]
+  },
+  {
+   "id": "voice_resonance",
+   "area": "voice",
+   "level": 2,
+   "title": "Sound: louder without force",
+   "gist": "Loudness is made in the space above the vocal folds, not in the throat.",
+   "text": "Throat and mouth boost certain parts of the sound. If you shape the vowel clearly, the voice carries further although you give no more air. Tingling around nose and cheeks is a sign of it.",
+   "steps": [
+    "Hum “mmm” until your lips tingle.",
+    "Open to “mmmee” and keep the tingling.",
+    "Then “mee, may, mah, mo, moo” on one note, equally bright."
+   ],
+   "mistake": "Singing through the nose. Pinch it: if “ah” changes a lot, too much air goes through the nose.",
+   "sign": "A recording sounds fuller although it feels easier.",
+   "go": [
+    "ex:voice/major_arpeggio"
+   ]
+  },
+  {
+   "id": "voice_words",
+   "area": "voice",
+   "level": 2,
+   "title": "Being understood",
+   "gist": "Sing on the vowels, speak with the consonants.",
+   "text": "The tone lives on the vowel, so hold it long. Consonants are short and clear, at the end of a word above all. You sing “night” as “naaai-t”, not as “nnnight”.",
+   "steps": [
+    "Whisper the words clearly once. Only once, whispering is tiring.",
+    "Sing only the vowels of the line.",
+    "Put the consonants back in, just before the beat."
+   ],
+   "mistake": "Staying on “m”, “n” or “ng” for long.",
+   "sign": "Somebody who does not know the song can write down the words."
+  },
+  {
+   "id": "voice_phrase",
+   "area": "voice",
+   "level": 2,
+   "title": "Where do I breathe in a song?",
+   "gist": "Breathe where the meaning pauses, and plan it beforehand.",
+   "text": "Whoever breathes only when the air is gone breathes in a hurry. Mark the spots where you would also pause when speaking. Rather once more and briefly than seldom and a lot.",
+   "steps": [
+    "Read the words aloud and notice where you breathe.",
+    "Put a comma there in the notes or the text.",
+    "Sing the line and take the time for the breath from the last note."
+   ],
+   "mistake": "Breathing in the middle of a word, or coming in late afterwards.",
+   "sign": "There is a little air left at the end of the line.",
+   "go": [
+    "ex:voice/octave_scale"
+   ]
+  },
+  {
+   "id": "voice_mic",
+   "area": "voice",
+   "level": 2,
+   "title": "Singing with a microphone",
+   "gist": "The microphone makes it loud, you make the sound.",
+   "text": "Hold it two fingers to a hand’s width from your mouth and always equally far. The closer, the fuller the bass. A bit further away for loud notes. If your hand covers the grille, it howls sooner.",
+   "steps": [
+    "Sing a line very close, then a hand’s width away. Hear the difference.",
+    "Aim the microphone at your mouth, not upwards.",
+    "Place the monitor so that you hear yourself without getting louder."
+   ],
+   "mistake": "Shouting against the band because you cannot hear yourself. The band must be softer, not you louder.",
+   "sign": "Soft lines are clear, loud ones hurt nobody."
+  },
+  {
+   "id": "voice_choir",
+   "area": "voice",
+   "level": 2,
+   "title": "Holding your own part",
+   "gist": "Whoever is sure need not be louder.",
+   "text": "Second parts slip because the ear follows the melody. Learn your line alone first, like a song of its own. Then listen to the others, but sing only so loud that you still hear them.",
+   "steps": [
+    "Practise with “My voice”, only your line.",
+    "Then all parts, yours a little louder.",
+    "At last hide your line under “View”: the app plays the others, you sing."
+   ],
+   "mistake": "Covering one ear. Then your own note is right, but no longer fits the others.",
+   "sign": "After a rest you find your part again at once."
+  },
+  {
+   "id": "voice_vibrato",
+   "area": "voice",
+   "level": 3,
+   "title": "Vibrato comes by itself",
+   "gist": "Vibrato is a sign of balance, not a trick.",
+   "text": "If a note swings lightly around its pitch about five to seven times a second, it sounds alive. That happens when air and voice are balanced. Made with belly or jaw it sounds forced.",
+   "steps": [
+    "Hold a comfortable note for eight beats, straight at first.",
+    "Let go in the second half without getting softer.",
+    "Force nothing. If nothing swings, go on with calm long notes."
+   ],
+   "mistake": "Making the jaw tremble.",
+   "sign": "You can turn it on and off.",
+   "go": [
+    "ex:voice/sustain"
+   ],
+   "myth": {
+    "wrong": "“Without vibrato you sing wrong.”",
+    "right": "Straight notes are a matter of style. In pop and in choirs they are often wanted."
+   }
+  },
+  {
+   "id": "voice_agility",
+   "area": "voice",
+   "level": 3,
+   "title": "Singing fast runs cleanly",
+   "gist": "Fast is only slow with less distance.",
+   "text": "Runs get blurred when single notes were never clear. Break them into groups of three or four notes with a target note. The tongue stays loose.",
+   "steps": [
+    "Tempo at 50 %, every note equally long.",
+    "Stress the first note of each group.",
+    "Only go faster after three clean rounds."
+   ],
+   "mistake": "Pushing every note with an “h”.",
+   "sign": "Sung again slowly, every note is right.",
+   "go": [
+    "ex:voice/agility_run"
+   ]
+  },
+  {
+   "id": "theory_beat",
+   "area": "theory",
+   "level": 1,
+   "title": "Pulse, bar and the one",
+   "gist": "The pulse runs like steps, the bar says which step is heavy.",
+   "text": "In 4/4 you count to four, in 3/4 to three. The one is the ground, most chords change there. In pop and rock people clap on 2 and 4, not on 1 and 3.",
+   "steps": [
+    "Walk through the room in time and count aloud.",
+    "Clap only on 2 and 4, the feet go on.",
+    "Listen to a song and find the one without minding the words."
+   ],
+   "mistake": "Getting faster as soon as it gets loud or hard.",
+   "sign": "You can rest for a verse and come back in at the right place.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "beat",
+   "pic": "beat:4:1,3|2,4",
+   "legend": [
+    "heavy beat",
+    "clap"
+   ]
+  },
+  {
+   "id": "theory_values",
+   "area": "theory",
+   "level": 1,
+   "title": "Note values: half, half, half",
+   "gist": "Each note value is half as long as the one before.",
+   "text": "A whole note lasts four beats, a half two, a quarter one, an eighth half a beat. A dot makes any note half as long again. Rests have the same lengths.",
+   "steps": [
+    "Say quarters as “tah”, eighths as “tee-tee”.",
+    "Clap “tah tee-tee tah tah”.",
+    "Find the pattern in a song with notes."
+   ],
+   "mistake": "Skipping rests. A rest is a note that is silent.",
+   "sign": "You can clap a bar without hearing it first.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "C4:1 C4:.5 C4:.5 C4:1 C4:1",
+   "pic": "beat:8:1,3,4,5,7|",
+   "legend": [
+    "clap"
+   ]
+  },
+  {
+   "id": "theory_notes",
+   "area": "theory",
+   "level": 1,
+   "title": "Reading notes: a picture, not letters",
+   "gist": "Higher on the page means higher in sound, one step is a neighbouring note.",
+   "text": "You need not know every name. Remember two anchors: in the treble clef {G4} is on the second line, in the bass clef {F3} is on the fourth. From there you count steps.",
+   "steps": [
+    "Follow the line with your finger and hum up and down.",
+    "Tell apart: neighbour, skip over one step, big leap.",
+    "Read one line a day that you do not know yet."
+   ],
+   "mistake": "Writing names above all notes. Then you only read the letters.",
+   "sign": "You recognise a known tune on paper.",
+   "go": [
+    "ex:voice/five_note"
+   ],
+   "sound": "C4 D4 E4 F4 G4:2",
+   "pic": "keys:C4 D4 E4 F4 G4"
+  },
+  {
+   "id": "theory_scale",
+   "area": "theory",
+   "level": 1,
+   "title": "The scale: its pattern",
+   "gist": "Major sounds major because the steps are always spread alike.",
+   "text": "From the root: whole, whole, half, whole, whole, whole, half. A semitone is the next fret or the next key, a whole tone two of them. From {C} it is exactly the white keys.",
+   "steps": [
+    "Play or sing the scale from {C}.",
+    "Start on {G}. To make it sound the same you need {F#}.",
+    "Sing both on “do re mi”."
+   ],
+   "mistake": "Treating scales as finger work without listening.",
+   "sign": "You hear when a note does not belong to the scale.",
+   "go": [
+    "ex:voice/octave_scale",
+    "ex:piano/scale_8"
+   ],
+   "sound": "C4 D4 E4 F4 G4 A4 B4 C5:2",
+   "pic": "keys:C4 D4 E4 F4 G4 A4 B4 C5"
+  },
+  {
+   "id": "theory_chords",
+   "area": "theory",
+   "level": 1,
+   "title": "Chords: three notes, one feeling",
+   "gist": "A chord is every other note of the scale, played together.",
+   "text": "{C}, {E} and {G} make {C} major. If the middle note slips down a semitone, it turns minor and sounds darker. “{C}m” means minor, “{C}7” has a fourth note that wants to move on.",
+   "steps": [
+    "Listen to major, then minor, and mind only the middle note.",
+    "Sing the three notes one by one, upwards.",
+    "Find all the minor chords in a song."
+   ],
+   "mistake": "Learning chords only as a shape without knowing the root.",
+   "sign": "You hear whether it is major or minor without looking.",
+   "sound": "C4 E4 G4 C4+E4+G4:3 C4 Eb4 G4 C4+Eb4+G4:3",
+   "pic": "keys:C4 E4 G4"
+  },
+  {
+   "id": "theory_form",
+   "area": "theory",
+   "level": 1,
+   "title": "How a song is built",
+   "gist": "Whoever knows the parts does not get lost.",
+   "text": "The verse tells the story, the chorus is the heart, the bridge brings something new. Almost everything happens in groups of four or eight bars. Count the groups and you know when it moves on.",
+   "steps": [
+    "Listen to a song and lift a finger at every new part.",
+    "Count the bars of the verse.",
+    "Compare with the sections in the app."
+   ],
+   "mistake": "Doing the same at the second chorus as at the first. Something else usually follows it.",
+   "sign": "You can write the order down on a slip of paper."
+  },
+  {
+   "id": "theory_key",
+   "area": "theory",
+   "level": 2,
+   "title": "Key: where the song is at home",
+   "gist": "The key is the note on which the song wants to end.",
+   "text": "Signs at the beginning of the line save writing: one sharp means {G} major or {E} minor, one flat means {F} major or {D} minor. The last chord usually tells which.",
+   "steps": [
+    "Listen to a song and hum the note that gives rest at the end.",
+    "Compare it with the key in the app.",
+    "Change the key and find the note again."
+   ],
+   "mistake": "Taking the first chord for the key. Often right, but not always.",
+   "sign": "You find the root without looking.",
+   "sound": "G3+B3+D4:2 C4+E4+G4:2 D4+F#4+A4:2 G3+B3+D4:4"
+  },
+  {
+   "id": "theory_intervals",
+   "area": "theory",
+   "level": 2,
+   "title": "Hearing distances",
+   "gist": "Every distance has a song you already know.",
+   "text": "Two notes make an interval. Known beginnings help you remember: a cuckoo is a small third down, “Twinkle, twinkle” leaps up a fifth, “Amazing Grace” begins with a fourth.",
+   "steps": [
+    "Listen to the example: fifth, fourth, major third.",
+    "Sing the second note each time before it comes.",
+    "Find your own beginning of a song for every distance."
+   ],
+   "mistake": "Only counting intervals. Counting helps with reading, not with singing.",
+   "sign": "You hit the first leap of a new song.",
+   "go": [
+    "intonation"
+   ],
+   "sound": "C4 G4:2 C4 F4:2 C4 E4:2"
+  },
+  {
+   "id": "theory_progression",
+   "area": "theory",
+   "level": 2,
+   "title": "Why four chords do for a thousand songs",
+   "gist": "In every key the same steps go together.",
+   "text": "Number the scale. Chords on 1, 4 and 5 are major, on 6 minor. In {C} that is {C}, {F}, {G} and {Am}. Whoever thinks in numbers plays the song in any key at once.",
+   "steps": [
+    "Listen to the example: 1, 5, 6, 4.",
+    "In a song, switch to “Nashville” under “View”. There you see the numbers.",
+    "Play the same numbers in {G}: {G}, {D}, {Em}, {C}."
+   ],
+   "mistake": "Learning every song by heart as a new list of chords.",
+   "sign": "You sense the next chord before it comes.",
+   "sound": "C4+E4+G4:2 B3+D4+G4:2 C4+E4+A4:2 C4+F4+A4:2 C4+E4+G4:3"
+  },
+  {
+   "id": "theory_transpose",
+   "area": "theory",
+   "level": 2,
+   "title": "Transposing and the capo",
+   "gist": "Transposing changes the sound, the capo only the shapes.",
+   "text": "If you want to sing higher, you transpose: everything sounds higher. The capo lets the guitar keep easy shapes all the same. Capo on the 2nd fret with shapes as in {G} sounds like {A}.",
+   "steps": [
+    "Open a song and set the key two semitones higher.",
+    "Choose the fret for the capo where the shapes are easy again.",
+    "Tell the band the sounding key, not the shapes."
+   ],
+   "mistake": "Only saying “I play {G}” in the band and not mentioning the capo.",
+   "sign": "Guitar and piano play the same song and it fits.",
+   "sound": "G3+B3+D4:2 A3+C#4+E4:2"
+  },
+  {
+   "id": "theory_winds",
+   "area": "theory",
+   "level": 3,
+   "title": "Why trumpet and piano have different notes",
+   "gist": "Some instruments sound different from what their notes are called.",
+   "text": "When a {Bb} trumpet plays a written {C}, {Bb} is heard. So its notes must be written a whole tone higher. The alto sax is in {Eb}, the horn in {F}, the flute sounds as written.",
+   "steps": [
+    "Set under “View” what your instrument is in.",
+    "Compare the key with that of the piano.",
+    "In rehearsals always speak of sounding notes."
+   ],
+   "mistake": "Playing from piano notes and wondering why it clashes.",
+   "sign": "On request everybody plays the same sounding note.",
+   "go": [
+    "tuner"
+   ],
+   "sound": "C5:2 Bb4:2"
+  },
+  {
+   "id": "practice_slow",
+   "area": "practice",
+   "level": 1,
+   "title": "Slow is the fast way",
+   "gist": "You always practise what you do, mistakes included.",
+   "text": "If you play a spot wrong ten times, you know it wrong. Choose a tempo at which nothing goes wrong. From there go up in small steps.",
+   "steps": [
+    "Half the tempo, three times without a mistake.",
+    "Five beats faster, three times again.",
+    "At the first mistake ten beats back."
+   ],
+   "mistake": "Always practising at full tempo and stumbling at the same spot.",
+   "sign": "At the target tempo you have time to spare.",
+   "go": [
+    "speed",
+    "metronome"
+   ]
+  },
+  {
+   "id": "practice_spots",
+   "area": "practice",
+   "level": 1,
+   "title": "The hard spot first",
+   "gist": "Two bars ten times are worth more than the whole song twice.",
+   "text": "Mostly only the change is the trouble. Take the bar before and after it and practise only this bridge. Then play the spot in context.",
+   "steps": [
+    "Mark the two bars where you get stuck.",
+    "Set them as a loop in the notes, tempo 60 %.",
+    "Begin the next session with exactly this spot."
+   ],
+   "mistake": "Starting from the top every time. Then you know the beginning perfectly and the end never.",
+   "sign": "You can start in the middle of the song at that spot."
+  },
+  {
+   "id": "practice_often",
+   "area": "practice",
+   "level": 1,
+   "title": "Short and often beats long and seldom",
+   "gist": "Ten minutes a day bring more than an hour on Sunday.",
+   "text": "Memory settles in the breaks. Spread your practice and switch between two or three tasks. That feels harder but often sticks better.",
+   "steps": [
+    "Fix a time, for example after breakfast.",
+    "Three minutes warming up, five for the hard spot, two for a favourite song.",
+    "Leave the instrument where you see it."
+   ],
+   "mistake": "Doing nothing for a week and catching up the day before the rehearsal.",
+   "sign": "After two weeks you notice that something has become easy.",
+   "go": [
+    "session"
+   ],
+   "myth": {
+    "wrong": "“Without talent practice is useless.”",
+    "right": "Regular practice with a clear goal makes the biggest difference for beginners."
+   }
+  },
+  {
+   "id": "practice_ears",
+   "area": "practice",
+   "level": 1,
+   "title": "Protecting your hearing",
+   "gist": "Hearing damage does not heal, so protect yourself first.",
+   "text": "The rule of thumb is 85 decibels for eight hours a day. Every three decibels more halve the time: at 100 decibels it is only a quarter of an hour. Rehearsals with drums are often above that.",
+   "steps": [
+    "Take earplugs for music to the next rehearsal. They make it softer without sounding dull.",
+    "Do not stand right next to cymbals or amplifiers.",
+    "Give your ears a rest after the rehearsal."
+   ],
+   "mistake": "Putting the amplifier at knee height and turning it up because you hardly hear it. Point it at your ears.",
+   "sign": "Nothing rings after the rehearsal.",
+   "care": "Ringing or a muffled feeling that is still there the next day belongs to an ear, nose and throat doctor."
+  },
+  {
+   "id": "practice_record",
+   "area": "practice",
+   "level": 2,
+   "title": "Recording yourself",
+   "gist": "While playing you hear what you mean. The recording says what was.",
+   "text": "Your own voice sounds strange on recordings because the sound through the bones is missing. One gets used to it. Mind only one thing at a time, such as tempo or entries.",
+   "steps": [
+    "Record a verse with your phone.",
+    "Listen first: what went well?",
+    "Then choose one single thing and record again."
+   ],
+   "mistake": "Wanting to improve everything at once.",
+   "sign": "You hear differences between two recordings."
+  },
+  {
+   "id": "practice_together",
+   "area": "practice",
+   "level": 2,
+   "title": "Playing together: listen before you play",
+   "gist": "A band sounds good when all listen to the same thing.",
+   "text": "The tempo comes from drums and bass, not from the loudest. Play less while somebody sings. If you cannot hear someone, you are too loud.",
+   "steps": [
+    "Play a song so softly that the voice is heard without a microphone.",
+    "Afterwards each says whom they listened to.",
+    "Then the same at normal volume."
+   ],
+   "mistake": "Getting louder because the others do.",
+   "sign": "You can slow down together and come in again together."
+  },
+  {
+   "id": "practice_rehearse",
+   "area": "practice",
+   "level": 2,
+   "title": "Preparing a rehearsal",
+   "gist": "At home you learn your part, in the rehearsal you learn to play together.",
+   "text": "Three clear goals are enough for one evening. Begin with something that works, then the hard part, and play through once at the end. Write down what is left.",
+   "steps": [
+    "Make a set with the songs of the rehearsal.",
+    "Send it round beforehand with key and version.",
+    "Note at the end: what do we practise until next week?"
+   ],
+   "mistake": "Playing all songs once and improving none.",
+   "sign": "Everybody leaves knowing what to do at home."
+  },
+  {
+   "id": "practice_nerves",
+   "area": "practice",
+   "level": 2,
+   "title": "Stage fright",
+   "gist": "Excitement is energy. It need not go away, it needs a place.",
+   "text": "A pounding heart and damp hands are normal, for professionals, too. Long breaths out calm you down. It helps most to know the beginning in your sleep and to practise the performance beforehand.",
+   "steps": [
+    "Breathe in for four beats, out for eight, ten times.",
+    "Play the song to two people without starting again.",
+    "Practise the first four bars more often than the rest."
+   ],
+   "mistake": "Making a face after a mistake. Otherwise hardly anybody would have noticed.",
+   "sign": "After a mistake you go on as if nothing had happened.",
+   "myth": {
+    "wrong": "“Alcohol loosens you up.”",
+    "right": "Above all it makes you imprecise, and it dries the voice."
+   }
+  },
+  {
+   "id": "guitar_hold",
+   "area": "guitar",
+   "level": 1,
+   "title": "Holding and tuning the guitar",
+   "gist": "An untuned guitar sounds wrong even if you do everything right.",
+   "text": "The neck points slightly up, the right forearm holds the body. The left hand does not carry the neck, it only frets. Tune before every session, new strings more often.",
+   "steps": [
+    "Tune from the thick to the thin string: {E}, {A}, {D}, {G}, {B}, {E}.",
+    "Always come up to the note from below, then the string holds better.",
+    "Take the left hand away: if the guitar stays, you sit well."
+   ],
+   "mistake": "Tilting the guitar flat on the lap to see the fingers.",
+   "sign": "The open strings sound calm together, without wobbling.",
+   "go": [
+    "tuner"
+   ],
+   "sound": "E2 A2 D3 G3 B3 E4:2"
+  },
+  {
+   "id": "guitar_buzz",
+   "area": "guitar",
+   "level": 1,
+   "title": "Why it buzzes",
+   "gist": "Do not press harder, move closer to the fret.",
+   "text": "Right behind the fret wire a little force is enough. If the finger stands in the middle of the space, it buzzes. Dead strings are mostly touched by a neighbouring finger that lies too flat.",
+   "steps": [
+    "Fret a chord and pluck each string on its own.",
+    "If one buzzes, move the finger towards the fret.",
+    "Then press as little as possible until it just still sounds."
+   ],
+   "mistake": "Building up force with the thumb from behind until the hand hurts.",
+   "sign": "All strings sound, and the hand is not tired after a minute.",
+   "myth": {
+    "wrong": "“Sore fingers are part of it for months.”",
+    "right": "After two to four weeks the fingertips get firmer. Pain in the wrist is a warning, then take a break."
+   }
+  },
+  {
+   "id": "guitar_changes",
+   "area": "guitar",
+   "level": 1,
+   "title": "Changing chords faster",
+   "gist": "Practise the way, not the shape.",
+   "text": "Between many shapes one finger stays or only slides. Find this finger, it is the handrail. Between {C} and {Am} even two fingers stay.",
+   "steps": [
+    "Switch between two chords for a minute and count the changes.",
+    "Lift the fingers only as far as needed.",
+    "Strum on the one in any case, even if the shape is not there yet."
+   ],
+   "mistake": "Stopping the rhythm until the shape is there.",
+   "sign": "30 clean changes in a minute.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "C3+E3+G3+C4+E4:2 A2+E3+A3+C4+E4:2 C3+E3+G3+C4+E4:2 A2+E3+A3+C4+E4:2"
+  },
+  {
+   "id": "guitar_strum",
+   "area": "guitar",
+   "level": 1,
+   "title": "Strumming: the hand never stops",
+   "gist": "Down on the number, up on the “and”.",
+   "text": "The hand swings evenly like the pendulum of a clock, even when it misses the strings. The pattern comes from leaving out, not from stopping. The wrist moves, not the whole arm.",
+   "steps": [
+    "Mute the strings and strum eight times: down, up, down, up.",
+    "Leave out the up after the one, the hand swings all the same.",
+    "Now with one chord, then with two."
+   ],
+   "mistake": "Holding the pick like a hammer. Loosely it sounds softer.",
+   "sign": "You can talk while strumming.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "beat",
+   "pic": "beat:8:1,3,5,7|4,6,8",
+   "legend": [
+    "down",
+    "up"
+   ]
+  },
+  {
+   "id": "guitar_barre",
+   "area": "guitar",
+   "level": 2,
+   "title": "Barre chords without cramp",
+   "gist": "The index finger lies on its edge, the arm helps.",
+   "text": "Turn the index finger slightly to its side, it is harder there. The force comes from the arm pulling back, not from the thumb. Only the strings no other finger holds have to sound.",
+   "steps": [
+    "Practise at the 5th fret, it is easiest there.",
+    "Put down the barre first, then the other fingers. Then the other way round.",
+    "Two minutes, then shake out the hand."
+   ],
+   "mistake": "Starting with {F} at the first fret. That is the hardest place.",
+   "sign": "The chord still sounds when the thumb lets go for a moment."
+  },
+  {
+   "id": "guitar_picking",
+   "area": "guitar",
+   "level": 2,
+   "title": "Fingerpicking: fixed places",
+   "gist": "Every finger has its string, the thumb plays the bass.",
+   "text": "The thumb plays the three low strings, index, middle and ring finger one high string each. That way you need not think and can concentrate on the change.",
+   "steps": [
+    "Hold {C} and pluck: thumb, index, middle, ring finger.",
+    "Back again: middle, index. That makes six notes.",
+    "Only change the chord when it runs by itself."
+   ],
+   "mistake": "Jerking the hand up at every note.",
+   "sign": "All notes are equally loud, the bass a little stronger.",
+   "go": [
+    "ex:guitar/arpeggio"
+   ],
+   "sound": "C3:.5 G3:.5 C4:.5 E4:.5 C4:.5 G3:.5 C3:.5 G3:.5 C4:.5 E4:.5 C4:.5 G3:.5"
+  },
+  {
+   "id": "piano_hands",
+   "area": "piano",
+   "level": 1,
+   "title": "Hands and seat at the piano",
+   "gist": "Loose wrists, round fingers, elbows level with the keys.",
+   "text": "Sit far enough away for the arms to move in front of your belly. The fingers are round as if a small ball lay in the hand. The sound comes from the weight of the arm, not from hitting.",
+   "steps": [
+    "Let the arm hang, lift it and put the hand down as it is.",
+    "Play five neighbouring notes, one for each finger.",
+    "Bounce gently with the wrist."
+   ],
+   "mistake": "Playing with flat, stretched fingers and raised shoulders.",
+   "sign": "All five notes are equally loud, the little finger’s, too.",
+   "go": [
+    "ex:piano/scale_5"
+   ],
+   "sound": "C4 D4 E4 F4 G4:2",
+   "pic": "keys:C4 D4 E4 F4 G4"
+  },
+  {
+   "id": "piano_thumb",
+   "area": "piano",
+   "level": 1,
+   "title": "The thumb goes under",
+   "gist": "Eight notes with five fingers: the thumb makes room.",
+   "text": "In {C} major the right hand plays 1-2-3, then the thumb goes under the hand and 1-2-3-4-5 follows. Prepare it early so that there is no jerk.",
+   "steps": [
+    "Only the notes around the change: {E}, {F}, {E}, {F}.",
+    "The thumb travels while the second finger is still playing.",
+    "Then the whole scale, slowly and without a gap."
+   ],
+   "mistake": "Using different fingers every time. Fixed fingering saves weeks.",
+   "sign": "With closed eyes one cannot hear where the thumb goes under.",
+   "go": [
+    "ex:piano/scale_8"
+   ],
+   "sound": "C4 D4 E4 F4 G4 A4 B4 C5:2",
+   "pic": "keys:C4 D4 E4 F4 G4 A4 B4 C5"
+  },
+  {
+   "id": "piano_both",
+   "area": "piano",
+   "level": 2,
+   "title": "Both hands together",
+   "gist": "Sure one by one first, then together at half the speed.",
+   "text": "The brain learns both hands as one movement. Find the places where both play at once, those are the pillars. In between one hand fills in.",
+   "steps": [
+    "Tap both rhythms on your knees, left and right.",
+    "Play only the pillars together.",
+    "Then fill in one hand, then the other."
+   ],
+   "mistake": "Putting it together too early and learning both hands at once.",
+   "sign": "You can play one hand loud and the other softly.",
+   "go": [
+    "ex:piano/scale_5"
+   ]
+  },
+  {
+   "id": "piano_inversion",
+   "area": "piano",
+   "level": 2,
+   "title": "Chords without jumping",
+   "gist": "The same notes in another order: the hand stays where it is.",
+   "text": "{C}, {E}, {G} or {E}, {G}, {C}: both are {C} major. Such inversions let you accompany with small movements. The left hand plays the root, the right the nearest chord.",
+   "steps": [
+    "Listen to the example and notice how little moves.",
+    "Play {C}, then {F} as {C}, {F}, {A}.",
+    "Find the form of {G} that lies nearest."
+   ],
+   "mistake": "Playing every chord from its root and jumping across the keys.",
+   "sign": "You change chords without looking at the keys.",
+   "sound": "C4+E4+G4:2 C4+F4+A4:2 B3+D4+G4:2 C4+E4+G4:3",
+   "pic": "keys:C4 F4 A4"
+  },
+  {
+   "id": "piano_pedal",
+   "area": "piano",
+   "level": 3,
+   "title": "The pedal changes after the note",
+   "gist": "New chord, foot up, foot down.",
+   "text": "The right pedal lets all strings ring. If it stays down, chords blur. Lift the foot exactly with the new chord and press again right after it.",
+   "steps": [
+    "Play a chord, then press.",
+    "Next chord: foot up at the same moment, then press again.",
+    "Say “play, press” while doing it."
+   ],
+   "mistake": "Tapping the pedal in time together with the hands.",
+   "sign": "The chords run into each other without a hole and without mud."
+  },
+  {
+   "id": "flute_tone",
+   "area": "flute",
+   "level": 1,
+   "title": "The first note on the flute",
+   "gist": "The air hits the edge, it does not fill the flute.",
+   "text": "Imagine blowing across a bottle. A narrow stream of air splits at the opposite edge. Practise with the head joint only until the note comes at once.",
+   "steps": [
+    "Head joint to the lower lip, the lip covers a quarter of the hole.",
+    "Say “pooh” and turn slowly until it sounds.",
+    "Hold the note for eight beats without wobbling."
+   ],
+   "mistake": "Giving more air when nothing comes. Mostly the direction is wrong.",
+   "sign": "The note comes without hiss before it.",
+   "go": [
+    "ex:flute/scale_5"
+   ]
+  },
+  {
+   "id": "flute_tongue",
+   "area": "flute",
+   "level": 1,
+   "title": "Tonguing: the air goes on",
+   "gist": "The tongue divides the air, it does not make it.",
+   "text": "Say “doo-doo-doo” on one long stream of air. The tongue only taps briefly behind the teeth. If the air stops between the notes, it sounds chopped.",
+   "steps": [
+    "One long note, then the same with four light tonguings.",
+    "Hold a hand in front of your mouth: the air does not break off.",
+    "Then a scale with two tonguings per note."
+   ],
+   "mistake": "Saying “chew” or “hoo” instead of “doo”.",
+   "sign": "Fast notes are clearly separate and still connected.",
+   "go": [
+    "ex:flute/scale_8"
+   ]
+  },
+  {
+   "id": "flute_octave",
+   "area": "flute",
+   "level": 2,
+   "title": "High and low with the lips",
+   "gist": "For high notes the stream of air gets faster, not thicker.",
+   "text": "In the first two octaves many fingerings are the same. The lips make the octave: a smaller opening, the stream a little more forward. More force only makes the note shrill and sharp.",
+   "steps": [
+    "Play {G4} and change to {G5} and back without tonguing.",
+    "Practise softly, that shows mistakes at once.",
+    "Check both notes with the tuner."
+   ],
+   "mistake": "Pressing the flute against the lips when going high.",
+   "sign": "The octave speaks softly, too.",
+   "go": [
+    "ex:flute/octave",
+    "tuner"
+   ],
+   "sound": "G4:2 G5:2 G4:2"
+  },
+  {
+   "id": "flute_tuning",
+   "area": "flute",
+   "level": 2,
+   "title": "Flute and tuning",
+   "gist": "Warm flutes sound higher, soft notes sink.",
+   "text": "Play for five minutes before tuning. If you are too high, pull the head joint out a few millimetres, too low: push it in. When playing softly raise the stream of air a little.",
+   "steps": [
+    "Tune {A4} with the tuner.",
+    "Play the same note loud, then softly, and watch the pointer.",
+    "Correct it with the lips, not with the hands."
+   ],
+   "mistake": "Tuning cold and never checking again.",
+   "sign": "The pointer stays calm even when you get softer.",
+   "go": [
+    "tuner"
+   ],
+   "sound": "A4:3"
+  },
+  {
+   "id": "bass_role",
+   "area": "bass",
+   "level": 1,
+   "title": "What the bass does",
+   "gist": "The bass connects drums and chords.",
+   "text": "On the one you almost always play the root of the chord. Together with the bass drum that makes the ground. Fewer notes, exactly in time, sound better than many.",
+   "steps": [
+    "Play only roots to a song, one per bar.",
+    "Then four equal quarters.",
+    "Listen to the bass drum and hit exactly with it."
+   ],
+   "mistake": "Playing a fill at every change.",
+   "sign": "When the bass is missing, everybody notices.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "C2 C2 C2 C2 G1 G1 G1 G1 A1 A1 A1 A1 F1 F1 F1 F1"
+  },
+  {
+   "id": "bass_hands",
+   "area": "bass",
+   "level": 1,
+   "title": "Alternating fingers and a calm hand",
+   "gist": "Index and middle finger always take turns.",
+   "text": "The thumb rests on the pickup or the lowest string. The fingers sweep through and come to rest on the next string. On the left you fret just behind the wire.",
+   "steps": [
+    "Open string, two minutes of eighths, strictly alternating.",
+    "Every note equally loud. Record it and check.",
+    "Then add changes of notes, the rhythm stays."
+   ],
+   "mistake": "Playing everything with one finger and tiring at the chorus.",
+   "sign": "The eighths run evenly for a whole verse.",
+   "go": [
+    "metronome",
+    "tuner"
+   ]
+  },
+  {
+   "id": "bass_mute",
+   "area": "bass",
+   "level": 2,
+   "title": "Silence is part of the bass",
+   "gist": "When a note ends matters as much as when it begins.",
+   "text": "Strings that ring on make the sound muddy. Mute them with the hand that has nothing to do. Short notes make the same line danceable.",
+   "steps": [
+    "Play four long quarters, then four short ones.",
+    "Relax the left finger instead of taking it away.",
+    "Notice whether something still hums after the stop."
+   ],
+   "mistake": "Turning up the bass on the amplifier when it is unclear.",
+   "sign": "A rest is really silent."
+  },
+  {
+   "id": "bass_walk",
+   "area": "bass",
+   "level": 2,
+   "title": "Beyond the root",
+   "gist": "Root, fifth and octave almost always fit.",
+   "text": "The fifth lies one string up and two frets on, the octave two strings up and two frets on. The pattern is the same everywhere. Before a chord change a neighbouring note leads there.",
+   "steps": [
+    "Play root, fifth, octave, fifth.",
+    "Move the pattern to the next chord.",
+    "On the last beat take the note right below the new root."
+   ],
+   "mistake": "Guessing the third. It decides between major and minor and clashes when wrong.",
+   "sign": "One hears the chord change coming.",
+   "sound": "C2 G2 C3 G2 C2 G2 C3 E2 F2 C3 F3 C3"
+  },
+  {
+   "id": "drums_grip",
+   "area": "drums",
+   "level": 1,
+   "title": "Holding sticks, letting them bounce",
+   "gist": "The stick bounces back by itself. Do not stop it.",
+   "text": "Hold the stick between thumb and index finger, a third from the end. The other fingers lie loosely around it. Throw it at the skin like a ball and let it come back.",
+   "steps": [
+    "Let a stick bounce freely until it lies still.",
+    "Right, left, right, left, equally high, equally loud.",
+    "Practise on a pillow, that wakes up the wrist."
+   ],
+   "mistake": "Hitting from the upper arm and clutching the sticks. That gives blisters and pain.",
+   "sign": "With closed eyes one cannot hear which hand strikes.",
+   "go": [
+    "metronome"
+   ]
+  },
+  {
+   "id": "drums_beat",
+   "area": "drums",
+   "level": 1,
+   "title": "The first groove",
+   "gist": "Eighths on the hi-hat, bass drum on 1 and 3, snare on 2 and 4.",
+   "text": "Almost every song in pop and rock is built on it. Put it together layer by layer and count aloud. A slow, even version is better than a fast one.",
+   "steps": [
+    "Only the hi-hat: 1 and 2 and 3 and 4 and.",
+    "Add the snare on 2 and 4.",
+    "At last the foot on 1 and 3."
+   ],
+   "mistake": "Playing the hi-hat as loud as the snare.",
+   "sign": "You can count aloud without getting lost.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "groove",
+   "pic": "beat:8:1,5|3,7",
+   "legend": [
+    "bass drum",
+    "snare"
+   ]
+  },
+  {
+   "id": "drums_soft",
+   "area": "drums",
+   "level": 1,
+   "title": "Soft and still good",
+   "gist": "Soft means small movement, not little energy.",
+   "text": "The height of the stick decides the volume. Lift it only a hand’s width and keep the tempo. Thin sticks, rods or a cloth on the snare help in a small room.",
+   "steps": [
+    "Play the same groove at three heights: high, half, flat.",
+    "The tempo stays the same.",
+    "Ask somebody to speak normally meanwhile. Do you understand everything?"
+   ],
+   "mistake": "Mistaking soft for slow.",
+   "sign": "The singing can be understood without a microphone."
+  },
+  {
+   "id": "drums_time",
+   "area": "drums",
+   "level": 2,
+   "title": "Keeping time",
+   "gist": "You are the clock of the band, above all in soft parts.",
+   "text": "Almost everybody speeds up in the chorus and slows down in soft verses. Always keep hearing the eighths inside. Practise with a metronome that clicks only on 2 and 4, then you have to lead.",
+   "steps": [
+    "Metronome at half the tempo, its clicks are now 2 and 4.",
+    "Play four bars loud, four bars softly.",
+    "Turn the sound off for four bars and check where you are afterwards."
+   ],
+   "mistake": "Speeding up in fills because there are many strokes.",
+   "sign": "The one after the fill falls exactly on the click.",
+   "go": [
+    "metronome",
+    "speed"
+   ]
+  },
+  {
+   "id": "drums_fill",
+   "area": "drums",
+   "level": 2,
+   "title": "Fills that arrive",
+   "gist": "The most important stroke is the one that follows.",
+   "text": "A fill announces a new part. Half a bar is often enough. Count it, the foot goes on. And leave it out while somebody is singing.",
+   "steps": [
+    "Three bars of groove, in the fourth four eighths on the snare on 3 and 4.",
+    "Then spread them over two drums.",
+    "Cymbal crash only on the one."
+   ],
+   "mistake": "Showing off in every gap.",
+   "sign": "The band comes in as one after the fill.",
+   "go": [
+    "metronome"
+   ]
+  },
+  {
+   "id": "uke_start",
+   "area": "ukulele",
+   "level": 1,
+   "title": "Ukulele: the first chord in five minutes",
+   "gist": "Four strings, one finger, one song.",
+   "text": "The tuning is {G}, {C}, {E}, {A}. The top string is a high one, that makes the typical sound. For {C} major only the ring finger presses the bottom string at the 3rd fret.",
+   "steps": [
+    "Tune. New strings keep giving in for the first days.",
+    "Play {C} and strum down four times.",
+    "Then {Am}: only the middle finger, top string, 2nd fret."
+   ],
+   "mistake": "Holding the ukulele with the left hand. Clamp it to your body with the right forearm.",
+   "sign": "{C} and {Am} sound without buzzing.",
+   "go": [
+    "tuner"
+   ],
+   "myth": {
+    "wrong": "“The ukulele is a small guitar.”",
+    "right": "The shapes are alike but sound higher, like the four thin strings of a guitar with a capo at the 5th fret."
+   },
+   "sound": "G4 C4 E4 A4 G4+C4+E4+C5:3"
+  },
+  {
+   "id": "uke_strum",
+   "area": "ukulele",
+   "level": 1,
+   "title": "Strumming with the index finger",
+   "gist": "Down with the nail, up with the fingertip.",
+   "text": "Strum where the neck meets the body, it sounds roundest there. The wrist turns as if shaking off water. The finger stays loose.",
+   "steps": [
+    "Only down, four strums, evenly.",
+    "Then down, down-up, up-down-up.",
+    "Say the rhythm along until it runs by itself."
+   ],
+   "mistake": "Strumming over the sound hole and rowing with the whole arm.",
+   "sign": "Up and down strums are almost equally loud.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "beat",
+   "pic": "beat:8:1,3,7|4,6,8",
+   "legend": [
+    "down",
+    "up"
+   ]
+  },
+  {
+   "id": "uke_chords",
+   "area": "ukulele",
+   "level": 1,
+   "title": "Four shapes for many songs",
+   "gist": "{C}, {Am}, {F} and {G}: they do for a whole evening.",
+   "text": "From {Am} to {F} only one finger is added, the other stays. {G} is a small triangle. Practise the changes in this order, each step is a little harder.",
+   "steps": [
+    "{C} and {Am} in turn, four strums each.",
+    "{Am} and {F}: the middle finger stays.",
+    "Then all four in a circle."
+   ],
+   "mistake": "Taking all fingers away at once when changing.",
+   "sign": "The circle runs for a minute without a pause.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "G4+C4+E4+C5:2 A4+C4+E4+A4:2 A4+C4+F4+A4:2 G4+D4+G4+B4:2"
+  }
+ ],
+ "problems": [
+  {
+   "id": "p_air",
+   "area": "voice",
+   "title": "I run out of air in the middle of a line",
+   "first": "Mostly too much air is lost at the beginning, not too little taken in.",
+   "cards": [
+    "voice_support",
+    "voice_phrase",
+    "voice_breath",
+    "voice_onset"
+   ]
+  },
+  {
+   "id": "p_high",
+   "area": "voice",
+   "title": "High notes get tight or break",
+   "first": "Sing softer and two notes lower. If it is easy there, it is pressure, not missing height.",
+   "cards": [
+    "voice_high",
+    "voice_registers",
+    "voice_range"
+   ]
+  },
+  {
+   "id": "p_hoarse",
+   "area": "voice",
+   "title": "I am hoarse after singing",
+   "first": "No more singing today, speak little, drink. Do not whisper.",
+   "cards": [
+    "voice_health",
+    "voice_support",
+    "voice_range",
+    "voice_mic"
+   ]
+  },
+  {
+   "id": "p_pitch",
+   "area": "voice",
+   "title": "I sing out of tune and do not notice",
+   "first": "Practise with feedback: one note, the display, hold it.",
+   "cards": [
+    "voice_pitch",
+    "theory_intervals",
+    "voice_choir"
+   ]
+  },
+  {
+   "id": "p_quiet",
+   "area": "voice",
+   "title": "Nobody hears me",
+   "first": "More sound instead of more force: hum, then open the vowel.",
+   "cards": [
+    "voice_resonance",
+    "voice_words",
+    "voice_mic"
+   ]
+  },
+  {
+   "id": "p_flip",
+   "area": "voice",
+   "title": "My voice flips",
+   "first": "The change is normal. Get lighter two notes before it.",
+   "cards": [
+    "voice_registers",
+    "voice_onset",
+    "voice_warmup"
+   ]
+  },
+  {
+   "id": "p_part",
+   "area": "voice",
+   "title": "I always slip into the melody",
+   "first": "Learn your part all alone first.",
+   "cards": [
+    "voice_choir",
+    "theory_intervals"
+   ]
+  },
+  {
+   "id": "p_time",
+   "area": "theory",
+   "title": "I get out of time",
+   "first": "Count aloud. What you cannot count is still too fast.",
+   "cards": [
+    "theory_beat",
+    "theory_values",
+    "practice_slow",
+    "practice_together"
+   ]
+  },
+  {
+   "id": "p_read",
+   "area": "theory",
+   "title": "Notes mean nothing to me",
+   "first": "First mind only up and down, not names.",
+   "cards": [
+    "theory_notes",
+    "theory_values",
+    "theory_scale"
+   ]
+  },
+  {
+   "id": "p_clash",
+   "area": "theory",
+   "title": "It clashes when we play together",
+   "first": "First everybody tunes, then check: same key, capo, an instrument in {Bb} or {Eb}?",
+   "cards": [
+    "theory_transpose",
+    "theory_winds",
+    "practice_together"
+   ]
+  },
+  {
+   "id": "p_stuck",
+   "area": "practice",
+   "title": "I practise a lot and do not improve",
+   "first": "Practise only the two bars that do not work, at half the speed.",
+   "cards": [
+    "practice_spots",
+    "practice_slow",
+    "practice_often",
+    "practice_record"
+   ]
+  },
+  {
+   "id": "p_nerves",
+   "area": "practice",
+   "title": "It works at home but not in front of people",
+   "first": "Practise performing itself: one run, no restart.",
+   "cards": [
+    "practice_nerves",
+    "practice_record",
+    "practice_spots"
+   ]
+  },
+  {
+   "id": "p_loud",
+   "area": "practice",
+   "title": "Everything is too loud in rehearsal",
+   "first": "Play everything once so softly that the voice is heard without a microphone.",
+   "cards": [
+    "practice_together",
+    "practice_ears",
+    "voice_mic"
+   ]
+  },
+  {
+   "id": "p_buzz",
+   "area": "guitar",
+   "title": "Chords buzz or sound dead",
+   "first": "Pluck each string on its own and move the finger closer to the fret.",
+   "cards": [
+    "guitar_buzz",
+    "guitar_hold",
+    "guitar_barre"
+   ]
+  },
+  {
+   "id": "p_change",
+   "area": "guitar",
+   "title": "I cannot keep up with chord changes",
+   "first": "Half the tempo, and find the finger that stays.",
+   "cards": [
+    "guitar_changes",
+    "guitar_strum",
+    "practice_slow"
+   ]
+  },
+  {
+   "id": "p_hands",
+   "area": "piano",
+   "title": "My hands do not do what they should",
+   "first": "Each hand on its own, then only the notes they share.",
+   "cards": [
+    "piano_both",
+    "piano_hands",
+    "practice_slow"
+   ]
+  },
+  {
+   "id": "p_flute",
+   "area": "flute",
+   "title": "The flute hisses or squeaks",
+   "first": "Do not add air, change its direction. Practise with the head joint only.",
+   "cards": [
+    "flute_tone",
+    "flute_octave"
+   ]
+  },
+  {
+   "id": "p_mud",
+   "area": "bass",
+   "title": "The bass sounds muddy",
+   "first": "End every note on purpose and mute the other strings.",
+   "cards": [
+    "bass_mute",
+    "bass_hands",
+    "bass_role"
+   ]
+  },
+  {
+   "id": "p_rush",
+   "area": "drums",
+   "title": "I keep getting faster",
+   "first": "Count the eighths aloud, in fills, too.",
+   "cards": [
+    "drums_time",
+    "drums_fill",
+    "theory_beat"
+   ]
+  },
+  {
+   "id": "p_uke",
+   "area": "ukulele",
+   "title": "The ukulele is always out of tune",
+   "first": "New strings stretch for days. Tune several times a day, then it settles.",
+   "cards": [
+    "uke_start"
+   ]
+  },
+  {
+   "id": "p_wrist",
+   "area": "practice",
+   "title": "Hand or arm hurt when I play",
+   "first": "Stop at once and shake out. Pain is no sign of training. If it stays for a few days, see a doctor.",
+   "cards": [
+    "guitar_buzz",
+    "piano_hands",
+    "drums_grip",
+    "practice_often"
+   ]
+  }
+ ]
+}

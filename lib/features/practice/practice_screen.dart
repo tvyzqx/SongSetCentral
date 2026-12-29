@@ -292,6 +292,13 @@ class _PracticeList extends ConsumerWidget {
         tool(LucideIcons.target, l10n.intonationTitle, '/practice/intonation'),
         tool(LucideIcons.moveVertical, l10n.rangeTitle, '/practice/range'),
         tool(LucideIcons.dumbbell, l10n.exercisesTitle, '/practice/vocal'),
+        StudioRow(
+          icon: LucideIcons.lightbulb,
+          title: l10n.learnTitle,
+          subtitle: l10n.learnHint,
+          chevron: true,
+          onTap: () => context.push('/practice/learn'),
+        ),
       ],
     );
   }

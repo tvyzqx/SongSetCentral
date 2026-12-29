@@ -6775,4 +6775,99 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tunerShowArc => 'Show as a pointer';
+
+  @override
+  String get learnTitle => 'Understanding';
+
+  @override
+  String get learnHint => 'Singing, instruments and theory in short';
+
+  @override
+  String get learnVoice => 'Singing';
+
+  @override
+  String get learnTheory => 'Theory';
+
+  @override
+  String get learnPractice => 'Practising well, playing together';
+
+  @override
+  String get learnDrums => 'Drums';
+
+  @override
+  String get learnSearch => 'Search, for example “breath”';
+
+  @override
+  String get learnSearchClear => 'Clear search';
+
+  @override
+  String get learnNothing =>
+      'There is no card about that yet. Try another word.';
+
+  @override
+  String get learnProblems => 'What does not work?';
+
+  @override
+  String learnMore(int count) {
+    return 'Show all $count';
+  }
+
+  @override
+  String get learnWays => 'From the beginning';
+
+  @override
+  String learnProgress(int done, int all) {
+    return '$done of $all tried';
+  }
+
+  @override
+  String get learnLevel1 => 'To begin with';
+
+  @override
+  String get learnLevel2 => 'Once that works';
+
+  @override
+  String get learnLevel3 => 'For those who know more';
+
+  @override
+  String get learnFirst => 'This helps at once';
+
+  @override
+  String get learnBehind => 'This is mostly behind it';
+
+  @override
+  String get learnGist => 'In short';
+
+  @override
+  String get learnTry => 'Try it now';
+
+  @override
+  String get learnMistake => 'Common mistake';
+
+  @override
+  String learnMyth(String what) {
+    return 'Myth: $what';
+  }
+
+  @override
+  String get learnSign => 'This is how you notice that it works';
+
+  @override
+  String get learnCare => 'When to see a doctor';
+
+  @override
+  String get learnTried => 'Tried';
+
+  @override
+  String learnNext(String title) {
+    return 'Next: $title';
+  }
+
+  @override
+  String learnGoExercise(String name) {
+    return 'Exercise: $name';
+  }
+
+  @override
+  String get learnExercises => 'How to do it right, common mistakes and myths';
 }

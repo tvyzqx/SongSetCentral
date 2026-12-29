@@ -18,6 +18,7 @@ import 'package:songsetcentral/features/home/home_screen.dart';
 import 'package:songsetcentral/features/home/home_shell.dart';
 import 'package:songsetcentral/features/metronome/metronome_screen.dart';
 import 'package:songsetcentral/features/tuner/tuner_screen.dart';
+import 'package:songsetcentral/features/learn/learn_screens.dart';
 import 'package:songsetcentral/features/practice/practice_screen.dart';
 import 'package:songsetcentral/features/practice/practice_session_screen.dart';
 import 'package:songsetcentral/features/polls/poll_create_screen.dart';
@@ -270,6 +271,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                       ),
                     ),
                 ]),
+            _page('learn', (_) => const LearnScreen(), routes: [
+              _page('area/:id', (s) => LearnAreaScreen(area: _id(s))),
+              _page('problem/:id', (s) => LearnProblemScreen(id: _id(s))),
+              _page('card/:id', (s) => LearnCardScreen(id: _id(s))),
+            ]),
             _page('range', (_) => const RangeScreen()),
             _page('progress', (_) => const ProgressScreen()),
             _page('achievements', (_) => const AchievementsScreen()),

@@ -11437,6 +11437,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show as a pointer'**
   String get tunerShowArc;
+
+  /// No description provided for @learnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Understanding'**
+  String get learnTitle;
+
+  /// No description provided for @learnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Singing, instruments and theory in short'**
+  String get learnHint;
+
+  /// No description provided for @learnVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Singing'**
+  String get learnVoice;
+
+  /// No description provided for @learnTheory.
+  ///
+  /// In en, this message translates to:
+  /// **'Theory'**
+  String get learnTheory;
+
+  /// No description provided for @learnPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'Practising well, playing together'**
+  String get learnPractice;
+
+  /// No description provided for @learnDrums.
+  ///
+  /// In en, this message translates to:
+  /// **'Drums'**
+  String get learnDrums;
+
+  /// No description provided for @learnSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search, for example “breath”'**
+  String get learnSearch;
+
+  /// No description provided for @learnSearchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get learnSearchClear;
+
+  /// No description provided for @learnNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no card about that yet. Try another word.'**
+  String get learnNothing;
+
+  /// No description provided for @learnProblems.
+  ///
+  /// In en, this message translates to:
+  /// **'What does not work?'**
+  String get learnProblems;
+
+  /// No description provided for @learnMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count}'**
+  String learnMore(int count);
+
+  /// No description provided for @learnWays.
+  ///
+  /// In en, this message translates to:
+  /// **'From the beginning'**
+  String get learnWays;
+
+  /// No description provided for @learnProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {all} tried'**
+  String learnProgress(int done, int all);
+
+  /// No description provided for @learnLevel1.
+  ///
+  /// In en, this message translates to:
+  /// **'To begin with'**
+  String get learnLevel1;
+
+  /// No description provided for @learnLevel2.
+  ///
+  /// In en, this message translates to:
+  /// **'Once that works'**
+  String get learnLevel2;
+
+  /// No description provided for @learnLevel3.
+  ///
+  /// In en, this message translates to:
+  /// **'For those who know more'**
+  String get learnLevel3;
+
+  /// No description provided for @learnFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'This helps at once'**
+  String get learnFirst;
+
+  /// No description provided for @learnBehind.
+  ///
+  /// In en, this message translates to:
+  /// **'This is mostly behind it'**
+  String get learnBehind;
+
+  /// No description provided for @learnGist.
+  ///
+  /// In en, this message translates to:
+  /// **'In short'**
+  String get learnGist;
+
+  /// No description provided for @learnTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it now'**
+  String get learnTry;
+
+  /// No description provided for @learnMistake.
+  ///
+  /// In en, this message translates to:
+  /// **'Common mistake'**
+  String get learnMistake;
+
+  /// No description provided for @learnMyth.
+  ///
+  /// In en, this message translates to:
+  /// **'Myth: {what}'**
+  String learnMyth(String what);
+
+  /// No description provided for @learnSign.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how you notice that it works'**
+  String get learnSign;
+
+  /// No description provided for @learnCare.
+  ///
+  /// In en, this message translates to:
+  /// **'When to see a doctor'**
+  String get learnCare;
+
+  /// No description provided for @learnTried.
+  ///
+  /// In en, this message translates to:
+  /// **'Tried'**
+  String get learnTried;
+
+  /// No description provided for @learnNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {title}'**
+  String learnNext(String title);
+
+  /// No description provided for @learnGoExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise: {name}'**
+  String learnGoExercise(String name);
+
+  /// No description provided for @learnExercises.
+  ///
+  /// In en, this message translates to:
+  /// **'How to do it right, common mistakes and myths'**
+  String get learnExercises;
 }
 
 class _AppLocalizationsDelegate

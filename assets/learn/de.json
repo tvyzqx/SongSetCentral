@@ -1,0 +1,1425 @@
+{
+ "cards": [
+  {
+   "id": "voice_breath",
+   "area": "voice",
+   "level": 1,
+   "title": "Atmen: tief statt viel",
+   "gist": "Gute Luft geht nach unten und zur Seite, nicht in die Schultern.",
+   "text": "Beim Einatmen senkt sich das Zwerchfell. Bauch, Flanken und unterer Rücken werden weiter, die Schultern bleiben ruhig. Du brauchst keine volle Lunge: Zu viel Luft macht den Hals fest.",
+   "steps": [
+    "Leg eine Hand auf den Bauch, eine an die Rippen. Atme ganz aus und warte kurz.",
+    "Lass die Luft von selbst einfallen, leise und durch den offenen Mund.",
+    "Fünf Mal wiederholen. Dann ein langes „sss“ auf einen Atem."
+   ],
+   "mistake": "Laut und hektisch nach Luft schnappen, die Schultern gehen hoch.",
+   "sign": "Die Rippen weiten sich, und man hört dich kaum einatmen.",
+   "go": [
+    "ex:voice/sustain"
+   ],
+   "myth": {
+    "wrong": "„Man atmet in den Bauch.“",
+    "right": "Die Luft bleibt in der Lunge. Der Bauch weicht nur aus, weil das Zwerchfell nach unten drückt."
+   }
+  },
+  {
+   "id": "voice_support",
+   "area": "voice",
+   "level": 1,
+   "title": "Stütze: die Luft bremsen",
+   "gist": "Stützen heißt, die Luft langsam und gleichmäßig abzugeben, nicht zu pressen.",
+   "text": "Nach dem Einatmen will die Luft von allein hinaus. Halte die Rippen noch eine Weile weit, wie beim Einatmen. So kommt immer genau so viel Luft, wie der Ton braucht.",
+   "steps": [
+    "Atme ein und lass ein leises „sss“ laufen, 15 Sekunden, ohne Wackeln.",
+    "Spüre: Die Rippen fallen erst am Schluss zusammen.",
+    "Dasselbe mit einem gesungenen Ton, mittlere Lage, nicht laut."
+   ],
+   "mistake": "Den Bauch hart einziehen oder herausdrücken. Dann steigt der Druck, und der Hals macht zu.",
+   "sign": "Der Ton bleibt gleich laut und sackt am Ende nicht ab.",
+   "go": [
+    "ex:voice/sustain"
+   ],
+   "myth": {
+    "wrong": "„Mehr Stütze heißt mehr Kraft.“",
+    "right": "Meist hilft weniger Druck. Leise und ruhig ist die beste Übung für Stütze."
+   }
+  },
+  {
+   "id": "voice_posture",
+   "area": "voice",
+   "level": 1,
+   "title": "Haltung: aufrecht und beweglich",
+   "gist": "Ein freier Hals braucht einen Körper, der trägt, ohne steif zu sein.",
+   "text": "Steh auf beiden Füßen, die Knie nicht durchgedrückt. Der Kopf sitzt über den Schultern, das Kinn ist waagrecht. Wer nach oben zum Mikrofon oder nach unten aufs Handy singt, zieht den Hals lang.",
+   "steps": [
+    "Schultern hochziehen, halten, fallen lassen. Drei Mal.",
+    "Stell das Gerät auf Augenhöhe.",
+    "Sing eine Zeile und bewege dabei locker den Kopf wie ein kleines Nein."
+   ],
+   "mistake": "Kinn vorstrecken, sobald es hoch wird.",
+   "sign": "Du kannst beim Singen jederzeit Kopf und Kiefer bewegen."
+  },
+  {
+   "id": "voice_warmup",
+   "area": "voice",
+   "level": 1,
+   "title": "Einsingen in fünf Minuten",
+   "gist": "Erst wecken, dann singen: vom Summen zum Lied.",
+   "text": "Lippenflattern, Summen und Singen durch einen Strohhalm sind sanft: Der halb geschlossene Mund entlastet die Stimmlippen. Viele Sängerinnen und Sänger empfinden die Stimme danach als leichter.",
+   "steps": [
+    "Eine Minute Lippenflattern, auf und ab wie eine kleine Sirene.",
+    "Eine Minute summen, bis es an Nase und Lippen kribbelt.",
+    "Drei Minuten Fünfton-Übung, in der Mitte beginnen."
+   ],
+   "mistake": "Gleich mit dem lautesten oder höchsten Lied anfangen.",
+   "sign": "Die Stimme springt morgens nicht mehr, und hohe Töne kommen ohne Anlauf.",
+   "go": [
+    "ex:voice/five_note"
+   ]
+  },
+  {
+   "id": "voice_onset",
+   "area": "voice",
+   "level": 1,
+   "title": "Weich anfangen",
+   "gist": "Ton und Luft beginnen im selben Moment.",
+   "text": "Presst du die Stimmlippen erst zusammen, knackt der Anfang. Kommt zuerst Luft, klingt er gehaucht. Dazwischen liegt der weiche Einsatz, er schont die Stimme am meisten.",
+   "steps": [
+    "Seufze ein „hm“ wie bei „ja, stimmt“.",
+    "Mach daraus „mjam“, dann „ja“ auf einem Ton.",
+    "Sing die erste Zeile deines Liedes und achte nur auf die Anfänge."
+   ],
+   "mistake": "Jedes Wort mit Vokal am Anfang anknacken, um es deutlicher zu machen.",
+   "sign": "Kein Klick und kein Rauschen vor dem Ton.",
+   "go": [
+    "ex:voice/octave_leap"
+   ]
+  },
+  {
+   "id": "voice_pitch",
+   "area": "voice",
+   "level": 1,
+   "title": "Töne treffen",
+   "gist": "Erst hören, dann denken, dann singen.",
+   "text": "Fast jeder kann lernen, Töne zu treffen. Oft fehlt nicht das Gehör, sondern der Moment, in dem man sich den Ton vorstellt. Auch zu wenig oder zu viel Luft macht Töne schief.",
+   "steps": [
+    "Spiel einen Ton an und hör ihn zwei Sekunden innerlich weiter.",
+    "Summ ihn. Der Trainer zeigt, ob du höher oder tiefer musst.",
+    "Halte ihn, bis die Anzeige ruhig steht."
+   ],
+   "mistake": "Von unten in jeden Ton hineinrutschen.",
+   "sign": "Du merkst selbst, dass es nicht stimmt, noch bevor es jemand sagt.",
+   "go": [
+    "intonation",
+    "range"
+   ],
+   "myth": {
+    "wrong": "„Ich bin unmusikalisch, ich treffe nichts.“",
+    "right": "Wirklich tontaub sind nur wenige Menschen. Meist fehlt Übung mit Rückmeldung."
+   }
+  },
+  {
+   "id": "voice_range",
+   "area": "voice",
+   "level": 1,
+   "title": "Welche Tonart passt zu mir?",
+   "gist": "Nicht du passt dich dem Lied an, sondern das Lied dir.",
+   "text": "Das Original ist für eine andere Stimme gemacht. Wähle die Tonart so, dass die höchste Stelle ein bis zwei Töne unter deiner Grenze liegt. Ein Lied um ein paar Halbtöne zu verschieben ist völlig normal.",
+   "steps": [
+    "Miss deinen Umfang, wenn du eingesungen bist.",
+    "Öffne ein Lied und ändere die Tonart, bis die höchste Stelle bequem ist.",
+    "Speichere das als Fassung."
+   ],
+   "mistake": "Im Original bleiben und den Refrain pressen.",
+   "sign": "Du kannst das Lied zweimal hintereinander singen und bist nicht heiser.",
+   "go": [
+    "range"
+   ],
+   "myth": {
+    "wrong": "„Transponieren ist Schummeln.“",
+    "right": "Profis singen dasselbe Lied je nach Abend in verschiedenen Tonarten."
+   }
+  },
+  {
+   "id": "voice_health",
+   "area": "voice",
+   "level": 1,
+   "title": "Die Stimme gesund halten",
+   "gist": "Singen darf anstrengen, aber nie wehtun.",
+   "text": "Trink über den Tag verteilt, mach Pausen und sprich nach lauten Proben wenig. Räuspern und Flüstern belasten: Besser schlucken, einen Schluck trinken oder leise sprechen. Bist du heiser oder erkältet, sing nicht dagegen an.",
+   "steps": [
+    "Heute mitzählen, wie oft du dich räusperst.",
+    "Jedes Mal stattdessen schlucken oder trinken.",
+    "Nach 40 Minuten Singen zehn Minuten still sein."
+   ],
+   "mistake": "Schmerzmittel oder Lutschtabletten nehmen, um weitersingen zu können. Sie nehmen nur die Warnung weg.",
+   "sign": "Die Stimme klingt nach dem Singen wie davor.",
+   "myth": {
+    "wrong": "„Heiser nach der Probe gehört dazu.“",
+    "right": "Heiserkeit heißt Überlastung. Beim nächsten Mal leiser, tiefer oder kürzer singen."
+   },
+   "care": "Zum Arzt, am besten HNO: wenn Heiserkeit länger als vier Wochen dauert. Sofort bei Schmerzen, Blut, Atemnot, Schluckbeschwerden oder wenn die Stimme beim Singen plötzlich wegbleibt."
+  },
+  {
+   "id": "voice_registers",
+   "area": "voice",
+   "level": 2,
+   "title": "Brust, Kopf und der Knick dazwischen",
+   "gist": "Die Stimme schaltet wie ein Fahrrad: Der Übergang ist normal, man kann ihn weich machen.",
+   "text": "Tief schwingen die Stimmlippen dick und kräftig (Bruststimme), hoch dünn und leicht (Kopfstimme). Dazwischen kippt es, bis du lernst, beides zu mischen. Das gelingt leiser leichter als lauter.",
+   "steps": [
+    "Gleite auf „wu“ von tief nach hoch und zurück, ganz leise.",
+    "Merke dir, bei welchem Ton es kippt.",
+    "Beginne dort früher leicht zu werden, zwei Töne vorher."
+   ],
+   "mistake": "Die Bruststimme mit Kraft nach oben schieben. Das klingt nach Rufen und ermüdet schnell.",
+   "sign": "Die Sirene läuft ohne Sprung durch, auch wenn sie leise ist.",
+   "go": [
+    "ex:voice/siren_octave",
+    "ex:voice/major_arpeggio"
+   ]
+  },
+  {
+   "id": "voice_high",
+   "area": "voice",
+   "level": 2,
+   "title": "Hohe Töne ohne Druck",
+   "gist": "Hoch heißt schneller schwingen, nicht stärker drücken.",
+   "text": "Für hohe Töne spannen sich die Stimmlippen. Dafür brauchen sie etwas mehr Luftdruck, aber viel weniger, als man denkt. Mehr Platz im Mund hilft mehr als mehr Kraft: Kiefer fallen lassen, Vokal etwas runder.",
+   "steps": [
+    "Sing die schwere Stelle eine Quarte tiefer, bis sie leicht ist.",
+    "Dann jeden Durchgang einen Halbton höher.",
+    "Beim ersten Druckgefühl zwei Halbtöne zurück."
+   ],
+   "mistake": "Vor dem hohen Ton besonders viel Luft holen und anhalten.",
+   "sign": "Der hohe Ton lässt sich auch leise singen.",
+   "go": [
+    "ex:voice/stretch_top"
+   ]
+  },
+  {
+   "id": "voice_low",
+   "area": "voice",
+   "level": 2,
+   "title": "Tiefe Töne, die tragen",
+   "gist": "Tief wird es durch Loslassen, nicht durch Drücken.",
+   "text": "Unten sind die Stimmlippen locker. Wer den Kehlkopf nach unten drückt, bekommt einen dumpfen, leisen Ton. Klar und nah gesprochen klingt die Tiefe kräftiger als gebrummt.",
+   "steps": [
+    "Sprich die Zeile in deiner normalen Stimme.",
+    "Sprich sie auf der tiefen Tonhöhe, wie eine Ansage.",
+    "Lass daraus Gesang werden, ohne den Mund zu verändern."
+   ],
+   "mistake": "Das Kinn auf die Brust ziehen.",
+   "sign": "Man versteht den Text auch in der tiefsten Zeile.",
+   "go": [
+    "ex:voice/stretch_bottom"
+   ]
+  },
+  {
+   "id": "voice_resonance",
+   "area": "voice",
+   "level": 2,
+   "title": "Klang: lauter ohne Kraft",
+   "gist": "Lautstärke entsteht im Raum über den Stimmlippen, nicht im Hals.",
+   "text": "Rachen und Mund verstärken bestimmte Klanganteile. Formst du den Vokal klar, trägt die Stimme weiter, obwohl du nicht mehr Luft gibst. Das Kribbeln um Nase und Wangen ist ein Zeichen dafür.",
+   "steps": [
+    "Summ „mmm“, bis es an den Lippen kribbelt.",
+    "Öffne zu „mmmi“ und behalte das Kribbeln.",
+    "Dann „mi, me, ma, mo, mu“ auf einem Ton, gleich hell."
+   ],
+   "mistake": "In die Nase singen. Halte sie zu: Ändert sich „a“ stark, geht zu viel Luft durch die Nase.",
+   "sign": "Eine Aufnahme klingt voller, obwohl es sich leichter anfühlt.",
+   "go": [
+    "ex:voice/major_arpeggio"
+   ]
+  },
+  {
+   "id": "voice_words",
+   "area": "voice",
+   "level": 2,
+   "title": "Verstanden werden",
+   "gist": "Auf Vokalen singen, mit Konsonanten sprechen.",
+   "text": "Der Ton lebt vom Vokal, also halte ihn lang. Konsonanten sind kurz und deutlich, am Wortende besonders. „Nacht“ singst du als „Naaaa-cht“, nicht als „Nachchch“.",
+   "steps": [
+    "Flüstere den Text einmal deutlich. Nur einmal, Flüstern strengt an.",
+    "Sing nur die Vokale der Zeile.",
+    "Setz die Konsonanten wieder ein, kurz vor dem Schlag."
+   ],
+   "mistake": "Lange auf „m“, „n“ oder „ng“ stehen bleiben.",
+   "sign": "Jemand, der das Lied nicht kennt, kann den Text mitschreiben."
+  },
+  {
+   "id": "voice_phrase",
+   "area": "voice",
+   "level": 2,
+   "title": "Wo atme ich im Lied?",
+   "gist": "Atme, wo der Sinn eine Pause macht, und plane es vorher.",
+   "text": "Wer erst atmet, wenn die Luft weg ist, atmet hektisch. Markiere Stellen, die beim Sprechen auch eine Pause hätten. Lieber einmal öfter und kurz als selten und viel.",
+   "steps": [
+    "Lies den Text laut vor und achte, wo du Luft holst.",
+    "Trag dort ein Komma in die Noten oder den Text ein.",
+    "Sing die Zeile und nimm die Zeit für den Atem vom letzten Ton weg."
+   ],
+   "mistake": "Mitten im Wort atmen oder den nächsten Einsatz verspäten.",
+   "sign": "Am Ende der Zeile ist noch etwas Luft übrig.",
+   "go": [
+    "ex:voice/octave_scale"
+   ]
+  },
+  {
+   "id": "voice_mic",
+   "area": "voice",
+   "level": 2,
+   "title": "Singen mit Mikrofon",
+   "gist": "Das Mikrofon macht laut, du machst den Klang.",
+   "text": "Halte es eine Handbreit bis zwei Finger vor den Mund und immer gleich weit. Je näher, desto voller der Bass. Bei lauten Tönen etwas weiter weg. Hältst du den Korb mit der Hand zu, pfeift es eher.",
+   "steps": [
+    "Sing eine Zeile sehr nah, dann mit einer Handbreit Abstand. Hör den Unterschied.",
+    "Ziele mit dem Mikrofon auf den Mund, nicht nach oben.",
+    "Stell den Monitor so, dass du dich hörst, ohne lauter zu werden."
+   ],
+   "mistake": "Gegen die Band anschreien, weil man sich nicht hört. Die Band muss leiser, nicht du lauter.",
+   "sign": "Leise Zeilen sind verständlich, laute tun niemandem weh."
+  },
+  {
+   "id": "voice_choir",
+   "area": "voice",
+   "level": 2,
+   "title": "Die eigene Stimme halten",
+   "gist": "Wer sicher ist, muss nicht lauter sein.",
+   "text": "Zweite Stimmen kippen, weil das Ohr der Melodie folgt. Lerne deine Zeile zuerst allein wie ein eigenes Lied. Hör dann auf die anderen, aber singe nur so laut, dass du sie noch hörst.",
+   "steps": [
+    "Übe mit „Meine Stimme“, nur deine Zeile.",
+    "Dann alle Stimmen, deine etwas lauter.",
+    "Zum Schluss deine Zeile unter „Ansicht“ ausblenden: Die App spielt die anderen, du singst."
+   ],
+   "mistake": "Sich ein Ohr zuhalten. Dann passt der eigene Ton, aber nicht mehr zu den anderen.",
+   "sign": "Du findest nach einer Pause sofort in deine Stimme zurück."
+  },
+  {
+   "id": "voice_vibrato",
+   "area": "voice",
+   "level": 3,
+   "title": "Vibrato kommt von selbst",
+   "gist": "Vibrato ist ein Zeichen von Gleichgewicht, kein Trick.",
+   "text": "Schwingt der Ton etwa fünf bis sieben Mal in der Sekunde leicht um die Tonhöhe, klingt er lebendig. Das entsteht, wenn Luft und Stimme ausgeglichen sind. Mit Bauch oder Kiefer gemacht klingt es gewollt.",
+   "steps": [
+    "Halte einen bequemen Ton acht Schläge, erst gerade.",
+    "Lass ihn in der zweiten Hälfte los, ohne leiser zu werden.",
+    "Nichts erzwingen. Schwingt nichts, übe weiter ruhige lange Töne."
+   ],
+   "mistake": "Den Kiefer zittern lassen.",
+   "sign": "Du kannst es an- und ausschalten.",
+   "go": [
+    "ex:voice/sustain"
+   ],
+   "myth": {
+    "wrong": "„Ohne Vibrato singt man falsch.“",
+    "right": "Gerade Töne sind ein Stilmittel. In Pop und Chor sind sie oft gewünscht."
+   }
+  },
+  {
+   "id": "voice_agility",
+   "area": "voice",
+   "level": 3,
+   "title": "Schnelle Läufe sauber singen",
+   "gist": "Schnell ist nur langsam mit weniger Weg.",
+   "text": "Läufe werden unsauber, wenn einzelne Töne nie klar waren. Zerlege sie in Gruppen von drei oder vier Tönen mit einem Zielton. Die Zunge bleibt dabei locker.",
+   "steps": [
+    "Tempo auf 50 %, jeder Ton gleich lang.",
+    "Betone jeden ersten Ton der Gruppe.",
+    "Erst schneller, wenn drei Durchgänge sauber waren."
+   ],
+   "mistake": "Jeden Ton mit einem „h“ anstoßen.",
+   "sign": "Langsam nachgesungen stimmt jeder Ton.",
+   "go": [
+    "ex:voice/agility_run"
+   ]
+  },
+  {
+   "id": "theory_beat",
+   "area": "theory",
+   "level": 1,
+   "title": "Puls, Takt und die Eins",
+   "gist": "Der Puls läuft wie Schritte, der Takt sagt, welcher Schritt schwer ist.",
+   "text": "Bei 4/4 zählst du bis vier, bei 3/4 bis drei. Die Eins ist der Boden, dort wechseln die meisten Akkorde. In Pop und Rock klatscht man auf 2 und 4, nicht auf 1 und 3.",
+   "steps": [
+    "Geh im Takt durchs Zimmer und zähl laut mit.",
+    "Klatsch nur auf 2 und 4, die Füße laufen weiter.",
+    "Hör ein Lied und finde die Eins, ohne auf Text zu achten."
+   ],
+   "mistake": "Schneller werden, sobald es laut oder schwierig wird.",
+   "sign": "Du kannst eine Strophe Pause machen und richtig wieder einsteigen.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "beat",
+   "pic": "beat:4:1,3|2,4",
+   "legend": [
+    "schwerer Schlag",
+    "klatschen"
+   ]
+  },
+  {
+   "id": "theory_values",
+   "area": "theory",
+   "level": 1,
+   "title": "Notenwerte: halbe, halbe, halbe",
+   "gist": "Jeder Notenwert ist halb so lang wie der vorige.",
+   "text": "Die Ganze dauert vier Schläge, die Halbe zwei, die Viertel einen, die Achtel einen halben. Ein Punkt dahinter macht jede Note um die Hälfte länger. Pausen haben dieselben Längen.",
+   "steps": [
+    "Sprich Viertel als „Tam“, Achtel als „Ta-te“.",
+    "Klatsch dazu „Tam Ta-te Tam Tam“.",
+    "Such das Muster in einem Lied mit Noten."
+   ],
+   "mistake": "Pausen überspringen. Eine Pause ist ein Ton, der still ist.",
+   "sign": "Du kannst einen Takt klatschen, ohne ihn vorher zu hören.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "C4:1 C4:.5 C4:.5 C4:1 C4:1",
+   "pic": "beat:8:1,3,4,5,7|",
+   "legend": [
+    "klatschen"
+   ]
+  },
+  {
+   "id": "theory_notes",
+   "area": "theory",
+   "level": 1,
+   "title": "Noten lesen: Bild statt Buchstaben",
+   "gist": "Höher auf dem Blatt heißt höher im Klang, eine Stufe ist ein Nachbarton.",
+   "text": "Du musst nicht jeden Namen kennen. Merke dir zwei Anker: Im Violinschlüssel liegt {G4} auf der zweiten Linie, im Bassschlüssel {F3} auf der vierten. Von dort zählst du Schritte.",
+   "steps": [
+    "Fahre mit dem Finger die Linie nach und summ hoch und runter.",
+    "Unterscheide: Nachbar, Sprung über eine Stufe, großer Sprung.",
+    "Lies jeden Tag eine Zeile, die du noch nicht kennst."
+   ],
+   "mistake": "Namen über alle Noten schreiben. Dann liest du nur die Buchstaben.",
+   "sign": "Du erkennst eine bekannte Melodie auf dem Papier.",
+   "go": [
+    "ex:voice/five_note"
+   ],
+   "sound": "C4 D4 E4 F4 G4:2",
+   "pic": "keys:C4 D4 E4 F4 G4"
+  },
+  {
+   "id": "theory_scale",
+   "area": "theory",
+   "level": 1,
+   "title": "Tonleiter: das Baumuster",
+   "gist": "Dur klingt nach Dur, weil die Schritte immer gleich verteilt sind.",
+   "text": "Vom Grundton aus: ganz, ganz, halb, ganz, ganz, ganz, halb. Ein Halbton ist der nächste Bund oder die nächste Taste, ein Ganzton zwei davon. Von {C} aus sind es genau die weißen Tasten.",
+   "steps": [
+    "Spiel oder sing die Tonleiter von {C} aus.",
+    "Fang bei {G} an. Damit es gleich klingt, brauchst du {F#}.",
+    "Sing beide auf „do re mi“."
+   ],
+   "mistake": "Tonleitern als Fingerübung sehen und nicht hinhören.",
+   "sign": "Du hörst, wenn ein Ton nicht in die Leiter gehört.",
+   "go": [
+    "ex:voice/octave_scale",
+    "ex:piano/scale_8"
+   ],
+   "sound": "C4 D4 E4 F4 G4 A4 B4 C5:2",
+   "pic": "keys:C4 D4 E4 F4 G4 A4 B4 C5"
+  },
+  {
+   "id": "theory_chords",
+   "area": "theory",
+   "level": 1,
+   "title": "Akkorde: drei Töne, ein Gefühl",
+   "gist": "Ein Akkord ist jeder zweite Ton der Tonleiter, zusammen gespielt.",
+   "text": "{C}, {E} und {G} ergeben {C}-Dur. Rutscht der mittlere Ton einen Halbton tiefer, wird es Moll und klingt dunkler. „{C}m“ heißt Moll, „{C}7“ hat einen vierten Ton dazu, der weiterdrängt.",
+   "steps": [
+    "Hör Dur, dann Moll, und achte nur auf den mittleren Ton.",
+    "Sing die drei Töne einzeln nach oben.",
+    "Finde in einem Lied alle Moll-Akkorde."
+   ],
+   "mistake": "Akkorde nur als Griffbild lernen, ohne zu wissen, was der Grundton ist.",
+   "sign": "Du hörst ohne Hinsehen, ob Dur oder Moll.",
+   "sound": "C4 E4 G4 C4+E4+G4:3 C4 Eb4 G4 C4+Eb4+G4:3",
+   "pic": "keys:C4 E4 G4"
+  },
+  {
+   "id": "theory_form",
+   "area": "theory",
+   "level": 1,
+   "title": "Aufbau eines Liedes",
+   "gist": "Wer die Teile kennt, verläuft sich nicht.",
+   "text": "Die Strophe erzählt, der Refrain ist der Kern, die Bridge bringt etwas Neues. Fast alles passiert in Gruppen von vier oder acht Takten. Zähl die Gruppen, dann weißt du, wann es weitergeht.",
+   "steps": [
+    "Hör ein Lied und heb bei jedem neuen Teil einen Finger.",
+    "Zähl die Takte der Strophe.",
+    "Vergleiche mit den Abschnitten in der App."
+   ],
+   "mistake": "Beim zweiten Refrain dasselbe machen wie beim ersten. Meist folgt danach etwas anderes.",
+   "sign": "Du kannst den Ablauf auf einen Zettel schreiben."
+  },
+  {
+   "id": "theory_key",
+   "area": "theory",
+   "level": 2,
+   "title": "Tonart: wo das Lied zu Hause ist",
+   "gist": "Die Tonart ist der Ton, auf dem das Lied enden will.",
+   "text": "Vorzeichen am Anfang der Zeile sparen Schreibarbeit: Ein # bedeutet {G}-Dur oder {E}-Moll, ein b bedeutet {F}-Dur oder {D}-Moll. Der letzte Akkord verrät meist, welche davon.",
+   "steps": [
+    "Hör ein Lied und summ am Ende den Ton, der Ruhe gibt.",
+    "Vergleiche ihn mit der Tonart in der App.",
+    "Ändere die Tonart und finde den Ton wieder."
+   ],
+   "mistake": "Den ersten Akkord für die Tonart halten. Oft stimmt es, aber nicht immer.",
+   "sign": "Du findest den Grundton, ohne nachzusehen.",
+   "sound": "G3+B3+D4:2 C4+E4+G4:2 D4+F#4+A4:2 G3+B3+D4:4"
+  },
+  {
+   "id": "theory_intervals",
+   "area": "theory",
+   "level": 2,
+   "title": "Abstände hören",
+   "gist": "Jeder Abstand hat ein Lied, das du schon kennst.",
+   "text": "Zwei Töne bilden ein Intervall. Mit bekannten Anfängen merkst du sie dir: Kuckuck ist eine kleine Terz abwärts, „Alle meine Entchen“ beginnt mit Schritten, das Martinshorn ist eine Quarte.",
+   "steps": [
+    "Hör das Beispiel: Quinte, Quarte, große Terz.",
+    "Sing jeweils den zweiten Ton, bevor er kommt.",
+    "Such dir zu jedem Abstand einen eigenen Liedanfang."
+   ],
+   "mistake": "Intervalle nur auszählen. Zählen hilft beim Lesen, nicht beim Singen.",
+   "sign": "Du triffst den ersten Sprung eines neuen Liedes.",
+   "go": [
+    "intonation"
+   ],
+   "sound": "C4 G4:2 C4 F4:2 C4 E4:2"
+  },
+  {
+   "id": "theory_progression",
+   "area": "theory",
+   "level": 2,
+   "title": "Warum vier Akkorde für tausend Lieder reichen",
+   "gist": "In jeder Tonart passen dieselben Stufen zusammen.",
+   "text": "Nummeriere die Tonleiter. Akkorde auf 1, 4 und 5 sind Dur, auf 6 Moll. In {C} also {C}, {F}, {G} und {Am}. Wer in Nummern denkt, spielt das Lied sofort in jeder Tonart.",
+   "steps": [
+    "Hör das Beispiel: 1, 5, 6, 4.",
+    "Schalte in einem Lied unter „Ansicht“ auf „Nashville“. Dort stehen die Nummern.",
+    "Spiel dieselben Nummern in {G}: {G}, {D}, {Em}, {C}."
+   ],
+   "mistake": "Jedes Lied als neue Liste von Akkorden auswendig lernen.",
+   "sign": "Du ahnst den nächsten Akkord, bevor er kommt.",
+   "sound": "C4+E4+G4:2 B3+D4+G4:2 C4+E4+A4:2 C4+F4+A4:2 C4+E4+G4:3"
+  },
+  {
+   "id": "theory_transpose",
+   "area": "theory",
+   "level": 2,
+   "title": "Transponieren und Kapo",
+   "gist": "Transponieren ändert den Klang, der Kapo nur die Griffe.",
+   "text": "Willst du höher singen, transponierst du: Alles klingt höher. Der Kapo sorgt dafür, dass die Gitarre trotzdem einfache Griffe hat. Kapo im 2. Bund und Griffe wie in {G} klingen wie {A}.",
+   "steps": [
+    "Öffne ein Lied und stell die Tonart zwei Halbtöne höher.",
+    "Wähl beim Kapo den Bund, bei dem die Griffe wieder einfach sind.",
+    "Sag der Band die klingende Tonart, nicht die Griffe."
+   ],
+   "mistake": "In der Band nur „ich spiele {G}“ sagen und den Kapo verschweigen.",
+   "sign": "Gitarre und Klavier spielen dasselbe Lied und es passt.",
+   "sound": "G3+B3+D4:2 A3+C#4+E4:2"
+  },
+  {
+   "id": "theory_winds",
+   "area": "theory",
+   "level": 3,
+   "title": "Warum Trompete und Klavier andere Noten haben",
+   "gist": "Manche Instrumente klingen anders, als ihre Noten heißen.",
+   "text": "Spielt eine {Bb}-Trompete ein geschriebenes {C}, klingt {Bb}. Ihre Noten müssen deshalb einen Ganzton höher stehen. Altsaxofon steht in {Eb}, Horn in {F}, Querflöte klingt wie geschrieben.",
+   "steps": [
+    "Stell unter „Ansicht“ ein, worin dein Instrument steht.",
+    "Vergleiche die Tonart mit der des Klaviers.",
+    "Sprich in der Probe immer von klingenden Tönen."
+   ],
+   "mistake": "Aus Klaviernoten spielen und sich wundern, dass es reibt.",
+   "sign": "Alle spielen auf Ansage denselben klingenden Ton.",
+   "go": [
+    "tuner"
+   ],
+   "sound": "C5:2 Bb4:2"
+  },
+  {
+   "id": "practice_slow",
+   "area": "practice",
+   "level": 1,
+   "title": "Langsam ist der schnelle Weg",
+   "gist": "Du übst immer das, was du tust, auch die Fehler.",
+   "text": "Spielst du eine Stelle zehn Mal falsch, kannst du sie falsch. Wähl ein Tempo, bei dem nichts schiefgeht. Von dort in kleinen Schritten nach oben.",
+   "steps": [
+    "Halbes Tempo, drei Mal fehlerfrei.",
+    "Fünf Schläge schneller, wieder drei Mal.",
+    "Beim ersten Fehler zehn Schläge zurück."
+   ],
+   "mistake": "Immer im Originaltempo üben und an derselben Stelle stolpern.",
+   "sign": "Im Zieltempo hast du Zeit übrig.",
+   "go": [
+    "speed",
+    "metronome"
+   ]
+  },
+  {
+   "id": "practice_spots",
+   "area": "practice",
+   "level": 1,
+   "title": "Die schwere Stelle zuerst",
+   "gist": "Zwei Takte zehn Mal bringen mehr als das ganze Lied zwei Mal.",
+   "text": "Meist hakt nur der Übergang. Nimm den Takt davor und danach dazu und übe nur diese Brücke. Danach die Stelle im Zusammenhang spielen.",
+   "steps": [
+    "Markiere die zwei Takte, an denen du hängst.",
+    "Stell sie in den Noten als Schleife ein, Tempo 60 %.",
+    "Beginne die nächste Übezeit mit genau dieser Stelle."
+   ],
+   "mistake": "Jedes Mal von vorn anfangen. Dann kannst du den Anfang perfekt und das Ende nie.",
+   "sign": "Du kannst mitten im Lied an der Stelle einsteigen."
+  },
+  {
+   "id": "practice_often",
+   "area": "practice",
+   "level": 1,
+   "title": "Kurz und oft schlägt lang und selten",
+   "gist": "Zehn Minuten am Tag bringen mehr als eine Stunde am Sonntag.",
+   "text": "Das Gedächtnis festigt sich in den Pausen. Verteile das Üben und wechsle zwischen zwei oder drei Aufgaben ab. Das fühlt sich mühsamer an, bleibt aber oft besser hängen.",
+   "steps": [
+    "Leg eine feste Zeit fest, zum Beispiel nach dem Frühstück.",
+    "Drei Minuten einspielen, fünf Minuten schwere Stelle, zwei Minuten Lieblingslied.",
+    "Lass das Instrument sichtbar stehen."
+   ],
+   "mistake": "Eine Woche nichts tun und es am Tag vor der Probe nachholen.",
+   "sign": "Nach zwei Wochen fällt dir auf, dass etwas leicht geworden ist.",
+   "go": [
+    "session"
+   ],
+   "myth": {
+    "wrong": "„Ohne Talent bringt Üben nichts.“",
+    "right": "Regelmäßiges Üben mit klarem Ziel macht bei Anfängern den größten Unterschied."
+   }
+  },
+  {
+   "id": "practice_ears",
+   "area": "practice",
+   "level": 1,
+   "title": "Das Gehör schützen",
+   "gist": "Ein Hörschaden heilt nicht, also vorher schützen.",
+   "text": "Als Richtwert gelten 85 Dezibel für acht Stunden am Tag. Je drei Dezibel mehr halbieren die Zeit: Bei 100 Dezibel ist es nur eine Viertelstunde. Proben mit Schlagzeug liegen oft darüber.",
+   "steps": [
+    "Nimm zur nächsten Probe Ohrstöpsel für Musik mit. Sie machen leiser, ohne dumpf zu klingen.",
+    "Stell dich nicht direkt neben Becken oder Verstärker.",
+    "Gönn den Ohren nach der Probe Ruhe."
+   ],
+   "mistake": "Den Verstärker auf Kniehöhe stellen und lauter drehen, weil man ihn schlecht hört. Richte ihn auf die Ohren.",
+   "sign": "Nach der Probe pfeift nichts.",
+   "care": "Pfeifen oder ein dumpfes Gefühl, das am nächsten Tag noch da ist, gehört zum HNO-Arzt."
+  },
+  {
+   "id": "practice_record",
+   "area": "practice",
+   "level": 2,
+   "title": "Sich selbst aufnehmen",
+   "gist": "Beim Spielen hörst du, was du meinst. Die Aufnahme sagt, was war.",
+   "text": "Die eigene Stimme klingt auf Aufnahmen fremd, weil der Schall durch die Knochen fehlt. Daran gewöhnt man sich. Achte jeweils nur auf eine Sache, etwa Tempo oder Einsätze.",
+   "steps": [
+    "Nimm eine Strophe mit dem Handy auf.",
+    "Hör zuerst: Was ist gelungen?",
+    "Dann eine einzige Sache wählen und neu aufnehmen."
+   ],
+   "mistake": "Alles auf einmal verbessern wollen.",
+   "sign": "Du hörst Unterschiede zwischen zwei Aufnahmen."
+  },
+  {
+   "id": "practice_together",
+   "area": "practice",
+   "level": 2,
+   "title": "Zusammen spielen: hören vor spielen",
+   "gist": "Eine Band klingt gut, wenn alle auf dasselbe hören.",
+   "text": "Tempo kommt von Schlagzeug und Bass, nicht vom Lautesten. Spiel weniger, wenn gesungen wird. Hörst du jemanden nicht, bist du zu laut.",
+   "steps": [
+    "Spielt ein Lied so leise, dass man die Stimme ohne Mikrofon hört.",
+    "Jeder sagt danach, wem er zugehört hat.",
+    "Dann in normaler Lautstärke dasselbe."
+   ],
+   "mistake": "Lauter werden, weil die anderen lauter werden.",
+   "sign": "Ihr könnt gemeinsam langsamer werden und wieder zusammen einsetzen."
+  },
+  {
+   "id": "practice_rehearse",
+   "area": "practice",
+   "level": 2,
+   "title": "Eine Probe vorbereiten",
+   "gist": "Zu Hause lernt man die eigene Stimme, in der Probe das Zusammenspiel.",
+   "text": "Drei klare Ziele reichen für einen Abend. Fangt mit etwas an, das klappt, dann das Schwere, zum Schluss einmal durchspielen. Schreibt auf, was offen bleibt.",
+   "steps": [
+    "Leg eine Setliste mit den Liedern der Probe an.",
+    "Schick sie mit Tonart und Fassung vorher herum.",
+    "Notiert am Ende: Was üben wir bis nächste Woche?"
+   ],
+   "mistake": "Alle Lieder einmal durchspielen und keines verbessern.",
+   "sign": "Alle wissen beim Gehen, was sie zu Hause tun."
+  },
+  {
+   "id": "practice_nerves",
+   "area": "practice",
+   "level": 2,
+   "title": "Lampenfieber",
+   "gist": "Aufregung ist Energie. Sie muss nicht weg, nur einen Platz bekommen.",
+   "text": "Herzklopfen und feuchte Hände sind normal, auch bei Profis. Langes Ausatmen beruhigt. Am meisten hilft, den Anfang im Schlaf zu können und den Auftritt vorher zu üben.",
+   "steps": [
+    "Vier Schläge einatmen, acht Schläge ausatmen, zehn Mal.",
+    "Spiel das Lied zwei Menschen vor, ohne neu anzufangen.",
+    "Üb die ersten vier Takte öfter als den Rest."
+   ],
+   "mistake": "Bei einem Fehler das Gesicht verziehen. Sonst hätte ihn kaum jemand bemerkt.",
+   "sign": "Du spielst nach einem Fehler weiter, als wäre nichts gewesen.",
+   "myth": {
+    "wrong": "„Alkohol macht locker.“",
+    "right": "Er macht vor allem ungenau, und die Stimme trocknet aus."
+   }
+  },
+  {
+   "id": "guitar_hold",
+   "area": "guitar",
+   "level": 1,
+   "title": "Gitarre halten und stimmen",
+   "gist": "Eine verstimmte Gitarre klingt falsch, auch wenn du alles richtig machst.",
+   "text": "Der Hals zeigt leicht nach oben, der rechte Unterarm hält den Körper. Die linke Hand trägt den Hals nicht, sie greift nur. Stimm vor jedem Üben, neue Saiten öfter.",
+   "steps": [
+    "Stimm von der dicken zur dünnen Saite: {E}, {A}, {D}, {G}, {B}, {E}.",
+    "Komm immer von unten an den Ton, dann hält die Saite besser.",
+    "Nimm die linke Hand weg: Bleibt die Gitarre liegen, sitzt du gut."
+   ],
+   "mistake": "Die Gitarre flach auf den Schoß kippen, um die Finger zu sehen.",
+   "sign": "Offene Saiten klingen gemeinsam ruhig, ohne zu eiern.",
+   "go": [
+    "tuner"
+   ],
+   "sound": "E2 A2 D3 G3 B3 E4:2"
+  },
+  {
+   "id": "guitar_buzz",
+   "area": "guitar",
+   "level": 1,
+   "title": "Warum es schnarrt",
+   "gist": "Nicht fester drücken, sondern näher an den Bund.",
+   "text": "Direkt hinter dem Bundstäbchen reicht wenig Kraft. Steht der Finger in der Mitte des Feldes, schnarrt es. Dumpfe Saiten berührt meist ein Nachbarfinger, der zu flach liegt.",
+   "steps": [
+    "Greif einen Akkord und zupf jede Saite einzeln.",
+    "Schnarrt eine, rück den Finger zum Bund.",
+    "Drück dann so wenig wie möglich, bis es gerade noch klingt."
+   ],
+   "mistake": "Mit dem Daumen von hinten Kraft aufbauen, bis die Hand schmerzt.",
+   "sign": "Alle Saiten klingen, und die Hand ist nach einer Minute nicht müde.",
+   "myth": {
+    "wrong": "„Schmerzende Finger gehören monatelang dazu.“",
+    "right": "Nach zwei bis vier Wochen werden die Kuppen fester. Schmerzen im Handgelenk sind ein Warnzeichen, dann Pause."
+   }
+  },
+  {
+   "id": "guitar_changes",
+   "area": "guitar",
+   "level": 1,
+   "title": "Akkorde schneller wechseln",
+   "gist": "Üb den Weg, nicht den Griff.",
+   "text": "Zwischen vielen Griffen bleibt ein Finger liegen oder rutscht nur. Such diesen Finger, er ist das Geländer. Bei {C} und {Am} bleiben sogar zwei Finger stehen.",
+   "steps": [
+    "Wechsle eine Minute zwischen zwei Akkorden und zähl die Wechsel.",
+    "Heb die Finger nur so weit, wie nötig.",
+    "Schlag auf jeden Fall auf der Eins, auch wenn der Griff noch nicht sitzt."
+   ],
+   "mistake": "Den Rhythmus anhalten, bis der Griff sitzt.",
+   "sign": "30 saubere Wechsel in der Minute.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "C3+E3+G3+C4+E4:2 A2+E3+A3+C4+E4:2 C3+E3+G3+C4+E4:2 A2+E3+A3+C4+E4:2"
+  },
+  {
+   "id": "guitar_strum",
+   "area": "guitar",
+   "level": 1,
+   "title": "Schlagen: die Hand hört nie auf",
+   "gist": "Runter auf die Zahl, hoch auf das „und“.",
+   "text": "Die Hand pendelt gleichmäßig wie ein Uhrpendel, auch wenn sie die Saiten nicht trifft. Das Muster entsteht durch Auslassen, nicht durch Anhalten. Bewegt wird das Handgelenk, nicht der ganze Arm.",
+   "steps": [
+    "Dämpf die Saiten und schlag acht Mal: runter, hoch, runter, hoch.",
+    "Lass das Hoch nach der Eins weg, die Hand pendelt trotzdem.",
+    "Jetzt mit einem Akkord, dann mit zwei."
+   ],
+   "mistake": "Das Plektrum festhalten wie einen Hammer. Locker klingt es weicher.",
+   "sign": "Du kannst beim Schlagen reden.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "beat",
+   "pic": "beat:8:1,3,5,7|4,6,8",
+   "legend": [
+    "runter",
+    "hoch"
+   ]
+  },
+  {
+   "id": "guitar_barre",
+   "area": "guitar",
+   "level": 2,
+   "title": "Barré ohne Krampf",
+   "gist": "Der Zeigefinger liegt auf der Kante, der Arm hilft mit.",
+   "text": "Dreh den Zeigefinger leicht zur Seite, dort ist er härter. Die Kraft kommt vom Zug des Arms nach hinten, nicht vom Daumen. Nur die Saiten, die kein anderer Finger greift, müssen klingen.",
+   "steps": [
+    "Übe im 5. Bund, dort ist es am leichtesten.",
+    "Leg erst den Barré, dann die anderen Finger. Danach umgekehrt.",
+    "Zwei Minuten, dann Hand ausschütteln."
+   ],
+   "mistake": "Gleich mit {F} im ersten Bund beginnen. Das ist die schwerste Stelle.",
+   "sign": "Der Akkord klingt auch, wenn der Daumen kurz loslässt."
+  },
+  {
+   "id": "guitar_picking",
+   "area": "guitar",
+   "level": 2,
+   "title": "Zupfen: feste Plätze",
+   "gist": "Jeder Finger hat seine Saite, der Daumen macht den Bass.",
+   "text": "Der Daumen spielt die drei tiefen Saiten, Zeige-, Mittel- und Ringfinger je eine der hohen. So musst du nicht nachdenken und kannst dich auf den Wechsel konzentrieren.",
+   "steps": [
+    "Halte {C} und zupf: Daumen, Zeige-, Mittel-, Ringfinger.",
+    "Zurück: Mittel-, Zeigefinger. Das ergibt sechs Töne.",
+    "Erst wenn es von allein läuft, den Akkord wechseln."
+   ],
+   "mistake": "Die Hand bei jedem Ton hochreißen.",
+   "sign": "Alle Töne sind gleich laut, der Bass etwas kräftiger.",
+   "go": [
+    "ex:guitar/arpeggio"
+   ],
+   "sound": "C3:.5 G3:.5 C4:.5 E4:.5 C4:.5 G3:.5 C3:.5 G3:.5 C4:.5 E4:.5 C4:.5 G3:.5"
+  },
+  {
+   "id": "piano_hands",
+   "area": "piano",
+   "level": 1,
+   "title": "Hände und Sitz am Klavier",
+   "gist": "Lockere Handgelenke, runde Finger, Ellbogen auf Tastenhöhe.",
+   "text": "Sitz so weit weg, dass die Arme sich vor dem Bauch bewegen können. Die Finger sind rund, als läge ein kleiner Ball in der Hand. Der Ton entsteht durch das Gewicht des Arms, nicht durch Schlagen.",
+   "steps": [
+    "Lass den Arm hängen, heb ihn an und leg die Hand ab, wie sie ist.",
+    "Spiel fünf Töne nebeneinander, jeder Finger einen.",
+    "Wipp dabei leicht mit dem Handgelenk."
+   ],
+   "mistake": "Mit flachen, gestreckten Fingern spielen und die Schultern hochziehen.",
+   "sign": "Alle fünf Töne sind gleich laut, auch vom kleinen Finger.",
+   "go": [
+    "ex:piano/scale_5"
+   ],
+   "sound": "C4 D4 E4 F4 G4:2",
+   "pic": "keys:C4 D4 E4 F4 G4"
+  },
+  {
+   "id": "piano_thumb",
+   "area": "piano",
+   "level": 1,
+   "title": "Der Daumen geht unten durch",
+   "gist": "Acht Töne mit fünf Fingern: Der Daumen macht Platz.",
+   "text": "In {C}-Dur spielt rechts 1-2-3, dann geht der Daumen unter der Hand durch und es folgt 1-2-3-4-5. Bereite ihn früh vor, damit kein Ruck entsteht.",
+   "steps": [
+    "Nur die drei Töne um den Übergang: {E}, {F}, {E}, {F}.",
+    "Der Daumen wandert schon, während der zweite Finger spielt.",
+    "Dann die ganze Tonleiter, langsam und ohne Lücke."
+   ],
+   "mistake": "Jedes Mal andere Finger nehmen. Ein fester Fingersatz spart Wochen.",
+   "sign": "Mit geschlossenen Augen hört man nicht, wo der Daumen untergeht.",
+   "go": [
+    "ex:piano/scale_8"
+   ],
+   "sound": "C4 D4 E4 F4 G4 A4 B4 C5:2",
+   "pic": "keys:C4 D4 E4 F4 G4 A4 B4 C5"
+  },
+  {
+   "id": "piano_both",
+   "area": "piano",
+   "level": 2,
+   "title": "Beide Hände zusammen",
+   "gist": "Erst einzeln sicher, dann zusammen halb so schnell.",
+   "text": "Das Gehirn lernt beide Hände als eine Bewegung. Such die Stellen, an denen beide gleichzeitig spielen, das sind die Pfeiler. Dazwischen füllt eine Hand auf.",
+   "steps": [
+    "Klopf beide Rhythmen auf die Knie, links und rechts.",
+    "Spiel nur die Pfeiler zusammen.",
+    "Füll dann eine Hand auf, danach die andere."
+   ],
+   "mistake": "Zu früh zusammensetzen und beide Hände gleichzeitig lernen.",
+   "sign": "Du kannst eine Hand laut und die andere leise spielen.",
+   "go": [
+    "ex:piano/scale_5"
+   ]
+  },
+  {
+   "id": "piano_inversion",
+   "area": "piano",
+   "level": 2,
+   "title": "Akkorde ohne Springen",
+   "gist": "Dieselben Töne, andere Reihenfolge: Die Hand bleibt, wo sie ist.",
+   "text": "{C}, {E}, {G} oder {E}, {G}, {C}: beides ist {C}-Dur. Solche Umkehrungen lassen dich mit kleinen Bewegungen begleiten. Links spielt den Grundton, rechts den nächstgelegenen Akkord.",
+   "steps": [
+    "Hör das Beispiel und achte, wie wenig sich bewegt.",
+    "Spiel {C}, dann {F} als {C}, {F}, {A}.",
+    "Such für {G} die Form, die am nächsten liegt."
+   ],
+   "mistake": "Jeden Akkord vom Grundton aus greifen und quer über die Tasten springen.",
+   "sign": "Du wechselst Akkorde, ohne auf die Tasten zu sehen.",
+   "sound": "C4+E4+G4:2 C4+F4+A4:2 B3+D4+G4:2 C4+E4+G4:3",
+   "pic": "keys:C4 F4 A4"
+  },
+  {
+   "id": "piano_pedal",
+   "area": "piano",
+   "level": 3,
+   "title": "Das Pedal wechselt nach dem Ton",
+   "gist": "Neuer Akkord, Fuß hoch, Fuß runter.",
+   "text": "Das rechte Pedal lässt alle Saiten klingen. Bleibt es liegen, verschwimmen Akkorde. Heb den Fuß genau mit dem neuen Akkord und tritt gleich danach wieder.",
+   "steps": [
+    "Spiel einen Akkord, tritt danach.",
+    "Nächster Akkord: Fuß hoch im selben Moment, dann wieder treten.",
+    "Sag dabei „spielen, treten“."
+   ],
+   "mistake": "Im Takt auf das Pedal klopfen, zusammen mit den Händen.",
+   "sign": "Die Akkorde gehen ohne Loch und ohne Matsch ineinander über."
+  },
+  {
+   "id": "flute_tone",
+   "area": "flute",
+   "level": 1,
+   "title": "Der erste Ton auf der Flöte",
+   "gist": "Die Luft trifft die Kante, sie füllt nicht die Flöte.",
+   "text": "Stell dir vor, du bläst über eine Flasche. Ein schmaler Luftstrahl teilt sich an der gegenüberliegenden Kante. Übe zuerst nur mit dem Kopfstück, bis der Ton sofort kommt.",
+   "steps": [
+    "Kopfstück an die Unterlippe, die Lippe deckt ein Viertel des Lochs.",
+    "Sag „pü“ und dreh langsam, bis es klingt.",
+    "Halte den Ton acht Schläge, ohne Wackeln."
+   ],
+   "mistake": "Mehr Luft geben, wenn nichts kommt. Meist stimmt die Richtung nicht.",
+   "sign": "Der Ton kommt ohne Vorrauschen.",
+   "go": [
+    "ex:flute/scale_5"
+   ]
+  },
+  {
+   "id": "flute_tongue",
+   "area": "flute",
+   "level": 1,
+   "title": "Zungenstoß: die Luft läuft weiter",
+   "gist": "Die Zunge teilt die Luft, sie macht sie nicht.",
+   "text": "Sag „dü-dü-dü“ auf einem langen Luftstrom. Die Zunge tippt nur kurz hinter die Zähne. Stoppt die Luft zwischen den Tönen, klingt es abgehackt.",
+   "steps": [
+    "Ein langer Ton, dann derselbe mit vier leichten Zungenstößen.",
+    "Halte eine Hand vor den Mund: Die Luft reißt nicht ab.",
+    "Dann eine Tonleiter mit zwei Stößen je Ton."
+   ],
+   "mistake": "„Tschü“ oder „hü“ statt „dü“ sagen.",
+   "sign": "Schnelle Töne sind klar getrennt und trotzdem verbunden.",
+   "go": [
+    "ex:flute/scale_8"
+   ]
+  },
+  {
+   "id": "flute_octave",
+   "area": "flute",
+   "level": 2,
+   "title": "Hoch und tief mit den Lippen",
+   "gist": "Für die Höhe wird der Luftstrahl schneller, nicht dicker.",
+   "text": "In den ersten beiden Oktaven sind viele Griffe gleich. Die Oktave machen die Lippen: kleinere Öffnung, Strahl etwas weiter nach vorn. Mehr Kraft macht den Ton nur schrill und zu hoch.",
+   "steps": [
+    "Spiel {G4} und wechsle ohne Zungenstoß zu {G5} und zurück.",
+    "Leise üben, das zeigt Fehler sofort.",
+    "Prüf beide Töne am Stimmgerät."
+   ],
+   "mistake": "Die Flöte beim Hochspielen an die Lippen pressen.",
+   "sign": "Die Oktave spricht auch leise an.",
+   "go": [
+    "ex:flute/octave",
+    "tuner"
+   ],
+   "sound": "G4:2 G5:2 G4:2"
+  },
+  {
+   "id": "flute_tuning",
+   "area": "flute",
+   "level": 2,
+   "title": "Flöte und Stimmung",
+   "gist": "Warme Flöten klingen höher, leise Töne sinken.",
+   "text": "Spiel dich fünf Minuten ein, bevor du stimmst. Bist du zu hoch, zieh das Kopfstück ein paar Millimeter heraus, zu tief: hinein. Beim Leisespielen hebst du den Luftstrahl leicht an.",
+   "steps": [
+    "Stimm {A4} mit dem Stimmgerät.",
+    "Spiel denselben Ton erst laut, dann leise, und beobachte den Zeiger.",
+    "Gleich mit den Lippen aus, nicht mit den Händen."
+   ],
+   "mistake": "Kalt stimmen und dann nie wieder prüfen.",
+   "sign": "Der Zeiger bleibt ruhig, auch wenn du leiser wirst.",
+   "go": [
+    "tuner"
+   ],
+   "sound": "A4:3"
+  },
+  {
+   "id": "bass_role",
+   "area": "bass",
+   "level": 1,
+   "title": "Was der Bass tut",
+   "gist": "Der Bass verbindet Schlagzeug und Akkorde.",
+   "text": "Auf der Eins spielst du fast immer den Grundton des Akkords. Zusammen mit der großen Trommel macht das den Boden. Weniger Töne, genau im Takt, klingen besser als viele.",
+   "steps": [
+    "Spiel zu einem Lied nur Grundtöne, einen je Takt.",
+    "Dann vier gleiche Viertel.",
+    "Hör auf die große Trommel und triff sie genau."
+   ],
+   "mistake": "Bei jedem Übergang eine Verzierung spielen.",
+   "sign": "Fehlt der Bass, merken es alle.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "C2 C2 C2 C2 G1 G1 G1 G1 A1 A1 A1 A1 F1 F1 F1 F1"
+  },
+  {
+   "id": "bass_hands",
+   "area": "bass",
+   "level": 1,
+   "title": "Wechselschlag und ruhige Hand",
+   "gist": "Zeige- und Mittelfinger wechseln sich immer ab.",
+   "text": "Der Daumen ruht auf dem Tonabnehmer oder der tiefsten Saite. Die Finger streichen durch und bleiben an der nächsten Saite liegen. Links greifst du kurz hinter dem Bund.",
+   "steps": [
+    "Leere Saite, zwei Minuten Achtel, streng abwechselnd.",
+    "Jeder Ton gleich laut. Nimm es auf und hör nach.",
+    "Dann Tonwechsel dazu, der Rhythmus bleibt."
+   ],
+   "mistake": "Alles mit einem Finger spielen und am Refrain ermüden.",
+   "sign": "Die Achtel laufen eine Strophe lang gleichmäßig.",
+   "go": [
+    "metronome",
+    "tuner"
+   ]
+  },
+  {
+   "id": "bass_mute",
+   "area": "bass",
+   "level": 2,
+   "title": "Stille gehört zum Bass",
+   "gist": "Wann ein Ton endet, ist so wichtig wie sein Anfang.",
+   "text": "Saiten, die nachklingen, machen den Klang matschig. Dämpf sie mit der Hand, die gerade nichts tut. Kurze Töne machen denselben Lauf tanzbar.",
+   "steps": [
+    "Spiel vier Viertel lang, dann vier kurz.",
+    "Lass den linken Finger locker, statt ihn wegzunehmen.",
+    "Achte, ob nach dem Stopp noch etwas brummt."
+   ],
+   "mistake": "Den Bass am Verstärker lauter drehen, wenn er undeutlich ist.",
+   "sign": "Eine Pause ist wirklich still."
+  },
+  {
+   "id": "bass_walk",
+   "area": "bass",
+   "level": 2,
+   "title": "Vom Grundton weiter",
+   "gist": "Grundton, Quinte, Oktave passen fast immer.",
+   "text": "Die Quinte liegt eine Saite höher und zwei Bünde weiter, die Oktave zwei Saiten höher und zwei Bünde weiter. Das Muster ist überall gleich. Vor dem Akkordwechsel führt ein Nachbarton hin.",
+   "steps": [
+    "Spiel Grundton, Quinte, Oktave, Quinte.",
+    "Verschieb das Muster auf den nächsten Akkord.",
+    "Nimm auf der letzten Zählzeit den Ton direkt unter dem neuen Grundton."
+   ],
+   "mistake": "Die Terz raten. Sie entscheidet über Dur und Moll und reibt, wenn sie falsch ist.",
+   "sign": "Man hört den Akkordwechsel kommen.",
+   "sound": "C2 G2 C3 G2 C2 G2 C3 E2 F2 C3 F3 C3"
+  },
+  {
+   "id": "drums_grip",
+   "area": "drums",
+   "level": 1,
+   "title": "Stöcke halten, Prellen lassen",
+   "gist": "Der Stock springt von selbst zurück. Halte ihn nicht auf.",
+   "text": "Halte den Stock zwischen Daumen und Zeigefinger, ein Drittel vom Ende. Die anderen Finger liegen locker an. Wirf ihn auf das Fell wie einen Ball und lass ihn zurückkommen.",
+   "steps": [
+    "Lass einen Stock frei prellen, bis er liegt.",
+    "Rechts, links, rechts, links, gleich hoch, gleich laut.",
+    "Auf einem Kissen üben, das macht das Handgelenk wach."
+   ],
+   "mistake": "Aus dem Oberarm schlagen und die Stöcke umklammern. Das gibt Blasen und Schmerzen.",
+   "sign": "Mit geschlossenen Augen hört man nicht, welche Hand schlägt.",
+   "go": [
+    "metronome"
+   ]
+  },
+  {
+   "id": "drums_beat",
+   "area": "drums",
+   "level": 1,
+   "title": "Der erste Groove",
+   "gist": "Achtel auf der Hi-Hat, Bass auf 1 und 3, Snare auf 2 und 4.",
+   "text": "Fast jedes Lied in Pop und Rock beruht darauf. Setz es Schicht für Schicht zusammen und zähl laut. Eine langsame, gleichmäßige Fassung ist besser als eine schnelle.",
+   "steps": [
+    "Nur Hi-Hat: 1 und 2 und 3 und 4 und.",
+    "Snare auf 2 und 4 dazu.",
+    "Zuletzt der Fuß auf 1 und 3."
+   ],
+   "mistake": "Die Hi-Hat so laut spielen wie die Snare.",
+   "sign": "Du kannst dabei laut zählen, ohne herauszukommen.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "groove",
+   "pic": "beat:8:1,5|3,7",
+   "legend": [
+    "große Trommel",
+    "Snare"
+   ]
+  },
+  {
+   "id": "drums_soft",
+   "area": "drums",
+   "level": 1,
+   "title": "Leise und trotzdem gut",
+   "gist": "Leise heißt kleine Bewegung, nicht wenig Energie.",
+   "text": "Die Höhe des Stocks bestimmt die Lautstärke. Heb ihn nur eine Handbreit und behalte das Tempo. Dünne Stöcke, Rods oder ein Tuch auf der Snare helfen im kleinen Raum.",
+   "steps": [
+    "Spiel denselben Groove in drei Höhen: hoch, halb, flach.",
+    "Das Tempo bleibt dabei gleich.",
+    "Bitte jemanden, dabei normal zu sprechen. Verstehst du alles?"
+   ],
+   "mistake": "Leise mit langsam verwechseln.",
+   "sign": "Man versteht den Gesang ohne Mikrofon."
+  },
+  {
+   "id": "drums_time",
+   "area": "drums",
+   "level": 2,
+   "title": "Tempo halten",
+   "gist": "Du bist die Uhr der Band, vor allem in leisen Teilen.",
+   "text": "Fast alle werden im Refrain schneller und in leisen Strophen langsamer. Hör innerlich immer die Achtel weiter. Üb mit einem Metronom, das nur auf 2 und 4 klickt, dann musst du selbst führen.",
+   "steps": [
+    "Metronom auf halbes Tempo, es sind jetzt die 2 und die 4.",
+    "Spiel vier Takte laut, vier Takte leise.",
+    "Schalte den Ton vier Takte aus und prüf, wo du danach bist."
+   ],
+   "mistake": "Bei Übergängen schneller werden, weil viele Schläge kommen.",
+   "sign": "Die Eins nach dem Übergang fällt genau auf den Klick.",
+   "go": [
+    "metronome",
+    "speed"
+   ]
+  },
+  {
+   "id": "drums_fill",
+   "area": "drums",
+   "level": 2,
+   "title": "Übergänge, die ankommen",
+   "gist": "Der wichtigste Schlag ist die Eins danach.",
+   "text": "Ein Übergang kündigt einen neuen Teil an. Ein halber Takt reicht oft. Zähl ihn mit, der Fuß läuft weiter. Und lass ihn weg, wenn gerade gesungen wird.",
+   "steps": [
+    "Drei Takte Groove, im vierten auf 3 und 4 vier Achtel auf der Snare.",
+    "Dann verteil sie auf zwei Trommeln.",
+    "Beckenschlag nur auf die Eins."
+   ],
+   "mistake": "In jeder Lücke zeigen, was man kann.",
+   "sign": "Die Band setzt nach dem Übergang geschlossen ein.",
+   "go": [
+    "metronome"
+   ]
+  },
+  {
+   "id": "uke_start",
+   "area": "ukulele",
+   "level": 1,
+   "title": "Ukulele: in fünf Minuten der erste Akkord",
+   "gist": "Vier Saiten, ein Finger, ein Lied.",
+   "text": "Gestimmt wird {G}, {C}, {E}, {A}. Die erste Saite oben ist hoch, das klingt so typisch. Für {C}-Dur drückt nur der Ringfinger die unterste Saite im 3. Bund.",
+   "steps": [
+    "Stimmen. Neue Saiten geben in den ersten Tagen ständig nach.",
+    "Greif {C} und schlag vier Mal nach unten.",
+    "Dann {Am}: nur der Mittelfinger, oberste Saite, 2. Bund."
+   ],
+   "mistake": "Die Ukulele mit der linken Hand festhalten. Klemm sie mit dem rechten Unterarm an den Körper.",
+   "sign": "{C} und {Am} klingen ohne Schnarren.",
+   "go": [
+    "tuner"
+   ],
+   "myth": {
+    "wrong": "„Die Ukulele ist eine kleine Gitarre.“",
+    "right": "Die Griffe sind ähnlich, klingen aber höher, wie die vier dünnen Gitarrensaiten mit Kapo im 5. Bund."
+   },
+   "sound": "G4 C4 E4 A4 G4+C4+E4+C5:3"
+  },
+  {
+   "id": "uke_strum",
+   "area": "ukulele",
+   "level": 1,
+   "title": "Der Schlag mit dem Zeigefinger",
+   "gist": "Runter mit dem Nagel, hoch mit der Kuppe.",
+   "text": "Schlag dort, wo der Hals in den Körper übergeht, da klingt es am rundesten. Das Handgelenk dreht sich wie beim Abschütteln von Wasser. Der Finger bleibt locker.",
+   "steps": [
+    "Nur runter, vier Schläge, gleichmäßig.",
+    "Dann runter, runter-hoch, hoch-runter-hoch.",
+    "Sprich den Rhythmus mit, bis er von allein läuft."
+   ],
+   "mistake": "Über dem Schallloch schlagen und mit dem ganzen Arm rudern.",
+   "sign": "Hoch- und Runterschlag sind fast gleich laut.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "beat",
+   "pic": "beat:8:1,3,7|4,6,8",
+   "legend": [
+    "runter",
+    "hoch"
+   ]
+  },
+  {
+   "id": "uke_chords",
+   "area": "ukulele",
+   "level": 1,
+   "title": "Vier Griffe für viele Lieder",
+   "gist": "{C}, {Am}, {F} und {G}: damit geht ein ganzer Abend.",
+   "text": "Von {Am} zu {F} kommt nur ein Finger dazu, der andere bleibt liegen. {G} ist ein kleines Dreieck. Üb die Wechsel in dieser Reihenfolge, sie wird mit jedem Schritt etwas schwerer.",
+   "steps": [
+    "{C} und {Am} im Wechsel, vier Schläge je Akkord.",
+    "{Am} und {F}: Der Mittelfinger bleibt.",
+    "Dann alle vier im Kreis."
+   ],
+   "mistake": "Beim Wechsel alle Finger gleichzeitig wegnehmen.",
+   "sign": "Der Kreis läuft eine Minute ohne Pause.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "G4+C4+E4+C5:2 A4+C4+E4+A4:2 A4+C4+F4+A4:2 G4+D4+G4+B4:2"
+  }
+ ],
+ "problems": [
+  {
+   "id": "p_air",
+   "area": "voice",
+   "title": "Mir geht mitten in der Zeile die Luft aus",
+   "first": "Meist geht am Anfang zu viel Luft verloren, nicht zu wenig hinein.",
+   "cards": [
+    "voice_support",
+    "voice_phrase",
+    "voice_breath",
+    "voice_onset"
+   ]
+  },
+  {
+   "id": "p_high",
+   "area": "voice",
+   "title": "Hohe Töne werden eng oder brechen weg",
+   "first": "Sing leiser und zwei Töne tiefer. Klappt es dort leicht, ist es Druck, nicht fehlende Höhe.",
+   "cards": [
+    "voice_high",
+    "voice_registers",
+    "voice_range"
+   ]
+  },
+  {
+   "id": "p_hoarse",
+   "area": "voice",
+   "title": "Nach dem Singen bin ich heiser",
+   "first": "Heute nicht mehr singen, wenig sprechen, trinken. Nicht flüstern.",
+   "cards": [
+    "voice_health",
+    "voice_support",
+    "voice_range",
+    "voice_mic"
+   ]
+  },
+  {
+   "id": "p_pitch",
+   "area": "voice",
+   "title": "Ich singe schief und merke es nicht",
+   "first": "Übe mit Rückmeldung: ein Ton, Anzeige, halten.",
+   "cards": [
+    "voice_pitch",
+    "theory_intervals",
+    "voice_choir"
+   ]
+  },
+  {
+   "id": "p_quiet",
+   "area": "voice",
+   "title": "Man hört mich nicht",
+   "first": "Mehr Klang statt mehr Kraft: Summen, dann den Vokal öffnen.",
+   "cards": [
+    "voice_resonance",
+    "voice_words",
+    "voice_mic"
+   ]
+  },
+  {
+   "id": "p_flip",
+   "area": "voice",
+   "title": "Meine Stimme kippt",
+   "first": "Der Übergang ist normal. Werde schon zwei Töne vorher leichter.",
+   "cards": [
+    "voice_registers",
+    "voice_onset",
+    "voice_warmup"
+   ]
+  },
+  {
+   "id": "p_part",
+   "area": "voice",
+   "title": "Ich rutsche immer in die Melodie",
+   "first": "Lerne deine Stimme zuerst ganz allein.",
+   "cards": [
+    "voice_choir",
+    "theory_intervals"
+   ]
+  },
+  {
+   "id": "p_time",
+   "area": "theory",
+   "title": "Ich komme aus dem Takt",
+   "first": "Zähl laut mit. Was du nicht zählen kannst, ist noch zu schnell.",
+   "cards": [
+    "theory_beat",
+    "theory_values",
+    "practice_slow",
+    "practice_together"
+   ]
+  },
+  {
+   "id": "p_read",
+   "area": "theory",
+   "title": "Noten sagen mir nichts",
+   "first": "Achte zuerst nur auf hoch und runter, nicht auf Namen.",
+   "cards": [
+    "theory_notes",
+    "theory_values",
+    "theory_scale"
+   ]
+  },
+  {
+   "id": "p_clash",
+   "area": "theory",
+   "title": "Zusammen klingt es schief",
+   "first": "Erst alle stimmen, dann prüfen: gleiche Tonart, Kapo, Instrument in {Bb} oder {Eb}?",
+   "cards": [
+    "theory_transpose",
+    "theory_winds",
+    "practice_together"
+   ]
+  },
+  {
+   "id": "p_stuck",
+   "area": "practice",
+   "title": "Ich übe viel und werde nicht besser",
+   "first": "Üb nur die zwei Takte, die nicht gehen, und halb so schnell.",
+   "cards": [
+    "practice_spots",
+    "practice_slow",
+    "practice_often",
+    "practice_record"
+   ]
+  },
+  {
+   "id": "p_nerves",
+   "area": "practice",
+   "title": "Zu Hause klappt es, vor Leuten nicht",
+   "first": "Üb das Vorspielen selbst: ein Durchgang, kein Neustart.",
+   "cards": [
+    "practice_nerves",
+    "practice_record",
+    "practice_spots"
+   ]
+  },
+  {
+   "id": "p_loud",
+   "area": "practice",
+   "title": "In der Probe ist alles zu laut",
+   "first": "Einmal alles so leise spielen, dass man die Stimme ohne Mikrofon hört.",
+   "cards": [
+    "practice_together",
+    "practice_ears",
+    "voice_mic"
+   ]
+  },
+  {
+   "id": "p_buzz",
+   "area": "guitar",
+   "title": "Akkorde schnarren oder klingen dumpf",
+   "first": "Zupf jede Saite einzeln und rück den Finger näher an den Bund.",
+   "cards": [
+    "guitar_buzz",
+    "guitar_hold",
+    "guitar_barre"
+   ]
+  },
+  {
+   "id": "p_change",
+   "area": "guitar",
+   "title": "Ich komme beim Akkordwechsel nicht mit",
+   "first": "Halbes Tempo, und such den Finger, der liegen bleibt.",
+   "cards": [
+    "guitar_changes",
+    "guitar_strum",
+    "practice_slow"
+   ]
+  },
+  {
+   "id": "p_hands",
+   "area": "piano",
+   "title": "Die Hände machen nicht, was sie sollen",
+   "first": "Jede Hand einzeln, dann nur die gemeinsamen Töne.",
+   "cards": [
+    "piano_both",
+    "piano_hands",
+    "practice_slow"
+   ]
+  },
+  {
+   "id": "p_flute",
+   "area": "flute",
+   "title": "Die Flöte rauscht oder quietscht",
+   "first": "Nicht mehr Luft, sondern die Richtung ändern. Nur mit dem Kopfstück üben.",
+   "cards": [
+    "flute_tone",
+    "flute_octave"
+   ]
+  },
+  {
+   "id": "p_mud",
+   "area": "bass",
+   "title": "Der Bass klingt matschig",
+   "first": "Beende jeden Ton bewusst und dämpf die anderen Saiten.",
+   "cards": [
+    "bass_mute",
+    "bass_hands",
+    "bass_role"
+   ]
+  },
+  {
+   "id": "p_rush",
+   "area": "drums",
+   "title": "Ich werde immer schneller",
+   "first": "Zähl die Achtel laut, auch in Übergängen.",
+   "cards": [
+    "drums_time",
+    "drums_fill",
+    "theory_beat"
+   ]
+  },
+  {
+   "id": "p_uke",
+   "area": "ukulele",
+   "title": "Die Ukulele ist ständig verstimmt",
+   "first": "Neue Saiten dehnen sich tagelang. Mehrmals am Tag nachstimmen, dann wird es ruhig.",
+   "cards": [
+    "uke_start"
+   ]
+  },
+  {
+   "id": "p_wrist",
+   "area": "practice",
+   "title": "Hand oder Arm tun beim Spielen weh",
+   "first": "Sofort aufhören und ausschütteln. Schmerz ist kein Trainingszeichen. Bleibt er ein paar Tage, geh zum Arzt.",
+   "cards": [
+    "guitar_buzz",
+    "piano_hands",
+    "drums_grip",
+    "practice_often"
+   ]
+  }
+ ]
+}

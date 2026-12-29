@@ -539,7 +539,9 @@ final mediaTargetsProvider =
   ];
 });
 
-String fileSize(int bytes) => bytes >= 1024 * 1024
+String fileSize(int bytes) => bytes >= 1024 * 1024 * 1024
+    ? '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)} GB'
+    : bytes >= 1024 * 1024
     ? '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB'
     : '${(bytes / 1024).ceil()} KB';
 

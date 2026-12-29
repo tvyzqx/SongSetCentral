@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/accessibility/semantic_labels.dart';
+import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
@@ -67,7 +68,7 @@ class SongGridCard extends StatelessWidget {
             label: joinSemantics([
               song.title,
               song.artist,
-              song.songKey,
+              spelled(song.songKey ?? ''),
               if (song.bpm != null) '${song.bpm} BPM',
               song.genre,
             ]),
@@ -107,8 +108,8 @@ class SongGridCard extends StatelessWidget {
                 if (song.songKey != null && song.songKey!.isNotEmpty)
                   InfoPill(
                       sign: MusicSign.key,
-                      label: song.songKey!,
-                      name: context.l10n.songKeyNow(song.songKey!)),
+                      label: spelled(song.songKey!),
+                      name: context.l10n.songKeyNow(spelled(song.songKey!))),
                 if (song.bpm != null)
                   InfoPill(
                     label: '${song.bpm}',

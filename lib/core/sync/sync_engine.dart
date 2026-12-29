@@ -1459,12 +1459,14 @@ class SyncEngine {
       }
       final fields = versionFieldsOf(row);
       try {
-        final r = await _create('song_versions', {
-          'id': id,
-          'band': group.remoteId,
-          'song': song.remoteId,
-          ..._versionBody(fields)..remove('score_file'),
-        });
+        final r = await _withinAnOctave(
+            {
+              'id': id,
+              'band': group.remoteId,
+              'song': song.remoteId,
+              ..._versionBody(fields)..remove('score_file'),
+            },
+            (body) => _create('song_versions', body));
         _report.sent++;
         await (_db.update(_db.songVersions)..where((t) => t.id.equals(v.id)))
             .write(SongVersionsCompanion(
@@ -1548,10 +1550,10 @@ class SyncEngine {
       final policy = changes.remove('edit_policy');
       Record? r;
       if (changes.isNotEmpty) {
-        r = await _write(() => _api.update('song_versions', row.remoteId!, {
-              ..._versionBody(changes),
-              'revision': row.revision,
-            }));
+        r = await _withinAnOctave(
+            {..._versionBody(changes), 'revision': row.revision},
+            (body) => _write(() =>
+                _api.update('song_versions', row.remoteId!, body)));
       }
       if (policy != null) {
         // Locking comes last, or the content would be refused.
@@ -1583,6 +1585,21 @@ class SyncEngine {
       }
       await (_db.update(_db.songVersions)..where((t) => t.id.equals(row.id)))
           .write(versionCompanion(base, now).copyWith(dirty: const Value(false)));
+    }
+  }
+
+  /// Servers before 0.1.15 only take versions moved by less than an octave:
+  /// there it is at least the right key.
+  Future<Record> _withinAnOctave(Map<String, Object?> body,
+      Future<Record> Function(Map<String, Object?> body) send) async {
+    try {
+      return await send(body);
+    } on ServerException catch (e) {
+      final steps = body['transpose'];
+      if (steps is! int || steps.abs() < 12 || !e.codes.containsKey('transpose')) {
+        rethrow;
+      }
+      return send({...body, 'transpose': steps.remainder(12)});
     }
   }
 

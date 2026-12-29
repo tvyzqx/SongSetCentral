@@ -26,6 +26,26 @@
     return false;
   }
 
+  // Chord names the German way: B is H, B flat is B. Only what is drawn; the
+  // notes themselves stay as they are.
+  function german(root) {
+    all(root, '.harm').forEach(function (h) {
+      var bits = all(h, 'tspan').filter(function (t) { return !t.querySelector('tspan'); });
+      bits.forEach(function (t, i) {
+        var next = bits[i + 1];
+        // The flat is a sign of the music font of its own.
+        var flat = !!next && /^\s*[\uEA64\uE260\u266D]\s*$/.test(next.textContent);
+        var name = i === 0 ? /(^\s*|\/)B/g : /(\/)B/g;
+        t.textContent = t.textContent.replace(name, function (hit, before, at, whole) {
+          var after = whole.slice(at + hit.length);
+          if (/^[b\u266D]/.test(after)) return before + 'B\u0000';
+          if (flat && !after.trim()) { next.textContent = ''; return before + 'B'; }
+          return before + 'H';
+        }).replace(/\u0000[b\u266D]/g, '');
+      });
+    });
+  }
+
   window.sccNotes = {
     // tk: the toolkit; el: gets the drawing; opt: {zoom, dark, width, step}.
     // opt.step: where to begin with the room for syllables; then what was needed.
@@ -54,6 +74,7 @@
           s.style.display = 'block';
           s.style.filter = opt.dark ? 'invert(1)' : '';
         });
+        if (opt.german) german(el);
         if (!crowded(el)) break;
       }
       all(el, '.measure').forEach(function (m, n) {
@@ -69,13 +90,18 @@
 
     // Pages for printing as PNG (base64). done gets the list; the drawing on the
     // screen stays as it is.
-    print: function (tk, xml, ratio, done) {
+    print: function (tk, xml, ratio, done, names) {
       tk.setOptions({ scale: 100, pageWidth: 1900, pageHeight: Math.round(1900 * ratio),
         adjustPageHeight: false, spacingLinear: 0.3, spacingNonLinear: 0.6, lyricWordSpace: 1.8,
         pageMarginLeft: 20, pageMarginRight: 20, pageMarginTop: 10, pageMarginBottom: 10, unit: 8.5 });
       tk.loadData(xml);
       var svgs = [];
       for (var p = 1; p <= tk.getPageCount(); p++) svgs.push(tk.renderToSVG(p));
+      if (names) svgs = svgs.map(function (svg) {
+        var doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+        german(doc.documentElement);
+        return new XMLSerializer().serializeToString(doc.documentElement);
+      });
       tk.setOptions({ adjustPageHeight: true, pageHeight: 2970, unit: 9,
         pageMarginLeft: 50, pageMarginRight: 50, pageMarginTop: 50, pageMarginBottom: 50 });
       var out = [];

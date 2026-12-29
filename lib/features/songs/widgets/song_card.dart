@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/accessibility/semantic_labels.dart';
+import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/info_pill.dart';
@@ -46,7 +47,7 @@ class SongCard extends ConsumerWidget {
       final facts = [
         SizedBox(
           width: below ? null : 40,
-          child: Text(songKey,
+          child: Text(spelled(songKey),
               textAlign: TextAlign.center, style: theme.textTheme.bodyMedium),
         ),
         for (final f in formats)
@@ -81,7 +82,7 @@ class SongCard extends ConsumerWidget {
                             label: joinSemantics([
                               song.title,
                               song.artist,
-                              song.songKey,
+                              spelled(songKey),
                               if (song.bpm != null) '${song.bpm} BPM',
                               for (final f in formats) f.label,
                               ...whose,

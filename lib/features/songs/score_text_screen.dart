@@ -14,6 +14,7 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/unsaved_guard.dart';
+import 'package:songsetcentral/features/settings/music_card.dart';
 import 'package:songsetcentral/features/songs/data/score_save.dart';
 import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/song_version_view.dart';
@@ -555,6 +556,7 @@ class _ScoreTextScreenState extends ConsumerState<ScoreTextScreen> {
       return Center(child: Text(context.l10n.notationUnsupported));
     }
     return VerovioView(
+      international: true,
       musicXml: songScoreToMusicXml(
         _score,
         visibleParts: {_score.parts[_part].id},
@@ -682,6 +684,7 @@ class _ScoreTextScreenState extends ConsumerState<ScoreTextScreen> {
                   ),
                 ],
               ),
+              const EditingNames(),
               const SizedBox(height: AppTokens.space8),
               Wrap(
                 spacing: AppTokens.space8,

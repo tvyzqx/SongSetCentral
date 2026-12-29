@@ -14,9 +14,12 @@ import 'package:songsetcentral/core/music/part_edit.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/music/song_score_edit.dart';
 import 'package:songsetcentral/core/music/song_score_musicxml.dart';
+import 'package:songsetcentral/core/music/voice_match.dart';
+import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/songs/data/my_voice.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
-import 'package:songsetcentral/features/songs/parts_screen.dart';
+import 'package:songsetcentral/features/songs/widgets/song_voices_tab.dart';
 
 import 'setlists_screen_test.dart' show harness;
 
@@ -149,7 +152,7 @@ void main() {
           // The size matters for the sheet.
           MediaQuery(
             data: const MediaQueryData(size: Size(390, 900)),
-            child: PartsScreen(songId: id),
+            child: SongVoicesTab(songId: id),
           )));
       await settle();
       expect(find.text('Sopran'), findsOneWidget);
@@ -195,7 +198,7 @@ void main() {
           prefs,
           MediaQuery(
             data: const MediaQueryData(size: Size(800, 600)),
-            child: PartsScreen(songId: own),
+            child: SongVoicesTab(songId: own),
           ),
           files: files));
       await settle();
@@ -231,7 +234,7 @@ void main() {
                 bytes: Uint8List.fromList(
                     utf8.encode(_xml('Alt', ['D', 'F#'], fifths: 2))))),
           ],
-          child: PartsScreen(songId: id),
+          child: SongVoicesTab(songId: id),
         ),
       ));
       await settle();
@@ -247,6 +250,117 @@ void main() {
       expect(_sound(saved.parts[1]), [60, 64]);
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(seconds: 3));
+    });
+
+    group('one list of voices', () {
+      Future<void> settle(WidgetTester t) async {
+        for (var i = 0; i < 14; i++) {
+          await t.pump(const Duration(milliseconds: 60));
+        }
+      }
+
+      Future<void> show(WidgetTester t, String song) async {
+        await t.pumpWidget(harness(
+            db,
+            prefs,
+            MediaQuery(
+              data: const MediaQueryData(size: Size(800, 600)),
+              child: SongVoicesTab(songId: song),
+            )));
+        await settle(t);
+      }
+
+      Future<void> end(WidgetTester t) async {
+        await t.pumpWidget(const SizedBox());
+        await t.pump(const Duration(seconds: 3));
+      }
+
+      Future<String> file(String song, String voice, String title) async {
+        final v = await repo.addVoice(songId: song, name: voice, position: 0);
+        await repo.addAttachment(
+            songId: song, kind: 'link', title: title,
+            remoteUrl: 'https://example.org', voiceId: v);
+        return v;
+      }
+
+      testWidgets('files are with the part of the same name; the rest is '
+          'assigned, and nothing is lost', (t) async {
+        await t.runAsync(() async {
+          await file(id, 'soprano', 'Sopran langsam');
+          await file(id, 'Männer', 'Männerprobe');
+        });
+        await show(t, id);
+        expect(find.text('Sopran'), findsOneWidget);
+        expect(find.text('soprano'), findsNothing);
+        expect(find.text('Sopran langsam'), findsOneWidget);
+        expect(find.text('Without notes'), findsOneWidget);
+        expect(find.text('Männer'), findsOneWidget);
+
+        await t.ensureVisible(find.text('Assign'));
+        await t.tap(find.text('Assign'));
+        await settle(t);
+        await t.tap(find.descendant(
+            of: find.byType(SimpleDialog), matching: find.text('Sopran')));
+        await settle(t);
+        expect(find.text('Männer'), findsNothing);
+        expect(find.text('Without notes'), findsNothing);
+        expect(find.text('Männerprobe'), findsOneWidget);
+        expect(find.text('Sopran langsam'), findsOneWidget);
+        await end(t);
+      });
+
+      testWidgets('a part takes its files along when it is renamed',
+          (t) async {
+        await t.runAsync(() => file(id, 'Sopran', 'Sopran langsam'));
+        await show(t, id);
+        await t.tap(find.text('Sopran'));
+        await settle(t);
+        await t.ensureVisible(find.text('Cello'));
+        await settle(t);
+        await t.tap(find.text('Cello'));
+        await settle(t);
+        await t.pump(const Duration(seconds: 5));
+        expect(find.text('Cello'), findsOneWidget);
+        expect(find.text('Without notes'), findsNothing);
+        expect(find.text('Sopran langsam'), findsOneWidget);
+        await end(t);
+      });
+
+      testWidgets('without notes the voices stay, but none are made',
+          (t) async {
+        final (plain, empty) = (await t.runAsync(() async => (
+              await repo.createSong(title: 'Text', bodyChordPro: '[G]la'),
+              await repo.createSong(title: 'Leer', bodyChordPro: '[G]la'),
+            )))!;
+        await t.runAsync(() => file(plain, 'Bass', 'Bass langsam'));
+        await show(t, plain);
+        expect(find.text('Bass'), findsOneWidget);
+        expect(find.text('Bass langsam'), findsOneWidget);
+        expect(find.byType(FloatingActionButton), findsNothing);
+        await show(t, empty);
+        await end(t);
+      });
+
+      testWidgets('the voice of the settings also counts in groups',
+          (t) async {
+        final c = ProviderContainer(
+            overrides: [appDatabaseProvider.overrideWithValue(db)]);
+        final mine = MyVoiceRepository(db);
+        await t.runAsync(() async {
+          await mine.save('local', VoiceKind.vocal, 'Bass', preferred: true);
+          c.listen(voicesInUseProvider('g'), (_, _) {});
+          Future<List<String>> wishes() async {
+            await Future<void>.delayed(const Duration(milliseconds: 80));
+            return [for (final v in c.read(voicesInUseProvider('g'))) v.wish];
+          }
+
+          expect(await wishes(), ['Bass']);
+          await mine.save('g', VoiceKind.vocal, 'Tenor', preferred: true);
+          expect(await wishes(), ['Tenor']);
+        });
+        c.dispose();
+        await end(t);
+      });
     });
   });
 }

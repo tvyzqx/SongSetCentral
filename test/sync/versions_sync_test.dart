@@ -71,6 +71,25 @@ void main() {
       }
     });
 
+    test('moved by octaves; a server before 0.1.15 keeps the key', () async {
+      final now = File(
+              '${Platform.environment['SSC_SERVER_DIR'] ?? '/opt/songsetcentral-server'}'
+              '/server/pb_migrations/1801300000_octaves.js')
+          .existsSync();
+      final s = await setup(
+          patch: const SongVersionsCompanion(transpose: Value(26)));
+      expect((await only(s.bert)).transpose, now ? 26 : 2);
+      await s.v.anna.songs.updateVersion(
+          s.version, const SongVersionsCompanion(transpose: Value(-36)));
+      expect((await s.v.anna.sync(s.v.annaId)).ok, isTrue);
+      await s.bert.sync(s.bertId);
+      for (final d in [s.v.anna, s.bert]) {
+        final x = await only(d);
+        expect((x.transpose, x.dirty, x.conflictJson),
+            (now ? -36 : 0, false, null));
+      }
+    });
+
     test('the same field changed by both: both states, then a choice',
         () async {
       final s = await setup();

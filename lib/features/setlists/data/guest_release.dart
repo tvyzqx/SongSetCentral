@@ -9,6 +9,7 @@ import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/music/song_score_projection.dart';
+import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/sync/server_api.dart';
 import 'package:songsetcentral/core/sync/stage_session.dart';
@@ -78,7 +79,7 @@ List<Map<String, Object?>> guestSections(ChordProDocument doc) => [
             for (final l in s.lines)
               if (!l.isComment && !l.isMarker)
                 [
-                  for (final p in l.segments) [p.chord ?? '', p.text],
+                  for (final p in l.segments) [spelled(p.chord ?? ''), p.text],
                 ],
           ]
               case final lines when lines.isNotEmpty || s.label != null)

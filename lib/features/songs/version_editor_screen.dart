@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
@@ -107,7 +108,7 @@ class _VersionEditorScreenState extends ConsumerState<VersionEditorScreen> {
     final old = _loaded!;
     Value<T> changed<T>(T now, T before) =>
         now == before ? const Value.absent() : Value(now);
-    final body = _ownText ? _text.text : '';
+    final body = _ownText ? chordProWithoutGermanH(_text.text) : '';
     final sequence = encodeSequence(_steps);
     final name = _name.text.trim().isEmpty ? old.name : _name.text.trim();
     await ref.read(songRepositoryProvider).updateVersion(
@@ -134,7 +135,10 @@ class _VersionEditorScreenState extends ConsumerState<VersionEditorScreen> {
   /// otherwise the person writes it down.
   String? _versionKey(Song song) {
     final songKey = song.songKey?.trim() ?? '';
-    if (_ownText) return _orNull(_key);
+    if (_ownText) {
+      final key = _orNull(_key);
+      return key == null ? null : withoutGermanH(key);
+    }
     // A version from before schema 4 may name a key without a transposition.
     return songKey.isEmpty || _transpose == 0 ? _loaded!.songKey : null;
   }
@@ -462,7 +466,7 @@ class _KeyRow extends StatelessWidget {
       children: [
         IconButton.filledTonal(
           tooltip: l10n.a11yTransposeDown,
-          onPressed: onChanged == null || transpose <= -11
+          onPressed: onChanged == null || transpose <= -maxVersionSteps
               ? null
               : () => onChanged!(transpose - 1),
           icon: const Icon(LucideIcons.minus, size: 16),
@@ -475,8 +479,8 @@ class _KeyRow extends StatelessWidget {
               songKey.isEmpty
                   ? (transpose == 0 ? l10n.versionKeyFromSong : sign)
                   : transpose == 0
-                  ? '$songKey (${l10n.versionKeyFromSong})'
-                  : '${transposeKey(songKey, transpose)} ($sign)',
+                  ? '${spelled(songKey)} (${l10n.versionKeyFromSong})'
+                  : '${spelled(transposeKey(songKey, transpose))} ($sign)',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
@@ -484,7 +488,7 @@ class _KeyRow extends StatelessWidget {
         const SizedBox(width: AppTokens.space12),
         IconButton.filledTonal(
           tooltip: l10n.a11yTransposeUp,
-          onPressed: onChanged == null || transpose >= 11
+          onPressed: onChanged == null || transpose >= maxVersionSteps
               ? null
               : () => onChanged!(transpose + 1),
           icon: const Icon(LucideIcons.plus, size: 16),

@@ -1127,13 +1127,13 @@ abstract class AppLocalizations {
   /// No description provided for @voicesEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No voices yet.'**
+  /// **'The parts in the notes are listed here.'**
   String get voicesEmpty;
 
   /// No description provided for @voicesEmptyHint.
   ///
   /// In en, this message translates to:
-  /// **'Add choir voices (SATB and beyond) to organise files per voice.'**
+  /// **'Add notes, for example a MusicXML file. Then you can give recordings and PDFs to a part, and practising opens your own.'**
   String get voicesEmptyHint;
 
   /// No description provided for @voiceAdd.
@@ -5333,7 +5333,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMusicHint.
   ///
   /// In en, this message translates to:
-  /// **'My part'**
+  /// **'My part, note names, sound of voices'**
   String get settingsMusicHint;
 
   /// No description provided for @settingsServers.
@@ -10517,7 +10517,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpViews6.
   ///
   /// In en, this message translates to:
-  /// **'Under “View” → “Assign, duplicate …” you say who sings or plays which part, duplicate it or add one from another file.'**
+  /// **'Under “Voices” you say who sings or plays which part, duplicate them, add one from another file or give them recordings. Enter your part under Settings → “Music view”: practising then opens your line at once.'**
   String get helpViews6;
 
   /// No description provided for @helpStart5.
@@ -10555,6 +10555,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Code: {code}'**
   String notesCode(String code);
+
+  /// No description provided for @musicNamesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Note names'**
+  String get musicNamesTitle;
+
+  /// No description provided for @musicNamesGerman.
+  ///
+  /// In en, this message translates to:
+  /// **'German: H, B'**
+  String get musicNamesGerman;
+
+  /// No description provided for @musicNamesInternational.
+  ///
+  /// In en, this message translates to:
+  /// **'International: B, Bb'**
+  String get musicNamesInternational;
+
+  /// No description provided for @musicNamesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for reading, also on PDFs and the page for guests. Editors and files always use the international names.'**
+  String get musicNamesHint;
+
+  /// No description provided for @musicNamesExample.
+  ///
+  /// In en, this message translates to:
+  /// **'It looks like this: {chords}'**
+  String musicNamesExample(String chords);
+
+  /// No description provided for @musicNamesEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'International names apply here: B is your H, Bb is your B.'**
+  String get musicNamesEditing;
+
+  /// No description provided for @musicVoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound of voices'**
+  String get musicVoiceTitle;
+
+  /// No description provided for @musicVoiceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How sung parts sound when played, in practice tracks and audio files, even if the file asks for a choir.'**
+  String get musicVoiceHint;
+
+  /// No description provided for @musicVoicePiano.
+  ///
+  /// In en, this message translates to:
+  /// **'Piano'**
+  String get musicVoicePiano;
+
+  /// No description provided for @musicVoiceOrgan.
+  ///
+  /// In en, this message translates to:
+  /// **'Organ'**
+  String get musicVoiceOrgan;
+
+  /// No description provided for @musicVoiceFlute.
+  ///
+  /// In en, this message translates to:
+  /// **'Flute'**
+  String get musicVoiceFlute;
+
+  /// No description provided for @musicVoiceStrings.
+  ///
+  /// In en, this message translates to:
+  /// **'Strings'**
+  String get musicVoiceStrings;
+
+  /// No description provided for @musicVoiceChoir.
+  ///
+  /// In en, this message translates to:
+  /// **'Choir'**
+  String get musicVoiceChoir;
+
+  /// No description provided for @musicVoiceFile.
+  ///
+  /// In en, this message translates to:
+  /// **'As in the file'**
+  String get musicVoiceFile;
+
+  /// No description provided for @onboardingMusicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you read and practise?'**
+  String get onboardingMusicTitle;
+
+  /// No description provided for @onboardingMusicBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change both later under Settings → “Music view”.'**
+  String get onboardingMusicBody;
+
+  /// No description provided for @voicesWithoutNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Without notes'**
+  String get voicesWithoutNotes;
+
+  /// No description provided for @voicesWithoutNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The notes have no such parts. Assign them, and their files are with the right part.'**
+  String get voicesWithoutNotesHint;
+
+  /// No description provided for @voicesMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign'**
+  String get voicesMatch;
+
+  /// No description provided for @voicesMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which part does “{name}” belong to?'**
+  String voicesMatchTitle(String name);
+
+  /// No description provided for @voicesFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign files'**
+  String get voicesFiles;
+
+  /// No description provided for @voicesFilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Files for {name}'**
+  String voicesFilesTitle(String name);
+
+  /// No description provided for @voicesNoFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'This song has no files yet. Add them under “Files”.'**
+  String get voicesNoFiles;
+
+  /// No description provided for @voicesMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Your part'**
+  String get voicesMine;
+
+  /// No description provided for @myVoiceInherited.
+  ///
+  /// In en, this message translates to:
+  /// **'{voices} (as in the settings)'**
+  String myVoiceInherited(String voices);
 }
 
 class _AppLocalizationsDelegate

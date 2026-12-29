@@ -7,6 +7,7 @@ import 'package:songsetcentral/core/audio/song_player.dart';
 import 'package:songsetcentral/core/audio/song_player_provider.dart';
 import 'package:songsetcentral/core/files/share_file.dart';
 import 'package:songsetcentral/core/logging/app_logger.dart';
+import 'package:songsetcentral/core/music/music_settings.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
@@ -101,6 +102,7 @@ class _PracticeTrackSheetState extends ConsumerState<PracticeTrackSheet> {
 
   PlaybackSchedule _schedule() => buildPlaybackSchedule(
         widget.score,
+        voice: ref.read(musicSettingsProvider).voice,
         velocities: trackVelocities(widget.score, _part, _mix),
         tempoFactor: _tempo,
         defaultBpm:

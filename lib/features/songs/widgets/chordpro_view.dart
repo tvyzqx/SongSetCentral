@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/performance_markup.dart';
+import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/features/songs/widgets/stage_columns.dart'
@@ -314,7 +315,7 @@ class _Line extends StatelessWidget {
             Padding(
               padding: EdgeInsets.only(
                   right: chordGap(seg) * (chordStyle.fontSize ?? 14)),
-              child: Text(seg.chord ?? '', style: chordStyle),
+              child: Text(spelled(seg.chord ?? ''), style: chordStyle),
             ),
           if (words)
             Text(seg.text.isEmpty ? ' ' : seg.text, style: lyricStyle),

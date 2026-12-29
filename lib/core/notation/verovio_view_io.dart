@@ -19,6 +19,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import 'package:songsetcentral/core/logging/app_logger.dart';
+import 'package:songsetcentral/core/music/spelling.dart';
 
 import 'notes_page.dart';
 import 'notes_server.dart';
@@ -51,6 +52,7 @@ class VerovioView extends StatefulWidget {
     this.turn,
     this.print,
     this.onPages,
+    this.international = false,
   });
 
   /// Stands in for the web view in tests, which have none.
@@ -110,6 +112,10 @@ class VerovioView extends StatefulWidget {
   final ({String xml, double ratio, int request})? print;
   final ValueChanged<List<Uint8List>>? onPages;
 
+  /// Chord names in the international way whatever the person reads, where
+  /// chords are written.
+  final bool international;
+
   @override
   State<VerovioView> createState() => _VerovioViewState();
 }
@@ -129,11 +135,15 @@ class _VerovioViewState extends State<VerovioView>
           }),
       };
 
+  /// As drawn last.
+  bool _german = false;
+
   String get _options => jsonEncode({
         'zoom': widget.zoom,
         'dark': widget.dark,
         'stage': widget.stage,
         'bars': widget.barTaps,
+        'german': _german = germanNames && !widget.international,
         'step': ?_steps[_stepKey],
       });
 
@@ -384,7 +394,7 @@ class _VerovioViewState extends State<VerovioView>
   void _askPrint() {
     final print = widget.print;
     if (print == null || print.request == _printed || !_pageReady) return;
-    _script('window.scc.print(${jsonEncode(print.xml)}, ${print.ratio});');
+    _script('window.scc.print(${jsonEncode(print.xml)}, ${print.ratio}, $_german);');
   }
 
   @override
@@ -398,7 +408,8 @@ class _VerovioViewState extends State<VerovioView>
         oldWidget.zoom != widget.zoom ||
         oldWidget.dark != widget.dark ||
         oldWidget.barTaps != widget.barTaps ||
-        oldWidget.stage != widget.stage) {
+        oldWidget.stage != widget.stage ||
+        _german != (germanNames && !widget.international)) {
       _render();
     } else if (oldWidget.selectedElementId != widget.selectedElementId) {
       _highlight();

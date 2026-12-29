@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/music/setlist_analysis.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
@@ -921,7 +922,7 @@ class _SongRow extends StatelessWidget {
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if ((song?.songKey ?? '').isNotEmpty) Text(song!.songKey!),
+                if ((song?.songKey ?? '').isNotEmpty) Text(spelled(song!.songKey!)),
                 if (seconds != null) ...[
                   const SizedBox(width: AppTokens.space12),
                   Text(formatTimerClock(seconds)),

@@ -553,11 +553,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get songTabVoices => 'Voices';
 
   @override
-  String get voicesEmpty => 'No voices yet.';
+  String get voicesEmpty => 'The parts in the notes are listed here.';
 
   @override
   String get voicesEmptyHint =>
-      'Add choir voices (SATB and beyond) to organise files per voice.';
+      'Add notes, for example a MusicXML file. Then you can give recordings and PDFs to a part, and practising opens your own.';
 
   @override
   String get voiceAdd => 'Add voice';
@@ -2938,7 +2938,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMusic => 'Music view';
 
   @override
-  String get settingsMusicHint => 'My part';
+  String get settingsMusicHint => 'My part, note names, sound of voices';
 
   @override
   String get settingsServers => 'Accounts and servers';
@@ -6182,7 +6182,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpViews6 =>
-      'Under “View” → “Assign, duplicate …” you say who sings or plays which part, duplicate it or add one from another file.';
+      'Under “Voices” you say who sings or plays which part, duplicate them, add one from another file or give them recordings. Enter your part under Settings → “Music view”: practising then opens your line at once.';
 
   @override
   String get helpStart5 =>
@@ -6204,5 +6204,94 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String notesCode(String code) {
     return 'Code: $code';
+  }
+
+  @override
+  String get musicNamesTitle => 'Note names';
+
+  @override
+  String get musicNamesGerman => 'German: H, B';
+
+  @override
+  String get musicNamesInternational => 'International: B, Bb';
+
+  @override
+  String get musicNamesHint =>
+      'Only for reading, also on PDFs and the page for guests. Editors and files always use the international names.';
+
+  @override
+  String musicNamesExample(String chords) {
+    return 'It looks like this: $chords';
+  }
+
+  @override
+  String get musicNamesEditing =>
+      'International names apply here: B is your H, Bb is your B.';
+
+  @override
+  String get musicVoiceTitle => 'Sound of voices';
+
+  @override
+  String get musicVoiceHint =>
+      'How sung parts sound when played, in practice tracks and audio files, even if the file asks for a choir.';
+
+  @override
+  String get musicVoicePiano => 'Piano';
+
+  @override
+  String get musicVoiceOrgan => 'Organ';
+
+  @override
+  String get musicVoiceFlute => 'Flute';
+
+  @override
+  String get musicVoiceStrings => 'Strings';
+
+  @override
+  String get musicVoiceChoir => 'Choir';
+
+  @override
+  String get musicVoiceFile => 'As in the file';
+
+  @override
+  String get onboardingMusicTitle => 'How do you read and practise?';
+
+  @override
+  String get onboardingMusicBody =>
+      'You can change both later under Settings → “Music view”.';
+
+  @override
+  String get voicesWithoutNotes => 'Without notes';
+
+  @override
+  String get voicesWithoutNotesHint =>
+      'The notes have no such parts. Assign them, and their files are with the right part.';
+
+  @override
+  String get voicesMatch => 'Assign';
+
+  @override
+  String voicesMatchTitle(String name) {
+    return 'Which part does “$name” belong to?';
+  }
+
+  @override
+  String get voicesFiles => 'Assign files';
+
+  @override
+  String voicesFilesTitle(String name) {
+    return 'Files for $name';
+  }
+
+  @override
+  String get voicesNoFiles =>
+      'This song has no files yet. Add them under “Files”.';
+
+  @override
+  String get voicesMine => 'Your part';
+
+  @override
+  String myVoiceInherited(String voices) {
+    return '$voices (as in the settings)';
   }
 }

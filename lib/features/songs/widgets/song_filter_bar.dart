@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
@@ -36,7 +37,7 @@ class SongFilterBar extends ConsumerWidget {
           _Choice<String>(
             label: l10n.filterKey,
             value: f.key,
-            values: {for (final k in keys) k: k},
+            values: {for (final k in keys) k: spelled(k)},
             onChanged: (k) => set(SongFilter(
                 key: k,
                 slowest: f.slowest,

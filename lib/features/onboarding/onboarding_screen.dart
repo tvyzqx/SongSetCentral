@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/audio/voice_sound.dart';
+import 'package:songsetcentral/core/music/music_settings.dart';
 import 'package:songsetcentral/core/profile/profile_settings.dart';
 import 'package:songsetcentral/core/profile/profile_settings_provider.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
@@ -9,6 +11,7 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/app_button.dart';
 import 'package:songsetcentral/core/widgets/motion.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
+import 'package:songsetcentral/features/settings/music_card.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// First-run welcome flow (Phase 8). A few intro slides then an optional name
@@ -27,6 +30,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _name = TextEditingController();
   int _page = 0;
 
+  /// What the person chose, or what fits the language.
+  bool? _german;
+  VoiceSound? _voice;
+
+  MusicSettings _music(BuildContext context) {
+    final now = ref.read(musicSettingsProvider);
+    return (
+      german: _german ??
+          (ref.read(musicSettingsProvider.notifier).hasNames
+              ? now.german
+              : Localizations.localeOf(context).languageCode == 'de'),
+      voice: _voice ?? now.voice,
+    );
+  }
+
   @override
   void dispose() {
     _controller.dispose();
@@ -35,6 +53,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Future<void> _finish() async {
+    // Also when the tour is skipped: then what fits the language.
+    final music = _music(context);
+    final notifier = ref.read(musicSettingsProvider.notifier);
+    await notifier.setGerman(music.german);
+    await notifier.setVoice(music.voice);
+    if (!mounted) return;
     await ref
         .read(profileSettingsProvider.notifier)
         .completeOnboarding(displayName: _name.text);
@@ -78,7 +102,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         body: l10n.onboardingSlide3Body,
       ),
     ];
-    final lastIndex = slides.length; // last page is the name step
+    // Then notes and sound, and the name.
+    final lastIndex = slides.length + 1;
     final onLast = _page == lastIndex;
 
     return Scaffold(
@@ -98,6 +123,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 onPageChanged: (i) => setState(() => _page = i),
                 children: [
                   for (final s in slides) _SlideView(slide: s),
+                  _MusicStep(
+                    now: _music(context),
+                    onGerman: (v) => setState(() => _german = v),
+                    onVoice: (v) => setState(() => _voice = v),
+                  ),
                   _NameStep(controller: _name),
                 ],
               ),
@@ -164,6 +194,55 @@ class _SlideView extends StatelessWidget {
                 ?.copyWith(color: context.palette.muted),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _MusicStep extends StatelessWidget {
+  const _MusicStep({
+    required this.now,
+    required this.onGerman,
+    required this.onVoice,
+  });
+
+  final MusicSettings now;
+  final ValueChanged<bool> onGerman;
+  final ValueChanged<VoiceSound> onVoice;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: AppTokens.space24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.onboardingMusicTitle,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: theme.colorScheme.primary),
+              ),
+              const SizedBox(height: AppTokens.space8),
+              Text(
+                l10n.onboardingMusicBody,
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(color: context.palette.muted),
+              ),
+              const SizedBox(height: AppTokens.space24),
+              Material(
+                type: MaterialType.transparency,
+                child: MusicChoices(
+                    now: now, onGerman: onGerman, onVoice: onVoice),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

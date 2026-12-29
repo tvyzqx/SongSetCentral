@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/core/widgets/unsaved_guard.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/settings/music_card.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/chordpro_editor.dart';
 import 'package:songsetcentral/features/songs/widgets/keep_copy_row.dart';
@@ -89,14 +91,17 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
             artist: Value(_strOrNull('artist')),
             composer: Value(_strOrNull('composer')),
             lyricist: Value(_strOrNull('lyricist')),
-            songKey: Value(_strOrNull('key')),
+            songKey: Value(switch (_strOrNull('key')) {
+              final key? => withoutGermanH(key),
+              null => null,
+            }),
             bpm: Value(_intOrNull('bpm')),
             genre: Value(_strOrNull('genre')),
             language: Value(_strOrNull('language')),
             durationSeconds: Value(minutes == null ? null : minutes * 60),
             copyright: Value(_strOrNull('copyright')),
             difficulty: Value(_difficulty == 0 ? null : _difficulty),
-            bodyChordPro: Value(_c('body').text),
+            bodyChordPro: Value(chordProWithoutGermanH(_c('body').text)),
           ),
         );
     await ref
@@ -182,6 +187,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
                           ),
                         ],
                       ),
+                      const EditingNames(),
                       Row(
                         children: [
                           Expanded(child: _field('genre', l10n.fieldGenre)),

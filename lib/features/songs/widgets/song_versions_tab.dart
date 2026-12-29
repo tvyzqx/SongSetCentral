@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/music/arrangement.dart';
+import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
@@ -225,8 +226,8 @@ class _SetVersionCard extends ConsumerWidget {
                       if ((played.songKey ?? '').isNotEmpty)
                         InfoPill(
                             sign: MusicSign.key,
-                            label: played.songKey!,
-                            name: l10n.songKeyNow(played.songKey!)),
+                            label: spelled(played.songKey!),
+                            name: l10n.songKeyNow(spelled(played.songKey!))),
                       if (version.capo > 0)
                         InfoPill(
                             sign: MusicSign.capo,
@@ -327,7 +328,7 @@ class _VersionCard extends ConsumerWidget {
     final v = version;
     final rights = ref.watch(versionRightsProvider(v));
     final view = viewSong(song, v);
-    final key = view.song.songKey ?? '';
+    final key = spelled(view.song.songKey ?? '');
     final steps = view.sequence;
     return Semantics(
       selected: shown,

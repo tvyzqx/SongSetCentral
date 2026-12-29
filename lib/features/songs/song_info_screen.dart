@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
@@ -108,7 +109,7 @@ class SongInfoScreen extends ConsumerWidget {
                     ),
                   ),
                   _Facts(facts: [
-                    (l10n.fieldKey, song.songKey),
+                    (l10n.fieldKey, spelled(song.songKey ?? '')),
                     (l10n.songTempo,
                         song.bpm == null ? null : '${song.bpm} BPM'),
                     (

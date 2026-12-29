@@ -8,6 +8,7 @@ import 'package:songsetcentral/core/accessibility/accessibility_settings.dart';
 import 'package:songsetcentral/core/accessibility/accessibility_settings_provider.dart';
 import 'package:songsetcentral/core/keys/app_shortcuts.dart';
 import 'package:songsetcentral/core/locale/locale_settings.dart';
+import 'package:songsetcentral/core/music/music_settings.dart';
 import 'package:songsetcentral/core/notifications/notification_service.dart';
 import 'package:songsetcentral/core/notifications/reminder_scheduler.dart';
 import 'package:songsetcentral/core/profile/profile_settings_provider.dart';
@@ -34,6 +35,8 @@ class SongSetCentralApp extends ConsumerWidget {
     final a11y = ref.watch(accessibilityProvider).value ??
         const AccessibilitySettings();
     final profile = ref.watch(profileSettingsProvider).value;
+    // Sets the names of notes before anything is shown.
+    ref.watch(musicSettingsProvider);
     // Keeps the sync running as long as the app is open.
     ref.listen(syncControllerProvider, (_, _) {});
     // The same with what the device reminds of.

@@ -4,6 +4,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/music/chord.dart';
+import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/db/app_database.dart';
@@ -16,7 +17,22 @@ import 'package:songsetcentral/l10n/app_localizations.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// How far a song can be moved, as in versions and on the server.
-const int maxTranspose = 11;
+const int maxTranspose = maxVersionSteps;
+
+int clampTranspose(int steps) => steps.clamp(-maxTranspose, maxTranspose);
+
+/// The way to the key [n] semitones above the original that is nearest to
+/// [from]: a song that is an octave lower stays there in another key.
+int nearestSteps(int n, int from) {
+  var best = n % 12;
+  for (var s = n % 12 - 12 * (maxTranspose ~/ 12 + 1); s <= maxTranspose; s += 12) {
+    if (s < -maxTranspose) continue;
+    final (now, new_) = ((best - from).abs(), (s - from).abs());
+    // As far up as down: up.
+    if (new_ < now || new_ == now && s > best) best = s;
+  }
+  return best;
+}
 
 /// "+2", "0", "-3".
 String signedSteps(int steps) => steps > 0 ? '+$steps' : '$steps';
@@ -28,7 +44,7 @@ bool isKey(String? key) => key != null && Chord.tryParse(key) != null;
 String capoText(AppLocalizations l10n, int fret, String? sounding) =>
     isKey(sounding)
         ? '${l10n.viewCapoAt(fret)} · '
-            '${l10n.capoShapes(transposeKey(sounding!, -fret))}'
+            '${l10n.capoShapes(spelled(transposeKey(sounding!, -fret)))}'
         : l10n.viewCapoAt(fret);
 
 /// The same beside the sign of a capo: "2 · F-Griffe", "–" without one.
@@ -36,7 +52,7 @@ String capoShort(AppLocalizations l10n, int fret, String? sounding) =>
     fret == 0
         ? '–'
         : isKey(sounding)
-            ? l10n.capoShort(fret, transposeKey(sounding!, -fret))
+            ? l10n.capoShort(fret, spelled(transposeKey(sounding!, -fret)))
             : '$fret';
 
 /// The key and the steps from the original one: two ways to say the same, so
@@ -86,15 +102,15 @@ class KeyChoice extends StatelessWidget {
             key: const ValueKey('key'),
             value: transpose % 12,
             isExpanded: true,
-            onChanged: (n) => onTranspose(n! > 6 ? n - 12 : n),
+            onChanged: (n) => onTranspose(nearestSteps(n!, transpose)),
             items: [
               for (final n in ways)
                 DropdownMenuItem(
                   value: n,
                   child: Text(
                     n == 0
-                        ? l10n.songKeyOriginal(key)
-                        : transposeKey(key, n),
+                        ? l10n.songKeyOriginal(spelled(key))
+                        : spelled(transposeKey(key, n)),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -132,6 +148,17 @@ class KeyChoice extends StatelessWidget {
                 ),
               ],
             ),
+            // Notes for another voice: whole octaves at once.
+            for (final (by, label) in [
+              (-12, l10n.notationEditOctaveDown),
+              (12, l10n.notationEditOctaveUp),
+            ])
+              TextButton(
+                onPressed: clampTranspose(transpose + by) != transpose + by
+                    ? null
+                    : () => onTranspose(transpose + by),
+                child: Text(label),
+              ),
             if (transpose != 0)
               TextButton(
                 onPressed: () => onTranspose(0),
@@ -196,7 +223,8 @@ class CapoChoice extends StatelessWidget {
                 value: f,
                 child: Text(
                   isKey(sounding)
-                      ? l10n.viewCapoFret(f, transposeKey(sounding!, -f))
+                      ? l10n.viewCapoFret(
+                          f, spelled(transposeKey(sounding!, -f)))
                       : l10n.viewCapoAt(f),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -288,7 +316,8 @@ Future<bool> saveKeyAsVersion(
     title: l10n.songKeySave,
     label: l10n.versionName,
     initial: isKey(song.songKey)
-        ? l10n.songKeyVersionName(transposeKey(song.songKey!, steps))
+        ? l10n.songKeyVersionName(
+            spelled(transposeKey(song.songKey!, steps)))
         : signedSteps(steps),
     hint: l10n.songKeySaveHint,
   );

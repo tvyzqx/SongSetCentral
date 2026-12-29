@@ -12,6 +12,7 @@ import 'package:songsetcentral/core/files/pick_file.dart';
 import 'package:songsetcentral/core/files/share_file.dart';
 import 'package:songsetcentral/core/media/image_compression.dart';
 import 'package:songsetcentral/core/music/midi_file.dart';
+import 'package:songsetcentral/core/music/voice_match.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
@@ -75,7 +76,7 @@ class SongAttachmentsTab extends ConsumerWidget {
               itemCount: items.length,
               separatorBuilder: (_, _) =>
                   const SizedBox(height: AppTokens.space12),
-              itemBuilder: (context, i) => _AttachmentCard(
+              itemBuilder: (context, i) => AttachmentCard(
                 songId: songId,
                 attachment: items[i],
                 voices: voices,
@@ -105,7 +106,7 @@ class SongAttachmentsTab extends ConsumerWidget {
 
           List<Widget> filesFor(List<SongAttachment> files) => [
                 for (final a in files) ...[
-                  _AttachmentCard(
+                  AttachmentCard(
                       songId: songId, attachment: a, voices: voices),
                   const SizedBox(height: AppTokens.space12),
                 ],
@@ -369,8 +370,9 @@ List<Widget> _sectionWidgets({
 /// A single attachment row: type icon, title, loop/cache actions, a voice
 /// assignment menu (when the song has voices), delete, and the inline media
 /// (waveform / MIDI metadata) for local files.
-class _AttachmentCard extends ConsumerWidget {
-  const _AttachmentCard({
+class AttachmentCard extends ConsumerWidget {
+  const AttachmentCard({
+    super.key,
     required this.songId,
     required this.attachment,
     required this.voices,
@@ -389,6 +391,8 @@ class _AttachmentCard extends ConsumerWidget {
     final localAudio = a.kind == 'audio' && hasFile;
     final localMidi = a.kind == 'midi' && hasFile;
     final rights = ref.watch(mediaRightsProvider(a));
+    // Parts in the notes that have no files yet.
+    final parts = ref.watch(_partsWithoutFilesProvider(songId));
     final part = ref.watch(transfersProvider.select((t) => t[a.id]));
     return GlassCard(
       onTap: () => _open(context, ref, a),
@@ -415,8 +419,9 @@ class _AttachmentCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              if (voices.isNotEmpty)
-                _VoiceAssignButton(attachment: a, voices: voices),
+              if (voices.isNotEmpty || parts.isNotEmpty)
+                _VoiceAssignButton(
+                    attachment: a, voices: voices, parts: parts),
               if (localAudio && !kIsWeb)
                 IconButton(
                   tooltip: l10n.loopOpenAction,
@@ -668,13 +673,37 @@ class _ShareButton extends ConsumerWidget {
   }
 }
 
+const _newVoice = 'new:';
+
+final _partsWithoutFilesProvider =
+    Provider.family<List<String>, String>((ref, songId) {
+  final score = ref.watch(songRequestScoreProvider(songRequest(songId))).value;
+  if (score == null) return const [];
+  final voices = ref.watch(songVoicesProvider(songId)).value ?? const [];
+  final linked = linkVoices(
+    {for (final v in voices) v.id: v.name},
+    [for (final p in score.parts) PartLabel.of(p)],
+  ).values.toSet();
+  return [
+    for (final (i, p) in score.parts.indexed)
+      if (!linked.contains(i) && p.name.isNotEmpty) p.name,
+  ];
+});
+
 /// Popup that assigns an attachment to one of the song's voices (or "All
 /// voices" = unassigned). Shows a check beside the current assignment.
 class _VoiceAssignButton extends ConsumerWidget {
-  const _VoiceAssignButton({required this.attachment, required this.voices});
+  const _VoiceAssignButton({
+    required this.attachment,
+    required this.voices,
+    required this.parts,
+  });
 
   final SongAttachment attachment;
   final List<SongVoice> voices;
+
+  /// Names of parts that have no voice yet.
+  final List<String> parts;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -689,11 +718,17 @@ class _VoiceAssignButton extends ConsumerWidget {
             ? context.palette.muted
             : Theme.of(context).colorScheme.primary,
       ),
-      onSelected: (value) {
-        final voiceId = value.isEmpty ? null : value;
-        ref
-            .read(songRepositoryProvider)
-            .setAttachmentVoice(attachment.id, voiceId);
+      onSelected: (value) async {
+        final repo = ref.read(songRepositoryProvider);
+        var voiceId = value.isEmpty ? null : value;
+        if (value.startsWith(_newVoice)) {
+          voiceId = await repo.addVoice(
+            songId: attachment.songId,
+            name: value.substring(_newVoice.length),
+            position: nextVoicePosition(voices.map((v) => v.position)),
+          );
+        }
+        await repo.setAttachmentVoice(attachment.id, voiceId);
       },
       itemBuilder: (context) {
         // Order sections then their parts so the menu mirrors the grouped list,
@@ -725,6 +760,11 @@ class _VoiceAssignButton extends ConsumerWidget {
                 ),
               ),
           ],
+          for (final name in parts)
+            CheckedPopupMenuItem(
+              value: '$_newVoice$name',
+              child: Text(name),
+            ),
         ];
       },
     );

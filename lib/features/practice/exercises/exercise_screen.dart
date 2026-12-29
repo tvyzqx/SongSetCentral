@@ -6,6 +6,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:songsetcentral/core/audio/playback_schedule.dart';
 import 'package:songsetcentral/core/audio/song_player.dart';
 import 'package:songsetcentral/core/audio/song_player_provider.dart';
+import 'package:songsetcentral/core/music/music_settings.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/music/song_score_musicxml.dart';
 import 'package:songsetcentral/core/music/song_score_projection.dart';
@@ -172,6 +173,7 @@ class _AboutState extends ConsumerState<_About> {
     _sounded = true;
     try {
       await _player.play(buildPlaybackSchedule(example,
+          voice: ref.read(musicSettingsProvider).voice,
           tempoFactor: ref.read(singLookProvider).tempo));
     } on PlaybackException {
       messenger.showSnackBar(SnackBar(content: Text(l10n.playbackError)));

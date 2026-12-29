@@ -12,6 +12,7 @@ import 'package:songsetcentral/core/audio/playback_schedule.dart';
 import 'package:songsetcentral/core/audio/song_player.dart';
 import 'package:songsetcentral/core/audio/song_player_provider.dart';
 import 'package:songsetcentral/core/logging/app_logger.dart';
+import 'package:songsetcentral/core/music/music_settings.dart';
 import 'package:songsetcentral/core/music/score_time.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/music/arrangement.dart';
@@ -30,6 +31,8 @@ import 'package:songsetcentral/features/practice/widgets/range_hint.dart';
 import 'package:songsetcentral/features/practice/widgets/sing_band.dart';
 import 'package:songsetcentral/features/songs/data/my_voice.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/widgets/key_capo.dart'
+    show clampTranspose;
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// How someone sings along; the same for every song, only on this device.
@@ -207,6 +210,7 @@ class _SingScreenState extends ConsumerState<SingScreen>
     final count = barCount(score);
     _schedule = buildPlaybackSchedule(
       score,
+        voice: ref.read(musicSettingsProvider).voice,
       visibleParts: {part},
       tempoFactor: look.tempo,
       defaultBpm: ref
@@ -506,7 +510,7 @@ class _SingScreenState extends ConsumerState<SingScreen>
             score: score,
             partId: part,
             onMove: (by) => setState(
-                () => _transpose = (_transpose + by).clamp(-11, 11)),
+                () => _transpose = clampTranspose(_transpose + by)),
           ),
         Expanded(child: _done ? _result() : _band(score)),
         _feedback(look),

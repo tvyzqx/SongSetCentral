@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/music_sign.dart';
 import 'package:songsetcentral/core/device/stage_brightness.dart';
@@ -1105,8 +1106,8 @@ class _StageScreenState extends ConsumerState<StageScreen>
         runSpacing: AppTokens.space4,
         children: [
           if (_sounding(song) case final key?)
-            _sign(MusicSignIcon(MusicSign.key, size: 18, color: _c.accent), key,
-                context.l10n.songKeyNow(key)),
+            _sign(MusicSignIcon(MusicSign.key, size: 18, color: _c.accent),
+                spelled(key), context.l10n.songKeyNow(spelled(key))),
           if (_capo > 0)
             _sign(
                 MusicSignIcon(MusicSign.capo, size: 18, color: _c.accent),

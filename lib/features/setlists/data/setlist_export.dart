@@ -5,6 +5,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 import 'package:songsetcentral/core/music/setlist_analysis.dart';
+import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/pdf/pdf_texts.dart';
 import 'package:songsetcentral/features/practice/data/practice_stats.dart';
 import 'package:songsetcentral/features/setlists/data/run_sheet.dart';
@@ -133,7 +134,7 @@ pw.Widget _table(
         if (r.artist != null && r.artist!.isNotEmpty)
           t.text(r.artist!, size: 8, color: _mutedColor),
       ])),
-      cell(t.text(r.isBreak ? '' : r.key ?? '–', size: 10)),
+      cell(t.text(r.isBreak ? '' : spelled(r.key ?? '–'), size: 10)),
       cell(t.text(r.isBreak ? '' : r.bpm?.toString() ?? '–', size: 10)),
       cell(t.text(
           r.durationSeconds == null

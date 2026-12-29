@@ -97,8 +97,10 @@ String songToChordPro(Song song) => serializeChordPro(
 
 /// Renders a single ChordPro line as `[chordRow, lyricRow]` for fixed-width
 /// (monospace) output, with each chord aligned above the start of its lyric
-/// segment. The chord row is empty when the line carries no chords.
-List<String> renderLineMonospace(ChordProLine line) {
+/// segment. The chord row is empty when the line carries no chords. [name]
+/// writes a chord in another way.
+List<String> renderLineMonospace(ChordProLine line,
+    {String Function(String chord)? name}) {
   if (line.isMarker) return ['', line.marker!.label];
   if (line.isComment) return ['', line.comment ?? ''];
   final chords = StringBuffer();
@@ -109,7 +111,7 @@ List<String> renderLineMonospace(ChordProLine line) {
       chords.write(' ' * (lyrics.length - chords.length));
     }
     if (seg.chord != null && seg.chord!.isNotEmpty) {
-      chords.write('${seg.chord} ');
+      chords.write('${name?.call(seg.chord!) ?? seg.chord} ');
       // Without words between them they stand further apart, see [chordGap].
       if (seg.text.trim().isEmpty) chords.write(seg.text.isEmpty ? ' ' : '  ');
     }

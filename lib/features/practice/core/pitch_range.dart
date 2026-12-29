@@ -4,6 +4,8 @@
 /// profile.
 library;
 
+import 'package:songsetcentral/core/music/spelling.dart';
+
 /// MIDI note numbers (C4 = 60). [lowMidi] <= [highMidi] is enforced.
 class PitchRange {
   PitchRange({required int lowMidi, required int highMidi})
@@ -55,5 +57,5 @@ const List<String> _names = [
 /// Human-readable note name with octave (e.g. 60 → "C4", 61 → "C♯4").
 String noteName(int midi) {
   final m = midi.clamp(0, 127);
-  return '${_names[m % 12]}${(m ~/ 12) - 1}';
+  return spelled('${_names[m % 12]}${(m ~/ 12) - 1}');
 }

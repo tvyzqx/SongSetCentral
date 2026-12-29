@@ -3,6 +3,7 @@ import 'package:flutter_guitar_chord/flutter_guitar_chord.dart';
 
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/guitar_chords.dart';
+import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 
@@ -45,7 +46,7 @@ class ChordDiagramsBar extends StatelessWidget {
           return SizedBox(
             width: 78,
             child: FlutterGuitarChord(
-              chordName: entry.symbol,
+              chordName: spelled(entry.symbol),
               baseFret: entry.shape.baseFret,
               frets: entry.shape.frets,
               fingers: entry.shape.fingers,

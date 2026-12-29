@@ -10,6 +10,8 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:songsetcentral/core/music/voice_match.dart';
+
 /// Canonical SATB+ voice presets, in conventional score order (top → bottom).
 enum VoicePreset { soprano, mezzoSoprano, alto, tenor, baritone, bass }
 
@@ -149,4 +151,28 @@ List<VoiceBucket<V, A>> groupAttachmentsByVoice<V, A>({
     for (final v in voices) VoiceBucket<V, A>(v, byVoice[voiceId(v)]!),
     VoiceBucket<V, A>(null, unassigned),
   ];
+}
+
+/// Which part of the notes ([parts]) each of the [voices] (id → name) is: of
+/// the same name, or clearly the same in another language ("Basso" is
+/// "Bass"). Whatever is not certain is missing, and the person is asked.
+Map<String, int> linkVoices(Map<String, String> voices, List<PartLabel> parts) {
+  String plain(String s) => (normalizeVoiceName(s) ?? '').toLowerCase();
+  final names = [for (final p in parts) plain(p.name)];
+  final links = <String, int>{};
+  for (final e in voices.entries) {
+    final name = plain(e.value);
+    final same = name.isEmpty ? -1 : names.indexOf(name);
+    if (same >= 0) {
+      links[e.key] = same;
+      continue;
+    }
+    for (final kind in VoiceKind.values) {
+      final match = matchVoice(e.value, kind, parts);
+      if (match.status != VoiceStatus.exact) continue;
+      links[e.key] = match.parts.single;
+      break;
+    }
+  }
+  return links;
 }

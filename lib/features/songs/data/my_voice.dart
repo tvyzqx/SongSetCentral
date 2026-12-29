@@ -54,6 +54,15 @@ final myVoicesProvider = StreamProvider.family<List<MyVoice>, String>(
   (ref, groupId) => ref.watch(myVoiceRepositoryProvider).watch(groupId),
 );
 
+/// The same, or what the person set for all their songs where the group has
+/// nothing.
+final voicesInUseProvider = Provider.family<List<MyVoice>, String>((ref, id) {
+  final own = ref.watch(myVoicesProvider(id)).value ?? const [];
+  return own.isNotEmpty || id == personalSongs
+      ? own
+      : ref.watch(myVoicesProvider(personalSongs)).value ?? const [];
+});
+
 /// The own voice in one score.
 class MyPart {
   const MyPart(this.wish, this.match);
@@ -71,7 +80,7 @@ final myPartProvider = Provider.family<MyPart?, SongRequest>((ref, r) {
   final score = ref.watch(songRequestScoreProvider(r)).value;
   if (score == null || score.parts.isEmpty) return null;
   final group = ref.watch(songOpenGroupProvider(songId));
-  final voices = ref.watch(myVoicesProvider(group)).value ?? const [];
+  final voices = ref.watch(voicesInUseProvider(group));
   if (voices.isEmpty) return null;
   final labels = [for (final p in score.parts) PartLabel.of(p)];
   MyPart? first;

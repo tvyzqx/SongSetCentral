@@ -15,6 +15,7 @@ import 'dart:ui_web' as ui_web;
 import 'package:flutter/material.dart';
 import 'package:web/web.dart' as web;
 
+import '../music/spelling.dart';
 import 'notes_status.dart';
 
 /// Verovio notation rendering is available on web builds.
@@ -62,7 +63,8 @@ external void _sccWebInk(
 external void _sccWebPlay(JSString divId, JSString json);
 
 @JS('sccWebPrint')
-external void _sccWebPrint(JSString divId, JSString xml, JSNumber ratio);
+external void _sccWebPrint(
+    JSString divId, JSString xml, JSNumber ratio, JSBoolean german);
 
 /// Receivers of printed pages, keyed by the embedded div id.
 final Map<String, ValueChanged<String>> _pageHandlers = {};
@@ -142,6 +144,7 @@ class VerovioView extends StatefulWidget {
     this.turn,
     this.print,
     this.onPages,
+    this.international = false,
   });
 
   final String musicXml;
@@ -188,6 +191,10 @@ class VerovioView extends StatefulWidget {
   final ({String xml, double ratio, int request})? print;
   final ValueChanged<List<Uint8List>>? onPages;
 
+  /// Chord names in the international way whatever the person reads, where
+  /// chords are written.
+  final bool international;
+
   @override
   State<VerovioView> createState() => _VerovioViewState();
 }
@@ -206,11 +213,15 @@ class _VerovioViewState extends State<VerovioView> {
           }),
       };
 
+  /// As drawn last.
+  bool _german = false;
+
   String get _options => jsonEncode({
         'zoom': widget.zoom,
         'dark': widget.dark,
         'stage': widget.stage,
         'bars': widget.barTaps,
+        'german': _german = germanNames && !widget.international,
         'step': ?_steps[_stepKey],
       });
 
@@ -286,7 +297,8 @@ class _VerovioViewState extends State<VerovioView> {
         oldWidget.zoom != widget.zoom ||
         oldWidget.dark != widget.dark ||
         oldWidget.barTaps != widget.barTaps ||
-        oldWidget.stage != widget.stage) {
+        oldWidget.stage != widget.stage ||
+        _german != (germanNames && !widget.international)) {
       _render();
     } else if (oldWidget.selectedElementId != widget.selectedElementId) {
       _highlight();
@@ -300,7 +312,8 @@ class _VerovioViewState extends State<VerovioView> {
     }
     final print = widget.print;
     if (print != null && print != oldWidget.print) {
-      _sccWebPrint(_divId.toJS, print.xml.toJS, print.ratio.toJS);
+      _sccWebPrint(_divId.toJS, print.xml.toJS, print.ratio.toJS,
+          _german.toJS);
     }
     if (oldWidget.ink != widget.ink) _ink();
     if (oldWidget.play != widget.play) {

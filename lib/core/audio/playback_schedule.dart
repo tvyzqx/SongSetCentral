@@ -13,6 +13,7 @@ library;
 
 import '../music/score_time.dart';
 import '../music/song_score.dart';
+import 'voice_sound.dart';
 
 /// One sounding note placed on an absolute timeline (seconds from start).
 class ScheduledNote {
@@ -134,6 +135,7 @@ const int _clickLow = 77;
 ///   null = the whole score, with its repeats.
 /// - [from]: begins at this bar, the first time it comes.
 /// - [countIn]: bars of clicks before the music.
+/// - [voice]: what sung parts sound like, whatever the file says.
 PlaybackSchedule buildPlaybackSchedule(
   SongScore score, {
   Set<String>? visibleParts,
@@ -144,6 +146,7 @@ PlaybackSchedule buildPlaybackSchedule(
   ({int fromMeasure, int toMeasure})? region,
   int? from,
   int countIn = 0,
+  VoiceSound voice = VoiceSound.piano,
 }) {
   final factor = tempoFactor <= 0 ? 1.0 : tempoFactor;
   final parts = [
@@ -185,7 +188,8 @@ PlaybackSchedule buildPlaybackSchedule(
     channels[part.id] = channel;
     channelPrograms.putIfAbsent(
         channel,
-        () => (part.instrument?.midiProgram ??
+        () => ((isSung(part) ? voice.program : null) ??
+                part.instrument?.midiProgram ??
                 // A voice of a choir that does not say how it sounds.
                 (part.kind == PartKind.voice ? 52 : 0))
             .clamp(0, 127));

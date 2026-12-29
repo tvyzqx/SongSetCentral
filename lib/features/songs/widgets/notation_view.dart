@@ -12,10 +12,12 @@ import 'package:songsetcentral/core/audio/song_player_provider.dart';
 import 'package:songsetcentral/core/logging/app_logger.dart';
 import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
+import 'package:songsetcentral/core/music/music_settings.dart';
 import 'package:songsetcentral/core/music/read_as.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/music/song_score_musicxml.dart';
 import 'package:songsetcentral/core/music/song_score_projection.dart';
+import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/notation/verovio_view.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
@@ -146,6 +148,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
     final last = _maxMeasure(score, visible);
     final schedule = buildPlaybackSchedule(
       score,
+        voice: ref.read(musicSettingsProvider).voice,
       visibleParts: visible,
       tempoFactor: _tempoFactor,
       defaultBpm: bpm,
@@ -404,7 +407,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
                 onMove: widget.onTranspose == null
                     ? null
                     : (by) =>
-                        widget.onTranspose!((steps + by).clamp(-11, 11)),
+                        widget.onTranspose!(clampTranspose(steps + by)),
               ),
             if (combined)
               LayerNotes(songId: widget.songId, score: score, shown: shown),
@@ -979,5 +982,5 @@ String _pitchName(Pitch p) {
     -2 => '𝄫',
     _ => '',
   };
-  return '${p.step}$accidental${p.octave}';
+  return spelled('${p.step}$accidental${p.octave}');
 }

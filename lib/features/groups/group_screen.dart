@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/sync/server_api.dart';
@@ -189,7 +190,7 @@ class _GroupSongs extends ConsumerWidget {
           title: song.title,
           subtitle: [
             if ((song.artist ?? '').isNotEmpty) song.artist!,
-            if ((song.songKey ?? '').isNotEmpty) song.songKey!,
+            if ((song.songKey ?? '').isNotEmpty) spelled(song.songKey!),
           ].join(' · '),
           chevron: true,
           onTap: () {

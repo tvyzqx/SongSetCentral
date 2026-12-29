@@ -6,6 +6,7 @@ import 'package:printing/printing.dart';
 
 import 'package:songsetcentral/core/files/share_file.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
+import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/pdf/pdf_texts.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/song_io.dart';
@@ -227,7 +228,8 @@ List<pw.Widget> songWidgets(
 List<pw.Widget> _titleWidgets(
     Song song, pw.Font mono, PdfTexts t, SheetLook look) {
   final meta = <String>[
-    if (song.songKey != null && song.songKey!.isNotEmpty) song.songKey!,
+    if (song.songKey != null && song.songKey!.isNotEmpty)
+      spelled(song.songKey!),
     if (song.bpm != null) '${song.bpm} BPM',
     if (song.genre != null &&
         song.genre!.isNotEmpty &&
@@ -291,7 +293,7 @@ pw.Widget _lineBlock(ChordProLine line, pw.Font mono, pw.Font monoBold,
   if (!line.isComment && !line.isMarker) {
     final chords = [
       for (final s in line.segments)
-        if (s.chord != null) s.chord!,
+        if (s.chord != null) spelled(s.chord!),
     ];
     if (!look.text) {
       return pw.Text(chords.join('   '),
@@ -310,7 +312,7 @@ pw.Widget _lineBlock(ChordProLine line, pw.Font mono, pw.Font monoBold,
                   pw.Text(
                       s.chord == null
                           ? ''
-                          : '${s.chord} ${s.text.trim().isNotEmpty ? '' : s.text.isEmpty ? ' ' : '  '}',
+                          : '${spelled(s.chord!)} ${s.text.trim().isNotEmpty ? '' : s.text.isEmpty ? ' ' : '  '}',
                       style: pw.TextStyle(
                           font: monoBold, fontSize: 10, color: _chordColor)),
                 t.text(s.text.isEmpty ? ' ' : s.text),
@@ -320,7 +322,7 @@ pw.Widget _lineBlock(ChordProLine line, pw.Font mono, pw.Font monoBold,
       );
     }
   }
-  final rows = renderLineMonospace(line);
+  final rows = renderLineMonospace(line, name: spelled);
   final chordRow = rows[0];
   final lyricRow = rows[1];
   return pw.Column(

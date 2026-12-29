@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/files/pick_file.dart';
@@ -388,7 +389,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                 if (hasPdf) SongPdfTab(songId: song.id),
                 if (entry == null) SongVersionsTab(songId: song.id),
                 SongAttachmentsTab(songId: song.id),
-                SongVoicesTab(songId: song.id),
+                SongVoicesTab(songId: song.id, version: _request.version),
                 SongCommentsTab(songId: song.id),
               ],
             ),
@@ -603,7 +604,7 @@ class _KeyOfNotes extends ConsumerWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(
-          context.l10n.notesInKey(transposeKey(key, shift)),
+          context.l10n.notesInKey(spelled(transposeKey(key, shift))),
           style: Theme.of(context)
               .textTheme
               .bodySmall
@@ -686,6 +687,7 @@ class _MetaHeader extends StatelessWidget {
     final l10n = context.l10n;
     final key = songKey;
     final sounding = key == null ? null : transposeKey(key, transpose);
+    final (now, original) = (spelled(sounding ?? ''), spelled(key ?? ''));
     return Wrap(
           spacing: AppTokens.space8,
           runSpacing: AppTokens.space4,
@@ -701,18 +703,18 @@ class _MetaHeader extends StatelessWidget {
               _signButton(
                 MusicSign.key,
                 transpose == 0
-                    ? sounding!
+                    ? now
                     : isKey(key)
                         ? l10n.songKeyMovedShort(
-                            sounding!, signedSteps(transpose), key!)
-                        : [?key, signedSteps(transpose)].join(' '),
+                            now, signedSteps(transpose), original)
+                        : [if (key != null) original, signedSteps(transpose)].join(' '),
                 transpose == 0
-                    ? l10n.songKeyNow(sounding!)
+                    ? l10n.songKeyNow(now)
                     : isKey(key)
                         ? l10n.songKeyMoved(
-                            sounding!, signedSteps(transpose), key!)
+                            now, signedSteps(transpose), original)
                         : '${l10n.songKeyTitle} '
-                            '${[?key, signedSteps(transpose)].join(' ')}',
+                            '${[if (key != null) original, signedSteps(transpose)].join(' ')}',
               ),
             if (capo != null)
               _signButton(
@@ -891,7 +893,7 @@ class _Toolbar extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(top: AppTokens.space4),
               child: Text(
-                '${l10n.songNashville} · ${songKey!}',
+                '${l10n.songNashville} · ${spelled(songKey!)}',
                 style: theme.textTheme.bodySmall
                     ?.copyWith(color: context.palette.muted),
               ),

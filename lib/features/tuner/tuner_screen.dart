@@ -7,6 +7,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:songsetcentral/core/audio/pitch_listener.dart';
 import 'package:songsetcentral/core/music/instrument_tuning.dart';
 import 'package:songsetcentral/core/music/pitch.dart';
+import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/permissions/permission_service.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
@@ -136,7 +137,7 @@ class _TunerScreenState extends ConsumerState<TunerScreen> {
     final match = (reading != null && !_tuning.isChromatic)
         ? nearestString(reading.frequency, _tuning)
         : null;
-    final displayNote = match?.string.label ?? reading?.noteName ?? '–';
+    final displayNote = spelled(match?.string.label ?? reading?.noteName ?? '–');
     final cents = match?.cents ?? reading?.cents;
     final inTune = cents != null && cents.abs() <= 5;
     final accent = inTune ? context.palette.success : theme.colorScheme.primary;

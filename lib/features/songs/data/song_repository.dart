@@ -376,8 +376,12 @@ class SongRepository {
         final v = await getVersion(versionId);
         if (v == null || steps == 0) return;
         var all = v.transpose + steps;
-        if (all > 11) all -= 12;
-        if (all < -11) all += 12;
+        while (all > maxVersionSteps) {
+          all -= 12;
+        }
+        while (all < -maxVersionSteps) {
+          all += 12;
+        }
         final key = v.songKey?.trim() ?? '';
         final text = v.bodyChordPro;
         final newKey = key.isEmpty ? null : transposeKey(key, steps);

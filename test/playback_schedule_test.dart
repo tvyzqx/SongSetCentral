@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:songsetcentral/core/audio/playback_schedule.dart';
+import 'package:songsetcentral/core/audio/voice_sound.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 
 /// A score with [parts]; one 4/4 measure each unless overridden.
@@ -275,5 +276,43 @@ void main() {
       expect(buildPlaybackSchedule(s, defaultBpm: 60).notes.single.durationSeconds,
           closeTo(1.0, 1e-9));
     });
+  });
+
+  test('sung parts sound as chosen, whatever the file says', () {
+    Part part(String id, {PartKind kind = PartKind.instrument, int? program, bool words = false}) =>
+        Part(
+          id: id,
+          name: id,
+          kind: kind,
+          instrument: program == null ? null : Instrument(midiProgram: program),
+          measures: [
+            Measure(index: 0, voices: [
+              Voice(events: [
+                MusicEvent(
+                  duration: const NoteDuration(base: 'whole'),
+                  pitches: const [Pitch(step: 'C', octave: 4)],
+                  lyrics: [if (words) const Lyric(text: 'la')],
+                ),
+              ]),
+            ]),
+          ],
+        );
+    final s = SongScore(parts: [
+      part('own', kind: PartKind.voice),
+      part('choir', program: 52),
+      part('oohs', program: 53),
+      part('words', words: true),
+      part('violin', program: 40),
+      part('trumpet with words', program: 56, words: true),
+      part('piano', program: 0),
+    ]);
+    List<int> sound(VoiceSound v) => buildPlaybackSchedule(s, voice: v)
+        .channelPrograms
+        .values
+        .toList();
+    expect(buildPlaybackSchedule(s).channelPrograms.values,
+        [0, 0, 0, 0, 40, 56, 0]);
+    expect(sound(VoiceSound.organ), [19, 19, 19, 19, 40, 56, 0]);
+    expect(sound(VoiceSound.file), [52, 52, 53, 0, 40, 56, 0]);
   });
 }

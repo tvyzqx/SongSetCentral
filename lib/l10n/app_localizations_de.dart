@@ -563,11 +563,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get songTabVoices => 'Stimmen';
 
   @override
-  String get voicesEmpty => 'Noch keine Stimmen.';
+  String get voicesEmpty => 'Hier stehen die Stimmen der Noten.';
 
   @override
   String get voicesEmptyHint =>
-      'Füge Chorstimmen (SATB und mehr) hinzu, um Dateien je Stimme zu ordnen.';
+      'Füge Noten hinzu, zum Beispiel eine MusicXML-Datei. Dann kannst du Aufnahmen und PDFs einer Stimme zuordnen, und beim Üben öffnet sich deine eigene.';
 
   @override
   String get voiceAdd => 'Stimme hinzufügen';
@@ -2960,7 +2960,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsMusic => 'Musikansicht';
 
   @override
-  String get settingsMusicHint => 'Meine Stimme';
+  String get settingsMusicHint =>
+      'Meine Stimme, Schreibweise, Klang für Gesang';
 
   @override
   String get settingsServers => 'Konten und Zentralen';
@@ -6217,7 +6218,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpViews6 =>
-      'Unter „Ansicht“ → „Stimmen zuordnen …“ sagst du, wer welche Stimme singt oder spielt, duplizierst sie oder ergänzt eine aus einer anderen Datei.';
+      'Unter „Stimmen“ sagst du, wer welche Stimme singt oder spielt, duplizierst sie, ergänzt eine aus einer anderen Datei oder ordnest ihr Aufnahmen zu. Trage unter Einstellungen → „Musikansicht“ deine Stimme ein: Beim Üben öffnet sich dann gleich deine Zeile.';
 
   @override
   String get helpStart5 =>
@@ -6239,5 +6240,94 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String notesCode(String code) {
     return 'Kennung: $code';
+  }
+
+  @override
+  String get musicNamesTitle => 'Schreibweise';
+
+  @override
+  String get musicNamesGerman => 'Deutsch: H, B';
+
+  @override
+  String get musicNamesInternational => 'International: B, Bb';
+
+  @override
+  String get musicNamesHint =>
+      'Gilt nur für die Anzeige, auch auf PDF und auf der Seite für Gäste. Beim Bearbeiten und in Dateien steht immer die internationale Schreibweise.';
+
+  @override
+  String musicNamesExample(String chords) {
+    return 'So steht es da: $chords';
+  }
+
+  @override
+  String get musicNamesEditing =>
+      'Hier gilt die internationale Schreibweise: B steht für H, Bb für B.';
+
+  @override
+  String get musicVoiceTitle => 'Klang für Gesang';
+
+  @override
+  String get musicVoiceHint =>
+      'So klingen gesungene Stimmen beim Abspielen, in Übespuren und Audiodateien, auch wenn die Datei einen Chor nennt.';
+
+  @override
+  String get musicVoicePiano => 'Klavier';
+
+  @override
+  String get musicVoiceOrgan => 'Orgel';
+
+  @override
+  String get musicVoiceFlute => 'Flöte';
+
+  @override
+  String get musicVoiceStrings => 'Streicher';
+
+  @override
+  String get musicVoiceChoir => 'Chor';
+
+  @override
+  String get musicVoiceFile => 'Wie in der Datei';
+
+  @override
+  String get onboardingMusicTitle => 'Wie liest und übst du?';
+
+  @override
+  String get onboardingMusicBody =>
+      'Beides kannst du später unter Einstellungen → „Musikansicht“ ändern.';
+
+  @override
+  String get voicesWithoutNotes => 'Ohne Noten';
+
+  @override
+  String get voicesWithoutNotesHint =>
+      'Diese Stimmen kommen in den Noten nicht vor. Ordne sie zu, dann stehen ihre Dateien bei der richtigen Stimme.';
+
+  @override
+  String get voicesMatch => 'Zuordnen';
+
+  @override
+  String voicesMatchTitle(String name) {
+    return 'Zu welcher Stimme gehört „$name“?';
+  }
+
+  @override
+  String get voicesFiles => 'Dateien zuordnen';
+
+  @override
+  String voicesFilesTitle(String name) {
+    return 'Dateien für $name';
+  }
+
+  @override
+  String get voicesNoFiles =>
+      'Dieser Song hat noch keine Dateien. Füge sie unter „Dateien“ hinzu.';
+
+  @override
+  String get voicesMine => 'Deine Stimme';
+
+  @override
+  String myVoiceInherited(String voices) {
+    return '$voices (wie in den Einstellungen)';
   }
 }

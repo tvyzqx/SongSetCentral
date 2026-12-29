@@ -4,6 +4,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
+import 'package:songsetcentral/features/settings/music_card.dart';
 import 'package:songsetcentral/features/songs/widgets/chordpro_view.dart';
 import 'package:songsetcentral/features/songs/widgets/tab_builder_screen.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -125,6 +126,7 @@ class _ChordProEditorState extends State<ChordProEditor> {
             ),
           ],
         ),
+        const EditingNames(),
         const SizedBox(height: AppTokens.space8),
         if (_preview)
           _Preview(text: widget.controller.text)

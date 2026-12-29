@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 
+import 'package:songsetcentral/core/music/music_settings.dart';
 import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/core/accessibility/accessibility_settings.dart';
 import 'package:songsetcentral/core/accessibility/accessibility_settings_provider.dart';
@@ -39,6 +40,7 @@ import 'package:songsetcentral/features/groups/legal_links.dart';
 import 'package:songsetcentral/features/groups/sync_texts.dart';
 import 'package:songsetcentral/features/groups/my_voice_card.dart';
 import 'package:songsetcentral/features/settings/backup_screen.dart';
+import 'package:songsetcentral/features/settings/music_card.dart';
 import 'package:songsetcentral/features/settings/reminders_card.dart';
 import 'package:songsetcentral/features/settings/stage_card.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
@@ -154,6 +156,7 @@ class SettingsSectionScreen extends StatelessWidget {
                 ],
               SettingsSection.music => const [
                   MyVoiceCard(groupId: personalSongs),
+                  MusicCard(),
                 ],
               SettingsSection.stage => const [StageCard()],
               SettingsSection.reminders => const [RemindersCard()],
@@ -801,7 +804,7 @@ class _HelpCard extends ConsumerWidget {
         ),
         trailing: const Icon(LucideIcons.chevronRight, size: 18),
         onTap: () =>
-            ref.read(profileSettingsProvider.notifier).resetOnboarding(),
+            _replayIntro(ref),
       ),
     );
   }
@@ -1213,4 +1216,12 @@ class _LangChip extends StatelessWidget {
       onSelected: (_) => onTap(),
     );
   }
+}
+
+/// The tour asks how notes are named; it begins with what is used now.
+Future<void> _replayIntro(WidgetRef ref) async {
+  await ref
+      .read(musicSettingsProvider.notifier)
+      .setGerman(ref.read(musicSettingsProvider).german);
+  await ref.read(profileSettingsProvider.notifier).resetOnboarding();
 }

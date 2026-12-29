@@ -24,7 +24,11 @@ class MyVoiceCard extends ConsumerWidget {
     final l10n = context.l10n;
     final voices = ref.watch(myVoicesProvider(groupId)).value ?? const [];
     final reading = ref.watch(readingProfileProvider(groupId)).value;
+    final inherited = voices.isEmpty
+        ? [for (final v in ref.watch(voicesInUseProvider(groupId))) v.wish]
+        : const <String>[];
     final text = [
+      if (inherited.isNotEmpty) l10n.myVoiceInherited(inherited.join(', ')),
       for (final v in voices) v.wish,
       if (reading != null) readingLabel(l10n, reading),
     ].join(' · ');

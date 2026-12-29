@@ -37,6 +37,23 @@ Widget app(AppDatabase db, SharedPreferences prefs, Widget page) => ProviderScop
     );
 
 void main() {
+  test('another key stays in the octave the song is in', () {
+    expect(nearestSteps(2, 0), 2);
+    expect(nearestSteps(7, 0), -5);
+    expect(nearestSteps(6, 0), 6);
+    expect(nearestSteps(0, -12), -12);
+    expect(nearestSteps(2, -12), -10);
+    expect(nearestSteps(11, 36), 35);
+    for (var from = -36; from <= 36; from++) {
+      for (var n = 0; n < 12; n++) {
+        final s = nearestSteps(n, from);
+        expect(s % 12, n);
+        expect(s.abs(), lessThanOrEqualTo(maxTranspose));
+      }
+    }
+  });
+
+
   late AppDatabase db;
   late SongRepository repo;
   late SharedPreferences prefs;
@@ -207,7 +224,10 @@ void main() {
     // Never further than the server allows.
     final far = await repo.createVersionInKey(original,
         from: v.copyWith(transpose: 9), steps: 5, name: 'Weit');
-    expect((await repo.getVersion(far))!.transpose, 2);
+    expect((await repo.getVersion(far))!.transpose, 14);
+    final further = await repo.createVersionInKey(original,
+        from: v.copyWith(transpose: 30), steps: 10, name: 'Zu weit');
+    expect((await repo.getVersion(further))!.transpose, 28);
   });
 
   test('capo is kept with the song', () {

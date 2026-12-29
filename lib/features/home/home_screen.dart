@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/accessibility/semantic_labels.dart';
+import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
@@ -133,7 +134,7 @@ class _RecentSong extends StatelessWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(song.songKey ?? ''),
+            Text(spelled(song.songKey ?? '')),
             const SizedBox(width: AppTokens.space8),
             PlayButton(
               tooltip: context.l10n.stageMode,

@@ -212,6 +212,10 @@ bool prefersFlats(String key) {
       : chord.root == 'F';
 }
 
+/// How far a version may move a song, as on the server: three octaves, from the
+/// highest voice to the lowest.
+const int maxVersionSteps = 36;
+
 /// [key] moved by [semitones], spelled as keys usually are (Bb, not A#).
 String transposeKey(String key, int semitones) {
   final chord = Chord.tryParse(key);

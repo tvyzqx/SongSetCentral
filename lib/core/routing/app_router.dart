@@ -45,7 +45,6 @@ import 'package:songsetcentral/features/settings/keys_screen.dart';
 import 'package:songsetcentral/features/songs/follow_screen.dart';
 import 'package:songsetcentral/features/songs/import_screen.dart';
 import 'package:songsetcentral/features/songs/pages_screen.dart';
-import 'package:songsetcentral/features/songs/parts_screen.dart';
 import 'package:songsetcentral/features/songs/photo_pages_screen.dart';
 import 'package:songsetcentral/features/songs/song_book_screen.dart';
 import 'package:songsetcentral/features/songs/text_review_screen.dart';
@@ -200,10 +199,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                         songId: _id(s),
                         version: s.uri.queryParameters['version'],
                         part: s.uri.queryParameters['part'])),
-                _page('parts',
-                    (s) => PartsScreen(
-                        songId: _id(s),
-                        version: s.uri.queryParameters['version'])),
                 _page(
                   'stage',
                   (s) => StageScreen(

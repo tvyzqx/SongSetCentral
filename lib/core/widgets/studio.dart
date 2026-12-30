@@ -19,6 +19,7 @@ const double kPanelBreakpoint = 900;
 AppBar areaHeader(
   BuildContext context,
   String title, {
+  Widget? titleWidget,
   List<Widget> actions = const [],
 }) =>
     AppBar(
@@ -28,7 +29,7 @@ AppBar areaHeader(
         icon: const Icon(Icons.arrow_back),
         onPressed: () => context.go('/home'),
       ),
-      title: Text(title),
+      title: titleWidget ?? Text(title),
       actions: actions,
     );
 

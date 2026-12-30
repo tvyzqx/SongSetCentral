@@ -278,13 +278,13 @@ class SingScore {
 
 /// Note by note: goes on when a note has been held.
 class SingSteps {
-  SingSteps(this.notes, {this.anyOctave = true, this.hold = 4})
+  SingSteps(this.notes, {this.anyOctave = true, this.hold = 5})
       : states = List.filled(notes.length, SungState.open);
 
   final List<SingNote> notes;
   final bool anyOctave;
 
-  /// So many moments in a row (one is about 50 ms).
+  /// So many moments in a row (one is about 23 ms).
   final int hold;
   final List<SungState> states;
   int at = 0;

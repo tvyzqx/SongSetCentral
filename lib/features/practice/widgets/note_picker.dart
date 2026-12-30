@@ -3,7 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:songsetcentral/features/practice/core/pitch_range.dart'
     show noteName;
-import 'package:songsetcentral/features/practice/widgets/clef_paths.dart';
+import 'package:songsetcentral/features/practice/widgets/music_glyphs.dart';
 
 /// Where the seven notes of a scale lie, and the step each semitone stands on.
 const _natural = [0, 2, 4, 5, 7, 9, 11];
@@ -83,7 +83,7 @@ class NoteOnStaff extends StatelessWidget {
                   '<svg xmlns="http://www.w3.org/2000/svg" '
                   'viewBox="0 0 170 $height"><path fill="${hex(colors.onSurface)}" '
                   'transform="translate(8 $line) scale($scale -$scale)" '
-                  'd="${_bass ? bassClefPath : trebleClefPath}"/></svg>',
+                  'd="${(_bass ? MusicGlyph.bassClef : MusicGlyph.trebleClef).outline}"/></svg>',
                 ),
               ),
             ],

@@ -10,8 +10,8 @@ import 'package:songsetcentral/l10n/l10n.dart';
 /// A note counts for the range when it has been held: a creak or a wrong octave
 /// of a moment does not.
 class HeldNote {
-  /// So many moments in a row (one is about 50 ms).
-  static const hold = 6;
+  /// So many moments in a row (one is about 23 ms).
+  static const hold = 12;
 
   int? _note;
   int _times = 0;

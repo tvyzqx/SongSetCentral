@@ -11605,6 +11605,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How to do it right, common mistakes and myths'**
   String get learnExercises;
+
+  /// No description provided for @notesMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Now {key} instead of {original} ({steps})'**
+  String notesMoved(String key, String original, String steps);
+
+  /// No description provided for @notesMovedSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved by {steps}'**
+  String notesMovedSteps(String steps);
+
+  /// No description provided for @notesFromBar.
+  ///
+  /// In en, this message translates to:
+  /// **'From bar {bar}'**
+  String notesFromBar(int bar);
+
+  /// No description provided for @notesStartsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing starts at bar {bar}'**
+  String notesStartsAt(int bar);
+
+  /// No description provided for @notesFromStart.
+  ///
+  /// In en, this message translates to:
+  /// **'From the start'**
+  String get notesFromStart;
+
+  /// No description provided for @notesTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip: tap a bar to jump there.'**
+  String get notesTapHint;
+
+  /// No description provided for @notesPartsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} parts'**
+  String notesPartsCount(int count);
+
+  /// No description provided for @notesManageVoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage voices'**
+  String get notesManageVoices;
+
+  /// No description provided for @notesPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} %'**
+  String notesPercent(int percent);
 }
 
 class _AppLocalizationsDelegate

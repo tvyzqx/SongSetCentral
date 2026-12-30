@@ -33,7 +33,7 @@ class _IntonationTrainerScreenState
     extends ConsumerState<IntonationTrainerScreen> {
   static const _minMidi = 36; // C2
   static const _maxMidi = 84; // C6
-  static const _holdWindow = 48; // rolling cents samples (~a few seconds)
+  static const _holdWindow = 96; // rolling cents samples (~a few seconds)
 
   late final _listener = ref.read(pitchListenerProvider)();
 

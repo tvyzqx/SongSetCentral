@@ -75,6 +75,10 @@
           return;
         }
         var id = window.sccNotes.hit(ev.target);
+        if (!id && opt.places) {
+          var near = window.sccNotes.barAt(out(), ev.clientX, ev.clientY);
+          if (near >= 0) id = 'measure:' + near;
+        }
         if (id) post('onElementTap', id);
       });
 

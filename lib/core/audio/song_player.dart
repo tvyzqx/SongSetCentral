@@ -35,8 +35,12 @@ abstract class SongPlayer {
 
   /// Renders and starts [schedule]. Replaces any current playback. When [loop]
   /// is true the passage repeats until [stop]. Throws a [PlaybackException] if no
-  /// synth is available or the engine fails.
-  Future<void> play(PlaybackSchedule schedule, {bool loop = false});
+  /// synth is available or the engine fails. Begins at [from].
+  Future<void> play(PlaybackSchedule schedule,
+      {bool loop = false, Duration from = Duration.zero});
+
+  /// Goes on at another place of what is playing; false when it cannot.
+  bool seek(Duration to);
 
   /// How far the playback is in the schedule; null when nothing sounds. In a
   /// loop it goes back to where the loop begins.

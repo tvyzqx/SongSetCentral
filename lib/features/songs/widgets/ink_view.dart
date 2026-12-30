@@ -20,15 +20,32 @@ Color inkColor(InkTool tool) => switch (tool) {
       _ => AppColors.primary,
     };
 
+/// Begins to draw on [target].
+void startInk(WidgetRef ref, InkTarget target) {
+  ref.read(inkShownProvider.notifier).show(own: true);
+  ref
+      .read(inkProvider(ref.read(inkLookProvider(target)).active).notifier)
+      .use(InkTool.red);
+}
+
 /// Below a PDF or the notes: the way into drawing, the pens, and which marks
 /// are shown.
 class InkBar extends ConsumerWidget {
-  const InkBar({super.key, required this.target, this.onShowParts});
+  const InkBar({
+    super.key,
+    required this.target,
+    this.onShowParts,
+    this.button = true,
+  });
 
   final InkTarget target;
 
   /// Shows other parts of the notes, where the leaders drew.
   final ValueChanged<List<String>>? onShowParts;
+
+  /// Whether drawing begins here; else the page has its own button for it
+  /// ([startInk]).
+  final bool button;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,6 +59,9 @@ class InkBar extends ConsumerWidget {
       final other = onShowParts == null
           ? null
           : groups.map((g) => g.otherParts).nonNulls.firstOrNull;
+      if (!button && other == null && groups.isEmpty) {
+        return const SizedBox.shrink();
+      }
       return Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
@@ -68,16 +88,12 @@ class InkBar extends ConsumerWidget {
               ),
             ),
           if (groups.isNotEmpty) _LayersMenu(target: target, groups: groups),
-          TextButton.icon(
-            onPressed: ink.loaded
-                ? () {
-                    ref.read(inkShownProvider.notifier).show(own: true);
-                    notifier.use(InkTool.red);
-                  }
-                : null,
-            icon: const Icon(LucideIcons.penTool, size: 16),
-            label: Text(l10n.inkStart),
-          ),
+          if (button)
+            TextButton.icon(
+              onPressed: ink.loaded ? () => startInk(ref, target) : null,
+              icon: const Icon(LucideIcons.penTool, size: 16),
+              label: Text(l10n.inkStart),
+            ),
         ],
       );
     }

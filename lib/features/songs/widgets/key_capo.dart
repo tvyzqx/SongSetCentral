@@ -64,6 +64,7 @@ class KeyChoice extends StatelessWidget {
     required this.transpose,
     required this.onTranspose,
     this.onSave,
+    this.titled = true,
   });
 
   /// The key at 0 steps; null = the song does not say.
@@ -73,6 +74,9 @@ class KeyChoice extends StatelessWidget {
 
   /// Keeps the key as a version of the song.
   final VoidCallback? onSave;
+
+  /// Off where the page is already called so.
+  final bool titled;
 
   @override
   Widget build(BuildContext context) {
@@ -87,10 +91,11 @@ class KeyChoice extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(
-          header: true,
-          child: Text(l10n.songKeyTitle, style: theme.textTheme.titleSmall),
-        ),
+        if (titled)
+          Semantics(
+            header: true,
+            child: Text(l10n.songKeyTitle, style: theme.textTheme.titleSmall),
+          ),
         if (key == null)
           Text(
             l10n.songKeyUnknown,

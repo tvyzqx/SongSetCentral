@@ -93,17 +93,23 @@ class ShownScore {
   }
 }
 
-/// Opens the choice of what is shown.
+/// What the sheet is about: the key, the parts, or how it looks.
+enum ViewSection { key, parts, look }
+
+/// Opens the choice of what is shown; [only] one section, or all of them.
 Future<void> showViewSheet(
   BuildContext context, {
   required SongRequest request,
   required SongScore score,
+  ViewSection? only,
   bool layers = true,
   String? songKey,
   int? transpose,
   ValueChanged<int>? onTranspose,
   Future<bool> Function()? onSaveKey,
   VoidCallback? onPrint,
+  VoidCallback? onTrack,
+  VoidCallback? onVoices,
 }) =>
     showModalBottomSheet<void>(
       context: context,
@@ -117,12 +123,15 @@ Future<void> showViewSheet(
       builder: (context) => ViewSheet(
         request: request,
         score: score,
+        only: only,
         layers: layers,
         songKey: songKey,
         transpose: transpose,
         onTranspose: onTranspose,
         onSaveKey: onSaveKey,
         onPrint: onPrint,
+        onTrack: onTrack,
+        onVoices: onVoices,
       ),
     );
 
@@ -132,17 +141,22 @@ class ViewSheet extends ConsumerStatefulWidget {
     super.key,
     required this.request,
     required this.score,
+    this.only,
     this.layers = true,
     this.songKey,
     this.transpose,
     this.onTranspose,
     this.onSaveKey,
     this.onPrint,
+    this.onTrack,
+    this.onVoices,
   });
 
   final SongRequest request;
   String get songId => request.songId;
   final SongScore score;
+
+  final ViewSection? only;
 
   /// Whether layers can be chosen (not in the plain notes).
   final bool layers;
@@ -156,6 +170,10 @@ class ViewSheet extends ConsumerStatefulWidget {
 
   /// Prints what is chosen.
   final VoidCallback? onPrint;
+
+  /// The practice track, and the page where the parts are changed.
+  final VoidCallback? onTrack;
+  final VoidCallback? onVoices;
 
   @override
   ConsumerState<ViewSheet> createState() => _ViewSheetState();
@@ -206,6 +224,12 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
     final key = widget.songKey ?? keyOfScore(score);
     final sounding = key == null ? null : transposeKey(key, _transpose);
 
+    bool has(ViewSection s) => widget.only == null || widget.only == s;
+    void leave(VoidCallback then) {
+      Navigator.pop(context);
+      then();
+    }
+
     Widget title(String text) => Padding(
           padding: const EdgeInsets.only(
               top: AppTokens.space12, bottom: AppTokens.space4),
@@ -226,7 +250,11 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    l10n.viewTitle,
+                    switch (widget.only) {
+                      ViewSection.key => l10n.songKeyTitle,
+                      ViewSection.parts => l10n.viewParts,
+                      _ => l10n.viewTitle,
+                    },
                     style: theme.textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.w800),
                   ),
@@ -238,7 +266,7 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
                 ),
               ],
             ),
-            if (widget.layers) ...[
+            if (has(ViewSection.look) && widget.layers) ...[
               Wrap(
                 spacing: AppTokens.space8,
                 runSpacing: AppTokens.space4,
@@ -275,8 +303,8 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
                   child: Text(l10n.viewReset),
                 ),
             ],
-            if (score.parts.length > 1) ...[
-              title(l10n.viewParts),
+            if (has(ViewSection.parts) && score.parts.length > 1) ...[
+              if (widget.only == null) title(l10n.viewParts),
               Wrap(
                 spacing: AppTokens.space8,
                 runSpacing: AppTokens.space4,
@@ -297,7 +325,7 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
               ),
             ],
             if (versesOf(score, shown.parts) case final verses
-                when verses.length > 1) ...[
+                when has(ViewSection.look) && verses.length > 1) ...[
               title(l10n.viewVerses),
               Wrap(
                 spacing: AppTokens.space8,
@@ -319,7 +347,7 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
                 ],
               ),
             ],
-            if (score.parts.any((p) =>
+            if (has(ViewSection.look) && score.parts.any((p) =>
                 shown.parts.contains(p.id) &&
                 p.staffCount == 1 &&
                 !p.isFretted))
@@ -330,61 +358,85 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
                 value: shown.view.autoClef,
                 onChanged: notifier.setAutoClef,
               ),
-            title(l10n.pitchTitle),
-            const PitchChoice(),
-            if (widget.onTranspose != null) ...[
-              const SizedBox(height: AppTokens.space12),
-              KeyChoice(
-                songKey: key,
-                transpose: _transpose,
-                onTranspose: (v) {
-                  setState(() => _transpose = v);
-                  widget.onTranspose!(v);
-                },
-                onSave: widget.onSaveKey == null
-                    ? null
-                    : () async {
-                        if (await widget.onSaveKey!() && context.mounted) {
-                          Navigator.pop(context);
-                        }
-                      },
-              ),
+            if (has(ViewSection.key)) ...[
+              if (widget.onTranspose != null) ...[
+                const SizedBox(height: AppTokens.space12),
+                KeyChoice(
+                  titled: widget.only == null,
+                  songKey: key,
+                  transpose: _transpose,
+                  onTranspose: (v) {
+                    setState(() => _transpose = v);
+                    widget.onTranspose!(v);
+                  },
+                  onSave: widget.onSaveKey == null
+                      ? null
+                      : () async {
+                          if (await widget.onSaveKey!() && context.mounted) {
+                            Navigator.pop(context);
+                          }
+                        },
+                ),
+              ],
+              if (widget.layers && shown.layers.contains(ScoreLayer.chords)) ...[
+                const SizedBox(height: AppTokens.space12),
+                SongCapoChoice(request: widget.request, sounding: sounding),
+              ],
+              title(l10n.pitchTitle),
+              const PitchChoice(),
             ],
-            if (widget.layers && shown.layers.contains(ScoreLayer.chords)) ...[
-              const SizedBox(height: AppTokens.space12),
-              SongCapoChoice(request: widget.request, sounding: sounding),
-            ],
-            if (widget.onPrint != null)
+            if (has(ViewSection.look) && widget.onPrint != null)
               Padding(
                 padding: const EdgeInsets.only(top: AppTokens.space12),
                 child: OutlinedButton.icon(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    widget.onPrint!();
-                  },
+                  onPressed: () => leave(widget.onPrint!),
                   icon: const Icon(LucideIcons.printer, size: 18),
                   label: Text(l10n.viewPrint),
                 ),
               ),
-            title(l10n.notationSavePreset),
-            Wrap(
-              spacing: AppTokens.space8,
-              runSpacing: AppTokens.space4,
-              children: [
-                for (final preset in shown.view.presets)
-                  InputChip(
-                    avatar: const Icon(LucideIcons.bookmark, size: 16),
-                    label: Text(preset.name),
-                    onPressed: () => notifier.applyPreset(preset),
-                    onDeleted: () => notifier.deletePreset(preset.name),
+            if (has(ViewSection.look)) ...[
+              title(l10n.notationSavePreset),
+              Wrap(
+                spacing: AppTokens.space8,
+                runSpacing: AppTokens.space4,
+                children: [
+                  for (final preset in shown.view.presets)
+                    InputChip(
+                      avatar: const Icon(LucideIcons.bookmark, size: 16),
+                      label: Text(preset.name),
+                      onPressed: () => notifier.applyPreset(preset),
+                      onDeleted: () => notifier.deletePreset(preset.name),
+                    ),
+                  ActionChip(
+                    avatar: const Icon(LucideIcons.bookmarkPlus, size: 16),
+                    label: Text(l10n.notationSaveAction),
+                    onPressed: () => _savePreset(shown.parts, shown.layers),
                   ),
-                ActionChip(
-                  avatar: const Icon(LucideIcons.bookmarkPlus, size: 16),
-                  label: Text(l10n.notationSaveAction),
-                  onPressed: () => _savePreset(shown.parts, shown.layers),
+                ],
+              ),
+            ],
+            if (widget.only == ViewSection.parts)
+              Padding(
+                padding: const EdgeInsets.only(top: AppTokens.space12),
+                child: Wrap(
+                  spacing: AppTokens.space8,
+                  runSpacing: AppTokens.space8,
+                  children: [
+                    if (widget.onTrack case final track?)
+                      OutlinedButton.icon(
+                        onPressed: () => leave(track),
+                        icon: const Icon(LucideIcons.headphones, size: 18),
+                        label: Text(l10n.trackTitle),
+                      ),
+                    if (widget.onVoices case final voices?)
+                      OutlinedButton.icon(
+                        onPressed: () => leave(voices),
+                        icon: const Icon(LucideIcons.users, size: 18),
+                        label: Text(l10n.notesManageVoices),
+                      ),
+                  ],
                 ),
-              ],
-            ),
+              ),
           ],
         ),
       ),

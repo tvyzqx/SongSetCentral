@@ -4,7 +4,6 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/notation/verovio_view_io.dart';
@@ -183,7 +182,7 @@ void main() {
     final score = loadSongs().first.score;
     final id = await repo.importSongScore(score, fallbackTitle: 'Noten');
     await show(tester, SongDetailScreen(songId: id, initialTab: SongTab.score));
-    final sheet = find.byIcon(LucideIcons.layers);
+    final sheet = find.byTooltip('Key');
     Future<String> keyIn() async {
       await tester.tap(sheet.first);
       await settle(tester);
@@ -201,8 +200,8 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await settle(tester);
     expect(await keyIn(), '2');
-    // The button above the notes says it, too.
-    expect(find.textContaining('(+2)'), findsOneWidget);
+    // The button and the line above the notes say it, too.
+    expect(find.textContaining('(+2)'), findsNWidgets(2));
     await close(tester);
   });
 

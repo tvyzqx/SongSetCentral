@@ -139,6 +139,7 @@ class VerovioView extends StatefulWidget {
     this.dark = false,
     this.stage = false,
     this.barTaps = false,
+    this.placeTaps = false,
     this.play,
     this.marks = '',
     this.turn,
@@ -176,6 +177,9 @@ class VerovioView extends StatefulWidget {
 
   /// Taps choose bars: [onElementTap] gets `measure:<bar>`.
   final bool barTaps;
+
+  /// Taps beside the notes give the bar as well, as `measure:<bar>`.
+  final bool placeTaps;
 
   /// The bar that sounds and the bars that are repeated, shaded; null = none.
   final ({int? bar, int? from, int? to})? play;
@@ -221,6 +225,7 @@ class _VerovioViewState extends State<VerovioView> {
         'dark': widget.dark,
         'stage': widget.stage,
         'bars': widget.barTaps,
+        'places': widget.placeTaps,
         'german': _german = germanNames && !widget.international,
         'step': ?_steps[_stepKey],
       });

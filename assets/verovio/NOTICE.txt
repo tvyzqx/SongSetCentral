@@ -22,6 +22,9 @@ Music fonts
 The Verovio toolkit embeds SMuFL music fonts (e.g. Leipzig, Bravura) which are
 distributed under the SIL Open Font License 1.1 (OFL). They are redistributable
 under the OFL and are used solely to engrave notation.
+The outlines of clefs, note heads, flags and accidentals of Leipzig are also
+drawn by the app itself, when singing along and in exercises
+(lib/features/practice/widgets/music_glyphs.dart, made by tool/glyphs).
 
 This notice and the licence files are surfaced in the app under
 Settings → Open-source licences.

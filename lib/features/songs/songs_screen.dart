@@ -16,7 +16,7 @@ import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/import_screen.dart';
 import 'package:songsetcentral/features/songs/song_actions.dart';
 import 'package:songsetcentral/features/songs/widgets/collection_bar.dart';
-import 'package:songsetcentral/features/songs/widgets/group_filter_bar.dart';
+import 'package:songsetcentral/features/songs/widgets/library_title.dart';
 import 'package:songsetcentral/features/songs/widgets/song_card.dart';
 import 'package:songsetcentral/features/songs/widgets/selection_bar.dart';
 import 'package:songsetcentral/features/songs/widgets/song_filter_bar.dart';
@@ -65,6 +65,7 @@ class SongsScreen extends ConsumerWidget {
       appBar: areaHeader(
         context,
         l10n.libraryTitle,
+        titleWidget: const LibraryTitle(),
         actions: [
           IconButton(
             tooltip: l10n.songsAdd,
@@ -76,7 +77,6 @@ class SongsScreen extends ConsumerWidget {
       ),
       body: Column(
         children: [
-          const GroupFilterBar(),
           Padding(
             padding: const EdgeInsets.all(AppTokens.space12),
             child: Row(

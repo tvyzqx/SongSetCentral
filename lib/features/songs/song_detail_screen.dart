@@ -376,6 +376,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                   steps: _own(viewAsync.value)?.transpose,
                   onTranspose: _move,
                   onSaveKey: entry == null ? _saveKey : null,
+                  voicesTab: tabs.indexOf(SongTab.voices),
                 ),
                 if (hasScore)
                   NotationView(
@@ -386,6 +387,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                     steps: _own(viewAsync.value)?.transpose,
                     onTranspose: _move,
                     onSaveKey: entry == null ? _saveKey : null,
+                    voicesTab: tabs.indexOf(SongTab.voices),
                   ),
                 if (hasPdf) SongPdfTab(songId: song.id),
                 if (entry == null) SongVersionsTab(songId: song.id),

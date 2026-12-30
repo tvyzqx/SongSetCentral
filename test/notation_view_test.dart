@@ -5,18 +5,88 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:songsetcentral/core/audio/playback_schedule.dart';
+import 'package:songsetcentral/core/audio/song_player.dart';
+import 'package:songsetcentral/core/audio/song_player_provider.dart';
+import 'package:songsetcentral/core/music/song_score.dart';
+import 'package:songsetcentral/core/music/musicxml_writer.dart';
+import 'package:songsetcentral/core/notation/verovio_view_io.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 import 'package:songsetcentral/features/songs/widgets/notation_view.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
 
-Widget _harness(AppDatabase db, SharedPreferences prefs, Widget child) =>
+class _Player extends Fake implements SongPlayer {
+  final played = <({PlaybackSchedule plan, double from, bool loop})>[];
+  final sought = <double>[];
+  Duration at = Duration.zero;
+
+  @override
+  final ValueNotifier<PlaybackStatus> status =
+      ValueNotifier(PlaybackStatus.idle);
+
+  @override
+  Duration? get position =>
+      status.value == PlaybackStatus.playing ? at : null;
+
+  @override
+  Future<void> play(PlaybackSchedule schedule,
+      {bool loop = false, Duration from = Duration.zero}) async {
+    played.add((plan: schedule, from: from.inMilliseconds / 1000, loop: loop));
+    at = from;
+    status.value = PlaybackStatus.playing;
+  }
+
+  @override
+  bool seek(Duration to) {
+    sought.add(to.inMilliseconds / 1000);
+    at = to;
+    return true;
+  }
+
+  @override
+  Future<void> stop() async => status.value = PlaybackStatus.idle;
+
+  @override
+  Future<void> dispose() async {}
+}
+
+/// [n] bars of four quarters, 100 beats a minute: 2.4 seconds each.
+SongScore _score(int n, {List<String> parts = const ['Alt'], bool repeat = false}) =>
+    SongScore(
+      work: const Work(title: 'T'),
+      global: GlobalTimeline(
+        keySignatures: const [KeySignatureChange(measureIndex: 0, fifths: 1)],
+        repeats: [
+          if (repeat) RepeatMarker(measureIndex: n - 1, kind: 'backward'),
+        ],
+      ),
+      parts: [
+        for (final p in parts)
+          Part(id: p, name: p, kind: PartKind.voice, measures: [
+            for (var i = 0; i < n; i++)
+              Measure(index: i, voices: [
+                Voice(id: '1', events: [
+                  for (final s in ['G', 'A', 'B', 'G'])
+                    MusicEvent(
+                      duration: const NoteDuration(base: 'quarter'),
+                      pitches: [Pitch(step: s, octave: 4)],
+                    ),
+                ]),
+              ]),
+          ]),
+      ],
+    );
+
+Widget _harness(AppDatabase db, SharedPreferences prefs, Widget child,
+        {SongPlayer? player}) =>
     ProviderScope(
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         sharedPreferencesInstanceProvider.overrideWithValue(prefs),
         sharedPreferencesProvider.overrideWith((ref) async => prefs),
+        if (player != null) songPlayerProvider.overrideWithValue(player),
       ],
       child: MaterialApp(
         supportedLocales: AppLocalizations.supportedLocales,
@@ -60,5 +130,214 @@ void main() {
 
     expect(find.text('No notation yet'), findsOneWidget);
     await settle(tester);
+  });
+
+  group('tools', () {
+    late _Player player;
+    late VerovioView view;
+    late String id;
+    int moved = 0;
+    var saved = 0;
+
+    Future<void> pump(WidgetTester t) async {
+      for (var i = 0; i < 8; i++) {
+        await t.pump(const Duration(milliseconds: 60));
+      }
+    }
+
+    Future<void> show(WidgetTester t, SongScore score,
+        {Size size = const Size(390, 700), double text = 1}) async {
+      player = _Player();
+      moved = saved = 0;
+      VerovioView.stub = (v) {
+        view = v;
+        return const SizedBox.expand();
+      };
+      t.view.physicalSize = size;
+      t.view.devicePixelRatio = 1;
+      t.platformDispatcher.textScaleFactorTestValue = text;
+      addTearDown(() {
+        VerovioView.stub = null;
+        t.view.reset();
+        t.platformDispatcher.clearTextScaleFactorTestValue();
+      });
+      id = (await t.runAsync(() =>
+          SongRepository(db).importSongScore(score, fallbackTitle: 'Lied')))!;
+      await t.pumpWidget(_harness(
+        db,
+        prefs,
+        StatefulBuilder(
+          builder: (context, set) => MediaQuery.fromView(
+            view: t.view,
+            child: NotationView(
+              songId: id,
+              transpose: moved,
+              onTranspose: (v) => set(() => moved = v),
+              onSaveKey: () async {
+                saved++;
+                return true;
+              },
+            ),
+          ),
+        ),
+        player: player,
+      ));
+      await pump(t);
+    }
+
+    Future<void> tapNotes(WidgetTester t, String what) async {
+      view.onElementTap!(what);
+      await pump(t);
+    }
+
+    Future<void> press(WidgetTester t, String text) async {
+      await t.tap(find.text(text));
+      await pump(t);
+    }
+
+    testWidgets('a tap chooses where playing begins', (t) async {
+      await show(t, _score(8));
+      expect(view.placeTaps, isTrue);
+      await tapNotes(t, 'measure:3');
+      expect(player.played, isEmpty, reason: 'nothing sounds by accident');
+      expect(find.text('From bar 4'), findsOneWidget);
+      expect(find.textContaining('Playing starts at bar 4'), findsOneWidget);
+      expect(view.play, (bar: 3, from: null, to: null));
+      await press(t, 'From bar 4');
+      expect(player.played.single.from, closeTo(7.2, 0.01));
+      expect(player.played.single.plan.bars, hasLength(8));
+      await press(t, 'Stop');
+      expect(find.text('From bar 4'), findsOneWidget, reason: 'kept');
+      await press(t, 'From the start');
+      await press(t, 'Play');
+      expect(player.played.last.from, 0);
+      await press(t, 'Stop');
+      // The same bar twice: back to the beginning.
+      await tapNotes(t, 'measure:2');
+      await tapNotes(t, 'measure:2');
+      expect(find.text('Play'), findsOneWidget);
+      await settle(t);
+    });
+
+    testWidgets('while it plays a tap jumps there at once, both ways',
+        (t) async {
+      await show(t, _score(8));
+      await press(t, 'Play');
+      expect(find.textContaining('tap a bar'), findsOneWidget);
+      await tapNotes(t, 'measure:5');
+      expect(find.textContaining('tap a bar'), findsNothing);
+      await tapNotes(t, 'measure:1');
+      expect(player.sought, [12.0, 2.4]);
+      expect(player.played, hasLength(1), reason: 'made only once');
+      await settle(t);
+    });
+
+    testWidgets('with a repeat: the time that is nearest', (t) async {
+      await show(t, _score(4, repeat: true));
+      await press(t, 'Play');
+      player.at = const Duration(milliseconds: 14000); // second time
+      await tapNotes(t, 'measure:1');
+      expect(player.sought.single, closeTo(12, 0.01));
+      await settle(t);
+    });
+
+    testWidgets('with a count-in it begins with the bar', (t) async {
+      await show(t, _score(8));
+      await press(t, '100 %');
+      await press(t, 'Count-in');
+      await tapNotes(t, 'measure:4');
+      await press(t, 'From bar 5');
+      final p = player.played.single;
+      expect(p.from, 0);
+      expect(p.plan.bars.first.bar, 4);
+      expect(p.plan.musicStart, greaterThan(0));
+      // Back, before what is there: made anew, without counting.
+      await tapNotes(t, 'measure:0');
+      expect(player.played, hasLength(2));
+      expect(player.played.last.plan.musicStart, 0);
+      await settle(t);
+    });
+
+    testWidgets('a loop: chosen in the notes, left by a tap beyond it',
+        (t) async {
+      await show(t, _score(8));
+      await press(t, 'Loop');
+      expect(find.textContaining('first and the last bar'), findsOneWidget);
+      expect(view.barTaps, isTrue);
+      await tapNotes(t, 'measure:4');
+      await tapNotes(t, 'measure:2');
+      await press(t, 'Play');
+      expect(player.played.single.loop, isTrue);
+      expect([for (final b in player.played.single.plan.bars) b.bar], [2, 3, 4]);
+      await tapNotes(t, 'measure:3');
+      expect(player.sought.single, closeTo(2.4, 0.01));
+      await tapNotes(t, 'measure:6');
+      expect(player.played.last.loop, isFalse);
+      expect(player.played.last.from, closeTo(14.4, 0.01));
+      await settle(t);
+    });
+
+    testWidgets('a note says its name, too', (t) async {
+      await show(t, _score(3));
+      await tapNotes(t, scoreElementId(0, 1, 0, 1));
+      expect(find.text('Playing starts at bar 2 · A4'), findsOneWidget);
+      expect(view.selectedElementId, scoreElementId(0, 1, 0, 1));
+      await settle(t);
+    });
+
+    testWidgets('the key: moved from the notes, kept or taken back', (t) async {
+      await show(t, _score(3));
+      await press(t, 'G');
+      await t.tap(find.byTooltip('Transpose up'));
+      await pump(t);
+      await t.tap(find.byTooltip('Transpose up'));
+      await pump(t);
+      expect(moved, 2);
+      await t.tap(find.byTooltip('Close'));
+      await pump(t);
+      await t.pump(const Duration(seconds: 1));
+      expect(find.text('A (+2)'), findsOneWidget);
+      expect(find.text('Now A instead of G (+2)'), findsOneWidget);
+      await press(t, 'Save as version');
+      expect(saved, 1);
+      await t.tap(find.byTooltip('Reset'));
+      await pump(t);
+      expect(moved, 0);
+      expect(find.textContaining('instead of'), findsNothing);
+      await settle(t);
+    });
+
+    testWidgets('the parts: which are shown stands on the button', (t) async {
+      await show(t, _score(3, parts: ['Sopran', 'Alt', 'Bass']));
+      await press(t, 'All parts');
+      expect(find.text('Key'), findsNothing);
+      await t.tap(find.widgetWithText(FilterChip, 'Bass'));
+      await pump(t);
+      await t.tap(find.byTooltip('Close'));
+      await pump(t);
+      await t.pump(const Duration(seconds: 1));
+      expect(find.text('2 parts'), findsOneWidget);
+      await settle(t);
+    });
+
+    for (final (size, text) in const [
+      (Size(320, 568), 1.0), (Size(320, 568), 2.0), (Size(700, 330), 1.0), //
+      (Size(1024, 768), 1.3),
+    ]) {
+      testWidgets('fits at $size with text x$text', (t) async {
+        await show(t,
+            _score(3, parts: ['Sopran und Knabenstimmen', 'Alt', 'Bass']),
+            size: size, text: text);
+        await tapNotes(t, 'measure:1');
+        await t.tap(find.bySemanticsLabel(RegExp('^Tempo')));
+        await pump(t);
+        await press(t, 'Loop');
+        expect(t.takeException(), isNull);
+        for (final name in ['Loop', 'Sing along', 'Annotate']) {
+          expect(find.text(name), findsOneWidget, reason: name);
+        }
+        await settle(t);
+      });
+    }
   });
 }

@@ -79,7 +79,8 @@ class FakePlayer extends Fake implements SongPlayer {
   Duration? get position => at?.call();
 
   @override
-  Future<void> play(PlaybackSchedule schedule, {bool loop = false}) async =>
+  Future<void> play(PlaybackSchedule schedule,
+          {bool loop = false, Duration from = Duration.zero}) async =>
       played.add(schedule);
 
   @override
@@ -315,9 +316,10 @@ void main() {
 
     test('only a held note counts', () {
       final h = HeldNote();
-      expect([for (var i = 0; i < 5; i++) h.add(40)], everyElement(isNull));
+      const less = HeldNote.hold - 1;
+      expect([for (var i = 0; i < less; i++) h.add(40)], everyElement(isNull));
       expect(h.add(52), isNull);
-      expect([for (var i = 0; i < 5; i++) h.add(48.2)].last, isNull);
+      expect([for (var i = 0; i < less; i++) h.add(48.2)].last, isNull);
       expect(h.add(48), 48);
     });
   });
@@ -382,7 +384,7 @@ void main() {
 
     void hold(double? midi, [int times = 5]) {
       for (var i = 0; i < times; i++) {
-        ear.say!((midi: midi, loud: 0.1));
+        ear.say!((midi: midi, loud: 0.1, ago: 0));
       }
     }
 
@@ -455,7 +457,7 @@ void main() {
       expect(player.played.single.notes.length, greaterThan(4));
       expect(find.text('Breathe, then on with C4'), findsOneWidget);
       for (var i = 0; i < 140; i++) {
-        ear.say!((midi: null, loud: 0));
+        ear.say!((midi: null, loud: 0, ago: 0));
         await t.pump(const Duration(milliseconds: 100));
       }
       expect(find.text('Breathe, then on with C♯4'), findsOneWidget);
@@ -501,7 +503,7 @@ void main() {
       const notes = [60.0, 62.0, 64.0, 65.0];
       while (find.textContaining('notes right').evaluate().isEmpty && at < 20) {
         final n = ((at - 0.1 - 2.4) / 0.6).floor();
-        ear.say!((midi: n < 0 || n > 3 ? null : notes[n], loud: 0.1));
+        ear.say!((midi: n < 0 || n > 3 ? null : notes[n], loud: 0.1, ago: 0));
         await t.pump(const Duration(milliseconds: 40));
         at += 0.04;
       }
@@ -570,9 +572,9 @@ void main() {
       expect(find.textContaining('Sing your lowest'), findsOneWidget);
       await t.tap(find.byType(FilledButton));
       await settle(t);
-      hold(45, 8);
+      hold(45, 16);
       hold(30, 2); // a creak
-      hold(66, 8);
+      hold(66, 16);
       await t.pump();
       await t.tap(find.byType(FilledButton).last);
       await settle(t);

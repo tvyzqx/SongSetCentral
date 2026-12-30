@@ -6908,4 +6908,44 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get learnExercises =>
       'So geht es richtig, häufige Fehler und Irrtümer';
+
+  @override
+  String notesMoved(String key, String original, String steps) {
+    return 'Jetzt $key statt $original ($steps)';
+  }
+
+  @override
+  String notesMovedSteps(String steps) {
+    return 'Versetzt um $steps';
+  }
+
+  @override
+  String notesFromBar(int bar) {
+    return 'Ab Takt $bar';
+  }
+
+  @override
+  String notesStartsAt(int bar) {
+    return 'Spielen beginnt bei Takt $bar';
+  }
+
+  @override
+  String get notesFromStart => 'Von Anfang';
+
+  @override
+  String get notesTapHint =>
+      'Tipp: Tippe auf einen Takt, um dorthin zu springen.';
+
+  @override
+  String notesPartsCount(int count) {
+    return '$count Stimmen';
+  }
+
+  @override
+  String get notesManageVoices => 'Stimmen verwalten';
+
+  @override
+  String notesPercent(int percent) {
+    return '$percent %';
+  }
 }

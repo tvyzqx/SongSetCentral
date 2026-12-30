@@ -46,7 +46,6 @@ dependencies:
   just_audio: ^0.10.5
   audio_session: ^0.2.3
   record: ^6.1.2
-  pitch_detector_dart: ^0.0.7
   flutter_midi_command: ^0.5.4
 
   # Documents / export
@@ -129,6 +128,8 @@ dependency_overrides:
   flutter_secure_storage_darwin: 0.4.3
 
 dev_dependencies:
+  # Only to compare the app's own search with it (test/voice_pitch_test.dart).
+  pitch_detector_dart: ^0.0.7
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0

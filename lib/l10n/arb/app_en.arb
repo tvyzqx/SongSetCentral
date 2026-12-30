@@ -2302,5 +2302,20 @@
   "@learnNext": {"placeholders": {"title": {"type": "String"}}},
   "learnGoExercise": "Exercise: {name}",
   "@learnGoExercise": {"placeholders": {"name": {"type": "String"}}},
-  "learnExercises": "How to do it right, common mistakes and myths"
+  "learnExercises": "How to do it right, common mistakes and myths",
+  "notesMoved": "Now {key} instead of {original} ({steps})",
+  "@notesMoved": {"placeholders": {"key": {"type": "String"}, "original": {"type": "String"}, "steps": {"type": "String"}}},
+  "notesMovedSteps": "Moved by {steps}",
+  "@notesMovedSteps": {"placeholders": {"steps": {"type": "String"}}},
+  "notesFromBar": "From bar {bar}",
+  "@notesFromBar": {"placeholders": {"bar": {"type": "int"}}},
+  "notesStartsAt": "Playing starts at bar {bar}",
+  "@notesStartsAt": {"placeholders": {"bar": {"type": "int"}}},
+  "notesFromStart": "From the start",
+  "notesTapHint": "Tip: tap a bar to jump there.",
+  "notesPartsCount": "{count} parts",
+  "@notesPartsCount": {"placeholders": {"count": {"type": "int"}}},
+  "notesManageVoices": "Manage voices",
+  "notesPercent": "{percent} %",
+  "@notesPercent": {"placeholders": {"percent": {"type": "int"}}}
 }

@@ -49,7 +49,8 @@ class SoundfontSongPlayer implements SongPlayer {
   Timer? _endTimer;
 
   @override
-  Future<void> play(PlaybackSchedule schedule, {bool loop = false}) async {
+  Future<void> play(PlaybackSchedule schedule,
+      {bool loop = false, Duration from = Duration.zero}) async {
     if (schedule.isEmpty) return;
     await stop();
     _set(PlaybackStatus.loading);
@@ -77,25 +78,54 @@ class SoundfontSongPlayer implements SongPlayer {
       // The count-in comes only once.
       _handle = soloud.play(
         _source!,
+        // Nothing of the beginning is to be heard before it jumps.
+        paused: from > Duration.zero,
         looping: loop,
         loopingStartAt: Duration(
             microseconds: (schedule.musicStart * 1e6).round()),
       );
+      if (from > Duration.zero) {
+        soloud.seek(_handle!, from);
+        soloud.setPause(_handle!, false);
+      }
       _set(PlaybackStatus.playing);
 
       // One-shot: flip back to idle when the known duration elapses. Looping
       // plays until stop().
-      if (!loop) {
-        _endTimer = Timer(Duration(milliseconds: (total * 1000).ceil()), () {
-          if (_status.value == PlaybackStatus.playing) _set(PlaybackStatus.idle);
-        });
-      }
+      _length = loop ? null : Duration(milliseconds: (total * 1000).ceil());
+      _endAfter(from);
     } on PlaybackException {
       _set(PlaybackStatus.unavailable);
       rethrow;
     } catch (e) {
       _set(PlaybackStatus.error);
       throw PlaybackException(PlaybackException.engine, e);
+    }
+  }
+
+  /// Null in a loop, which has no end.
+  Duration? _length;
+
+  void _endAfter(Duration at) {
+    _endTimer?.cancel();
+    _endTimer = null;
+    if (_length case final length?) {
+      _endTimer = Timer(length - at, () {
+        if (_status.value == PlaybackStatus.playing) _set(PlaybackStatus.idle);
+      });
+    }
+  }
+
+  @override
+  bool seek(Duration to) {
+    final handle = _handle;
+    if (handle == null || _status.value != PlaybackStatus.playing) return false;
+    try {
+      SoLoud.instance.seek(handle, to);
+      _endAfter(to);
+      return true;
+    } catch (_) {
+      return false;
     }
   }
 

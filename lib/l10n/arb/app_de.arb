@@ -2077,5 +2077,14 @@
   "learnTried": "Ausprobiert",
   "learnNext": "Weiter: {title}",
   "learnGoExercise": "Übung: {name}",
-  "learnExercises": "So geht es richtig, häufige Fehler und Irrtümer"
+  "learnExercises": "So geht es richtig, häufige Fehler und Irrtümer",
+  "notesMoved": "Jetzt {key} statt {original} ({steps})",
+  "notesMovedSteps": "Versetzt um {steps}",
+  "notesFromBar": "Ab Takt {bar}",
+  "notesStartsAt": "Spielen beginnt bei Takt {bar}",
+  "notesFromStart": "Von Anfang",
+  "notesTapHint": "Tipp: Tippe auf einen Takt, um dorthin zu springen.",
+  "notesPartsCount": "{count} Stimmen",
+  "notesManageVoices": "Stimmen verwalten",
+  "notesPercent": "{percent} %"
 }

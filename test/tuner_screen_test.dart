@@ -150,7 +150,7 @@ void main() {
 
     void hear(double midi, [int times = 6]) {
       for (var i = 0; i < times; i++) {
-        ear.say!((midi: midi, loud: 0.1));
+        ear.say!((midi: midi, loud: 0.1, ago: 0));
       }
     }
 

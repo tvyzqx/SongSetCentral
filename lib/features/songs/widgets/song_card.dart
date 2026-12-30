@@ -6,7 +6,6 @@ import 'package:songsetcentral/core/accessibility/semantic_labels.dart';
 import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
-import 'package:songsetcentral/core/widgets/info_pill.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/edition_providers.dart';
@@ -106,28 +105,50 @@ class SongCard extends ConsumerWidget {
                                           fontWeight: FontWeight.w700,
                                         ),
                                       ),
-                                      if (artist.isNotEmpty)
-                                        Text(
-                                          artist,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: theme.textTheme.bodySmall
-                                              ?.copyWith(
-                                                  color:
-                                                      context.palette.muted),
-                                        ),
-                                      if (whose.isNotEmpty)
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                              top: AppTokens.space4),
-                                          child: Wrap(
-                                            spacing: AppTokens.space4,
-                                            runSpacing: AppTokens.space4,
-                                            children: [
-                                              for (final w in whose)
-                                                InfoPill(label: w),
-                                            ],
-                                          ),
+                                      if (artist.isNotEmpty ||
+                                          whose.isNotEmpty)
+                                        Row(
+                                          children: [
+                                            if (artist.isNotEmpty)
+                                              Flexible(
+                                                flex: 2,
+                                                child: Text(
+                                                  artist,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: theme
+                                                      .textTheme.bodySmall
+                                                      ?.copyWith(
+                                                          color: context
+                                                              .palette.muted),
+                                                ),
+                                              ),
+                                            for (final (i, w)
+                                                in whose.take(2).indexed)
+                                              Flexible(
+                                                child: Padding(
+                                                  padding:
+                                                      EdgeInsetsDirectional.only(
+                                                    start: i == 0 &&
+                                                            artist.isEmpty
+                                                        ? 0
+                                                        : AppTokens.space4,
+                                                  ),
+                                                  child: _WhoseTag(w),
+                                                ),
+                                              ),
+                                            if (whose.length > 2)
+                                              Padding(
+                                                padding:
+                                                    const EdgeInsetsDirectional
+                                                        .only(
+                                                        start:
+                                                            AppTokens.space4),
+                                                child: _WhoseTag(
+                                                    '+${whose.length - 2}'),
+                                              ),
+                                          ],
                                         ),
                                       if (below)
                                         Wrap(
@@ -164,5 +185,36 @@ class SongCard extends ConsumerWidget {
         ),
       );
     });
+  }
+}
+
+/// Whose edition of the song there is: small, so that the title stays what is
+/// seen first.
+class _WhoseTag extends StatelessWidget {
+  const _WhoseTag(this.name);
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(
+        name,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.labelSmall?.copyWith(
+          fontSize: 10,
+          height: 1.2,
+          color: theme.colorScheme.onSecondaryContainer,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
   }
 }

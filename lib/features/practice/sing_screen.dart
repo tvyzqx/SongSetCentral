@@ -25,6 +25,7 @@ import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/features/practice/core/pitch_range.dart';
 import 'package:songsetcentral/features/practice/core/sing_along.dart';
+import 'package:songsetcentral/features/practice/core/staff_notes.dart';
 import 'package:songsetcentral/features/practice/data/gamification_repository.dart';
 import 'package:songsetcentral/features/practice/data/practice_repository.dart';
 import 'package:songsetcentral/features/practice/widgets/range_hint.dart';
@@ -188,6 +189,8 @@ class _SingScreenState extends ConsumerState<SingScreen>
 
   PlaybackSchedule _schedule = PlaybackSchedule.empty;
   List<SingNote> _notes = const [];
+  SungStaff _staff =
+      const SungStaff(notes: [], clef: StaffClef.treble, keys: []);
   List<Breath> _breaths = const [];
   Object? _made; // what [_notes] were made of
 
@@ -281,6 +284,7 @@ class _SingScreenState extends ConsumerState<SingScreen>
       countInBeats: widget.exercise == null ? null : 4,
     );
     _notes = singNotes(score, part, _schedule);
+    _staff = staffOf(score, part, _schedule, _notes);
     _breaths = breathsOf(_notes);
     _reset();
   }
@@ -401,11 +405,12 @@ class _SingScreenState extends ConsumerState<SingScreen>
             singDistance(midi, _notes[i].midi, anyOctave: look.anyOctave);
     if (_running) {
       _trail.add((
-        time: _steps != null ? _now : _now - look.delay,
+        time: _steps != null ? _now : _now - look.delay - heard.ago,
         midi: shown,
+        near: i,
       ));
-      if (_trail.length > 160) _trail.removeRange(0, 40);
-      _inTime?.hear(_now, midi);
+      if (_trail.length > 320) _trail.removeRange(0, 80);
+      _inTime?.hear(_now - heard.ago, midi);
       if (_steps case final steps? when steps.hear(midi) && steps.done) {
         _finish();
         return;
@@ -617,6 +622,7 @@ class _SingScreenState extends ConsumerState<SingScreen>
             size: Size.infinite,
             painter: SingBand(
               notes: _notes,
+              staff: _staff,
               states: _states,
               bars: [
                 for (final b in _schedule.bars) (bar: b.bar, start: b.start),
@@ -629,6 +635,7 @@ class _SingScreenState extends ConsumerState<SingScreen>
                   : _breaths,
               breathe: context.l10n.singBreathe,
               colors: Theme.of(context).colorScheme,
+              paper: Theme.of(context).scaffoldBackgroundColor,
               good: context.palette.success,
               text: MediaQuery.textScalerOf(context),
               repaint: _frame,

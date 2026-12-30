@@ -47,8 +47,14 @@ void main() {
       return [for (final s in plan.free) s.title];
     }
 
-    expect((await bert.org()).copies, 'groups');
+    final config = await (await bert.api(id)).call('GET', '/api/ssc/config');
     expect(await free(), ['Frei']);
+    if (config['copies'] == null) {
+      // A server before 0.1.15: only the groups decide.
+      expect((await bert.org()).copies, isNull);
+      return;
+    }
+    expect((await bert.org()).copies, 'groups');
     final anna = await v.anna.api(v.annaId);
     await anna.update('organizations', v.orgId, {'copies': 'yes'});
     expect(await free(), unorderedEquals(['Frei', 'Zu']));

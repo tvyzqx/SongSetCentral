@@ -6,6 +6,7 @@ library;
 import 'package:drift/drift.dart' show Value;
 
 import 'package:songsetcentral/core/music/arrangement.dart';
+import 'package:songsetcentral/core/music/chord.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/db/app_database.dart';
 
@@ -72,6 +73,30 @@ SongVersion? chooseVersion(
   return defaults.firstOrNull;
 }
 
+/// The key [version] is in, of the original when null; empty = not known.
+String keyOfVersion(Song song, SongVersion? version) {
+  final own = version?.songKey?.trim() ?? '';
+  if (own.isNotEmpty) return own;
+  final key = song.songKey?.trim() ?? '';
+  return key.isEmpty ? '' : transposeKey(key, version?.transpose ?? 0);
+}
+
+/// The one original key of the song, and how far what is shown lies above it.
+/// A song has only one, whatever its versions do.
+({String? key, int steps}) originalKeyOf(SongVersionView view) {
+  final now = view.song.songKey?.trim() ?? '';
+  final first = view.original.songKey?.trim() ?? '';
+  final moved = view.version?.transpose ?? 0;
+  if (now.isEmpty) return (key: null, steps: moved);
+  if (Chord.tryParse(now) == null) return (key: now, steps: 0);
+  if (Chord.tryParse(first) == null) {
+    return (key: transposeKey(now, -moved), steps: moved);
+  }
+  final by = shortestTransposition(first, now);
+  // Octaves are only known from the version.
+  return (key: first, steps: (moved - by) % 12 == 0 ? moved : by);
+}
+
 /// Puts the layers together. [keyOverride] is the key of a setlist entry;
 /// [scoreId] is the checksum of the notes in use; null when they have no file;
 /// [notesApart] is how far the notes are above the text.
@@ -87,13 +112,7 @@ SongVersionView viewSong(
   // Own text and own notes are written as they are played; only what comes
   // from the song is moved.
   final moved = version?.transpose ?? 0;
-  final songKey = song.songKey?.trim() ?? '';
-  final versionKey = version?.songKey?.trim() ?? '';
-  final key = versionKey.isNotEmpty
-      ? versionKey
-      : songKey.isEmpty
-          ? ''
-          : transposeKey(songKey, moved);
+  final key = keyOfVersion(song, version);
   final wantedKey = keyOverride?.trim() ?? '';
   final today = wantedKey.isEmpty || key.isEmpty
       ? 0

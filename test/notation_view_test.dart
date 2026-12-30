@@ -10,10 +10,13 @@ import 'package:songsetcentral/core/audio/song_player.dart';
 import 'package:songsetcentral/core/audio/song_player_provider.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/music/musicxml_writer.dart';
+import 'package:songsetcentral/core/music/voice_match.dart' show VoiceKind;
 import 'package:songsetcentral/core/notation/verovio_view_io.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/songs/data/my_voice.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
+import 'package:songsetcentral/features/songs/data/songs_providers.dart' show personalSongs;
 import 'package:songsetcentral/features/songs/widgets/notation_view.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
 
@@ -304,6 +307,36 @@ void main() {
       await pump(t);
       expect(moved, 0);
       expect(find.textContaining('instead of'), findsNothing);
+      await settle(t);
+    });
+
+    testWidgets('nothing lies under the edge of a phone', (t) async {
+      t.view.padding = const FakeViewPadding(bottom: 34, left: 40, right: 40);
+      await show(t, _score(4));
+      final view = t.view.physicalSize;
+      for (final name in ['Play', 'Sing along']) {
+        final r = t.getRect(find.text(name));
+        expect(r.bottom, lessThanOrEqualTo(view.height - 34), reason: name);
+        expect(r.left, greaterThanOrEqualTo(40), reason: name);
+      }
+      expect(t.takeException(), isNull);
+      await settle(t);
+    });
+
+    testWidgets('the own part is chosen beside the key, not above the notes',
+        (t) async {
+      await MyVoiceRepository(db)
+          .save(personalSongs, VoiceKind.vocal, 'Bass', preferred: true);
+      await show(t, _score(4, parts: ['Alt', 'Bass']));
+      expect(find.text('My part'), findsNothing);
+      expect(find.textContaining('Your part'), findsNothing);
+      for (final name in ['Key', 'Parts']) {
+        await t.tap(find.byTooltip(name).first);
+        await pump(t);
+        expect(find.text('My part'), findsOneWidget, reason: name);
+        await t.tap(find.byTooltip('Close'));
+        await pump(t);
+      }
       await settle(t);
     });
 

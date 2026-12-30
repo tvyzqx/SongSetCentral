@@ -45,6 +45,7 @@ import 'package:songsetcentral/features/songs/widgets/song_pdf_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/song_versions_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/song_voices_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/version_banner.dart';
+import 'package:songsetcentral/features/songs/widgets/version_choice.dart';
 import 'package:songsetcentral/features/songs/widgets/view_sheet.dart';
 import 'package:songsetcentral/features/songs/widgets/edition_widgets.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -112,28 +113,30 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
     return (widget.entry?.edit ?? false) && v != null && v.inSet ? v : null;
   }
 
-  /// The key before moving, and by how much it is moved.
+  /// The original key, and how far what is shown lies above it.
   ({String? key, int steps}) _key(SongVersionView view) {
-    final key = (view.song.songKey ?? '').isEmpty ? null : view.song.songKey;
-    final own = _own(view);
-    return own == null
-        ? (key: key, steps: _transpose)
-        : (
-            key: key == null ? null : transposeKey(key, -own.transpose),
-            steps: own.transpose,
-          );
+    final o = originalKeyOf(view);
+    return (key: o.key, steps: o.steps + (_own(view) == null ? _transpose : 0));
   }
 
-  /// In a set the key belongs to its version, in the library to this look.
+  /// The steps of what is kept: where resetting leads to. In a set the version
+  /// itself is moved, so that is the original.
+  int _home(SongVersionView view) =>
+      _own(view) == null ? originalKeyOf(view).steps : 0;
+
+  /// To [steps] above the original. In a set the key belongs to its version, in
+  /// the library to this look.
   void _move(int steps) {
     final view = ref.read(songVersionViewProvider(_request)).value;
+    if (view == null) return;
+    final by = steps - originalKeyOf(view).steps;
     final own = _own(view);
     if (own == null) {
-      setState(() => _transpose = steps);
+      setState(() => _transpose = by);
     } else {
       ref
           .read(songRepositoryProvider)
-          .moveVersion(view!.original, own.id, steps - own.transpose);
+          .moveVersion(view.original, own.id, by);
     }
   }
 
@@ -181,6 +184,10 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
       view: _view,
       request: _request,
       transpose: key.steps,
+      home: _home(view),
+      onVersion: widget.entry != null
+          ? null
+          : () => update(() => _transpose = 0),
       showChords: _showChords,
       nashville: _nashville,
       simplify: _simplify,
@@ -373,7 +380,11 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                   songId: song.id,
                   request: _request,
                   transpose: _transpose,
-                  steps: _own(viewAsync.value)?.transpose,
+                  origin: originalKeyOf(viewAsync.value!),
+                  home: _home(viewAsync.value!),
+                  onVersion: entry != null
+                      ? null
+                      : () => setState(() => _transpose = 0),
                   onTranspose: _move,
                   onSaveKey: entry == null ? _saveKey : null,
                   voicesTab: tabs.indexOf(SongTab.voices),
@@ -384,7 +395,11 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                     mode: NotationMode.combined,
                     request: _request,
                     transpose: _transpose,
-                    steps: _own(viewAsync.value)?.transpose,
+                    origin: originalKeyOf(viewAsync.value!),
+                  home: _home(viewAsync.value!),
+                  onVersion: entry != null
+                      ? null
+                      : () => setState(() => _transpose = 0),
                     onTranspose: _move,
                     onSaveKey: entry == null ? _saveKey : null,
                     voicesTab: tabs.indexOf(SongTab.voices),
@@ -523,9 +538,8 @@ class _SheetTab extends ConsumerWidget {
               _MetaHeader(
                 song: song,
                 songKey: keyAt.key,
-                transpose: nashville && keyAt.steps == transpose
-                    ? 0
-                    : keyAt.steps,
+                // Numbers stand for the key it is kept in.
+                transpose: nashville ? keyAt.steps - transpose : keyAt.steps,
                 // Numbers and words alone do not change with a capo.
                 capo: !showChords || nashville ? null : capo,
                 onTools: onTools,
@@ -764,6 +778,8 @@ class _Toolbar extends ConsumerWidget {
     required this.onFontScale,
     required this.view,
     required this.transpose,
+    required this.home,
+    required this.onVersion,
     required this.showChords,
     required this.nashville,
     required this.simplify,
@@ -782,6 +798,12 @@ class _Toolbar extends ConsumerWidget {
   final ValueChanged<double> onFontScale;
   final InstrumentView view;
   final int transpose;
+
+  /// The steps of the version that is shown.
+  final int home;
+
+  /// Another version was chosen; null = not here.
+  final VoidCallback? onVersion;
   final bool showChords;
   final bool nashville;
   final bool simplify;
@@ -812,10 +834,13 @@ class _Toolbar extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // First: what is changed most often while playing.
+        if (onVersion != null)
+          VersionChoice(songId: request.songId, onChosen: onVersion),
         if (showChords && !nashville) ...[
           KeyChoice(
             songKey: songKey,
             transpose: transpose,
+            version: home,
             onTranspose: onTranspose,
             onSave: onSaveKey,
           ),
@@ -890,13 +915,12 @@ class _Toolbar extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: AppTokens.space8),
-          Text(l10n.pitchTitle, style: theme.textTheme.titleSmall),
           const PitchChoice(),
           if (nashville && songKey != null)
             Padding(
               padding: const EdgeInsets.only(top: AppTokens.space4),
               child: Text(
-                '${l10n.songNashville} · ${spelled(songKey!)}',
+                '${l10n.songNashville} · ${spelled(transposeKey(songKey!, home))}',
                 style: theme.textTheme.bodySmall
                     ?.copyWith(color: context.palette.muted),
               ),

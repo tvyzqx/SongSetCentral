@@ -42,6 +42,9 @@ abstract class SongPlayer {
   /// Goes on at another place of what is playing; false when it cannot.
   bool seek(Duration to);
 
+  /// Stands still where it is, or goes on; nothing happens when idle.
+  void hold(bool on);
+
   /// How far the playback is in the schedule; null when nothing sounds. In a
   /// loop it goes back to where the loop begins.
   Duration? get position;

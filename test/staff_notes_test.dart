@@ -217,8 +217,11 @@ void main() {
             now: () => 3,
             current: () => 1,
             trail: const [
-              (time: 2.9, midi: 61.2, near: 1), (time: 3, midi: 140, near: null), //
+              (time: 2.9, at: 1, midi: 61.2, place: 29.0), //
+              (time: 3, at: 1.1, midi: 140, place: 75.0),
             ],
+            measures: BandMeasures(),
+            clock: () => 1.2,
             colors: const ColorScheme.light(),
             paper: Colors.white,
             good: Colors.green,

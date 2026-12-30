@@ -9,8 +9,10 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:songsetcentral/core/audio/playback_schedule.dart';
 import 'package:songsetcentral/core/audio/song_player.dart';
 import 'package:songsetcentral/core/audio/song_player_provider.dart';
+import 'package:songsetcentral/core/audio/sound_delay.dart';
 import 'package:songsetcentral/core/logging/app_logger.dart';
 import 'package:songsetcentral/core/music/arrangement.dart';
+import 'package:songsetcentral/core/music/chord.dart' show semitonesBetween;
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/music_settings.dart';
 import 'package:songsetcentral/core/music/read_as.dart';
@@ -19,6 +21,7 @@ import 'package:songsetcentral/core/music/song_score_musicxml.dart';
 import 'package:songsetcentral/core/music/song_score_projection.dart';
 import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/notation/verovio_view.dart';
+import 'package:songsetcentral/core/music/voice_match.dart' show VoiceStatus;
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/theme.dart';
@@ -63,7 +66,9 @@ class NotationView extends ConsumerStatefulWidget {
     this.mode = NotationMode.notes,
     this.request,
     this.transpose = 0,
-    this.steps,
+    this.origin = (key: null, steps: 0),
+    this.home = 0,
+    this.onVersion,
     this.onTranspose,
     this.onSaveKey,
     this.voicesTab,
@@ -78,8 +83,16 @@ class NotationView extends ConsumerStatefulWidget {
   /// The person's own moving, on top of version and setlist.
   final int transpose;
 
-  /// How far the version itself is moved, when that is what changes here.
-  final int? steps;
+  /// The original key of the song, and how far what is kept lies above it.
+  final ({String? key, int steps}) origin;
+
+  /// Where resetting leads to, in steps from the original.
+  final int home;
+
+  /// Another version was chosen; null = that is not possible here.
+  final VoidCallback? onVersion;
+
+  /// Moves to so many steps above the original.
   final ValueChanged<int>? onTranspose;
 
   /// Keeps the key as a version; true = done.
@@ -181,10 +194,12 @@ class _NotationViewState extends ConsumerState<NotationView> {
       await player.play(schedule,
           loop: _loop, from: _time(at?.start ?? 0));
       _follow ??= Timer.periodic(const Duration(milliseconds: 50), (_) {
+        if (!mounted) return;
         final at = player.position;
         final bar = at == null
             ? null
-            : _schedule?.barAt(at.inMicroseconds / 1e6);
+            : _schedule?.barAt(
+                at.inMicroseconds / 1e6 - ref.read(soundDelayProvider));
         if (mounted && bar != _barNow) setState(() => _barNow = bar);
         if (player.status.value != PlaybackStatus.playing) {
           _follow?.cancel();
@@ -406,8 +421,19 @@ class _NotationViewState extends ConsumerState<NotationView> {
           );
         }
         final score = _moved(original);
-        final steps = widget.steps ?? widget.transpose;
-        final key = keyOfScore(original);
+        final steps = widget.origin.steps + widget.transpose;
+        final first = switch (keyOfScore(original)) {
+          null => null,
+          final now => switch (transposeKey(now, -widget.origin.steps)) {
+              // As the song writes it, where it is the same.
+              final k
+                  when widget.origin.key != null &&
+                      isKey(widget.origin.key) &&
+                      semitonesBetween(k, widget.origin.key!) == 0 =>
+                widget.origin.key,
+              final k => k,
+            },
+        };
         final version = request.version == null || request.version!.isEmpty
             ? ''
             : '?version=${request.version}';
@@ -435,7 +461,10 @@ class _NotationViewState extends ConsumerState<NotationView> {
         final ink = ref.watch(inkLookProvider(target));
         final drawing = drawn && ink.state.tool != null;
 
-        return Column(
+        // The corners and the bar at the edge of a phone belong to the system.
+        return SafeArea(
+          top: false,
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _TopBar(
@@ -470,10 +499,10 @@ class _NotationViewState extends ConsumerState<NotationView> {
                 score: score,
                 only: section,
                 layers: combined,
-                songKey: key == null || widget.steps == null
-                    ? key
-                    : transposeKey(key, -steps),
+                songKey: first,
                 transpose: steps,
+                home: widget.home,
+                onVersion: widget.onVersion,
                 onTranspose: widget.onTranspose,
                 onSaveKey: widget.onSaveKey,
                 onPrint: () => _printView(score, shown, layers),
@@ -493,13 +522,15 @@ class _NotationViewState extends ConsumerState<NotationView> {
             ),
             if (widget.transpose != 0 && widget.onTranspose != null)
               _MovedLine(
-                text: switch ((key, keyOfScore(score))) {
-                  (final from?, final to?) => l10n.notesMoved(spelled(to),
-                      spelled(from), signedSteps(widget.transpose)),
-                  _ => l10n.notesMovedSteps(signedSteps(widget.transpose)),
+                text: switch ((first, keyOfScore(score))) {
+                  (final from?, _?) when steps == 0 =>
+                    l10n.songKeyNow(l10n.songKeyOriginal(spelled(from))),
+                  (final from?, final to?) => l10n.notesMoved(
+                      spelled(to), spelled(from), signedSteps(steps)),
+                  _ => l10n.notesMovedSteps(signedSteps(steps)),
                 },
                 onSave: widget.onSaveKey,
-                onReset: () => widget.onTranspose!(0),
+                onReset: () => widget.onTranspose!(widget.home),
               )
             else if (ref.watch(songVersionViewProvider(request)).value?.version
                 case final version? when !version.inSet)
@@ -516,14 +547,14 @@ class _NotationViewState extends ConsumerState<NotationView> {
                       ?.copyWith(color: context.palette.muted),
                 ),
               ),
-            if (mine != null)
+            // A question stands here; the rest is among key and parts.
+            if (mine != null &&
+                !shown.ownParts &&
+                mine.match.status == VoiceStatus.ambiguous)
               MyPartBar(
                 part: mine,
                 score: score,
-                active: !shown.ownParts,
                 onChoose: controller.setVisible,
-                onShowAll: () => controller
-                    .setVisible({for (final p in score.parts) p.id}),
               ),
             if (_singer(score, visible, mine) case final part?)
               RangeHint(
@@ -635,6 +666,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
               ),
             ],
           ],
+          ),
         );
       },
     );

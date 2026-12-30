@@ -106,15 +106,15 @@ void main() {
       await settle(tester);
     }
     expect(find.byTooltip('Key A (+2, original G)'), findsOneWidget);
-    expect(find.text('+2'), findsOneWidget);
+    expect(find.text('Semitones +2'), findsOneWidget);
     expect(find.text('F#m'), findsOneWidget);
 
     await choose(tester, 'key', 'F');
-    expect(find.text('-2'), findsOneWidget);
+    expect(find.text('Semitones -2'), findsOneWidget);
     expect(find.byTooltip('Key F (-2, original G)'), findsOneWidget);
     expect(find.text('Dm'), findsOneWidget);
     await choose(tester, 'key', 'G (original)');
-    expect(find.text('0'), findsOneWidget);
+    expect(find.text('Semitones 0'), findsOneWidget);
     expect(find.byTooltip('Key G'), findsOneWidget);
     await close(tester);
   });
@@ -165,13 +165,73 @@ void main() {
     expect(find.text('In Bb'), findsOneWidget);
     await tester.tap(find.text('Save'));
     await settle(tester);
-    expect(find.byTooltip('Key Bb'), findsOneWidget);
+    expect(find.byTooltip('Key Bb (+3, original G)'), findsOneWidget);
     await close(tester);
 
     await show(tester, SongDetailScreen(songId: song));
-    expect(find.byTooltip('Key Bb'), findsOneWidget);
+    expect(find.byTooltip('Key Bb (+3, original G)'), findsOneWidget);
     expect(find.text('Gm'), findsOneWidget);
     expect((await repo.getSong(song))!.bodyChordPro, body);
+    await close(tester);
+  });
+
+  test('one original key, whatever the versions do', () async {
+    final s = (await repo.getSong(song))!;
+    Future<({String? key, int steps})> of(int moved,
+        {String? key, String text = ''}) async {
+      final id = await repo.createVersion(songId: song, name: 'V');
+      await repo.updateVersion(
+          id,
+          SongVersionsCompanion(
+              transpose: Value(moved),
+              songKey: Value(key),
+              bodyChordPro: Value(text)));
+      return originalKeyOf(viewSong(s, await repo.getVersion(id)));
+    }
+
+    expect(originalKeyOf(viewSong(s, null)), (key: 'G', steps: 0));
+    expect(await of(2), (key: 'G', steps: 2));
+    expect(await of(14), (key: 'G', steps: 14), reason: 'octaves are kept');
+    expect(await of(0, key: 'A', text: '[A]own'), (key: 'G', steps: 2),
+        reason: 'own text says only its key');
+    expect(originalKeyOf(viewSong(s, null, keyOverride: 'F')),
+        (key: 'G', steps: -2));
+  });
+
+  testWidgets('versions are changed beside the key, with one original',
+      (tester) async {
+    final id = await repo.createVersion(songId: song, name: 'High');
+    await repo.updateVersion(
+        id, const SongVersionsCompanion(transpose: Value(2)));
+    await repo.setActiveVersion(song, id);
+    tester.view.physicalSize = const Size(320, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await show(tester, SongDetailScreen(songId: song));
+    await tester.tap(find.byTooltip('Key A (+2, original G)'));
+    await settle(tester);
+    expect(find.text('A (current)'), findsOneWidget);
+    expect(find.text('Semitones +2'), findsOneWidget);
+    expect(find.text('Reset'), findsNothing);
+    await tester.tap(find.byTooltip('Transpose up'));
+    await settle(tester);
+    expect(find.text('Bb (current)'), findsOneWidget);
+    expect(find.text('Semitones +3'), findsOneWidget);
+    await tester.tap(find.text('Reset'));
+    await settle(tester);
+    expect(find.text('A (current)'), findsOneWidget);
+    await tester.tap(find.text('Original'));
+    await settle(tester);
+    expect(find.text('G (original)'), findsOneWidget);
+    expect(find.byTooltip('Key G'), findsOneWidget);
+    expect((await repo.getSong(song))!.activeVersionId, '');
+    await tester.tap(find.text('High'));
+    await settle(tester);
+    expect(find.text('A (current)'), findsOneWidget);
+    // The octaves stand whole beside their buttons.
+    final down = tester.getCenter(find.byTooltip('Octave down'));
+    expect(tester.getCenter(find.byTooltip('Octave up')).dy, down.dy);
+    expect(tester.takeException(), isNull);
     await close(tester);
   });
 

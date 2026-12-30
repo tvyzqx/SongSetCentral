@@ -41,6 +41,7 @@ import 'package:songsetcentral/features/groups/sync_texts.dart';
 import 'package:songsetcentral/features/groups/my_voice_card.dart';
 import 'package:songsetcentral/features/settings/backup_screen.dart';
 import 'package:songsetcentral/features/settings/music_card.dart';
+import 'package:songsetcentral/features/settings/sing_card.dart';
 import 'package:songsetcentral/features/settings/reminders_card.dart';
 import 'package:songsetcentral/features/settings/stage_card.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
@@ -157,6 +158,7 @@ class SettingsSectionScreen extends StatelessWidget {
               SettingsSection.music => const [
                   MyVoiceCard(groupId: personalSongs),
                   MusicCard(),
+                  SingCard(),
                 ],
               SettingsSection.stage => const [StageCard()],
               SettingsSection.reminders => const [RemindersCard()],

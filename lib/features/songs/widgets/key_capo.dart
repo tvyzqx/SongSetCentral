@@ -62,14 +62,18 @@ class KeyChoice extends StatelessWidget {
     super.key,
     required this.songKey,
     required this.transpose,
+    this.version = 0,
     required this.onTranspose,
     this.onSave,
     this.titled = true,
   });
 
-  /// The key at 0 steps; null = the song does not say.
+  /// The original key of the song, at 0 steps; null = the song does not say.
   final String? songKey;
   final int transpose;
+
+  /// The steps at which the version lies that is shown; 0 = the original.
+  final int version;
   final ValueChanged<int> onTranspose;
 
   /// Keeps the key as a version of the song.
@@ -115,68 +119,92 @@ class KeyChoice extends StatelessWidget {
                   child: Text(
                     n == 0
                         ? l10n.songKeyOriginal(spelled(key))
-                        : spelled(transposeKey(key, n)),
+                        : n == transpose % 12
+                            ? l10n.songKeyCurrent(spelled(transposeKey(key, n)))
+                            : n == version % 12
+                                ? l10n.songKeyOfVersion(
+                                    spelled(transposeKey(key, n)))
+                                : spelled(transposeKey(key, n)),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
             ],
           ),
+        // Two pairs of buttons that stay whole on a narrow phone.
         Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AppTokens.space8,
+          spacing: AppTokens.space20,
           children: [
-            Text(l10n.songTranspose, style: theme.textTheme.bodySmall),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton.filledTonal(
-                  tooltip: l10n.a11yTransposeDown,
-                  onPressed: transpose <= -maxTranspose
-                      ? null
-                      : () => onTranspose(transpose - 1),
-                  icon: const Icon(LucideIcons.minus, size: 16),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: AppTokens.space8),
-                  child: Text(
-                    signedSteps(transpose),
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                ),
-                IconButton.filledTonal(
-                  tooltip: l10n.a11yTransposeUp,
-                  onPressed: transpose >= maxTranspose
-                      ? null
-                      : () => onTranspose(transpose + 1),
-                  icon: const Icon(LucideIcons.plus, size: 16),
-                ),
-              ],
+            _stepper(
+              label: l10n.songKeySteps,
+              value: signedSteps(transpose),
+              down: l10n.a11yTransposeDown,
+              up: l10n.a11yTransposeUp,
+              by: 1,
             ),
             // Notes for another voice: whole octaves at once.
-            for (final (by, label) in [
-              (-12, l10n.notationEditOctaveDown),
-              (12, l10n.notationEditOctaveUp),
-            ])
-              TextButton(
-                onPressed: clampTranspose(transpose + by) != transpose + by
-                    ? null
-                    : () => onTranspose(transpose + by),
-                child: Text(label),
-              ),
-            if (transpose != 0)
-              TextButton(
-                onPressed: () => onTranspose(0),
-                child: Text(l10n.settingsReset),
-              ),
-            if (transpose != 0 && onSave != null)
-              TextButton.icon(
-                onPressed: onSave,
-                icon: const Icon(LucideIcons.gitBranch, size: 16),
-                label: Text(l10n.songKeySave),
-              ),
+            _stepper(
+              label: l10n.songKeyOctaves,
+              down: l10n.notationEditOctaveDown,
+              up: l10n.notationEditOctaveUp,
+              by: 12,
+            ),
           ],
         ),
+        if (transpose != version)
+          Wrap(
+            spacing: AppTokens.space8,
+            children: [
+              TextButton(
+                onPressed: () => onTranspose(version),
+                child: Text(l10n.settingsReset),
+              ),
+              if (onSave != null)
+                TextButton.icon(
+                  onPressed: onSave,
+                  icon: const Icon(LucideIcons.gitBranch, size: 16),
+                  label: Text(l10n.songKeySave),
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _stepper({
+    required String label,
+    String? value,
+    required String down,
+    required String up,
+    required int by,
+  }) {
+    Widget button(int by, String name, IconData icon) => IconButton.filledTonal(
+          tooltip: name,
+          onPressed: clampTranspose(transpose + by) != transpose + by
+              ? null
+              : () => onTranspose(transpose + by),
+          icon: Icon(icon, size: 16),
+        );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        button(-by, down, LucideIcons.minus),
+        Flexible(
+          child: Padding(
+            padding:
+                const EdgeInsets.symmetric(horizontal: AppTokens.space8),
+            child: Text.rich(
+              TextSpan(children: [
+                TextSpan(text: label),
+                if (value != null)
+                  TextSpan(
+                    text: ' $value',
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+              ]),
+            ),
+          ),
+        ),
+        button(by, up, LucideIcons.plus),
       ],
     );
   }

@@ -130,6 +130,23 @@ class SoundfontSongPlayer implements SongPlayer {
   }
 
   @override
+  void hold(bool on) {
+    final handle = _handle;
+    if (handle == null || _status.value != PlaybackStatus.playing) return;
+    try {
+      SoLoud.instance.setPause(handle, on);
+      if (on) {
+        _endTimer?.cancel();
+        _endTimer = null;
+      } else {
+        _endAfter(SoLoud.instance.getPosition(handle));
+      }
+    } catch (_) {
+      // Over already.
+    }
+  }
+
+  @override
   Duration? get position {
     final handle = _handle;
     if (handle == null || _status.value != PlaybackStatus.playing) return null;

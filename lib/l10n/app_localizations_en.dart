@@ -3929,7 +3929,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpViews4 =>
-      'Tap “Key” or “Capo” in a song. Key and steps are the same thing: change one and the other follows. The capo only changes the shapes, the sound stays.';
+      'Tap “Key” or “Capo” in a song. There you also choose a version or the original. Key and steps are the same thing: change one and the other follows, counted from the original. The capo only changes the shapes, the sound stays.';
 
   @override
   String get helpJoin => 'Joining text and notes';
@@ -4655,11 +4655,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pitchTitle => 'My instrument is in';
+  String get pitchTitle => 'For wind instruments';
 
   @override
   String get pitchHint =>
-      'Notes and chords appear as you finger them. For all songs on this device.';
+      'Some instruments sound different from what they read: a B♭ trumpet plays a written C and it sounds B♭. Choose your instrument, and notes and chords appear as you finger them. Everyone else leaves it at “C”. For all songs on this device.';
 
   @override
   String get pitchC => 'C (concert pitch)';
@@ -5158,7 +5158,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpPlay4 =>
-      'Do you play the clarinet or trumpet? Under “View” choose the pitch of your instrument.';
+      'Do you play the clarinet or trumpet? Open “Key” and there “For wind instruments”, then the notes are written the way you finger them.';
 
   @override
   String get helpStage4 =>
@@ -5541,7 +5541,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpPlay5 =>
-      'The microphone next to ▷ opens “Sing along”: you see at once whether a note is right, in time or note by note. Nothing is recorded. Sing in your range under Practice → “Vocal range”.';
+      'The microphone next to ▷ opens “Sing along”: you see at once whether a note is right, in time or note by note. Drag the notes sideways to wind. If the sound comes later than the picture, Settings → “Music view” → “Match sound and picture” helps. Nothing is recorded. Sing in your range under Practice → “Vocal range”.';
 
   @override
   String get giveSetMove => 'Move';
@@ -6909,4 +6909,106 @@ class AppLocalizationsEn extends AppLocalizations {
   String notesPercent(int percent) {
     return '$percent %';
   }
+
+  @override
+  String get hearMyself => 'Hear my own voice';
+
+  @override
+  String get hearMyselfHint => 'You hear yourself louder while you sing.';
+
+  @override
+  String get hearMyselfWireless =>
+      'Only with a cable: over Bluetooth your voice would come back much too late.';
+
+  @override
+  String get hearMyselfNone =>
+      'Plug in headphones with a cable. Over the speaker it would howl.';
+
+  @override
+  String get hearMyselfBoost => 'Louder by';
+
+  @override
+  String get hearMyselfCare => 'Begin quietly and take care of your ears.';
+
+  @override
+  String get singWords => 'Text size for singing along';
+
+  @override
+  String get singWordsExample => 'Hal-le-lu-jah';
+
+  @override
+  String get singDragHint => 'Drag the notes sideways to go back or forward.';
+
+  @override
+  String get singPlace => 'Place in the song';
+
+  @override
+  String singAtBar(int bar) {
+    return 'Bar $bar';
+  }
+
+  @override
+  String get soundSync => 'Match sound and picture';
+
+  @override
+  String get soundSyncHint =>
+      'The dot should cross the line exactly when it clicks. Move the slider until both are one. Other headphones may need another value.';
+
+  @override
+  String soundSyncMillis(String ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String get soundSyncEarlier => 'Picture earlier';
+
+  @override
+  String get soundSyncLater => 'Picture later';
+
+  @override
+  String get soundSyncTap => 'Tap along with the clicks';
+
+  @override
+  String soundSyncTapMore(int count) {
+    return 'Go on, $count more';
+  }
+
+  @override
+  String get soundSyncTapHint =>
+      'Do not watch the dot, only listen to the click. The result is a good start; fine-tune it with the slider.';
+
+  @override
+  String get soundSyncMeasured =>
+      'Done. If it is not quite right yet, use the slider.';
+
+  @override
+  String songKeyCurrent(String key) {
+    return '$key (current)';
+  }
+
+  @override
+  String songKeyOfVersion(String key) {
+    return '$key (version)';
+  }
+
+  @override
+  String get songKeySteps => 'Semitones';
+
+  @override
+  String get songKeyOctaves => 'Octave';
+
+  @override
+  String get pitchForC => 'Voice, guitar, piano, flute, violin, trombone';
+
+  @override
+  String get pitchForBb => 'Trumpet, clarinet, soprano and tenor saxophone';
+
+  @override
+  String get pitchForEb => 'Alto and baritone saxophone';
+
+  @override
+  String get pitchForF => 'Horn, English horn';
+
+  @override
+  String get pitchForA => 'Clarinet in A';
 }

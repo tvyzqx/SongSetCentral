@@ -16,6 +16,7 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
+import 'package:songsetcentral/features/practice/widgets/hear_myself.dart';
 import 'package:songsetcentral/features/practice/core/pitch_range.dart';
 import 'package:songsetcentral/features/practice/core/practice_exercise.dart';
 import 'package:songsetcentral/features/practice/core/practice_exercise_generator.dart';
@@ -312,6 +313,7 @@ class _AboutState extends ConsumerState<_About> {
             ),
             const SizedBox(height: AppTokens.space8),
             const SingSound(cue: true),
+            const HearMyself(),
             const SizedBox(height: AppTokens.space8),
             Text(l10n.exerciseHow,
                 style: theme.textTheme.bodyMedium

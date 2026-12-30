@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 /// Signs the icon set does not have.
 enum MusicSign {
-  /// Sharp and flat: the key.
+  /// A tuning fork: the key.
   key,
 
-  /// A bar across the strings: the capo.
+  /// A clamp around the neck: the capo.
   capo,
 }
 
@@ -47,24 +47,36 @@ class _SignPainter extends CustomPainter {
         canvas.drawLine(Offset(a, b), Offset(c, d), pen);
     switch (sign) {
       case MusicSign.key:
-        line(4, 6, 4, 21);
-        line(8.5, 4.5, 8.5, 19.5);
-        line(1.5, 11, 11, 8.5);
-        line(1.5, 17, 11, 14.5);
-        line(15.5, 3, 15.5, 20);
         canvas.drawPath(
           Path()
-            ..moveTo(15.5, 12.5)
-            ..cubicTo(18.5, 9.8, 22.5, 11, 22, 14)
-            ..cubicTo(21.6, 16.6, 18.5, 18, 15.5, 20),
+            ..moveTo(7.5, 2.5)
+            ..lineTo(7.5, 9)
+            ..arcToPoint(const Offset(16.5, 9),
+                radius: const Radius.circular(4.5), clockwise: false)
+            ..lineTo(16.5, 2.5),
           pen,
         );
+        line(12, 13.5, 12, 19);
+        canvas.drawCircle(const Offset(12, 20.5), 1.8,
+            Paint()..color = color);
       case MusicSign.capo:
-        for (final x in [6.0, 12.0, 18.0]) {
-          line(x, 2.5, x, 21.5);
-        }
-        pen.strokeWidth = 5;
-        line(4, 10, 20, 10);
+        // The frame, open to the left, with the upper pad.
+        canvas.drawPath(
+          Path()
+            ..moveTo(7, 7)
+            ..lineTo(7, 3)
+            ..lineTo(16, 3)
+            ..quadraticBezierTo(20, 3, 20, 7)
+            ..lineTo(20, 13)
+            ..quadraticBezierTo(20, 17, 16, 17)
+            ..lineTo(7, 17),
+          pen,
+        );
+        // The screw with its pad and handle.
+        line(7, 12, 7, 21.5);
+        line(3.5, 12, 10.5, 12);
+        line(3.5, 21.5, 10.5, 21.5);
+        line(3.5, 7, 10.5, 7);
     }
   }
 

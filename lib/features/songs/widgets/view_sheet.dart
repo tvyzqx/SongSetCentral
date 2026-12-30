@@ -16,6 +16,8 @@ import 'package:songsetcentral/features/songs/data/song_view.dart';
 import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/key_capo.dart';
+import 'package:songsetcentral/features/songs/widgets/my_part_bar.dart';
+import 'package:songsetcentral/features/songs/widgets/version_choice.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -105,6 +107,8 @@ Future<void> showViewSheet(
   bool layers = true,
   String? songKey,
   int? transpose,
+  int home = 0,
+  VoidCallback? onVersion,
   ValueChanged<int>? onTranspose,
   Future<bool> Function()? onSaveKey,
   VoidCallback? onPrint,
@@ -127,6 +131,8 @@ Future<void> showViewSheet(
         layers: layers,
         songKey: songKey,
         transpose: transpose,
+        home: home,
+        onVersion: onVersion,
         onTranspose: onTranspose,
         onSaveKey: onSaveKey,
         onPrint: onPrint,
@@ -145,6 +151,8 @@ class ViewSheet extends ConsumerStatefulWidget {
     this.layers = true,
     this.songKey,
     this.transpose,
+    this.home = 0,
+    this.onVersion,
     this.onTranspose,
     this.onSaveKey,
     this.onPrint,
@@ -160,9 +168,15 @@ class ViewSheet extends ConsumerStatefulWidget {
 
   /// Whether layers can be chosen (not in the plain notes).
   final bool layers;
-  /// The key before [transpose]; null = that of [score].
+  /// The original key; null = that of [score].
   final String? songKey;
+
+  /// Steps from the original, now and of the version that is shown.
   final int? transpose;
+  final int home;
+
+  /// Another version was chosen; null = not here.
+  final VoidCallback? onVersion;
   final ValueChanged<int>? onTranspose;
 
   /// Keeps the key as a version; true = done.
@@ -303,6 +317,18 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
                   child: Text(l10n.viewReset),
                 ),
             ],
+            // In both places: looked for in either.
+            if (widget.only != ViewSection.look && score.parts.length > 1)
+              if (ref.watch(myPartProvider(widget.request)) case final mine?)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppTokens.space12),
+                  child: MyPartChoice(
+                    part: mine,
+                    score: score,
+                    visible: shown.parts,
+                    onChoose: notifier.setVisible,
+                  ),
+                ),
             if (has(ViewSection.parts) && score.parts.length > 1) ...[
               if (widget.only == null) title(l10n.viewParts),
               Wrap(
@@ -359,12 +385,21 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
                 onChanged: notifier.setAutoClef,
               ),
             if (has(ViewSection.key)) ...[
+              if (widget.onVersion case final chosen?)
+                VersionChoice(
+                  songId: widget.songId,
+                  // The music behind it shows at once what was chosen.
+                  onChosen: () {
+                    if (context.mounted) leave(chosen);
+                  },
+                ),
               if (widget.onTranspose != null) ...[
                 const SizedBox(height: AppTokens.space12),
                 KeyChoice(
                   titled: widget.only == null,
                   songKey: key,
                   transpose: _transpose,
+                  version: widget.home,
                   onTranspose: (v) {
                     setState(() => _transpose = v);
                     widget.onTranspose!(v);
@@ -382,7 +417,7 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
                 const SizedBox(height: AppTokens.space12),
                 SongCapoChoice(request: widget.request, sounding: sounding),
               ],
-              title(l10n.pitchTitle),
+              const SizedBox(height: AppTokens.space8),
               const PitchChoice(),
             ],
             if (has(ViewSection.look) && widget.onPrint != null)
@@ -452,7 +487,16 @@ String pitchName(AppLocalizations l10n, InstrumentPitch p) => switch (p) {
       InstrumentPitch.a => l10n.pitchA,
     };
 
-/// Chooses what the person's instrument is in.
+String _pitchExamples(AppLocalizations l10n, InstrumentPitch p) => switch (p) {
+      InstrumentPitch.c => l10n.pitchForC,
+      InstrumentPitch.bFlat => l10n.pitchForBb,
+      InstrumentPitch.eFlat => l10n.pitchForEb,
+      InstrumentPitch.f => l10n.pitchForF,
+      InstrumentPitch.a => l10n.pitchForA,
+    };
+
+/// For wind instruments that read other notes than they sound. Closed, because
+/// nobody else needs it; what is chosen is always to be seen.
 class PitchChoice extends ConsumerWidget {
   const PitchChoice({super.key});
 
@@ -460,27 +504,32 @@ class PitchChoice extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final now = ref.watch(readingPitchProvider).value ?? InstrumentPitch.c;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return ExpansionTile(
+      tilePadding: EdgeInsets.zero,
+      shape: const Border(),
+      collapsedShape: const Border(),
+      expandedCrossAxisAlignment: CrossAxisAlignment.start,
+      title: Text(l10n.pitchTitle,
+          style: Theme.of(context).textTheme.titleSmall),
+      subtitle: Text(pitchName(l10n, now)),
       children: [
-        Wrap(
-          spacing: AppTokens.space8,
-          runSpacing: AppTokens.space4,
-          children: [
-            for (final p in InstrumentPitch.values)
-              ChoiceChip(
-                label: Text(pitchName(l10n, p)),
-                selected: now == p,
-                onSelected: (_) =>
-                    ref.read(readingPitchProvider.notifier).choose(p),
-              ),
-          ],
-        ),
         Text(l10n.pitchHint,
             style: Theme.of(context)
                 .textTheme
                 .bodySmall
                 ?.copyWith(color: context.palette.muted)),
+        for (final p in InstrumentPitch.values)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            selected: now == p,
+            leading: Icon(
+                now == p ? LucideIcons.checkCircle : LucideIcons.circle,
+                size: 20),
+            title: Text(pitchName(l10n, p)),
+            subtitle: Text(_pitchExamples(l10n, p)),
+            onTap: () => ref.read(readingPitchProvider.notifier).choose(p),
+          ),
       ],
     );
   }

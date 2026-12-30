@@ -3957,7 +3957,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpViews4 =>
-      'Tippe im Song auf „Tonart“ oder „Kapo“. Tonart und Schritte sind dasselbe: Änderst du das eine, folgt das andere. Der Kapo ändert nur die Griffe, der Klang bleibt.';
+      'Tippe im Song auf „Tonart“ oder „Kapo“. Dort wählst du auch eine Fassung oder das Original. Tonart und Schritte sind dasselbe: Änderst du das eine, folgt das andere, gezählt wird ab dem Original. Der Kapo ändert nur die Griffe, der Klang bleibt.';
 
   @override
   String get helpJoin => 'Text und Noten zusammenführen';
@@ -4686,11 +4686,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get pitchTitle => 'Mein Instrument steht in';
+  String get pitchTitle => 'Für Blasinstrumente';
 
   @override
   String get pitchHint =>
-      'Noten und Akkorde erscheinen so, wie du sie greifst. Gilt für alle Songs auf diesem Gerät.';
+      'Manche Instrumente klingen anders, als sie lesen: Eine B-Trompete spielt ein geschriebenes C, und es klingt ein B. Wähle dein Instrument, dann stehen Noten und Akkorde so da, wie du sie greifst. Alle anderen lassen „C“ stehen. Gilt für alle Songs auf diesem Gerät.';
 
   @override
   String get pitchC => 'C (klingend)';
@@ -5191,7 +5191,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpPlay4 =>
-      'Spielst du Klarinette oder Trompete? Wähle unter „Ansicht“, in welcher Stimmung dein Instrument steht.';
+      'Spielst du Klarinette oder Trompete? Öffne „Tonart“ und dort „Für Blasinstrumente“, dann stehen die Noten so da, wie du sie greifst.';
 
   @override
   String get helpStage4 =>
@@ -5575,7 +5575,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpPlay5 =>
-      'Das Mikrofon neben ▷ öffnet „Mitsingen“: Du siehst sofort, ob du den Ton triffst, im Tempo oder Ton für Ton. Nichts wird aufgenommen. Deinen Stimmumfang singst du unter Üben → „Stimmumfang“ ein.';
+      'Das Mikrofon neben ▷ öffnet „Mitsingen“: Du siehst sofort, ob du den Ton triffst, im Tempo oder Ton für Ton. Zieh die Noten zur Seite, um zu spulen. Kommt der Ton später als das Bild, hilft Einstellungen → „Musikansicht“ → „Ton und Bild abgleichen“. Nichts wird aufgenommen. Deinen Stimmumfang singst du unter Üben → „Stimmumfang“ ein.';
 
   @override
   String get giveSetMove => 'Verschieben';
@@ -6948,4 +6948,107 @@ class AppLocalizationsDe extends AppLocalizations {
   String notesPercent(int percent) {
     return '$percent %';
   }
+
+  @override
+  String get hearMyself => 'Eigene Stimme im Kopfhörer';
+
+  @override
+  String get hearMyselfHint => 'Du hörst dich verstärkt, solange du singst.';
+
+  @override
+  String get hearMyselfWireless =>
+      'Geht nur mit Kabel: Über Bluetooth käme deine Stimme deutlich zu spät zurück.';
+
+  @override
+  String get hearMyselfNone =>
+      'Schließe Kopfhörer mit Kabel an. Über den Lautsprecher würde es pfeifen.';
+
+  @override
+  String get hearMyselfBoost => 'Verstärkung';
+
+  @override
+  String get hearMyselfCare => 'Fang leise an und schone deine Ohren.';
+
+  @override
+  String get singWords => 'Schriftgröße beim Mitsingen';
+
+  @override
+  String get singWordsExample => 'Hal-le-lu-ja';
+
+  @override
+  String get singDragHint =>
+      'Zieh die Noten zur Seite, um vor- oder zurückzuspulen.';
+
+  @override
+  String get singPlace => 'Stelle im Lied';
+
+  @override
+  String singAtBar(int bar) {
+    return 'Takt $bar';
+  }
+
+  @override
+  String get soundSync => 'Ton und Bild abgleichen';
+
+  @override
+  String get soundSyncHint =>
+      'Der Punkt soll genau dann über die Linie gehen, wenn es klickt. Verschiebe den Regler, bis beides zusammenfällt. Mit anderen Kopfhörern kann ein anderer Wert passen.';
+
+  @override
+  String soundSyncMillis(String ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String get soundSyncEarlier => 'Bild früher';
+
+  @override
+  String get soundSyncLater => 'Bild später';
+
+  @override
+  String get soundSyncTap => 'Im Takt der Klicks mittippen';
+
+  @override
+  String soundSyncTapMore(int count) {
+    return 'Weiter, noch $count';
+  }
+
+  @override
+  String get soundSyncTapHint =>
+      'Schau dabei nicht auf den Punkt, hör nur auf den Klick. Das Ergebnis ist ein guter Anfang, fein stellst du es mit dem Regler.';
+
+  @override
+  String get soundSyncMeasured =>
+      'Übernommen. Passt es noch nicht ganz, hilft der Regler.';
+
+  @override
+  String songKeyCurrent(String key) {
+    return '$key (aktuell)';
+  }
+
+  @override
+  String songKeyOfVersion(String key) {
+    return '$key (Fassung)';
+  }
+
+  @override
+  String get songKeySteps => 'Halbtöne';
+
+  @override
+  String get songKeyOctaves => 'Oktave';
+
+  @override
+  String get pitchForC => 'Gesang, Gitarre, Klavier, Flöte, Geige, Posaune';
+
+  @override
+  String get pitchForBb => 'Trompete, Klarinette, Sopran- und Tenorsaxofon';
+
+  @override
+  String get pitchForEb => 'Alt- und Baritonsaxofon';
+
+  @override
+  String get pitchForF => 'Horn, Englischhorn';
+
+  @override
+  String get pitchForA => 'Klarinette in A';
 }

@@ -167,6 +167,61 @@ PlaybackSchedule soundsOf(
   );
 }
 
+/// [sounds] for beginning at [from] instead of the first note: the clicks of
+/// the count-in stand right before it, and what comes earlier is silent. It is
+/// played from `from - musicStart` on.
+PlaybackSchedule soundsFrom(PlaybackSchedule sounds, double from) {
+  final lead = from - sounds.musicStart;
+  final notes = [
+    for (final n in sounds.notes)
+      if (n.startSeconds >= from - 1e-6)
+        n
+      else if (n.channel == 9 && n.startSeconds < sounds.musicStart - 1e-6)
+        ScheduledNote(
+          startSeconds: n.startSeconds + lead,
+          durationSeconds: n.durationSeconds,
+          channel: n.channel,
+          program: n.program,
+          key: n.key,
+          velocity: n.velocity,
+        ),
+  ]..sort((a, b) => a.startSeconds.compareTo(b.startSeconds));
+  return PlaybackSchedule(
+    notes: notes,
+    totalSeconds:
+        notes.fold(0, (m, n) => n.endSeconds > m ? n.endSeconds : m),
+    channelPrograms: sounds.channelPrograms,
+    bars: sounds.bars,
+    musicStart: sounds.musicStart,
+    musicEnd: sounds.musicEnd,
+  );
+}
+
+/// In which octave a voice is drawn, so that it is seen among the notes. Stays
+/// in it: the picture of the voice must not leap with every note that comes.
+class VoiceOctave {
+  int? _by;
+  int _elsewhere = 0;
+
+  /// So many moments (23 ms) the voice is nearer in another octave.
+  static const _patience = 12;
+
+  /// Where [midi] is drawn while [near] is to be sung.
+  double place(double midi, int? near) {
+    if (near != null) {
+      final nearest = -((midi - near) / 12).round() * 12;
+      final by = _by ??= nearest;
+      if ((midi + by - near).abs() <= 7) {
+        _elsewhere = 0;
+      } else if (++_elsewhere >= _patience) {
+        _by = nearest;
+        _elsewhere = 0;
+      }
+    }
+    return midi + (_by ?? 0);
+  }
+}
+
 /// How far [heard] is from [target] in semitones, negative = too low. With
 /// [anyOctave] the nearest octave counts: men sing most melodies lower.
 double singDistance(double heard, int target, {bool anyOctave = true}) {
@@ -195,6 +250,9 @@ class SingScore {
   final List<int> _all;
   final List<SungState> states;
   int _at = 0;
+
+  /// The first note since the last [jump].
+  int _since = 0;
   final List<({double time, double? midi})> _log = [];
 
   /// So much of a note has to be right; its beginning is never quite clean.
@@ -222,6 +280,18 @@ class SingScore {
     }
   }
 
+  /// Goes on at another place: from there on everything counts anew, and what
+  /// is left out stays open.
+  void jump(double time) {
+    final i = notes.indexWhere((n) => n.start >= time - 0.1);
+    _at = _since = i < 0 ? notes.length : i;
+    for (var k = _at; k < notes.length; k++) {
+      states[k] = SungState.open;
+      _right[k] = _all[k] = 0;
+    }
+    _log.clear();
+  }
+
   /// Notes that are over get their result.
   void advance(double time) {
     while (_at < notes.length && notes[_at].end <= time - delay) {
@@ -242,29 +312,37 @@ class SingScore {
   double settle() {
     final over = states.lastIndexWhere((s) => s != SungState.open);
     var best = this;
-    var most = states.where((s) => s == SungState.sung).length;
-    if (over < 7) return delay;
-    for (var d = 0.0; d < 0.46; d += 0.03) {
-      final other = SingScore(notes, anyOctave: anyOctave, delay: d);
+    if (over - _since < 7) return delay;
+    ({int sung, int right}) fit(SingScore s) {
+      var sung = 0, right = 0;
+      for (var i = _since; i <= over; i++) {
+        if (s.states[i] == SungState.sung) sung++;
+        right += s._right[i];
+      }
+      return (sung: sung, right: right);
+    }
+
+    var most = fit(this);
+    for (var d = 0.0; d < 0.46; d += 0.02) {
+      final other = SingScore(notes, anyOctave: anyOctave, delay: d)
+        .._at = _since;
       for (final h in _log) {
         other.hear(h.time, h.midi);
       }
       while (other._at <= over) {
         other._close(other._at++);
       }
-      final sung = other.states
-          .take(over + 1)
-          .where((s) => s == SungState.sung)
-          .length;
-      // A little more is no reason to change what is known.
-      final near = (d - delay).abs() < (best.delay - delay).abs();
-      if (sung > most || sung == most && best != this && near) {
-        most = sung;
+      // By what fits longest, not by what is just enough: the voice is drawn
+      // by it, too. A little more is no reason to change what is known.
+      final now = fit(other);
+      if (now.sung >= most.sung &&
+          now.right > (best == this ? most.right * 1.05 : most.right)) {
+        most = now;
         best = other;
       }
     }
-    if (best == this || most * 2 < over + 1) return delay;
-    for (var i = 0; i <= over; i++) {
+    if (best == this || most.sung * 2 < over + 1 - _since) return delay;
+    for (var i = _since; i <= over; i++) {
       states[i] = best.states[i];
     }
     return best.delay;
@@ -302,6 +380,13 @@ class SingSteps {
     if (_held < hold) return false;
     _go(SungState.sung);
     return true;
+  }
+
+  /// Goes on with note [i]; from there on everything is open again.
+  void jump(int i) {
+    at = i.clamp(0, notes.length - 1);
+    states.fillRange(at, states.length, SungState.open);
+    _held = 0;
   }
 
   void skip() {

@@ -9,6 +9,8 @@ import 'package:songsetcentral/core/audio/pitch_listener.dart';
 import 'package:songsetcentral/core/audio/playback_schedule.dart';
 import 'package:songsetcentral/core/audio/song_player.dart';
 import 'package:songsetcentral/core/audio/song_player_provider.dart';
+import 'package:songsetcentral/core/audio/sound_delay.dart';
+import 'package:songsetcentral/core/audio/voice_monitor.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/permissions/permission_service.dart';
 import 'package:songsetcentral/core/providers.dart';
@@ -19,6 +21,7 @@ import 'package:songsetcentral/features/practice/core/practice_profile.dart';
 import 'package:songsetcentral/features/practice/core/practice_range_provider.dart';
 import 'package:songsetcentral/features/practice/core/sing_along.dart';
 import 'package:songsetcentral/features/practice/widgets/sing_band.dart';
+import 'package:songsetcentral/features/practice/widgets/sound_sync_sheet.dart';
 import 'package:songsetcentral/features/practice/range_screen.dart';
 import 'package:songsetcentral/features/practice/sing_screen.dart';
 import 'package:songsetcentral/features/practice/widgets/capture_range_sheet.dart';
@@ -66,8 +69,46 @@ class FakeListener implements PitchListener {
   Future<void> dispose() async => gone = true;
 }
 
+class FakeMonitor implements VoiceMonitor {
+  final calls = <String>[];
+
+  @override
+  final supported = true;
+
+  @override
+  final ValueNotifier<Headphones> headphones = ValueNotifier(Headphones.none);
+
+  @override
+  Future<void> refresh() async {}
+
+  @override
+  Future<bool> start(double gain) async {
+    calls.add('start $gain');
+    return true;
+  }
+
+  @override
+  Future<void> setGain(double gain) async => calls.add('gain $gain');
+
+  @override
+  Future<void> stop() async => calls.add('stop');
+}
+
 class FakePlayer extends Fake implements SongPlayer {
   final played = <PlaybackSchedule>[];
+  final from = <double>[];
+  final sought = <double>[];
+  final held = <bool>[];
+  bool seeks = true;
+
+  @override
+  void hold(bool on) => held.add(on);
+
+  @override
+  bool seek(Duration to) {
+    if (seeks) sought.add(to.inMilliseconds / 1000);
+    return seeks;
+  }
 
   @override
   final status = ValueNotifier(PlaybackStatus.idle);
@@ -80,8 +121,10 @@ class FakePlayer extends Fake implements SongPlayer {
 
   @override
   Future<void> play(PlaybackSchedule schedule,
-          {bool loop = false, Duration from = Duration.zero}) async =>
-      played.add(schedule);
+      {bool loop = false, Duration from = Duration.zero}) async {
+    played.add(schedule);
+    this.from.add(from.inMilliseconds / 1000);
+  }
 
   @override
   Future<void> stop() async {}
@@ -280,6 +323,98 @@ void main() {
     });
   });
 
+  group('moving on', () {
+    final score = scoreOf(['C4 D4 E4 F4', 'G4 F4 E4 D4', 'C4 D4 E4 F4']);
+    final p = plan(score, countIn: 1);
+    final notes = singNotes(score, 'p', p);
+
+    test('back: from there on it counts anew, the delay is found all the same',
+        () {
+      // Twice as fast: with half a second to a note the delay matters.
+      final fast = buildPlaybackSchedule(score,
+          visibleParts: {'p'}, defaultBpm: 120, countIn: 1);
+      final notes = singNotes(score, 'p', fast);
+      final s = SingScore(notes, delay: 0.1);
+      double? voice(double t) {
+        final i = notes.indexWhere((n) => t >= n.start && t < n.end);
+        return i < 0 ? null : notes[i].midi.toDouble();
+      }
+
+      // Nothing for a bar, back to its second note, then right but late.
+      for (var t = 2.0; t < 4; t += 0.02) {
+        s.hear(t, null);
+      }
+      expect(s.states.take(3), everyElement(SungState.missed));
+      s.jump(2.5);
+      expect(s.states.take(2), [SungState.missed, SungState.open]);
+      for (var t = 2.5; t < 8.4; t += 0.02) {
+        s.hear(t, voice(t - 0.42));
+      }
+      s.finish();
+      expect(s.settle(), closeTo(0.42, 0.1));
+      expect(s.states.skip(1), everyElement(SungState.sung));
+      expect(s.states.first, SungState.missed);
+    });
+
+    test('on: what is left out stays open', () {
+      final s = SingScore(notes)..jump(12);
+      s.finish();
+      expect(s.states.take(8), everyElement(SungState.open));
+      expect(s.states.skip(8), everyElement(SungState.missed));
+      final steps = SingSteps(notes)..skip()..skip();
+      steps.jump(1);
+      expect(steps.at, 1);
+      expect(steps.states[1], SungState.open);
+    });
+
+    test('the clicks stand right before the note it begins with', () {
+      final all = soundsOf(p, const [], guide: true, cue: false, volume: 1);
+      final s = soundsFrom(all, 9);
+      expect([for (final n in s.notes.take(4)) n.startSeconds],
+          [5.0, 6.0, 7.0, 8.0]);
+      expect(s.notes[4].startSeconds, 9);
+      expect(s.notes, hasLength(4 + 7));
+    });
+
+    test('the voice stays in its octave while the notes change', () {
+      final v = VoiceOctave();
+      expect(v.place(48, 60), 60);
+      expect(v.place(48, 67), 60, reason: 'the note does not move the voice');
+      expect(v.place(55, 67), 67);
+      expect(v.place(50, null), 62);
+      for (var i = 0; i < 20; i++) {
+        v.place(60, 60);
+      }
+      expect(v.place(60, 60), 60, reason: 'really an octave higher now');
+    });
+  });
+
+  group('sound and picture', () {
+    test('small steps of the player do not make the clock tremble', () {
+      var now = 0.0, real = 0.0, most = 0.0;
+      for (var i = 0; i < 600; i++) {
+        real += 1 / 60;
+        // It tells its place in pieces of 46 thousandths, a little late.
+        final told = (real / 0.046).floor() * 0.046 - 0.03;
+        final next = followSound(now, 1 / 60, told);
+        most = [most, (next - now - 1 / 60).abs()].reduce((a, b) => a > b ? a : b);
+        now = next;
+      }
+      expect(most, lessThan(0.003));
+      expect(now, closeTo(real - 0.053, 0.02));
+      expect(followSound(1, 0.02, 5), 5, reason: 'far off: at once');
+      expect(followSound(1, 0.02, null), 1.02);
+    });
+
+    test('taps show the delay', () {
+      expect(delayOfTaps([1.2, 2.2]), isNull);
+      expect(delayOfTaps([1.21, 2.19, 3.2, 4.9, 5.2, 6.18, 7.2]),
+          closeTo(0.2, 0.011));
+      expect(delayOfTaps([0.96, 1.95, 2.96, 3.97, 4.96, 5.95]),
+          closeTo(-0.04, 0.001));
+    });
+  });
+
   group('range', () {
     const voice = (low: 55, high: 72);
 
@@ -329,6 +464,7 @@ void main() {
     late SharedPreferences prefs;
     late FakeListener ear;
     late FakePlayer player;
+    late FakeMonitor monitor;
     late String song;
 
     setUp(() async {
@@ -337,6 +473,7 @@ void main() {
       prefs = await SharedPreferences.getInstance();
       ear = FakeListener();
       player = FakePlayer();
+      monitor = FakeMonitor();
       song = await SongRepository(db).importSongScore(
           scoreOf(['C4:la D4:le E4:li F4:lo']),
           fallbackTitle: 'Lied');
@@ -361,6 +498,7 @@ void main() {
           sharedPreferencesProvider.overrideWith((ref) async => prefs),
           pitchListenerProvider.overrideWithValue(() => ear),
           songPlayerProvider.overrideWithValue(player),
+          voiceMonitorProvider.overrideWithValue(monitor),
           permissionServiceProvider.overrideWithValue(Allowed(allowed)),
         ],
         child: MaterialApp(
@@ -473,7 +611,7 @@ void main() {
       expect(find.text('Give the next first note'), findsNothing);
       await tap(t, 'Play the notes, too');
       expect(find.text('Volume of the notes: 60 %'), findsOneWidget);
-      t.widgetList<Slider>(find.byType(Slider)).last.onChanged!(0.2);
+      t.widget<Slider>(find.byKey(const ValueKey('singVolume'))).onChanged!(0.2);
       await settle(t);
       expect(prefs.getString('sing_along'), contains('"volume":0.2'));
       await t.tapAt(const Offset(160, 5));
@@ -538,6 +676,151 @@ void main() {
       expect(find.text('4 of 4 notes right'), findsOneWidget);
       await tap(t, 'Whole song');
       expect(find.text('Start'), findsOneWidget);
+      await close(t);
+    });
+
+    SingBand band(WidgetTester t) => t
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((p) => p.painter)
+        .whereType<SingBand>()
+        .single;
+
+    testWidgets('dragging moves the song: before, and while it runs',
+        (t) async {
+      final long = await SongRepository(db).importSongScore(
+          scoreOf(['C4 D4 E4 F4', 'G4 G4 G4 G4', 'A4 A4 A4 A4']),
+          fallbackTitle: 'Lang');
+      await prefs.setString('sing_along', '{"guide": true}');
+      await show(t, SingScreen(songId: long));
+      final place = find.bySemanticsLabel('Place in the song');
+      final speed = band(t).measures.perSecond!;
+      // To the first note of the second bar: 2.4 seconds on.
+      await t.timedDrag(place, Offset(-speed * 2.4 - 20, 0),
+          const Duration(milliseconds: 300));
+      await settle(t);
+      expect(band(t).now(), closeTo(4.8, 0.01));
+      await tap(t, 'Start');
+      expect(player.from.single, closeTo(2.4, 0.01));
+      expect(player.played.single.notes[4].startSeconds, closeTo(4.8, 0.01));
+      // On while it runs.
+      final before = band(t).now();
+      await t.timedDrag(
+          place, Offset(-speed * 3 - 20, 0), const Duration(milliseconds: 300));
+      expect(player.held, [true, false]);
+      expect(player.sought.single, greaterThan(4.8 - 0.01));
+      expect(band(t).now(), greaterThan(before));
+      // Back before where it began: that has to be made again.
+      await t.timedDrag(
+          place, Offset(speed * 8, 0), const Duration(milliseconds: 300));
+      await settle(t);
+      expect(player.played, hasLength(2));
+      expect(player.from.last, closeTo(2.4, 0.01));
+      expect(band(t).states.every((s) => s == SungState.open), isTrue);
+      await tap(t, 'Stop');
+      await close(t);
+    });
+
+    testWidgets('dragging note by note goes on with the note it stops at',
+        (t) async {
+      await prefs.setString('sing_along', '{"steps": true}');
+      await show(t, SingScreen(songId: song));
+      await tap(t, 'Start');
+      final speed = band(t).measures.perSecond!;
+      await t.timedDrag(find.bySemanticsLabel('Place in the song'),
+          Offset(-speed * 1.2 - 20, 0), const Duration(milliseconds: 300));
+      await settle(t);
+      expect(find.text('Now: E4'), findsOneWidget);
+      await tap(t, 'Stop');
+      await close(t);
+    });
+
+    testWidgets('the notes keep their place and size, whatever is said',
+        (t) async {
+      await show(t, SingScreen(songId: song));
+      await tap(t, 'Start');
+      final sizes = <Size>{};
+      for (var i = 0; i < 90; i++) {
+        ear.say!((midi: i % 3 == 0 ? null : 60.0 + i % 7, loud: 0.1, ago: 0));
+        await t.pump(const Duration(milliseconds: 40));
+        if (find.text('Stop').evaluate().isEmpty) break;
+        sizes.add(t.getSize(find.byWidgetPredicate(
+            (w) => w is CustomPaint && w.painter is SingBand)));
+      }
+      expect(sizes, hasLength(1));
+      await close(t);
+    });
+
+    testWidgets('syllables never lie on each other, however large', (t) async {
+      final words = [
+        for (var b = 0; b < 6; b++)
+          'C4:Donaudampf D4:schiffahrts E4:gesellschafts F4:kapitaen',
+      ];
+      final id = await SongRepository(db)
+          .importSongScore(scoreOf(words), fallbackTitle: 'Dicht');
+      await prefs.setString('sing_along', '{"words": 36}');
+      await show(t, SingScreen(songId: id), size: const Size(320, 640));
+      final b = band(t);
+      final ends = [-1e9, -1e9];
+      for (final (i, n) in b.notes.indexed) {
+        final p = b.measures.places[i];
+        final from = n.start * b.measures.perSecond! + p.shift;
+        expect(from, greaterThanOrEqualTo(ends[p.row]));
+        ends[p.row] = from +
+            b.measures.type(n.text, 36, b.colors.onSurface, true,
+                TextScaler.noScaling).width;
+      }
+      expect(t.takeException(), isNull);
+      await close(t);
+    });
+
+    testWidgets('the own voice in the headphones: only with a cable',
+        (t) async {
+      await show(t, SingScreen(songId: song), size: const Size(390, 1400));
+      await t.tap(find.byTooltip('Settings for singing along'));
+      await settle(t);
+      expect(find.textContaining('it would howl'), findsOneWidget);
+      monitor.headphones.value = Headphones.wireless;
+      await t.pump();
+      expect(find.textContaining('over Bluetooth'), findsOneWidget);
+      await tap(t, 'Hear my own voice');
+      expect(prefs.getString('sing_along') ?? '', isNot(contains('"hear":true')));
+      monitor.headphones.value = Headphones.wired;
+      await t.pump();
+      await tap(t, 'Hear my own voice');
+      t.widget<Slider>(find.byKey(const ValueKey('boost'))).onChanged!(12);
+      await settle(t);
+      expect(find.text('Louder by: +12 dB'), findsOneWidget);
+      await t.tapAt(const Offset(160, 5));
+      await settle(t);
+      monitor.calls.clear();
+      await tap(t, 'Start');
+      expect(monitor.calls, ['start 12.0']);
+      await tap(t, 'Stop');
+      expect(monitor.calls.last, 'stop');
+      await close(t);
+    });
+
+    testWidgets('sound and picture: set by hand and by tapping, and used',
+        (t) async {
+      var at = 0.0;
+      player.at = () => Duration(microseconds: (at * 1e6).round());
+      await show(t, const Scaffold(body: SoundSyncButton()));
+      await tap(t, 'Match sound and picture');
+      t.widget<Slider>(find.byKey(const ValueKey('soundDelay'))).onChanged!(0.1);
+      await settle(t);
+      expect(prefs.getDouble('sound_delay'), 0.1);
+      // Taps two tenths behind every click.
+      for (var i = 0; i < 40 * 11; i++) {
+        at += 0.025;
+        await t.pump(const Duration(milliseconds: 25));
+        final n = (at / 0.025).round();
+        if (n > 80 && n % 40 == 8 && prefs.getDouble('sound_delay') == 0.1) {
+          await t.tap(find.byType(OutlinedButton));
+        }
+      }
+      expect(prefs.getDouble('sound_delay'), closeTo(0.2, 0.021));
+      expect(find.textContaining('use the slider'), findsOneWidget);
+      expect(t.takeException(), isNull);
       await close(t);
     });
 

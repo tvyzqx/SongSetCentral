@@ -6959,7 +6959,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpViews4.
   ///
   /// In en, this message translates to:
-  /// **'Tap “Key” or “Capo” in a song. Key and steps are the same thing: change one and the other follows. The capo only changes the shapes, the sound stays.'**
+  /// **'Tap “Key” or “Capo” in a song. There you also choose a version or the original. Key and steps are the same thing: change one and the other follows, counted from the original. The capo only changes the shapes, the sound stays.'**
   String get helpViews4;
 
   /// No description provided for @helpJoin.
@@ -8129,13 +8129,13 @@ abstract class AppLocalizations {
   /// No description provided for @pitchTitle.
   ///
   /// In en, this message translates to:
-  /// **'My instrument is in'**
+  /// **'For wind instruments'**
   String get pitchTitle;
 
   /// No description provided for @pitchHint.
   ///
   /// In en, this message translates to:
-  /// **'Notes and chords appear as you finger them. For all songs on this device.'**
+  /// **'Some instruments sound different from what they read: a B♭ trumpet plays a written C and it sounds B♭. Choose your instrument, and notes and chords appear as you finger them. Everyone else leaves it at “C”. For all songs on this device.'**
   String get pitchHint;
 
   /// No description provided for @pitchC.
@@ -8981,7 +8981,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpPlay4.
   ///
   /// In en, this message translates to:
-  /// **'Do you play the clarinet or trumpet? Under “View” choose the pitch of your instrument.'**
+  /// **'Do you play the clarinet or trumpet? Open “Key” and there “For wind instruments”, then the notes are written the way you finger them.'**
   String get helpPlay4;
 
   /// No description provided for @helpStage4.
@@ -9545,7 +9545,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpPlay5.
   ///
   /// In en, this message translates to:
-  /// **'The microphone next to ▷ opens “Sing along”: you see at once whether a note is right, in time or note by note. Nothing is recorded. Sing in your range under Practice → “Vocal range”.'**
+  /// **'The microphone next to ▷ opens “Sing along”: you see at once whether a note is right, in time or note by note. Drag the notes sideways to wind. If the sound comes later than the picture, Settings → “Music view” → “Match sound and picture” helps. Nothing is recorded. Sing in your range under Practice → “Vocal range”.'**
   String get helpPlay5;
 
   /// No description provided for @giveSetMove.
@@ -11659,6 +11659,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{percent} %'**
   String notesPercent(int percent);
+
+  /// No description provided for @hearMyself.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear my own voice'**
+  String get hearMyself;
+
+  /// No description provided for @hearMyselfHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You hear yourself louder while you sing.'**
+  String get hearMyselfHint;
+
+  /// No description provided for @hearMyselfWireless.
+  ///
+  /// In en, this message translates to:
+  /// **'Only with a cable: over Bluetooth your voice would come back much too late.'**
+  String get hearMyselfWireless;
+
+  /// No description provided for @hearMyselfNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Plug in headphones with a cable. Over the speaker it would howl.'**
+  String get hearMyselfNone;
+
+  /// No description provided for @hearMyselfBoost.
+  ///
+  /// In en, this message translates to:
+  /// **'Louder by'**
+  String get hearMyselfBoost;
+
+  /// No description provided for @hearMyselfCare.
+  ///
+  /// In en, this message translates to:
+  /// **'Begin quietly and take care of your ears.'**
+  String get hearMyselfCare;
+
+  /// No description provided for @singWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size for singing along'**
+  String get singWords;
+
+  /// No description provided for @singWordsExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Hal-le-lu-jah'**
+  String get singWordsExample;
+
+  /// No description provided for @singDragHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the notes sideways to go back or forward.'**
+  String get singDragHint;
+
+  /// No description provided for @singPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Place in the song'**
+  String get singPlace;
+
+  /// No description provided for @singAtBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar {bar}'**
+  String singAtBar(int bar);
+
+  /// No description provided for @soundSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Match sound and picture'**
+  String get soundSync;
+
+  /// No description provided for @soundSyncHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The dot should cross the line exactly when it clicks. Move the slider until both are one. Other headphones may need another value.'**
+  String get soundSyncHint;
+
+  /// No description provided for @soundSyncMillis.
+  ///
+  /// In en, this message translates to:
+  /// **'{ms} ms'**
+  String soundSyncMillis(String ms);
+
+  /// No description provided for @soundSyncEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture earlier'**
+  String get soundSyncEarlier;
+
+  /// No description provided for @soundSyncLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture later'**
+  String get soundSyncLater;
+
+  /// No description provided for @soundSyncTap.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap along with the clicks'**
+  String get soundSyncTap;
+
+  /// No description provided for @soundSyncTapMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Go on, {count} more'**
+  String soundSyncTapMore(int count);
+
+  /// No description provided for @soundSyncTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not watch the dot, only listen to the click. The result is a good start; fine-tune it with the slider.'**
+  String get soundSyncTapHint;
+
+  /// No description provided for @soundSyncMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'Done. If it is not quite right yet, use the slider.'**
+  String get soundSyncMeasured;
+
+  /// No description provided for @songKeyCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'{key} (current)'**
+  String songKeyCurrent(String key);
+
+  /// No description provided for @songKeyOfVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'{key} (version)'**
+  String songKeyOfVersion(String key);
+
+  /// No description provided for @songKeySteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Semitones'**
+  String get songKeySteps;
+
+  /// No description provided for @songKeyOctaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Octave'**
+  String get songKeyOctaves;
+
+  /// No description provided for @pitchForC.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice, guitar, piano, flute, violin, trombone'**
+  String get pitchForC;
+
+  /// No description provided for @pitchForBb.
+  ///
+  /// In en, this message translates to:
+  /// **'Trumpet, clarinet, soprano and tenor saxophone'**
+  String get pitchForBb;
+
+  /// No description provided for @pitchForEb.
+  ///
+  /// In en, this message translates to:
+  /// **'Alto and baritone saxophone'**
+  String get pitchForEb;
+
+  /// No description provided for @pitchForF.
+  ///
+  /// In en, this message translates to:
+  /// **'Horn, English horn'**
+  String get pitchForF;
+
+  /// No description provided for @pitchForA.
+  ///
+  /// In en, this message translates to:
+  /// **'Clarinet in A'**
+  String get pitchForA;
 }
 
 class _AppLocalizationsDelegate

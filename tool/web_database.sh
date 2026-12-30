@@ -5,8 +5,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-SQLITE3_VERSION=3.3.2
-SQLITE3_SHA256=cb6b6b3a6d6cd912ef3b95ab995714a4e91694aa9a9d1cd15542314fb44982d0
+SQLITE3_VERSION=3.5.2
+SQLITE3_SHA256=13d3f11d05b39ba0618a7115fb41640a5d48b6300f5d3f325f554b42bd6688a4
 
 locked="$(awk '$0=="  sqlite3:"{f=1} f&&/version:/{gsub(/"/,"",$2);print $2;exit}' pubspec.lock)"
 if [ "$locked" != "$SQLITE3_VERSION" ]; then

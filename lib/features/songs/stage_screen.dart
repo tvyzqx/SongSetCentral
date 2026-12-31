@@ -1759,6 +1759,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
                     : '${at + 1} / $_pdfPages',
                 style: TextStyle(color: _c.textStrong),
               ),
+              const SizedBox(width: AppTokens.space8),
               _roundButton(
                   LucideIcons.bookmark, _openBookmarks, l10n.markTitle),
             ],

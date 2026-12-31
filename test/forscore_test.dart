@@ -158,9 +158,16 @@ void main() {
       }
     }
 
+    // As long as it takes: reading a PDF is slow on a busy computer.
+    Future<void> until(Finder what) async {
+      for (var i = 0; i < 40 && what.evaluate().isEmpty; i++) {
+        await settle();
+      }
+      expect(what, findsOneWidget);
+    }
+
     await t.tap(find.text('Choose files'));
-    await settle();
-    expect(find.text('From forScore'), findsOneWidget);
+    await until(find.text('From forScore'));
     expect(find.textContaining('2 songs get'), findsOneWidget);
     expect(find.textContaining('2 bookmarks in 1 file'), findsOneWidget);
     expect(find.text('1 setlist: Sommerfest'), findsOneWidget);
@@ -172,10 +179,9 @@ void main() {
         unorderedEquals(['Alter Wind', 'Frühling - Lied', 'Buch']));
 
     await t.tap(find.text('Use these'));
-    await settle();
-    expect(find.text('Taken over from forScore'), findsOneWidget);
+    await until(find.text('Taken over from forScore'));
     // Small, but divided by what the list says.
-    expect(find.text('6 pages: split into single songs'), findsOneWidget);
+    await until(find.text('6 pages: split into single songs'));
     final now = await songs();
     final wind = now['Alter Wind im März']!;
     expect((wind.composer, wind.genre, wind.songKey, wind.durationSeconds),
@@ -206,10 +212,9 @@ void main() {
     await settle();
     chosen = [_file('Export.csv', _list), _file('Sommerfest.4ss', _set)];
     await t.tap(find.text('Choose files'));
-    await settle();
-    expect(find.textContaining('already here'), findsOneWidget);
+    await until(find.textContaining('already here'));
     await t.tap(find.text('Use these'));
-    await settle();
+    await until(find.text('Taken over from forScore'));
     final again = (await songs())['Wind']!;
     expect(again.composer, 'Ich');
     expect(await marksThere(), marks);

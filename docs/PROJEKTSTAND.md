@@ -20,7 +20,13 @@ Struktur: `lib/core` (übergreifend), `lib/db` (Datenbank), `lib/features/<name>
 | 6 Rollen/Zusammenarbeit, 8 Sync/Offline/Settings | Zentrale in `main`, Gerätetest offen |
 | 10 Polish/QA/Release | offen |
 
-Zuletzt (2026-12-31, noch nicht veröffentlicht): PDF und Bilder als vollwertige Notenansicht
+Zuletzt (2026-12-31, noch nicht veröffentlicht): Import, Kapo, Tabulatur, Symbol
+- Import liest Titel, Interpret, Tonart und Kapo aus Akkordblättern und PDFs mit Text; was fehlt, wird gefragt
+- Kapo des Originals: Griffe werden klingend gespeichert und als Griffe gezeigt, Feld im Editor, Markierung „(Original)“
+- Tabulatur im Text im festen Raster; unter den Noten Melodie und Griffe für Gitarre, Bass und Ukulele
+- Neues Symbol auf Creme. Der Song-Editor lädt das Original, nicht mehr die gewählte Fassung. Datenbank weiter Version 11, keine neuen Pakete
+
+Davor (2026-12-31, noch nicht veröffentlicht): PDF und Bilder als vollwertige Notenansicht
 - Bilder und PDF öffnen die Bühne: halbe Seiten, zwei Seiten nebeneinander, Seitenregler, Lesezeichen, eigene Ränder je Seite, Sprünge
 - Fotos werden ein Stück, geradegerückt und aufgehellt; iOS mit dem Scanner des Systems (Swift, noch nicht gebaut)
 - Viele Dateien auf einmal: Titel aus Dateinamen, gemeinsame Angaben; Liederbücher in Songs teilen

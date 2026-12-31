@@ -20,7 +20,10 @@ class HelpScreen extends StatelessWidget {
       (
         LucideIcons.flag,
         l10n.helpStart,
-        [l10n.helpStart1, l10n.helpStart2, l10n.helpStart4, l10n.helpStart5, l10n.helpStart3],
+        [
+          l10n.helpStart1, l10n.helpStart2, l10n.helpStart4, l10n.helpStart5, //
+          l10n.helpStart6, l10n.helpStart3,
+        ],
         l10n.songsAdd,
         '/songs/import',
       ),
@@ -29,7 +32,7 @@ class HelpScreen extends StatelessWidget {
         l10n.helpViews,
         [
           l10n.helpViews1, l10n.helpViews2, l10n.helpViews3, l10n.helpViews4, //
-          l10n.helpViews5, l10n.helpViews6,
+          l10n.helpViews5, l10n.helpViews6, l10n.helpViews8, l10n.helpViews7,
         ],
         l10n.readTitle,
         '/home/settings/music',

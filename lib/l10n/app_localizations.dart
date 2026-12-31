@@ -5147,7 +5147,7 @@ abstract class AppLocalizations {
   /// No description provided for @importPdfNote.
   ///
   /// In en, this message translates to:
-  /// **'A PDF becomes a song with its pages as a tab. Attach audio under “Files” in the song. Coming from forScore, choose the exported CSV list and the setlists (4SS) together with the PDFs.'**
+  /// **'A PDF becomes a song with its pages as a tab. When it has words with chords, the app reads them on the device, too. Attach audio under “Files” in the song. Coming from forScore, choose the exported CSV list and the setlists (4SS) together with the PDFs.'**
   String get importPdfNote;
 
   /// No description provided for @setlistsSearch.
@@ -9602,12 +9602,6 @@ abstract class AppLocalizations {
   /// **'Add them one after the other'**
   String get namesMissingHint;
 
-  /// No description provided for @importPdfText.
-  ///
-  /// In en, this message translates to:
-  /// **'Text and chords read from the PDF'**
-  String get importPdfText;
-
   /// No description provided for @singTitle.
   ///
   /// In en, this message translates to:
@@ -10825,6 +10819,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Files from mail or “Files” open directly, too: share or “Open with” → Songvelope.'**
   String get helpStart5;
+
+  /// No description provided for @helpStart6.
+  ///
+  /// In en, this message translates to:
+  /// **'When a file does not say the title or the artist, the app asks. With many files the line below the list says how many still need an artist.'**
+  String get helpStart6;
+
+  /// No description provided for @helpViews7.
+  ///
+  /// In en, this message translates to:
+  /// **'Tablature: in “Notes” tap “View” → “Tablature below the notes”, in “Combined” the layer “Tablature”. Choose guitar, bass or ukulele. When the file has no frets, the app finds ones that are easy to play.'**
+  String get helpViews7;
+
+  /// No description provided for @helpViews8.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs from pages for guitarists have the shapes in their text. The app keeps the capo as the original and works out what sounds. For older songs: “Capo” → choose the fret → “These are shapes already”.'**
+  String get helpViews8;
 
   /// No description provided for @helpStage7.
   ///

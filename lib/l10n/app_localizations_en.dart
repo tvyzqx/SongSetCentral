@@ -2830,7 +2830,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importPdfNote =>
-      'A PDF becomes a song with its pages as a tab. Attach audio under “Files” in the song. Coming from forScore, choose the exported CSV list and the setlists (4SS) together with the PDFs.';
+      'A PDF becomes a song with its pages as a tab. When it has words with chords, the app reads them on the device, too. Attach audio under “Files” in the song. Coming from forScore, choose the exported CSV list and the setlists (4SS) together with the PDFs.';
 
   @override
   String get setlistsSearch => 'Search sets…';
@@ -5637,9 +5637,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get namesMissingHint => 'Add them one after the other';
 
   @override
-  String get importPdfText => 'Text and chords read from the PDF';
-
-  @override
   String get singTitle => 'Sing along';
 
   @override
@@ -6446,6 +6443,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpStart5 =>
       'Files from mail or “Files” open directly, too: share or “Open with” → Songvelope.';
+
+  @override
+  String get helpStart6 =>
+      'When a file does not say the title or the artist, the app asks. With many files the line below the list says how many still need an artist.';
+
+  @override
+  String get helpViews7 =>
+      'Tablature: in “Notes” tap “View” → “Tablature below the notes”, in “Combined” the layer “Tablature”. Choose guitar, bass or ukulele. When the file has no frets, the app finds ones that are easy to play.';
+
+  @override
+  String get helpViews8 =>
+      'Songs from pages for guitarists have the shapes in their text. The app keeps the capo as the original and works out what sounds. For older songs: “Capo” → choose the fret → “These are shapes already”.';
 
   @override
   String get helpStage7 =>

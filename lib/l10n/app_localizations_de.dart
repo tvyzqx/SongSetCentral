@@ -2851,7 +2851,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importPdfNote =>
-      'Eine PDF wird ein Song mit den Seiten als Reiter. Audio hängst du beim Song unter „Dateien“ an. Kommst du von forScore, wähle die exportierte CSV-Liste und die Setlisten (4SS) zusammen mit den PDFs aus.';
+      'Eine PDF wird ein Song mit den Seiten als Reiter. Steht darin Text mit Akkorden, liest die App ihn auf dem Gerät mit. Audio hängst du beim Song unter „Dateien“ an. Kommst du von forScore, wähle die exportierte CSV-Liste und die Setlisten (4SS) zusammen mit den PDFs aus.';
 
   @override
   String get setlistsSearch => 'Sets suchen …';
@@ -5669,9 +5669,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get namesMissingHint => 'Einen nach dem anderen ergänzen';
 
   @override
-  String get importPdfText => 'Text und Akkorde aus dem PDF gelesen';
-
-  @override
   String get singTitle => 'Mitsingen';
 
   @override
@@ -6481,6 +6478,18 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get helpStart5 =>
       'Dateien aus Mail oder „Dateien“ öffnest du auch direkt: Teilen oder „Öffnen mit“ → Songvelope.';
+
+  @override
+  String get helpStart6 =>
+      'Fehlt beim Import der Titel oder der Interpret, fragt die App danach. Bei vielen Dateien steht unter der Liste, wie viele noch einen Interpreten brauchen.';
+
+  @override
+  String get helpViews7 =>
+      'Tabulatur: In „Noten“ oben auf „Ansicht“ → „Tabulatur unter den Noten“, in „Kombiniert“ die Ebene „Tabulatur“. Du wählst Gitarre, Bass oder Ukulele. Hat die Datei keine Bünde, sucht die App gut spielbare aus.';
+
+  @override
+  String get helpViews8 =>
+      'Kommt ein Song von einer Gitarrenseite, stehen im Text die Griffe. Die App merkt sich den Kapo als Original und rechnet um. Bei älteren Songs: „Kapo“ → Bund wählen → „Das sind schon Griffe“.';
 
   @override
   String get helpStage7 =>

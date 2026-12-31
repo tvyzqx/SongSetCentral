@@ -51,6 +51,19 @@ class _Api implements ServerApi {
   }
 
   @override
+  Future<ServerSession> signUp({
+    required String email,
+    required String password,
+    required String firstName,
+    required String lastName,
+    String? invite,
+  }) async {
+    calls.add('signUp $invite');
+    throw const ServerException(SyncProblem.forbidden,
+        status: 403, codes: {'email': 'email_not_verified'});
+  }
+
+  @override
   Future<ServerSession> signIn(String email, String password) async {
     calls.add('signIn');
     return _session;
@@ -251,6 +264,34 @@ void main() {
     await _settle(tester);
     expect(calls, contains('redeem $_two'));
     expect(calls, isNot(contains('redeem $_one')));
+    await close(tester);
+  });
+
+  testWidgets('after the link in the mail one joins with the same invitation',
+      (tester) async {
+    await open(tester, _Store(), _link(_one));
+    final fields = find.byType(TextField);
+    for (final (i, text) in [
+      'Anna', 'Test', 'anna@example.test', 'passwort-123', //
+    ].indexed) {
+      await tester.enterText(fields.at(i), text);
+    }
+    final create = find.widgetWithText(FilledButton, 'Konto anlegen');
+    await tester.ensureVisible(create);
+    await tester.pump();
+    await tester.tap(create);
+    await _settle(tester);
+    expect(find.text('Sieh in dein Postfach'), findsOneWidget);
+    expect(calls, contains('signUp $_one'));
+    expect(calls, isNot(contains('signIn')));
+    // Address and password are still there.
+    final signIn = find.widgetWithText(FilledButton, 'Anmelden');
+    await tester.ensureVisible(signIn);
+    await tester.pump();
+    await tester.tap(signIn);
+    await _settle(tester);
+    expect(calls, containsAllInOrder(['signIn', 'redeem $_one']));
+    expect(find.text('Gruppen-Seite'), findsOneWidget);
     await close(tester);
   });
 

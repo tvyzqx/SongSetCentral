@@ -12073,6 +12073,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Protected sheet music may often not be copied, even privately.'**
   String get photoRights;
+
+  /// No description provided for @confirmMailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your mailbox'**
+  String get confirmMailTitle;
+
+  /// No description provided for @confirmMailText.
+  ///
+  /// In en, this message translates to:
+  /// **'The server has sent an email to {email}. Open the link in it and confirm. Then come back here and sign in. Nothing there? Look in the spam folder.'**
+  String confirmMailText(String email);
+
+  /// No description provided for @confirmMailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You then get an email with a link. On the page behind it you confirm your address and read the terms of use of the server, if there are any.'**
+  String get confirmMailHint;
 }
 
 class _AppLocalizationsDelegate

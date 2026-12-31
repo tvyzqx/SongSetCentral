@@ -7150,4 +7150,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get photoRights =>
       'Protected sheet music may often not be copied, even privately.';
+
+  @override
+  String get confirmMailTitle => 'Check your mailbox';
+
+  @override
+  String confirmMailText(String email) {
+    return 'The server has sent an email to $email. Open the link in it and confirm. Then come back here and sign in. Nothing there? Look in the spam folder.';
+  }
+
+  @override
+  String get confirmMailHint =>
+      'You then get an email with a link. On the page behind it you confirm your address and read the terms of use of the server, if there are any.';
 }

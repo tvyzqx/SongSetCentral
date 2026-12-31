@@ -7191,4 +7191,16 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get photoRights =>
       'Geschützte Noten dürfen meist auch privat nicht kopiert werden.';
+
+  @override
+  String get confirmMailTitle => 'Sieh in dein Postfach';
+
+  @override
+  String confirmMailText(String email) {
+    return 'Die Zentrale hat eine E-Mail an $email geschickt. Öffne den Link darin und bestätige. Komm dann hierher zurück und melde dich an. Nichts da? Sieh im Spam-Ordner nach.';
+  }
+
+  @override
+  String get confirmMailHint =>
+      'Du bekommst danach eine E-Mail mit einem Link. Auf der Seite dahinter bestätigst du deine Adresse und liest die Nutzungsbedingungen der Zentrale, falls es welche gibt.';
 }

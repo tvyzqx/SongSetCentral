@@ -1,6 +1,7 @@
 # Projektstand — SongSetCentral
 
 Kurzüberblick; Details und Phasen-Tracker: [`PROJECT_PLAN.md`](PROJECT_PLAN.md). Arbeitsregeln: [`../AGENTS.md`](../AGENTS.md).
+**Verbindlich: [`VERTRAG.md`](VERTRAG.md)**, was an der App feststeht.
 
 ## Was ist es
 Plattformübergreifende App für Musiker, Bands und Chöre: Songbook, Übungsassistent, Band-/Chorverwaltung,

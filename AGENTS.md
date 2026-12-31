@@ -3,6 +3,11 @@
 Gilt für alle Agenten und Menschen im Repo. Bei Repo-Details geht diese Datei dem
 Firmen-Standard `projekt-standard` vor; ansonsten gilt dieser unverändert.
 
+## Vertrag (verbindlich, zuerst lesen)
+[`docs/VERTRAG.md`](docs/VERTRAG.md) hält fest, was Thomas an der App vorgegeben hat: kostenlos, keine Lieder dabei, App und Zentrale getrennt, Hinweise auf
+Rechte und mehr. **Nichts davon ohne ausdrückliche Zustimmung von Thomas im laufenden Auftrag ändern**, auch nicht nebenbei. Widerspricht eine Aufgabe
+einer Zusage: anhalten und fragen. `test/contract_test.dart` gehört dazu und wird nicht abgeschwächt.
+
 ## Vor Beginn lesen
 1. Diese Datei, `docs/PROJEKTSTAND.md`, Issue-Beschreibung, Plan-Dokument, letzter Übergabe-Kommentar.
 2. `docs/PROJECT_PLAN.md` (Master-Plan; Abschnitt „Current Status" am Ende).

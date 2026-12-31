@@ -39,7 +39,10 @@ class _Api implements ServerApi {
   }) async {
     calls.add('signUp');
     // Enough for these tests: they end here.
-    throw const ServerException(SyncProblem.offline);
+    throw answer!.confirmsEmail
+        ? const ServerException(SyncProblem.forbidden,
+            status: 403, codes: {'email': 'email_not_verified'})
+        : const ServerException(SyncProblem.offline);
   }
 
   @override
@@ -49,11 +52,12 @@ class _Api implements ServerApi {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-ServerInfo _info({String? imprint, String? privacy, bool setup = false, bool open = false}) =>
+ServerInfo _info({String? imprint, String? privacy, bool setup = false, bool open = false, bool confirms = false}) =>
     ServerInfo(
       inviteOnly: !open,
       minAppVersion: '0.0.0',
       needsSetup: setup,
+      confirmsEmail: confirms,
       imprint: webLink(imprint),
       privacy: webLink(privacy),
     );
@@ -189,6 +193,31 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Konto anlegen'));
     await tester.pumpAndSettle();
     expect(calls, ['signUp']);
+  });
+
+  testWidgets('with a link in a mail the page behind it asks for the terms',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final calls = <String>[];
+    await tester.pumpWidget(_app(_info(open: true, confirms: true), screen,
+        texts: texts(), calls: calls));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Neu hier').hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.byType(CheckboxListTile), findsNothing);
+    expect(find.textContaining('eine E-Mail mit einem Link'), findsOneWidget);
+    await tester.enterText(
+        find.widgetWithText(TextField, 'E-Mail'), 'neu@example.org');
+    await tester.tap(find.widgetWithText(FilledButton, 'Konto anlegen'));
+    await tester.pumpAndSettle();
+    expect(calls, ['signUp']);
+    // No error, but what to do; the next step is signing in.
+    expect(find.text('Sieh in dein Postfach'), findsOneWidget);
+    expect(find.textContaining('neu@example.org geschickt'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Anmelden'), findsOneWidget);
+    expect(find.byType(CheckboxListTile), findsNothing);
   });
 
   testWidgets('without terms it says so', (tester) async {

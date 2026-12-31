@@ -58,6 +58,10 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
   bool _busy = false;
   String? _error;
 
+  /// The address a mail with a link was sent to, while the account waits for
+  /// it.
+  String? _waitsFor;
+
   /// The server took the sign-in; what fails now fails on this device.
   bool _accepted = false;
 
@@ -118,11 +122,18 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
       _busy = true;
       _accepted = false;
       _error = null;
+      _waitsFor = null;
     });
     try {
       await action();
     } on ServerException catch (e) {
-      if (mounted) _error = _explain(e);
+      if (mounted && e.has('email_not_verified')) {
+        // The account is there; the next step is signing in.
+        _waitsFor = _email.text.trim();
+        _newHere = false;
+      } else if (mounted) {
+        _error = _explain(e);
+      }
     } catch (e, st) {
       // Never silently: the page would just stand there.
       final code = errorCode(e);
@@ -194,8 +205,11 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
         }
       });
 
-  /// What a new account here has to agree to; null without any terms.
-  LegalDocument? get _terms => _newHere ? (_legal?[LegalKind.terms]) : null;
+  /// What a new account here has to agree to; null without any terms, or when
+  /// the page behind the link in the mail asks for it.
+  LegalDocument? get _terms => _newHere && !_info!.confirmsEmail
+      ? (_legal?[LegalKind.terms])
+      : null;
 
   Future<void> _submit() => _guard(() async {
         final terms = _terms;
@@ -378,6 +392,32 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
     final mayRegister = invite != null || !_info!.inviteOnly;
     final target = [invite?.organization, ?invite?.group].nonNulls.join(' · ');
     return [
+      if (_waitsFor case final email?) ...[
+        Semantics(
+          liveRegion: true,
+          child: GlassCard(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(LucideIcons.mail),
+                const SizedBox(width: AppTokens.space12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l10n.confirmMailTitle,
+                          style: Theme.of(context).textTheme.titleMedium),
+                      const SizedBox(height: AppTokens.space4),
+                      Text(l10n.confirmMailText(email)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: AppTokens.space16),
+      ],
       if (invite != null) ...[
         Text(
           invite.founds ? l10n.inviteFounds(target) : l10n.inviteJoins(target),
@@ -395,6 +435,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
           onSelectionChanged: (s) => setState(() {
             _newHere = s.first;
             _error = null;
+            _waitsFor = null;
           }),
         ),
         const SizedBox(height: AppTokens.space16),
@@ -469,6 +510,16 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
                         server: _url!, document: terms),
                     child: Text(l10n.termsRead),
                   ),
+                ),
+              ],
+              if (_newHere && _info!.confirmsEmail) ...[
+                const SizedBox(height: AppTokens.space12),
+                Text(
+                  l10n.confirmMailHint,
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
+                      ?.copyWith(color: context.palette.muted),
                 ),
               ],
               const SizedBox(height: AppTokens.space16),

@@ -2155,5 +2155,8 @@
   "reportGone": "Dieser Inhalt ist auf der Zentrale nicht mehr da.",
   "guestsConfirm": "Ich darf diese Lieder zeigen",
   "rightsMore": "Mehr dazu",
-  "photoRights": "Geschützte Noten dürfen meist auch privat nicht kopiert werden."
+  "photoRights": "Geschützte Noten dürfen meist auch privat nicht kopiert werden.",
+  "confirmMailTitle": "Sieh in dein Postfach",
+  "confirmMailText": "Die Zentrale hat eine E-Mail an {email} geschickt. Öffne den Link darin und bestätige. Komm dann hierher zurück und melde dich an. Nichts da? Sieh im Spam-Ordner nach.",
+  "confirmMailHint": "Du bekommst danach eine E-Mail mit einem Link. Auf der Seite dahinter bestätigst du deine Adresse und liest die Nutzungsbedingungen der Zentrale, falls es welche gibt."
 }

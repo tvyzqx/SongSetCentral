@@ -2396,5 +2396,9 @@
   "reportGone": "This content is no longer on the server.",
   "guestsConfirm": "I may show these songs",
   "rightsMore": "Learn more",
-  "photoRights": "Protected sheet music may often not be copied, even privately."
+  "photoRights": "Protected sheet music may often not be copied, even privately.",
+  "confirmMailTitle": "Check your mailbox",
+  "confirmMailText": "The server has sent an email to {email}. Open the link in it and confirm. Then come back here and sign in. Nothing there? Look in the spam folder.",
+  "@confirmMailText": {"placeholders": {"email": {"type": "String"}}},
+  "confirmMailHint": "You then get an email with a link. On the page behind it you confirm your address and read the terms of use of the server, if there are any."
 }

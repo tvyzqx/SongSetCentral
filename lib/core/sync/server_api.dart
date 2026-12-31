@@ -58,6 +58,7 @@ class ServerInfo {
     required this.minAppVersion,
     this.serverVersion,
     this.needsSetup = false,
+    this.confirmsEmail = false,
     this.imprint,
     this.privacy,
     this.terms,
@@ -69,6 +70,10 @@ class ServerInfo {
 
   /// Nobody has set the server up yet (docs: installation).
   final bool needsSetup;
+
+  /// A new account opens a link in a mail first; the terms are on the page
+  /// behind it, so the app does not ask for them.
+  final bool confirmsEmail;
 
   /// The operator's legal notice, privacy policy and terms of use, if the
   /// server names them.

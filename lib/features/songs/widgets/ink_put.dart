@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:songsetcentral/core/styles/tokens.dart';
+import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/features/songs/data/ink.dart';
 import 'package:songsetcentral/features/songs/data/ink_stamps.dart';
 import 'package:songsetcentral/features/songs/widgets/ink_view.dart';
@@ -113,7 +114,11 @@ class _Look extends StatelessWidget {
                 tooltip: name,
                 isSelected: c == color,
                 style: IconButton.styleFrom(
-                  side: c == color ? ring : null,
+                  // On paper, or black is lost in the dark.
+                  backgroundColor: Colors.white,
+                  side: c == color
+                      ? const BorderSide(width: 3, color: AppColors.gold)
+                      : null,
                 ),
                 icon: Icon(Icons.circle, color: inkColor(c)),
                 onPressed: () => onColor(c),

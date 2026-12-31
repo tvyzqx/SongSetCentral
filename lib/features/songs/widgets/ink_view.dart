@@ -22,6 +22,20 @@ Color inkColor(InkTool tool) => switch (tool) {
       _ => AppColors.primary,
     };
 
+/// A button that shows a pen's colour: on paper, for the black pen cannot be
+/// seen on a dark bar.
+ButtonStyle inkButton(BuildContext context, {required bool on}) {
+  final theme = Theme.of(context);
+  if (theme.brightness == Brightness.light) {
+    return IconButton.styleFrom(
+        backgroundColor: on ? theme.colorScheme.secondaryContainer : null);
+  }
+  return IconButton.styleFrom(
+    backgroundColor: on ? Colors.white : Colors.white70,
+    side: on ? const BorderSide(width: 3, color: AppColors.gold) : null,
+  );
+}
+
 /// Begins to draw on [target].
 void startInk(WidgetRef ref, InkTarget target) {
   ref.read(inkShownProvider.notifier).show(own: true);
@@ -109,23 +123,20 @@ class InkBar extends ConsumerWidget {
           tooltip: label,
           isSelected: on,
           onPressed: run,
-          style: IconButton.styleFrom(
-            backgroundColor:
-                on ? Theme.of(context).colorScheme.secondaryContainer : null,
-          ),
+          style: on ? inkButton(context, on: true) : null,
           icon: icon,
         );
     Widget pen(InkTool t, String label) => IconButton(
           tooltip: label,
           isSelected: lines && tool == t,
           onPressed: () => notifier.use(t),
-          style: IconButton.styleFrom(
-            backgroundColor: lines && tool == t
-                ? Theme.of(context).colorScheme.secondaryContainer
-                : null,
-          ),
+          style: t == InkTool.eraser && !(lines && tool == t)
+              ? null
+              : inkButton(context, on: lines && tool == t),
           icon: t == InkTool.eraser
-              ? const Icon(Icons.auto_fix_normal, size: 20)
+              ? Icon(Icons.auto_fix_normal,
+                  size: 20,
+                  color: lines && tool == t ? AppColors.ink : null)
               : Icon(
                   t == InkTool.marker ? LucideIcons.highlighter : Icons.edit,
                   size: 20,

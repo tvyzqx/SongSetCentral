@@ -1938,15 +1938,18 @@ class _StageScreenState extends ConsumerState<StageScreen>
       right: 0,
       bottom: 0,
       child: Material(
-        color: context.palette.surfaceAlt,
-        child: Row(
-          children: [
-            _roundButton(LucideIcons.chevronLeft, () => _turnPage(-1),
-                l10n.stagePageBack),
-            Expanded(child: InkBar(target: target, button: false)),
-            _roundButton(LucideIcons.chevronRight, () => _turnPage(1),
-                l10n.stagePageNext),
-          ],
+        color: _c.surface,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppTokens.space4),
+          child: Row(
+            children: [
+              _roundButton(LucideIcons.chevronLeft, () => _turnPage(-1),
+                  l10n.stagePageBack),
+              Expanded(child: InkBar(target: target, button: false)),
+              _roundButton(LucideIcons.chevronRight, () => _turnPage(1),
+                  l10n.stagePageNext),
+            ],
+          ),
         ),
       ),
     );

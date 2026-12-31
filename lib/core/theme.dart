@@ -131,8 +131,27 @@ class StageColors extends ThemeExtension<StageColors> {
               this == light ? AppColors.goldSoft : const Color(0xFF3D3527),
           onSecondaryContainer: textStrong,
         ),
-        extensions: [this],
+        extensions: [this, _palette],
       );
+
+  /// For what the stage shares with other pages.
+  AppPalette get _palette => this == light
+      ? const AppPalette(
+          muted: AppColors.muted,
+          border: AppColors.border,
+          surfaceAlt: AppColors.surfaceAlt,
+          success: AppColors.success,
+          warning: AppColors.warning,
+          danger: AppColors.danger,
+        )
+      : AppPalette(
+          muted: muted,
+          border: AppColorsDark.border,
+          surfaceAlt: surface,
+          success: AppColorsDark.success,
+          warning: AppColorsDark.warning,
+          danger: AppColorsDark.danger,
+        );
 
   @override
   StageColors copyWith() => this;

@@ -28,6 +28,9 @@ const _session = ServerSession(
 class _Api implements ServerApi {
   _Api(this.calls);
 
+  @override
+  Future<ServerLegal?> legal() async => null;
+
   final List<String> calls;
 
   @override

@@ -6995,7 +6995,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpInvite1.
   ///
   /// In en, this message translates to:
-  /// **'You need a server: Groups → plus, enter its address or scan the QR code.'**
+  /// **'You need a server: Settings → “Connect a server”, then enter its address or scan the QR code. After that there is the area “Groups” at the bottom.'**
   String get helpInvite1;
 
   /// No description provided for @helpInvite2.
@@ -7019,7 +7019,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpDates1.
   ///
   /// In en, this message translates to:
-  /// **'Under Groups you find events, rehearsals and polls. When you make one, you choose which group it is for.'**
+  /// **'You find events, rehearsals and polls under Groups; without a server on the start page under “Planning”. When you create one, you choose the group it is for.'**
   String get helpDates1;
 
   /// No description provided for @helpDates2.
@@ -8393,7 +8393,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoImportHint.
   ///
   /// In en, this message translates to:
-  /// **'Several pages become one song with a PDF'**
+  /// **'Several pages become one song with a PDF. Protected sheet music may often not be copied, even privately.'**
   String get photoImportHint;
 
   /// No description provided for @photoTitle.
@@ -8839,30 +8839,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keys and pedals on the stage'**
   String get keysStageOwn;
-
-  /// No description provided for @examplesAdd.
-  ///
-  /// In en, this message translates to:
-  /// **'Add three sample songs'**
-  String get examplesAdd;
-
-  /// No description provided for @examplesHint.
-  ///
-  /// In en, this message translates to:
-  /// **'To try things out: text with chords and notes, all public domain. One tap removes them later.'**
-  String get examplesHint;
-
-  /// No description provided for @examplesRemove.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete the sample songs'**
-  String get examplesRemove;
-
-  /// No description provided for @examplesRemoveHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Even if you changed them. Those shared with a group stay.'**
-  String get examplesRemoveHint;
 
   /// No description provided for @keyNamePageDown.
   ///
@@ -9941,7 +9917,7 @@ abstract class AppLocalizations {
   /// No description provided for @libraryNoServer.
   ///
   /// In en, this message translates to:
-  /// **'You need an account on a server that allows private libraries. You can connect under “Groups”.'**
+  /// **'You need an account on a server that allows private libraries. You can connect in the settings under “Connect a server”.'**
   String get libraryNoServer;
 
   /// No description provided for @libraryUntil.
@@ -10061,7 +10037,7 @@ abstract class AppLocalizations {
   /// No description provided for @guestsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Singing along for guests'**
+  /// **'Sing together'**
   String get guestsTitle;
 
   /// No description provided for @guestsName.
@@ -10193,7 +10169,7 @@ abstract class AppLocalizations {
   /// No description provided for @guestsNotAllowed.
   ///
   /// In en, this message translates to:
-  /// **'Singing along for guests is not allowed here'**
+  /// **'Singing together is not allowed here'**
   String get guestsNotAllowed;
 
   /// No description provided for @guestsNoServer.
@@ -10223,7 +10199,7 @@ abstract class AppLocalizations {
   /// No description provided for @guestsAllow.
   ///
   /// In en, this message translates to:
-  /// **'Allow singing along for guests'**
+  /// **'Allow singing together'**
   String get guestsAllow;
 
   /// No description provided for @guestsAllowHint.
@@ -11833,6 +11809,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clarinet in A'**
   String get pitchForA;
+
+  /// No description provided for @songRightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs have rights'**
+  String get songRightsTitle;
+
+  /// No description provided for @songRightsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Most lyrics, scores and arrangements are protected, in Germany until 70 years after the death of all authors. Other countries have other rules.'**
+  String get songRightsIntro;
+
+  /// No description provided for @songRights1.
+  ///
+  /// In en, this message translates to:
+  /// **'Use songs you wrote yourself, songs that are free, or songs you have permission for.'**
+  String get songRights1;
+
+  /// No description provided for @songRights2.
+  ///
+  /// In en, this message translates to:
+  /// **'In many cases you may not simply photograph or scan sheet music, even for yourself.'**
+  String get songRights2;
+
+  /// No description provided for @songRights3.
+  ///
+  /// In en, this message translates to:
+  /// **'Buying sheet music does not allow you to copy or share it.'**
+  String get songRights3;
+
+  /// No description provided for @songRightsYours.
+  ///
+  /// In en, this message translates to:
+  /// **'The app does not check this. You are responsible for what you add, share and show.'**
+  String get songRightsYours;
+
+  /// No description provided for @aiServiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to the AI service?'**
+  String get aiServiceTitle;
+
+  /// No description provided for @aiServiceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo or PDF goes to {address}. The rules of that service apply there.'**
+  String aiServiceBody(String address);
+
+  /// No description provided for @aiServiceSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get aiServiceSend;
+
+  /// No description provided for @appLegalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About the provider of the app'**
+  String get appLegalTitle;
+
+  /// No description provided for @appLegalPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy of the app'**
+  String get appLegalPrivacy;
+
+  /// No description provided for @appLegalTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes on use'**
+  String get appLegalTerms;
+
+  /// No description provided for @appLegalSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Help and contact'**
+  String get appLegalSupport;
+
+  /// No description provided for @legalTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get legalTerms;
+
+  /// No description provided for @legalOperator.
+  ///
+  /// In en, this message translates to:
+  /// **'Information from the operator'**
+  String get legalOperator;
+
+  /// No description provided for @legalOperatorNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Information from the operator of the server {server}. It does not come from the provider of the app.'**
+  String legalOperatorNotice(String server);
+
+  /// No description provided for @legalNoTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'The operator has not provided any terms of use.'**
+  String get legalNoTerms;
+
+  /// No description provided for @legalOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'The operator shows them on a page of their own: {address}'**
+  String legalOutside(String address);
+
+  /// No description provided for @legalOpenOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'Open page'**
+  String get legalOpenOutside;
+
+  /// No description provided for @legalUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'As of {date}'**
+  String legalUpdated(String date);
+
+  /// No description provided for @termsAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read the operator’s terms of use and agree to them.'**
+  String get termsAgree;
+
+  /// No description provided for @termsNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'To get an account on this server you have to agree to the operator’s terms of use.'**
+  String get termsNeeded;
+
+  /// No description provided for @termsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'The operator of this server asks you to read their terms of use.'**
+  String get termsNew;
+
+  /// No description provided for @termsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get termsRead;
+
+  /// No description provided for @termsAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree'**
+  String get termsAccept;
+
+  /// No description provided for @serverConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect a server'**
+  String get serverConnect;
+
+  /// No description provided for @serverConnectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For groups, shared songs and sets'**
+  String get serverConnectHint;
+
+  /// No description provided for @homePlanningHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Events, rehearsals, polls'**
+  String get homePlanningHint;
+
+  /// No description provided for @learnNoAdvice.
+  ///
+  /// In en, this message translates to:
+  /// **'This does not replace medical advice.'**
+  String get learnNoAdvice;
+
+  /// No description provided for @hearMyselfWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'Too loud harms your hearing. Turn the volume down first.'**
+  String get hearMyselfWarn;
+
+  /// No description provided for @hearMyselfOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get hearMyselfOn;
+
+  /// No description provided for @reportContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Report content'**
+  String get reportContent;
+
+  /// No description provided for @reportTo.
+  ///
+  /// In en, this message translates to:
+  /// **'The report goes to the operator of the server {server}, not to the group and not to the provider of the app.'**
+  String reportTo(String server);
+
+  /// No description provided for @reportCopyright.
+  ///
+  /// In en, this message translates to:
+  /// **'Infringes copyright'**
+  String get reportCopyright;
+
+  /// No description provided for @reportPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows personal data or people without permission'**
+  String get reportPersonal;
+
+  /// No description provided for @reportIllegal.
+  ///
+  /// In en, this message translates to:
+  /// **'Is illegal for another reason'**
+  String get reportIllegal;
+
+  /// No description provided for @reportOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get reportOther;
+
+  /// No description provided for @reportComment.
+  ///
+  /// In en, this message translates to:
+  /// **'What is wrong?'**
+  String get reportComment;
+
+  /// No description provided for @reportSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get reportSend;
+
+  /// No description provided for @reportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported. The operator will look at it.'**
+  String get reportDone;
+
+  /// No description provided for @reportGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This content is no longer on the server.'**
+  String get reportGone;
+
+  /// No description provided for @guestsConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'I may show these songs'**
+  String get guestsConfirm;
+
+  /// No description provided for @rightsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn more'**
+  String get rightsMore;
 }
 
 class _AppLocalizationsDelegate

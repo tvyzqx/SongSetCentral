@@ -13,7 +13,6 @@ import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/song_importer.dart';
 import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
-import 'package:songsetcentral/features/songs/import_screen.dart';
 import 'package:songsetcentral/features/songs/song_actions.dart';
 import 'package:songsetcentral/features/songs/widgets/collection_bar.dart';
 import 'package:songsetcentral/features/songs/widgets/library_title.dart';
@@ -136,7 +135,6 @@ class SongsScreen extends ConsumerWidget {
                     onAction: searching
                         ? null
                         : () => context.push('/songs/import'),
-                    below: searching ? null : const ExampleSongsButton(),
                   );
                 }
                 void open(String id) => context.push('/songs/$id');

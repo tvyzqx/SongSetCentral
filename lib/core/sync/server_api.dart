@@ -60,6 +60,7 @@ class ServerInfo {
     this.needsSetup = false,
     this.imprint,
     this.privacy,
+    this.terms,
   });
 
   final bool inviteOnly;
@@ -69,9 +70,11 @@ class ServerInfo {
   /// Nobody has set the server up yet (docs: installation).
   final bool needsSetup;
 
-  /// The operator's legal notice and privacy policy, if the server names them.
+  /// The operator's legal notice, privacy policy and terms of use, if the
+  /// server names them.
   final Uri? imprint;
   final Uri? privacy;
+  final Uri? terms;
 
   /// Whether the server is [version] or newer. Every published server says its
   /// number; one without is run from the source and new.
@@ -90,6 +93,72 @@ class ServerInfo {
     return true;
   }
 }
+
+enum LegalKind { imprint, privacy, terms }
+
+/// One text of whoever runs a server: the text itself, or only the address of
+/// their own page.
+class LegalDocument {
+  const LegalDocument({
+    required this.kind,
+    this.url,
+    this.version = '',
+    this.texts = const {},
+    this.updated,
+  });
+
+  final LegalKind kind;
+  final Uri? url;
+
+  /// Names the wording; '' = an older server, nothing to agree to.
+  final String version;
+
+  /// By language.
+  final Map<String, String> texts;
+  final DateTime? updated;
+
+  String? text(String lang) => texts[lang] ?? texts.values.firstOrNull;
+}
+
+/// What the operator of a server says. Never the words of the app's provider.
+class ServerLegal {
+  const ServerLegal(this.documents);
+
+  /// All an older server tells: addresses.
+  ServerLegal.addresses(ServerInfo info)
+      : documents = [
+          if (info.imprint case final url?)
+            LegalDocument(kind: LegalKind.imprint, url: url),
+          if (info.privacy case final url?)
+            LegalDocument(kind: LegalKind.privacy, url: url),
+          if (info.terms case final url?)
+            LegalDocument(kind: LegalKind.terms, url: url),
+        ];
+
+  factory ServerLegal.fromJson(Map<String, dynamic> json) => ServerLegal([
+        for (final kind in LegalKind.values)
+          if (json[kind.name] case final Map<String, dynamic> d)
+            LegalDocument(
+              kind: kind,
+              url: webLink(d['url']),
+              version: '${d['version'] ?? ''}',
+              texts: {
+                if (d['texts'] case final Map<String, dynamic> texts)
+                  for (final t in texts.entries)
+                    if (t.value case final String text) t.key: text,
+              },
+              updated: DateTime.tryParse('${d['updated'] ?? ''}'),
+            ),
+      ]);
+
+  final List<LegalDocument> documents;
+
+  LegalDocument? operator [](LegalKind kind) =>
+      documents.where((d) => d.kind == kind).firstOrNull;
+}
+
+/// The first version that takes reports of content.
+const String contentReportsVersion = '0.1.17';
 
 /// The person's private library on a server, and whether they may have one.
 class PrivateLibrary {
@@ -234,6 +303,27 @@ abstract class ServerApi {
     required String firstName,
     required String lastName,
     String? invite,
+  });
+
+  /// What the operator says; null = an older server, which only names
+  /// addresses in [info].
+  Future<ServerLegal?> legal();
+
+  /// The wording of the terms in force ('' = none) and whether the person
+  /// agreed to it; null = an older server.
+  Future<({String version, bool accepted})?> termsState();
+
+  /// Agrees to the wording the person has read. Refused with `outdated` when
+  /// there is a new one.
+  Future<void> acceptTerms(String version);
+
+  /// Tells the operator that a song or post should not be there. [reason]:
+  /// copyright|personal|illegal|other.
+  Future<void> reportContent({
+    required String collection,
+    required String record,
+    required String reason,
+    required String comment,
   });
 
   /// Checks the session and renews it.

@@ -7,6 +7,7 @@ import 'package:songsetcentral/core/sync/private_library.dart';
 import 'package:songsetcentral/core/widgets/info_pill.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/report_dialog.dart';
 import 'package:songsetcentral/features/groups/share_song_dialog.dart';
 import 'package:songsetcentral/features/practice/data/practice_list.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
@@ -256,6 +257,18 @@ Future<void> chooseMastery(
   if (level != null) await repo.setMastery(song.id, level);
 }
 
+/// Whether [song] is on a server where others see it, so that it can be
+/// reported to its operator.
+bool songReportable(Song? song) =>
+    song?.serverId != null && song?.remoteId != null && !song!.isPersonal;
+
+Future<void> reportSong(BuildContext context, WidgetRef ref, Song song) =>
+    reportContent(context, ref,
+        serverId: song.serverId!,
+        collection: 'songs',
+        record: song.remoteId!,
+        title: song.title);
+
 /// The menu of a song in the library.
 Future<void> showSongMenu(
     BuildContext context, WidgetRef ref, Song song) async {
@@ -318,6 +331,9 @@ Future<void> showSongMenu(
                   watch.watch(songCopyableProvider(original)))
                 entry(LucideIcons.copy, l10n.keepTitle,
                     () => keepCopyDialog(context, ref, original)),
+              if (songReportable(original))
+                entry(LucideIcons.flag, l10n.reportContent,
+                    () => reportSong(context, ref, original)),
               if (editable)
                 entry(LucideIcons.trash2, l10n.songDelete,
                     () => deleteSong(context, ref, song.id)),

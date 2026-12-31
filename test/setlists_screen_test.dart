@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,13 +16,14 @@ import 'package:songsetcentral/l10n/app_localizations.dart';
 /// Same harness as the songs-screen test: in-memory drift, mock prefs, app
 /// localizations and reduce-motion.
 Widget harness(AppDatabase db, SharedPreferences prefs, Widget child,
-        {FileStore? files}) =>
+        {FileStore? files, List<Override> overrides = const []}) =>
     ProviderScope(
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
         sharedPreferencesInstanceProvider.overrideWithValue(prefs),
         sharedPreferencesProvider.overrideWith((ref) async => prefs),
         if (files != null) fileStoreProvider.overrideWithValue(files),
+        ...overrides,
       ],
       child: MaterialApp(
         supportedLocales: AppLocalizations.supportedLocales,

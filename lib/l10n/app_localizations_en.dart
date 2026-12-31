@@ -3951,7 +3951,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpInvite1 =>
-      'You need a server: Groups → plus, enter its address or scan the QR code.';
+      'You need a server: Settings → “Connect a server”, then enter its address or scan the QR code. After that there is the area “Groups” at the bottom.';
 
   @override
   String get helpInvite2 =>
@@ -3966,7 +3966,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpDates1 =>
-      'Under Groups you find events, rehearsals and polls. When you make one, you choose which group it is for.';
+      'You find events, rehearsals and polls under Groups; without a server on the start page under “Planning”. When you create one, you choose the group it is for.';
 
   @override
   String get helpDates2 =>
@@ -4807,7 +4807,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoImport => 'Photograph sheet music';
 
   @override
-  String get photoImportHint => 'Several pages become one song with a PDF';
+  String get photoImportHint =>
+      'Several pages become one song with a PDF. Protected sheet music may often not be copied, even privately.';
 
   @override
   String get photoTitle => 'Pages from photos';
@@ -5077,20 +5078,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get keysStageOwn => 'Keys and pedals on the stage';
-
-  @override
-  String get examplesAdd => 'Add three sample songs';
-
-  @override
-  String get examplesHint =>
-      'To try things out: text with chords and notes, all public domain. One tap removes them later.';
-
-  @override
-  String get examplesRemove => 'Delete the sample songs';
-
-  @override
-  String get examplesRemoveHint =>
-      'Even if you changed them. Those shared with a group stay.';
 
   @override
   String get keyNamePageDown => 'Page Down';
@@ -5832,7 +5819,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraryNoServer =>
-      'You need an account on a server that allows private libraries. You can connect under “Groups”.';
+      'You need an account on a server that allows private libraries. You can connect in the settings under “Connect a server”.';
 
   @override
   String libraryUntil(String date) {
@@ -5919,7 +5906,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get guestsTitle => 'Singing along for guests';
+  String get guestsTitle => 'Sing together';
 
   @override
   String get guestsName => 'Guests';
@@ -5997,7 +5984,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The set is not completely on the server yet. Try again after the sync.';
 
   @override
-  String get guestsNotAllowed => 'Singing along for guests is not allowed here';
+  String get guestsNotAllowed => 'Singing together is not allowed here';
 
   @override
   String get guestsNoServer =>
@@ -6016,7 +6003,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Whoever runs the server turns it on on the operator’s page.';
 
   @override
-  String get guestsAllow => 'Allow singing along for guests';
+  String get guestsAllow => 'Allow singing together';
 
   @override
   String get guestsAllowHint =>
@@ -7011,4 +6998,153 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pitchForA => 'Clarinet in A';
+
+  @override
+  String get songRightsTitle => 'Songs have rights';
+
+  @override
+  String get songRightsIntro =>
+      'Most lyrics, scores and arrangements are protected, in Germany until 70 years after the death of all authors. Other countries have other rules.';
+
+  @override
+  String get songRights1 =>
+      'Use songs you wrote yourself, songs that are free, or songs you have permission for.';
+
+  @override
+  String get songRights2 =>
+      'In many cases you may not simply photograph or scan sheet music, even for yourself.';
+
+  @override
+  String get songRights3 =>
+      'Buying sheet music does not allow you to copy or share it.';
+
+  @override
+  String get songRightsYours =>
+      'The app does not check this. You are responsible for what you add, share and show.';
+
+  @override
+  String get aiServiceTitle => 'Send to the AI service?';
+
+  @override
+  String aiServiceBody(String address) {
+    return 'The photo or PDF goes to $address. The rules of that service apply there.';
+  }
+
+  @override
+  String get aiServiceSend => 'Send';
+
+  @override
+  String get appLegalTitle => 'About the provider of the app';
+
+  @override
+  String get appLegalPrivacy => 'Privacy policy of the app';
+
+  @override
+  String get appLegalTerms => 'Notes on use';
+
+  @override
+  String get appLegalSupport => 'Help and contact';
+
+  @override
+  String get legalTerms => 'Terms of use';
+
+  @override
+  String get legalOperator => 'Information from the operator';
+
+  @override
+  String legalOperatorNotice(String server) {
+    return 'Information from the operator of the server $server. It does not come from the provider of the app.';
+  }
+
+  @override
+  String get legalNoTerms => 'The operator has not provided any terms of use.';
+
+  @override
+  String legalOutside(String address) {
+    return 'The operator shows them on a page of their own: $address';
+  }
+
+  @override
+  String get legalOpenOutside => 'Open page';
+
+  @override
+  String legalUpdated(String date) {
+    return 'As of $date';
+  }
+
+  @override
+  String get termsAgree =>
+      'I have read the operator’s terms of use and agree to them.';
+
+  @override
+  String get termsNeeded =>
+      'To get an account on this server you have to agree to the operator’s terms of use.';
+
+  @override
+  String get termsNew =>
+      'The operator of this server asks you to read their terms of use.';
+
+  @override
+  String get termsRead => 'Read';
+
+  @override
+  String get termsAccept => 'Agree';
+
+  @override
+  String get serverConnect => 'Connect a server';
+
+  @override
+  String get serverConnectHint => 'For groups, shared songs and sets';
+
+  @override
+  String get homePlanningHint => 'Events, rehearsals, polls';
+
+  @override
+  String get learnNoAdvice => 'This does not replace medical advice.';
+
+  @override
+  String get hearMyselfWarn =>
+      'Too loud harms your hearing. Turn the volume down first.';
+
+  @override
+  String get hearMyselfOn => 'Turn on';
+
+  @override
+  String get reportContent => 'Report content';
+
+  @override
+  String reportTo(String server) {
+    return 'The report goes to the operator of the server $server, not to the group and not to the provider of the app.';
+  }
+
+  @override
+  String get reportCopyright => 'Infringes copyright';
+
+  @override
+  String get reportPersonal =>
+      'Shows personal data or people without permission';
+
+  @override
+  String get reportIllegal => 'Is illegal for another reason';
+
+  @override
+  String get reportOther => 'Something else';
+
+  @override
+  String get reportComment => 'What is wrong?';
+
+  @override
+  String get reportSend => 'Report';
+
+  @override
+  String get reportDone => 'Reported. The operator will look at it.';
+
+  @override
+  String get reportGone => 'This content is no longer on the server.';
+
+  @override
+  String get guestsConfirm => 'I may show these songs';
+
+  @override
+  String get rightsMore => 'Learn more';
 }

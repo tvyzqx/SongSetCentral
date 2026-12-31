@@ -10,16 +10,37 @@ import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/connect_screen.dart';
 import 'package:songsetcentral/features/groups/legal_links.dart';
+import 'package:songsetcentral/features/legal/app_legal_card.dart';
+import 'package:songsetcentral/features/legal/app_links.dart';
+import 'package:songsetcentral/features/legal/legal_text.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
 
 class _Api implements ServerApi {
-  _Api(this.answer);
+  _Api(this.answer, [this.texts, this.calls = const []]);
 
   final ServerInfo? answer;
+  final ServerLegal? texts;
+  final List<String> calls;
 
   @override
   Future<ServerInfo> info() async =>
       answer ?? (throw const ServerException(SyncProblem.offline));
+
+  @override
+  Future<ServerLegal?> legal() async => texts;
+
+  @override
+  Future<ServerSession> signUp({
+    required String email,
+    required String password,
+    required String firstName,
+    required String lastName,
+    String? invite,
+  }) async {
+    calls.add('signUp');
+    // Enough for these tests: they end here.
+    throw const ServerException(SyncProblem.offline);
+  }
 
   @override
   void close() {}
@@ -28,16 +49,20 @@ class _Api implements ServerApi {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-ServerInfo _info({String? imprint, String? privacy, bool setup = false}) =>
+ServerInfo _info({String? imprint, String? privacy, bool setup = false, bool open = false}) =>
     ServerInfo(
-      inviteOnly: true,
+      inviteOnly: !open,
       minAppVersion: '0.0.0',
       needsSetup: setup,
       imprint: webLink(imprint),
       privacy: webLink(privacy),
     );
 
-Widget _app(ServerInfo? answer, Widget child, {Locale locale = const Locale('de')}) =>
+Widget _app(ServerInfo? answer, Widget child, {
+        Locale locale = const Locale('de'),
+        ServerLegal? texts,
+        List<String>? calls,
+      }) =>
     ProviderScope(
       overrides: [
         appDatabaseProvider.overrideWith((ref) {
@@ -46,7 +71,7 @@ Widget _app(ServerInfo? answer, Widget child, {Locale locale = const Locale('de'
           return db;
         }),
         apiFactoryProvider
-            .overrideWithValue((url, [session]) async => _Api(answer)),
+            .overrideWithValue((url, [session]) async => _Api(answer, texts, calls ?? [])),
       ],
       child: MaterialApp(
         locale: locale,
@@ -106,18 +131,116 @@ void main() {
     expect(find.text('Datenschutz'), findsNothing);
   });
 
-  testWidgets('the settings show them per server', (tester) async {
+  const words = '# Regeln\nNur eigene Lieder.\n- keine Noten\n\n'
+      'Fragen: chor@example.org';
+  ServerLegal texts() => ServerLegal.fromJson(const {
+        'terms': {
+          'url': 'https://chor.example.org/legal/terms',
+          'version': 'abc',
+          'texts': {'de': words},
+          'updated': '2026-12-31T10:00:00Z',
+        },
+        'imprint': {'url': 'https://example.org/i', 'version': 'x'},
+        'privacy': 'kaputt',
+      });
+
+  test('the text of an operator, read like the server does', () {
+    expect(legalLines(words), [
+      (LegalLine.heading, 'Regeln'),
+      (LegalLine.paragraph, 'Nur eigene Lieder.'),
+      (LegalLine.entry, 'keine Noten'),
+      (LegalLine.paragraph, 'Fragen: chor@example.org'),
+    ]);
+    expect([for (final d in texts().documents) d.kind],
+        [LegalKind.imprint, LegalKind.terms]);
+    // Another language is better than nothing.
+    expect(texts()[LegalKind.terms]!.text('en'), words);
+  });
+
+  testWidgets('a new account needs the terms, shown as those of the operator',
+      (tester) async {
+    tester.view.physicalSize = const Size(500, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final calls = <String>[];
+    await tester.pumpWidget(_app(_info(open: true), screen,
+        texts: texts(), calls: calls));
+    await tester.pumpAndSettle();
+    // Who has an account is not asked here.
+    expect(find.byType(CheckboxListTile), findsNothing);
+    await tester.tap(find.text('Neu hier').hitTestable());
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Konto anlegen'));
+    await tester.pumpAndSettle();
+    expect(calls, isEmpty);
+    expect(find.textContaining('musst du den Nutzungsbedingungen'),
+        findsOneWidget);
+    await tester.tap(find.text('Lesen'));
+    await tester.pumpAndSettle();
+    expect(
+        find.textContaining('chor.example.org. Sie stammen nicht vom Anbieter'),
+        findsOneWidget);
+    expect(find.text('Regeln'), findsOneWidget);
+    expect(find.text('chor@example.org'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(CheckboxListTile));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, 'Konto anlegen'));
+    await tester.pumpAndSettle();
+    expect(calls, ['signUp']);
+  });
+
+  testWidgets('without terms it says so', (tester) async {
+    await tester.pumpWidget(_app(_info(), screen));
+    await tester.pumpAndSettle();
+    expect(find.text('Der Betreiber hat keine Nutzungsbedingungen angegeben.'),
+        findsOneWidget);
+  });
+
+  testWidgets('the settings keep app and server apart', (tester) async {
     await tester.pumpWidget(ProviderScope(
       overrides: [
-        legalInfoProvider.overrideWith((ref) async => {
-              'https://chor.example.org':
-                  _info(imprint: 'https://example.org/i'),
+        serverLegalProvider.overrideWith((ref) async => {
+              'https://chor.example.org': texts(),
             }),
       ],
-      child: _app(null, const Scaffold(body: LegalLinksCard())),
+      child: _app(
+          null,
+          const Scaffold(
+              body: SingleChildScrollView(
+                  child: Column(
+                      children: [AppLegalCard(), LegalLinksCard()])))),
     ));
     await tester.pumpAndSettle();
-    expect(find.text('chor.example.org'), findsOneWidget);
-    expect(find.text('Impressum'), findsOneWidget);
+    expect(find.text('Datenschutz der App'), findsOneWidget);
+    expect(find.text('Angaben des Betreibers'), findsOneWidget);
+    expect(find.textContaining('nicht vom Anbieter der App'), findsOneWidget);
+    // One of the app, one of the server.
+    expect(find.text('Impressum'), findsNWidgets(2));
+  });
+
+  testWidgets('the pages of the app are fixed and follow its language',
+      (tester) async {
+    for (final (lang, want) in [
+      ('de', 'https://t-velope.cc/de/songsetcentral/privacy/'),
+      ('en', 'https://t-velope.cc/en/songsetcentral/privacy/'),
+      ('fr', 'https://t-velope.cc/en/songsetcentral/privacy/'),
+    ]) {
+      late Uri got;
+      await tester.pumpWidget(Localizations(
+        key: ValueKey(lang),
+        locale: Locale(lang),
+        delegates: const [
+          DefaultWidgetsLocalizations.delegate,
+        ],
+        child: Builder(builder: (context) {
+          got = appPage(context, AppPage.privacy);
+          return const SizedBox();
+        }),
+      ));
+      await tester.pump();
+      expect('$got', want);
+    }
   });
 }

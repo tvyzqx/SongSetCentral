@@ -36,7 +36,7 @@ void main() {
       // null: an older server.
       for (final unset in [null, '']) {
         expect(copiesAllowed(_group(kind, copies: unset)), band, reason: kind);
-        expect(asksRights(_group(kind, notice: unset)), !band, reason: kind);
+        expect(asksRights(_group(kind, notice: unset)), isTrue, reason: kind);
       }
       expect(copiesAllowed(_group(kind, copies: 'yes')), isTrue);
       expect(copiesAllowed(_group(kind, copies: 'no')), isFalse);
@@ -139,7 +139,7 @@ void main() {
     await t.pump(const Duration(seconds: 1));
   }
 
-  testWidgets('the notice stands there for a choir, not for a band', (t) async {
+  testWidgets('the notice stands there for every group', (t) async {
     late Song song;
     await page(t, (context) => shareSongDialog(context, ref, song));
     final songs = SongRepository(db);
@@ -149,9 +149,6 @@ void main() {
     final notice = find.textContaining('May you share this?');
     expect(notice, findsNothing);
     await t.tap(find.text('Band'));
-    await settle(t);
-    expect(notice, findsNothing);
-    await t.tap(find.text('Chor'));
     await settle(t);
     expect(notice, findsOneWidget);
     await done(t);

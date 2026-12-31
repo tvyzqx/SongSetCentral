@@ -105,8 +105,58 @@ class PocketBaseApi implements ServerApi {
       needsSetup: r['setup'] == true,
       imprint: webLink(r['imprintUrl']),
       privacy: webLink(r['privacyUrl']),
+      terms: webLink(r['termsUrl']),
     );
   }
+
+  /// [path], or null where the server does not know it.
+  Future<Map<String, dynamic>?> _known(String path) async {
+    try {
+      return await _run(() => _pb.send<Map<String, dynamic>>(path));
+    } on ServerException catch (e) {
+      if (e.problem == SyncProblem.notFound) return null;
+      rethrow;
+    }
+  }
+
+  @override
+  Future<ServerLegal?> legal() async {
+    final r = await _known('/api/ssc/legal');
+    return r == null ? null : ServerLegal.fromJson(r);
+  }
+
+  @override
+  Future<({String version, bool accepted})?> termsState() async {
+    final r = await _known('/api/ssc/legal/terms');
+    return r == null
+        ? null
+        : (version: '${r['version'] ?? ''}', accepted: r['accepted'] == true);
+  }
+
+  @override
+  Future<void> acceptTerms(String version) => _run(() => _pb.send<dynamic>(
+        '/api/ssc/legal/terms',
+        method: 'POST',
+        body: {'version': version},
+      ));
+
+  @override
+  Future<void> reportContent({
+    required String collection,
+    required String record,
+    required String reason,
+    required String comment,
+  }) =>
+      _run(() => _pb.send<dynamic>(
+            '/api/ssc/content-reports',
+            method: 'POST',
+            body: {
+              'collection': collection,
+              'record': record,
+              'reason': reason,
+              'comment': comment,
+            },
+          ));
 
   ServerSession _accept(RecordAuth auth) => _session = ServerSession(
         token: auth.token,

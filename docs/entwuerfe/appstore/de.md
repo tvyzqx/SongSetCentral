@@ -40,6 +40,7 @@ GEMEINSAM
 • Übungszeit und Verlauf nur für dich
 
 DEINE DATEN
+• Die App enthält keine Lieder und vermittelt keine Rechte daran. Nutze eigene, gemeinfreie oder solche, für die du eine Erlaubnis hast
 • Ohne Konto nutzbar: Dann bleibt alles auf deinem Gerät
 • Zum Teilen verbindet sich die App mit einer Zentrale, die deine Gruppe selbst betreibt. Dafür braucht ihr einen eigenen Server oder jemanden, der einen betreibt
 • Keine Werbung, kein Tracking

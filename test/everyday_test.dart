@@ -1,5 +1,4 @@
-// Suggestions from past sets, sample songs, keys at a computer.
-import 'package:drift/drift.dart' show Value;
+// Suggestions from past sets, keys at a computer.
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -18,9 +17,7 @@ import 'package:songsetcentral/features/events/data/events_repository.dart';
 import 'package:songsetcentral/features/setlists/data/played.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/settings/backup_screen.dart';
-import 'package:songsetcentral/features/songs/data/example_songs.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
-import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/core/files/pick_file.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
 
@@ -82,24 +79,6 @@ void main() {
     expect(order(suggested(all, played)), 'ABDC', reason: 'last evening last');
     expect(order(oftenFirst(all, played)), 'ABCD');
     expect(order(longAgoFirst(all, played)), 'ABCD');
-  });
-
-  test('sample songs come once and go again, shared ones stay', () async {
-    final c = container();
-    c.listen(songsStreamProvider, (_, _) {});
-    final examples = c.read(exampleSongsProvider.notifier);
-    await examples.add();
-    final songs = await SongRepository(db).watchSongs().first;
-    expect({for (final s in songs) s.title}, {'Amazing Grace', 'Alle meine Entchen', 'Hänschen klein'});
-    await pumpEventQueue();
-    expect(c.read(exampleSongsThereProvider), isTrue);
-    await examples.add();
-    expect(await SongRepository(db).watchSongs().first, hasLength(3));
-    await SongRepository(db).updateSong(songs.first.id, const SongsCompanion(serverId: Value('z')));
-    await examples.remove();
-    expect((await SongRepository(db).watchSongs().first).single.id, songs.first.id);
-    await pumpEventQueue();
-    expect(c.read(exampleSongsThereProvider), isFalse);
   });
 
   testWidgets('keys work wherever the focus is', (tester) async {

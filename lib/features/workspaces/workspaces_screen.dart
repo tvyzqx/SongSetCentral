@@ -12,6 +12,7 @@ import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/data/board.dart';
+import 'package:songsetcentral/features/groups/data/groups_area.dart';
 import 'package:songsetcentral/features/groups/group_dialogs.dart';
 import 'package:songsetcentral/features/groups/group_screen.dart';
 import 'package:songsetcentral/features/groups/legal_links.dart';
@@ -31,11 +32,13 @@ class WorkspacesScreen extends ConsumerWidget {
     final servers = ref.watch(serversProvider);
     final notices = ref.watch(syncNoticesProvider).value ?? const [];
     final list = servers.value ?? const <Server>[];
+    final connected = ref.watch(groupsAreaProvider);
     void connect() => context.push('/collaborate/connect');
     return Scaffold(
       appBar: areaHeader(
         context,
-        l10n.navGroups,
+        // Without a server there are no groups, only one's own dates.
+        connected ? l10n.navGroups : l10n.groupsPlanning,
         actions: [
           if (webServerUrl == null)
             IconButton(
@@ -54,7 +57,7 @@ class WorkspacesScreen extends ConsumerWidget {
                 padding: const EdgeInsets.only(bottom: AppTokens.space24),
                 children: [
                   for (final n in notices) _NoticeCard(notice: n),
-                  if (list.isEmpty)
+                  if (connected && list.isEmpty)
                     EmptyState(
                       icon: LucideIcons.users,
                       title: l10n.zentraleIntroTitle,
@@ -76,7 +79,7 @@ class WorkspacesScreen extends ConsumerWidget {
                             },
                     ),
                   if (list.isNotEmpty) const _InvitationCard(),
-                  SectionTitle(l10n.groupsPlanning),
+                  if (connected) SectionTitle(l10n.groupsPlanning),
                   for (final (icon, title, path) in [
                     (LucideIcons.calendarDays, l10n.eventsTitle, 'events'),
                     (
@@ -92,6 +95,16 @@ class WorkspacesScreen extends ConsumerWidget {
                       chevron: true,
                       onTap: () => context.push('/collaborate/$path'),
                     ),
+                  if (!connected) ...[
+                    const Divider(),
+                    StudioRow(
+                      icon: LucideIcons.cloud,
+                      title: l10n.serverConnect,
+                      subtitle: l10n.serverConnectHint,
+                      chevron: true,
+                      onTap: connect,
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -276,6 +289,7 @@ class _ServerSection extends ConsumerWidget {
             ],
           ),
           ),
+          if (!signedOut(server)) TermsRow(server: server),
           for (final o in organizations) ...[
             const SizedBox(height: AppTokens.space8),
             if (o.myRole == 'admin' && !signedOut(server))

@@ -40,6 +40,7 @@ PRACTICE
 • Practice time and history for you alone
 
 YOUR DATA
+• The app contains no songs and grants no rights to any. Use your own, songs in the public domain, or those you have permission for
 • Works without an account: everything stays on your device
 • To share, the app connects to a server your group runs itself. You need your own server or somebody who runs one
 • No ads, no tracking

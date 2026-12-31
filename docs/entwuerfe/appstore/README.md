@@ -9,6 +9,7 @@ Beschreibung 4000; `python3 -I docs/entwuerfe/appstore/pruefen.py` zählt nach.
   im Simulator neu aufnehmen**, Apple verlangt Bilder der App selbst.
 - Inhalte: nur gemeinfreie Lieder („Der Mond ist aufgegangen“, „Amazing Grace“ …), alle Namen und Gruppen erfunden.
 - Kategorie: Musik; zweite Kategorie: Produktivität. Alter: 4+.
-- Support-Adresse und Kontakt trägst du selbst ein; Datenschutz: https://t-velope.cc/songsetcentral/privacy/
+- Datenschutz: https://t-velope.cc/songsetcentral/privacy/, Support: https://t-velope.cc/songsetcentral/support/. Den
+  Kontakt für die Prüfung trägst du selbst ein. Eine Zentrale (auch deine eigene) steht nie im Eintrag.
 - Für die Prüfung braucht Apple ein Testkonto auf einer erreichbaren Zentrale und den Hinweis, dass die App auch ganz
   ohne Konto läuft. „Konto löschen“ steht unter Einstellungen → Sicherheit.

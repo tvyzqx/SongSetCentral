@@ -52,7 +52,7 @@ class SingLook {
     this.delay = 0.1,
     this.words = 20,
     this.hear = false,
-    this.boost = 6,
+    this.boost = 0,
     this.pauses = const {},
   });
 
@@ -78,7 +78,7 @@ class SingLook {
   /// decibels louder.
   final bool hear;
   final double boost;
-  static const (double, double) boosts = (-6, 24);
+  static const (double, double) boosts = (-6, 12);
 
   /// Beats to breathe in exercises, by profile, where the person chose them.
   final Map<String, int> pauses;
@@ -133,7 +133,7 @@ class SingLookNotifier extends Notifier<SingLook> {
       delay: number('delay', 0.1, 0, 0.5),
       words: number('words', 20, SingLook.wordSizes.$1, SingLook.wordSizes.$2),
       hear: m['hear'] == true,
-      boost: number('boost', 6, SingLook.boosts.$1, SingLook.boosts.$2),
+      boost: number('boost', 0, SingLook.boosts.$1, SingLook.boosts.$2),
       pauses: {
         if (m['pauses'] case final Map<String, Object?> p)
           for (final e in p.entries)

@@ -7,7 +7,7 @@ die gemeinsamen Bausteine in `lib/core/widgets/studio.dart`.
 - **Rot** ist die Kopfzeile, die Hauptaktion und der aktive Bereich. **Gold** heißt Starten, Fortsetzen oder Favorit. Der Rest ist ruhig: warmes Papier, feine Linien statt Karten in Listen.
 - Goldene Schrift nur als `AppColors.goldText` (`colorScheme.tertiary`); das helle Gold ist auf Papier nicht lesbar. Zustände immer mit Text oder Symbol, nie nur mit Farbe. Kontraste prüft `test/studio_design_test.dart` (mindestens 4,5 : 1).
 - Der App-Name steht nur auf Home, als „SongSet Central“; unter dem Symbol auf dem Gerät heißt sie kurz „SongSet“. Sonst der Titel der Seite, einmal. Höchstens drei Aktionen in der Kopfzeile, der Rest im Menü.
-- Fünf Bereiche: Home, Songs, Sets, Üben, Gruppen. Der Pfeil und die Zurück-Taste führen von dort zu Home. Alles andere liegt ohne Bereichsleiste darüber (`_page` in `app_router.dart`).
+- Fünf Bereiche: Home, Songs, Sets, Üben und, nur mit verbundener Zentrale, Gruppen. Ohne Zentrale stehen eigene Termine auf Home unter „Planung“, verbunden wird in den Einstellungen. Der Pfeil und die Zurück-Taste führen von dort zu Home. Alles andere liegt ohne Bereichsleiste darüber (`_page` in `app_router.dart`).
 - Ab 720 dp steht die Bereichsleiste an der Seite, ab 900 dp haben Reader und Setlisten-Ablauf eine ausblendbare Seitenleiste.
 - Das Logo liegt als Vektor in `assets/images/brand_mark.svg` (nachgezeichnet nach `Icon.png` von Thomas vom 2026-12-27: Note, Ring und Pegel), immer auf Rot: `AppColors.brand` (#A90F24) oder die Kopfzeile: `BrandMark` in der Kopfzeile, sonst `BrandTile`. App-Symbole und Startbilder erzeugen `dart run flutter_launcher_icons` und `dart run flutter_native_splash:create` aus `assets/icons/`; die Dateien in `web/icons` sind von Hand abgeleitet.
 - Die Seiten der Zentrale (Einrichtung, Einladung, Passwort) haben dieselben Farben: `server/pb_hooks/lib/page.js` und `setup/setup.css` im Server-Repo.
@@ -83,3 +83,7 @@ die gemeinsamen Bausteine in `lib/core/widgets/studio.dart`.
 ## Vorschläge, noch nicht gebaut
 1. Texte und Bilder für den App Store liegen unter [`entwuerfe/appstore`](entwuerfe/appstore); die Bilder zeigen noch das alte Symbol und die alte Bühne.
 2. Gemeinsame Aufnahmen direkt in der App machen; bisher kommen sie als Datei. Braucht eine Mikrofon-Freigabe, die es für das Stimmgerät schon gibt.
+
+## Recht
+- Die App bringt keine Lieder mit. Vor dem ersten Lied erklärt sie einmal, dass Lieder Rechte haben (`song_rights.dart`); ändert sich der Text wesentlich, `songRightsVersion` hochzählen.
+- Angaben zur App sind feste Seiten auf t-velope.cc (`app_links.dart`). Angaben des Betreibers kommen nur von der Zentrale (`legal_links.dart`) und stehen immer unter `OperatorNotice`. Beides nie mischen.

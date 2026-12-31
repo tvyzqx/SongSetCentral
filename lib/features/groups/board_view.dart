@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/features/groups/report_dialog.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/sync/sync_engine.dart' show PlainTable;
 import 'package:songsetcentral/core/theme.dart';
@@ -87,6 +88,7 @@ class PostCard extends ConsumerWidget {
         theme.textTheme.bodySmall?.copyWith(color: context.palette.muted);
     final at = p.postedAt;
     final body = p.body ?? '';
+    final reportable = p.serverId != null && p.remoteId != null;
     return GlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,22 +115,33 @@ class PostCard extends ConsumerWidget {
                   ),
                 ),
               ),
-              if (leads)
+              if (leads || reportable)
                 PopupMenuButton<VoidCallback>(
                   tooltip: l10n.menuMore,
                   onSelected: (run) => run(),
                   itemBuilder: (_) => [
-                    menuItem(
-                        () => context.push(
-                            '/collaborate/group/${p.workspaceId}/post?post=${p.id}'),
-                        LucideIcons.pencil,
-                        l10n.boardEdit),
-                    menuItem(() async {
-                      if (await confirmDialog(context,
-                          title: l10n.boardDeleteTitle, body: p.title)) {
-                        await repo.delete(p.id);
-                      }
-                    }, LucideIcons.trash2, l10n.setlistDelete),
+                    if (leads) ...[
+                      menuItem(
+                          () => context.push(
+                              '/collaborate/group/${p.workspaceId}/post?post=${p.id}'),
+                          LucideIcons.pencil,
+                          l10n.boardEdit),
+                      menuItem(() async {
+                        if (await confirmDialog(context,
+                            title: l10n.boardDeleteTitle, body: p.title)) {
+                          await repo.delete(p.id);
+                        }
+                      }, LucideIcons.trash2, l10n.setlistDelete),
+                    ],
+                    if (reportable)
+                      menuItem(
+                          () => reportContent(context, ref,
+                              serverId: p.serverId!,
+                              collection: 'posts',
+                              record: p.remoteId!,
+                              title: p.title),
+                          LucideIcons.flag,
+                          l10n.reportContent),
                   ],
                 ),
             ],

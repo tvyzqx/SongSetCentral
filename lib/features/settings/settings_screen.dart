@@ -36,7 +36,9 @@ import 'package:songsetcentral/db/full_backup.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/group_dialogs.dart'
     show openAccountPage;
+import 'package:songsetcentral/features/groups/data/groups_area.dart';
 import 'package:songsetcentral/features/groups/legal_links.dart';
+import 'package:songsetcentral/features/legal/app_legal_card.dart';
 import 'package:songsetcentral/features/groups/sync_texts.dart';
 import 'package:songsetcentral/features/groups/my_voice_card.dart';
 import 'package:songsetcentral/features/settings/backup_screen.dart';
@@ -103,8 +105,12 @@ class SettingsScreen extends ConsumerWidget {
               l10n.keysOverviewHint, '/home/shortcuts'),
           section(SettingsSection.reminders, LucideIcons.bell,
               l10n.settingsRemindersHint),
-          entry(LucideIcons.cloud, l10n.settingsServers,
-              l10n.settingsServersHint, '/collaborate'),
+          if (ref.watch(groupsAreaProvider))
+            entry(LucideIcons.cloud, l10n.settingsServers,
+                l10n.settingsServersHint, '/collaborate')
+          else
+            entry(LucideIcons.cloud, l10n.serverConnect,
+                l10n.serverConnectHint, '/collaborate/connect'),
           section(
               SettingsSection.library, LucideIcons.library, l10n.libraryHint),
           section(SettingsSection.backup, LucideIcons.archive,
@@ -175,10 +181,11 @@ class SettingsSectionScreen extends StatelessWidget {
                 ],
               SettingsSection.about => const [
                   _VersionCard(),
+                  AppLegalCard(),
+                  LegalLinksCard(),
                   _HelpCard(),
                   _LicensesCard(),
                   _DiagnosticsCard(),
-                  LegalLinksCard(),
                 ],
             }) ...[
               card,

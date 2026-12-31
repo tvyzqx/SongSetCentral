@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
+import 'package:songsetcentral/features/groups/data/groups_area.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
-/// The five areas of the app, with their navigation at the bottom or, on wide
+/// The areas of the app, "Groups" only with a server, with their navigation at the bottom or, on wide
 /// screens, at the side.
-class HomeShell extends StatelessWidget {
+class HomeShell extends ConsumerWidget {
   const HomeShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
@@ -20,15 +22,19 @@ class HomeShell extends StatelessWidget {
       );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final areas = [
       (Icons.home_outlined, Icons.home, l10n.navHome),
       (LucideIcons.music, LucideIcons.music, l10n.navSongs),
       (LucideIcons.listMusic, LucideIcons.listMusic, l10n.navSets),
       (LucideIcons.target, LucideIcons.target, l10n.navPractice),
-      (Icons.groups_outlined, Icons.groups, l10n.navGroups),
+      if (ref.watch(groupsAreaProvider))
+        (Icons.groups_outlined, Icons.groups, l10n.navGroups),
     ];
+    // Dates without a server are opened from Home and belong to it.
+    final current = navigationShell.currentIndex;
+    final selected = current < areas.length ? current : 0;
     final wide = MediaQuery.sizeOf(context).width >= kRailBreakpoint;
     return PopScope(
       // The system's back leads to Home first, like the arrow in the header.
@@ -42,7 +48,7 @@ class HomeShell extends StatelessWidget {
                 children: [
                   _Rail(
                     areas: areas,
-                    selected: navigationShell.currentIndex,
+                    selected: selected,
                     onSelected: _open,
                   ),
                   const VerticalDivider(width: 1),
@@ -59,7 +65,7 @@ class HomeShell extends StatelessWidget {
                       Border(top: BorderSide(color: context.palette.border)),
                 ),
                 child: NavigationBar(
-                  selectedIndex: navigationShell.currentIndex,
+                  selectedIndex: selected,
                   onDestinationSelected: _open,
                   destinations: [
                     for (final (icon, active, label) in areas)

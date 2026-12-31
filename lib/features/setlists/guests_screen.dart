@@ -144,6 +144,27 @@ class _GuestsScreenState extends ConsumerState<GuestsScreen> {
     if (mounted) setState(() => _busy = false);
   }
 
+  /// Before every release: that the person may show these songs.
+  Future<bool> _mayShow() async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(context.l10n.guestsTitle),
+          content: Text(context.l10n.guestsRights),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(context.l10n.songCancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(context.l10n.guestsConfirm),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -364,8 +385,11 @@ class _GuestsScreenState extends ConsumerState<GuestsScreen> {
           icon: const Icon(LucideIcons.qrCode, size: 18),
           label: Text(l10n.guestsStart),
           onPressed: ready
-              ? () => _run(() => _releases.release(widget.setlistId,
-                  hours: _hours, chords: _chords, left: _left))
+              ? () async {
+                  if (!await _mayShow() || !mounted) return;
+                  await _run(() => _releases.release(widget.setlistId,
+                      hours: _hours, chords: _chords, left: _left));
+                }
               : null,
         )
       else

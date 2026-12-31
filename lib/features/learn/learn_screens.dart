@@ -544,7 +544,7 @@ class _LearnCardScreenState extends ConsumerState<LearnCardScreen> {
                         icon: LucideIcons.heartPulse,
                         color: theme.colorScheme.error,
                         title: l10n.learnCare,
-                        text: care,
+                        text: '$care\n${l10n.learnNoAdvice}',
                       ),
                     CheckboxListTile(
                       contentPadding: EdgeInsets.zero,

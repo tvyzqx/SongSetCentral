@@ -161,7 +161,6 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
-    - assets/examples/      # public domain songs to begin with
     - assets/learn/          # cards of "Verstehen" (tool/learn/build.py)
     - assets/hyphen/         # syllable data (see NOTICE.txt there)
     - assets/verovio/       # Verovio WASM toolkit (LGPLv3, unmodified, runtime-loaded)

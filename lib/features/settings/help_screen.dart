@@ -45,8 +45,8 @@ class HelpScreen extends StatelessWidget {
         LucideIcons.userPlus,
         l10n.helpInvite,
         [l10n.helpInvite1, l10n.helpInvite2, l10n.helpInvite3],
-        l10n.navGroups,
-        '/collaborate',
+        l10n.serverConnect,
+        '/collaborate/connect',
       ),
       (
         LucideIcons.calendar,

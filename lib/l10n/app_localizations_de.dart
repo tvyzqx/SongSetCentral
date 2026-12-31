@@ -3979,7 +3979,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpInvite1 =>
-      'Du brauchst eine Zentrale: Gruppen → Plus, Adresse eingeben oder QR-Code scannen.';
+      'Du brauchst eine Zentrale: Einstellungen → „Zentrale verbinden“, dann Adresse eingeben oder QR-Code scannen. Danach gibt es unten den Bereich „Gruppen“.';
 
   @override
   String get helpInvite2 =>
@@ -3994,7 +3994,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpDates1 =>
-      'Unter Gruppen findest du Termine, Proben und Umfragen. Beim Anlegen wählst du, für welche Gruppe sie sind.';
+      'Termine, Proben und Umfragen findest du unter Gruppen, ohne Zentrale auf der Startseite unter „Planung“. Beim Anlegen wählst du, für welche Gruppe sie sind.';
 
   @override
   String get helpDates2 =>
@@ -4840,7 +4840,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get photoImport => 'Notenblätter fotografieren';
 
   @override
-  String get photoImportHint => 'Mehrere Seiten werden ein Song mit PDF';
+  String get photoImportHint =>
+      'Mehrere Seiten werden ein Song mit PDF. Geschützte Noten dürfen meist auch privat nicht kopiert werden.';
 
   @override
   String get photoTitle => 'Seiten aus Fotos';
@@ -5109,20 +5110,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get keysStageOwn => 'Tasten und Pedale auf der Bühne';
-
-  @override
-  String get examplesAdd => 'Drei Beispielsongs laden';
-
-  @override
-  String get examplesHint =>
-      'Zum Ausprobieren: Text mit Akkorden und Noten, alles gemeinfrei. Später mit einem Tipp wieder weg.';
-
-  @override
-  String get examplesRemove => 'Beispielsongs löschen';
-
-  @override
-  String get examplesRemoveHint =>
-      'Auch wenn du sie verändert hast. Mit einer Gruppe geteilte bleiben.';
 
   @override
   String get keyNamePageDown => 'Bild ab';
@@ -5866,7 +5853,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get libraryNoServer =>
-      'Dafür brauchst du ein Konto auf einem Server, der private Bibliotheken erlaubt. Verbinden kannst du dich unter „Gruppen“.';
+      'Dafür brauchst du ein Konto auf einem Server, der private Bibliotheken erlaubt. Verbinden kannst du dich in den Einstellungen unter „Zentrale verbinden“.';
 
   @override
   String libraryUntil(String date) {
@@ -5955,7 +5942,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get guestsTitle => 'Mitsingen für Gäste';
+  String get guestsTitle => 'Gemeinsam singen';
 
   @override
   String get guestsName => 'Gäste';
@@ -6033,7 +6020,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Setliste ist noch nicht vollständig auf der Zentrale. Versuche es nach dem Abgleich noch einmal.';
 
   @override
-  String get guestsNotAllowed => 'Mitsingen für Gäste ist hier nicht erlaubt';
+  String get guestsNotAllowed => 'Gemeinsam singen ist hier nicht erlaubt';
 
   @override
   String get guestsNoServer =>
@@ -6052,7 +6039,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wer die Zentrale betreibt, schaltet es auf der Betreiberseite ein.';
 
   @override
-  String get guestsAllow => 'Mitsingen für Gäste erlauben';
+  String get guestsAllow => 'Gemeinsam singen erlauben';
 
   @override
   String get guestsAllowHint =>
@@ -7051,4 +7038,154 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pitchForA => 'Klarinette in A';
+
+  @override
+  String get songRightsTitle => 'Lieder haben Rechte';
+
+  @override
+  String get songRightsIntro =>
+      'Die meisten Liedtexte, Noten und Arrangements sind geschützt, in Deutschland bis 70 Jahre nach dem Tod aller Urheber.';
+
+  @override
+  String get songRights1 =>
+      'Nutze Lieder, die du selbst geschrieben hast, die frei sind oder für die du eine Erlaubnis hast.';
+
+  @override
+  String get songRights2 =>
+      'Noten darfst du meist auch für dich allein nicht einfach fotografieren oder einscannen.';
+
+  @override
+  String get songRights3 =>
+      'Ein gekauftes Notenheft erlaubt nicht das Kopieren oder Teilen.';
+
+  @override
+  String get songRightsYours =>
+      'Die App prüft das nicht. Du bist selbst dafür verantwortlich, was du einfügst, teilst und zeigst.';
+
+  @override
+  String get aiServiceTitle => 'An KI-Dienst senden?';
+
+  @override
+  String aiServiceBody(String address) {
+    return 'Das Foto oder PDF geht an $address. Dort gelten die Regeln dieses Dienstes.';
+  }
+
+  @override
+  String get aiServiceSend => 'Senden';
+
+  @override
+  String get appLegalTitle => 'Angaben zur App';
+
+  @override
+  String get appLegalPrivacy => 'Datenschutz der App';
+
+  @override
+  String get appLegalTerms => 'Nutzungshinweise';
+
+  @override
+  String get appLegalSupport => 'Hilfe und Kontakt';
+
+  @override
+  String get legalTerms => 'Nutzungsbedingungen';
+
+  @override
+  String get legalOperator => 'Angaben des Betreibers';
+
+  @override
+  String legalOperatorNotice(String server) {
+    return 'Angaben des Betreibers der Zentrale $server. Sie stammen nicht vom Anbieter der App.';
+  }
+
+  @override
+  String get legalNoTerms =>
+      'Der Betreiber hat keine Nutzungsbedingungen angegeben.';
+
+  @override
+  String legalOutside(String address) {
+    return 'Der Betreiber zeigt sie auf einer eigenen Seite: $address';
+  }
+
+  @override
+  String get legalOpenOutside => 'Seite öffnen';
+
+  @override
+  String legalUpdated(String date) {
+    return 'Stand: $date';
+  }
+
+  @override
+  String get termsAgree =>
+      'Ich habe die Nutzungsbedingungen des Betreibers gelesen und stimme zu.';
+
+  @override
+  String get termsNeeded =>
+      'Für ein Konto auf dieser Zentrale musst du den Nutzungsbedingungen des Betreibers zustimmen.';
+
+  @override
+  String get termsNew =>
+      'Der Betreiber dieser Zentrale bittet dich, seine Nutzungsbedingungen zu lesen.';
+
+  @override
+  String get termsRead => 'Lesen';
+
+  @override
+  String get termsAccept => 'Zustimmen';
+
+  @override
+  String get serverConnect => 'Zentrale verbinden';
+
+  @override
+  String get serverConnectHint => 'Für Gruppen, gemeinsame Songs und Setlisten';
+
+  @override
+  String get homePlanningHint => 'Termine, Proben, Umfragen';
+
+  @override
+  String get learnNoAdvice => 'Das ersetzt keinen ärztlichen Rat.';
+
+  @override
+  String get hearMyselfWarn =>
+      'Zu laut schadet dem Gehör. Stelle zuerst leise.';
+
+  @override
+  String get hearMyselfOn => 'Einschalten';
+
+  @override
+  String get reportContent => 'Inhalt melden';
+
+  @override
+  String reportTo(String server) {
+    return 'Die Meldung geht an den Betreiber der Zentrale $server, nicht an die Gruppe und nicht an den Anbieter der App.';
+  }
+
+  @override
+  String get reportCopyright => 'Verletzt Urheberrechte';
+
+  @override
+  String get reportPersonal =>
+      'Zeigt persönliche Daten oder Personen ohne Erlaubnis';
+
+  @override
+  String get reportIllegal => 'Ist aus anderem Grund verboten';
+
+  @override
+  String get reportOther => 'Etwas anderes';
+
+  @override
+  String get reportComment => 'Was stimmt nicht?';
+
+  @override
+  String get reportSend => 'Melden';
+
+  @override
+  String get reportDone => 'Gemeldet. Der Betreiber sieht sich das an.';
+
+  @override
+  String get reportGone => 'Dieser Inhalt ist auf der Zentrale nicht mehr da.';
+
+  @override
+  String get guestsConfirm => 'Ich darf diese Lieder zeigen';
+
+  @override
+  String get rightsMore => 'Mehr dazu';
 }

@@ -17,41 +17,13 @@ import 'package:songsetcentral/core/routing/opened_with.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
-import 'package:songsetcentral/features/groups/group_screen.dart'
-    show confirmDialog;
-import 'package:songsetcentral/features/songs/data/example_songs.dart';
+import 'package:songsetcentral/features/legal/song_rights.dart';
 import 'package:songsetcentral/features/songs/data/song_importer.dart';
 import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/join_screen.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
-
-/// Under an empty library.
-class ExampleSongsButton extends ConsumerWidget {
-  const ExampleSongsButton({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) => Padding(
-        padding: const EdgeInsets.only(top: AppTokens.space12),
-        child: Column(
-          children: [
-            TextButton(
-              onPressed: ref.read(exampleSongsProvider.notifier).add,
-              child: Text(context.l10n.examplesAdd),
-            ),
-            Text(
-              context.l10n.examplesHint,
-              textAlign: TextAlign.center,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: context.palette.muted),
-            ),
-          ],
-        ),
-      );
-}
 
 /// The ways a song gets into the library. Scanning with AI is only offered
 /// when a proxy is configured. Afterwards the new song opens in place of this
@@ -64,10 +36,25 @@ class ImportScreen extends ConsumerStatefulWidget {
 }
 
 class _ImportScreenState extends ConsumerState<ImportScreen> {
+  /// The person has read that songs have rights; before, nothing comes in.
+  bool _ready = false;
+
   @override
   void initState() {
     super.initState();
-    _takeOpened();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _begin());
+  }
+
+  Future<void> _begin() async {
+    final read = await confirmSongRights(context, ref);
+    if (!mounted) return;
+    if (read) {
+      _ready = true;
+      _takeOpened();
+    } else {
+      ref.read(openedFilesProvider.notifier).take();
+      context.canPop() ? context.pop() : context.go('/songs');
+    }
   }
 
   /// Files the system opened the app with, also while this page is open.
@@ -80,7 +67,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   @override
   Widget build(BuildContext context) {
     ref.listen(openedFilesProvider, (_, now) {
-      if (now.isNotEmpty) _takeOpened();
+      if (_ready && now.isNotEmpty) _takeOpened();
     });
     final l10n = context.l10n;
     final ai = ref.watch(aiClientProvider);
@@ -114,25 +101,6 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
               (context, _) async => context.push('/songs/join')),
           way(LucideIcons.filePlus, l10n.songNewTitle, l10n.importNewHint,
               _createSong),
-          if (ref.watch(exampleSongsThereProvider))
-            StudioRow(
-              icon: LucideIcons.trash2,
-              title: l10n.examplesRemove,
-              subtitle: l10n.examplesRemoveHint,
-              onTap: () async {
-                if (await confirmDialog(context,
-                    title: l10n.examplesRemove,
-                    body: l10n.examplesRemoveHint)) {
-                  await ref.read(exampleSongsProvider.notifier).remove();
-                }
-              },
-            )
-          else
-            way(LucideIcons.sparkles, l10n.examplesAdd, l10n.examplesHint,
-                (context, ref) async {
-              await ref.read(exampleSongsProvider.notifier).add();
-              if (context.mounted) context.go('/songs');
-            }),
           Padding(
             padding: const EdgeInsets.all(AppTokens.space12),
             child: Text(
@@ -221,6 +189,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   }
 
   Future<void> _importPhoto(BuildContext context, WidgetRef ref) async {
+    if (!await confirmAiService(context, ref) || !context.mounted) return;
     final source = (!kIsWeb &&
             (defaultTargetPlatform == TargetPlatform.android ||
                 defaultTargetPlatform == TargetPlatform.iOS))
@@ -258,6 +227,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   }
 
   Future<void> _importPdf(BuildContext context, WidgetRef ref) async {
+    if (!await confirmAiService(context, ref) || !context.mounted) return;
     final file = await pickFile(extensions: const ['pdf']);
     if (file == null) return;
     final ai = ref.read(aiClientProvider);

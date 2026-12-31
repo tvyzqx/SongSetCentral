@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:songsetcentral/core/audio/voice_monitor.dart';
+import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/features/practice/sing_screen.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -16,12 +17,40 @@ class HearMyself extends ConsumerStatefulWidget {
 }
 
 class _HearMyselfState extends ConsumerState<HearMyself> {
+  static const _warnedKey = 'hear_myself_warned';
+
   late final VoiceMonitor _monitor = ref.read(voiceMonitorProvider);
 
   @override
   void initState() {
     super.initState();
     _monitor.refresh();
+  }
+
+  /// Before the first time: turn it down. True when the person goes on.
+  Future<bool> _warned() async {
+    final prefs = ref.read(sharedPreferencesInstanceProvider);
+    if (prefs.getBool(_warnedKey) ?? false) return true;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(context.l10n.hearMyself),
+        content: Text(context.l10n.hearMyselfWarn),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(context.l10n.songCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(context.l10n.hearMyselfOn),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return false;
+    await prefs.setBool(_warnedKey, true);
+    return mounted;
   }
 
   @override
@@ -50,8 +79,9 @@ class _HearMyselfState extends ConsumerState<HearMyself> {
               value: can && look.hear,
               onChanged: !can
                   ? null
-                  : (v) {
-                      set(look.copyWith(hear: v));
+                  : (v) async {
+                      if (v && !await _warned()) return;
+                      set(ref.read(singLookProvider).copyWith(hear: v));
                       // Begins with singing; off is off at once.
                       if (!v) _monitor.stop();
                     },
@@ -64,7 +94,7 @@ class _HearMyselfState extends ConsumerState<HearMyself> {
                 value: look.boost,
                 min: SingLook.boosts.$1,
                 max: SingLook.boosts.$2,
-                divisions: 15,
+                divisions: 9,
                 label: decibels,
                 semanticFormatterCallback: (v) => '${v.round()} dB',
                 onChanged: (v) {

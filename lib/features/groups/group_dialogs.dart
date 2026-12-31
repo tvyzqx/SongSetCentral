@@ -195,7 +195,7 @@ Future<void> createGroupDialog(
                     title: l10n.groupShareNotice,
                     hint: l10n.groupShareNoticeHint,
                     value: notice,
-                    usual: kind != 'band',
+                    usual: true,
                     onChanged: (v) => setState(() => notice = v),
                   ),
                 ],

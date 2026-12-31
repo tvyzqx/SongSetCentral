@@ -786,7 +786,15 @@ void main() {
       expect(prefs.getString('sing_along') ?? '', isNot(contains('"hear":true')));
       monitor.headphones.value = Headphones.wired;
       await t.pump();
+      // Before the first time: turn it down.
       await tap(t, 'Hear my own voice');
+      expect(find.textContaining('harms your hearing'), findsOneWidget);
+      await tap(t, 'Cancel');
+      expect(prefs.getString('sing_along') ?? '', isNot(contains('"hear":true')));
+      await tap(t, 'Hear my own voice');
+      await tap(t, 'Turn on');
+      expect(find.text('Louder by: 0 dB'), findsOneWidget);
+      expect(t.widget<Slider>(find.byKey(const ValueKey('boost'))).max, 12);
       t.widget<Slider>(find.byKey(const ValueKey('boost'))).onChanged!(12);
       await settle(t);
       expect(find.text('Louder by: +12 dB'), findsOneWidget);

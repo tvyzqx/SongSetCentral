@@ -266,7 +266,7 @@ void main() {
   setUp(() async {
     VerovioView.stub = (_) => const SizedBox.expand();
     db = AppDatabase(NativeDatabase.memory());
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'song_rights_read': 1});
     prefs = await SharedPreferences.getInstance();
     final repo = SongRepository(db);
     songs = [
@@ -363,6 +363,30 @@ void main() {
       ((tester.widget<AppBar>(find.byType(AppBar).last).title)! as Text).data!;
 
   group('navigation', () {
+    testWidgets('without a server there are no groups, but dates of one\'s own',
+        (tester) async {
+      await db.delete(db.servers).go();
+      await start(tester);
+      expect(
+          find.descendant(
+              of: find.byType(NavigationBar), matching: find.text('Groups')),
+          findsNothing);
+      await tester.tap(find.text('Planning'));
+      await settle(tester);
+      expect(find.widgetWithText(AppBar, 'Planning'), findsOneWidget);
+      expect(find.text('Events'), findsOneWidget);
+      expect(tester.widget<NavigationBar>(find.byType(NavigationBar))
+          .selectedIndex, 0);
+      await tester.tap(find.text('Connect a server'));
+      await settle(tester);
+      expect(find.widgetWithText(AppBar, 'Add server'), findsOneWidget);
+      router.go('/home/settings');
+      await settle(tester);
+      expect(find.text('Accounts and servers'), findsNothing);
+      expect(find.text('Connect a server'), findsOneWidget);
+      await close(tester);
+    });
+
     testWidgets('five areas; the name of the app only on Home',
         (tester) async {
       await start(tester);

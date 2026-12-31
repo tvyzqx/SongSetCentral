@@ -49,6 +49,10 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
   String? _url;
   String? _token;
   ServerInfo? _info;
+  ServerLegal? _legal;
+
+  /// Read and agreed to the operator's terms, for a new account.
+  bool _agreed = false;
   InvitePreview? _invite;
   bool _newHere = true;
   bool _busy = false;
@@ -69,6 +73,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
     // Another invitation was opened while this page was still there.
     if (widget.link != old.link && widget.link != null && !_busy) {
       _info = null;
+      _legal = null;
       _invite = null;
       _error = null;
       _start();
@@ -161,10 +166,13 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
         final api = await _api();
         try {
           final info = await api.info();
+          final legal = await legalOf(api, info);
           final invite = token == null ? null : await api.invitePreview(token);
           if (!mounted) return;
           setState(() {
             _info = info;
+            _legal = legal;
+            _agreed = false;
             _invite = invite;
             if (token == null && info.inviteOnly) _newHere = false;
           });
@@ -186,7 +194,15 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
         }
       });
 
+  /// What a new account here has to agree to; null without any terms.
+  LegalDocument? get _terms => _newHere ? (_legal?[LegalKind.terms]) : null;
+
   Future<void> _submit() => _guard(() async {
+        final terms = _terms;
+        if (terms != null && !_agreed) {
+          _error = context.l10n.termsNeeded;
+          return;
+        }
         final api = await _api();
         try {
           final session = _newHere
@@ -198,6 +214,14 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
                   invite: _token,
                 )
               : await api.signIn(_email.text, _password.text);
+          if (terms != null && terms.version.isNotEmpty) {
+            try {
+              await api.acceptTerms(terms.version);
+            } on ServerException catch (e) {
+              // The account is there; the page of the groups asks again.
+              talker.warning('Terms not accepted (${e.problem.name})');
+            }
+          }
           await _finish(session);
         } finally {
           api.close();
@@ -278,7 +302,10 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
               const Center(child: BrandTile()),
               const SizedBox(height: AppTokens.space24),
               if (_info == null) ..._addressStep(context) else ..._accountStep(context),
-              if (_info case final info?) LegalLinks(info),
+              if (_legal case final legal?) ...[
+                const SizedBox(height: AppTokens.space16),
+                LegalLinks(server: _url!, legal: legal),
+              ],
               if (_error != null)
                 Padding(
                   padding: const EdgeInsets.only(top: AppTokens.space16),
@@ -423,6 +450,27 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
                 ),
                 onSubmitted: (_) => _submit(),
               ),
+              if (_terms case final terms?) ...[
+                const SizedBox(height: AppTokens.space12),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: Text(l10n.termsAgree),
+                  value: _agreed,
+                  onChanged: (v) => setState(() {
+                    _agreed = v!;
+                    _error = null;
+                  }),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    onPressed: () => ServerLegalScreen.open(context,
+                        server: _url!, document: terms),
+                    child: Text(l10n.termsRead),
+                  ),
+                ),
+              ],
               const SizedBox(height: AppTokens.space16),
               FilledButton(
                 onPressed: _busy ? null : _submit,

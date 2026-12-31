@@ -1089,6 +1089,10 @@ class _OverflowMenu extends ConsumerWidget {
               SnackBar(content: Text(l10n.songReplaceScoreDone)));
           return;
         }
+        if (value == 'report') {
+          await reportSong(context, ref, song!);
+          return;
+        }
         if (value == 'delete' &&
             await deleteSong(context, ref, songId) &&
             context.mounted) {
@@ -1138,6 +1142,8 @@ class _OverflowMenu extends ConsumerWidget {
         menuItem('export_musicxml', LucideIcons.fileAudio, l10n.songExportMusicXml),
         if (ref.watch(songMergeProvider(songId))?.versionId != null)
           menuItem('export_combined', LucideIcons.combine, l10n.exportCombined),
+        if (entry == null && songReportable(song))
+          menuItem('report', LucideIcons.flag, l10n.reportContent),
         if (entry == null && editable) const PopupMenuDivider(),
         if (entry == null && editable)
           menuItem('edit_original', LucideIcons.pencil, l10n.songEditOriginal),

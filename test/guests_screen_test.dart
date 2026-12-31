@@ -145,9 +145,12 @@ void main() {
     await tap(tester, find.text('12 Stunden'));
     await tap(tester, find.text('Akkorde zeigen'));
     await tap(tester, find.text('Instrumental'));
-    // The notice stands above the button, nothing has to be tapped away.
     expect(find.textContaining('Liedtexte sind meist geschützt'), findsOneWidget);
     await tap(tester, find.text('Freigeben'));
+    // Before every release: may these songs be shown?
+    expect(calls, isEmpty);
+    expect(find.textContaining('Liedtexte sind meist geschützt'), findsNWidgets(2));
+    await tap(tester, find.text('Ich darf diese Lieder zeigen'));
     expect(calls, ['release 12 true {b}']);
     await tester.drag(find.byType(ListView), const Offset(0, 3000));
     await tester.pumpAndSettle();

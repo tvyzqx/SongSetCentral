@@ -21,7 +21,6 @@ class EmptyState extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.svgAsset,
-    this.below,
   });
 
   final IconData icon;
@@ -30,9 +29,6 @@ class EmptyState extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
   final String? svgAsset;
-
-  /// Under the button.
-  final Widget? below;
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +84,6 @@ class EmptyState extends StatelessWidget {
                 icon: Icons.add,
               ),
             ],
-            ?below,
           ],
         ).entrance(context),
       ),

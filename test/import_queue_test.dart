@@ -111,7 +111,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final slow = Completer<Uint8List>();
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'song_rights_read': 1});
     final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(ProviderScope(
       overrides: [
@@ -173,7 +173,7 @@ void main() {
     final file = File('${inbox.path}/Mein Lied.cho');
     final opened = StreamController<Uri>();
     addTearDown(opened.close);
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'song_rights_read': 1});
     final prefs = await SharedPreferences.getInstance();
     late GoRouter router;
     await tester.pumpWidget(ProviderScope(

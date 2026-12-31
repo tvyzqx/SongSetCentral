@@ -32,7 +32,7 @@ void main() {
 
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'song_rights_read': 1});
     prefs = await SharedPreferences.getInstance();
     song = await SongRepository(db)
         .createSong(title: 'Lied', bodyChordPro: '[G]Hallo');

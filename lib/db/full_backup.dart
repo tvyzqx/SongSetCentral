@@ -64,7 +64,7 @@ class FullBackup {
   static const _mine = [
     'song_view_', 'reading_', 'read_pitch', 'ink_show_', 'stage_', 'sing_', 'keep_copies', //
     'reminders_', 'a11y_', 'theme_mode', 'app_locale', 'syllables_own',
-    'recent_songs', 'example_songs', 'practice_range_', 'text_reviews', 'profile_', //
+    'recent_songs', 'practice_range_', 'text_reviews', 'profile_', //
   ];
 
   Future<Uint8List> export() async {

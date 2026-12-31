@@ -155,7 +155,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   Future<void> _open(String id) async {
     if (!mounted) return;
     await askSongNames(context, ref, id);
-    if (!mounted) return;
+    // An invitation opened meanwhile has taken its place, and the question
+    // with it.
+    if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
     context.pushReplacement(ref.read(textReviewsProvider).containsKey(id)
         ? '/songs/$id/chords'
         : '/songs/$id');

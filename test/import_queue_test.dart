@@ -214,6 +214,9 @@ void main() {
     await settle();
     final songs = (await tester.runAsync(() => db.select(db.songs).get()))!;
     expect(songs.single.title, 'Mein Lied');
+    // The file does not say who sings it.
+    await tester.tap(find.text('Later'));
+    await settle();
     expect(router.state.uri.path, '/songs/${songs.single.id}');
     expect(file.existsSync(), isFalse, reason: 'the copy is cleared away');
 
@@ -223,10 +226,15 @@ void main() {
     expect(find.text('Keep both'), findsOneWidget,
         reason: 'opened again it asks instead of doing nothing');
 
+    // Kept, it asks for the name; an invitation goes on all the same.
+    await tester.tap(find.text('Keep both'));
+    await settle();
+    expect(find.text('Later'), findsOneWidget);
     opened.add(Uri.parse(
         'songsetcentral://invite/${'a' * 43}?server=https%3A%2F%2Fa.example'));
     await settle();
     expect(router.state.uri.path, '/collaborate/connect');
+    expect(find.text('Later'), findsNothing, reason: 'nothing covers it');
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 3));
   });

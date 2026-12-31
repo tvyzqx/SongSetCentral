@@ -51,8 +51,10 @@ class WorkspacesScreen extends ConsumerWidget {
       body: servers.isLoading && !servers.hasValue
           ? const LoadingState()
           : RefreshIndicator(
-              onRefresh: () =>
-                  ref.read(syncControllerProvider.notifier).syncAll(),
+              onRefresh: () {
+                ref.invalidate(openTermsProvider);
+                return ref.read(syncControllerProvider.notifier).syncAll();
+              },
               child: ListView(
                 padding: const EdgeInsets.only(bottom: AppTokens.space24),
                 children: [
@@ -280,9 +282,12 @@ class _ServerSection extends ConsumerWidget {
                   tooltip: l10n.syncNow,
                   onPressed: state.running
                       ? null
-                      : () => ref
-                          .read(syncControllerProvider.notifier)
-                          .sync(server.id),
+                      : () {
+                          ref.invalidate(openTermsProvider(server.id));
+                          ref
+                              .read(syncControllerProvider.notifier)
+                              .sync(server.id);
+                        },
                   icon: const Icon(LucideIcons.refreshCw, size: 18),
                 ),
               _ServerMenu(server: server, onMoveUp: onMoveUp),

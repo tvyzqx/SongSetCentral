@@ -11,6 +11,7 @@ import 'package:songsetcentral/core/sync/server_api.dart';
 import 'package:songsetcentral/core/sync/session_store.dart';
 import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/legal_links.dart';
 import 'package:songsetcentral/features/groups/report_dialog.dart';
 import 'package:songsetcentral/features/legal/song_rights.dart';
 
@@ -25,6 +26,25 @@ class _Api implements ServerApi {
   @override
   Future<ServerInfo> info() async => ServerInfo(
       inviteOnly: true, minAppVersion: '0.0.0', serverVersion: version);
+
+  /// Agreed to the terms.
+  bool accepted = false;
+
+  @override
+  Future<({String version, bool accepted})?> termsState() async =>
+      version == '0.1.16' ? null : (version: 'v1', accepted: accepted);
+
+  @override
+  Future<ServerLegal?> legal() async => const ServerLegal([
+        LegalDocument(
+            kind: LegalKind.terms, version: 'v1', texts: {'en': 'Only own songs.'}),
+      ]);
+
+  @override
+  Future<void> acceptTerms(String version) async {
+    accepted = true;
+    sent.add(version);
+  }
 
   @override
   Future<void> reportContent({
@@ -63,11 +83,13 @@ void main() {
 
   Future<void> page(WidgetTester t,
       Future<void> Function(BuildContext, WidgetRef) action,
-      {AiConfig? ai, String version = '0.1.17', List<Object>? sent}) async {
+      {Widget? body,
+      AiConfig? ai, String version = '0.1.17', List<Object>? sent}) async {
     db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
+    final api = _Api(version, sent ?? []);
     await db.into(db.servers).insert(ServersCompanion.insert(
         id: 's',
         url: 'https://chor.example.org',
@@ -77,7 +99,7 @@ void main() {
         db,
         prefs,
         Scaffold(
-            body: Consumer(
+            body: body ?? Consumer(
                 builder: (context, ref, _) => TextButton(
                     onPressed: () => action(context, ref),
                     child: const Text('go')))),
@@ -85,7 +107,7 @@ void main() {
           if (ai != null) aiConfigProvider.overrideWithValue(ai),
           sessionStoreProvider.overrideWithValue(_Session()),
           apiFactoryProvider.overrideWithValue(
-              (url, [session]) async => _Api(version, sent ?? [])),
+              (url, [session]) async => api),
         ]));
     await settle(t);
   }
@@ -167,6 +189,36 @@ void main() {
       } else {
         expect(sent, isEmpty);
         expect(find.textContaining('0.1.17'), findsOneWidget);
+      }
+      await done(t);
+    });
+  }
+
+  for (final version in ['0.1.17', '0.1.16']) {
+    testWidgets('new terms are offered to members, server $version', (t) async {
+      final sent = <Object>[];
+      await page(t, (_, _) async {},
+          version: version,
+          sent: sent,
+          body: TermsRow(
+              server: Server(
+                  id: 's',
+                  url: 'https://chor.example.org',
+                  name: 'Chor',
+                  position: 0,
+                  addedAt: DateTime(2026),
+                  cursorsJson: '{}',
+                  libraryHere: false)));
+      if (version == '0.1.16') {
+        expect(find.text('Read'), findsNothing);
+      } else {
+        await tap(t, 'Read');
+        expect(find.textContaining('operator of the server chor.example.org'),
+            findsOneWidget);
+        expect(find.text('Only own songs.'), findsOneWidget);
+        await tap(t, 'Agree');
+        expect(sent, ['v1']);
+        expect(find.text('Read'), findsNothing);
       }
       await done(t);
     });

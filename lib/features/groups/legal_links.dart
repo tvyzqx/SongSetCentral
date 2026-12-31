@@ -249,9 +249,17 @@ class LegalLinksCard extends ConsumerWidget {
 }
 
 /// The terms of a server the person has not agreed to yet; null when there is
-/// nothing to do or the server does not answer.
+/// nothing to do or the server does not answer. Asked again every hour the
+/// app syncs, and when the person syncs by hand.
 final openTermsProvider = FutureProvider.autoDispose
     .family<LegalDocument?, String>((ref, serverId) async {
+  ref.watch(serversProvider.select((servers) {
+    final at = (servers.value ?? const <Server>[])
+        .where((s) => s.id == serverId)
+        .firstOrNull
+        ?.lastSyncAt;
+    return at == null ? null : (at.day, at.hour);
+  }));
   final sync = ref.read(syncControllerProvider.notifier);
   try {
     return await sync.online(serverId, (api) async {

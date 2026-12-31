@@ -1655,7 +1655,7 @@
   "importZipEmpty": "There is nothing in the ZIP the app can read.",
   "importZipTooLarge": "The ZIP is too large.",
   "photoImport": "Photograph sheet music",
-  "photoImportHint": "Several pages become one song with a PDF. Protected sheet music may often not be copied, even privately.",
+  "photoImportHint": "Several pages become one song with a PDF",
   "photoTitle": "Pages from photos",
   "photoAdd": "Choose photos",
   "photoTake": "Take a photo",
@@ -2395,5 +2395,6 @@
   "reportDone": "Reported. The operator will look at it.",
   "reportGone": "This content is no longer on the server.",
   "guestsConfirm": "I may show these songs",
-  "rightsMore": "Learn more"
+  "rightsMore": "Learn more",
+  "photoRights": "Protected sheet music may often not be copied, even privately."
 }

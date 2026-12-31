@@ -1542,7 +1542,7 @@
   "importZipEmpty": "Im ZIP ist nichts, was die App lesen kann.",
   "importZipTooLarge": "Das ZIP ist zu groß.",
   "photoImport": "Notenblätter fotografieren",
-  "photoImportHint": "Mehrere Seiten werden ein Song mit PDF. Geschützte Noten dürfen meist auch privat nicht kopiert werden.",
+  "photoImportHint": "Mehrere Seiten werden ein Song mit PDF",
   "photoTitle": "Seiten aus Fotos",
   "photoAdd": "Fotos wählen",
   "photoTake": "Foto aufnehmen",
@@ -2154,5 +2154,6 @@
   "reportDone": "Gemeldet. Der Betreiber sieht sich das an.",
   "reportGone": "Dieser Inhalt ist auf der Zentrale nicht mehr da.",
   "guestsConfirm": "Ich darf diese Lieder zeigen",
-  "rightsMore": "Mehr dazu"
+  "rightsMore": "Mehr dazu",
+  "photoRights": "Geschützte Noten dürfen meist auch privat nicht kopiert werden."
 }

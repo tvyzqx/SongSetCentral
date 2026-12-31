@@ -4840,8 +4840,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get photoImport => 'Notenblätter fotografieren';
 
   @override
-  String get photoImportHint =>
-      'Mehrere Seiten werden ein Song mit PDF. Geschützte Noten dürfen meist auch privat nicht kopiert werden.';
+  String get photoImportHint => 'Mehrere Seiten werden ein Song mit PDF';
 
   @override
   String get photoTitle => 'Seiten aus Fotos';
@@ -7188,4 +7187,8 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rightsMore => 'Mehr dazu';
+
+  @override
+  String get photoRights =>
+      'Geschützte Noten dürfen meist auch privat nicht kopiert werden.';
 }

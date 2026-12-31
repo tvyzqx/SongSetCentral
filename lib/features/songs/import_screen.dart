@@ -104,7 +104,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
           Padding(
             padding: const EdgeInsets.all(AppTokens.space12),
             child: Text(
-              l10n.importPdfNote,
+              '${l10n.importPdfNote}\n\n${l10n.photoRights}',
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ),

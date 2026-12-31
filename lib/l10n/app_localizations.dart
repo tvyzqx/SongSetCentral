@@ -8393,7 +8393,7 @@ abstract class AppLocalizations {
   /// No description provided for @photoImportHint.
   ///
   /// In en, this message translates to:
-  /// **'Several pages become one song with a PDF. Protected sheet music may often not be copied, even privately.'**
+  /// **'Several pages become one song with a PDF'**
   String get photoImportHint;
 
   /// No description provided for @photoTitle.
@@ -12067,6 +12067,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Learn more'**
   String get rightsMore;
+
+  /// No description provided for @photoRights.
+  ///
+  /// In en, this message translates to:
+  /// **'Protected sheet music may often not be copied, even privately.'**
+  String get photoRights;
 }
 
 class _AppLocalizationsDelegate

@@ -4807,8 +4807,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoImport => 'Photograph sheet music';
 
   @override
-  String get photoImportHint =>
-      'Several pages become one song with a PDF. Protected sheet music may often not be copied, even privately.';
+  String get photoImportHint => 'Several pages become one song with a PDF';
 
   @override
   String get photoTitle => 'Pages from photos';
@@ -7147,4 +7146,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rightsMore => 'Learn more';
+
+  @override
+  String get photoRights =>
+      'Protected sheet music may often not be copied, even privately.';
 }

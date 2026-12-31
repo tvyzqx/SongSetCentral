@@ -168,6 +168,9 @@ class _PhotoPagesScreenState extends ConsumerState<PhotoPagesScreen> {
             const SizedBox(height: AppTokens.space12),
             buttons,
             const SizedBox(height: AppTokens.space12),
+            Text(l10n.photoRights,
+                style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: AppTokens.space12),
             ReorderableListView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),

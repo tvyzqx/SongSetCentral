@@ -7320,4 +7320,166 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get confirmMailHint =>
       'You then get an email with a link. On the page behind it you confirm your address and read the terms of use of the server, if there are any.';
+
+  @override
+  String get splitTitle => 'Split into songs';
+
+  @override
+  String splitSongs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n songs',
+      one: '1 song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String splitPages(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String splitBook(int n) {
+    return '$n pages: split into single songs';
+  }
+
+  @override
+  String get splitFromContents =>
+      'From the table of contents. You can change titles and pages.';
+
+  @override
+  String get splitCheck => 'You can change titles and pages.';
+
+  @override
+  String get splitNone =>
+      'No songs yet. Under “Pages”, tap the pages where a song begins.';
+
+  @override
+  String get splitAll => 'Select all';
+
+  @override
+  String get splitNoneOf => 'Select none';
+
+  @override
+  String get splitTap => 'Tap every page where a song begins.';
+
+  @override
+  String get splitBegins => 'A song begins here';
+
+  @override
+  String get splitLarger => 'Show pages larger';
+
+  @override
+  String get splitSmaller => 'Show pages smaller';
+
+  @override
+  String splitRange(int first, int last) {
+    return 'Pages $first to $last';
+  }
+
+  @override
+  String get splitFirst => 'First page';
+
+  @override
+  String get splitLast => 'Last page';
+
+  @override
+  String get splitShared => 'Two songs may share a page.';
+
+  @override
+  String get splitTake => 'Apply';
+
+  @override
+  String get splitThere => 'A song in your library already has this title.';
+
+  @override
+  String splitMake(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Create $n songs',
+      one: 'Create 1 song',
+      zero: 'Create songs',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get splitStays =>
+      'Each song gets its own PDF. The book stays as it is.';
+
+  @override
+  String splitProgress(int done, int all) {
+    return '$done of $all songs created';
+  }
+
+  @override
+  String get splitStop => 'Stop';
+
+  @override
+  String splitDone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n songs created',
+      one: '1 song created',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String splitFailed(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n songs could not be created.',
+      one: '1 song could not be created.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get splitToSongs => 'To the songs';
+
+  @override
+  String get markTitle => 'Bookmarks';
+
+  @override
+  String markThis(int n) {
+    return 'Bookmark page $n';
+  }
+
+  @override
+  String get markSearch => 'Search titles';
+
+  @override
+  String get markOwn => 'Your bookmarks';
+
+  @override
+  String get markContents => 'Table of contents';
+
+  @override
+  String get markHint => 'Bookmarked pages appear here, only on this device.';
+
+  @override
+  String get markRename => 'Rename';
+
+  @override
+  String get markRemove => 'Remove bookmark';
+
+  @override
+  String markLeftOut(int n) {
+    return 'Page $n was left out when the pages were set up.';
+  }
+
+  @override
+  String get splitMade => 'Created';
 }

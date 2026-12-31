@@ -8,6 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
 
+/// A place in a file someone wants to find again.
+typedef PageMark = ({int page, String title});
+
 /// How the pages of a PDF are shown on the stage: margins cut off and in which
 /// order, also more than once. The file stays as it is.
 class PageLook {
@@ -17,6 +20,7 @@ class PageLook {
     this.right = 0,
     this.bottom = 0,
     this.order,
+    this.marks = const [],
   });
 
   /// Parts of the width and height, 0..[maxCut].
@@ -28,10 +32,16 @@ class PageLook {
   /// Pages from 1; null = all as they are.
   final List<int>? order;
 
+  /// Bookmarks of the person: a page of the file, from 1, and its name.
+  final List<PageMark> marks;
+
   static const maxCut = 0.35;
 
   bool get cuts => left > 0 || top > 0 || right > 0 || bottom > 0;
-  bool get isEmpty => !cuts && order == null;
+
+  /// Neither cut nor in another order.
+  bool get plain => !cuts && order == null;
+  bool get isEmpty => plain && marks.isEmpty;
 
   PageLook copyWith({
     double? left,
@@ -39,6 +49,7 @@ class PageLook {
     double? right,
     double? bottom,
     List<int>? Function()? order,
+    List<PageMark>? marks,
   }) =>
       PageLook(
         left: left ?? this.left,
@@ -46,6 +57,7 @@ class PageLook {
         right: right ?? this.right,
         bottom: bottom ?? this.bottom,
         order: order == null ? this.order : order(),
+        marks: marks ?? this.marks,
       );
 
   /// The pages to show, from 1, of a file with [count]. Pages that are not in
@@ -62,6 +74,8 @@ class PageLook {
   String encode() => jsonEncode({
         if (cuts) 'cut': [left, top, right, bottom],
         'order': ?order,
+        if (marks.isNotEmpty)
+          'marks': [for (final m in marks) [m.page, m.title]],
       });
 
   static PageLook decode(String? json) {
@@ -78,6 +92,11 @@ class PageLook {
         right: at(2),
         bottom: at(3),
         order: (map['order'] as List?)?.whereType<int>().toList(),
+        marks: [
+          for (final m in map['marks'] as List? ?? const [])
+            if (m case [final int page, final String title])
+              (page: page, title: title),
+        ],
       );
     } catch (_) {
       return const PageLook();

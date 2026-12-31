@@ -11,6 +11,7 @@ import 'package:songsetcentral/core/music/song_score_projection.dart';
 import 'package:songsetcentral/core/sync/record_mapping.dart' show notOnServer;
 import 'package:songsetcentral/core/utils/ids.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/songs/data/ink.dart';
 import 'package:songsetcentral/features/songs/data/song_extras.dart';
 import 'package:songsetcentral/features/songs/data/score_import.dart';
 import 'package:songsetcentral/features/songs/data/title_key.dart';
@@ -661,6 +662,71 @@ class SongRepository {
       }
       await deleteAttachment(old.id);
     });
+  }
+
+  /// A song of its own from the pages [first] to [last] of [book], which are
+  /// in [pdf]. The person's marks on them and the cut margins go along.
+  Future<String> createFromBook(SongAttachment book, Uint8List pdf,
+      {required String title, required int first, required int last}) async {
+    final song = newId(), file = newId();
+    final name = '${title.replaceAll(RegExp(r'[/\\:*?"<>|]'), ' ').trim()}.pdf';
+    final key = FileStore.newKey(FileStore.localSpace, name);
+    await _files.write(key, pdf);
+    final now = DateTime.now();
+    await _db.transaction(() async {
+      await _db.into(_db.songs).insert(SongsCompanion.insert(
+            id: song,
+            title: title,
+            createdAt: Value(now),
+            updatedAt: Value(now),
+            dirty: const Value(true),
+          ));
+      await _db.into(_db.songAttachments).insert(
+            SongAttachmentsCompanion.insert(
+              id: file,
+              songId: song,
+              kind: 'pdf',
+              title: Value(name),
+              fileKey: Value(key),
+              sha256: Value(sha256Hex(pdf)),
+              sizeBytes: Value(pdf.length),
+              createdAt: Value(now),
+              updatedAt: Value(now),
+              dirty: const Value(true),
+            ),
+          );
+      final ink = await (_db.select(_db.inkLayers)
+            ..where((t) => t.id.equals('pdf/${book.id}')))
+          .getSingleOrNull();
+      final strokes = [
+        for (final s in InkStroke.decode(ink?.strokesJson ?? '[]'))
+          if (s.anchor >= first && s.anchor <= last)
+            InkStroke(
+                anchor: s.anchor - first + 1, tool: s.tool, points: s.points),
+      ];
+      if (strokes.isNotEmpty) {
+        await _db.into(_db.inkLayers).insert(InkLayersCompanion.insert(
+              id: 'pdf/$file',
+              songId: song,
+              strokesJson: InkStroke.encode(strokes),
+              updatedAt: now,
+              dirty: const Value(true),
+            ));
+      }
+      final plan = await (_db.select(_db.pagePlans)
+            ..where((t) => t.attachmentId.equals(book.id)))
+          .getSingleOrNull();
+      final look = PageLook.decode(plan?.planJson);
+      if (look.cuts) {
+        await _db.into(_db.pagePlans).insert(PagePlansCompanion.insert(
+              attachmentId: file,
+              planJson:
+                  look.copyWith(order: () => null, marks: const []).encode(),
+              updatedAt: now,
+            ));
+      }
+    });
+    return song;
   }
 
   /// After notes came to a song of a server: says which file they were made

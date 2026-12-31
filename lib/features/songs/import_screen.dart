@@ -19,6 +19,7 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/features/legal/song_rights.dart';
+import 'package:songsetcentral/features/songs/data/sheet_source.dart';
 import 'package:songsetcentral/features/songs/data/song_importer.dart';
 import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
@@ -456,6 +457,10 @@ class _QueueList extends ConsumerWidget {
                     ? openSong(context, ref, job.songId!)
                     : context.push('/songs/${job.songId}/chords'),
           ),
+          if (job.state == ImportState.done &&
+              job.songId != null &&
+              job.name.toLowerCase().endsWith('.pdf'))
+            _BookRow(job.songId!),
           if (job.state == ImportState.asking)
             Padding(
               padding: const EdgeInsets.fromLTRB(AppTokens.space48, 0,
@@ -465,6 +470,33 @@ class _QueueList extends ConsumerWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// A large PDF may hold many songs.
+class _BookRow extends ConsumerWidget {
+  const _BookRow(this.songId);
+
+  final String songId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final file = sheetsOf(
+            ref.watch(songAttachmentsProvider(songId)).value ?? const [])
+        .where((f) => f.isPdf)
+        .firstOrNull;
+    final pages =
+        file == null ? null : ref.watch(bookPagesProvider(file)).value;
+    if (pages == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(left: AppTokens.space32),
+      child: StudioRow(
+        icon: LucideIcons.scissors,
+        title: context.l10n.splitBook(pages),
+        chevron: true,
+        onTap: () => context.push('/songs/$songId/split/${file!.id}'),
+      ),
     );
   }
 }

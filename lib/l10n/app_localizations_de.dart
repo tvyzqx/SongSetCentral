@@ -7360,4 +7360,166 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get confirmMailHint =>
       'Du bekommst danach eine E-Mail mit einem Link. Auf der Seite dahinter bestätigst du deine Adresse und liest die Nutzungsbedingungen der Zentrale, falls es welche gibt.';
+
+  @override
+  String get splitTitle => 'In Songs teilen';
+
+  @override
+  String splitSongs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Songs',
+      one: '1 Song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String splitPages(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Seiten',
+      one: '1 Seite',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String splitBook(int n) {
+    return '$n Seiten: in einzelne Songs teilen';
+  }
+
+  @override
+  String get splitFromContents =>
+      'Aus dem Inhaltsverzeichnis. Titel und Seiten kannst du ändern.';
+
+  @override
+  String get splitCheck => 'Titel und Seiten kannst du ändern.';
+
+  @override
+  String get splitNone =>
+      'Noch keine Songs. Tippe unter „Seiten“ die Seiten an, auf denen ein Song beginnt.';
+
+  @override
+  String get splitAll => 'Alle wählen';
+
+  @override
+  String get splitNoneOf => 'Keinen wählen';
+
+  @override
+  String get splitTap => 'Tippe jede Seite an, auf der ein Song beginnt.';
+
+  @override
+  String get splitBegins => 'Hier beginnt ein Song';
+
+  @override
+  String get splitLarger => 'Seiten größer zeigen';
+
+  @override
+  String get splitSmaller => 'Seiten kleiner zeigen';
+
+  @override
+  String splitRange(int first, int last) {
+    return 'Seiten $first bis $last';
+  }
+
+  @override
+  String get splitFirst => 'Erste Seite';
+
+  @override
+  String get splitLast => 'Letzte Seite';
+
+  @override
+  String get splitShared => 'Zwei Songs dürfen sich eine Seite teilen.';
+
+  @override
+  String get splitTake => 'Übernehmen';
+
+  @override
+  String get splitThere => 'So heißt schon ein Song in deiner Bibliothek.';
+
+  @override
+  String splitMake(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Songs anlegen',
+      one: '1 Song anlegen',
+      zero: 'Songs anlegen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get splitStays =>
+      'Jeder Song bekommt sein eigenes PDF. Das Buch bleibt, wie es ist.';
+
+  @override
+  String splitProgress(int done, int all) {
+    return '$done von $all Songs angelegt';
+  }
+
+  @override
+  String get splitStop => 'Anhalten';
+
+  @override
+  String splitDone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Songs angelegt',
+      one: '1 Song angelegt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String splitFailed(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Songs ließen sich nicht anlegen.',
+      one: '1 Song ließ sich nicht anlegen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get splitToSongs => 'Zu den Songs';
+
+  @override
+  String get markTitle => 'Lesezeichen';
+
+  @override
+  String markThis(int n) {
+    return 'Seite $n merken';
+  }
+
+  @override
+  String get markSearch => 'Titel suchen';
+
+  @override
+  String get markOwn => 'Deine Lesezeichen';
+
+  @override
+  String get markContents => 'Inhaltsverzeichnis';
+
+  @override
+  String get markHint => 'Gemerkte Seiten stehen hier, nur auf diesem Gerät.';
+
+  @override
+  String get markRename => 'Umbenennen';
+
+  @override
+  String get markRemove => 'Lesezeichen entfernen';
+
+  @override
+  String markLeftOut(int n) {
+    return 'Seite $n ist beim Einrichten weggelassen.';
+  }
+
+  @override
+  String get splitMade => 'Angelegt';
 }

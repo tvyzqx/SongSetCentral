@@ -37,6 +37,7 @@ import 'package:songsetcentral/features/songs/widgets/notation_view.dart';
 import 'package:songsetcentral/features/settings/stage_card.dart'
     show stageColumnsLabel;
 import 'package:songsetcentral/features/songs/widgets/stage_columns.dart';
+import 'package:songsetcentral/features/songs/widgets/bookmarks_sheet.dart';
 import 'package:songsetcentral/features/songs/widgets/stage_pdf.dart';
 import 'package:songsetcentral/features/songs/widgets/stage_touch.dart';
 import 'package:songsetcentral/features/songs/widgets/view_sheet.dart';
@@ -435,6 +436,22 @@ class _StageScreenState extends ConsumerState<StageScreen>
       _pdfCorner = Offset(_pdfCorner.dx, 0);
     });
     _tell();
+  }
+
+  /// To a page someone marked or the table of contents names.
+  Future<void> _openBookmarks() async {
+    final file = _file;
+    final at = _pdfAt ~/ 2;
+    if (file == null || at >= _pdfOrder.length) return;
+    final page = await showBookmarks(context, file, _pdfOrder[at]);
+    if (page == null || !mounted || file != _file) return;
+    final to = stagePdfFind(_pdfOrder, (page - 1) * 2, _pdfAt);
+    if (to == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.markLeftOut(page))));
+      return;
+    }
+    _toPage(to ~/ 2);
   }
 
   @override
@@ -1742,7 +1759,8 @@ class _StageScreenState extends ConsumerState<StageScreen>
                     : '${at + 1} / $_pdfPages',
                 style: TextStyle(color: _c.textStrong),
               ),
-              const SizedBox(width: AppTokens.space12),
+              _roundButton(
+                  LucideIcons.bookmark, _openBookmarks, l10n.markTitle),
             ],
           );
     return Positioned(

@@ -12265,6 +12265,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You then get an email with a link. On the page behind it you confirm your address and read the terms of use of the server, if there are any.'**
   String get confirmMailHint;
+
+  /// No description provided for @splitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Split into songs'**
+  String get splitTitle;
+
+  /// No description provided for @splitSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 song} other{{n} songs}}'**
+  String splitSongs(int n);
+
+  /// No description provided for @splitPages.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 page} other{{n} pages}}'**
+  String splitPages(int n);
+
+  /// No description provided for @splitBook.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} pages: split into single songs'**
+  String splitBook(int n);
+
+  /// No description provided for @splitFromContents.
+  ///
+  /// In en, this message translates to:
+  /// **'From the table of contents. You can change titles and pages.'**
+  String get splitFromContents;
+
+  /// No description provided for @splitCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change titles and pages.'**
+  String get splitCheck;
+
+  /// No description provided for @splitNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No songs yet. Under “Pages”, tap the pages where a song begins.'**
+  String get splitNone;
+
+  /// No description provided for @splitAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get splitAll;
+
+  /// No description provided for @splitNoneOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Select none'**
+  String get splitNoneOf;
+
+  /// No description provided for @splitTap.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap every page where a song begins.'**
+  String get splitTap;
+
+  /// No description provided for @splitBegins.
+  ///
+  /// In en, this message translates to:
+  /// **'A song begins here'**
+  String get splitBegins;
+
+  /// No description provided for @splitLarger.
+  ///
+  /// In en, this message translates to:
+  /// **'Show pages larger'**
+  String get splitLarger;
+
+  /// No description provided for @splitSmaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Show pages smaller'**
+  String get splitSmaller;
+
+  /// No description provided for @splitRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages {first} to {last}'**
+  String splitRange(int first, int last);
+
+  /// No description provided for @splitFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'First page'**
+  String get splitFirst;
+
+  /// No description provided for @splitLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last page'**
+  String get splitLast;
+
+  /// No description provided for @splitShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Two songs may share a page.'**
+  String get splitShared;
+
+  /// No description provided for @splitTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get splitTake;
+
+  /// No description provided for @splitThere.
+  ///
+  /// In en, this message translates to:
+  /// **'A song in your library already has this title.'**
+  String get splitThere;
+
+  /// No description provided for @splitMake.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{Create songs} =1{Create 1 song} other{Create {n} songs}}'**
+  String splitMake(int n);
+
+  /// No description provided for @splitStays.
+  ///
+  /// In en, this message translates to:
+  /// **'Each song gets its own PDF. The book stays as it is.'**
+  String get splitStays;
+
+  /// No description provided for @splitProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {all} songs created'**
+  String splitProgress(int done, int all);
+
+  /// No description provided for @splitStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get splitStop;
+
+  /// No description provided for @splitDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 song created} other{{n} songs created}}'**
+  String splitDone(int n);
+
+  /// No description provided for @splitFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 song could not be created.} other{{n} songs could not be created.}}'**
+  String splitFailed(int n);
+
+  /// No description provided for @splitToSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'To the songs'**
+  String get splitToSongs;
+
+  /// No description provided for @markTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarks'**
+  String get markTitle;
+
+  /// No description provided for @markThis.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark page {n}'**
+  String markThis(int n);
+
+  /// No description provided for @markSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search titles'**
+  String get markSearch;
+
+  /// No description provided for @markOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bookmarks'**
+  String get markOwn;
+
+  /// No description provided for @markContents.
+  ///
+  /// In en, this message translates to:
+  /// **'Table of contents'**
+  String get markContents;
+
+  /// No description provided for @markHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmarked pages appear here, only on this device.'**
+  String get markHint;
+
+  /// No description provided for @markRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get markRename;
+
+  /// No description provided for @markRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove bookmark'**
+  String get markRemove;
+
+  /// No description provided for @markLeftOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {n} was left out when the pages were set up.'**
+  String markLeftOut(int n);
+
+  /// No description provided for @splitMade.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get splitMade;
 }
 
 class _AppLocalizationsDelegate

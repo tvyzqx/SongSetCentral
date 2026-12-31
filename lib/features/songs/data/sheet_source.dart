@@ -9,6 +9,7 @@ import 'package:pdfrx/pdfrx.dart';
 import 'package:songsetcentral/core/logging/app_logger.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
+import 'package:songsetcentral/features/songs/data/book_split.dart';
 import 'package:songsetcentral/features/songs/data/ink.dart';
 import 'package:songsetcentral/features/songs/data/song_extras.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart'
@@ -81,6 +82,12 @@ abstract class SheetSource {
   /// cannot be read. The caller disposes the picture.
   Future<ui.Image?> render(int page, int width);
 
+  /// The table of contents; empty when there is none.
+  Future<List<SheetEntry>> entries() async => const [];
+
+  /// What is likely the title on [page], read from its text.
+  Future<String?> titleOn(int page) async => null;
+
   /// No picture gets larger than this, however far someone zooms in.
   static const maxPixels = 16000000;
 
@@ -149,6 +156,18 @@ class PdfSheet extends SheetSource {
     } finally {
       image.dispose();
     }
+  }
+
+  Future<List<SheetEntry>>? _entries;
+
+  @override
+  Future<List<SheetEntry>> entries() => _entries ??= entriesOf(_document);
+
+  @override
+  Future<String?> titleOn(int page) async {
+    final p = await _document.pages[page - 1].ensureLoaded();
+    final text = _closed ? null : await p.loadText();
+    return text == null ? null : titleOnPage(text, p.height);
   }
 
   @override
@@ -344,6 +363,29 @@ final sheetPagesProvider = FutureProvider.autoDispose
   final pages = SheetPages(source);
   ref.onDispose(pages.dispose);
   return pages;
+}, retry: (_, _) => null);
+
+/// The table of contents of an open file.
+final sheetEntriesProvider = FutureProvider.autoDispose
+    .family<List<SheetEntry>, SheetFile>((ref, sheet) async {
+  final pages = await ref.watch(sheetPagesProvider(sheet).future);
+  try {
+    return await pages?.source.entries() ?? const [];
+  } catch (e, st) {
+    if (ref.mounted) talker.handle(e, st, 'Table of contents');
+    return const [];
+  }
+}, retry: (_, _) => null);
+
+/// The pages of a book of many pieces; null for any other file.
+final bookPagesProvider =
+    FutureProvider.autoDispose.family<int?, SheetFile>((ref, sheet) async {
+  try {
+    return await bookPages(
+        ref.read(attachmentCacheServiceProvider), sheet.files.first);
+  } catch (_) {
+    return null; // damaged; whoever opens it is told
+  }
 }, retry: (_, _) => null);
 
 /// Whether [song] has neither text nor notes: with files it is only pages.

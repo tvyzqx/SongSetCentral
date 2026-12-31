@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/logging/app_logger.dart';
@@ -13,6 +14,7 @@ import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/features/songs/data/sheet_source.dart';
 import 'package:songsetcentral/features/songs/data/song_extras.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/stage_pdf.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -36,6 +38,9 @@ class _PagesScreenState extends ConsumerState<PagesScreen> {
   PageLook? _cutting; // while a slider moves
   bool _measuring = false;
   SheetPages? _open;
+
+  /// Pictures are one page each already.
+  bool _mayPart = false;
 
   @override
   void dispose() {
@@ -96,6 +101,11 @@ class _PagesScreenState extends ConsumerState<PagesScreen> {
         .where((f) => f.id == widget.attachmentId)
         .firstOrNull;
     final open = file == null ? null : ref.watch(sheetPagesProvider(file));
+    final song = ref.watch(originalSongProvider(widget.songId)).value;
+    _mayPart = file != null &&
+        file.isPdf &&
+        song != null &&
+        ref.watch(songEditableProvider(song));
     final stored =
         ref.watch(pagePlanProvider(widget.attachmentId)).value ??
             const PageLook();
@@ -107,7 +117,9 @@ class _PagesScreenState extends ConsumerState<PagesScreen> {
           IconButton(
             tooltip: l10n.pagesReset,
             icon: const Icon(LucideIcons.rotateCcw),
-            onPressed: stored.isEmpty ? null : () => _save(const PageLook()),
+            onPressed: stored.plain
+                ? null
+                : () => _save(PageLook(marks: stored.marks)),
           ),
         ],
       ),
@@ -210,7 +222,8 @@ class _PagesScreenState extends ConsumerState<PagesScreen> {
                   ),
                   if (stored.cuts)
                     TextButton(
-                      onPressed: () => _save(PageLook(order: stored.order)),
+                      onPressed: () => _save(
+                          PageLook(order: stored.order, marks: stored.marks)),
                       child: Text(l10n.pagesCropNone),
                     ),
                 ],
@@ -282,6 +295,15 @@ class _PagesScreenState extends ConsumerState<PagesScreen> {
             ),
           ),
         ),
+        if (_mayPart && source.count > 1)
+          StudioRow(
+            icon: LucideIcons.scissors,
+            title: l10n.splitTitle,
+            subtitle: l10n.splitStays,
+            chevron: true,
+            onTap: () => context.push(
+                '/songs/${widget.songId}/split/${widget.attachmentId}'),
+          ),
       ],
     );
   }

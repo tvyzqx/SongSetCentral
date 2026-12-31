@@ -9,6 +9,7 @@ import 'package:pdfrx/pdfrx.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
 import 'package:songsetcentral/features/songs/data/ink.dart';
@@ -67,6 +68,7 @@ class _SongPdfTabState extends ConsumerState<SongPdfTab>
     final song = ref.watch(originalSongProvider(widget.songId)).value;
     final file = files.firstWhere((a) => a.id == _chosen,
         orElse: () => files.first);
+    final editable = song != null && ref.watch(songEditableProvider(song));
     String name(SheetFile f) => f.title ?? (f.isPdf ? 'PDF' : l10n.songTabPictures);
     return FutureBuilder<_Content?>(
       future: _load(file),
@@ -101,7 +103,7 @@ class _SongPdfTabState extends ConsumerState<SongPdfTab>
                             ),
                           ),
                   ),
-                  if (song != null && ref.watch(songEditableProvider(song)))
+                  if (editable)
                     IconButton(
                       tooltip: l10n.photoMore,
                       icon: const Icon(LucideIcons.filePlus, size: 18),
@@ -131,6 +133,8 @@ class _SongPdfTabState extends ConsumerState<SongPdfTab>
                 ],
               ),
             ),
+            if (file.isPdf && editable && content != null)
+              _BookHint(songId: widget.songId, file: file),
             Expanded(
               child: snap.connectionState != ConnectionState.done
                   ? const LoadingState()
@@ -156,6 +160,26 @@ class _SongPdfTabState extends ConsumerState<SongPdfTab>
           ],
         );
       },
+    );
+  }
+}
+
+/// Offers to make songs of a PDF that has many pages.
+class _BookHint extends ConsumerWidget {
+  const _BookHint({required this.songId, required this.file});
+
+  final String songId;
+  final SheetFile file;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pages = ref.watch(bookPagesProvider(file)).value;
+    if (pages == null) return const SizedBox.shrink();
+    return StudioRow(
+      icon: LucideIcons.scissors,
+      title: context.l10n.splitBook(pages),
+      chevron: true,
+      onTap: () => context.push('/songs/$songId/split/${file.id}'),
     );
   }
 }

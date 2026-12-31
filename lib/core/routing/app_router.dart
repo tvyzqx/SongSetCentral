@@ -58,6 +58,7 @@ import 'package:songsetcentral/features/songs/song_detail_screen.dart';
 import 'package:songsetcentral/features/songs/song_editor_screen.dart';
 import 'package:songsetcentral/features/songs/song_info_screen.dart';
 import 'package:songsetcentral/features/songs/songs_screen.dart';
+import 'package:songsetcentral/features/songs/split_book_screen.dart';
 import 'package:songsetcentral/features/songs/stage_screen.dart';
 import 'package:songsetcentral/features/songs/version_editor_screen.dart';
 import 'package:songsetcentral/features/practice/loop_player_screen.dart';
@@ -193,6 +194,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 _page(
                   'pages/:attachment',
                   (s) => PagesScreen(
+                    songId: _id(s),
+                    attachmentId: s.pathParameters['attachment']!,
+                  ),
+                ),
+                _page(
+                  'split/:attachment',
+                  (s) => SplitBookScreen(
                     songId: _id(s),
                     attachmentId: s.pathParameters['attachment']!,
                   ),

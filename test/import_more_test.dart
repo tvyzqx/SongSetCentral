@@ -78,6 +78,7 @@ void main() {
       'Choral.musicxml': ImportState.done,
       'Notiz': ImportState.failed,
     });
+    expect(c.read(photoFilesProvider).single.name, 'Foto.jpg');
     final songs = await db.select(db.songs).get();
     expect({for (final s in songs) s.title}, containsAll(['Eins', 'Zwei', 'Offen']));
     expect(songs.firstWhere((s) => s.title == 'Offen').bodyChordPro, contains('[G]La'));
@@ -88,7 +89,7 @@ void main() {
   });
 
   test('a ZIP file without songs says so', () async {
-    final (_, jobs) = await run('leer.zip', zip({'a.jpg': [1]}));
+    final (_, jobs) = await run('leer.zip', zip({'a.mp3': [1]}));
     expect(jobs.single.problem, ImportProblem.zipEmpty);
     final (_, bad) = await run('kaputt.zip', [0x50, 0x4b, 3, 4, 9]);
     expect(bad.single.state, ImportState.failed);
@@ -119,17 +120,19 @@ void main() {
     }
 
     test('turning four times is the same, and the kept part turns along', () {
-      var p = page().cropped((left: 0.1, top: 0.2, right: 0.6, bottom: 0.9));
+      var p = page().copyWith(corners: const [
+        Offset(0.1, 0.2), Offset(0.6, 0.2), Offset(0.6, 0.9), Offset(0.1, 0.9), //
+      ]);
       expect(p.ratio, closeTo(0.5 * 0.5 / 0.7, 1e-9));
       p = p.turned();
       expect(p.turnedRatio, 2);
-      expect(p.crop.left, closeTo(0.1, 1e-9));
-      expect(p.crop.top, closeTo(0.1, 1e-9));
-      expect(p.crop.right, closeTo(0.8, 1e-9));
-      expect(p.crop.bottom, closeTo(0.6, 1e-9));
+      expect(p.corners[0].dx, closeTo(0.1, 1e-9));
+      expect(p.corners[0].dy, closeTo(0.1, 1e-9));
+      expect(p.corners[2].dx, closeTo(0.8, 1e-9));
+      expect(p.corners[2].dy, closeTo(0.6, 1e-9));
       p = p.turned().turned().turned();
-      expect(p.crop.left, closeTo(0.1, 1e-9));
-      expect(p.crop.bottom, closeTo(0.9, 1e-9));
+      expect(p.corners[0].dx, closeTo(0.1, 1e-9));
+      expect(p.corners[2].dy, closeTo(0.9, 1e-9));
     });
 
     test('become a PDF with one page each', () async {

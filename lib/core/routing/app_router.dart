@@ -145,7 +145,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             // Before ":id".
             _page('import', (_) => const ImportScreen()),
             _page('join', (_) => const JoinScreen()),
-            _page('photos', (_) => const PhotoPagesScreen()),
+            _page(
+              'photos',
+              (s) => PhotoPagesScreen(
+                songId: s.uri.queryParameters['song'],
+                fileId: s.uri.queryParameters['file'],
+              ),
+            ),
             _page(
               'book',
               (s) => SongBookScreen(

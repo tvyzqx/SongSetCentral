@@ -2851,7 +2851,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importPdfNote =>
-      'Eine PDF wird ein Song mit den Seiten als Reiter. Audio und Bilder hängst du beim Song unter „Dateien“ an.';
+      'Eine PDF wird ein Song mit den Seiten als Reiter. Audio hängst du beim Song unter „Dateien“ an.';
 
   @override
   String get setlistsSearch => 'Sets suchen …';
@@ -3180,7 +3180,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importFilesHint =>
-      'ChordPro, Text mit Akkorden, OpenSong, OnSong, MusicXML, Guitar Pro, PDF und ZIP';
+      'ChordPro, Text mit Akkorden, OpenSong, OnSong, MusicXML, Guitar Pro, PDF, Bilder und ZIP';
 
   @override
   String get importQueue => 'Import';
@@ -4881,6 +4881,61 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get photoOnlyHere => 'Die Fotos bleiben auf dem Gerät.';
+
+  @override
+  String get photoFindEdge => 'Rand finden';
+
+  @override
+  String get photoWhole => 'Ganzes Bild';
+
+  @override
+  String get photoEven => 'Schatten entfernen';
+
+  @override
+  String get photoNoEdge => 'Kein Blattrand gefunden. Ziehe die Ecken selbst.';
+
+  @override
+  String get photoScan => 'Scannen';
+
+  @override
+  String photoOnePiece(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Ein Stück mit $n Seiten',
+      one: 'Ein Stück mit 1 Seite',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String photoSingles(int n) {
+    return '$n einzelne Songs';
+  }
+
+  @override
+  String photoSinglesDone(int n) {
+    return '$n Songs angelegt.';
+  }
+
+  @override
+  String photoTooMany(int n) {
+    return 'Es gehen höchstens $n Bilder auf einmal. Die übrigen fehlen hier.';
+  }
+
+  @override
+  String get photoMore => 'Seiten ergänzen';
+
+  @override
+  String get photoMoreHint => 'Die neuen Seiten kommen hinter die letzte.';
+
+  @override
+  String get photoMoreOwnFile =>
+      'Der Song gehört zu einer Gruppe. Die neuen Seiten werden eine eigene Datei, damit die Striche der anderen erhalten bleiben.';
+
+  @override
+  String get photoFailed =>
+      'Das Speichern hat nicht geklappt. Die Seiten sind noch hier.';
 
   @override
   String photoCorner(int n) {

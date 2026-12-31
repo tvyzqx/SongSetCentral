@@ -8,6 +8,7 @@ import 'package:songsetcentral/core/files/pick_file.dart';
 import 'package:songsetcentral/core/logging/app_logger.dart';
 import 'package:songsetcentral/core/routing/app_router.dart';
 import 'package:songsetcentral/core/sync/server_api.dart';
+import 'package:songsetcentral/features/songs/data/song_importer.dart';
 
 /// What the system opens the app with: invitation links and files. The web app
 /// gets its links through its own address instead, see the router.
@@ -48,6 +49,12 @@ final openedWithProvider = Provider<void>((ref) {
     try {
       final file = await openedFile(uri);
       if (file == null || !ref.mounted) return;
+      // Several pictures come one by one; the page with the first stays.
+      final photos = ref.read(photoFilesProvider.notifier);
+      if (photos.open && isPhoto(file.name)) {
+        photos.add([file]);
+        return;
+      }
       ref.read(openedFilesProvider.notifier).add(file);
       router.go('/songs/import');
     } catch (e, st) {

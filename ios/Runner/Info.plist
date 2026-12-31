@@ -58,7 +58,7 @@
 			</dict>
 			<dict>
 				<key>CFBundleTypeName</key>
-				<string>PDF, text, XML, ZIP</string>
+				<string>PDF, pictures, text, XML, ZIP</string>
 				<key>CFBundleTypeRole</key>
 				<string>Viewer</string>
 				<key>LSHandlerRank</key>
@@ -66,6 +66,11 @@
 				<key>LSItemContentTypes</key>
 				<array>
 					<string>com.adobe.pdf</string>
+					<string>public.jpeg</string>
+					<string>public.png</string>
+					<string>public.heic</string>
+					<string>public.heif</string>
+					<string>org.webmproject.webp</string>
 					<string>public.plain-text</string>
 					<string>public.xml</string>
 					<string>public.zip-archive</string>

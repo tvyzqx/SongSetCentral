@@ -2830,7 +2830,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importPdfNote =>
-      'A PDF becomes a song with its pages as a tab. Attach audio and pictures under “Files” in the song.';
+      'A PDF becomes a song with its pages as a tab. Attach audio under “Files” in the song.';
 
   @override
   String get setlistsSearch => 'Search sets…';
@@ -3155,7 +3155,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importFilesHint =>
-      'ChordPro, text with chords, OpenSong, OnSong, MusicXML, Guitar Pro, PDF and ZIP';
+      'ChordPro, text with chords, OpenSong, OnSong, MusicXML, Guitar Pro, PDF, pictures and ZIP';
 
   @override
   String get importQueue => 'Import';
@@ -4848,6 +4848,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoOnlyHere => 'The photos stay on this device.';
+
+  @override
+  String get photoFindEdge => 'Find the edge';
+
+  @override
+  String get photoWhole => 'Whole picture';
+
+  @override
+  String get photoEven => 'Remove shadows';
+
+  @override
+  String get photoNoEdge =>
+      'No edge of a sheet found. Drag the corners yourself.';
+
+  @override
+  String get photoScan => 'Scan';
+
+  @override
+  String photoOnePiece(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'One piece with $n pages',
+      one: 'One piece with 1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String photoSingles(int n) {
+    return '$n separate songs';
+  }
+
+  @override
+  String photoSinglesDone(int n) {
+    return '$n songs added.';
+  }
+
+  @override
+  String photoTooMany(int n) {
+    return 'At most $n pictures go at once. The others are missing here.';
+  }
+
+  @override
+  String get photoMore => 'Add pages';
+
+  @override
+  String get photoMoreHint => 'The new pages come after the last one.';
+
+  @override
+  String get photoMoreOwnFile =>
+      'This song belongs to a group. The new pages become a file of their own, so that the marks of the others stay.';
+
+  @override
+  String get photoFailed => 'Saving did not work. The pages are still here.';
 
   @override
   String photoCorner(int n) {

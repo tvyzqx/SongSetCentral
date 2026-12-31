@@ -33,6 +33,14 @@ const List<String> kSongImportExtensions = [
   'zip',
 ];
 
+/// Pictures: whether several are one song or many, a person has to say.
+const List<String> kPhotoExtensions = [
+  'jpg', 'jpeg', 'png', 'heic', 'heif', 'webp', //
+];
+
+bool isPhoto(String name) =>
+    kPhotoExtensions.contains(name.split('.').last.toLowerCase());
+
 /// The most a ZIP file may hold.
 const int maxZipFiles = 3000;
 const int maxZipBytes = 600 * 1024 * 1024;
@@ -306,9 +314,10 @@ List<ChosenFile> filesInZip(Uint8List bytes) {
     for (final f in files)
       if (f.name.split('/').last case final name
           when name.contains('.')
-              ? kSongImportExtensions
-                      .contains(name.split('.').last.toLowerCase()) &&
-                  !name.toLowerCase().endsWith('.zip')
+              ? isPhoto(name) ||
+                  kSongImportExtensions
+                          .contains(name.split('.').last.toLowerCase()) &&
+                      !name.toLowerCase().endsWith('.zip')
               // OpenSong; whether it is one shows when it is read.
               : true)
         ChosenFile(name: name, read: () async => Uint8List.fromList(f.content)),
@@ -359,13 +368,21 @@ class ImportQueue extends Notifier<List<ImportJob>> {
   @override
   List<ImportJob> build() => const [];
 
-  /// Adds [files] and returns when the queue is empty.
+  /// Adds [files] and returns when the queue is empty. Pictures do not wait
+  /// here but in [photoFilesProvider].
   Future<void> add(List<ChosenFile> files) {
+    _put(files);
+    return _running ??= _run().whenComplete(() => _running = null);
+  }
+
+  void _put(List<ChosenFile> files) {
+    final photos = [for (final f in files) if (isPhoto(f.name)) f];
+    if (photos.isNotEmpty) ref.read(photoFilesProvider.notifier).add(photos);
     for (final f in files) {
+      if (isPhoto(f.name)) continue;
       _waiting.add((state.length, f));
       state = [...state, ImportJob(f.name)];
     }
-    return _running ??= _run().whenComplete(() => _running = null);
   }
 
   /// Forgets what is finished; nothing happens while files are waiting.
@@ -436,10 +453,7 @@ class ImportQueue extends Notifier<List<ImportJob>> {
     return _guard(file.name, () async {
       if (isZip(bytes) && file.name.toLowerCase().endsWith('.zip')) {
         // Its files join the queue.
-        for (final f in filesInZip(bytes)) {
-          _waiting.add((state.length, f));
-          state = [...state, ImportJob(f.name)];
-        }
+        _put(filesInZip(bytes));
         return ImportJob(file.name, state: ImportState.done);
       }
       final importer = ref.read(songImporterProvider);
@@ -481,6 +495,29 @@ class ImportQueue extends Notifier<List<ImportJob>> {
 final importQueueProvider =
     NotifierProvider<ImportQueue, List<ImportJob>>(ImportQueue.new);
 
+/// Pictures that came in as files and wait for the page that makes songs of
+/// them.
+class PhotoFiles extends Notifier<List<ChosenFile>> {
+  /// The page is open and takes what comes.
+  bool open = false;
+
+  @override
+  List<ChosenFile> build() => const [];
+
+  void add(List<ChosenFile> files) => state = [...state, ...files];
+
+  /// Hands them over, once.
+  List<ChosenFile> take() {
+    final files = state;
+    if (files.isNotEmpty) state = const [];
+    return files;
+  }
+}
+
+final photoFilesProvider =
+    NotifierProvider<PhotoFiles, List<ChosenFile>>(PhotoFiles.new);
+
 /// The chooser, replaced in tests.
 final filesChooserProvider = Provider<Future<List<ChosenFile>> Function()>(
-    (ref) => () => pickFiles(extensions: kSongImportExtensions));
+    (ref) => () => pickFiles(
+        extensions: const [...kSongImportExtensions, ...kPhotoExtensions]));

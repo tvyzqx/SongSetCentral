@@ -5147,7 +5147,7 @@ abstract class AppLocalizations {
   /// No description provided for @importPdfNote.
   ///
   /// In en, this message translates to:
-  /// **'A PDF becomes a song with its pages as a tab. Attach audio and pictures under “Files” in the song.'**
+  /// **'A PDF becomes a song with its pages as a tab. Attach audio under “Files” in the song.'**
   String get importPdfNote;
 
   /// No description provided for @setlistsSearch.
@@ -5711,7 +5711,7 @@ abstract class AppLocalizations {
   /// No description provided for @importFilesHint.
   ///
   /// In en, this message translates to:
-  /// **'ChordPro, text with chords, OpenSong, OnSong, MusicXML, Guitar Pro, PDF and ZIP'**
+  /// **'ChordPro, text with chords, OpenSong, OnSong, MusicXML, Guitar Pro, PDF, pictures and ZIP'**
   String get importFilesHint;
 
   /// No description provided for @importQueue.
@@ -8473,6 +8473,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The photos stay on this device.'**
   String get photoOnlyHere;
+
+  /// No description provided for @photoFindEdge.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the edge'**
+  String get photoFindEdge;
+
+  /// No description provided for @photoWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole picture'**
+  String get photoWhole;
+
+  /// No description provided for @photoEven.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove shadows'**
+  String get photoEven;
+
+  /// No description provided for @photoNoEdge.
+  ///
+  /// In en, this message translates to:
+  /// **'No edge of a sheet found. Drag the corners yourself.'**
+  String get photoNoEdge;
+
+  /// No description provided for @photoScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get photoScan;
+
+  /// No description provided for @photoOnePiece.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{One piece with 1 page} other{One piece with {n} pages}}'**
+  String photoOnePiece(int n);
+
+  /// No description provided for @photoSingles.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} separate songs'**
+  String photoSingles(int n);
+
+  /// No description provided for @photoSinglesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} songs added.'**
+  String photoSinglesDone(int n);
+
+  /// No description provided for @photoTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {n} pictures go at once. The others are missing here.'**
+  String photoTooMany(int n);
+
+  /// No description provided for @photoMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Add pages'**
+  String get photoMore;
+
+  /// No description provided for @photoMoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The new pages come after the last one.'**
+  String get photoMoreHint;
+
+  /// No description provided for @photoMoreOwnFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This song belongs to a group. The new pages become a file of their own, so that the marks of the others stay.'**
+  String get photoMoreOwnFile;
+
+  /// No description provided for @photoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving did not work. The pages are still here.'**
+  String get photoFailed;
 
   /// No description provided for @photoCorner.
   ///

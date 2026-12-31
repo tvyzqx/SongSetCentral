@@ -14,6 +14,7 @@ import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart
 import 'package:songsetcentral/features/songs/data/ink.dart';
 import 'package:songsetcentral/features/songs/data/sheet_source.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/attachment_viewer.dart';
 import 'package:songsetcentral/features/songs/widgets/ink_view.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -63,6 +64,7 @@ class _SongPdfTabState extends ConsumerState<SongPdfTab>
     final files = sheetsOf(
         ref.watch(songAttachmentsProvider(widget.songId)).value ?? const []);
     if (files.isEmpty) return const SizedBox.shrink();
+    final song = ref.watch(originalSongProvider(widget.songId)).value;
     final file = files.firstWhere((a) => a.id == _chosen,
         orElse: () => files.first);
     String name(SheetFile f) => f.title ?? (f.isPdf ? 'PDF' : l10n.songTabPictures);
@@ -99,6 +101,13 @@ class _SongPdfTabState extends ConsumerState<SongPdfTab>
                             ),
                           ),
                   ),
+                  if (song != null && ref.watch(songEditableProvider(song)))
+                    IconButton(
+                      tooltip: l10n.photoMore,
+                      icon: const Icon(LucideIcons.filePlus, size: 18),
+                      onPressed: () => context.push(
+                          '/songs/photos?song=${widget.songId}&file=${file.id}'),
+                    ),
                   IconButton(
                     tooltip: l10n.pagesTitle,
                     icon: const Icon(LucideIcons.crop, size: 18),

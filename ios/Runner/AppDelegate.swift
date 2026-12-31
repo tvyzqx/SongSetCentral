@@ -1,10 +1,12 @@
 import AVFoundation
 import Flutter
 import UIKit
+import VisionKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var voiceMonitor: VoiceMonitor?
+  private var sheetScanner: SheetScanner?
 
   override func application(
     _ application: UIApplication,
@@ -17,6 +19,9 @@ import UIKit
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "VoiceMonitor") {
       voiceMonitor = VoiceMonitor(messenger: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "SheetScanner") {
+      sheetScanner = SheetScanner(messenger: registrar.messenger())
     }
   }
 }
@@ -136,5 +141,98 @@ final class VoiceMonitor {
       try? AVAudioSession.sharedInstance().setPreferredIOBufferDuration(usual)
       usualBuffer = nil
     }
+  }
+}
+
+/// The document camera of the system: finds the sheet, straightens it and takes
+/// one page after the other, see lib/core/media/sheet_scanner.dart. It gives
+/// the pages as files, so that many of them do not fill the memory.
+final class SheetScanner: NSObject, VNDocumentCameraViewControllerDelegate {
+  private let channel: FlutterMethodChannel
+  private var answer: FlutterResult?
+
+  init(messenger: FlutterBinaryMessenger) {
+    channel = FlutterMethodChannel(
+      name: "app.tvelope.songsetcentral/scanner", binaryMessenger: messenger)
+    super.init()
+    channel.setMethodCallHandler { [weak self] call, result in
+      guard let self = self else { return result(nil) }
+      switch call.method {
+      case "available":
+        result(VNDocumentCameraViewController.isSupported)
+      case "scan":
+        self.scan(result)
+      default:
+        result(FlutterMethodNotImplemented)
+      }
+    }
+  }
+
+  private func scan(_ result: @escaping FlutterResult) {
+    guard answer == nil, VNDocumentCameraViewController.isSupported,
+      var top = UIApplication.shared.connectedScenes
+        .compactMap({ $0 as? UIWindowScene })
+        .flatMap({ $0.windows })
+        .first(where: { $0.isKeyWindow })?.rootViewController
+    else {
+      return result(
+        FlutterError(code: "unavailable", message: nil, details: nil))
+    }
+    while let next = top.presentedViewController { top = next }
+    answer = result
+    let camera = VNDocumentCameraViewController()
+    camera.delegate = self
+    top.present(camera, animated: true)
+  }
+
+  private func finish(_ camera: UIViewController, _ value: Any?) {
+    camera.dismiss(animated: true)
+    answer?(value)
+    answer = nil
+  }
+
+  func documentCameraViewController(
+    _ controller: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan
+  ) {
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(
+      "scans", isDirectory: true)
+    // What an earlier scan left was read long ago.
+    try? FileManager.default.removeItem(at: folder)
+    controller.dismiss(animated: true)
+    DispatchQueue.global(qos: .userInitiated).async {
+      var paths: [String] = []
+      do {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        for i in 0..<scan.pageCount {
+          try autoreleasepool {
+            guard let data = scan.imageOfPage(at: i).jpegData(compressionQuality: 0.9) else {
+              throw CocoaError(.fileWriteUnknown)
+            }
+            let file = folder.appendingPathComponent("\(UUID().uuidString).jpg")
+            try data.write(to: file)
+            paths.append(file.path)
+          }
+        }
+        DispatchQueue.main.async {
+          self.answer?(paths)
+          self.answer = nil
+        }
+      } catch {
+        DispatchQueue.main.async {
+          self.answer?(FlutterError(code: "write", message: nil, details: nil))
+          self.answer = nil
+        }
+      }
+    }
+  }
+
+  func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) {
+    finish(controller, [String]())
+  }
+
+  func documentCameraViewController(
+    _ controller: VNDocumentCameraViewController, didFailWithError error: Error
+  ) {
+    finish(controller, FlutterError(code: "camera", message: nil, details: nil))
   }
 }

@@ -11,6 +11,7 @@ import 'package:songsetcentral/core/music/song_score_projection.dart';
 import 'package:songsetcentral/core/sync/record_mapping.dart' show notOnServer;
 import 'package:songsetcentral/core/utils/ids.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/songs/data/song_extras.dart';
 import 'package:songsetcentral/features/songs/data/score_import.dart';
 import 'package:songsetcentral/features/songs/data/title_key.dart';
 import 'package:songsetcentral/features/songs/data/library_backup.dart';
@@ -575,6 +576,7 @@ class SongRepository {
     required String? title,
     required Uint8List? bytes,
     String? remoteUrl,
+    String? voiceId,
   }) async {
     final song = await getSong(songId);
     String? key;
@@ -591,7 +593,74 @@ class SongRepository {
       sha256: bytes == null ? null : sha256Hex(bytes),
       sizeBytes: bytes?.length,
       remoteUrl: remoteUrl,
+      voiceId: voiceId,
     );
+  }
+
+  /// Puts a PDF with more pages in place of [old], whose pages it begins with:
+  /// a file never changes on a server. The person's marks and how the pages
+  /// are shown go along; [added] pages come behind.
+  Future<void> replaceWithLonger(
+      SongAttachment old, Uint8List pdf, int added, int before) async {
+    final song = await getSong(old.songId);
+    final key = FileStore.newKey(
+        song?.serverId ?? FileStore.localSpace, old.title ?? 'datei.pdf');
+    await _files.write(key, pdf);
+    final id = newId();
+    final now = DateTime.now();
+    await _db.transaction(() async {
+      await _db.into(_db.songAttachments).insert(
+            SongAttachmentsCompanion.insert(
+              id: id,
+              songId: old.songId,
+              kind: 'pdf',
+              title: Value(old.title),
+              serverId: Value(song?.serverId),
+              fileKey: Value(key),
+              sha256: Value(sha256Hex(pdf)),
+              voiceId: Value(old.voiceId),
+              sizeBytes: Value(pdf.length),
+              // Stays in its place among the files.
+              createdAt: Value(old.createdAt),
+              updatedAt: Value(now),
+              dirty: const Value(true),
+            ),
+          );
+      final ink = await (_db.select(_db.inkLayers)
+            ..where((t) => t.id.equals('pdf/${old.id}')))
+          .getSingleOrNull();
+      if (ink != null) {
+        await _db.into(_db.inkLayers).insert(InkLayersCompanion.insert(
+              id: 'pdf/$id',
+              songId: ink.songId,
+              strokesJson: ink.strokesJson,
+              updatedAt: now,
+              serverId: Value(ink.serverId),
+              dirty: Value(ink.serverId != null),
+            ));
+      }
+      final plan = await (_db.select(_db.pagePlans)
+            ..where((t) => t.attachmentId.equals(old.id)))
+          .getSingleOrNull();
+      if (plan != null) {
+        final look = PageLook.decode(plan.planJson);
+        final order = look.order;
+        await _db.into(_db.pagePlans).insert(PagePlansCompanion.insert(
+              attachmentId: id,
+              planJson: look
+                  .copyWith(
+                      order: () => order == null
+                          ? null
+                          : [
+                              ...order,
+                              for (var i = 1; i <= added; i++) before + i,
+                            ])
+                  .encode(),
+              updatedAt: now,
+            ));
+      }
+      await deleteAttachment(old.id);
+    });
   }
 
   /// After notes came to a song of a server: says which file they were made

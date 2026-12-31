@@ -77,7 +77,6 @@ void main() {
       'Lied.cho': null,
       'kaputt.musicxml': ImportProblem.damaged,
       'weg.txt': ImportProblem.unreadable,
-      'Foto.heic': ImportProblem.unknownType,
       'leer.txt': ImportProblem.empty,
       'Bild.txt': ImportProblem.damaged,
       'keine.pdf': ImportProblem.damaged,
@@ -86,6 +85,8 @@ void main() {
       'Spät.cho': null,
     });
     expect(jobs.every((j) => j.finished), isTrue);
+    // One song or many: that is asked on a page of its own.
+    expect(c.read(photoFilesProvider).map((f) => f.name), ['Foto.heic']);
     // Never two at once.
     expect(
         states.every(

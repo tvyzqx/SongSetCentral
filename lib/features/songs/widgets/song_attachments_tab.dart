@@ -177,6 +177,15 @@ class SongAttachmentsTab extends ConsumerWidget {
               },
             ),
             ListTile(
+              leading: const Icon(LucideIcons.camera),
+              title: Text(l10n.photoMore),
+              onTap: () {
+                final router = GoRouter.of(context);
+                Navigator.pop(context);
+                router.push('/songs/photos?song=$songId');
+              },
+            ),
+            ListTile(
               leading: const Icon(LucideIcons.link),
               title: Text(l10n.attachmentAddLink),
               onTap: () async {

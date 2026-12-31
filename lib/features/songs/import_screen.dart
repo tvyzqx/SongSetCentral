@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -39,6 +40,7 @@ class ImportScreen extends ConsumerStatefulWidget {
 class _ImportScreenState extends ConsumerState<ImportScreen> {
   /// The person has read that songs have rights; before, nothing comes in.
   bool _ready = false;
+  bool _photosOpen = false;
 
   @override
   void initState() {
@@ -157,7 +159,21 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         ref.read(importQueueProvider).every((j) => j.finished);
     if (idle) queue.clear();
     await queue.add(files);
-    if (!mounted || !idle) return;
+    if (!mounted) return;
+    final photos = ref.read(photoFilesProvider);
+    if (photos.isNotEmpty && !_photosOpen) {
+      if (ref.read(importQueueProvider).isEmpty) {
+        context.pushReplacement('/songs/photos');
+        return;
+      }
+      _photosOpen = true;
+      // What became of the other files is seen on the way back.
+      unawaited(context
+          .push('/songs/photos')
+          .whenComplete(() => _photosOpen = false));
+      return;
+    }
+    if (!idle) return;
     final fresh = {
       for (final j in ref.read(importQueueProvider)) ?j.songId,
     };

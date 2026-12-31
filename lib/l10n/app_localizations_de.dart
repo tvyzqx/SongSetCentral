@@ -3180,7 +3180,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importFilesHint =>
-      'ChordPro, Text mit Akkorden, OpenSong, OnSong, MusicXML, Guitar Pro, PDF, Bilder und ZIP';
+      'ChordPro, Text mit Akkorden, OpenSong, OnSong, MusicXML, Guitar Pro, PDF, Bilder und ZIP. Aus forScore auch die CSV-Liste und Setlisten (4SS)';
 
   @override
   String get importQueue => 'Import';
@@ -7618,4 +7618,88 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get jumpAgain => 'Noch einmal';
+
+  @override
+  String get forScoreTitle => 'Aus forScore';
+
+  @override
+  String forScoreSongs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          '$n Songs bekommen Titel, Komponist, Tonart, Dauer oder Schlagwörter.',
+      one: '1 Song bekommt Titel, Komponist, Tonart, Dauer oder Schlagwörter.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String forScoreMarks(int n, int books) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Lesezeichen',
+      one: '1 Lesezeichen',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      books,
+      locale: localeName,
+      other: '$books Dateien',
+      one: '1 Datei',
+    );
+    return '$_temp0 in $_temp1. Danach kannst du sie in einzelne Songs teilen.';
+  }
+
+  @override
+  String forScoreSets(int n, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Setlisten',
+      one: '1 Setliste',
+    );
+    return '$_temp0: $names';
+  }
+
+  @override
+  String forScoreSetsThere(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Setlisten gibt es schon, sie bleiben, wie sie sind.',
+      one: '1 Setliste gibt es schon, sie bleibt, wie sie ist.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String forScoreMissing(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Dateien fehlen hier. Wähle auch die PDFs aus.',
+      one: '1 Datei fehlt hier. Wähle auch die PDFs aus.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get forScoreNothing => 'Hier passt nichts zu deinen Songs.';
+
+  @override
+  String get forScoreTake => 'Übernehmen';
+
+  @override
+  String get forScoreLeave => 'Weglassen';
+
+  @override
+  String get forScoreRunning => 'Wird übernommen …';
+
+  @override
+  String get forScoreDone => 'Aus forScore übernommen';
+
+  @override
+  String get forScoreFailed =>
+      'Das hat nicht ganz geklappt. Versuch es noch einmal.';
 }

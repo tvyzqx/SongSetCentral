@@ -15,6 +15,7 @@ import 'package:songsetcentral/features/legal/song_rights.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
 import 'package:songsetcentral/features/songs/data/book_split.dart';
 import 'package:songsetcentral/features/songs/data/sheet_source.dart';
+import 'package:songsetcentral/features/songs/data/song_extras.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/stage_pdf.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -160,6 +161,8 @@ class _SplitBookScreenState extends ConsumerState<SplitBookScreen> {
     final open = file == null ? null : ref.watch(sheetPagesProvider(file));
     final entries = file == null ? null : ref.watch(sheetEntriesProvider(file));
     final songs = ref.watch(songsStreamProvider).value;
+    final look =
+        file == null ? null : ref.watch(pagePlanProvider(file.id)).value;
     Widget page(Widget body, {Widget? bottom}) => UnsavedGuard(
           changed: () => _changed || _progress != null,
           child: Scaffold(
@@ -175,10 +178,10 @@ class _SplitBookScreenState extends ConsumerState<SplitBookScreen> {
       return page(Center(child: Text(l10n.pdfNotHere)));
     }
     final sheet = open?.value;
-    if (sheet == null || entries?.value == null || songs == null) {
+    if (sheet == null || entries?.value == null || songs == null || look == null) {
       return page(const LoadingState());
     }
-    _begin(entries!.value!, sheet.source.count,
+    _begin(piecesIn(entries!.value!, look.marks), sheet.source.count,
         [for (final s in songs) if (s.id != widget.songId) s.title]);
     if (_made.isNotEmpty &&
         _progress == null &&

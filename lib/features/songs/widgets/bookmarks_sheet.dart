@@ -60,7 +60,9 @@ class _BookmarksState extends ConsumerState<_Bookmarks> {
           talker.handle(e, st, 'Title for a bookmark');
         }
       }
-      await _save((m) => m..add((page: widget.page, title: title ?? fallback)));
+      await _save((m) => m..add((
+            page: widget.page, title: title ?? fallback, last: null, //
+          )));
     } finally {
       if (mounted) setState(() => _adding = false);
     }
@@ -74,7 +76,7 @@ class _BookmarksState extends ConsumerState<_Bookmarks> {
     if (title == null || title.trim().isEmpty) return;
     await _save((m) => [
           for (final x in m)
-            x == mark ? (page: x.page, title: title.trim()) : x,
+            x == mark ? (page: x.page, title: title.trim(), last: x.last) : x,
         ]);
   }
 

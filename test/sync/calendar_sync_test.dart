@@ -393,7 +393,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 5));
       const last = PageLook(
         order: [2, 1],
-        marks: [(page: 2, title: 'Coda')],
+        marks: [(page: 2, title: 'Coda', last: null)],
         own: {1: (left: 0, top: 0.1, right: 0, bottom: 0)},
         jumps: [(from: (page: 1, x: 0.5, y: 0.5), to: (page: 2, x: 0, y: 1))],
       );

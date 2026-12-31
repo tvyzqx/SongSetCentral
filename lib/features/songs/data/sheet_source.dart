@@ -380,9 +380,12 @@ final sheetEntriesProvider = FutureProvider.autoDispose
 /// The pages of a book of many pieces; null for any other file.
 final bookPagesProvider =
     FutureProvider.autoDispose.family<int?, SheetFile>((ref, sheet) async {
+  final divided = await ref.watch(pagePlanProvider(sheet.id)
+      .selectAsync((p) => p.marks.any((m) => m.last != null)));
   try {
     return await bookPages(
-        ref.read(attachmentCacheServiceProvider), sheet.files.first);
+        ref.read(attachmentCacheServiceProvider), sheet.files.first,
+        divided: divided);
   } catch (_) {
     return null; // damaged; whoever opens it is told
   }

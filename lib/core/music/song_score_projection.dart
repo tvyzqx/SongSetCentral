@@ -551,7 +551,11 @@ const _fifthsMinor = {
   0: 'Am', 1: 'Em', 2: 'Bm', 3: 'F#m', 4: 'C#m', 5: 'G#m', 6: 'D#m', 7: 'A#m',
 };
 
+/// The key with [fifths] sharps, or flats below zero.
+String? keyOfSignature(int fifths, {bool minor = false}) =>
+    (minor ? _fifthsMinor : _fifthsMajor)[fifths];
+
 String? _keyName(KeySignatureChange k) {
   final minor = k.mode?.toLowerCase() == 'minor';
-  return (minor ? _fifthsMinor : _fifthsMajor)[k.fifths];
+  return keyOfSignature(k.fifths, minor: minor);
 }

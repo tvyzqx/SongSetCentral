@@ -6,6 +6,8 @@ import 'package:pdfrx/pdfrx.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
 import 'package:songsetcentral/features/songs/data/file_title.dart';
+import 'package:songsetcentral/features/songs/data/song_extras.dart'
+    show PageMark;
 
 /// An entry in the table of contents of a file.
 class SheetEntry {
@@ -15,6 +17,7 @@ class SheetEntry {
     this.depth = 0,
     this.heading = false,
     this.below = false,
+    this.last,
   });
 
   final String title;
@@ -28,6 +31,22 @@ class SheetEntry {
 
   /// It does not begin at the top: above it is what came before.
   final bool below;
+
+  /// Its last page, when that is known.
+  final int? last;
+}
+
+/// What is known about the pieces in a book: bookmarks that say where a piece
+/// ends come from an app where someone had divided it, then the table of
+/// contents counts, then other bookmarks.
+List<SheetEntry> piecesIn(List<SheetEntry> contents, List<PageMark> marks) {
+  List<SheetEntry> of(Iterable<PageMark> marks) => [
+        for (final m in marks)
+          SheetEntry(title: m.title, page: m.page, last: m.last),
+      ];
+  final divided = marks.where((m) => m.last != null);
+  if (divided.isNotEmpty) return of(divided);
+  return contents.isEmpty ? of(marks) : contents;
 }
 
 /// The table of contents of [pdf], in its order, each entry with its depth.
@@ -110,7 +129,9 @@ List<BookPart> partsOf(List<SheetEntry> entries, int count) {
         return BookPart(
           first: e.page,
           // One that begins below shares its page with the one before it.
-          last: next == null
+          last: e.last != null
+              ? math.min(math.max(e.page, e.last!), count)
+              : next == null
               ? count
               : math.max(e.page, next.below ? next.page : next.page - 1),
           title: fileTitle(e.title, numbered: numbered),
@@ -227,13 +248,19 @@ class BookCutter {
 }
 
 /// How many pages [file] has when it looks like a book of many pieces, else
-/// null. Small files are not opened for this.
-Future<int?> bookPages(AttachmentCacheService files, SongAttachment file) async {
-  if (file.kind != 'pdf' || (file.sizeBytes ?? 1 << 20) < 100000) return null;
+/// null. Small files are not opened for this, unless it is known to be
+/// [divided].
+Future<int?> bookPages(AttachmentCacheService files, SongAttachment file,
+    {bool divided = false}) async {
+  if (file.kind != 'pdf' ||
+      !divided && (file.sizeBytes ?? 1 << 20) < 100000) {
+    return null;
+  }
   final book = await BookCutter.open(files, file);
   if (book == null) return null;
   try {
     final pages = book.count;
+    if (divided) return pages;
     final entries =
         pages < 8 || pages >= 30 ? const [] : await entriesOf(book._book);
     return looksLikeBook(pages, entries.length) ? pages : null;

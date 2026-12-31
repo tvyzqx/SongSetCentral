@@ -7,8 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
 
-/// A place in a file someone wants to find again.
-typedef PageMark = ({int page, String title});
+/// A place in a file someone wants to find again. [last] is known when it
+/// stands for a piece in a book, brought along from another app.
+typedef PageMark = ({int page, String title, int? last});
 
 /// What is cut off a page, as parts of its width and height.
 typedef PageCut = ({double left, double top, double right, double bottom});
@@ -126,7 +127,9 @@ class PageLook {
         if (cuts) 'cut': [left, top, right, bottom],
         'order': ?order,
         if (marks.isNotEmpty)
-          'marks': [for (final m in marks) [m.page, m.title]],
+          'marks': [
+            for (final m in marks) [m.page, m.title, ?m.last],
+          ],
         if (own.isNotEmpty)
           'own': {
             for (final e in own.entries)
@@ -159,8 +162,12 @@ class PageLook {
         order: (map['order'] as List?)?.whereType<int>().toList(),
         marks: [
           for (final m in map['marks'] as List? ?? const [])
-            if (m case [final int page, final String title])
-              (page: page, title: title),
+            if (m case [final int page, final String title, ...final more])
+              (
+                page: page,
+                title: title,
+                last: more.firstOrNull is int ? more.first as int : null,
+              ),
         ],
         own: {
           for (final e in (map['own'] as Map? ?? const {}).entries)

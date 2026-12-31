@@ -103,14 +103,14 @@ void main() {
   });
 
   test('bookmarks are kept with the other settings', () {
-    const look = PageLook(marks: [(page: 3, title: 'B'), (page: 9, title: 'C')]);
+    const look = PageLook(marks: [(page: 3, title: 'B', last: null), (page: 9, title: 'C', last: null)]);
     final again = PageLook.decode(look.encode());
     expect(again.marks, look.marks);
     expect(again.plain, isTrue);
     expect(again.isEmpty, isFalse);
     expect(PageLook.decode('{"cut":[0,0,0,0]}').marks, isEmpty);
     expect(PageLook.decode('{"marks":[[1],[2,"x"],"y"]}').marks,
-        [(page: 2, title: 'x')]);
+        [(page: 2, title: 'x', last: null)]);
   });
 
   test('a book is read and cut, marks and margins go along', () async {
@@ -135,7 +135,7 @@ void main() {
     await extras.savePlan(
         file.id,
         const PageLook(
-            left: 0.1, order: [2, 1], marks: [(page: 3, title: 'x')]));
+            left: 0.1, order: [2, 1], marks: [(page: 3, title: 'x', last: null)]));
     await db.into(db.inkLayers).insert(InkLayersCompanion.insert(
           id: 'pdf/${file.id}',
           songId: id,
@@ -315,7 +315,7 @@ void main() {
       await stored(t);
       expect(
           (await t.runAsync(() => SongExtras(db).plan(file)))!.marks,
-          [(page: 9, title: 'Coda')]);
+          [(page: 9, title: 'Coda', last: null)]);
       await t.tap(find.text('1. Alter Wind'));
       await settle(t);
       expect(shown(), 2);

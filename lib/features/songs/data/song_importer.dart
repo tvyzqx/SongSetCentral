@@ -15,6 +15,7 @@ import 'package:songsetcentral/core/music/text_import.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/file_title.dart';
+import 'package:songsetcentral/features/songs/data/forscore.dart';
 import 'package:songsetcentral/features/songs/data/photo_pages.dart'
     show photoName;
 import 'package:songsetcentral/features/songs/data/score_import.dart';
@@ -35,6 +36,12 @@ const List<String> kSongImportExtensions = [
   'pdf',
   'zip',
 ];
+
+/// What another app says about its PDFs, see forscore.dart.
+const List<String> kListExtensions = ['csv', 'tsv', '4ss'];
+
+bool _isList(String name) =>
+    kListExtensions.contains(name.split('.').last.toLowerCase());
 
 /// Pictures: whether several are one song or many, a person has to say.
 const List<String> kPhotoExtensions = [
@@ -329,6 +336,7 @@ List<ChosenFile> filesInZip(Uint8List bytes) {
       if (f.name.split('/').last case final name
           when name.contains('.')
               ? isPhoto(name) ||
+                  _isList(name) ||
                   kSongImportExtensions
                           .contains(name.split('.').last.toLowerCase()) &&
                       !name.toLowerCase().endsWith('.zip')
@@ -408,6 +416,7 @@ class ImportQueue extends Notifier<List<ImportJob>> {
     _numbered.clear();
     state = const [];
     ref.read(dashNamesProvider.notifier).forget();
+    ref.read(forScoreProvider.notifier).forget();
   }
 
   /// Answers for one file, or with [index] null for all that ask. [before] is
@@ -430,7 +439,9 @@ class ImportQueue extends Notifier<List<ImportJob>> {
             await importer.replace(job.existing!, job.name, bytes,
                 before: before);
             return ImportJob(job.name,
-                state: ImportState.done, songId: job.existing!.id);
+                state: ImportState.done,
+                songId: job.existing!.id,
+                existing: job.existing);
           case DuplicateChoice.replace || DuplicateChoice.keepBoth:
             return ImportJob(job.name,
                 state: ImportState.done,
@@ -475,6 +486,13 @@ class ImportQueue extends Notifier<List<ImportJob>> {
         // Its files join the queue.
         _put(filesInZip(bytes));
         return ImportJob(file.name, state: ImportState.done);
+      }
+      if (_isList(file.name)) {
+        // Waits until all files are in.
+        return ref.read(forScoreProvider.notifier).read(file.name, bytes)
+            ? ImportJob(file.name, state: ImportState.done)
+            : ImportJob(file.name,
+                state: ImportState.failed, problem: ImportProblem.unknownType);
       }
       final importer = ref.read(songImporterProvider);
       final there = await importer.duplicate(file.name, bytes);
@@ -564,6 +582,10 @@ class DashNames extends Notifier<List<({String id, String first, String second})
     }
   }
 
+  /// These have their names from elsewhere.
+  void drop(Set<String> songs) =>
+      state = [for (final d in state) if (!songs.contains(d.id)) d];
+
   void forget() => state = const [];
 }
 
@@ -595,4 +617,6 @@ final photoFilesProvider =
 /// The chooser, replaced in tests.
 final filesChooserProvider = Provider<Future<List<ChosenFile>> Function()>(
     (ref) => () => pickFiles(
-        extensions: const [...kSongImportExtensions, ...kPhotoExtensions]));
+        extensions: const [
+          ...kSongImportExtensions, ...kPhotoExtensions, ...kListExtensions, //
+        ]));

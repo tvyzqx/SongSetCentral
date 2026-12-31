@@ -5711,7 +5711,7 @@ abstract class AppLocalizations {
   /// No description provided for @importFilesHint.
   ///
   /// In en, this message translates to:
-  /// **'ChordPro, text with chords, OpenSong, OnSong, MusicXML, Guitar Pro, PDF, pictures and ZIP'**
+  /// **'ChordPro, text with chords, OpenSong, OnSong, MusicXML, Guitar Pro, PDF, pictures and ZIP. From forScore also the CSV list and setlists (4SS)'**
   String get importFilesHint;
 
   /// No description provided for @importQueue.
@@ -12661,6 +12661,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start over'**
   String get jumpAgain;
+
+  /// No description provided for @forScoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'From forScore'**
+  String get forScoreTitle;
+
+  /// No description provided for @forScoreSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 song gets its title, composer, key, length or tags.} other{{n} songs get their title, composer, key, length or tags.}}'**
+  String forScoreSongs(int n);
+
+  /// No description provided for @forScoreMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 bookmark} other{{n} bookmarks}} in {books, plural, =1{1 file} other{{books} files}}. You can split them into songs afterwards.'**
+  String forScoreMarks(int n, int books);
+
+  /// No description provided for @forScoreSets.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 setlist} other{{n} setlists}}: {names}'**
+  String forScoreSets(int n, String names);
+
+  /// No description provided for @forScoreSetsThere.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 setlist is already here and stays as it is.} other{{n} setlists are already here and stay as they are.}}'**
+  String forScoreSetsThere(int n);
+
+  /// No description provided for @forScoreMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 file is missing here. Choose the PDFs, too.} other{{n} files are missing here. Choose the PDFs, too.}}'**
+  String forScoreMissing(int n);
+
+  /// No description provided for @forScoreNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here belongs to your songs.'**
+  String get forScoreNothing;
+
+  /// No description provided for @forScoreTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Use these'**
+  String get forScoreTake;
+
+  /// No description provided for @forScoreLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out'**
+  String get forScoreLeave;
+
+  /// No description provided for @forScoreRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Working on it …'**
+  String get forScoreRunning;
+
+  /// No description provided for @forScoreDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken over from forScore'**
+  String get forScoreDone;
+
+  /// No description provided for @forScoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not work completely. Please try again.'**
+  String get forScoreFailed;
 }
 
 class _AppLocalizationsDelegate

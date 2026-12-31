@@ -19,6 +19,7 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/features/legal/song_rights.dart';
+import 'package:songsetcentral/features/songs/data/forscore.dart';
 import 'package:songsetcentral/features/songs/data/sheet_source.dart';
 import 'package:songsetcentral/features/songs/data/song_importer.dart';
 import 'package:songsetcentral/features/songs/data/song_join.dart';
@@ -365,6 +366,7 @@ class _QueueHead extends ConsumerWidget {
               ],
             ),
           ),
+        const _FromForScore(),
         const _DashQuestion(),
         const _Joined(),
         if (!busy && songs.length > 1)
@@ -501,6 +503,98 @@ class _BookRow extends ConsumerWidget {
   }
 }
 
+/// What the list and the setlists of forScore would change; nothing happens
+/// before the person says so.
+class _FromForScore extends ConsumerWidget {
+  const _FromForScore();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final data = ref.watch(forScoreProvider);
+    if (data.isEmpty) return const SizedBox.shrink();
+    if (data.done) {
+      return StudioRow(
+        leading:
+            Icon(LucideIcons.checkCircle, color: context.palette.success),
+        title: l10n.forScoreDone,
+      );
+    }
+    if (data.progress case final progress?) {
+      return Padding(
+        padding: const EdgeInsets.all(AppTokens.space12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.forScoreRunning),
+            const SizedBox(height: AppTokens.space8),
+            LinearProgressIndicator(value: progress),
+          ],
+        ),
+      );
+    }
+    final plan = ref.watch(forScorePlanProvider).value;
+    if (plan == null) return const SizedBox.shrink();
+    final notes = [
+      if (plan.setsThere > 0) l10n.forScoreSetsThere(plan.setsThere),
+      if (plan.missing > 0) l10n.forScoreMissing(plan.missing),
+    ];
+    return Padding(
+      padding: const EdgeInsets.all(AppTokens.space12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.forScoreTitle,
+              style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: AppTokens.space4),
+          for (final line in [
+            if (plan.songs.isNotEmpty) l10n.forScoreSongs(plan.songs.length),
+            if (plan.marks > 0)
+              l10n.forScoreMarks(plan.marks, plan.books.length),
+            if (plan.sets.isNotEmpty)
+              l10n.forScoreSets(plan.sets.length,
+                  plan.sets.map((s) => s.name).take(3).join(', ')),
+            if (plan.isEmpty) l10n.forScoreNothing,
+          ])
+            Text(line),
+          for (final n in notes)
+            Text(n, style: TextStyle(color: context.palette.muted)),
+          const SizedBox(height: AppTokens.space8),
+          Wrap(
+            spacing: AppTokens.space8,
+            children: [
+              if (!plan.isEmpty)
+                FilledButton(
+                  onPressed: () => _take(context, ref, plan),
+                  child: Text(l10n.forScoreTake),
+                ),
+              TextButton(
+                onPressed: () => ref.read(forScoreProvider.notifier).forget(),
+                child: Text(l10n.forScoreLeave),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _take(
+      BuildContext context, WidgetRef ref, ForScorePlan plan) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = context.l10n.forScoreFailed;
+    try {
+      await ref.read(forScoreProvider.notifier).take(plan, {
+        for (final j in ref.read(importQueueProvider))
+          // One that replaced a file in a song is not new.
+          if (j.state == ImportState.done && j.existing == null) ?j.songId,
+      });
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
+    }
+  }
+}
+
 /// Asks once what stands in front of the line in names like
 /// "Leonard Cohen - Hallelujah".
 class _DashQuestion extends ConsumerWidget {
@@ -509,7 +603,10 @@ class _DashQuestion extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final names = ref.watch(dashNamesProvider);
+    final list = ref.watch(forScoreProvider);
     if (names.isEmpty ||
+        // It may know them.
+        list.rows.isNotEmpty && !list.done ||
         ref.watch(importQueueProvider
             .select((q) => q.any((j) => !j.finished)))) {
       return const SizedBox.shrink();

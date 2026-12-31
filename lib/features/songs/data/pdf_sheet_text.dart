@@ -13,6 +13,9 @@ typedef Glyph = ({
   double right,
   double top,
   double bottom,
+
+  /// The file has a blank before it.
+  bool spaced,
 });
 
 /// A longer PDF is a book, not a song.
@@ -51,12 +54,17 @@ Future<String?> pdfSheetText(Uint8List bytes) async {
 List<List<Glyph>> _runs(PdfPageRawText text) {
   final runs = <List<Glyph>>[[]];
   final all = text.fullText;
+  var spaced = false;
   for (var i = 0; i < all.length && i < text.charRects.length; i++) {
     if (all[i] == '\n' || all[i] == '\r') {
       runs.add([]);
+      spaced = false;
       continue;
     }
-    if (all[i].trim().isEmpty) continue;
+    if (all[i].trim().isEmpty) {
+      spaced = true;
+      continue;
+    }
     final r = text.charRects[i];
     runs.last.add((
       text: all[i],
@@ -64,7 +72,9 @@ List<List<Glyph>> _runs(PdfPageRawText text) {
       right: r.right,
       top: r.top,
       bottom: r.bottom,
+      spaced: spaced,
     ));
+    spaced = false;
   }
   return [for (final r in runs) if (r.isNotEmpty) r];
 }
@@ -189,8 +199,10 @@ List<_Line> _lines(List<List<Glyph>> runs) {
       final gap = g.left - last.right;
       // Strings and dashes have wide sides; between them nothing is missing.
       final tight = '-|'.contains(last.text) || '-|'.contains(g.text);
-      if (gap > cell * (tight ? 1.2 : 0.42)) {
-        b.write(' ' * math.max(1, (gap / cell).round()).clamp(1, 40));
+      if (gap > cell * (tight ? 1.4 : 1.8)) {
+        b.write(' ' * (gap / cell).round().clamp(1, 40));
+      } else if (g.spaced) {
+        b.write(' ');
       }
     }
     at.add(b.length);
@@ -203,7 +215,8 @@ List<_Line> _lines(List<List<Glyph>> runs) {
 List<String> _page(List<_Line> lines) {
   if (lines.isEmpty) return const [];
   // The usual width of a letter.
-  double cellOf(_Line l) => _median([for (final g in l.glyphs) g.right - g.left]);
+  double cellOf(_Line l) => math.max(l.height * 0.5,
+      _median([for (final g in l.glyphs) g.right - g.left]));
   final written = [for (final l in lines) _write(l, math.max(1, cellOf(l)))];
   final size = _median([for (final l in lines) l.height]);
   final step = _median([
@@ -213,9 +226,11 @@ List<String> _page(List<_Line> lines) {
   for (var i = 0; i < lines.length; i++) {
     if (i > 0) {
       final gap = lines[i - 1].middle - lines[i].middle;
-      final heading = lines[i - 1].height > size * 1.35 &&
-          lines[i].height <= size * 1.35;
-      if (gap > step * 1.55 || heading && i < 3) out.add('');
+      // Below a large title who plays it stands further away.
+      final title = i == 1 && lines[0].height > size * 1.25;
+      if (gap > math.max(step * 1.55, title ? lines[0].height * 2.2 : 0)) {
+        out.add('');
+      }
     }
     final text = written[i].text;
     final below = i + 1 < lines.length &&

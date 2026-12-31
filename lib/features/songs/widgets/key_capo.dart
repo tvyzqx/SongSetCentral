@@ -323,8 +323,7 @@ class SongCapoChoice extends ConsumerWidget {
             onPressed: () => setSongCapo(ref, request, capo.usual),
             child: Text(l10n.capoToOriginal(name(capo.usual))),
           ),
-        if (ref.watch(gripsProvider(request)) case final grips?)
-          _Grips(request: request, fret: grips.fret, likely: grips.likely),
+        _Grips(request: request),
         if (shared && capo.own) ...[
           Text(
             l10n.capoOnlyMe(name(capo.usual)),
@@ -355,36 +354,60 @@ class SongCapoChoice extends ConsumerWidget {
 
 /// Sheets from the web are written as they are gripped. Says so, and turns the
 /// text into what sounds; what is shown stays the same.
-class _Grips extends ConsumerWidget {
-  const _Grips({
-    required this.request,
-    required this.fret,
-    required this.likely,
-  });
+class _Grips extends ConsumerStatefulWidget {
+  const _Grips({required this.request});
 
   final SongRequest request;
-  final int fret;
-
-  /// The chords or the text itself say that they are grips.
-  final bool likely;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    Future<void> settle({required bool grips}) async {
-      final messenger = ScaffoldMessenger.of(context);
-      final back =
-          await settleGrips(ref, request, fret: fret, grips: grips);
-      if (back == null) return;
-      messenger.showSnackBar(SnackBar(
-        persist: false,
-        content: Text(grips
-            ? l10n.capoGripsDone(l10n.viewCapoAt(fret))
-            : l10n.capoSoundsDone(l10n.viewCapoAt(fret))),
-        action: SnackBarAction(label: l10n.undo, onPressed: back),
-      ));
-    }
+  ConsumerState<_Grips> createState() => _GripsState();
+}
 
+class _GripsState extends ConsumerState<_Grips> {
+  /// What was done here and the way back. A message at the edge of the screen
+  /// would be behind this sheet.
+  ({String text, Future<void> Function() back})? _done;
+
+  Future<void> _settle(int fret, {required bool grips}) async {
+    final l10n = context.l10n;
+    final back =
+        await settleGrips(ref, widget.request, fret: fret, grips: grips);
+    if (back == null || !mounted) return;
+    setState(() => _done = (
+          text: grips
+              ? l10n.capoGripsDone(l10n.viewCapoAt(fret))
+              : l10n.capoSoundsDone(l10n.viewCapoAt(fret)),
+          back: back,
+        ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    if (_done case final done?) {
+      return Semantics(
+        liveRegion: true,
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppTokens.space8,
+          children: [
+            Text(done.text, style: Theme.of(context).textTheme.bodySmall),
+            TextButton(
+              onPressed: () async {
+                await done.back();
+                if (mounted) setState(() => _done = null);
+              },
+              child: Text(l10n.undo),
+            ),
+          ],
+        ),
+      );
+    }
+    final asked = ref.watch(gripsProvider(widget.request));
+    if (asked == null) return const SizedBox.shrink();
+    // [likely]: the chords or the text itself say that they are grips.
+    final (:fret, :likely) = asked;
+    void settle({required bool grips}) => _settle(fret, grips: grips);
     return Padding(
       padding: const EdgeInsets.only(top: AppTokens.space8),
       child: Column(

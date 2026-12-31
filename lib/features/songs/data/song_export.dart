@@ -330,8 +330,9 @@ pw.Widget _lineBlock(ChordProLine line, pw.Font mono, pw.Font monoBold,
     children: [
       if (chordRow.isNotEmpty && look.chords)
         pw.Text(
+          // As wide as the words, or the chords drift to the left.
           chordRow,
-          style: pw.TextStyle(font: monoBold, fontSize: 10, color: _chordColor),
+          style: pw.TextStyle(font: monoBold, fontSize: 11, color: _chordColor),
         ),
       pw.Text(
         lyricRow.isEmpty ? ' ' : lyricRow,

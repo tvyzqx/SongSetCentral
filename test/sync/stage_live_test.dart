@@ -104,7 +104,9 @@ void main() {
     await follows.read(syncControllerProvider.notifier).sync(bertId);
     await until(() => seen()?.song == 's2', 'the place after the break');
     expect((seen()!.set, seen()!.item, seen()!.place.part), ('set', 'i', 0.5));
-    expect(leads.read(stageLeaderProvider)?.offline, isFalse);
+    // The page of the others may be there before the answer to the leader.
+    await until(() => leads.read(stageLeaderProvider)?.offline == false,
+        'the leader knows that the connection is back');
 
     // Another group hears nothing.
     expect(other.read(stageSessionsProvider), isEmpty);

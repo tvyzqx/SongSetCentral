@@ -4628,7 +4628,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pagesHint =>
-      'Gilt auf der Bühne und im Liederheft, nur auf diesem Gerät. Die Datei bleibt, wie sie ist.';
+      'Gilt auf der Bühne und im Liederheft, nur für dich. Die Datei bleibt, wie sie ist.';
 
   @override
   String get pagesCrop => 'Ränder abschneiden';
@@ -7507,7 +7507,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get markContents => 'Inhaltsverzeichnis';
 
   @override
-  String get markHint => 'Gemerkte Seiten stehen hier, nur auf diesem Gerät.';
+  String get markHint => 'Gemerkte Seiten stehen hier, nur für dich.';
 
   @override
   String get markRename => 'Umbenennen';

@@ -75,7 +75,7 @@ Future<void> mergeIntoLibrary(
           dirty: const Value(true),
         ));
         await (db.update(db.inkLayers)
-              ..where((t) => t.id.like('%pdf/${a.id}')))
+              ..where((t) => t.id.like('%pdf/${a.id}') | t.id.equals('page/${a.id}')))
             .write(InkLayersCompanion(songId: Value(there.id)));
       }
       if (!otherNotes) {

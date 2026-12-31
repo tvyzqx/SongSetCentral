@@ -4597,7 +4597,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pagesHint =>
-      'For the stage and song books, on this device only. The file stays as it is.';
+      'For the stage and song books, only for you. The file stays as it is.';
 
   @override
   String get pagesCrop => 'Cut the margins';
@@ -7467,7 +7467,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get markContents => 'Table of contents';
 
   @override
-  String get markHint => 'Bookmarked pages appear here, only on this device.';
+  String get markHint => 'Bookmarked pages appear here, only for you.';
 
   @override
   String get markRename => 'Rename';

@@ -646,19 +646,16 @@ class SongRepository {
       if (plan != null) {
         final look = PageLook.decode(plan.planJson);
         final order = look.order;
-        await _db.into(_db.pagePlans).insert(PagePlansCompanion.insert(
-              attachmentId: id,
-              planJson: look
-                  .copyWith(
-                      order: () => order == null
-                          ? null
-                          : [
-                              ...order,
-                              for (var i = 1; i <= added; i++) before + i,
-                            ])
-                  .encode(),
-              updatedAt: now,
-            ));
+        await storePageLook(
+            _db,
+            id,
+            look.copyWith(
+                order: () => order == null
+                    ? null
+                    : [
+                        ...order,
+                        for (var i = 1; i <= added; i++) before + i,
+                      ]));
       }
       await deleteAttachment(old.id);
     });
@@ -716,13 +713,7 @@ class SongRepository {
             ..where((t) => t.attachmentId.equals(book.id)))
           .getSingleOrNull();
       final look = PageLook.decode(plan?.planJson).part(first, last);
-      if (!look.isEmpty) {
-        await _db.into(_db.pagePlans).insert(PagePlansCompanion.insert(
-              attachmentId: file,
-              planJson: look.encode(),
-              updatedAt: now,
-            ));
-      }
+      await storePageLook(_db, file, look);
     });
     return song;
   }

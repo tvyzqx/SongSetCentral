@@ -17,6 +17,7 @@ import 'package:songsetcentral/features/polls/data/poll_repository.dart';
 import 'package:songsetcentral/features/rehearsals/data/rehearsal_repository.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/songs/data/ink.dart';
+import 'package:songsetcentral/features/songs/data/song_extras.dart';
 
 import 'zentrale.dart';
 
@@ -356,6 +357,63 @@ void main() {
       final mine = await v.anna.db.select(v.anna.db.inkLayers).getSingle();
       expect(InkStroke.decode(mine.strokesJson).single.stamp, isNull);
       expect(await layers(), ['pdf']);
+    });
+
+    test('how the pages of a file are shown: the later one counts', () async {
+      final v = await Verein.found(z);
+      final song = await v.song('Lied');
+      await v.anna.songs.addFile(song,
+          kind: 'pdf',
+          title: 'Lied.pdf',
+          bytes: Uint8List.fromList(utf8.encode('%PDF-1.4 Lied')));
+      final file = (await v.anna.songs.attachmentsOf(song)).single.id;
+      // From a version that kept it on the device.
+      await v.anna.db.into(v.anna.db.pagePlans).insert(
+          PagePlansCompanion.insert(
+              attachmentId: file,
+              planJson: const PageLook(left: 0.1).encode(),
+              updatedAt: DateTime(2026)));
+      await v.anna.sync(v.annaId);
+      await v.anna.sync(v.annaId);
+      final (bert, bertId) = await v.join('Bert', groups: [v.a]);
+      final tablet = Device();
+      final id = await tablet.signIn(
+          z, (await v.anna.repo.server(v.annaId))!.userEmail!);
+      await tablet.sync(id);
+      final there = (await tablet.songs
+              .attachmentsOf((await tablet.allSongs()).single.id))
+          .single
+          .id;
+      final here = SongExtras(v.anna.db), away = SongExtras(tablet.db);
+      expect((await away.plan(there)).left, 0.1);
+      expect(await bert.db.select(bert.db.pagePlans).get(), isEmpty);
+
+      // Both without a connection: the later one, on both.
+      await here.savePlan(file, const PageLook(left: 0.2));
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      const last = PageLook(
+        order: [2, 1],
+        marks: [(page: 2, title: 'Coda')],
+        own: {1: (left: 0, top: 0.1, right: 0, bottom: 0)},
+        jumps: [(from: (page: 1, x: 0.5, y: 0.5), to: (page: 2, x: 0, y: 1))],
+      );
+      await away.savePlan(there, last);
+      for (var i = 0; i < 2; i++) {
+        await tablet.sync(id);
+        await v.anna.sync(v.annaId);
+      }
+      expect((await here.plan(file)).encode(), last.encode());
+      expect((await away.plan(there)).encode(), last.encode());
+      expect(await inkWaiting(v.anna.db, v.annaId), isFalse);
+      expect(await inkWaiting(tablet.db, id), isFalse);
+
+      // Back to the file as it is, everywhere.
+      await here.savePlan(file, const PageLook());
+      await v.anna.sync(v.annaId);
+      await tablet.sync(id);
+      expect((await away.plan(there)).isEmpty, isTrue);
+      await bert.sync(bertId);
+      expect(await bert.db.select(bert.db.inkLayers).get(), isEmpty);
     });
 
     test('joining marks: what one side erased is gone, new ones stay', () {

@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:math' as math;
-import 'dart:typed_data';
 
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -270,15 +269,93 @@ class SongExtras {
 
   Future<PageLook> plan(String attachmentId) => watchPlan(attachmentId).first;
 
-  Future<void> savePlan(String attachmentId, PageLook plan) => plan.isEmpty
-      ? (_db.delete(_db.pagePlans)
-            ..where((t) => t.attachmentId.equals(attachmentId)))
-          .go()
-      : _db.into(_db.pagePlans).insertOnConflictUpdate(
-          PagePlansCompanion.insert(
-              attachmentId: attachmentId,
-              planJson: plan.encode(),
-              updatedAt: DateTime.now()));
+  Future<void> savePlan(String attachmentId, PageLook plan) =>
+      storePageLook(_db, attachmentId, plan);
+}
+
+/// The layer among the pen marks in which the look of a file's pages goes to
+/// the person's other devices.
+String pageLayer(String attachmentId) => 'page/$attachmentId';
+
+/// What was set last among the looks of a layer; null = none. Two devices that
+/// changed it at the same time leave two.
+({PageLook look, int at})? newestPageLook(String? json) {
+  ({String text, int at})? best;
+  try {
+    for (final e in jsonDecode(json ?? '[]') as List) {
+      if (e case {'t': final num t, 'look': final Map look}) {
+        final next = (text: jsonEncode(look), at: t.toInt());
+        if (best == null ||
+            next.at > best.at ||
+            next.at == best.at && next.text.compareTo(best.text) > 0) {
+          best = next;
+        }
+      }
+    }
+  } catch (_) {}
+  return best == null
+      ? null
+      : (look: PageLook.decode(best.text), at: best.at);
+}
+
+/// Keeps how the pages of a file are shown, on this device and to be sent.
+Future<void> storePageLook(
+        AppDatabase db, String attachmentId, PageLook look, {DateTime? at}) =>
+    db.transaction(() async {
+      final file = await (db.select(db.songAttachments)
+            ..where((t) => t.id.equals(attachmentId)))
+          .getSingleOrNull();
+      await showPageLook(db, attachmentId, look, at: at);
+      if (file == null) return;
+      final id = pageLayer(attachmentId);
+      final old = await (db.select(db.inkLayers)..where((t) => t.id.equals(id)))
+          .getSingleOrNull();
+      if (look.isEmpty && old?.baseJson == null) {
+        await (db.delete(db.inkLayers)..where((t) => t.id.equals(id))).go();
+        return;
+      }
+      // Later than what it takes the place of, whatever the clocks say.
+      final time = math.max((at ?? DateTime.now()).millisecondsSinceEpoch,
+          (newestPageLook(old?.strokesJson)?.at ?? 0) + 1);
+      await db.into(db.inkLayers).insertOnConflictUpdate(
+            InkLayersCompanion.insert(
+              id: id,
+              songId: file.songId,
+              strokesJson: jsonEncode([
+                {'t': time, 'look': jsonDecode(look.encode())},
+              ]),
+              updatedAt: DateTime.now(),
+              dirty: const Value(true),
+            ),
+          );
+    });
+
+/// Only what this device shows, nothing to send.
+Future<void> showPageLook(AppDatabase db, String attachmentId, PageLook look,
+        {DateTime? at}) =>
+    look.isEmpty
+        ? (db.delete(db.pagePlans)
+              ..where((t) => t.attachmentId.equals(attachmentId)))
+            .go()
+        : db.into(db.pagePlans).insertOnConflictUpdate(
+            PagePlansCompanion.insert(
+                attachmentId: attachmentId,
+                planJson: look.encode(),
+                updatedAt: at ?? DateTime.now()));
+
+/// Looks from a time when they stayed on the device.
+Future<void> sendOldPageLooks(AppDatabase db) async {
+  final sent = {
+    for (final l in await (db.select(db.inkLayers)
+          ..where((t) => t.id.like('page/%')))
+        .get())
+      l.id,
+  };
+  for (final p in await db.select(db.pagePlans).get()) {
+    if (sent.contains(pageLayer(p.attachmentId))) continue;
+    await storePageLook(db, p.attachmentId, PageLook.decode(p.planJson),
+        at: p.updatedAt);
+  }
 }
 
 final songExtrasProvider =

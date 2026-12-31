@@ -12,6 +12,7 @@ import 'package:songsetcentral/features/songs/data/editions.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 
 import 'package:songsetcentral/features/songs/data/ink.dart' show InkStroke;
+import 'package:songsetcentral/features/songs/data/song_extras.dart';
 
 import 'editions_sync.dart';
 import 'merge.dart';

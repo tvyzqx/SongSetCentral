@@ -47,6 +47,11 @@ Map<String, Object?> mergeInk({
 /// take away what they cannot read as soon as someone draws there.
 const _newerPages = 'pdf+';
 
+/// The layer that holds how the pages of a file are shown ([pageLayer]):
+/// margins, order, bookmarks, jumps. Versions that do not know it leave it
+/// alone.
+const _pageLook = 'page';
+
 extension _InkSync on SyncEngine {
   Set<String> _keys(String? json) => {
         for (final k in (json == null ? null : _decoded(json)) as List? ??
@@ -62,6 +67,10 @@ extension _InkSync on SyncEngine {
     if (parts.first == 'pdf') {
       final a = await _remoteOf(_db, 'song_attachments', parts[1]);
       return a.isEmpty ? null : (layer: 'pdf', attachment: a);
+    }
+    if (parts.first == _pageLook) {
+      final a = await _remoteOf(_db, 'song_attachments', parts[1]);
+      return a.isEmpty ? null : (layer: _pageLook, attachment: a);
     }
     if (parts.length < 4) return null;
     final version = parts[2];
@@ -79,9 +88,9 @@ extension _InkSync on SyncEngine {
   /// The local id of a layer of the server; null when what it is drawn on is
   /// not here.
   Future<String?> _inkId(String layer, String song, String attachment) async {
-    if (layer == 'pdf') {
+    if (layer == 'pdf' || layer == _pageLook) {
       final a = await _localOf('song_attachments', attachment);
-      return a == null ? null : 'pdf/$a';
+      return a == null ? null : '$layer/$a';
     }
     final parts = layer.split('/');
     if (parts.length < 3) return null;
@@ -94,8 +103,11 @@ extension _InkSync on SyncEngine {
     return 'score/$song/$version/${parts.skip(2).join('/')}';
   }
 
-  Future<void> _receiveInk(String org) =>
-      _pull(org, 'annotations', 'song.organization = {:org}', _applyInk);
+  Future<void> _receiveInk(String org) async {
+    // First, so that the later of two is kept.
+    await sendOldPageLooks(_db);
+    await _pull(org, 'annotations', 'song.organization = {:org}', _applyInk);
+  }
 
   /// Own marks (`annotations`) or those of the leaders (`group_marks`): the
   /// latter say for which group.
@@ -135,6 +147,14 @@ extension _InkSync on SyncEngine {
           local: local, base: _keys(row?.baseJson), remote: theirs);
       final same = next.length == theirs.length &&
           next.keys.every(theirs.containsKey);
+      if (id.startsWith('$_pageLook/')) {
+        final look = newestPageLook(jsonEncode([...next.values]));
+        await showPageLook(
+            _db, id.substring(_pageLook.length + 1), look?.look ?? const PageLook(),
+            at: look == null
+                ? null
+                : DateTime.fromMillisecondsSinceEpoch(look.at));
+      }
       if (next.isEmpty && same) {
         await (_db.delete(_db.inkLayers)..where((t) => t.id.equals(id))).go();
         return;

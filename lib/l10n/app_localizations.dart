@@ -8027,7 +8027,7 @@ abstract class AppLocalizations {
   /// No description provided for @pagesHint.
   ///
   /// In en, this message translates to:
-  /// **'For the stage and song books, on this device only. The file stays as it is.'**
+  /// **'For the stage and song books, only for you. The file stays as it is.'**
   String get pagesHint;
 
   /// No description provided for @pagesCrop.
@@ -12455,7 +12455,7 @@ abstract class AppLocalizations {
   /// No description provided for @markHint.
   ///
   /// In en, this message translates to:
-  /// **'Bookmarked pages appear here, only on this device.'**
+  /// **'Bookmarked pages appear here, only for you.'**
   String get markHint;
 
   /// No description provided for @markRename.

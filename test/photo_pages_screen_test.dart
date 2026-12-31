@@ -185,6 +185,10 @@ void main() {
 
   test('a longer PDF keeps marks, look and place', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
+    // Where `flutter test` puts it; pdfrx does not look there, and then waits
+    // forever.
+    Pdfrx.pdfiumModulePath =
+        File('build/native_assets/linux/libpdfium.so').absolute.path;
     // Of its own: fonts are looked for in it, and the common one may be full.
     final folder = await Directory.systemTemp.createTemp('ssc-pdf');
     addTearDown(() => folder.delete(recursive: true));

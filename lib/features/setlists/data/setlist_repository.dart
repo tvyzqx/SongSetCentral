@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:songsetcentral/core/sync/private_library.dart';
 import 'package:songsetcentral/core/providers.dart';
+import 'package:songsetcentral/core/music/capo.dart';
 import 'package:songsetcentral/core/sync/record_mapping.dart' show notOnServer;
 import 'package:songsetcentral/core/utils/ids.dart';
 import 'package:songsetcentral/core/music/arrangement.dart'
@@ -154,7 +155,9 @@ class SetlistRepository {
     final id = await ownVersion(item.id);
     if (id != null) {
       await _songs.updateVersion(
-          id, SongVersionsCompanion(capo: Value(old?.capo ?? 0)));
+          id,
+          SongVersionsCompanion(
+              capo: Value(old?.capo ?? capoOf(song.bodyChordPro))));
     }
     if (old == null) return;
     if (keep &&

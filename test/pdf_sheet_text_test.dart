@@ -132,6 +132,37 @@ void main() {
     expect(song.bodyChordPro, contains('[Em]bis der [D]Abend [G]kommt'));
   });
 
+  test('words in pieces keep their blanks, syllables stay together', () {
+    // As a browser prints cells of a chord and its words.
+    final runs = <List<Glyph>>[];
+    for (var i = 0; i < 3; i++) {
+      final y = 700.0 - i * 40;
+      var x = 50.0;
+      void piece(String chord, String words, double gap) {
+        Glyph at(String c, double left, double y) => (
+              text: c,
+              left: left,
+              right: left + 6,
+              top: y + 9,
+              bottom: y,
+              spaced: false,
+            );
+        runs
+          ..add([at(chord, x, y + 13)])
+          ..add([
+            for (final (i, c) in words.split('').indexed) at(c, x + i * 7, y),
+          ]);
+        x += words.length * 7 - 1 + gap;
+      }
+
+      piece('G', 'der', 5);
+      piece('D', 'wil', 1.5);
+      piece('C', 'lige', 5);
+      piece('G', 'Wind', 0);
+    }
+    expect(sheetText([runs]), contains('G   D  C    G\nder willige Wind'));
+  });
+
   test('a sheet this app printed comes back', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);

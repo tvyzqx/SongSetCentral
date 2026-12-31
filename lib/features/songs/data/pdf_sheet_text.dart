@@ -86,11 +86,14 @@ bool _isNoteSign(String c) {
 }
 
 class _Line {
-  _Line(this.glyphs)
+  _Line(this.glyphs, {this.starts = const {}})
       : top = glyphs.map((g) => g.top).reduce(math.max),
         bottom = glyphs.map((g) => g.bottom).reduce(math.min);
 
   final List<Glyph> glyphs;
+
+  /// Where another run begins: the file does not say what is between them.
+  final Set<Glyph> starts;
   final double top, bottom;
 
   double get left => glyphs.first.left;
@@ -185,7 +188,8 @@ List<_Line> _lines(List<List<Glyph>> runs) {
   return [
     for (final row in rows)
       _Line([for (final r in row) ...r.glyphs]
-        ..sort((a, b) => a.left.compareTo(b.left))),
+        ..sort((a, b) => a.left.compareTo(b.left)),
+          starts: {for (final r in row) r.glyphs.first}),
   ];
 }
 
@@ -201,7 +205,11 @@ List<_Line> _lines(List<List<Glyph>> runs) {
       final tight = '-|'.contains(last.text) || '-|'.contains(g.text);
       if (gap > cell * (tight ? 1.4 : 1.8)) {
         b.write(' ' * (gap / cell).round().clamp(1, 40));
-      } else if (g.spaced) {
+      } else if (g.spaced ||
+          !tight &&
+              line.starts.contains(g) &&
+              gap > (g.top - g.bottom) * 0.35 &&
+              gap > line.height * 0.3) {
         b.write(' ');
       }
     }

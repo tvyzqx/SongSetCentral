@@ -61,6 +61,17 @@ void main() {
     expect((s.songKey, s.bodyChordPro), ('G', body));
   });
 
+  test('without a choice of the person the capo is the one of the original',
+      () async {
+    song = await songs.createSong(
+        title: 'Kapo', bodyChordPro: '{title: K}\n{x_capo: 3}\n[Bb]Hello');
+    final set = await sets.createSetlist(name: 'Konzert');
+    await sets.addSong(set, song);
+    await sets.addSong(set, song, capo: 0);
+    expect((await versionOf(set)).capo, 3);
+    expect((await versionOf(set, 1)).capo, 0);
+  });
+
   test('it begins with the version that is played now', () async {
     final low = await songs.createVersionInKey(
       (await songs.getSong(song))!,

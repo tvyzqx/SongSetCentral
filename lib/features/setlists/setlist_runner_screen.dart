@@ -131,6 +131,7 @@ class _SetlistRunnerScreenState extends ConsumerState<SetlistRunnerScreen> {
           onNextSong: runner.hasNext
               ? () => _go(runner.next().index, 1)
               : null,
+          nextSongId: runner.hasNext ? runner.next().currentSongId : null,
           onToggleList: wide ? () => setState(() => _list = !_list) : null,
         ));
         if (!wide || !_list) return stage;

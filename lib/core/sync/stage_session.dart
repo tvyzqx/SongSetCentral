@@ -16,7 +16,8 @@ import 'sync_controller.dart';
 /// at something else, how far down it is.
 @immutable
 class StagePlace {
-  const StagePlace({this.kind = 'sheet', this.bar, this.page, this.part = 0});
+  const StagePlace(
+      {this.kind = 'sheet', this.bar, this.page, this.file, this.part = 0});
 
   /// sheet|notes|pdf
   final String kind;
@@ -25,6 +26,10 @@ class StagePlace {
   /// In half pages, as on the stage.
   final int? page;
 
+  /// Which of several files, by its id on the server; null = the first, and
+  /// from apps before 0.1.18.
+  final String? file;
+
   /// 0..1
   final double part;
 
@@ -32,6 +37,7 @@ class StagePlace {
         'k': kind,
         'bar': ?bar,
         'at': ?page,
+        'file': ?file,
         'f': (part * 10000).round() / 10000,
       };
 
@@ -41,6 +47,7 @@ class StagePlace {
           kind: '${json['k'] ?? 'sheet'}',
           bar: (json['bar'] as num?)?.toInt(),
           page: (json['at'] as num?)?.toInt(),
+          file: json['file'] as String?,
           part: ((json['f'] as num?)?.toDouble() ?? 0).clamp(0, 1),
         );
 
@@ -50,10 +57,11 @@ class StagePlace {
       other.kind == kind &&
       other.bar == bar &&
       other.page == page &&
+      other.file == file &&
       other.part == part;
 
   @override
-  int get hashCode => Object.hash(kind, bar, page, part);
+  int get hashCode => Object.hash(kind, bar, page, file, part);
 }
 
 /// What a group plays right now, as its leader shows it. Never stored: only

@@ -505,24 +505,35 @@ class SongRepository {
   // ---- Attachments ----
 
   /// For the pages, see [watchVersions].
-  Stream<List<SongAttachment>> watchAttachments(String songId) {
-    final query = _db.select(_db.songAttachments).join([
+  Stream<List<SongAttachment>> watchAttachments(String songId) =>
+      _attachmentQuery(songId).watch().map(_attachments);
+
+  /// The same, once.
+  Future<List<SongAttachment>> attachmentsOf(String songId) async =>
+      _attachments(await _attachmentQuery(songId).get());
+
+  JoinedSelectStatement _attachmentQuery(String songId) =>
+      _db.select(_db.songAttachments).join([
       leftOuterJoin(_db.songs, _db.songs.id.equalsExp(_db.songAttachments.songId),
           useColumns: false),
     ])
       ..addColumns([_db.songs.inLibrary])
       ..where(_db.songAttachments.songId.equals(songId) &
           _db.songAttachments.deleted.equals(false))
-      ..orderBy([OrderingTerm(expression: _db.songAttachments.createdAt)]);
-    return query.watch().map((rows) => [
+      ..orderBy([
+        OrderingTerm(expression: _db.songAttachments.createdAt),
+        // Several pictures come within the same second.
+        OrderingTerm(expression: _db.songAttachments.rowId),
+      ]);
+
+  List<SongAttachment> _attachments(List<TypedResult> rows) => [
           for (final r in rows)
             r.read(_db.songs.inLibrary) ?? false
                 ? r
                     .readTable(_db.songAttachments)
                     .copyWith(workspaceId: const Value(null))
                 : r.readTable(_db.songAttachments),
-        ]);
-  }
+        ];
 
   Future<void> addAttachment({
     required String songId,

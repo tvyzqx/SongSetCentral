@@ -30,6 +30,7 @@ import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_rights.dart';
 import 'package:songsetcentral/features/songs/follow_screen.dart';
 import 'package:songsetcentral/features/songs/song_actions.dart';
+import 'package:songsetcentral/features/songs/open_song.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 final groupMembersProvider =
@@ -216,7 +217,7 @@ class _GroupSongs extends ConsumerWidget {
           chevron: true,
           onTap: () {
             choose();
-            context.push('/songs/${song.id}');
+            openSong(context, ref, song.id);
           },
           onLongPress: () => showSongMenu(context, ref, song),
         );

@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:pdfrx/pdfrx.dart';
 import 'package:printing/printing.dart';
 
 import 'package:songsetcentral/core/logging/app_logger.dart';
@@ -31,8 +30,8 @@ import 'package:songsetcentral/features/songs/data/song_extras.dart';
 import 'package:songsetcentral/features/songs/data/song_io.dart';
 import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
+import 'package:songsetcentral/features/songs/data/sheet_source.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
-import 'package:songsetcentral/features/songs/widgets/song_pdf_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/view_sheet.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -113,7 +112,7 @@ class _SongBookScreenState extends ConsumerState<SongBookScreen> {
     if (view == null) return const [];
     final text = hasChordProText(view.song.bodyChordPro);
     final notes = ref.watch(combinedScoreProvider(e.request)).value != null;
-    final pdf = pdfsOf(
+    final pdf = sheetsOf(
             ref.watch(songAttachmentsProvider(e.request.songId)).value ??
                 const [])
         .isNotEmpty;
@@ -146,33 +145,20 @@ class _SongBookScreenState extends ConsumerState<SongBookScreen> {
     return pages.future.timeout(const Duration(seconds: 90));
   }
 
-  Future<List<Uint8List>> _pdf(SongAttachment file) async {
-    final bytes = await ref.read(attachmentCacheServiceProvider).bytesOf(file);
-    if (bytes == null) return const [];
+  Future<List<Uint8List>> _pdf(SheetFile file) async {
+    final source =
+        await openSheet(ref.read(attachmentCacheServiceProvider), file);
+    if (source == null) return const [];
     final look = await ref.read(songExtrasProvider).plan(file.id);
-    final document = await PdfDocument.openData(bytes, sourceName: file.id);
     final out = <Uint8List>[];
     try {
-      for (final n in look.pages(document.pages.length)) {
-        final page = document.pages[n - 1];
+      for (final n in look.pages(source.count)) {
         // 200 dots per inch over the width of the paper.
         const width = 1520;
-        final full = width / (1 - look.left - look.right);
-        final fullHeight = full * page.height / page.width;
-        final height =
-            (fullHeight * (1 - look.top - look.bottom)).round();
-        final image = await page.render(
-          x: (look.left * full).round(),
-          y: (look.top * fullHeight).round(),
-          width: width,
-          height: height,
-          fullWidth: full,
-          fullHeight: fullHeight,
-          backgroundColor: 0xFFFFFFFF,
-        );
-        if (image == null) continue;
-        final picture = await image.createImage();
-        image.dispose();
+        final full = await source.render(
+            n, (width / (1 - look.left - look.right)).round());
+        if (full == null) continue;
+        final picture = await cutPicture(full, look);
         final png = await picture.toByteData(format: ui.ImageByteFormat.png);
         picture.dispose();
         if (png == null) continue;
@@ -180,7 +166,7 @@ class _SongBookScreenState extends ConsumerState<SongBookScreen> {
             Uint8List.sublistView(png)));
       }
     } finally {
-      await document.dispose();
+      source.dispose();
     }
     return out;
   }
@@ -233,7 +219,7 @@ class _SongBookScreenState extends ConsumerState<SongBookScreen> {
           )),
         );
       case BookPart.pdf:
-        final files = pdfsOf(
+        final files = sheetsOf(
             await ref.read(songAttachmentsProvider(e.request.songId).future));
         return files.isEmpty
             ? null

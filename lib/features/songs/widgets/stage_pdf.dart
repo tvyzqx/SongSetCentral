@@ -1,14 +1,11 @@
-import 'dart:typed_data';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pdfrx/pdfrx.dart';
 
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
-import 'package:songsetcentral/db/app_database.dart';
-import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
-import 'package:songsetcentral/features/songs/data/ink.dart';
+import 'package:songsetcentral/features/songs/data/sheet_source.dart';
 import 'package:songsetcentral/features/songs/data/song_extras.dart';
 import 'package:songsetcentral/features/songs/widgets/ink_view.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -26,6 +23,56 @@ int stagePdfTurn(int at, int by, {required int pages, required bool half}) {
 /// 2·p = its upper half, 2·p + 1 = its lower half.
 int stagePdfTurnWide(int at, int by, {required int pages}) =>
     pages <= 0 ? 0 : (at + by).clamp(0, pages * 2 - 1);
+
+/// How pages stand on the stage.
+enum SheetMode {
+  /// One page.
+  whole,
+
+  /// One page, and in between the lower half with the next upper half.
+  halves,
+
+  /// Half a page over the whole width, on a phone held sideways.
+  wide,
+
+  /// Two pages side by side.
+  two,
+}
+
+/// Two pages are only side by side when they are at least this high.
+const double _twoFrom = 560;
+
+/// What fits [space] for pages of [ratio] (width by height). [two] is what the
+/// person chose for screens held sideways; null = by the size.
+SheetMode sheetMode(Size space, double ratio,
+    {required bool half, required bool? two}) {
+  if (space.width <= space.height) {
+    return half ? SheetMode.halves : SheetMode.whole;
+  }
+  if (ratio >= 1) return SheetMode.whole;
+  final height = math.min(space.height, space.width / 2 / ratio);
+  return two ?? height >= _twoFrom ? SheetMode.two : SheetMode.wide;
+}
+
+/// Where a turn by [by] leads from [at], in half pages; null = there is no
+/// page any more on that side.
+int? sheetTurn(int at, int by, {required int pages, required SheetMode mode}) {
+  if (pages <= 0) return null;
+  final next = switch (mode) {
+    SheetMode.wide => stagePdfTurnWide(at, by, pages: pages),
+    SheetMode.two => (at ~/ 4 + by) * 4,
+    _ => stagePdfTurn(at, by, pages: pages, half: mode == SheetMode.halves),
+  };
+  return next < 0 || next >= pages * 2 || next == at ? null : next;
+}
+
+/// The last place, for who comes back from the next song.
+int sheetEnd(int pages, SheetMode mode) => switch (mode) {
+      _ when pages <= 0 => 0,
+      SheetMode.wide => pages * 2 - 1,
+      SheetMode.two => (pages - 1) ~/ 2 * 4,
+      _ => (pages - 1) * 2,
+    };
 
 /// Where [page] of the file (in half pages, from 0) is in the shown [order],
 /// as near as possible to [at]. Null when it is left out.
@@ -70,87 +117,129 @@ class CutPage extends StatelessWidget {
 }
 
 /// Width by height of a page as it is shown.
-double cutRatio(PdfPage page, PageLook plan) =>
-    page.width *
-    (1 - plan.left - plan.right) /
-    (page.height * (1 - plan.top - plan.bottom));
+double cutRatio(double ratio, PageLook plan) =>
+    ratio * (1 - plan.left - plan.right) / (1 - plan.top - plan.bottom);
 
-/// One PDF on stage: a whole page, turned by whole or half pages.
+/// One page of an open file, white until it is drawn. Whoever shows it asks
+/// for it with [SheetPages.want].
+class SheetPage extends StatelessWidget {
+  const SheetPage({super.key, required this.pages, required this.page});
+
+  final SheetPages pages;
+  final int page;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: pages,
+        builder: (context, _) => ColoredBox(
+          color: Colors.white,
+          child: pages.broken(page)
+              ? Center(
+                  child: Text(context.l10n.pdfDamaged,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: AppColors.ink)),
+                )
+              : RawImage(
+                  image: pages.of(page),
+                  fit: BoxFit.fill,
+                  filterQuality: FilterQuality.medium,
+                ),
+        ),
+      );
+}
+
+/// A PDF or pictures on stage: whole pages, half ones or two side by side.
 class StagePdf extends ConsumerStatefulWidget {
   const StagePdf({
     super.key,
     required this.file,
     required this.at,
+    required this.mode,
     required this.dark,
     required this.onPages,
+    this.zoom = 1,
   });
 
-  final SongAttachment file;
+  final SheetFile file;
 
   /// Position in half pages.
   final int at;
+  final SheetMode mode;
 
   /// White on black.
   final bool dark;
 
-  /// Tells which pages are shown, in their order.
-  final ValueChanged<List<int>> onPages;
+  /// How much larger than the screen this is.
+  final double zoom;
+
+  /// Tells which pages are shown, in their order, and the shape of the first.
+  final void Function(List<int> pages, double ratio) onPages;
 
   @override
   ConsumerState<StagePdf> createState() => _StagePdfState();
 }
 
-class _StagePdfState extends ConsumerState<StagePdf> {
-  late final Future<Uint8List?> _bytes =
-      ref.read(attachmentCacheServiceProvider).bytesOf(widget.file);
+class _StagePdfState extends ConsumerState<StagePdf>
+    with WidgetsBindingObserver {
   String _told = '';
 
-  /// One for the whole life of the page: with a new one the package closes the
-  /// file and reads it again, on every movement of two fingers.
-  PdfDocumentRefData? _ref;
+  /// The device ran short of memory: only the page in sight from now on.
+  bool _lean = false;
+  SheetPages? _open;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _open?.release(this);
+    super.dispose();
+  }
+
+  @override
+  void didHaveMemoryPressure() => setState(() => _lean = true);
 
   @override
   Widget build(BuildContext context) {
     final plan = ref.watch(pagePlanProvider(widget.file.id));
-    return FutureBuilder<Uint8List?>(
-      future: _bytes,
-      builder: (context, snap) {
-        if (snap.connectionState != ConnectionState.done || plan.isLoading) {
-          return const Center(child: CircularProgressIndicator());
+    final open = ref.watch(sheetPagesProvider(widget.file));
+    if (open.hasError) return _message(context.l10n.pdfDamaged);
+    if (open.isLoading || plan.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final pages = open.value;
+    if (pages == null) return _message(context.l10n.pdfNotHere);
+    final look = plan.value ?? const PageLook();
+    return ListenableBuilder(
+      listenable: pages,
+      builder: (context, _) {
+        final source = pages.source;
+        if (source.count == 0) return _message(context.l10n.pdfDamaged);
+        final order = look.pages(source.count);
+        final ratio = cutRatio(source.ratio(order.first), look);
+        final told = '${order.join(',')}/${ratio.toStringAsFixed(3)}';
+        if (_told != told) {
+          _told = told;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) widget.onPages(order, ratio);
+          });
         }
-        final bytes = snap.data;
-        if (bytes == null) return _message(context.l10n.pdfNotHere);
-        return PdfDocumentViewBuilder(
-          documentRef: _ref ??=
-              PdfDocumentRefData(bytes, sourceName: widget.file.id),
-          errorBuilder: (context, _, _) => _message(context.l10n.pdfDamaged),
-          builder: (context, document) {
-            if (document == null) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            final how = plan.value ?? const PageLook();
-            final pages = how.pages(document.pages.length);
-            final told = pages.join(',');
-            if (_told != told) {
-              _told = told;
-              WidgetsBinding.instance
-                  .addPostFrameCallback((_) => widget.onPages(pages));
-            }
-            final view = LayoutBuilder(
-              builder: (context, box) =>
-                  _pages(document, how, pages, box.biggest),
-            );
-            if (!widget.dark) return view;
-            return ColorFiltered(
-              colorFilter: const ColorFilter.matrix([
-                -1, 0, 0, 0, 255, //
-                0, -1, 0, 0, 255, //
-                0, 0, -1, 0, 255, //
-                0, 0, 0, 1, 0, //
-              ]),
-              child: view,
-            );
-          },
+        final view = LayoutBuilder(
+          builder: (context, box) => _pages(pages, look, order, box.biggest),
+        );
+        if (!widget.dark) return view;
+        return ColorFiltered(
+          colorFilter: const ColorFilter.matrix([
+            -1, 0, 0, 0, 255, //
+            0, -1, 0, 0, 255, //
+            0, 0, -1, 0, 255, //
+            0, 0, 0, 1, 0, //
+          ]),
+          child: view,
         );
       },
     );
@@ -165,45 +254,98 @@ class _StagePdfState extends ConsumerState<StagePdf> {
         ),
       );
 
+  /// How wide a page of [ratio] is in [space].
+  double _width(double ratio, Size space) => switch (widget.mode) {
+        SheetMode.wide => space.width,
+        SheetMode.two => math.min(space.width / 2 - 1, space.height * ratio),
+        _ => math.min(space.width, space.height * ratio),
+      };
+
   Widget _pages(
-      PdfDocument document, PageLook plan, List<int> pages, Size space) {
-    final at = widget.at.clamp(0, pages.length * 2 - 1);
-    final i = at ~/ 2;
-    final ratio = cutRatio(document.pages[pages[i] - 1], plan);
-    if (space.width > space.height && ratio < 1) {
-      // Sideways: half a page over the whole width.
-      return _half(document, plan, pages[i],
-          upper: at.isEven, width: space.width, height: space.height);
+      SheetPages pages, PageLook look, List<int> order, Size space) {
+    final at = widget.at.clamp(0, order.length * 2 - 1);
+    final i = widget.mode == SheetMode.two ? at ~/ 4 * 2 : at ~/ 2;
+    double ratio(int page) => cutRatio(pages.source.ratio(page), look);
+    double width(int page) => _width(ratio(page), space);
+
+    final dots = MediaQuery.devicePixelRatioOf(context);
+    int pixels(int page, double by) =>
+        (width(page) / (1 - look.left - look.right) * dots * by).ceil();
+    final step = widget.mode == SheetMode.two ? 2 : 1;
+    final near = [
+      for (var n = i; n < i + step; n++) n,
+      // Forward is what comes next, most of the time.
+      for (var n = i + step; n < i + step * 2; n++) n,
+      if (!_lean)
+        for (var n = i - step; n < i; n++) n,
+    ];
+    _open = pages..release(sheetAhead);
+    pages.want(this, [
+      for (final n in near)
+        if (n >= 0 && n < order.length)
+          // A page that comes later is drawn as large as without zoom.
+          (order[n], pixels(order[n], n < i + step && n >= i ? 1 : 1 / widget.zoom)),
+    ]);
+
+    Widget whole(int n) => SizedBox(
+          width: width(order[n]),
+          height: width(order[n]) / ratio(order[n]),
+          child: _page(pages, look, order[n]),
+        );
+    switch (widget.mode) {
+      case SheetMode.two:
+        return Center(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              whole(i),
+              const SizedBox(width: 2),
+              // An empty place, so that the last page stays on its side.
+              i + 1 < order.length
+                  ? whole(i + 1)
+                  : SizedBox(width: width(order[i])),
+            ],
+          ),
+        );
+      case SheetMode.wide:
+        return _half(pages, look, order[i],
+            ratio: ratio(order[i]),
+            upper: at.isEven,
+            width: space.width,
+            height: space.height);
+      case SheetMode.halves when at.isOdd && i + 1 < order.length:
+        final wide = width(order[i]);
+        final height = wide / ratio(order[i]) / 2;
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _half(pages, look, order[i + 1],
+                  ratio: ratio(order[i + 1]),
+                  upper: true,
+                  width: wide,
+                  height: height - 1),
+              // The page above is the next one.
+              SizedBox(
+                  width: wide,
+                  height: 2,
+                  child: const ColoredBox(color: AppColors.gold)),
+              _half(pages, look, order[i],
+                  ratio: ratio(order[i]),
+                  upper: false,
+                  width: wide,
+                  height: height - 1),
+            ],
+          ),
+        );
+      case _:
+        return Center(child: whole(i));
     }
-    if (at.isEven || i + 1 >= pages.length) {
-      return Center(
-        child: AspectRatio(
-            aspectRatio: ratio, child: _page(document, plan, pages[i])),
-      );
-    }
-    var width = space.width;
-    if (width / ratio > space.height) width = space.height * ratio;
-    final height = width / ratio / 2;
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _half(document, plan, pages[i + 1],
-              upper: true, width: width, height: height - 1),
-          // The page above is the next one.
-          SizedBox(
-              width: width,
-              height: 2,
-              child: const ColoredBox(color: AppColors.gold)),
-          _half(document, plan, pages[i],
-              upper: false, width: width, height: height - 1),
-        ],
-      ),
-    );
   }
 
-  Widget _half(PdfDocument document, PageLook plan, int page,
-          {required bool upper,
+  Widget _half(SheetPages pages, PageLook look, int page,
+          {required double ratio,
+          required bool upper,
           required double width,
           required double height}) =>
       SizedBox(
@@ -216,23 +358,24 @@ class _StagePdfState extends ConsumerState<StagePdf> {
             maxHeight: double.infinity,
             child: SizedBox(
               width: width,
-              height: width / cutRatio(document.pages[page - 1], plan),
-              child: _page(document, plan, page),
+              height: width / ratio,
+              child: _page(pages, look, page),
             ),
           ),
         ),
       );
 
-  Widget _page(PdfDocument document, PageLook plan, int page) => CutPage(
-        plan: plan,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            PdfPageView(document: document, pageNumber: page),
-            IgnorePointer(
-              child: InkPages(target: pdfInk(widget.file), page: page),
-            ),
-          ],
-        ),
-      );
+  Widget _page(SheetPages pages, PageLook look, int page) {
+    final ink = widget.file.ink(page);
+    return CutPage(
+      plan: look,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          SheetPage(pages: pages, page: page),
+          IgnorePointer(child: InkPages(target: ink.target, page: ink.page)),
+        ],
+      ),
+    );
+  }
 }

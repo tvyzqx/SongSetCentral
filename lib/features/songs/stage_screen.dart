@@ -1,5 +1,6 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
@@ -26,13 +27,13 @@ import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/ink.dart';
 import 'package:songsetcentral/features/songs/data/ink_layers.dart';
 import 'package:songsetcentral/features/songs/data/reading_profile.dart';
+import 'package:songsetcentral/features/songs/data/sheet_source.dart';
 import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/chordpro_view.dart';
 import 'package:songsetcentral/features/songs/widgets/key_capo.dart';
 import 'package:songsetcentral/features/songs/widgets/notation_view.dart';
-import 'package:songsetcentral/features/songs/widgets/song_pdf_tab.dart';
 import 'package:songsetcentral/features/settings/stage_card.dart'
     show stageColumnsLabel;
 import 'package:songsetcentral/features/songs/widgets/stage_columns.dart';
@@ -96,7 +97,7 @@ double stageScrollSpeed({
   }
 }
 
-/// What the stage shows of a song.
+/// What the stage shows of a song; [pdf] stands for pictures, too.
 enum StageContent { sheet, notes, pdf }
 
 /// What a tap does, by where it is: the edges turn pages, the middle shows or
@@ -151,6 +152,9 @@ class StageLook {
   bool halfPages = false;
   StageScrollMode mode = StageScrollMode.manual;
   double pxPerSec = 24;
+
+  /// Someone turned back from the next song: this one begins at its last page.
+  bool fromEnd = false;
 }
 
 /// Full-screen performance view: high-contrast, large type, black or white,
@@ -165,6 +169,7 @@ class StageScreen extends ConsumerStatefulWidget {
     this.keyOverride,
     this.onPrevSong,
     this.onNextSong,
+    this.nextSongId,
     this.setlistPosition,
     this.setlistTotal,
     this.onToggleList,
@@ -190,6 +195,9 @@ class StageScreen extends ConsumerStatefulWidget {
   /// [onPrevSong]/[onNextSong] disables the corresponding edge.
   final VoidCallback? onPrevSong;
   final VoidCallback? onNextSong;
+
+  /// Its first page is made ready while this song is played.
+  final String? nextSongId;
   final int? setlistPosition; // 1-based
   final int? setlistTotal;
 
@@ -227,9 +235,17 @@ class _StageScreenState extends ConsumerState<StageScreen>
   bool _beforeShown = true; // announcements above notes and PDF pages
   int _timedSeconds = 180;
   StageContent? _content; // the person's choice; else by how they read
+  SheetFile? _chosen; // of several files, the one chosen
   int _pdfAt = 0;
   int _pdfPages = 0;
   List<int> _pdfOrder = const [];
+
+  /// Width by height of a page.
+  double _pdfRatio = 1 / math.sqrt2;
+  SheetMode _pdfMode = SheetMode.whole;
+
+  /// Begins at the last page, once it is known.
+  bool _fromEnd = false;
   bool _noteShown = true;
   ({String id, int request})? _jump;
   int? _bar;
@@ -264,6 +280,8 @@ class _StageScreenState extends ConsumerState<StageScreen>
       WakelockPlus.enable().catchError((Object _) {});
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     }
+    _fromEnd = _look.fromEnd;
+    _look.fromEnd = false;
     _leader; // needed when leaving, too late to look it up then
     // Runs only while the text scrolls by itself: it keeps the device drawing.
     _ticker = createTicker(_onTick);
@@ -326,6 +344,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
                 : (_pdfOrder[(_pdfAt ~/ 2).clamp(0, _pdfOrder.length - 1)] - 1) *
                         2 +
                     _pdfAt % 2,
+            file: _files.length > 1 ? _file?.files.first.remoteId : null,
             part: _pdfPages == 0 ? 0 : _pdfAt / (_pdfPages * 2),
           ),
       },
@@ -359,12 +378,23 @@ class _StageScreenState extends ConsumerState<StageScreen>
             place.bar ?? (_measures * place.part).floor().clamp(0, _measures);
         setState(() => _jump = (id: 'bar:$bar', request: ++_turns));
       case StageContent.pdf:
+        final other = place.file == null
+            ? null
+            : _files
+                .where((f) => f.files.any((a) => a.remoteId == place.file))
+                .firstOrNull;
+        if (other != null && other != _file) {
+          return _openFile(other); // again when its pages are there
+        }
         if (_pdfPages == 0) return; // again when the pages are there
         final at = place.kind == 'pdf' && place.page != null
             ? stagePdfFind(_pdfOrder, place.page!, _pdfAt)
             : (place.part * _pdfPages).floor() * 2;
         if (at != null) {
-          setState(() => _pdfAt = _look.halfPages || _sideways ? at : at - at % 2);
+          setState(() => _pdfAt =
+              _pdfMode == SheetMode.halves || _pdfMode == SheetMode.wide
+                  ? at
+                  : at - at % 2);
         }
     }
   }
@@ -382,9 +412,29 @@ class _StageScreenState extends ConsumerState<StageScreen>
     return box.maxWidth >= 600 && box.maxHeight >= 500 ? 0 : null;
   }
 
-  bool get _sideways {
-    final size = MediaQuery.sizeOf(context);
-    return size.width > size.height;
+  /// What there is with pages, and which of them is shown.
+  List<SheetFile> _files = const [];
+  SheetFile? get _file =>
+      _files.where((f) => f == _chosen).firstOrNull ?? _files.firstOrNull;
+
+  void _openFile(SheetFile file) => setState(() {
+        _content = StageContent.pdf;
+        if (file == _file) return;
+        _chosen = file;
+        _pdfAt = 0;
+        _pdfPages = 0;
+        _pdfOrder = const [];
+        _pdfZoom = 1;
+        _pdfCorner = Offset.zero;
+      });
+
+  void _toPage(int index) {
+    widget.follow?.onLeave();
+    setState(() {
+      _pdfAt = index * 2;
+      _pdfCorner = Offset(_pdfCorner.dx, 0);
+    });
+    _tell();
   }
 
   @override
@@ -401,11 +451,19 @@ class _StageScreenState extends ConsumerState<StageScreen>
     super.dispose();
   }
 
-  /// Black or white, from now on.
+  /// Black or white, from now on. Pages of a file have their own choice: a
+  /// photo in negative is hard to read.
   void _toggleLight() {
     final settings = ref.read(stageSettingsProvider);
-    ref.read(stageSettingsProvider.notifier).setLight(!settings.light);
+    final notifier = ref.read(stageSettingsProvider.notifier);
+    _shown == StageContent.pdf
+        ? notifier.setDarkPages(!settings.darkPages)
+        : notifier.setLight(!settings.light);
   }
+
+  bool get _isLight => _shown == StageContent.pdf
+      ? !ref.read(stageSettingsProvider).darkPages
+      : _c == StageColors.light;
 
   String get _percent =>
       '${((_shown == StageContent.pdf ? _pdfZoom : _columnScale ?? _look.size) * 100).round()} %';
@@ -530,10 +588,16 @@ class _StageScreenState extends ConsumerState<StageScreen>
       case StageContent.notes:
         setState(() => _turn = (by: by * 0.95, request: ++_turns));
       case StageContent.pdf:
-        final size = MediaQuery.sizeOf(context);
-        setState(() => _pdfAt = size.width > size.height
-            ? stagePdfTurnWide(_pdfAt, by, pages: _pdfPages)
-            : stagePdfTurn(_pdfAt, by, pages: _pdfPages, half: _look.halfPages));
+        final to = sheetTurn(_pdfAt, by, pages: _pdfPages, mode: _pdfMode);
+        if (to == null) {
+          // Behind the last page comes the next song of the set.
+          if (_pdfPages == 0) return;
+          final go = by > 0 ? widget.onNextSong : widget.onPrevSong;
+          if (go == null) return;
+          _look.fromEnd = by < 0;
+          return go();
+        }
+        setState(() => _pdfAt = to);
         // Enlarged: the next page begins at its top, too.
         _pdfCorner = Offset(_pdfCorner.dx, 0);
         _tell();
@@ -543,11 +607,20 @@ class _StageScreenState extends ConsumerState<StageScreen>
   void _tapAt(double x) {
     switch (stageTap(x)) {
       case StagePedalAction.forward:
+        _hideForPages();
         _turnPage(1);
       case StagePedalAction.back:
+        _hideForPages();
         _turnPage(-1);
       case _:
         setState(() => _look.controls = !_look.controls);
+    }
+  }
+
+  /// Who turns pages plays: the bars would lie over the notes.
+  void _hideForPages() {
+    if (_shown == StageContent.pdf && _look.controls) {
+      setState(() => _look.controls = false);
     }
   }
 
@@ -573,9 +646,11 @@ class _StageScreenState extends ConsumerState<StageScreen>
     }
     switch (keys.of(event.logicalKey)) {
       case StagePedalAction.forward:
+        _hideForPages();
         _turnPage(1);
         return KeyEventResult.handled;
       case StagePedalAction.back:
+        _hideForPages();
         _turnPage(-1);
         return KeyEventResult.handled;
       case StagePedalAction.togglePlay:
@@ -713,11 +788,11 @@ class _StageScreenState extends ConsumerState<StageScreen>
               final shown = score == null
                   ? null
                   : ShownScore.watch(ref, _request, score);
-              final pdfs = pdfsOf(
+              _files = sheetsOf(
                   ref.watch(songAttachmentsProvider(widget.songId)).value ??
                       const []);
               final (content, there) =
-                  _choose(song, score, shown, pdfs.isNotEmpty);
+                  _choose(song, score, shown, _files.isNotEmpty);
               if (_shown != content) {
                 _shown = content;
                 WidgetsBinding.instance.addPostFrameCallback(
@@ -731,6 +806,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
               // Loaded before the first key comes.
               ref.watch(stageKeysProvider);
               ref.watch(leadableGroupsProvider(widget.songId));
+              if (widget.nextSongId case final next?) _ready(next);
 
               return Focus(
                 autofocus: true,
@@ -746,23 +822,10 @@ class _StageScreenState extends ConsumerState<StageScreen>
                     StageContent.sheet =>
                       _sheetView(song, _sheet(song, score, shown), shown),
                     StageContent.notes => _notesView(score!, shown!),
-                    StageContent.pdf => _pdfView(StagePdf(
-                        key: ValueKey(pdfs.first.id),
-                        file: pdfs.first,
-                        at: _pdfAt,
-                        dark: !light,
-                        onPages: (order) {
-                          setState(() {
-                            _pdfOrder = order;
-                            _pdfPages = order.length;
-                          });
-                          widget.follow == null ? _tell() : _go();
-                        },
-                      )),
+                    StageContent.pdf => _pdfView(_file!),
                   }),
                   if (_look.controls)
-                    _topBar(context, song.title, content, there, score, note,
-                        pdfs.firstOrNull),
+                    _topBar(context, song.title, content, there, score, note),
                   if (_look.controls) _controls(content),
                   if (widget.follow != null) _followBar(widget.follow!),
                 ],
@@ -773,6 +836,24 @@ class _StageScreenState extends ConsumerState<StageScreen>
         ),
       ),
     );
+  }
+
+  /// Opens the pages of the next song, when it has nothing but pages, so that
+  /// it is there at once.
+  void _ready(String next) {
+    final song = ref.watch(originalSongProvider(next)).value;
+    if (song == null || !onlyPages(song)) return;
+    final file = sheetsOf(
+            ref.watch(songAttachmentsProvider(next)).value ?? const [])
+        .firstOrNull;
+    if (file == null) return;
+    final pages = ref.watch(sheetPagesProvider(file)).value;
+    if (pages == null || pages.source.count == 0 || _pdfSpace.isEmpty) return;
+    final look = ref.watch(pagePlanProvider(file.id)).value;
+    if (look == null) return;
+    final first = look.pages(pages.source.count).first;
+    pages.want(sheetAhead, [(first, (_pdfSpace.shortestSide *
+        MediaQuery.devicePixelRatioOf(context)).ceil())]);
   }
 
   /// The person's own note above the music, so that nothing is covered.
@@ -979,13 +1060,47 @@ class _StageScreenState extends ConsumerState<StageScreen>
       widget.onNextSong == null && widget.onPrevSong == null ? null : _swipe;
 
   /// The page of a PDF, which two fingers make larger and one finger moves then.
-  Widget _pdfView(Widget pdf) => LayoutBuilder(
+  Widget _pdfView(SheetFile file) => LayoutBuilder(
         builder: (context, box) {
+          final before = (_pdfSpace, _pdfMode);
           if (box.biggest != _pdfSpace) {
             // Turned, or the note went away.
             _pdfSpace = box.biggest;
             _pdfCorner = _within(_pdfCorner, _pdfZoom);
           }
+          final settings = ref.watch(stageSettingsProvider);
+          _pdfMode = sheetMode(box.biggest, _pdfRatio,
+              half: _look.halfPages, two: settings.twoPages);
+          if (before != (_pdfSpace, _pdfMode)) {
+            // The bar below was built before this was known.
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) setState(() {});
+            });
+          }
+          final pdf = StagePdf(
+            key: ValueKey(file.id),
+            file: file,
+            at: _pdfAt,
+            mode: _pdfMode,
+            zoom: _pdfZoom,
+            dark: settings.darkPages,
+            onPages: (order, ratio) {
+              setState(() {
+                _pdfOrder = order;
+                _pdfPages = order.length;
+                _pdfRatio = ratio;
+                if (_fromEnd) {
+                  _fromEnd = false;
+                  _pdfAt = sheetEnd(
+                      order.length,
+                      sheetMode(_pdfSpace, ratio,
+                          half: _look.halfPages, two: settings.twoPages));
+                }
+                _pdfAt = _pdfAt.clamp(0, order.length * 2 - 1);
+              });
+              widget.follow == null ? _tell() : _go();
+            },
+          );
           final pinch = _pdfPinch;
           return StageTouch(
             onTap: _tapAt,
@@ -1321,8 +1436,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
       };
 
   Widget _topBar(BuildContext context, String title, StageContent content,
-      Set<StageContent> there, SongScore? score, String note,
-      SongAttachment? pdf) {
+      Set<StageContent> there, SongScore? score, String note) {
     final l10n = context.l10n;
     final lead = ref.watch(stageLeaderProvider);
     final leadName = lead == null
@@ -1400,21 +1514,28 @@ class _StageScreenState extends ConsumerState<StageScreen>
                 icon: MusicSignIcon(MusicSign.capo, color: _c.textStrong),
                 onPressed: _openCapo,
               ),
-            if (there.length > 1)
-              PopupMenuButton<StageContent>(
+            if (there.length > 1 || _files.length > 1)
+              PopupMenuButton<VoidCallback>(
                 tooltip: l10n.stageShow,
                 icon: Icon(_iconOf(content), color: _c.textStrong),
-                onSelected: (c) => setState(() => _content = c),
+                onSelected: (show) => show(),
                 itemBuilder: (context) => [
                   for (final c in there)
+                    if (c != StageContent.pdf)
+                      CheckedPopupMenuItem(
+                        value: () => setState(() => _content = c),
+                        checked: c == content,
+                        child: Text(c == StageContent.sheet
+                            ? l10n.stageShowText
+                            : l10n.songTabScore),
+                      ),
+                  for (final f in _files)
                     CheckedPopupMenuItem(
-                      value: c,
-                      checked: c == content,
-                      child: Text(switch (c) {
-                        StageContent.sheet => l10n.stageShowText,
-                        StageContent.notes => l10n.songTabScore,
-                        StageContent.pdf => l10n.songTabPdf,
-                      }),
+                      value: () => _openFile(f),
+                      checked: content == StageContent.pdf && f == _file,
+                      child: Text(_files.length == 1 && f.isPdf
+                          ? l10n.songTabPdf
+                          : f.title ?? l10n.songTabPictures),
                     ),
                 ],
               ),
@@ -1450,18 +1571,16 @@ class _StageScreenState extends ConsumerState<StageScreen>
                       () => setState(() => _noteShown = !_noteShown),
                       _noteShown ? LucideIcons.eyeOff : LucideIcons.eye,
                       _noteShown ? l10n.stageNoteHide : l10n.stageNoteShow),
-                if (content == StageContent.pdf && pdf != null)
+                if (content == StageContent.pdf)
                   menuItem(
                       () => context
-                          .push('/songs/${widget.songId}/pages/${pdf.id}'),
+                          .push('/songs/${widget.songId}/pages/${_file!.id}'),
                       LucideIcons.crop,
                       l10n.pagesTitle),
                 menuItem(
                     _toggleLight,
-                    _c == StageColors.light ? LucideIcons.moon : LucideIcons.sun,
-                    _c == StageColors.light
-                        ? l10n.stageDarkPages
-                        : l10n.stageLightPages),
+                    _isLight ? LucideIcons.moon : LucideIcons.sun,
+                    _isLight ? l10n.stageDarkPages : l10n.stageLightPages),
                 if (content == StageContent.sheet)
                   menuItem(_chooseColumns, LucideIcons.columns,
                       l10n.stageColumns),
@@ -1487,6 +1606,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
   }
 
   Widget _controls(StageContent content) {
+    if (content == StageContent.pdf) return _sheetControls();
     if (content != StageContent.sheet || _fit != null) {
       return _pageControls(content);
     }
@@ -1550,7 +1670,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
     );
   }
 
-  /// Size, colours and turning for notes and PDF pages.
+  /// Size, colours and turning for notes and text in columns.
   Widget _pageControls(StageContent content) {
     final l10n = context.l10n;
     final turns = content != StageContent.sheet || _fit!.pages > 1;
@@ -1579,20 +1699,6 @@ class _StageScreenState extends ConsumerState<StageScreen>
               _roundButton(LucideIcons.maximize,
                   () => setState(() => _look.columnSize = null),
                   l10n.stageFitAll),
-            if (content == StageContent.pdf) ...[
-              Text(
-                _pdfPages == 0 ? '' : '${_pdfAt ~/ 2 + 1} / $_pdfPages',
-                style: TextStyle(color: _c.textStrong),
-              ),
-              FilterChip(
-                label: Text(l10n.stageHalfPages),
-                selected: _look.halfPages,
-                onSelected: (v) => setState(() {
-                  _look.halfPages = v;
-                  if (!v) _pdfAt -= _pdfAt % 2;
-                }),
-              ),
-            ],
             _roundButton(
               _c == StageColors.light ? LucideIcons.moon : LucideIcons.sun,
               _toggleLight,
@@ -1606,6 +1712,132 @@ class _StageScreenState extends ConsumerState<StageScreen>
       ),
     );
   }
+
+  /// For the pages of a file: which page, how many at once, size and colours.
+  Widget _sheetControls() {
+    final l10n = context.l10n;
+    final at = _pdfAt ~/ 2;
+    final sideways =
+        _pdfSpace.width > _pdfSpace.height && _pdfRatio < 1;
+    final two = _pdfMode == SheetMode.two;
+    final slider = _pdfPages < 2
+        ? null
+        : Row(
+            children: [
+              Expanded(
+                child: Slider(
+                  value: at.clamp(0, _pdfPages - 1).toDouble(),
+                  max: _pdfPages - 1,
+                  divisions: _pdfPages - 1,
+                  activeColor: _c.accent,
+                  label: '${at + 1}',
+                  semanticFormatterCallback: (v) =>
+                      l10n.pagesPage(v.round() + 1),
+                  onChanged: (v) => _toPage(v.round()),
+                ),
+              ),
+              Text(
+                two && at + 1 < _pdfPages
+                    ? '${at ~/ 2 * 2 + 1}–${at ~/ 2 * 2 + 2} / $_pdfPages'
+                    : '${at + 1} / $_pdfPages',
+                style: TextStyle(color: _c.textStrong),
+              ),
+              const SizedBox(width: AppTokens.space12),
+            ],
+          );
+    return Positioned(
+      left: 0,
+      right: 0,
+      bottom: 0,
+      child: Container(
+        color: _c.surface.withValues(alpha: 0.92),
+        padding: const EdgeInsets.symmetric(
+            horizontal: AppTokens.space8, vertical: AppTokens.space4),
+        child: LayoutBuilder(builder: (context, box) {
+          final wide = box.maxWidth >= 640;
+          final how = _howMany(
+            wide,
+            sideways ? l10n.stageTwoPages : l10n.stageHalfPages,
+            sideways ? LucideIcons.bookOpen : LucideIcons.rows,
+            on: sideways ? two : _look.halfPages,
+            change: (on) {
+              if (sideways) {
+                ref.read(stageSettingsProvider.notifier).setTwoPages(on);
+              } else {
+                setState(() => _look.halfPages = on);
+              }
+              setState(() => _pdfAt -= _pdfAt % 2);
+            },
+          );
+          final sizes = [
+            _roundButton(
+                LucideIcons.minus, () => _step(-1), l10n.a11yDecrease),
+            Padding(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: AppTokens.space4),
+              child: Text(_percent, style: TextStyle(color: _c.textStrong)),
+            ),
+            _roundButton(LucideIcons.plus, () => _step(1), l10n.a11yIncrease),
+          ];
+          final colours = _roundButton(
+            _isLight ? LucideIcons.moon : LucideIcons.sun,
+            _toggleLight,
+            _isLight ? l10n.stageDarkPages : l10n.stageLightPages,
+          );
+          final back = _roundButton(LucideIcons.chevronLeft,
+              () => _turnPage(-1), l10n.stagePageBack);
+          final on = _roundButton(LucideIcons.chevronRight,
+              () => _turnPage(1), l10n.stagePageNext);
+          if (wide) {
+            return Row(
+              children: [
+                back,
+                ...sizes,
+                Expanded(child: slider ?? const SizedBox()),
+                how,
+                colours,
+                on,
+              ],
+            );
+          }
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ?slider,
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [back, ...sizes, how, colours, on],
+              ),
+            ],
+          );
+        }),
+      ),
+    );
+  }
+
+  /// With its name where there is room for it.
+  Widget _howMany(bool wide, String label, IconData icon,
+          {required bool on, required ValueChanged<bool> change}) =>
+      wide
+          ? Padding(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: AppTokens.space8),
+              child: FilterChip(
+                  label: Text(label), selected: on, onSelected: change),
+            )
+          : IconButton.filledTonal(
+              tooltip: label,
+              isSelected: on,
+              style: on
+                  ? IconButton.styleFrom(
+                      backgroundColor: AppColors.gold,
+                      foregroundColor: AppColors.ink)
+                  : null,
+              icon: Icon(icon,
+                  size: 18, color: on ? AppColors.ink : _c.textStrong),
+              onPressed: () => change(!on),
+            );
 
   Widget _scrollControls() {
     final l10n = context.l10n;

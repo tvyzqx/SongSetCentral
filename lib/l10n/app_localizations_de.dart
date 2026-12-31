@@ -3232,6 +3232,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get songTabPdf => 'PDF';
 
   @override
+  String get songTabPictures => 'Bilder';
+
+  @override
   String get pdfFullScreen => 'Ganze Seite';
 
   @override
@@ -3638,6 +3641,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get stageHalfPages => 'Halbe Seiten';
+
+  @override
+  String get stageTwoPages => 'Zwei Seiten';
 
   @override
   String get stageLightPages => 'Schwarz auf Weiß';
@@ -4980,8 +4986,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get backupReading => 'Sicherung wird gelesen …';
 
   @override
-  String get backupInvalid =>
-      'Diese Datei ist keine Sicherung von Songvelope.';
+  String get backupInvalid => 'Diese Datei ist keine Sicherung von Songvelope.';
 
   @override
   String get backupNewer =>

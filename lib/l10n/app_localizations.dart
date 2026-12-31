@@ -5786,6 +5786,12 @@ abstract class AppLocalizations {
   /// **'PDF'**
   String get songTabPdf;
 
+  /// No description provided for @songTabPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Pictures'**
+  String get songTabPictures;
+
   /// No description provided for @pdfFullScreen.
   ///
   /// In en, this message translates to:
@@ -6451,6 +6457,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Half pages'**
   String get stageHalfPages;
+
+  /// No description provided for @stageTwoPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Two pages'**
+  String get stageTwoPages;
 
   /// No description provided for @stageLightPages.
   ///

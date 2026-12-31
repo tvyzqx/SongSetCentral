@@ -4,15 +4,13 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:pdfrx/pdfrx.dart';
 
 import 'package:songsetcentral/core/logging/app_logger.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
-import 'package:songsetcentral/db/app_database.dart';
-import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
+import 'package:songsetcentral/features/songs/data/sheet_source.dart';
 import 'package:songsetcentral/features/songs/data/song_extras.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/stage_pdf.dart';
@@ -35,31 +33,34 @@ class PagesScreen extends ConsumerStatefulWidget {
 }
 
 class _PagesScreenState extends ConsumerState<PagesScreen> {
-  Future<Uint8List?>? _bytes;
   PageLook? _cutting; // while a slider moves
   bool _measuring = false;
+  SheetPages? _open;
+
+  @override
+  void dispose() {
+    _open?.release(this);
+    super.dispose();
+  }
 
   void _save(PageLook plan) =>
       ref.read(songExtrasProvider).savePlan(widget.attachmentId, plan);
 
   /// The least margins of all pages, so that every page keeps its size.
-  Future<void> _measure(PdfDocument document, PageLook plan) async {
+  Future<void> _measure(SheetSource source, PageLook plan) async {
     setState(() => _measuring = true);
     try {
       ({double left, double top, double right, double bottom})? least;
-      for (final page in document.pages.take(30)) {
-        const width = 300;
-        final height = (width * page.height / page.width).round();
-        final image = await page.render(
-          width: width,
-          height: height,
-          fullWidth: width.toDouble(),
-          fullHeight: height.toDouble(),
-          backgroundColor: 0xFFFFFFFF,
-        );
+      for (var n = 1; n <= math.min(30, source.count); n++) {
+        final image = await source.render(n, 300);
         if (image == null) continue;
-        final m = whiteMargins(image.pixels, image.width, image.height);
+        final pixels = await image.toByteData();
+        final m = pixels == null
+            ? null
+            : whiteMargins(
+                Uint8List.sublistView(pixels), image.width, image.height);
         image.dispose();
+        if (m == null) continue;
         final before = least;
         least = before == null
             ? m
@@ -89,13 +90,12 @@ class _PagesScreenState extends ConsumerState<PagesScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final files =
-        ref.watch(songAttachmentsProvider(widget.songId)).value ?? const [];
-    final SongAttachment? file =
-        files.where((a) => a.id == widget.attachmentId).firstOrNull;
-    if (file != null) {
-      _bytes ??= ref.read(attachmentCacheServiceProvider).bytesOf(file);
-    }
+    final file = sheetsOf(
+            ref.watch(songAttachmentsProvider(widget.songId)).value ??
+                const [])
+        .where((f) => f.id == widget.attachmentId)
+        .firstOrNull;
+    final open = file == null ? null : ref.watch(sheetPagesProvider(file));
     final stored =
         ref.watch(pagePlanProvider(widget.attachmentId)).value ??
             const PageLook();
@@ -111,30 +111,31 @@ class _PagesScreenState extends ConsumerState<PagesScreen> {
           ),
         ],
       ),
-      body: FutureBuilder<Uint8List?>(
-        future: _bytes,
-        builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) {
-            return const LoadingState();
-          }
-          final bytes = snap.data;
-          if (bytes == null) return Center(child: Text(l10n.pdfNotHere));
-          return PdfDocumentViewBuilder(
-            documentRef: PdfDocumentRefData(bytes, sourceName: file!.id),
-            errorBuilder: (context, _, _) =>
-                Center(child: Text(l10n.pdfDamaged)),
-            builder: (context, document) => document == null
-                ? const LoadingState()
-                : _page(document, stored, plan),
-          );
-        },
-      ),
+      body: open == null || open.isLoading
+          ? const LoadingState()
+          : open.hasError
+              ? Center(child: Text(l10n.pdfDamaged))
+              : open.value == null
+                  ? Center(child: Text(l10n.pdfNotHere))
+                  : ListenableBuilder(
+                      listenable: open.value!,
+                      builder: (context, _) =>
+                          _page(open.value!, stored, plan),
+                    ),
     );
   }
 
-  Widget _page(PdfDocument document, PageLook stored, PageLook plan) {
+  Widget _page(SheetPages sheet, PageLook stored, PageLook plan) {
     final l10n = context.l10n;
-    final pages = plan.pages(document.pages.length);
+    final source = sheet.source;
+    final pages = plan.pages(source.count);
+    final dots = MediaQuery.devicePixelRatioOf(context);
+    // All of them small, the first one larger.
+    _open = sheet;
+    sheet.want(this, [
+      (pages.first, (260 * dots * source.ratio(pages.first)).ceil()),
+      for (final p in pages) (p, (48 * dots).ceil()),
+    ]);
     Widget cut(String side, double value, PageLook Function(double v) with_) =>
         Row(
           children: [
@@ -160,7 +161,7 @@ class _PagesScreenState extends ConsumerState<PagesScreen> {
           ],
         );
     void order(List<int> next) => _save(stored.copyWith(
-        order: () => next.length == document.pages.length &&
+        order: () => next.length == source.count &&
                 [for (var i = 0; i < next.length; i++) next[i] == i + 1]
                     .every((x) => x)
             ? null
@@ -188,11 +189,10 @@ class _PagesScreenState extends ConsumerState<PagesScreen> {
                         border: Border.all(color: context.palette.border)),
                     child: AspectRatio(
                       aspectRatio:
-                          cutRatio(document.pages[pages.first - 1], plan),
+                          cutRatio(source.ratio(pages.first), plan),
                       child: CutPage(
                         plan: plan,
-                        child: PdfPageView(
-                            document: document, pageNumber: pages.first),
+                        child: SheetPage(pages: sheet, page: pages.first),
                       ),
                     ),
                   ),
@@ -204,7 +204,7 @@ class _PagesScreenState extends ConsumerState<PagesScreen> {
                 children: [
                   OutlinedButton.icon(
                     onPressed:
-                        _measuring ? null : () => _measure(document, stored),
+                        _measuring ? null : () => _measure(source, stored),
                     icon: const Icon(LucideIcons.crop, size: 18),
                     label: Text(l10n.pagesCropAuto),
                   ),
@@ -256,8 +256,12 @@ class _PagesScreenState extends ConsumerState<PagesScreen> {
                 SizedBox(
                   width: 48,
                   height: 66,
-                  child: PdfPageView(
-                      document: document, pageNumber: pages[i]),
+                  child: Center(
+                    child: AspectRatio(
+                      aspectRatio: source.ratio(pages[i]),
+                      child: SheetPage(pages: sheet, page: pages[i]),
+                    ),
+                  ),
                 ),
                 const SizedBox(width: AppTokens.space12),
                 Expanded(child: Text(l10n.pagesPage(pages[i]))),

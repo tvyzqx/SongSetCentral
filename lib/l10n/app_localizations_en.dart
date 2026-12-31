@@ -3206,6 +3206,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get songTabPdf => 'PDF';
 
   @override
+  String get songTabPictures => 'Pictures';
+
+  @override
   String get pdfFullScreen => 'Full page';
 
   @override
@@ -3610,6 +3613,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stageHalfPages => 'Half pages';
+
+  @override
+  String get stageTwoPages => 'Two pages';
 
   @override
   String get stageLightPages => 'Black on white';

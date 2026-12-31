@@ -22,6 +22,7 @@ import 'package:songsetcentral/features/songs/widgets/song_filter_bar.dart';
 import 'package:songsetcentral/features/songs/widgets/song_grid_card.dart';
 import 'package:songsetcentral/features/songs/widgets/song_letter_list.dart';
 import 'package:songsetcentral/features/songs/widgets/tag_filter_bar.dart';
+import 'package:songsetcentral/features/songs/open_song.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// Whether the filters below the search field are open.
@@ -137,7 +138,7 @@ class SongsScreen extends ConsumerWidget {
                         : () => context.push('/songs/import'),
                   );
                 }
-                void open(String id) => context.push('/songs/$id');
+                void open(String id) => openSong(context, ref, id);
                 void fav(String id, bool isFav) => repo.setFavorite(id, !isFav);
                 final grid = layout == SongLayout.grid && chosen == null;
                 return SongLetterList(

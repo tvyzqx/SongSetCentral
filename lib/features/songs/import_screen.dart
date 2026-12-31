@@ -23,6 +23,7 @@ import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/join_screen.dart';
+import 'package:songsetcentral/features/songs/open_song.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// The ways a song gets into the library. Scanning with AI is only offered
@@ -387,9 +388,9 @@ class _Queue extends ConsumerWidget {
             chevron: job.songId != null,
             onTap: job.songId == null
                 ? null
-                : () => context.push(doubts[job.songId] == null
-                    ? '/songs/${job.songId}'
-                    : '/songs/${job.songId}/chords'),
+                : () => doubts[job.songId] == null
+                    ? openSong(context, ref, job.songId!)
+                    : context.push('/songs/${job.songId}/chords'),
           ),
           if (job.state == ImportState.asking)
             Padding(

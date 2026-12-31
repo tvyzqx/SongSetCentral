@@ -32,6 +32,7 @@ import 'package:songsetcentral/features/songs/data/song_score_export.dart';
 import 'package:songsetcentral/features/songs/data/song_version_view.dart';
 import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
 import 'package:songsetcentral/features/songs/data/edition_providers.dart';
+import 'package:songsetcentral/features/songs/data/sheet_source.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/song_actions.dart';
@@ -264,7 +265,8 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
     final songAsync = attachments.isLoading && !attachments.hasValue
         ? const AsyncLoading<Song?>()
         : viewAsync.whenData((v) => v?.song);
-    final hasPdf = pdfsOf(attachments.value ?? const []).isNotEmpty;
+    final sheets = sheetsOf(attachments.value ?? const []);
+    final hasPdf = sheets.isNotEmpty;
     final hasScore = (viewAsync.value?.scoreDoc ?? '').isNotEmpty;
     final reading = ref.watch(songReadingProvider(widget.songId));
     final joined = ref.watch(songJoinedProvider(widget.songId));
@@ -340,7 +342,9 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                         SongTab.sheet => l10n.songTabSheet,
                         SongTab.score => l10n.songTabScore,
                         SongTab.combined => l10n.songTabCombined,
-                        SongTab.pdf => l10n.songTabPdf,
+                        SongTab.pdf => sheets.any((f) => f.isPdf)
+                            ? l10n.songTabPdf
+                            : l10n.songTabPictures,
                         SongTab.versions => l10n.songTabVersions,
                         SongTab.files => l10n.songTabAttachments,
                         SongTab.voices => l10n.songTabVoices,

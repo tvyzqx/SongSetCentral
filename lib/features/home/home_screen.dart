@@ -17,6 +17,7 @@ import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/songs/data/recent_songs.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/follow_screen.dart';
+import 'package:songsetcentral/features/songs/open_song.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// The start page: the current set, the ways into the areas and the songs
@@ -121,17 +122,17 @@ class _News extends ConsumerWidget {
   }
 }
 
-class _RecentSong extends StatelessWidget {
+class _RecentSong extends ConsumerWidget {
   const _RecentSong({required this.song});
 
   final Song song;
 
   @override
-  Widget build(BuildContext context) => StudioRow(
+  Widget build(BuildContext context, WidgetRef ref) => StudioRow(
         icon: LucideIcons.music,
         title: song.title,
         subtitle: song.artist,
-        onTap: () => context.push('/songs/${song.id}'),
+        onTap: () => openSong(context, ref, song.id),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

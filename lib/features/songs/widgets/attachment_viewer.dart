@@ -13,18 +13,22 @@ import 'package:songsetcentral/features/songs/widgets/song_pdf_tab.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// Shows a PDF or an image of a song in full size.
-class AttachmentViewerScreen extends StatelessWidget {
+class AttachmentViewerScreen extends ConsumerWidget {
   const AttachmentViewerScreen({
     super.key,
     required this.attachment,
-    required this.bytes,
+    this.bytes,
+    this.path,
   });
 
   final SongAttachment attachment;
-  final Uint8List bytes;
+
+  /// One of them: a long PDF is read from the disk where there is one.
+  final Uint8List? bytes;
+  final String? path;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final name = attachment.title ?? attachment.kind;
     return Scaffold(
       appBar: AppBar(
@@ -33,16 +37,22 @@ class AttachmentViewerScreen extends StatelessWidget {
           IconButton(
             tooltip: context.l10n.attachmentShare,
             icon: const Icon(LucideIcons.share2),
-            onPressed: () =>
-                shareBytes(bytes, name: name, mimeType: mimeTypeOf(name)),
+            onPressed: () async {
+              final all = bytes ??
+                  await ref
+                      .read(attachmentCacheServiceProvider)
+                      .bytesOf(attachment);
+              if (all == null) return;
+              await shareBytes(all, name: name, mimeType: mimeTypeOf(name));
+            },
           ),
         ],
       ),
       body: attachment.kind == 'pdf'
-          ? PdfPages(file: attachment, bytes: bytes)
+          ? PdfPages(file: attachment, bytes: bytes, path: path)
           : InteractiveViewer(
               child: Center(
-                child: Image.memory(bytes, semanticLabel: name),
+                child: Image.memory(bytes!, semanticLabel: name),
               ),
             ),
     );

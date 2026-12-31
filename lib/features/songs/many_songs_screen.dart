@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/styles/tokens.dart';
+import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/core/widgets/unsaved_guard.dart';
 import 'package:songsetcentral/db/app_database.dart';
@@ -94,6 +95,10 @@ class _ManySongsScreenState extends ConsumerState<ManySongsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // Not read yet is not the same as not allowed.
+    if (!ref.watch(songsStreamProvider).hasValue) {
+      return Scaffold(appBar: AppBar(), body: const LoadingState());
+    }
     final songs = editableOf(ref, widget.ids);
     final tags = ref.watch(tagsStreamProvider).value ?? const <Tag>[];
     final of = ref.watch(songTagMapProvider).value ?? const {};

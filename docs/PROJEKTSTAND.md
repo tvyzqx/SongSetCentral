@@ -20,7 +20,14 @@ Struktur: `lib/core` (übergreifend), `lib/db` (Datenbank), `lib/features/<name>
 | 6 Rollen/Zusammenarbeit, 8 Sync/Offline/Settings | Zentrale in `main`, Gerätetest offen |
 | 10 Polish/QA/Release | offen |
 
-Zuletzt (2026-12-30, für Zentrale 0.1.15; was davor geschah, steht in `docs/FORTSCHRITT.md` im Server-Repo):
+Zuletzt (2026-12-31, noch nicht veröffentlicht): PDF und Bilder als vollwertige Notenansicht
+- Bilder und PDF öffnen die Bühne: halbe Seiten, zwei Seiten nebeneinander, Seitenregler, Lesezeichen, eigene Ränder je Seite, Sprünge
+- Fotos werden ein Stück, geradegerückt und aufgehellt; iOS mit dem Scanner des Systems (Swift, noch nicht gebaut)
+- Viele Dateien auf einmal: Titel aus Dateinamen, gemeinsame Angaben; Liederbücher in Songs teilen
+- Stift auf der Bühne, Stempel, Text, drei Strichbreiten; Seiteneinstellungen gehen auf die eigenen Geräte mit
+- Umzug aus forScore mit CSV-Liste und Setlisten. Datenbank weiter Version 11, keine neuen Pakete
+
+Davor (2026-12-30, für Zentrale 0.1.15; was davor geschah, steht in `docs/FORTSCHRITT.md` im Server-Repo):
 - „Verstehen“ unter Üben: 64 Karten zu Gesang, Theorie, Instrumenten und Üben, Quelle `tool/learn`
 - Stimmgerät neu: eigene Messung ab 26 Hz, Zeiger oder Streifen, 17 Stimmungen, Kammerton, Referenzton
 - Übungen mit Atempause, nächstem Anfangston, Referenz und Lautstärke

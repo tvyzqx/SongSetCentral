@@ -2,6 +2,7 @@
 // devices. Runs against a server without a calendar, too (SSC_SERVER_DIR).
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
@@ -305,6 +306,56 @@ void main() {
       expect(await bars(tablet), isEmpty);
       final api = await bert.api(bertId);
       expect(await api.list('annotations'), isEmpty);
+    });
+
+    test('stamps on a page come along, under a name old apps leave alone',
+        () async {
+      final v = await Verein.found(z);
+      final song = await v.song('Lied');
+      await v.anna.songs.addFile(song,
+          kind: 'pdf',
+          title: 'Lied.pdf',
+          bytes: Uint8List.fromList(utf8.encode('%PDF-1.4 Lied')));
+      final file = (await v.anna.songs.attachmentsOf(song)).single.id;
+      await v.anna.sync(v.annaId);
+      const line = InkStroke(anchor: 1, tool: InkTool.red, points: [0, 0, 1, 1]);
+      final coda =
+          InkStroke.at(0.5, 0.25, anchor: 1, tool: InkTool.blue, stamp: 'coda');
+      await v.anna.db.into(v.anna.db.inkLayers).insert(InkLayersCompanion.insert(
+            id: 'pdf/$file',
+            songId: song,
+            strokesJson: InkStroke.encode([line, coda]),
+            updatedAt: DateTime.now(),
+          ));
+      await v.anna.sync(v.annaId);
+      await v.anna.sync(v.annaId);
+      expect(await pendingChanges(v.anna.db, v.annaId), 0);
+      final tablet = Device();
+      final id = await tablet.signIn(
+          z, (await v.anna.repo.server(v.annaId))!.userEmail!);
+      await tablet.sync(id);
+      final layer = await tablet.db.select(tablet.db.inkLayers).getSingle();
+      final there = InkStroke.decode(layer.strokesJson);
+      expect(there.map((s) => s.stamp), unorderedEquals([null, 'coda']));
+
+      final api = await v.anna.api(v.annaId);
+      Future<List<String>> layers() async => [
+            for (final s in ((await api.list('annotations')).single['data']
+                    as Map)
+                .values)
+              if ((s as Map)['deleted'] != true) s['l'] as String,
+          ];
+      expect(await layers(), unorderedEquals(['pdf', 'pdf+']));
+
+      // Taken away there, gone here.
+      await (tablet.db.update(tablet.db.inkLayers)).write(InkLayersCompanion(
+          strokesJson: Value(InkStroke.encode([line])),
+          dirty: const Value(true)));
+      await tablet.sync(id);
+      await v.anna.sync(v.annaId);
+      final mine = await v.anna.db.select(v.anna.db.inkLayers).getSingle();
+      expect(InkStroke.decode(mine.strokesJson).single.stamp, isNull);
+      expect(await layers(), ['pdf']);
     });
 
     test('joining marks: what one side erased is gone, new ones stay', () {

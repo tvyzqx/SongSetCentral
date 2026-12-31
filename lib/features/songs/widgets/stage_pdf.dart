@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
@@ -158,6 +159,9 @@ class StagePdf extends ConsumerStatefulWidget {
     required this.dark,
     required this.onPages,
     this.zoom = 1,
+    this.drawing = false,
+    this.onJump,
+    this.arrived,
   });
 
   final SheetFile file;
@@ -168,6 +172,15 @@ class StagePdf extends ConsumerStatefulWidget {
 
   /// White on black.
   final bool dark;
+
+  /// The pen is in use.
+  final bool drawing;
+
+  /// Someone tapped where a jump begins.
+  final ValueChanged<PageJump>? onJump;
+
+  /// Where the last jump led, as long as that is shown.
+  final PagePlace? arrived;
 
   /// How much larger than the screen this is.
   final double zoom;
@@ -220,7 +233,7 @@ class _StagePdfState extends ConsumerState<StagePdf>
         final source = pages.source;
         if (source.count == 0) return _message(context.l10n.pdfDamaged);
         final order = look.pages(source.count);
-        final ratio = cutRatio(source.ratio(order.first), look);
+        final ratio = cutRatio(source.ratio(order.first), look.on(order.first));
         final told = '${order.join(',')}/${ratio.toStringAsFixed(3)}';
         if (_told != told) {
           _told = told;
@@ -265,12 +278,15 @@ class _StagePdfState extends ConsumerState<StagePdf>
       SheetPages pages, PageLook look, List<int> order, Size space) {
     final at = widget.at.clamp(0, order.length * 2 - 1);
     final i = widget.mode == SheetMode.two ? at ~/ 4 * 2 : at ~/ 2;
-    double ratio(int page) => cutRatio(pages.source.ratio(page), look);
+    double ratio(int page) => cutRatio(pages.source.ratio(page), look.on(page));
     double width(int page) => _width(ratio(page), space);
 
     final dots = MediaQuery.devicePixelRatioOf(context);
-    int pixels(int page, double by) =>
-        (width(page) / (1 - look.left - look.right) * dots * by).ceil();
+    int pixels(int page, double by) {
+      final cut = look.on(page);
+      return (width(page) / (1 - cut.left - cut.right) * dots * by).ceil();
+    }
+
     final step = widget.mode == SheetMode.two ? 2 : 1;
     final near = [
       for (var n = i; n < i + step; n++) n,
@@ -367,15 +383,108 @@ class _StagePdfState extends ConsumerState<StagePdf>
 
   Widget _page(SheetPages pages, PageLook look, int page) {
     final ink = widget.file.ink(page);
+    final marks = InkPages(target: ink.target, page: ink.page);
+    final jumps = [for (final j in look.jumps) if (j.from.page == page) j];
+    final shown = widget.arrived;
     return CutPage(
-      plan: look,
+      plan: look.on(page),
       child: Stack(
         fit: StackFit.expand,
         children: [
           SheetPage(pages: pages, page: page),
-          IgnorePointer(child: InkPages(target: ink.target, page: ink.page)),
+          // While someone draws the page takes the fingers.
+          widget.drawing ? marks : IgnorePointer(child: marks),
+          if (!widget.drawing && jumps.isNotEmpty ||
+              shown != null && shown.page == page)
+            LayoutBuilder(
+              builder: (context, box) => Stack(
+                children: [
+                  if (!widget.drawing)
+                    for (final j in jumps)
+                      _at(j.from, box.biggest, JumpDot.room,
+                          JumpDot(jump: j, onTap: () => widget.onJump?.call(j))),
+                  if (shown != null && shown.page == page)
+                    _at(
+                      shown,
+                      box.biggest,
+                      56,
+                      IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border:
+                                Border.all(color: AppColors.gold, width: 5),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
         ],
       ),
     );
   }
+
+  static Widget _at(PagePlace place, Size page, double size, Widget child) =>
+      Positioned(
+        left: place.x * page.width - size / 2,
+        top: place.y * page.height - size / 2,
+        width: size,
+        height: size,
+        child: child,
+      );
+}
+
+/// Where a jump begins; a tap leads to its end.
+class JumpDot extends StatelessWidget {
+  const JumpDot({super.key, required this.jump, this.onTap});
+
+  final PageJump jump;
+  final VoidCallback? onTap;
+
+  /// What a finger can hit.
+  static const room = 48.0;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: context.l10n.jumpTo(jump.to.page),
+        excludeSemantics: true,
+        onTap: onTap,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Center(
+            child: Container(
+              height: 26,
+              constraints: const BoxConstraints(minWidth: 26, maxWidth: room),
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              decoration: BoxDecoration(
+                color: AppColors.gold.withValues(alpha: 0.85),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                        jump.to.page < jump.from.page
+                            ? LucideIcons.cornerLeftUp
+                            : LucideIcons.cornerRightDown,
+                        size: 14,
+                        color: AppColors.ink),
+                    Text('${jump.to.page}',
+                        style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.ink)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
 }

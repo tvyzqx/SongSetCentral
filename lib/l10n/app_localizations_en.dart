@@ -7482,4 +7482,99 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get splitMade => 'Created';
+
+  @override
+  String get inkStamps => 'Stamps';
+
+  @override
+  String get inkStampsHint => 'Then tap the page. Drag a stamp to move it.';
+
+  @override
+  String get inkText => 'Text';
+
+  @override
+  String get inkThin => 'Small and thin';
+
+  @override
+  String get inkMiddle => 'Medium';
+
+  @override
+  String get inkThick => 'Large and thick';
+
+  @override
+  String get stampAccent => 'Accent';
+
+  @override
+  String get stampFermata => 'Fermata';
+
+  @override
+  String get stampBreath => 'Breath mark';
+
+  @override
+  String get stampCaesura => 'Caesura';
+
+  @override
+  String get stampUpbow => 'Up-bow';
+
+  @override
+  String get stampDownbow => 'Down-bow';
+
+  @override
+  String get stampSharp => 'Sharp';
+
+  @override
+  String get stampFlat => 'Flat';
+
+  @override
+  String get stampNatural => 'Natural';
+
+  @override
+  String get stampTwice => 'Twice';
+
+  @override
+  String get stampLook => 'Watch out';
+
+  @override
+  String get stampCircle => 'Circle';
+
+  @override
+  String get stampStar => 'Star';
+
+  @override
+  String get stampCheck => 'Check mark';
+
+  @override
+  String get pagesOwn => 'Own margins for this page';
+
+  @override
+  String get jumpsTitle => 'Jumps';
+
+  @override
+  String get jumpsHint =>
+      'On stage, a tap on the dot leads to the other place, for example at D.S. or to the coda.';
+
+  @override
+  String get jumpAdd => 'Add a jump';
+
+  @override
+  String get jumpRemove => 'Remove jump';
+
+  @override
+  String jumpFromTo(int from, int to) {
+    return 'From page $from to page $to';
+  }
+
+  @override
+  String jumpTo(int n) {
+    return 'Jump to page $n';
+  }
+
+  @override
+  String get jumpStepFrom => 'Tap the place where the jump begins.';
+
+  @override
+  String get jumpStepTo => 'Turn to the target page and tap the target.';
+
+  @override
+  String get jumpAgain => 'Start over';
 }

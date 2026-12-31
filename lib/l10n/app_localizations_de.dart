@@ -7522,4 +7522,100 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get splitMade => 'Angelegt';
+
+  @override
+  String get inkStamps => 'Stempel';
+
+  @override
+  String get inkStampsHint =>
+      'Tippe danach auf die Seite. Ziehen verschiebt einen Stempel.';
+
+  @override
+  String get inkText => 'Text';
+
+  @override
+  String get inkThin => 'Klein und dünn';
+
+  @override
+  String get inkMiddle => 'Mittel';
+
+  @override
+  String get inkThick => 'Groß und dick';
+
+  @override
+  String get stampAccent => 'Akzent';
+
+  @override
+  String get stampFermata => 'Fermate';
+
+  @override
+  String get stampBreath => 'Atemzeichen';
+
+  @override
+  String get stampCaesura => 'Zäsur';
+
+  @override
+  String get stampUpbow => 'Aufstrich';
+
+  @override
+  String get stampDownbow => 'Abstrich';
+
+  @override
+  String get stampSharp => 'Kreuz';
+
+  @override
+  String get stampFlat => 'Be';
+
+  @override
+  String get stampNatural => 'Auflösungszeichen';
+
+  @override
+  String get stampTwice => 'Zweimal';
+
+  @override
+  String get stampLook => 'Achtung';
+
+  @override
+  String get stampCircle => 'Einkreisen';
+
+  @override
+  String get stampStar => 'Stern';
+
+  @override
+  String get stampCheck => 'Haken';
+
+  @override
+  String get pagesOwn => 'Eigene Ränder für diese Seite';
+
+  @override
+  String get jumpsTitle => 'Sprünge';
+
+  @override
+  String get jumpsHint =>
+      'Ein Tipp auf den Punkt führt auf der Bühne zur anderen Stelle, zum Beispiel bei D.S. oder zur Coda.';
+
+  @override
+  String get jumpAdd => 'Sprung hinzufügen';
+
+  @override
+  String get jumpRemove => 'Sprung entfernen';
+
+  @override
+  String jumpFromTo(int from, int to) {
+    return 'Von Seite $from zu Seite $to';
+  }
+
+  @override
+  String jumpTo(int n) {
+    return 'Sprung zu Seite $n';
+  }
+
+  @override
+  String get jumpStepFrom => 'Tippe auf die Stelle, an der der Sprung beginnt.';
+
+  @override
+  String get jumpStepTo => 'Blättere zur Zielseite und tippe auf das Ziel.';
+
+  @override
+  String get jumpAgain => 'Noch einmal';
 }

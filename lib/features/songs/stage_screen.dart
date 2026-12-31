@@ -38,6 +38,7 @@ import 'package:songsetcentral/features/settings/stage_card.dart'
     show stageColumnsLabel;
 import 'package:songsetcentral/features/songs/widgets/stage_columns.dart';
 import 'package:songsetcentral/features/songs/widgets/bookmarks_sheet.dart';
+import 'package:songsetcentral/features/songs/widgets/ink_view.dart';
 import 'package:songsetcentral/features/songs/widgets/stage_pdf.dart';
 import 'package:songsetcentral/features/songs/widgets/stage_touch.dart';
 import 'package:songsetcentral/features/songs/widgets/view_sheet.dart';
@@ -431,11 +432,74 @@ class _StageScreenState extends ConsumerState<StageScreen>
 
   void _toPage(int index) {
     widget.follow?.onLeave();
+    final before = _inkTarget;
     setState(() {
       _pdfAt = index * 2;
       _pdfCorner = Offset(_pdfCorner.dx, 0);
     });
+    _penAlong(before);
     _tell();
+  }
+
+  /// Where the last jump led, shown for a moment.
+  PagePlace? _arrived;
+  Timer? _arrivedFor;
+
+  void _leap(PageJump jump) {
+    // A page across the screen shows its upper or its lower half.
+    final lower = _pdfMode == SheetMode.wide && jump.to.y > 0.5 ? 1 : 0;
+    final to =
+        stagePdfFind(_pdfOrder, (jump.to.page - 1) * 2 + lower, _pdfAt);
+    if (to == null) return _leftOut(jump.to.page);
+    _hideForPages();
+    widget.follow?.onLeave();
+    _arrivedFor?.cancel();
+    _arrivedFor = Timer(const Duration(seconds: 2), () {
+      if (mounted) setState(() => _arrived = null);
+    });
+    setState(() {
+      _arrived = jump.to;
+      _pdfAt = to;
+      _pdfCorner = Offset(_pdfCorner.dx, 0);
+    });
+    _tell();
+  }
+
+  void _leftOut(int page) => ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.l10n.markLeftOut(page))));
+
+  /// What the pen draws on: the file, or the picture in sight.
+  InkTarget? get _inkTarget {
+    final at = _pdfAt ~/ 2;
+    return at < _pdfOrder.length ? _file?.ink(_pdfOrder[at]).target : null;
+  }
+
+  bool _drawing = false;
+
+  /// Ends drawing when this page is left.
+  InkNotifier? _pen;
+
+  ProviderSubscription<InkState>? _penHold;
+
+  /// The marks of the next picture are not read yet.
+  bool _penWaits = false;
+
+  /// Every picture has its own marks: the pen goes along to the next one.
+  void _penAlong(InkTarget? before) {
+    final now = _inkTarget;
+    if (!_drawing || before == null || now == null || before == now) return;
+    final active = ref.read(inkLookProvider(before)).active;
+    final old = ref.read(inkProvider(active));
+    final group = groupOfInk(active.id);
+    final next = inkProvider(group == null ? now : groupInk(now, group));
+    // Kept until the page of the picture is there and listens itself.
+    _penHold?.close();
+    _penHold = ref.listenManual(next, (_, state) {
+      if (state.loaded && _penWaits) setState(() => _penWaits = false);
+    });
+    _penWaits = !ref.read(next).loaded;
+    ref.read(next.notifier).takeOver(old);
+    ref.read(inkProvider(active).notifier).use(null);
   }
 
   /// To a page someone marked or the table of contents names.
@@ -446,17 +510,15 @@ class _StageScreenState extends ConsumerState<StageScreen>
     final page = await showBookmarks(context, file, _pdfOrder[at]);
     if (page == null || !mounted || file != _file) return;
     final to = stagePdfFind(_pdfOrder, (page - 1) * 2, _pdfAt);
-    if (to == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.markLeftOut(page))));
-      return;
-    }
+    if (to == null) return _leftOut(page);
     _toPage(to ~/ 2);
   }
 
   @override
   void dispose() {
     _telling?.cancel();
+    _arrivedFor?.cancel();
+    if (_pen case final pen?) scheduleMicrotask(pen.stop);
     if (widget.follow == null) _leader.left();
     _ticker.dispose();
     _scroll.dispose();
@@ -614,7 +676,9 @@ class _StageScreenState extends ConsumerState<StageScreen>
           _look.fromEnd = by < 0;
           return go();
         }
+        final before = _inkTarget;
         setState(() => _pdfAt = to);
+        _penAlong(before);
         // Enlarged: the next page begins at its top, too.
         _pdfCorner = Offset(_pdfCorner.dx, 0);
         _tell();
@@ -622,6 +686,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
   }
 
   void _tapAt(double x) {
+    if (_drawing) return;
     switch (stageTap(x)) {
       case StagePedalAction.forward:
         _hideForPages();
@@ -636,7 +701,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
 
   /// Who turns pages plays: the bars would lie over the notes.
   void _hideForPages() {
-    if (_shown == StageContent.pdf && _look.controls) {
+    if (_shown == StageContent.pdf && _look.controls && !_drawing) {
       setState(() => _look.controls = false);
     }
   }
@@ -819,6 +884,14 @@ class _StageScreenState extends ConsumerState<StageScreen>
                       .map((p) => p.measures.length)
                       .fold<int>(0, (a, b) => a > b ? a : b) ??
                   0;
+              final target = content == StageContent.pdf ? _inkTarget : null;
+              final look =
+                  target == null ? null : ref.watch(inkLookProvider(target));
+              final pen = look?.state.tool != null;
+              _drawing = pen || target != null && _penWaits;
+              if (pen) {
+                _pen = ref.read(inkProvider(look!.active).notifier);
+              }
               final note = ref.watch(songNoteProvider(widget.songId)).value ?? '';
               // Loaded before the first key comes.
               ref.watch(stageKeysProvider);
@@ -839,11 +912,23 @@ class _StageScreenState extends ConsumerState<StageScreen>
                     StageContent.sheet =>
                       _sheetView(song, _sheet(song, score, shown), shown),
                     StageContent.notes => _notesView(score!, shown!),
-                    StageContent.pdf => _pdfView(_file!),
+                    StageContent.pdf => Padding(
+                        // The bars must not lie over what is drawn on.
+                        padding: _drawing
+                            ? EdgeInsets.only(
+                                top: kToolbarHeight,
+                                bottom: MediaQuery.sizeOf(context).width < 640
+                                    ? 104
+                                    : 56)
+                            : EdgeInsets.zero,
+                        child: _pdfView(_file!)),
                   }),
-                  if (_look.controls)
+                  if (_look.controls || _drawing)
                     _topBar(context, song.title, content, there, score, note),
-                  if (_look.controls) _controls(content),
+                  if (_drawing)
+                    _penControls(target!)
+                  else if (_look.controls)
+                    _controls(content),
                   if (widget.follow != null) _followBar(widget.follow!),
                 ],
                 ),
@@ -1087,7 +1172,9 @@ class _StageScreenState extends ConsumerState<StageScreen>
           }
           final settings = ref.watch(stageSettingsProvider);
           _pdfMode = sheetMode(box.biggest, _pdfRatio,
-              half: _look.halfPages, two: settings.twoPages);
+              half: _look.halfPages,
+              // Of two pictures the pen would reach only one.
+              two: _drawing && !file.isPdf ? false : settings.twoPages);
           if (before != (_pdfSpace, _pdfMode)) {
             // The bar below was built before this was known.
             WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1101,6 +1188,9 @@ class _StageScreenState extends ConsumerState<StageScreen>
             mode: _pdfMode,
             zoom: _pdfZoom,
             dark: settings.darkPages,
+            drawing: _drawing,
+            onJump: _leap,
+            arrived: _arrived,
             onPages: (order, ratio) {
               setState(() {
                 _pdfOrder = order;
@@ -1121,7 +1211,8 @@ class _StageScreenState extends ConsumerState<StageScreen>
           final pinch = _pdfPinch;
           return StageTouch(
             onTap: _tapAt,
-            onSwipe: _pdfZoom > 1 ? null : _swiping,
+            drawing: _drawing,
+            onSwipe: _pdfZoom > 1 || _drawing ? null : _swiping,
             onPinch: (by, at) => setState(() => _pdfPinch = (
                   by: (by * _pdfZoom).clamp(1.0, _pdfZoomMax) / _pdfZoom,
                   at: at,
@@ -1803,6 +1894,9 @@ class _StageScreenState extends ConsumerState<StageScreen>
             _toggleLight,
             _isLight ? l10n.stageDarkPages : l10n.stageLightPages,
           );
+          final pen = _roundButton(LucideIcons.penTool, () {
+            if (_inkTarget case final target?) startInk(ref, target);
+          }, l10n.inkStart);
           final back = _roundButton(LucideIcons.chevronLeft,
               () => _turnPage(-1), l10n.stagePageBack);
           final on = _roundButton(LucideIcons.chevronRight,
@@ -1814,6 +1908,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
                 ...sizes,
                 Expanded(child: slider ?? const SizedBox()),
                 how,
+                pen,
                 colours,
                 on,
               ],
@@ -1826,11 +1921,33 @@ class _StageScreenState extends ConsumerState<StageScreen>
               Wrap(
                 alignment: WrapAlignment.center,
                 crossAxisAlignment: WrapCrossAlignment.center,
-                children: [back, ...sizes, how, colours, on],
+                children: [back, ...sizes, how, pen, colours, on],
               ),
             ],
           );
         }),
+      ),
+    );
+  }
+
+  /// The pens, and the way to the next page.
+  Widget _penControls(InkTarget target) {
+    final l10n = context.l10n;
+    return Positioned(
+      left: 0,
+      right: 0,
+      bottom: 0,
+      child: Material(
+        color: context.palette.surfaceAlt,
+        child: Row(
+          children: [
+            _roundButton(LucideIcons.chevronLeft, () => _turnPage(-1),
+                l10n.stagePageBack),
+            Expanded(child: InkBar(target: target, button: false)),
+            _roundButton(LucideIcons.chevronRight, () => _turnPage(1),
+                l10n.stagePageNext),
+          ],
+        ),
       ),
     );
   }

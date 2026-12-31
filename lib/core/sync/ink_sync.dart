@@ -42,6 +42,11 @@ Map<String, Object?> mergeInk({
         if (!local.containsKey(e.key) && !base.contains(e.key)) e.key: e.value,
     };
 
+/// The layer of a page for stamps, text and other widths. Versions before
+/// 0.1.17 do not know it and leave it alone; in the layer 'pdf' they would
+/// take away what they cannot read as soon as someone draws there.
+const _newerPages = 'pdf+';
+
 extension _InkSync on SyncEngine {
   Set<String> _keys(String? json) => {
         for (final k in (json == null ? null : _decoded(json)) as List? ??
@@ -106,7 +111,8 @@ extension _InkSync on SyncEngine {
     if (data is Map && !isDeleted(r)) {
       data.forEach((key, v) {
         if (v is Map && v['l'] is String && v['s'] != null) {
-          byLayer.putIfAbsent(v['l'] as String, () => {})['$key'] = v['s'];
+          final layer = v['l'] == _newerPages ? 'pdf' : v['l'] as String;
+          byLayer.putIfAbsent(layer, () => {})['$key'] = v['s'];
         }
       });
     }
@@ -198,7 +204,14 @@ extension _InkSync on SyncEngine {
         final local = inkByKey(layer, l.strokesJson);
         final base = _keys(l.baseJson);
         for (final s in local.entries) {
-          if (!base.contains(s.key)) changes[s.key] = {'l': layer, 's': s.value};
+          if (!base.contains(s.key)) {
+            changes[s.key] = {
+              'l': layer == 'pdf' && InkStroke.isNewer(s.value)
+                  ? _newerPages
+                  : layer,
+              's': s.value,
+            };
+          }
         }
         for (final k in base) {
           if (!local.containsKey(k)) {

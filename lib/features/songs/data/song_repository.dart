@@ -701,8 +701,7 @@ class SongRepository {
       final strokes = [
         for (final s in InkStroke.decode(ink?.strokesJson ?? '[]'))
           if (s.anchor >= first && s.anchor <= last)
-            InkStroke(
-                anchor: s.anchor - first + 1, tool: s.tool, points: s.points),
+            s.moved(0, 0, page: s.anchor - first + 1),
       ];
       if (strokes.isNotEmpty) {
         await _db.into(_db.inkLayers).insert(InkLayersCompanion.insert(
@@ -716,12 +715,11 @@ class SongRepository {
       final plan = await (_db.select(_db.pagePlans)
             ..where((t) => t.attachmentId.equals(book.id)))
           .getSingleOrNull();
-      final look = PageLook.decode(plan?.planJson);
-      if (look.cuts) {
+      final look = PageLook.decode(plan?.planJson).part(first, last);
+      if (!look.isEmpty) {
         await _db.into(_db.pagePlans).insert(PagePlansCompanion.insert(
               attachmentId: file,
-              planJson:
-                  look.copyWith(order: () => null, marks: const []).encode(),
+              planJson: look.encode(),
               updatedAt: now,
             ));
       }

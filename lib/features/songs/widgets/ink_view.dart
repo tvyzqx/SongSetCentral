@@ -9,6 +9,8 @@ import 'package:songsetcentral/features/groups/group_screen.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/features/songs/data/ink.dart';
 import 'package:songsetcentral/features/songs/data/ink_layers.dart';
+import 'package:songsetcentral/features/songs/data/ink_stamps.dart';
+import 'package:songsetcentral/features/songs/widgets/ink_put.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// The same colours as in `assets/verovio/ink.js`: they lie on white paper in
@@ -99,12 +101,26 @@ class InkBar extends ConsumerWidget {
     }
     final drawingFor =
         groups.where((g) => g.target == look.active).firstOrNull?.name;
+    final lines = ink.mode == InkMode.line;
+    // The notes take lines only.
+    final page = target.id.startsWith('pdf/');
+    Widget put(String label, Widget icon, bool on, VoidCallback run) =>
+        IconButton(
+          tooltip: label,
+          isSelected: on,
+          onPressed: run,
+          style: IconButton.styleFrom(
+            backgroundColor:
+                on ? Theme.of(context).colorScheme.secondaryContainer : null,
+          ),
+          icon: icon,
+        );
     Widget pen(InkTool t, String label) => IconButton(
           tooltip: label,
-          isSelected: tool == t,
+          isSelected: lines && tool == t,
           onPressed: () => notifier.use(t),
           style: IconButton.styleFrom(
-            backgroundColor: tool == t
+            backgroundColor: lines && tool == t
                 ? Theme.of(context).colorScheme.secondaryContainer
                 : null,
           ),
@@ -141,6 +157,36 @@ class InkBar extends ConsumerWidget {
             pen(InkTool.black, l10n.inkBlack),
             pen(InkTool.marker, l10n.inkMarker),
             pen(InkTool.eraser, l10n.inkEraser),
+            if (page) ...[
+              put(
+                l10n.inkStamps,
+                ink.mode == InkMode.stamp
+                    ? InkStampIcon(ink.stamp, color: inkColor(tool))
+                    : const Icon(LucideIcons.stamp, size: 20),
+                ink.mode == InkMode.stamp,
+                () => showInkStamps(context, look.active),
+              ),
+              put(
+                l10n.inkText,
+                Icon(LucideIcons.type,
+                    size: 20,
+                    color: ink.mode == InkMode.text ? inkColor(tool) : null),
+                ink.mode == InkMode.text,
+                notifier.put,
+              ),
+              if (tool != InkTool.eraser)
+                IconButton(
+                  tooltip: inkWeightName(l10n, ink.weight),
+                  onPressed: () => notifier.weigh(InkWeight.values[
+                      (ink.weight.index + 1) % InkWeight.values.length]),
+                  icon: Icon(Icons.circle,
+                      size: switch (ink.weight) {
+                        InkWeight.thin => 7,
+                        InkWeight.middle => 12,
+                        InkWeight.thick => 19,
+                      }),
+                ),
+            ],
             IconButton(
               tooltip: l10n.undo,
               onPressed: ink.canUndo ? notifier.undo : null,
@@ -270,11 +316,20 @@ class InkPage extends ConsumerStatefulWidget {
 }
 
 /// Since a pen was used, fingers only move the page.
-final _penSeen = ValueNotifier(false);
+final inkPenSeen = ValueNotifier(false);
 
 class _InkPageState extends ConsumerState<InkPage> {
   int? _pointer;
   List<double> _points = [];
+
+  /// All that are down, and whether there were two: then the page is moved.
+  final _down = <int>{};
+  bool _several = false;
+
+  /// What was put down before and is moved now; how far.
+  InkStroke? _held;
+  Offset _start = Offset.zero;
+  Offset _by = Offset.zero;
 
   InkNotifier get _ink => ref.read(inkProvider(widget.target).notifier);
 
@@ -282,21 +337,48 @@ class _InkPageState extends ConsumerState<InkPage> {
       kind == PointerDeviceKind.stylus ||
       kind == PointerDeviceKind.invertedStylus;
 
-  void _down(PointerDownEvent e, InkTool tool, double width) {
-    if (_isPen(e.kind)) _penSeen.value = true;
-    if (_penSeen.value && e.kind == PointerDeviceKind.touch || _pointer != null) {
-      return;
+  void _begin(PointerDownEvent e, InkState ink, double width) {
+    if (_isPen(e.kind)) inkPenSeen.value = true;
+    if (inkPenSeen.value && e.kind == PointerDeviceKind.touch) return;
+    if (_down.isEmpty) _several = false;
+    _down.add(e.pointer);
+    if (_down.length > 1) {
+      _several = true;
+      _drop();
     }
+    if (_several || _pointer != null || width <= 0) return;
     _pointer = e.pointer;
     _points = [];
-    _move(e, tool, width);
+    if (ink.mode != InkMode.line) {
+      _start = e.localPosition / width;
+      _by = Offset.zero;
+      _held = ink.strokes
+          .where((s) =>
+              s.placed &&
+              s.anchor == widget.page &&
+              s.passes(_start.dx, _start.dy, 0.015))
+          .lastOrNull;
+      setState(() {});
+      return;
+    }
+    _move(e, ink, width);
   }
 
-  void _move(PointerEvent e, InkTool tool, double width) {
+  void _drop() {
+    _pointer = null;
+    _held = null;
+    setState(() => _points = []);
+  }
+
+  void _move(PointerEvent e, InkState ink, double width) {
     if (e.pointer != _pointer || width <= 0) return;
+    if (ink.mode != InkMode.line) {
+      setState(() => _by = e.localPosition / width - _start);
+      return;
+    }
     final x = e.localPosition.dx / width;
     final y = e.localPosition.dy / width;
-    if (tool == InkTool.eraser) {
+    if (ink.tool == InkTool.eraser) {
       final strokes = ref.read(inkProvider(widget.target)).strokes;
       final left = [
         for (final s in strokes)
@@ -316,25 +398,58 @@ class _InkPageState extends ConsumerState<InkPage> {
 
   static double _round(double v) => (v * 10000).roundToDouble() / 10000;
 
-  void _up(PointerEvent e, InkTool tool, {bool keep = true}) {
+  InkStroke _stamp(InkState ink) {
+    final at = _start + _by;
+    return InkStroke.at(_round(at.dx), _round(at.dy),
+        anchor: widget.page,
+        tool: inkColorOf(ink.tool),
+        stamp: ink.stamp,
+        size: ink.weight.size);
+  }
+
+  /// [_held] where the finger has it.
+  InkStroke _moved(InkStroke s) => s.moved(
+      _round(s.points[0] + _by.dx) - s.points[0],
+      _round(s.points[1] + _by.dy) - s.points[1]);
+
+  void _end(PointerEvent e, InkState ink, {bool keep = true}) {
+    _down.remove(e.pointer);
     if (e.pointer != _pointer) return;
-    _pointer = null;
     final points = _points;
-    setState(() => _points = []);
-    if (keep && points.length >= 2) {
-      _ink.add(InkStroke(anchor: widget.page, tool: tool, points: points));
+    final held = _held;
+    final by = _by;
+    if (keep && ink.mode != InkMode.line) {
+      // A finger is never quite still.
+      if (held != null && by.distance > 0.008) {
+        _ink.swap(held, _moved(held));
+      } else if (ink.mode == InkMode.stamp && held == null) {
+        _ink.add(_stamp(ink));
+      } else if (ink.mode == InkMode.text &&
+          (held == null || held.text != null)) {
+        final at = _start + by;
+        writeInkText(context, ref, widget.target,
+            page: widget.page, x: _round(at.dx), y: _round(at.dy), old: held);
+      }
+    }
+    _drop();
+    if (keep && ink.mode == InkMode.line && points.length >= 2) {
+      _ink.add(InkStroke(
+          anchor: widget.page,
+          tool: ink.tool!,
+          points: points,
+          width: ink.weight.width));
     }
   }
 
   @override
   void initState() {
     super.initState();
-    _penSeen.addListener(_changed);
+    inkPenSeen.addListener(_changed);
   }
 
   @override
   void dispose() {
-    _penSeen.removeListener(_changed);
+    inkPenSeen.removeListener(_changed);
     super.dispose();
   }
 
@@ -348,9 +463,15 @@ class _InkPageState extends ConsumerState<InkPage> {
       size: Size.infinite,
       painter: InkPainter([
         for (final s in ink.strokes)
-          if (s.anchor == widget.page) s,
+          if (s.anchor == widget.page) identical(s, _held) ? _moved(s) : s,
         if (tool != null && _points.isNotEmpty)
-          InkStroke(anchor: widget.page, tool: tool, points: _points),
+          InkStroke(
+              anchor: widget.page,
+              tool: tool,
+              points: _points,
+              width: ink.weight.width),
+        if (_pointer != null && _held == null && ink.mode == InkMode.stamp)
+          _stamp(ink),
       ]),
     );
     if (tool == null) return IgnorePointer(child: painting);
@@ -362,7 +483,7 @@ class _InkPageState extends ConsumerState<InkPage> {
           EagerGestureRecognizer:
               GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
             EagerGestureRecognizer.new,
-            (r) => r.supportedDevices = _penSeen.value
+            (r) => r.supportedDevices = inkPenSeen.value
                 ? {
                     PointerDeviceKind.stylus,
                     PointerDeviceKind.invertedStylus,
@@ -373,10 +494,10 @@ class _InkPageState extends ConsumerState<InkPage> {
         },
         child: Listener(
           behavior: HitTestBehavior.opaque,
-          onPointerDown: (e) => _down(e, tool, box.maxWidth),
-          onPointerMove: (e) => _move(e, tool, box.maxWidth),
-          onPointerUp: (e) => _up(e, tool),
-          onPointerCancel: (e) => _up(e, tool, keep: false),
+          onPointerDown: (e) => _begin(e, ink, box.maxWidth),
+          onPointerMove: (e) => _move(e, ink, box.maxWidth),
+          onPointerUp: (e) => _end(e, ink),
+          onPointerCancel: (e) => _end(e, ink, keep: false),
           child: painting,
         ),
       ),
@@ -394,13 +515,24 @@ class InkPainter extends CustomPainter {
     final w = size.width;
     canvas.clipRect(Offset.zero & size);
     for (final s in strokes) {
+      if (s.placed) {
+        final at = Offset(s.points[0] * w, s.points[1] * w);
+        if (s.text case final text?) {
+          paintInkText(
+              canvas, text, at, w * inkTextSize * s.size, inkColor(s.tool));
+        } else {
+          paintStamp(canvas, s.stamp!, at, w * inkStampSize * s.size,
+              inkColor(s.tool));
+        }
+        continue;
+      }
       final marker = s.tool == InkTool.marker;
       final paint = Paint()
         ..color = inkColor(s.tool).withValues(alpha: marker ? 0.4 : 1)
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
-        ..strokeWidth = w * (marker ? 0.022 : 0.004);
+        ..strokeWidth = w * (marker ? 0.022 : 0.004) * s.width;
       final p = s.points;
       final path = Path()..moveTo(p[0] * w, p[1] * w);
       // A dot is a line, too.

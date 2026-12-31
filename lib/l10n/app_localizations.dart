@@ -12481,6 +12481,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Created'**
   String get splitMade;
+
+  /// No description provided for @inkStamps.
+  ///
+  /// In en, this message translates to:
+  /// **'Stamps'**
+  String get inkStamps;
+
+  /// No description provided for @inkStampsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Then tap the page. Drag a stamp to move it.'**
+  String get inkStampsHint;
+
+  /// No description provided for @inkText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get inkText;
+
+  /// No description provided for @inkThin.
+  ///
+  /// In en, this message translates to:
+  /// **'Small and thin'**
+  String get inkThin;
+
+  /// No description provided for @inkMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get inkMiddle;
+
+  /// No description provided for @inkThick.
+  ///
+  /// In en, this message translates to:
+  /// **'Large and thick'**
+  String get inkThick;
+
+  /// No description provided for @stampAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent'**
+  String get stampAccent;
+
+  /// No description provided for @stampFermata.
+  ///
+  /// In en, this message translates to:
+  /// **'Fermata'**
+  String get stampFermata;
+
+  /// No description provided for @stampBreath.
+  ///
+  /// In en, this message translates to:
+  /// **'Breath mark'**
+  String get stampBreath;
+
+  /// No description provided for @stampCaesura.
+  ///
+  /// In en, this message translates to:
+  /// **'Caesura'**
+  String get stampCaesura;
+
+  /// No description provided for @stampUpbow.
+  ///
+  /// In en, this message translates to:
+  /// **'Up-bow'**
+  String get stampUpbow;
+
+  /// No description provided for @stampDownbow.
+  ///
+  /// In en, this message translates to:
+  /// **'Down-bow'**
+  String get stampDownbow;
+
+  /// No description provided for @stampSharp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharp'**
+  String get stampSharp;
+
+  /// No description provided for @stampFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat'**
+  String get stampFlat;
+
+  /// No description provided for @stampNatural.
+  ///
+  /// In en, this message translates to:
+  /// **'Natural'**
+  String get stampNatural;
+
+  /// No description provided for @stampTwice.
+  ///
+  /// In en, this message translates to:
+  /// **'Twice'**
+  String get stampTwice;
+
+  /// No description provided for @stampLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch out'**
+  String get stampLook;
+
+  /// No description provided for @stampCircle.
+  ///
+  /// In en, this message translates to:
+  /// **'Circle'**
+  String get stampCircle;
+
+  /// No description provided for @stampStar.
+  ///
+  /// In en, this message translates to:
+  /// **'Star'**
+  String get stampStar;
+
+  /// No description provided for @stampCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check mark'**
+  String get stampCheck;
+
+  /// No description provided for @pagesOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Own margins for this page'**
+  String get pagesOwn;
+
+  /// No description provided for @jumpsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Jumps'**
+  String get jumpsTitle;
+
+  /// No description provided for @jumpsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On stage, a tap on the dot leads to the other place, for example at D.S. or to the coda.'**
+  String get jumpsHint;
+
+  /// No description provided for @jumpAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a jump'**
+  String get jumpAdd;
+
+  /// No description provided for @jumpRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove jump'**
+  String get jumpRemove;
+
+  /// No description provided for @jumpFromTo.
+  ///
+  /// In en, this message translates to:
+  /// **'From page {from} to page {to}'**
+  String jumpFromTo(int from, int to);
+
+  /// No description provided for @jumpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to page {n}'**
+  String jumpTo(int n);
+
+  /// No description provided for @jumpStepFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the place where the jump begins.'**
+  String get jumpStepFrom;
+
+  /// No description provided for @jumpStepTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn to the target page and tap the target.'**
+  String get jumpStepTo;
+
+  /// No description provided for @jumpAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get jumpAgain;
 }
 
 class _AppLocalizationsDelegate

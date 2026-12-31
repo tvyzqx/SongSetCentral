@@ -11,6 +11,15 @@ import 'package:songsetcentral/db/app_database.dart';
 /// A place in a file someone wants to find again.
 typedef PageMark = ({int page, String title});
 
+/// What is cut off a page, as parts of its width and height.
+typedef PageCut = ({double left, double top, double right, double bottom});
+
+/// A place on a page of the file: 0..1 of the whole page, margins and all.
+typedef PagePlace = ({int page, double x, double y});
+
+/// Where a jump begins, and where it leads.
+typedef PageJump = ({PagePlace from, PagePlace to});
+
 /// How the pages of a PDF are shown on the stage: margins cut off and in which
 /// order, also more than once. The file stays as it is.
 class PageLook {
@@ -21,6 +30,8 @@ class PageLook {
     this.bottom = 0,
     this.order,
     this.marks = const [],
+    this.own = const {},
+    this.jumps = const [],
   });
 
   /// Parts of the width and height, 0..[maxCut].
@@ -35,13 +46,50 @@ class PageLook {
   /// Bookmarks of the person: a page of the file, from 1, and its name.
   final List<PageMark> marks;
 
+  /// Pages, from 1, with margins of their own.
+  final Map<int, PageCut> own;
+
+  /// Places that lead to others when they are tapped on the stage.
+  final List<PageJump> jumps;
+
   static const maxCut = 0.35;
+
+  /// How [page] is shown: with its own margins or those of all.
+  PageLook on(int page) => switch (own[page]) {
+        final c? => PageLook(
+            left: c.left, top: c.top, right: c.right, bottom: c.bottom),
+        null => this,
+      };
 
   bool get cuts => left > 0 || top > 0 || right > 0 || bottom > 0;
 
   /// Neither cut nor in another order.
-  bool get plain => !cuts && order == null;
-  bool get isEmpty => plain && marks.isEmpty;
+  bool get plain => !cuts && order == null && own.isEmpty;
+  bool get isEmpty => plain && marks.isEmpty && jumps.isEmpty;
+
+  /// For a file that has only the pages from [first] to [last].
+  PageLook part(int first, int last) {
+    bool has(int page) => page >= first && page <= last;
+    final by = first - 1;
+    return PageLook(
+      left: left,
+      top: top,
+      right: right,
+      bottom: bottom,
+      own: {
+        for (final e in own.entries)
+          if (has(e.key)) e.key - by: e.value,
+      },
+      jumps: [
+        for (final j in jumps)
+          if (has(j.from.page) && has(j.to.page))
+            (
+              from: (page: j.from.page - by, x: j.from.x, y: j.from.y),
+              to: (page: j.to.page - by, x: j.to.x, y: j.to.y),
+            ),
+      ],
+    );
+  }
 
   PageLook copyWith({
     double? left,
@@ -50,6 +98,8 @@ class PageLook {
     double? bottom,
     List<int>? Function()? order,
     List<PageMark>? marks,
+    Map<int, PageCut>? own,
+    List<PageJump>? jumps,
   }) =>
       PageLook(
         left: left ?? this.left,
@@ -58,6 +108,8 @@ class PageLook {
         bottom: bottom ?? this.bottom,
         order: order == null ? this.order : order(),
         marks: marks ?? this.marks,
+        own: own ?? this.own,
+        jumps: jumps ?? this.jumps,
       );
 
   /// The pages to show, from 1, of a file with [count]. Pages that are not in
@@ -76,7 +128,21 @@ class PageLook {
         'order': ?order,
         if (marks.isNotEmpty)
           'marks': [for (final m in marks) [m.page, m.title]],
+        if (own.isNotEmpty)
+          'own': {
+            for (final e in own.entries)
+              '${e.key}': [
+                e.value.left, e.value.top, e.value.right, e.value.bottom, //
+              ],
+          },
+        if (jumps.isNotEmpty)
+          'jumps': [
+            for (final j in jumps)
+              [j.from.page, j.from.x, j.from.y, j.to.page, j.to.x, j.to.y],
+          ],
       });
+
+  static double _cut(num v) => v.toDouble().clamp(0, maxCut);
 
   static PageLook decode(String? json) {
     if (json == null) return const PageLook();
@@ -96,6 +162,27 @@ class PageLook {
           for (final m in map['marks'] as List? ?? const [])
             if (m case [final int page, final String title])
               (page: page, title: title),
+        ],
+        own: {
+          for (final e in (map['own'] as Map? ?? const {}).entries)
+            if ((int.tryParse('${e.key}'), e.value)
+                case (final page?, [
+                  final num l, final num t, final num r, final num b, //
+                ]))
+              page: (
+                left: _cut(l), top: _cut(t), right: _cut(r), bottom: _cut(b), //
+              ),
+        },
+        jumps: [
+          for (final j in map['jumps'] as List? ?? const [])
+            if (j case [
+              final int a, final num ax, final num ay, //
+              final int b, final num bx, final num by,
+            ])
+              (
+                from: (page: a, x: ax.toDouble(), y: ay.toDouble()),
+                to: (page: b, x: bx.toDouble(), y: by.toDouble()),
+              ),
         ],
       );
     } catch (_) {

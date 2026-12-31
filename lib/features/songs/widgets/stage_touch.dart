@@ -1,6 +1,9 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import 'package:songsetcentral/features/songs/widgets/ink_view.dart'
+    show inkPenSeen;
+
 /// Fingers on the stage: a tap, a swipe to the side, two fingers to make it
 /// larger. Two fingers are followed directly, not as a gesture that has to win
 /// against scrolling: whoever moves one finger first would only scroll.
@@ -14,6 +17,7 @@ class StageTouch extends StatefulWidget {
     this.onPinch,
     this.onPinchEnd,
     this.onPan,
+    this.drawing = false,
   });
 
   /// Where, 0..1 from the left.
@@ -27,6 +31,9 @@ class StageTouch extends StatefulWidget {
   /// How much wider the fingers are than at the start, and the middle of them.
   final void Function(double by, Offset at)? onPinch;
   final VoidCallback? onPinchEnd;
+
+  /// The page below takes the pen, and one finger as long as there is no pen.
+  final bool drawing;
 
   /// One finger moved.
   final ValueChanged<Offset>? onPan;
@@ -55,6 +62,7 @@ class _StageTouchState extends State<StageTouch> {
   }
 
   void _onDown(PointerDownEvent e) {
+    if (widget.drawing && e.kind != PointerDeviceKind.touch) return;
     if (_down.isEmpty) _pinched = false;
     _down[e.pointer] = e.localPosition;
     if (_down.length == 2 && _spanNow > 0) {
@@ -70,7 +78,7 @@ class _StageTouchState extends State<StageTouch> {
     _down[e.pointer] = e.localPosition;
     if (_span case final span? when _down.length >= 2) {
       widget.onPinch?.call(_spanNow / span, _middle);
-    } else if (_down.length == 1) {
+    } else if (_down.length == 1 && (!widget.drawing || inkPenSeen.value)) {
       widget.onPan?.call(e.localPosition - before);
     }
   }

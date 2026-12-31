@@ -11,6 +11,8 @@ import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/editions.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 
+import 'package:songsetcentral/features/songs/data/ink.dart' show InkStroke;
+
 import 'editions_sync.dart';
 import 'merge.dart';
 import 'private_library.dart';

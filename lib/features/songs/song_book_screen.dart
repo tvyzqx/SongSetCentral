@@ -149,10 +149,11 @@ class _SongBookScreenState extends ConsumerState<SongBookScreen> {
     final source =
         await openSheet(ref.read(attachmentCacheServiceProvider), file);
     if (source == null) return const [];
-    final look = await ref.read(songExtrasProvider).plan(file.id);
+    final plan = await ref.read(songExtrasProvider).plan(file.id);
     final out = <Uint8List>[];
     try {
-      for (final n in look.pages(source.count)) {
+      for (final n in plan.pages(source.count)) {
+        final look = plan.on(n);
         // 200 dots per inch over the width of the paper.
         const width = 1520;
         final full = await source.render(

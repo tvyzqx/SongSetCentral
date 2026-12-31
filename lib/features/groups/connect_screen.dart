@@ -302,10 +302,6 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
               const Center(child: BrandTile()),
               const SizedBox(height: AppTokens.space24),
               if (_info == null) ..._addressStep(context) else ..._accountStep(context),
-              if (_legal case final legal?) ...[
-                const SizedBox(height: AppTokens.space16),
-                LegalLinks(server: _url!, legal: legal),
-              ],
               if (_error != null)
                 Padding(
                   padding: const EdgeInsets.only(top: AppTokens.space16),
@@ -323,6 +319,10 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
                   padding: EdgeInsets.only(top: AppTokens.space24),
                   child: Center(child: CircularProgressIndicator()),
                 ),
+              if (_legal case final legal?) ...[
+                const SizedBox(height: AppTokens.space16),
+                LegalLinks(server: _url!, legal: legal),
+              ],
             ],
           ),
         ),

@@ -100,12 +100,12 @@ String encodeLibraryBackup(List<SongBackup> songs, {DateTime? exportedAt}) {
 }
 
 /// Parses a backup [source]. Throws [FormatException] when it isn't a
-/// recognisable SongSetCentral library backup; otherwise tolerantly skips any
+/// recognisable Songvelope library backup; otherwise tolerantly skips any
 /// malformed/untitled song entries.
 LibraryBackup decodeLibraryBackup(String source) {
   final dynamic root = json.decode(source);
   if (root is! Map || root['type'] != 'library-backup') {
-    throw const FormatException('Not a SongSetCentral library backup');
+    throw const FormatException('Not a Songvelope library backup');
   }
   final version = _int(root['version']) ?? 0;
   final songs = <SongBackup>[];

@@ -58,7 +58,7 @@ Future<Uint8List> buildSongBook({
   // Where every song begins is known after the first time.
   final starts = <int, int>{};
   pw.Document make() {
-    final pdf = pw.Document(title: title, creator: 'SongSetCentral');
+    final pdf = pw.Document(title: title, creator: 'Songvelope');
     final theme = pw.ThemeData.withFont(base: t.regular, bold: t.bold);
     pw.Widget foot(pw.Context c) => pw.Align(
           alignment: pw.Alignment.bottomRight,

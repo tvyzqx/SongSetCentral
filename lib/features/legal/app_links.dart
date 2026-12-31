@@ -8,9 +8,9 @@ Uri appPage(BuildContext context, AppPage page) {
   final lang =
       Localizations.localeOf(context).languageCode == 'de' ? 'de' : 'en';
   return Uri.parse('https://t-velope.cc/$lang/${switch (page) {
-    AppPage.privacy => 'songsetcentral/privacy',
+    AppPage.privacy => 'songvelope/privacy',
     AppPage.imprint => 'impressum',
-    AppPage.terms => 'songsetcentral/terms',
-    AppPage.support => 'songsetcentral/support',
+    AppPage.terms => 'songvelope/terms',
+    AppPage.support => 'songvelope/support',
   }}/');
 }

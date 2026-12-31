@@ -1,11 +1,11 @@
 {
-    "name": "SongSetCentral",
-    "short_name": "SongSet",
+    "name": "Songvelope",
+    "short_name": "Songvelope",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#FAF7EF",
     "theme_color": "#B62435",
-    "description": "SongSetCentral – the all-in-one platform for musicians, bands and choirs.",
+    "description": "Songvelope – the all-in-one platform for musicians, bands and choirs.",
     "orientation": "any",
     "prefer_related_applications": false,
     "icons": [

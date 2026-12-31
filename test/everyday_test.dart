@@ -197,7 +197,7 @@ void main() {
     expect(find.text('0 new, 2 here already'), findsOneWidget);
     expect(find.text('Everything in the backup is here already.'), findsOneWidget);
     await open(Uint8List.fromList([1, 2, 3]));
-    expect(find.text('This file is no backup of SongSetCentral.'), findsOneWidget);
+    expect(find.text('This file is no backup of Songvelope.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
   });

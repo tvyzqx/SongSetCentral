@@ -1,7 +1,7 @@
 # English
 
 ## Name
-SongSet Central
+Songvelope
 
 ## Untertitel
 Songs, scores and setlists
@@ -13,7 +13,7 @@ Scores, lyrics and setlists for bands and choirs – everybody on the same page,
 setlist,choir,band,sheet music,chords,chordpro,musicxml,songbook,rehearsal,metronome,tuner,practice
 
 ## Beschreibung
-SongSet Central keeps the songs of your band or choir together: lyrics with chords, scores, PDFs and setlists. Everything is on your device and works without a network.
+Songvelope keeps the songs of your band or choir together: lyrics with chords, scores, PDFs and setlists. Everything is on your device and works without a network.
 
 SONGS
 • Read, transpose and edit lyrics with chords (ChordPro) and scores (MusicXML, Guitar Pro)

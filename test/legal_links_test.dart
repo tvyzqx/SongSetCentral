@@ -252,9 +252,9 @@ void main() {
   testWidgets('the pages of the app are fixed and follow its language',
       (tester) async {
     for (final (lang, want) in [
-      ('de', 'https://t-velope.cc/de/songsetcentral/privacy/'),
-      ('en', 'https://t-velope.cc/en/songsetcentral/privacy/'),
-      ('fr', 'https://t-velope.cc/en/songsetcentral/privacy/'),
+      ('de', 'https://t-velope.cc/de/songvelope/privacy/'),
+      ('en', 'https://t-velope.cc/en/songvelope/privacy/'),
+      ('fr', 'https://t-velope.cc/en/songvelope/privacy/'),
     ]) {
       late Uri got;
       await tester.pumpWidget(Localizations(

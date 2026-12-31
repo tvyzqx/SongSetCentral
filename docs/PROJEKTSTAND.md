@@ -1,4 +1,4 @@
-# Projektstand — SongSetCentral
+# Projektstand — Songvelope
 
 Kurzüberblick; Details und Phasen-Tracker: [`PROJECT_PLAN.md`](PROJECT_PLAN.md). Arbeitsregeln: [`../AGENTS.md`](../AGENTS.md).
 **Verbindlich: [`VERTRAG.md`](VERTRAG.md)**, was an der App feststeht.
@@ -9,7 +9,7 @@ Kommunikation und Events. Bundle-ID `app.tvelope.songsetcentral`; Ziele: iOS, iP
 
 ## Stack
 Flutter 3.41.9 (`.fvmrc`) / Dart 3.11 · `flutter_riverpod` · `go_router` · `drift` (SQLite, offline-first) ·
-Abgleich mit eigener Zentrale (PocketBase, Repo `tvyzqx/songsetcentral-server`) und WebDAV-Sicherung · Design „Studio" ([`DESIGN.md`](DESIGN.md)) · AI: Anthropic Claude (server-proxied).
+Abgleich mit eigener Zentrale (PocketBase, Repo `tvyzqx/songvelope-server`) und WebDAV-Sicherung · Design „Studio" ([`DESIGN.md`](DESIGN.md)) · AI: Anthropic Claude (server-proxied).
 Struktur: `lib/core` (übergreifend), `lib/db` (Datenbank), `lib/features/<name>` (je Domäne).
 
 ## Phasenstand (laut PROJECT_PLAN, Stand 2026-06-10)

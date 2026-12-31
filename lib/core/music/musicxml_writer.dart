@@ -117,7 +117,7 @@ class MusicXmlWriter {
     if (!options.view) {
       _b
         ..writeln('    <encoding>')
-        ..writeln('      <software>SongSetCentral</software>')
+        ..writeln('      <software>Songvelope</software>')
         ..writeln('    </encoding>');
     }
     _b.writeln('  </identification>');

@@ -1,4 +1,4 @@
-# SongSetCentral
+# Songvelope
 
 The all-in-one platform for musicians, bands and choirs — songbook, practice
 assistant, band/choir management, communication and event organization in one
@@ -15,7 +15,7 @@ app. It accompanies a piece of music through its full lifecycle:
 - **Flutter 3.41 / Dart 3.11**
 - **State:** `flutter_riverpod` · **Routing:** `go_router`
 - **Local DB (offline-first):** `drift` (SQLite) with a shared `SyncColumns` mixin
-- **Sync:** the group's own server, [songsetcentral-server](https://github.com/tvyzqx/songsetcentral-server)
+- **Sync:** the group's own server, [songvelope-server](https://github.com/tvyzqx/songvelope-server)
   (PocketBase, several at a time), and WebDAV backup (single-user/own cloud)
 - **Design system:** "Spotlight" — dark-first, glassmorphism, gradient accents
   (bundled fonts, `lucide_icons`, `flutter_animate`, `fl_chart`)
@@ -37,7 +37,7 @@ flutter run
 ```
 
 Sharing with a group needs a server; the app works entirely without one. To set
-one up, see the [guide](https://github.com/tvyzqx/songsetcentral-server/blob/main/docs/anleitung/installation.en.md).
+one up, see the [guide](https://github.com/tvyzqx/songvelope-server/blob/main/docs/anleitung/installation.en.md).
 The tests in `test/sync` start real servers from a checkout of that repository
 (`SSC_SERVER_DIR`, default `/opt/songsetcentral-server`) and are skipped without it.
 
@@ -50,6 +50,6 @@ fallback fonts (both only after an update of Flutter or drift), then
 
 ## License
 
-MIT with the [Commons Clause](LICENSE): everybody may use, install and change SongSetCentral, also in a
+MIT with the [Commons Clause](LICENSE): everybody may use, install and change Songvelope, also in a
 company, and pass it on free of charge. Selling it, or a paid service that essentially consists of it, is not allowed.
 Third-party parts keep their own licenses (in the app under Settings → Open-source licences).

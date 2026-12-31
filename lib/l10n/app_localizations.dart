@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'SongSetCentral'**
+  /// **'Songvelope'**
   String get appTitle;
 
   /// No description provided for @navSongs.
@@ -2183,7 +2183,7 @@ abstract class AppLocalizations {
   /// No description provided for @securityLockReason.
   ///
   /// In en, this message translates to:
-  /// **'Unlock SongSetCentral'**
+  /// **'Unlock Songvelope'**
   String get securityLockReason;
 
   /// No description provided for @stageBrightnessBoost.
@@ -4193,7 +4193,7 @@ abstract class AppLocalizations {
   /// No description provided for @zentraleNotFound.
   ///
   /// In en, this message translates to:
-  /// **'No SongSetCentral server answers at this address.'**
+  /// **'No Songvelope server answers at this address.'**
   String get zentraleNotFound;
 
   /// No description provided for @zentraleOffline.
@@ -5021,7 +5021,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeBrand.
   ///
   /// In en, this message translates to:
-  /// **'SongSet Central'**
+  /// **'Songvelope'**
   String get homeBrand;
 
   /// No description provided for @homeCurrentSet.
@@ -8633,7 +8633,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupInvalid.
   ///
   /// In en, this message translates to:
-  /// **'This file is no backup of SongSetCentral.'**
+  /// **'This file is no backup of Songvelope.'**
   String get backupInvalid;
 
   /// No description provided for @backupNewer.
@@ -10499,7 +10499,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpStart5.
   ///
   /// In en, this message translates to:
-  /// **'Files from mail or “Files” open directly, too: share or “Open with” → SongSet.'**
+  /// **'Files from mail or “Files” open directly, too: share or “Open with” → Songvelope.'**
   String get helpStart5;
 
   /// No description provided for @helpStage7.

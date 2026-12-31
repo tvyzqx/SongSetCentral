@@ -26,7 +26,7 @@ Future<void> main() async {
 
     final sharedPreferences = await SharedPreferences.getInstance();
 
-    talker.info('SongSetCentral started '
+    talker.info('Songvelope started '
         '(crashReporting=${CrashReporting.isEnabled})');
 
     runApp(
@@ -37,7 +37,7 @@ Future<void> main() async {
           sharedPreferencesInstanceProvider
               .overrideWithValue(sharedPreferences),
         ],
-        child: const SongSetCentralApp(),
+        child: const SongvelopeApp(),
       ),
     );
   });

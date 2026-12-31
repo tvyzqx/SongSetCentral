@@ -24,8 +24,8 @@ import 'package:songsetcentral/features/onboarding/onboarding_screen.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
-class SongSetCentralApp extends ConsumerWidget {
-  const SongSetCentralApp({super.key});
+class SongvelopeApp extends ConsumerWidget {
+  const SongvelopeApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

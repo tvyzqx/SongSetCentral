@@ -390,7 +390,7 @@ void main() {
     testWidgets('five areas; the name of the app only on Home',
         (tester) async {
       await start(tester);
-      expect(find.text('SongSet Central'), findsOneWidget);
+      expect(find.text('Songvelope'), findsOneWidget);
       for (final (label, heading) in [
         ('Songs', 'Library'),
         ('Sets', 'Setlists'),
@@ -399,10 +399,10 @@ void main() {
       ]) {
         await tapNav(tester, label);
         expect(find.widgetWithText(AppBar, heading), findsOneWidget);
-        expect(find.text('SongSet Central'), findsNothing);
+        expect(find.text('Songvelope'), findsNothing);
         await tester.tap(find.byTooltip('Back to Home'));
         await settle(tester);
-        expect(find.text('SongSet Central'), findsOneWidget);
+        expect(find.text('Songvelope'), findsOneWidget);
       }
       await close(tester);
     });
@@ -413,7 +413,7 @@ void main() {
       await tapNav(tester, 'Sets');
       expect(await tester.binding.handlePopRoute(), isTrue);
       await settle(tester);
-      expect(find.text('SongSet Central'), findsOneWidget);
+      expect(find.text('Songvelope'), findsOneWidget);
       await close(tester);
     });
 

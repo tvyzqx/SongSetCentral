@@ -11,7 +11,7 @@ enum SyncProblem {
   /// The server needs a newer app.
   appOutdated,
 
-  /// The address answers, but is no SongSetCentral server.
+  /// The address answers, but is no Songvelope server.
   notAServer,
 
   /// Not allowed.

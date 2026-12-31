@@ -59,7 +59,7 @@ void main() {
     test('emits identification, midi instrument, transpose & clef octave', () {
       final xml = exportSongScoreToMusicXml(_score());
       expect(xml, contains('<score-partwise version="4.0">'));
-      expect(xml, contains('<software>SongSetCentral</software>'));
+      expect(xml, contains('<software>Songvelope</software>'));
       expect(xml, contains('<rights>© me</rights>'));
       expect(xml, contains('<midi-program>25</midi-program>')); // 24 -> 1-based
       expect(xml, contains('<transpose><chromatic>0</chromatic>'

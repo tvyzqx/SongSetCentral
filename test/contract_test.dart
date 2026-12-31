@@ -42,8 +42,9 @@ void main() {
       for (final m in RegExp('- Ort: `([^`]+)`').allMatches(promise)) {
         expect(File(m.group(1)!).existsSync(), isTrue, reason: m.group(1));
       }
-      for (final m
-          in RegExp('- Schutz: `([^`]+)` „([^“]+)“').allMatches(promise)) {
+      for (final m in RegExp(
+        '- Schutz: `([^`]+)` „([^“]+)“',
+      ).allMatches(promise)) {
         final file = File(m.group(1)!);
         expect(file.existsSync(), isTrue, reason: '$title: ${file.path}');
         // A long name is written as several strings.
@@ -64,14 +65,21 @@ void main() {
       'google_mobile_ads', 'applovin', 'unity_ads', 'facebook_audience',
       'flutter_stripe', 'pay',
     ]) {
-      expect(packages, isNot(matches(RegExp('^  $p[a-z_]*:', multiLine: true))),
-          reason: p);
+      expect(
+        packages,
+        isNot(matches(RegExp('^  $p[a-z_]*:', multiLine: true))),
+        reason: p,
+      );
     }
-    for (final f in _files(['ios', 'macos', 'android'],
-        types: {'swift', 'kt', 'gradle', 'kts', 'plist', 'xml'})) {
-      expect(_text(f),
-          isNot(matches(RegExp('StoreKit|billingclient|GADApplication'))),
-          reason: f.path);
+    for (final f in _files(
+      ['ios', 'macos', 'android'],
+      types: {'swift', 'kt', 'gradle', 'kts', 'plist', 'xml'},
+    )) {
+      expect(
+        _text(f),
+        isNot(matches(RegExp('StoreKit|billingclient|GADApplication'))),
+        reason: f.path,
+      );
     }
   });
 
@@ -83,18 +91,23 @@ void main() {
     expect(_files(['assets'], types: songs).map((f) => f.path), isEmpty);
     // Nor written in the code or in the cards of "Verstehen".
     final song = RegExp(r'\{(title|t|artist): ?[A-Za-zÄÖÜ]');
-    for (final f in _files(['lib', 'assets'],
-        types: {'dart', 'arb', 'json', 'txt'})) {
+    for (final f in _files(
+      ['lib', 'assets'],
+      types: {'dart', 'arb', 'json', 'txt'},
+    )) {
       expect(_text(f), isNot(matches(song)), reason: f.path);
     }
   });
 
   test('A4 no promise of legal certainty', () {
     final certain = RegExp(
-        'rechtssicher|rechtlich sicher|abmahnsicher|legally (safe|compliant)',
-        caseSensitive: false);
-    for (final f in _files(['lib/l10n/arb', 'docs/entwuerfe/appstore'],
-        types: {'arb', 'md'})) {
+      'rechtssicher|rechtlich sicher|abmahnsicher|legally (safe|compliant)',
+      caseSensitive: false,
+    );
+    for (final f in _files(
+      ['lib/l10n/arb', 'docs/entwuerfe/appstore'],
+      types: {'arb', 'md'},
+    )) {
       expect(_text(f), isNot(matches(certain)), reason: f.path);
     }
   });
@@ -107,8 +120,11 @@ void main() {
       'docs/entwuerfe', 'pubspec.yaml',
     ])) {
       final hit = server.firstMatch(_text(f))?.group(0);
-      expect(hit == null || hit == 'www.t-velope.cc', isTrue,
-          reason: '${f.path}: $hit');
+      expect(
+        hit == null || hit == 'www.t-velope.cc',
+        isTrue,
+        reason: '${f.path}: $hit',
+      );
     }
   });
 
@@ -120,5 +136,26 @@ void main() {
     for (final text in [de, en]) {
       expect(text, isNot(matches(RegExp('party', caseSensitive: false))));
     }
+  });
+
+  test('A16 the app is called Songvelope', () {
+    // Written small it is technical (identifier, links, database) and stays.
+    for (final f in _files([
+      'lib', 'assets', 'web', 'ios/Runner', 'android/app/src', //
+      'README.md', 'LICENSE',
+    ])) {
+      expect(
+        _text(f).replaceAll(RegExp('SongSetCentralWidget(Provider)?'), ''),
+        isNot(matches(RegExp('SongSet(?![a-z])|SONGSET'))),
+        reason: f.path,
+      );
+    }
+    final ios = _text(File('ios/Runner/Info.plist'));
+    expect(
+      ios,
+      matches(
+        RegExp(r'CFBundleDisplayName</key>\s*<string>Songvelope</string>'),
+      ),
+    );
   });
 }

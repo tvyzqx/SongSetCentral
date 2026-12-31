@@ -1,4 +1,4 @@
-# Codemagic CI/CD for SongSetCentral (Phase 10).
+# Codemagic CI/CD for Songvelope (Phase 10).
 #
 # Two workflows:
 #   * `quality`  — analyze + tests on every push/PR (no signing, fast feedback).

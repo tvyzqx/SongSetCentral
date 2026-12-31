@@ -1001,9 +1001,9 @@ class _BackupCardState extends ConsumerState<_BackupCard> {
       final day = DateTime.now().toIso8601String().substring(0, 10);
       await shareBytes(
         bytes,
-        name: 'songsetcentral-$day.zip',
+        name: 'songvelope-$day.zip',
         mimeType: 'application/zip',
-        subject: 'SongSetCentral',
+        subject: 'Songvelope',
       );
     } finally {
       if (mounted) setState(() => _busy = false);

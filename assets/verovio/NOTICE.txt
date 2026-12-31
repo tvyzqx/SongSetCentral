@@ -3,7 +3,7 @@ Third-party notices for the bundled notation renderer
 
 Verovio
 -------
-SongSetCentral renders standard music notation with Verovio
+Songvelope renders standard music notation with Verovio
 (https://www.verovio.org), developed by the RISM Digital Center.
 
   Copyright (c) the Verovio authors.

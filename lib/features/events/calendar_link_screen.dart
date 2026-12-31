@@ -82,7 +82,7 @@ class CalendarLinkScreen extends ConsumerWidget {
                         ]),
                       ),
                   ],
-                  filename: 'songsetcentral-calendar',
+                  filename: 'songvelope-calendar',
                   subject: l10n.eventsTitle,
                 ),
                 icon: const Icon(LucideIcons.fileDown, size: 18),

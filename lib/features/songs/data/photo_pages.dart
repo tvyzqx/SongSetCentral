@@ -66,7 +66,7 @@ class PhotoPage {
 /// Makes a PDF of photographed pages, each as wide as A4. The pictures go in
 /// as they are, so nothing gets blurred by turning and cropping.
 Future<Uint8List> buildPhotoPdf(String title, List<PhotoPage> pages) async {
-  final pdf = pw.Document(title: title, creator: 'SongSetCentral');
+  final pdf = pw.Document(title: title, creator: 'Songvelope');
   for (final p in pages) {
     final format = PdfPageFormat(
         PdfPageFormat.a4.width, PdfPageFormat.a4.width / p.ratio);

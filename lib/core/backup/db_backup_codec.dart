@@ -57,11 +57,11 @@ String encodeDbBackup({
 }
 
 /// Parses a full-DB backup [source]. Throws [FormatException] when it isn't a
-/// recognisable SongSetCentral DB backup.
+/// recognisable Songvelope DB backup.
 DbBackup decodeDbBackup(String source) {
   final dynamic root = json.decode(source);
   if (root is! Map || root['type'] != 'db-backup') {
-    throw const FormatException('Not a SongSetCentral database backup');
+    throw const FormatException('Not a Songvelope database backup');
   }
   final tablesRaw = root['tables'];
   final tables = <String, List<Map<String, Object?>>>{};

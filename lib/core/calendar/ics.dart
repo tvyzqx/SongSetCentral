@@ -28,7 +28,7 @@ class IcsEvent {
   final String? description;
 }
 
-const _prodId = '-//SongSetCentral//Events//EN';
+const _prodId = '-//Songvelope//Events//EN';
 
 /// Serialises a single event to a complete `VCALENDAR` document.
 String buildIcsCalendar(

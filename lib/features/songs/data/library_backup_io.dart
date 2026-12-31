@@ -25,8 +25,8 @@ Future<void> shareLibraryBackup(List<Song> songs) async {
   final text = encodeLibraryBackup([for (final s in songs) songToBackup(s)]);
   await shareText(
     text,
-    name: 'songsetcentral-backup.json',
+    name: 'songvelope-backup.json',
     mimeType: 'application/json',
-    subject: 'SongSetCentral backup',
+    subject: 'Songvelope backup',
   );
 }

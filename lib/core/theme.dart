@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// SongSetCentral "Studio" design system (see docs/DESIGN.md): a red header on
+/// Songvelope "Studio" design system (see docs/DESIGN.md): a red header on
 /// warm paper, calm lists, gold for starting. Light by default, with a dark
 /// variant; the stage mode stays black.
 

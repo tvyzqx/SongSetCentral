@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'SongSetCentral';
+  String get appTitle => 'Songvelope';
 
   @override
   String get navSongs => 'Songs';
@@ -1154,7 +1154,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get securityLockUnlock => 'Unlock';
 
   @override
-  String get securityLockReason => 'Unlock SongSetCentral';
+  String get securityLockReason => 'Unlock Songvelope';
 
   @override
   String get stageBrightnessBoost => 'Brightness boost';
@@ -2285,7 +2285,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get zentraleNotFound =>
-      'No SongSetCentral server answers at this address.';
+      'No Songvelope server answers at this address.';
 
   @override
   String get zentraleOffline =>
@@ -2764,7 +2764,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterTitle => 'Filter';
 
   @override
-  String get homeBrand => 'SongSet Central';
+  String get homeBrand => 'Songvelope';
 
   @override
   String get homeCurrentSet => 'Current set';
@@ -4947,7 +4947,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupReading => 'Reading the backup …';
 
   @override
-  String get backupInvalid => 'This file is no backup of SongSetCentral.';
+  String get backupInvalid => 'This file is no backup of Songvelope.';
 
   @override
   String get backupNewer =>
@@ -6172,7 +6172,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpStart5 =>
-      'Files from mail or “Files” open directly, too: share or “Open with” → SongSet.';
+      'Files from mail or “Files” open directly, too: share or “Open with” → Songvelope.';
 
   @override
   String get helpStage7 =>

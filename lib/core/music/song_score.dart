@@ -1045,11 +1045,11 @@ String encodeSongScore(SongScore score, {DateTime? exportedAt}) {
 }
 
 /// Parses a SongScore document. Throws [FormatException] when [source] isn't a
-/// recognisable SongSetCentral song-score document.
+/// recognisable Songvelope song-score document.
 SongScore decodeSongScore(String source) {
   final dynamic root = json.decode(source);
   if (root is! Map || root['type'] != 'song-score') {
-    throw const FormatException('Not a SongSetCentral song score');
+    throw const FormatException('Not a Songvelope song score');
   }
   return SongScore.fromJson(_map(root['score']));
 }

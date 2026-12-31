@@ -1,6 +1,6 @@
-# Vertrag: Was an der App SongSetCentral feststeht
+# Vertrag: Was an der App Songvelope feststeht
 
-Stand 2026-12-31 · Gegenstück für die Zentrale: [VERTRAG.md im Repo songsetcentral-server](https://github.com/tvyzqx/songsetcentral-server/blob/main/docs/VERTRAG.md)
+Stand 2026-12-31 · Gegenstück für die Zentrale: [VERTRAG.md im Repo songvelope-server](https://github.com/tvyzqx/songvelope-server/blob/main/docs/VERTRAG.md)
 
 Diese Zusagen sind Vorgaben von Thomas. Sie gelten für jede Weiterentwicklung, egal wer oder was sie schreibt.
 
@@ -104,8 +104,16 @@ Fehlt einer Zentrale etwas Neues, lässt die App es weg, statt zu scheitern. Neu
 App-Release, TestFlight und Store-Texte brauchen jedes Mal ein ausdrückliches Ja von Thomas. Fertige Arbeit auf `main` ist noch keine Freigabe.
 - Schutz: Arbeitsregel, kein Test möglich
 
+### A16 Die App heißt Songvelope
+Sichtbar steht nirgends mehr der frühere Name „SongSetCentral“, auch nicht „SongSet“.
+- Grund: Seit November 2026 gibt es im App Store eine fremde App „SongSet“ für denselben Zweck.
+- Ausnahme: Technisches bleibt, damit Geräte und Zentralen mit ihren Daten weiterlaufen: Kennung `app.tvelope.songsetcentral`,
+  Links `songsetcentral://`, Datenbank, Sicherungsformat, Paketname.
+- Schutz: `test/contract_test.dart` „A16 the app is called Songvelope“
+
 ## Änderungen
 
 | Datum | Was |
 |---|---|
 | 2026-12-31 | Erste Fassung nach den Vorgaben von Thomas |
+| 2026-12-31 | Neuer Name Songvelope (A16) |

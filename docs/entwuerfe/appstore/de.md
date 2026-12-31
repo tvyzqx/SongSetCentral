@@ -1,7 +1,7 @@
 # Deutsch
 
 ## Name
-SongSet Central
+Songvelope
 
 ## Untertitel
 Songs, Noten und Setlisten
@@ -13,7 +13,7 @@ Noten, Texte und Setlisten für Band und Chor – gemeinsam auf dem gleichen Sta
 Setlist,Chor,Band,Noten,Akkorde,ChordPro,MusicXML,Songbook,Probe,Metronom,Stimmgerät,Üben,Auftritt
 
 ## Beschreibung
-SongSet Central hält die Songs deiner Band oder deines Chors zusammen: Texte mit Akkorden, Noten, PDF und Setlisten. Alles liegt auf deinem Gerät und funktioniert ohne Netz.
+Songvelope hält die Songs deiner Band oder deines Chors zusammen: Texte mit Akkorden, Noten, PDF und Setlisten. Alles liegt auf deinem Gerät und funktioniert ohne Netz.
 
 SONGS
 • Texte mit Akkorden (ChordPro) und Noten (MusicXML, Guitar Pro) lesen, transponieren und bearbeiten

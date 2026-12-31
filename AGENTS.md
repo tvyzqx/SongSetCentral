@@ -1,4 +1,4 @@
-# AGENTS.md — Arbeitsregeln SongSetCentral
+# AGENTS.md — Arbeitsregeln Songvelope
 
 Gilt für alle Agenten und Menschen im Repo. Bei Repo-Details geht diese Datei dem
 Firmen-Standard `projekt-standard` vor; ansonsten gilt dieser unverändert.

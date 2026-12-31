@@ -2830,7 +2830,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importPdfNote =>
-      'A PDF becomes a song with its pages as a tab. Attach audio under “Files” in the song.';
+      'A PDF becomes a song with its pages as a tab. Attach audio under “Files” in the song. Coming from forScore, choose the exported CSV list and the setlists (4SS) together with the PDFs.';
 
   @override
   String get setlistsSearch => 'Search sets…';
@@ -3155,7 +3155,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importFilesHint =>
-      'ChordPro, text with chords, OpenSong, OnSong, MusicXML, Guitar Pro, PDF, pictures and ZIP. From forScore also the CSV list and setlists (4SS)';
+      'ChordPro, text with chords, OpenSong, OnSong, MusicXML, Guitar Pro, PDF, pictures and ZIP';
 
   @override
   String get importQueue => 'Import';

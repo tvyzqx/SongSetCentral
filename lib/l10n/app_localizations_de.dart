@@ -2851,7 +2851,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importPdfNote =>
-      'Eine PDF wird ein Song mit den Seiten als Reiter. Audio hängst du beim Song unter „Dateien“ an.';
+      'Eine PDF wird ein Song mit den Seiten als Reiter. Audio hängst du beim Song unter „Dateien“ an. Kommst du von forScore, wähle die exportierte CSV-Liste und die Setlisten (4SS) zusammen mit den PDFs aus.';
 
   @override
   String get setlistsSearch => 'Sets suchen …';
@@ -3180,7 +3180,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get importFilesHint =>
-      'ChordPro, Text mit Akkorden, OpenSong, OnSong, MusicXML, Guitar Pro, PDF, Bilder und ZIP. Aus forScore auch die CSV-Liste und Setlisten (4SS)';
+      'ChordPro, Text mit Akkorden, OpenSong, OnSong, MusicXML, Guitar Pro, PDF, Bilder und ZIP';
 
   @override
   String get importQueue => 'Import';

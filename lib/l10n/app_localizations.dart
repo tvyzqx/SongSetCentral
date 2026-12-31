@@ -5147,7 +5147,7 @@ abstract class AppLocalizations {
   /// No description provided for @importPdfNote.
   ///
   /// In en, this message translates to:
-  /// **'A PDF becomes a song with its pages as a tab. Attach audio under “Files” in the song.'**
+  /// **'A PDF becomes a song with its pages as a tab. Attach audio under “Files” in the song. Coming from forScore, choose the exported CSV list and the setlists (4SS) together with the PDFs.'**
   String get importPdfNote;
 
   /// No description provided for @setlistsSearch.
@@ -5711,7 +5711,7 @@ abstract class AppLocalizations {
   /// No description provided for @importFilesHint.
   ///
   /// In en, this message translates to:
-  /// **'ChordPro, text with chords, OpenSong, OnSong, MusicXML, Guitar Pro, PDF, pictures and ZIP. From forScore also the CSV list and setlists (4SS)'**
+  /// **'ChordPro, text with chords, OpenSong, OnSong, MusicXML, Guitar Pro, PDF, pictures and ZIP'**
   String get importFilesHint;
 
   /// No description provided for @importQueue.

@@ -6,7 +6,7 @@ import 'package:songsetcentral/features/songs/data/photo_pages.dart'
 
 /// The title in the name of a file, without its ending: "102_Alter_Wind" is
 /// "Alter Wind". A number in front stays when it may belong to the title
-/// ("99 Luftballons"), unless most of the files are [numbered].
+/// ("99 Luftballons"), unless the files are [numbered].
 String fileTitle(String stem, {bool numbered = false}) {
   var t = stem.replaceAll('_', ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
   // "Lied (1)", "Lied Kopie": what a system adds to a second one.
@@ -21,12 +21,12 @@ String fileTitle(String stem, {bool numbered = false}) {
   return t.trim().isEmpty ? stem.trim() : t.trim();
 }
 
-/// Most of the files begin with a number: then it is a count.
+/// So many of the files begin with a number that it is a count: at least
+/// three, and one in five.
 bool areNumbered(Iterable<String> names) {
-  final n = names.length;
-  return n > 2 &&
-      names.where((f) => RegExp(r'^\d{1,4}[ _.)\-]').hasMatch(f)).length * 2 >
-          n;
+  final n =
+      names.where((f) => RegExp(r'^\d{1,4}[ _.)\-]').hasMatch(f)).length;
+  return n > 2 && n * 5 >= names.length;
 }
 
 /// The two parts of "Artist - Title" or "Title - Artist"; which is which

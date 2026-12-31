@@ -85,8 +85,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         );
     return Scaffold(
       appBar: AppBar(title: Text(l10n.songsAdd)),
-      body: ListView(
-        children: [
+      body: CustomScrollView(
+        slivers: [
+          SliverList.list(children: [
           way(LucideIcons.files, l10n.importFiles, l10n.importFilesHint,
               _importFiles),
           const _QueueHead(),
@@ -104,14 +105,15 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
               (context, _) async => context.push('/songs/join')),
           way(LucideIcons.filePlus, l10n.songNewTitle, l10n.importNewHint,
               _createSong),
+          ]),
           const _QueueList(),
-          Padding(
+          SliverToBoxAdapter(child: Padding(
             padding: const EdgeInsets.all(AppTokens.space12),
             child: Text(
               '${l10n.importPdfNote}\n\n${l10n.photoRights}',
               style: Theme.of(context).textTheme.bodySmall,
             ),
-          ),
+          )),
         ],
       ),
     );
@@ -386,7 +388,7 @@ class _QueueList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final jobs = ref.watch(importQueueProvider);
-    if (jobs.isEmpty) return const SizedBox.shrink();
+    if (jobs.isEmpty) return const SliverToBoxAdapter();
     final l10n = context.l10n;
     final doubts = ref.watch(textReviewsProvider);
     int rank(ImportJob j) => switch (j.state) {
@@ -399,11 +401,14 @@ class _QueueList extends ConsumerWidget {
         for (final (i, j) in jobs.indexed)
           if (rank(j) == r) (i, j),
     ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Divider(height: 1),
-        for (final (i, job) in sorted) ...[
+    // Only the rows in sight are built: there may be hundreds.
+    return SliverList.builder(
+      itemCount: sorted.length,
+      itemBuilder: (context, at) {
+        final (i, job) = sorted[at];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
           StudioRow(
             leading: switch (job.state) {
               ImportState.running => const SizedBox.square(
@@ -457,8 +462,9 @@ class _QueueList extends ConsumerWidget {
                   AppTokens.space12, AppTokens.space8),
               child: _DuplicateButtons(i),
             ),
-        ],
-      ],
+          ],
+        );
+      },
     );
   }
 }

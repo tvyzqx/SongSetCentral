@@ -45,7 +45,8 @@ void main() {
     expect(fileTitle('12 - Alter Wind'), 'Alter Wind');
     expect(fileTitle('Alter Wind (1)'), 'Alter Wind');
     expect(fileTitle('Alter Wind Kopie 2'), 'Alter Wind');
-    expect(areNumbered(['1_a.pdf', '2_b.pdf', 'c.pdf']), isTrue);
+    expect(areNumbered(['1_a.pdf', '2_b.pdf', '3_c.pdf', 'd.pdf']), isTrue);
+    expect(areNumbered(['99 L.pdf', '7 Y.pdf', '500 M.pdf', for (var i = 0; i < 20; i++) 'x$i']), isFalse);
     expect(areNumbered(['99 Luftballons.pdf']), isFalse);
   });
 

@@ -4850,6 +4850,103 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoOnlyHere => 'The photos stay on this device.';
 
   @override
+  String get manyHint => 'What you leave empty does not change.';
+
+  @override
+  String get manyDifferent => 'Different';
+
+  @override
+  String manySome(int n, int all, String tag) {
+    return '$tag ($n of $all)';
+  }
+
+  @override
+  String manyNotMine(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'You may not change $n songs. They stay as they are.',
+      one: 'You may not change 1 song. It stays as it is.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String manySaved(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n songs changed.',
+      one: '1 song changed.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String manyAll(int n) {
+    return 'Edit all $n songs';
+  }
+
+  @override
+  String get manyAllHint => 'Artist, composer, genre and tags';
+
+  @override
+  String manyDeleteTitle(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Delete $n songs?',
+      one: 'Delete 1 song?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get manyDeleteText => 'This cannot be undone.';
+
+  @override
+  String manyDeleteShared(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n of them belong to a group and disappear there for everyone.',
+      one: '1 of them belongs to a group and disappears there for everyone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String manyDeleted(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n songs deleted.',
+      one: '1 song deleted.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashQuestion(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          '$n names have a dash. Who is the artist? This goes for all of them.',
+      one: 'One name has a dash. Who is the artist?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashArtist(String name) {
+    return '“$name”';
+  }
+
+  @override
+  String get dashKeep => 'Leave as is';
+
+  @override
   String get photoFindEdge => 'Find the edge';
 
   @override

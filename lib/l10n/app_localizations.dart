@@ -8474,6 +8474,90 @@ abstract class AppLocalizations {
   /// **'The photos stay on this device.'**
   String get photoOnlyHere;
 
+  /// No description provided for @manyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What you leave empty does not change.'**
+  String get manyHint;
+
+  /// No description provided for @manyDifferent.
+  ///
+  /// In en, this message translates to:
+  /// **'Different'**
+  String get manyDifferent;
+
+  /// No description provided for @manySome.
+  ///
+  /// In en, this message translates to:
+  /// **'{tag} ({n} of {all})'**
+  String manySome(int n, int all, String tag);
+
+  /// No description provided for @manyNotMine.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{You may not change 1 song. It stays as it is.} other{You may not change {n} songs. They stay as they are.}}'**
+  String manyNotMine(int n);
+
+  /// No description provided for @manySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 song changed.} other{{n} songs changed.}}'**
+  String manySaved(int n);
+
+  /// No description provided for @manyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit all {n} songs'**
+  String manyAll(int n);
+
+  /// No description provided for @manyAllHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Artist, composer, genre and tags'**
+  String get manyAllHint;
+
+  /// No description provided for @manyDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Delete 1 song?} other{Delete {n} songs?}}'**
+  String manyDeleteTitle(int n);
+
+  /// No description provided for @manyDeleteText.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
+  String get manyDeleteText;
+
+  /// No description provided for @manyDeleteShared.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 of them belongs to a group and disappears there for everyone.} other{{n} of them belong to a group and disappear there for everyone.}}'**
+  String manyDeleteShared(int n);
+
+  /// No description provided for @manyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 song deleted.} other{{n} songs deleted.}}'**
+  String manyDeleted(int n);
+
+  /// No description provided for @dashQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{One name has a dash. Who is the artist?} other{{n} names have a dash. Who is the artist? This goes for all of them.}}'**
+  String dashQuestion(int n);
+
+  /// No description provided for @dashArtist.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}”'**
+  String dashArtist(String name);
+
+  /// No description provided for @dashKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave as is'**
+  String get dashKeep;
+
   /// No description provided for @photoFindEdge.
   ///
   /// In en, this message translates to:

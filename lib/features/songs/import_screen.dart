@@ -87,9 +87,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       appBar: AppBar(title: Text(l10n.songsAdd)),
       body: ListView(
         children: [
-          const _Queue(),
           way(LucideIcons.files, l10n.importFiles, l10n.importFilesHint,
               _importFiles),
+          const _QueueHead(),
           way(LucideIcons.clipboard, l10n.importClipboard,
               l10n.importClipboardHint, _importClipboard),
           way(LucideIcons.camera, l10n.photoImport, l10n.photoImportHint,
@@ -104,6 +104,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
               (context, _) async => context.push('/songs/join')),
           way(LucideIcons.filePlus, l10n.songNewTitle, l10n.importNewHint,
               _createSong),
+          const _QueueList(),
           Padding(
             padding: const EdgeInsets.all(AppTokens.space12),
             child: Text(
@@ -296,9 +297,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   }
 }
 
-/// The files of the last import, with what became of each.
-class _Queue extends ConsumerWidget {
-  const _Queue();
+/// How far the last import is, and what the person has to say about it.
+class _QueueHead extends ConsumerWidget {
+  const _QueueHead();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -312,7 +313,10 @@ class _Queue extends ConsumerWidget {
     final done = jobs.where((j) => j.finished).length;
     final failed = jobs.where((j) => j.state == ImportState.failed).length;
     final busy = done < jobs.length;
-    final doubts = ref.watch(textReviewsProvider);
+    final songs = {
+      for (final j in jobs)
+        if (j.state == ImportState.done) ?j.songId,
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -358,9 +362,48 @@ class _Queue extends ConsumerWidget {
               ],
             ),
           ),
+        const _DashQuestion(),
         const _Joined(),
+        if (!busy && songs.length > 1)
+          StudioRow(
+            icon: LucideIcons.edit3,
+            title: l10n.manyAll(songs.length),
+            subtitle: l10n.manyAllHint,
+            chevron: true,
+            onTap: () => context.push('/songs/many?songs=${songs.join(',')}'),
+          ),
         const Divider(height: 1),
-        for (final (i, job) in jobs.indexed) ...[
+      ],
+    );
+  }
+}
+
+/// The files of the last import, with what became of each: first those that
+/// need an answer, then those that failed.
+class _QueueList extends ConsumerWidget {
+  const _QueueList();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final jobs = ref.watch(importQueueProvider);
+    if (jobs.isEmpty) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final doubts = ref.watch(textReviewsProvider);
+    int rank(ImportJob j) => switch (j.state) {
+          ImportState.asking => 0,
+          ImportState.failed => 1,
+          _ => 2,
+        };
+    final sorted = [
+      for (final r in const [0, 1, 2])
+        for (final (i, j) in jobs.indexed)
+          if (rank(j) == r) (i, j),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Divider(height: 1),
+        for (final (i, job) in sorted) ...[
           StudioRow(
             leading: switch (job.state) {
               ImportState.running => const SizedBox.square(
@@ -416,6 +459,50 @@ class _Queue extends ConsumerWidget {
             ),
         ],
       ],
+    );
+  }
+}
+
+/// Asks once what stands in front of the line in names like
+/// "Leonard Cohen - Hallelujah".
+class _DashQuestion extends ConsumerWidget {
+  const _DashQuestion();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final names = ref.watch(dashNamesProvider);
+    if (names.isEmpty ||
+        ref.watch(importQueueProvider
+            .select((q) => q.any((j) => !j.finished)))) {
+      return const SizedBox.shrink();
+    }
+    final l10n = context.l10n;
+    final example = names.first;
+    Widget button(String label, DashOrder order) => OutlinedButton(
+          onPressed: () => ref.read(dashNamesProvider.notifier).decide(order),
+          child: Text(label),
+        );
+    return Padding(
+      padding: const EdgeInsets.all(AppTokens.space12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.dashQuestion(names.length)),
+          for (final n in names.take(3))
+            Text('${n.first} – ${n.second}',
+                style: TextStyle(color: context.palette.muted)),
+          const SizedBox(height: AppTokens.space8),
+          Wrap(
+            spacing: AppTokens.space8,
+            runSpacing: AppTokens.space8,
+            children: [
+              button(l10n.dashArtist(example.first), DashOrder.artistFirst),
+              button(l10n.dashArtist(example.second), DashOrder.titleFirst),
+              button(l10n.dashKeep, DashOrder.keep),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

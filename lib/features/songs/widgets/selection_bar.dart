@@ -69,6 +69,8 @@ class SelectionBar extends ConsumerWidget {
               ),
               Wrap(
                 children: [
+                  action(LucideIcons.edit3, l10n.songEdit,
+                      () => context.push('/songs/many?songs=${ids.join(',')}')),
                   action(LucideIcons.listPlus, l10n.songAddToSet,
                       () => _toSet(context, ref, ids)),
                   action(LucideIcons.target, l10n.practiceListAdd,
@@ -82,6 +84,8 @@ class SelectionBar extends ConsumerWidget {
                       false)
                     action(LucideIcons.copy, l10n.copyToPersonal,
                         () => _toMine(context, ref, ids)),
+                  action(LucideIcons.trash2, l10n.songDelete,
+                      () => _delete(context, ref, ids)),
                 ],
               ),
             ],
@@ -94,6 +98,54 @@ class SelectionBar extends ConsumerWidget {
   Future<List<Song>> _songs(WidgetRef ref, List<String> ids) async {
     final repo = ref.read(songRepositoryProvider);
     return [for (final id in ids) ?(await repo.getSong(id))?.asOwn];
+  }
+
+  Future<void> _delete(
+      BuildContext context, WidgetRef ref, List<String> ids) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final repo = ref.read(songRepositoryProvider);
+    final selection = ref.read(songSelectionProvider.notifier);
+    final songs = [
+      for (final s in await _songs(ref, ids))
+        if (ref.read(songEditableProvider(s))) s,
+    ];
+    if (!context.mounted) return;
+    if (songs.isEmpty) {
+      messenger.showSnackBar(
+          SnackBar(content: Text(l10n.manyNotMine(ids.length))));
+      return;
+    }
+    final shared = songs.where((s) => !s.isPersonal).length;
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.manyDeleteTitle(songs.length)),
+        content: Text([
+          l10n.manyDeleteText,
+          if (shared > 0) l10n.manyDeleteShared(shared),
+          if (songs.length < ids.length)
+            l10n.manyNotMine(ids.length - songs.length),
+        ].join('\n\n')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.songCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.songDelete),
+          ),
+        ],
+      ),
+    );
+    if (sure != true) return;
+    for (final s in songs) {
+      await repo.deleteSong(s.id);
+    }
+    selection.state = null;
+    messenger.showSnackBar(
+        SnackBar(content: Text(l10n.manyDeleted(songs.length))));
   }
 
   Future<void> _toSet(

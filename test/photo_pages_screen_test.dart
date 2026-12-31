@@ -185,10 +185,13 @@ void main() {
 
   test('a longer PDF keeps marks, look and place', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
+    // Of its own: fonts are looked for in it, and the common one may be full.
+    final folder = await Directory.systemTemp.createTemp('ssc-pdf');
+    addTearDown(() => folder.delete(recursive: true));
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
             const MethodChannel('plugins.flutter.io/path_provider'),
-            (_) async => Directory.systemTemp.path);
+            (_) async => folder.path);
     PhotoPage page(int i) =>
         PhotoPage(id: i, bytes: _png, width: 40, height: 60);
     final id = await repo.createSong(title: 'Lied');

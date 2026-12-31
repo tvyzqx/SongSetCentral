@@ -296,43 +296,46 @@ class _TagsEditor extends ConsumerWidget {
             ActionChip(
               avatar: const Icon(LucideIcons.plus, size: 16),
               label: Text(l10n.tagNew),
-              onPressed: () => _createTag(context, ref),
+              onPressed: () async {
+                final id = await createTagDialog(context, ref);
+                if (id != null) onChanged({...selected, id});
+              },
             ),
           ],
         ),
       ],
     );
   }
+}
 
-  Future<void> _createTag(BuildContext context, WidgetRef ref) async {
-    final controller = TextEditingController();
-    final l10n = context.l10n;
-    final label = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.tagNew),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: InputDecoration(labelText: l10n.tagName),
-          onSubmitted: (v) => Navigator.pop(context, v.trim()),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.songCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: Text(l10n.songSave),
-          ),
-        ],
+/// Asks for a name and makes a tag; its id, or null.
+Future<String?> createTagDialog(BuildContext context, WidgetRef ref) async {
+  final controller = TextEditingController();
+  final l10n = context.l10n;
+  final label = await showDialog<String>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.tagNew),
+      content: TextField(
+        controller: controller,
+        autofocus: true,
+        decoration: InputDecoration(labelText: l10n.tagName),
+        onSubmitted: (v) => Navigator.pop(context, v.trim()),
       ),
-    );
-    if (label == null || label.isEmpty) return;
-    final id = await ref.read(songRepositoryProvider).createTag(label);
-    onChanged({...selected, id});
-  }
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.songCancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, controller.text.trim()),
+          child: Text(l10n.songSave),
+        ),
+      ],
+    ),
+  );
+  if (label == null || label.isEmpty) return null;
+  return ref.read(songRepositoryProvider).createTag(label);
 }
 
 class _DifficultyPicker extends StatelessWidget {

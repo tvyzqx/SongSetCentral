@@ -14,6 +14,9 @@ import 'package:songsetcentral/core/music/mxl.dart' show isZip;
 import 'package:songsetcentral/core/music/text_import.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/songs/data/file_title.dart';
+import 'package:songsetcentral/features/songs/data/photo_pages.dart'
+    show photoName;
 import 'package:songsetcentral/features/songs/data/score_import.dart';
 import 'package:songsetcentral/features/songs/data/song_io.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
@@ -153,7 +156,9 @@ class SongImporter {
   }
 
   /// The new song's id. Throws [ImportException].
-  Future<String> import(String name, Uint8List bytes) async {
+  /// [numbered]: the files before and after it are counted, too.
+  Future<String> import(String name, Uint8List bytes,
+      {bool numbered = false}) async {
     final file = PickedFile(name: name, bytes: bytes);
     final ext = file.extension;
     final text = _isText(file);
@@ -161,9 +166,10 @@ class SongImporter {
       throw const ImportException(ImportProblem.unknownType);
     }
     if (bytes.isEmpty) throw const ImportException(ImportProblem.empty);
-    if (ext == 'pdf') return _pdf(file);
-    if (text) return _text(file);
-    return _score(file);
+    final title = fileTitle(file.stem, numbered: numbered);
+    if (ext == 'pdf') return _pdf(file, title);
+    if (text) return _text(file, title);
+    return _score(file, title);
   }
 
   /// Texts with chords; OpenSong files have no extension, or that of notes.
@@ -180,7 +186,7 @@ class SongImporter {
       decodeSongText(file.bytes),
       onSong: file.extension == 'onsong');
 
-  Future<String> _text(PickedFile file) async {
+  Future<String> _text(PickedFile file, String title) async {
     // No text has these; without the check a renamed picture would be a song
     // full of signs.
     final decoded = decodeSongText(file.bytes);
@@ -193,7 +199,7 @@ class SongImporter {
       throw const ImportException(ImportProblem.empty);
     }
     final id = await _songs.importChordPro(
-        content: content, fallbackTitle: file.stem);
+        content: content, fallbackTitle: title);
     // The file as it was, also after the text was edited or joined with notes.
     await _songs.addFile(id,
         kind: 'chordpro', title: file.name, bytes: file.bytes);
@@ -203,12 +209,12 @@ class SongImporter {
 
   /// Preferably with all notes; a MusicXML lead sheet the score importer
   /// cannot handle becomes text with chords.
-  Future<String> _score(PickedFile file) async {
+  Future<String> _score(PickedFile file, String title) async {
     final score = parseMusicScoreFile(file.bytes, file.name);
     if (score != null) {
       return _songs.importSongScore(
         score,
-        fallbackTitle: file.stem,
+        fallbackTitle: title,
         original: file.bytes,
         fileName: file.name,
       );
@@ -216,14 +222,14 @@ class SongImporter {
     final chordPro = MusicXmlImport.fromBytes(file.bytes);
     if (chordPro != null) {
       return _songs.importChordPro(
-          content: chordPro, fallbackTitle: file.stem);
+          content: chordPro, fallbackTitle: title);
     }
     throw ImportException(isUnsupportedGuitarPro(file.bytes, file.name)
         ? ImportProblem.guitarPro
         : ImportProblem.damaged);
   }
 
-  Future<String> _pdf(PickedFile file) async {
+  Future<String> _pdf(PickedFile file, String title) async {
     // The mark may stand behind some other bytes.
     final head = latin1.decode(file.bytes.take(1024).toList());
     if (!head.contains('%PDF-')) {
@@ -231,7 +237,15 @@ class SongImporter {
     }
     final key = FileStore.newKey(FileStore.localSpace, file.name);
     await _files.write(key, file.bytes);
-    final id = await _songs.createSong(title: file.stem);
+    final info = pdfInfo(file.bytes);
+    // The name of the file is what the person sees; what stands in the PDF
+    // helps when a scanner or camera made up the name.
+    final id = await _songs.createSong(
+        title: photoName(file.name).isEmpty ? info.title ?? title : title);
+    if (info.composer != null) {
+      await _songs.updateSong(
+          id, SongsCompanion(composer: Value(info.composer)));
+    }
     await _songs.addAttachment(
       songId: id,
       kind: 'pdf',
@@ -362,6 +376,7 @@ class ImportJob {
 /// file that fails does not hold up the others.
 class ImportQueue extends Notifier<List<ImportJob>> {
   final List<(int, ChosenFile)> _waiting = [];
+  final Set<int> _numbered = {};
   final Map<int, (Uint8List, Completer<ImportJob>)> _asking = {};
   Future<void>? _running;
 
@@ -378,8 +393,10 @@ class ImportQueue extends Notifier<List<ImportJob>> {
   void _put(List<ChosenFile> files) {
     final photos = [for (final f in files) if (isPhoto(f.name)) f];
     if (photos.isNotEmpty) ref.read(photoFilesProvider.notifier).add(photos);
+    final numbered = areNumbered([for (final f in files) f.name]);
     for (final f in files) {
       if (isPhoto(f.name)) continue;
+      if (numbered) _numbered.add(state.length);
       _waiting.add((state.length, f));
       state = [...state, ImportJob(f.name)];
     }
@@ -387,7 +404,10 @@ class ImportQueue extends Notifier<List<ImportJob>> {
 
   /// Forgets what is finished; nothing happens while files are waiting.
   void clear() {
-    if (_running == null) state = const [];
+    if (_running != null) return;
+    _numbered.clear();
+    state = const [];
+    ref.read(dashNamesProvider.notifier).forget();
   }
 
   /// Answers for one file, or with [index] null for all that ask. [before] is
@@ -414,7 +434,7 @@ class ImportQueue extends Notifier<List<ImportJob>> {
           case DuplicateChoice.replace || DuplicateChoice.keepBoth:
             return ImportJob(job.name,
                 state: ImportState.done,
-                songId: await importer.import(job.name, bytes));
+                songId: await _new(i, job.name, bytes));
         }
       }));
     }
@@ -474,8 +494,15 @@ class ImportQueue extends Notifier<List<ImportJob>> {
       }
       return ImportJob(file.name,
           state: ImportState.done,
-          songId: await importer.import(file.name, bytes));
+          songId: await _new(index, file.name, bytes));
     });
+  }
+
+  Future<String> _new(int index, String name, Uint8List bytes) async {
+    final id = await ref.read(songImporterProvider).import(name, bytes,
+        numbered: _numbered.contains(index));
+    await ref.read(dashNamesProvider.notifier).look(id);
+    return id;
   }
 
   Future<ImportJob> _guard(
@@ -494,6 +521,54 @@ class ImportQueue extends Notifier<List<ImportJob>> {
 
 final importQueueProvider =
     NotifierProvider<ImportQueue, List<ImportJob>>(ImportQueue.new);
+
+/// What stands in front of the line in "Leonard Cohen - Hallelujah".
+enum DashOrder { artistFirst, titleFirst, keep }
+
+/// New songs with a line in their title: once for all of them the person says
+/// what stands where.
+class DashNames extends Notifier<List<({String id, String first, String second})>> {
+  @override
+  List<({String id, String first, String second})> build() => const [];
+
+  Future<void> look(String songId) async {
+    final song = await ref.read(songRepositoryProvider).getSong(songId);
+    if (song == null || (song.artist ?? '').isNotEmpty) return;
+    final parts = dashParts(song.title);
+    if (parts != null && ref.mounted) {
+      state = [...state, (id: songId, first: parts.first, second: parts.second)];
+    }
+  }
+
+  Future<void> decide(DashOrder order) async {
+    final all = state;
+    state = const [];
+    if (order == DashOrder.keep) return;
+    final repo = ref.read(songRepositoryProvider);
+    for (final d in all) {
+      final song = await repo.getSong(d.id);
+      // Gone, or renamed in the meantime.
+      if (song == null ||
+          song.deleted ||
+          dashParts(song.title) != (first: d.first, second: d.second)) {
+        continue;
+      }
+      final artist = order == DashOrder.artistFirst;
+      await repo.updateSong(
+        d.id,
+        SongsCompanion(
+          title: Value(artist ? d.second : d.first),
+          artist: Value(artist ? d.first : d.second),
+        ),
+      );
+    }
+  }
+
+  void forget() => state = const [];
+}
+
+final dashNamesProvider = NotifierProvider<DashNames,
+    List<({String id, String first, String second})>>(DashNames.new);
 
 /// Pictures that came in as files and wait for the page that makes songs of
 /// them.

@@ -51,6 +51,7 @@ import 'package:songsetcentral/features/songs/photo_pages_screen.dart';
 import 'package:songsetcentral/features/songs/song_book_screen.dart';
 import 'package:songsetcentral/features/songs/text_review_screen.dart';
 import 'package:songsetcentral/features/songs/join_screen.dart';
+import 'package:songsetcentral/features/songs/many_songs_screen.dart';
 import 'package:songsetcentral/features/songs/notation_editor_screen.dart';
 import 'package:songsetcentral/features/songs/score_text_screen.dart';
 import 'package:songsetcentral/features/songs/song_detail_screen.dart';
@@ -145,6 +146,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             // Before ":id".
             _page('import', (_) => const ImportScreen()),
             _page('join', (_) => const JoinScreen()),
+            _page(
+              'many',
+              (s) => ManySongsScreen(ids: [
+                for (final id
+                    in (s.uri.queryParameters['songs'] ?? '').split(','))
+                  if (id.isNotEmpty) id,
+              ]),
+            ),
             _page(
               'photos',
               (s) => PhotoPagesScreen(

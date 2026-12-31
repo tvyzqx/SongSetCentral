@@ -4883,6 +4883,103 @@ class AppLocalizationsDe extends AppLocalizations {
   String get photoOnlyHere => 'Die Fotos bleiben auf dem Gerät.';
 
   @override
+  String get manyHint => 'Was leer bleibt, ändert sich nicht.';
+
+  @override
+  String get manyDifferent => 'Verschieden';
+
+  @override
+  String manySome(int n, int all, String tag) {
+    return '$tag ($n von $all)';
+  }
+
+  @override
+  String manyNotMine(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Songs darfst du nicht ändern. Sie bleiben, wie sie sind.',
+      one: '1 Song darfst du nicht ändern. Er bleibt, wie er ist.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String manySaved(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Songs geändert.',
+      one: '1 Song geändert.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String manyAll(int n) {
+    return 'Alle $n Songs bearbeiten';
+  }
+
+  @override
+  String get manyAllHint => 'Interpret, Komponist, Genre und Tags';
+
+  @override
+  String manyDeleteTitle(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Songs löschen?',
+      one: '1 Song löschen?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get manyDeleteText => 'Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String manyDeleteShared(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n davon gehören einer Gruppe und verschwinden dort für alle.',
+      one: '1 davon gehört einer Gruppe und verschwindet dort für alle.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String manyDeleted(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Songs gelöscht.',
+      one: '1 Song gelöscht.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashQuestion(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          '$n Namen haben einen Strich. Wer ist der Interpret? Das gilt für alle.',
+      one: 'Ein Name hat einen Strich. Wer ist der Interpret?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashArtist(String name) {
+    return '„$name“';
+  }
+
+  @override
+  String get dashKeep => 'So lassen';
+
+  @override
   String get photoFindEdge => 'Rand finden';
 
   @override

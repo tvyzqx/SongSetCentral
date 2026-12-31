@@ -34,7 +34,7 @@ class HomeScreen extends ConsumerWidget {
         automaticallyImplyLeading: false,
         title: Row(
           children: [
-            const BrandMark(size: 34),
+            const BrandTile(size: 38),
             const SizedBox(width: AppTokens.space8),
             Flexible(
               child: Text(

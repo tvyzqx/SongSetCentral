@@ -71,7 +71,7 @@ class PlayButton extends StatelessWidget {
       );
 }
 
-/// The logo of the app.
+/// The logo of the app; always on its paper, see [BrandTile].
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 40});
 
@@ -87,8 +87,8 @@ class BrandMark extends StatelessWidget {
       );
 }
 
-/// The logo on its red tile, like the icon of the app: its white sheet would
-/// not be seen on paper.
+/// The logo on its paper, like the icon of the app: half of it is red and would
+/// be lost on the red header.
 class BrandTile extends StatelessWidget {
   const BrandTile({super.key, this.size = 96});
 
@@ -103,7 +103,7 @@ class BrandTile extends StatelessWidget {
           color: AppColors.brand,
           borderRadius: BorderRadius.circular(size * 0.22),
         ),
-        child: BrandMark(size: size * 0.74),
+        child: BrandMark(size: size * 0.9),
       );
 }
 

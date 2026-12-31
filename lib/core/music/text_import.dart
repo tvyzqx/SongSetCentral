@@ -9,6 +9,8 @@ import 'dart:typed_data';
 
 import 'package:xml/xml.dart';
 
+import 'capo.dart' show capoFret;
+
 /// What a line of the source is.
 enum LineKind { chords, text }
 
@@ -94,17 +96,181 @@ bool isChordPro(String text) =>
 /// Reads [source]. [kinds] are the person's decisions for single lines.
 SongText readSongText(String source,
     {Map<int, LineKind> kinds = const {}, bool onSong = false}) {
-  final text = source.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+  final text = source
+      .replaceAll('\r\n', '\n')
+      .replaceAll('\r', '\n')
+      .replaceAll(_marks, '');
   final open = _openSong(text);
   if (open != null) return open;
   if (onSong) return _onSong(text, kinds);
   if (isChordPro(text)) return SongText(body: source);
-  final r = _Reader(kinds).read(text.split('\n'));
+  final lines = text.split('\n');
+  final head = readSheetHead(lines);
+  final r = _Reader(kinds, head.used).read(lines);
   // A plain text without any chords stays as it is.
   return r.found || r.kinds.isNotEmpty
       ? SongText(
-          body: r.body, doubts: r.doubts, kinds: r.kinds, changed: r.found)
+          body: '${head.directives}${r.body}',
+          doubts: r.doubts,
+          kinds: r.kinds,
+          changed: r.found)
       : SongText(body: source);
+}
+
+/// Signs around chords and tabs in texts of some web pages.
+final _marks = RegExp(r'\[/?(?:ch|tab)\]');
+
+// ---- What stands above the song ----
+
+/// "Title Chords by Artist", as pages for guitarists call their sheets.
+final _byLine = RegExp(
+  r'^(.+?)\s+(?:(?:official|guitar|acoustic|ukulele|bass|easy)\s+)*'
+  r'(?:chords?|tabs?|tablature|akkorde)(?:\s*\(?ver(?:sion)?\.?\s*\d+\)?)?\s+'
+  r'(?:by|von)\s+(.+?)(?:\s*(?:@|\||–|-)\s*ultimate[- ]guitar.*)?$',
+  caseSensitive: false,
+);
+
+/// "Key: Bb", "Capo 3", "Kapo: 3. Bund".
+final _fact = RegExp(
+  r'^\s*\[?\s*(title|titel|song|artist|interpret|band|key|tonart|capo|kapo|'
+  r'kapodaster|tempo|bpm|time|takt|tuning|stimmung|difficulty|schwierigkeit|'
+  r'strumming)\b\s*(?::|=|\bon\b|\bat\b|(?=\s*\d))\s*(.*?)\s*\]?\s*$',
+  caseSensitive: false,
+);
+const _factNames = {
+  'title': 'title', 'titel': 'title', 'song': 'title', 'artist': 'artist',
+  'interpret': 'artist', 'band': 'artist', 'key': 'key', 'tonart': 'key',
+  'capo': 'capo', 'kapo': 'capo', 'kapodaster': 'capo', 'tempo': 'tempo',
+  'bpm': 'tempo', 'time': 'time', 'takt': 'time', //
+};
+
+/// What pages write around a sheet and nobody plays.
+final _chatter = RegExp(
+  r'^\s*(?:[\d.,]+[kKmM]?\s+(?:views|aufrufe)\b.*|.*\badded to favou?rites\b.*|'
+  r'author:?\s.*\bcontributors?\b.*|last (?:edit|update)\b.*|'
+  r'https?://\S*ultimate-guitar\S*)\s*$',
+  caseSensitive: false,
+);
+
+/// The usual tuning says nothing.
+final _usualTuning = RegExp(r'^(?:standard\b.*|E\W*A\W*D\W*G\W*B\W*[Ee])$',
+    caseSensitive: false);
+
+/// Title, artist, key and capo in the first lines of a sheet, as directives,
+/// and which lines said so.
+({String directives, Set<int> used}) readSheetHead(List<String> lines) {
+  final facts = <String, String>{};
+  final notes = <String>[];
+  final used = <int>{};
+  void put(String name, String value) {
+    if (value.isNotEmpty) facts.putIfAbsent(name, () => value);
+  }
+
+  // Lines before the first fact, heading or chords that could be the names.
+  final plain = <int>[];
+  var gap = false, ended = false;
+  final probe = _Reader(const {}, const {});
+  for (var i = 0; i < lines.length && i < 40; i++) {
+    final line = lines[i].trim();
+    if (line.isEmpty) {
+      if (plain.isNotEmpty) gap = true;
+      continue;
+    }
+    if (_chatter.hasMatch(line)) {
+      used.add(i);
+      continue;
+    }
+    if (_byLine.firstMatch(line) case final by? when !facts.containsKey('artist')) {
+      put('title', by[1]!.trim());
+      put('artist', by[2]!.trim());
+      used.add(i);
+      continue;
+    }
+    if (_fact.firstMatch(line) case final fact?) {
+      final name = fact[1]!.toLowerCase();
+      final value = fact[2]!.trim();
+      final known = _factNames[name];
+      final fits = switch (known) {
+        // "Song: " may begin a line of the words, "Time 2" may not be a fact.
+        'key' => _keyValue.hasMatch(value),
+        'capo' => capoFret(value) != null,
+        'tempo' => RegExp(r'^\d{2,3}\b').hasMatch(value),
+        'time' => RegExp(r'^\d{1,2}/\d{1,2}$').hasMatch(value),
+        _ => value.isNotEmpty,
+      };
+      if (fits) {
+        // Said once more within the song it belongs there: "[Capo 2]".
+        if (line.startsWith('[')) {
+          if (known == 'capo') put('capo', '${capoFret(value)}');
+          continue;
+        }
+        used.add(i);
+        switch (known) {
+          case 'key':
+            put('key', chordName(value.split(RegExp(r'[\s,;(]')).first));
+          case 'capo':
+            put('capo', '${capoFret(value)}');
+          case 'tempo':
+            put('tempo', RegExp(r'\d+').firstMatch(value)![0]!);
+          case final name?:
+            put(name, value);
+          case null:
+            if (name.startsWith('t') || name.startsWith('stim')) {
+              if (!_usualTuning.hasMatch(value)) notes.add(line);
+            } else if (name.startsWith('stru')) {
+              notes.add(line);
+            }
+        }
+        ended = true;
+        continue;
+      }
+    }
+    if (ended) continue;
+    if (_Reader._heading.hasMatch(line) ||
+        _Reader._bracketed(line) != null ||
+        isTabLine(line) ||
+        probe._isChords(i, lines)) {
+      // Only what stands apart from the song is a name.
+      if (!gap) plain.clear();
+      ended = true;
+      continue;
+    }
+    if (gap) {
+      // The words begin: a first line over them may be the title or not.
+      if (plain.length > 2) plain.clear();
+      ended = true;
+      continue;
+    }
+    plain.add(i);
+  }
+  // One or two lines apart from the song: its title and who plays it.
+  if (plain.isNotEmpty && plain.length <= 2 && !facts.containsKey('title')) {
+    put('title', lines[plain.first].trim());
+    if (plain.length == 2) put('artist', lines[plain.last].trim());
+    used.addAll(plain);
+  }
+  const order = ['title', 'artist', 'key', 'capo', 'tempo', 'time'];
+  return (
+    directives: [
+      for (final name in order)
+        if (facts[name] case final value?) '{$name: $value}\n',
+      for (final n in notes) '{comment: $n}\n',
+    ].join(),
+    used: used,
+  );
+}
+
+final _keyValue = RegExp(r'^[A-Ha-h](?:#|b|♯|♭|is|es)?\s*(?:m|min|minor|moll|maj|major|dur)?\b');
+
+/// "e|--0--2h3--|": a string of a guitar.
+bool isTabLine(String line) {
+  final m = RegExp(r'^\s*(?:[A-Ha-h][#b]?\s*)?[|:\]]{0,2}(.*)$').firstMatch(line);
+  if (m == null) return false;
+  final rest = m[1]!;
+  if ('-'.allMatches(rest).length < 4) return false;
+  // Words at the end tell how often: "|x2".
+  final signs = RegExp(r'[-\d|:hpbrxXsStv/\\~^()<>.*= ]').allMatches(rest).length;
+  return signs >= rest.length * 0.85 && RegExp(r'--|-\|').hasMatch(rest);
 }
 
 // ---- Chords ----
@@ -132,9 +298,12 @@ List<_Token> _tokens(String line) => [
     ];
 
 class _Reader {
-  _Reader(this._chosen);
+  _Reader(this._chosen, [this._used = const {}]);
 
   final Map<int, LineKind> _chosen;
+
+  /// Lines that were read before.
+  final Set<int> _used;
   final doubts = <LineDoubt>[];
   final kinds = <int, LineKind>{};
   bool found = false;
@@ -144,6 +313,7 @@ class _Reader {
 
   LineKind _kind(int i, List<String> lines) {
     final line = lines[i];
+    if (_used.contains(i) || isTabLine(line)) return LineKind.text;
     final tokens = _tokens(line);
     if (tokens.isEmpty) return LineKind.text;
     var chords = 0, small = 0, none = 0;
@@ -216,7 +386,19 @@ class _Reader {
     var toldGerman = false;
     doubts.clear();
     for (var i = 0; i < lines.length; i++) {
+      if (_used.contains(i)) continue;
       final line = lines[i].trimRight();
+      if (line.trim().isEmpty && _out.isEmpty && _used.isNotEmpty) continue;
+      if (_tabEnd(lines, i) case final end?) {
+        // As it stands, or the strings are no longer one below the other.
+        _out
+          ..add('{start_of_tab}')
+          ..addAll([for (final l in lines.sublist(i, end)) _flat(l.trimRight())])
+          ..add('{end_of_tab}');
+        found = true;
+        i = end - 1;
+        continue;
+      }
       final heading = _heading.firstMatch(line)?[1];
       if (heading != null) {
         if (_out.isNotEmpty && _out.last.trim().isNotEmpty) _out.add('');
@@ -252,6 +434,8 @@ class _Reader {
       // The words below; none before a gap, a heading or the next chords.
       final next = i + 1 < lines.length ? lines[i + 1] : '';
       final sung = next.trim().isNotEmpty &&
+          !isTabLine(next) &&
+          !_used.contains(i + 1) &&
           _heading.firstMatch(next) == null &&
           _bracketed(next) == null &&
           _kindQuiet(i + 1, lines) == LineKind.text;
@@ -265,6 +449,48 @@ class _Reader {
       _out.add(_lay(chords, _flat(next.trimRight()), german));
     }
     return this;
+  }
+
+  /// The line after the tablature that begins at [from], or null when none
+  /// does. Chords and signs right above the strings belong to it.
+  int? _tabEnd(List<String> lines, int from) {
+    /// The strings from [i]: three and more, one below the other.
+    int strings(int i) {
+      var n = i;
+      while (n < lines.length && isTabLine(lines[n])) {
+        n++;
+      }
+      return n - i >= 3 ? n : i;
+    }
+
+    int block(int i) {
+      final n = strings(i);
+      if (n > i) return n;
+      // One line above them.
+      return i + 1 < lines.length &&
+              lines[i].trim().isNotEmpty &&
+              !_used.contains(i) &&
+              _heading.firstMatch(lines[i]) == null &&
+              _bracketed(lines[i]) == null &&
+              strings(i + 1) > i + 1 &&
+              (_kindQuiet(i, lines) == LineKind.chords ||
+                  lines[i].startsWith(RegExp(r'\s{2,}')))
+          ? strings(i + 1)
+          : i;
+    }
+
+    var end = block(from);
+    if (end == from) return null;
+    while (true) {
+      var next = end;
+      while (next < lines.length && lines[next].trim().isEmpty) {
+        next++;
+      }
+      if (next == end || next >= lines.length) return end;
+      final more = block(next);
+      if (more == next) return end;
+      end = more;
+    }
   }
 
   bool _isChords(int i, List<String> lines) =>

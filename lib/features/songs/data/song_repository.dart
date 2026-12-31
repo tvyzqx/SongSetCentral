@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import 'package:songsetcentral/core/files/file_store.dart';
+import 'package:songsetcentral/core/music/capo.dart';
 import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
@@ -346,7 +347,9 @@ class SongRepository {
             scoreFileKey: Value(fileKey),
             joined: Value(joined),
             inSet: Value(inSet),
-            capo: Value(capo ?? copyOf?.capo ?? 0),
+            capo: Value(capo ??
+                copyOf?.capo ??
+                capoOf((await getSong(songId))?.bodyChordPro ?? '')),
             createdAt: Value(now),
             updatedAt: Value(now),
             dirty: const Value(true),

@@ -7,6 +7,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/core/music/arrangement.dart';
+import 'package:songsetcentral/core/music/capo.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
@@ -17,6 +18,7 @@ import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/core/widgets/unsaved_guard.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/conflict_card.dart';
+import 'package:songsetcentral/features/songs/widgets/key_capo.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_rights.dart';
@@ -242,8 +244,8 @@ class _VersionEditorScreenState extends ConsumerState<VersionEditorScreen> {
                     for (var f = 0; f <= 11; f++)
                       DropdownMenuItem(
                         value: f,
-                        child: Text(
-                            f == 0 ? l10n.viewCapoNone : l10n.viewCapoAt(f)),
+                        child: Text(capoLabel(l10n, f, null,
+                            original: f == capoOf(song.bodyChordPro))),
                       ),
                   ],
                   onChanged: edit ? (f) => setState(() => _capo = f!) : null,

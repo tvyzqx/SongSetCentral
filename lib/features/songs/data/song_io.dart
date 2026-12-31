@@ -1,3 +1,4 @@
+import 'package:songsetcentral/core/music/capo.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/db/app_database.dart';
 
@@ -84,16 +85,20 @@ String serializeChordPro({
 }
 
 /// Convenience overload for a drift [Song] row.
-String songToChordPro(Song song) => serializeChordPro(
+/// With a capo of the original the chords are grips, as other programs read it.
+String songToChordPro(Song song) {
+  final text = soundingToGrips(song.bodyChordPro, key: song.songKey);
+  return serializeChordPro(
       title: song.title,
       artist: song.artist,
       composer: song.composer,
       lyricist: song.lyricist,
-      songKey: song.songKey,
+      songKey: text.key,
       bpm: song.bpm,
       genre: song.genre,
-      body: song.bodyChordPro,
+      body: text.body,
     );
+}
 
 /// Renders a single ChordPro line as `[chordRow, lyricRow]` for fixed-width
 /// (monospace) output, with each chord aligned above the start of its lyric

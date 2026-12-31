@@ -129,7 +129,7 @@ Map<String, dynamic> buildChordProRequest({
     'Transcribe the chord sheet in this file into ChordPro format. '
     'Place chords inline in square brackets directly before the syllable they '
     'fall on, e.g. "[G]Amazing [G7]grace". Use directives for any metadata you '
-    'can read: {title:}, {artist:}, {key:}, {tempo:}. Mark sections with '
+    'can read: {title:}, {artist:}, {key:}, {capo:}, {tempo:}. Mark sections with '
     '{start_of_chorus}/{end_of_chorus}, {start_of_verse}/{end_of_verse}, and '
     '{start_of_tab}/{end_of_tab} for tablature. Preserve the original lyrics '
     'and line breaks. Respond with ONLY the ChordPro document and nothing '

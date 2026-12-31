@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:songsetcentral/core/music/capo.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/text_import.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
+import 'package:songsetcentral/core/widgets/tab_text.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
@@ -61,7 +63,9 @@ class _TextReviewScreenState extends ConsumerState<TextReviewScreen> {
 
   Future<void> _done(SongText text) async {
     await ref.read(songRepositoryProvider).updateSong(
-        widget.songId, SongsCompanion(bodyChordPro: Value(text.body)));
+        widget.songId,
+        SongsCompanion(
+            bodyChordPro: Value(settleCapo(text.body, sounding: _onSong))));
     await ref.read(textReviewsProvider.notifier).set(widget.songId, 0);
     if (mounted) context.pushReplacement('/songs/${widget.songId}');
   }
@@ -155,9 +159,7 @@ class _Doubt extends StatelessWidget {
                 for (final (i, l) in lines.indexed)
                   Text(
                     l.isEmpty ? ' ' : l,
-                    style: TextStyle(
-                      fontFamily: 'monospace',
-                      fontWeight: i == 0 ? FontWeight.w800 : null,
+                    style: monoStyle.copyWith(fontWeight: i == 0 ? FontWeight.w800 : null,
                       color: i == 0 ? null : context.palette.muted,
                     ),
                   ),

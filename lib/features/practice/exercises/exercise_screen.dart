@@ -12,6 +12,7 @@ import 'package:songsetcentral/core/music/song_score_musicxml.dart';
 import 'package:songsetcentral/core/music/song_score_projection.dart';
 import 'package:songsetcentral/core/notation/verovio_view.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
+import 'package:songsetcentral/core/widgets/tab_text.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
@@ -126,7 +127,7 @@ class ExerciseNotes extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           child: Text(
             tab,
-            style: const TextStyle(fontFamily: 'monospace', height: 1.4),
+            style: monoStyle.copyWith(height: 1.4),
           ),
         ),
       );

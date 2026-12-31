@@ -79,7 +79,7 @@ class SongView {
     this.lens = NotationLens.staff,
     this.presets = const [],
     this.layers,
-    this.capo = 0,
+    this.capo,
     this.capos = const {},
     this.verses,
     this.autoClef = false,
@@ -99,7 +99,8 @@ class SongView {
   final Set<ScoreLayer>? layers;
 
   /// Chords are shown as gripped with a capo at this fret: of the song itself.
-  final int capo;
+  /// Null = as its original was written.
+  final int? capo;
 
   /// The same for versions, where the person wants it other than the version
   /// says; by the version's id.
@@ -108,7 +109,7 @@ class SongView {
   SongView copyWith({
     Set<ScoreLayer>? layers,
     bool clearLayers = false,
-    int? capo,
+    int? Function()? capo,
     Map<String, int>? capos,
     Set<int>? Function()? verses,
     bool? autoClef,
@@ -122,7 +123,7 @@ class SongView {
       lens: lens ?? this.lens,
       presets: presets ?? this.presets,
       layers: clearLayers ? null : layers ?? this.layers,
-      capo: capo ?? this.capo,
+      capo: capo == null ? this.capo : capo(),
       capos: capos ?? this.capos,
       verses: verses == null ? this.verses : verses(),
       autoClef: autoClef ?? this.autoClef,
@@ -154,7 +155,7 @@ class SongView {
         if (presets.isNotEmpty)
           'presets': [for (final p in presets) p.toJson()],
         if (layers != null) 'layers': [for (final l in layers!) l.name],
-        if (capo != 0) 'capo': capo,
+        'capo': ?capo,
         if (capos.isNotEmpty) 'capos': capos,
         if (verses != null) 'verses': verses!.toList(),
         if (autoClef) 'autoClef': true,
@@ -173,7 +174,7 @@ class SongView {
           if (p is Map) SongViewPreset.fromJson(p.cast<String, Object?>()),
       ],
       layers: _layers(json['layers']),
-      capo: (json['capo'] as num?)?.toInt().clamp(0, 11) ?? 0,
+      capo: (json['capo'] as num?)?.toInt().clamp(0, 11),
       capos: {
         if (json['capos'] case final Map<Object?, Object?> m)
           for (final e in m.entries)

@@ -16,8 +16,10 @@ import 'package:songsetcentral/core/media/image_compression.dart';
 import 'package:songsetcentral/core/permissions/permission_service.dart';
 import 'package:songsetcentral/core/routing/opened_with.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
+import 'package:songsetcentral/core/music/capo.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
+import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/legal/song_rights.dart';
 import 'package:songsetcentral/features/songs/data/forscore.dart';
 import 'package:songsetcentral/features/songs/data/sheet_source.dart';
@@ -27,6 +29,7 @@ import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/join_screen.dart';
 import 'package:songsetcentral/features/songs/open_song.dart';
+import 'package:songsetcentral/features/songs/widgets/song_names.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 /// The ways a song gets into the library. Scanning with AI is only offered
@@ -145,7 +148,14 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     // Kept as a file, too, for looking at it once more.
     final id = await ref.read(songImporterProvider).import(
         '${l10n.songUntitled}.txt', Uint8List.fromList(utf8.encode(text)));
-    if (!context.mounted) return;
+    await _open(id);
+  }
+
+  /// Goes to a new song; first it gets the names its file did not say.
+  Future<void> _open(String id) async {
+    if (!mounted) return;
+    await askSongNames(context, ref, id);
+    if (!mounted) return;
     context.pushReplacement(ref.read(textReviewsProvider).containsKey(id)
         ? '/songs/$id/chords'
         : '/songs/$id');
@@ -205,9 +215,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     }
     if (!mounted) return;
     queue.clear();
-    context.pushReplacement(ref.read(textReviewsProvider).containsKey(id)
-        ? '/songs/$id/chords'
-        : '/songs/$id');
+    await _open(id!);
   }
 
   Future<void> _importPhoto(BuildContext context, WidgetRef ref) async {
@@ -296,8 +304,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
 
     final id = await ref
         .read(songRepositoryProvider)
-        .importChordPro(content: chordPro, fallbackTitle: fallbackTitle);
-    if (context.mounted) context.pushReplacement('/songs/$id');
+        .importChordPro(
+            content: settleCapo(chordPro), fallbackTitle: fallbackTitle);
+    await _open(id);
   }
 }
 
@@ -368,6 +377,7 @@ class _QueueHead extends ConsumerWidget {
           ),
         const _FromForScore(),
         const _DashQuestion(),
+        if (!busy) _MissingNames(songs),
         const _Joined(),
         if (!busy && songs.length > 1)
           StudioRow(
@@ -638,6 +648,40 @@ class _DashQuestion extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// New songs nobody can place: their names are asked one after the other, when
+/// the person wants to.
+class _MissingNames extends ConsumerWidget {
+  const _MissingNames(this.songs);
+
+  final Set<String> songs;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final list = ref.watch(forScoreProvider);
+    if (ref.watch(dashNamesProvider).isNotEmpty ||
+        list.rows.isNotEmpty && !list.done) {
+      return const SizedBox.shrink();
+    }
+    final l10n = context.l10n;
+    final missing = [
+      for (final s in ref.watch(songsStreamProvider).value ?? const <Song>[])
+        if (songs.contains(s.id) && lacksNames(s, l10n.songUntitled)) s.id,
+    ];
+    if (missing.isEmpty) return const SizedBox.shrink();
+    return StudioRow(
+      icon: LucideIcons.user,
+      title: l10n.namesMissing(missing.length),
+      subtitle: l10n.namesMissingHint,
+      chevron: true,
+      onTap: () async {
+        for (final id in missing) {
+          if (!context.mounted || !await askSongNames(context, ref, id)) return;
+        }
+      },
     );
   }
 }

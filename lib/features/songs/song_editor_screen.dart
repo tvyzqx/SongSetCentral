@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/music/arrangement.dart';
+import 'package:songsetcentral/core/music/capo.dart';
 import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
@@ -14,6 +16,7 @@ import 'package:songsetcentral/features/settings/music_card.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/chordpro_editor.dart';
 import 'package:songsetcentral/features/songs/widgets/keep_copy_row.dart';
+import 'package:songsetcentral/features/songs/widgets/key_capo.dart';
 import 'package:songsetcentral/features/songs/widgets/edition_widgets.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -31,6 +34,10 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   final _form = GlobalKey<FormState>();
   final _ctrls = <String, TextEditingController>{};
   int _difficulty = 0;
+  int _capo = 0;
+
+  /// The chords in the text are grips with the capo; null = not asked.
+  bool? _grips;
   Set<String> _selectedTags = {};
   bool _initialized = false;
   bool _saving = false;
@@ -52,7 +59,11 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     _c('duration').text =
         song.durationSeconds == null ? '' : (song.durationSeconds! ~/ 60).toString();
     _c('copyright').text = song.copyright ?? '';
-    _c('body').text = song.bodyChordPro;
+    // The capo has its own field here.
+    final said = gripsCapoOf(song.bodyChordPro);
+    _capo = said > 0 ? said : capoOf(song.bodyChordPro);
+    _grips = said > 0 ? true : null;
+    _c('body').text = withoutCapo(song.bodyChordPro);
     _difficulty = song.difficulty ?? 0;
     _selectedTags = {...ref.read(songTagIdsProvider(widget.songId))};
     _saved = _state();
@@ -63,6 +74,8 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   String _state() => [
         for (final c in _ctrls.values) c.text,
         _difficulty,
+        _capo,
+        _grips,
         ...[..._selectedTags]..sort(),
       ].join('\u0000');
 
@@ -80,10 +93,40 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     return v.isEmpty ? null : v;
   }
 
+  /// Chooses the capo. Where there was none the chords may be grips: what fits
+  /// the key better is suggested.
+  void _chooseCapo(Song song, int fret) => setState(() {
+        _capo = fret;
+        final body = _c('body').text;
+        final key = _c('key').text.trim();
+        _grips = fret == 0 ||
+                capoOf(song.bodyChordPro) > 0 ||
+                !body.contains('[')
+            ? null
+            : _grips ??
+                (isKey(key) &&
+                    keyFit(body, transposeKey(key, -fret)) > keyFit(body, key));
+      });
+
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     setState(() => _saving = true);
     final minutes = _intOrNull('duration');
+    var key = switch (_strOrNull('key')) {
+      final key? => withoutGermanH(key),
+      null => null,
+    };
+    var body = chordProWithoutGermanH(_c('body').text);
+    if (_capo == 0) {
+      body = settleCapo(body);
+    } else if (_grips ?? false) {
+      final sounding = gripsToSounding(body, _capo, key: key);
+      body = sounding.body;
+      key = sounding.key;
+    } else {
+      body = settleCapo('{capo: $_capo}\n${withoutCapoSaid(body)}',
+          sounding: true);
+    }
     await ref.read(songRepositoryProvider).updateSong(
           widget.songId,
           SongsCompanion(
@@ -91,17 +134,14 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
             artist: Value(_strOrNull('artist')),
             composer: Value(_strOrNull('composer')),
             lyricist: Value(_strOrNull('lyricist')),
-            songKey: Value(switch (_strOrNull('key')) {
-              final key? => withoutGermanH(key),
-              null => null,
-            }),
+            songKey: Value(key),
             bpm: Value(_intOrNull('bpm')),
             genre: Value(_strOrNull('genre')),
             language: Value(_strOrNull('language')),
             durationSeconds: Value(minutes == null ? null : minutes * 60),
             copyright: Value(_strOrNull('copyright')),
             difficulty: Value(_difficulty == 0 ? null : _difficulty),
-            bodyChordPro: Value(chordProWithoutGermanH(_c('body').text)),
+            bodyChordPro: Value(body),
           ),
         );
     await ref
@@ -116,7 +156,8 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final songAsync = ref.watch(songProvider(widget.songId));
+    // The original: what a version changes must never end up in it.
+    final songAsync = ref.watch(originalSongProvider(widget.songId));
 
     return songAsync.when(
       loading: () => const Scaffold(body: LoadingState()),
@@ -188,6 +229,39 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
                         ],
                       ),
                       const EditingNames(),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: DropdownButtonFormField<int>(
+                          key: const ValueKey('song-capo'),
+                          initialValue: _capo,
+                          isExpanded: true,
+                          decoration: InputDecoration(
+                            labelText: l10n.fieldCapo,
+                            helperText: l10n.fieldCapoHint,
+                            helperMaxLines: 3,
+                          ),
+                          items: [
+                            for (var f = 0; f <= maxCapo; f++)
+                              DropdownMenuItem(
+                                value: f,
+                                child: Text(
+                                  capoLabel(l10n, f, _c('key').text.trim()),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                          ],
+                          onChanged: (f) => _chooseCapo(song, f!),
+                        ),
+                      ),
+                      if (_grips case final grips?)
+                        CheckboxListTile(
+                          contentPadding: EdgeInsets.zero,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          value: grips,
+                          title: Text(l10n.capoGripsField),
+                          subtitle: Text(l10n.capoGripsFieldHint),
+                          onChanged: (v) => setState(() => _grips = v),
+                        ),
                       Row(
                         children: [
                           Expanded(child: _field('genre', l10n.fieldGenre)),

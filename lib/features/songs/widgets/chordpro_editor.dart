@@ -3,6 +3,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
+import 'package:songsetcentral/core/widgets/tab_text.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/features/settings/music_card.dart';
 import 'package:songsetcentral/features/songs/widgets/chordpro_view.dart';
@@ -147,7 +148,7 @@ class _ChordProEditorState extends State<ChordProEditor> {
             focusNode: _focus,
             maxLines: null,
             minLines: 10,
-            style: const TextStyle(fontFamily: 'monospace', height: 1.5),
+            style: monoStyle.copyWith(height: 1.5),
             decoration: InputDecoration(
               hintText: l10n.songBodyHint,
               alignLabelWithHint: true,

@@ -9458,6 +9458,120 @@ abstract class AppLocalizations {
   /// **'In a setlist, swipe left or right for another song. Two fingers enlarge text, notes and PDF; the usual size and light or dark are under Settings → “Stage”.'**
   String get helpStage6;
 
+  /// No description provided for @capoOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'{text} (original)'**
+  String capoOriginal(String text);
+
+  /// No description provided for @capoToOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'As in the original: {capo}'**
+  String capoToOriginal(String capo);
+
+  /// No description provided for @capoGripsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Is the text from a page for guitarists? Then it usually has the shapes with {capo} already, and the app counts the capo twice.'**
+  String capoGripsHint(String capo);
+
+  /// No description provided for @capoGripsLikely.
+  ///
+  /// In en, this message translates to:
+  /// **'The chords in the text seem to be shapes with {capo} already. Then the app counts the capo twice now.'**
+  String capoGripsLikely(String capo);
+
+  /// No description provided for @capoGripsYes.
+  ///
+  /// In en, this message translates to:
+  /// **'These are shapes already'**
+  String get capoGripsYes;
+
+  /// No description provided for @capoGripsNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No, that is how it sounds'**
+  String get capoGripsNo;
+
+  /// No description provided for @capoGripsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done. With {capo} you see the shapes from the text.'**
+  String capoGripsDone(String capo);
+
+  /// No description provided for @capoSoundsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{capo} is kept as the original, the chords stay.'**
+  String capoSoundsDone(String capo);
+
+  /// No description provided for @capoGripsField.
+  ///
+  /// In en, this message translates to:
+  /// **'The chords in the text are shapes'**
+  String get capoGripsField;
+
+  /// No description provided for @capoGripsFieldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages for guitarists write them that way. Saving turns them into the chords that sound; you still see the shapes.'**
+  String get capoGripsFieldHint;
+
+  /// No description provided for @fieldCapo.
+  ///
+  /// In en, this message translates to:
+  /// **'Capo (original)'**
+  String get fieldCapo;
+
+  /// No description provided for @fieldCapoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The text has the chords as they sound. When reading you see the shapes.'**
+  String get fieldCapoHint;
+
+  /// No description provided for @namesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is the song called?'**
+  String get namesTitle;
+
+  /// No description provided for @namesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The file did not say everything.'**
+  String get namesHint;
+
+  /// No description provided for @namesLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get namesLater;
+
+  /// No description provided for @namesSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap title and artist'**
+  String get namesSwap;
+
+  /// No description provided for @namesMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{One song has no artist} other{{n} songs have no artist}}'**
+  String namesMissing(int n);
+
+  /// No description provided for @namesMissingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add them one after the other'**
+  String get namesMissingHint;
+
+  /// No description provided for @importPdfText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text and chords read from the PDF'**
+  String get importPdfText;
+
   /// No description provided for @singTitle.
   ///
   /// In en, this message translates to:

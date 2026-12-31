@@ -16,6 +16,7 @@ import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/songs/data/file_title.dart';
 import 'package:songsetcentral/features/songs/data/forscore.dart';
+import 'package:songsetcentral/features/songs/data/pdf_sheet_text.dart';
 import 'package:songsetcentral/features/songs/data/photo_pages.dart'
     show photoName;
 import 'package:songsetcentral/features/songs/data/score_import.dart';
@@ -87,7 +88,10 @@ class ImportException implements Exception {
 /// Makes a song of a file: notes from MusicXML and Guitar Pro, text with
 /// chords from ChordPro, and a song with the pages attached from a PDF.
 class SongImporter {
-  SongImporter(this._songs, this._files, {this.onDoubts});
+  SongImporter(this._songs, this._files, {this.onDoubts, this.pdfText});
+
+  /// Reads the sheet written in a PDF; null when it holds something else.
+  final Future<String?> Function(Uint8List bytes)? pdfText;
 
   /// Told about songs whose text someone should look at.
   final void Function(String songId, int places)? onDoubts;
@@ -189,9 +193,9 @@ class SongImporter {
         latin1.decode(file.bytes).contains('<lyrics');
   }
 
-  static SongText _read(PickedFile file) => readSongText(
-      decodeSongText(file.bytes),
-      onSong: file.extension == 'onsong');
+  static SongText _read(PickedFile file) =>
+      readForApp(decodeSongText(file.bytes),
+          onSong: file.extension == 'onsong');
 
   Future<String> _text(PickedFile file, String title) async {
     // No text has these; without the check a renamed picture would be a song
@@ -247,8 +251,10 @@ class SongImporter {
     final info = pdfInfo(file.bytes);
     // The name of the file is what the person sees; what stands in the PDF
     // helps when a scanner or camera made up the name.
-    final id = await _songs.createSong(
-        title: photoName(file.name).isEmpty ? info.title ?? title : title);
+    final nameless = photoName(file.name).isEmpty;
+    final name = nameless ? info.title ?? title : title;
+    final id = await _pdfSong(file, name, nameless: nameless) ??
+        await _songs.createSong(title: name);
     if (info.composer != null) {
       await _songs.updateSong(
           id, SongsCompanion(composer: Value(info.composer)));
@@ -263,11 +269,48 @@ class SongImporter {
     );
     return id;
   }
+
+  /// A song with the words and chords of a PDF, or null when it has none to
+  /// read. The pages stay with the song either way.
+  Future<String?> _pdfSong(PickedFile file, String title,
+      {required bool nameless}) async {
+    final String? source;
+    try {
+      source = await pdfText?.call(file.bytes);
+    } catch (e, st) {
+      talker.handle(e, st, 'Reading the text of a PDF failed');
+      return null;
+    }
+    if (source == null) return null;
+    final read = readForApp(source);
+    final id =
+        await _songs.importChordPro(content: read.body, fallbackTitle: title);
+    final song = await _songs.getSong(id);
+    // A title alone may be any line; the name of the file is what the person
+    // sees.
+    if (!nameless && song != null && (song.artist ?? '').isEmpty) {
+      await _songs.updateSong(id, SongsCompanion(title: Value(title)));
+    }
+    if (read.doubts.isNotEmpty) {
+      // Looked at line by line, like any other text.
+      await _songs.addFile(id,
+          kind: 'chordpro',
+          title: '${file.stem}.txt',
+          bytes: Uint8List.fromList(utf8.encode(source)));
+      onDoubts?.call(id, read.doubts.length);
+    }
+    return id;
+  }
 }
+
+/// Set where PDFs are not read, as in tests.
+final pdfTextProvider =
+    Provider<Future<String?> Function(Uint8List bytes)?>((_) => pdfSheetText);
 
 final songImporterProvider = Provider<SongImporter>((ref) => SongImporter(
       ref.watch(songRepositoryProvider),
       ref.watch(fileStoreProvider),
+      pdfText: ref.watch(pdfTextProvider),
       onDoubts: (id, n) =>
           ref.read(textReviewsProvider.notifier).set(id, n),
     ));
@@ -588,6 +631,13 @@ class DashNames extends Notifier<List<({String id, String first, String second})
 
   void forget() => state = const [];
 }
+
+/// Whether nobody can tell from [song] what it is: it has no name of its own
+/// or nobody who sings or wrote it.
+bool lacksNames(Song song, String untitled) =>
+    song.title.trim().isEmpty ||
+    song.title == untitled ||
+    (song.artist ?? '').trim().isEmpty && (song.composer ?? '').trim().isEmpty;
 
 final dashNamesProvider = NotifierProvider<DashNames,
     List<({String id, String first, String second})>>(DashNames.new);

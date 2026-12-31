@@ -5557,6 +5557,85 @@ class AppLocalizationsDe extends AppLocalizations {
       'In einer Setliste wechselst du mit einem Wisch nach links oder rechts den Song. Zwei Finger vergrößern Text, Noten und PDF; die übliche Größe und hell oder dunkel stehen unter Einstellungen → „Bühne“.';
 
   @override
+  String capoOriginal(String text) {
+    return '$text (Original)';
+  }
+
+  @override
+  String capoToOriginal(String capo) {
+    return 'Wie im Original: $capo';
+  }
+
+  @override
+  String capoGripsHint(String capo) {
+    return 'Hast du den Text von einer Gitarrenseite? Dann stehen darin meist schon die Griffe mit $capo, und die App rechnet doppelt.';
+  }
+
+  @override
+  String capoGripsLikely(String capo) {
+    return 'Die Akkorde im Text sind wohl schon Griffe mit $capo. Dann rechnet die App jetzt doppelt.';
+  }
+
+  @override
+  String get capoGripsYes => 'Das sind schon Griffe';
+
+  @override
+  String get capoGripsNo => 'Nein, so klingt es';
+
+  @override
+  String capoGripsDone(String capo) {
+    return 'Umgerechnet. Mit $capo siehst du die Griffe aus dem Text.';
+  }
+
+  @override
+  String capoSoundsDone(String capo) {
+    return '$capo ist als Original gemerkt, die Akkorde bleiben.';
+  }
+
+  @override
+  String get capoGripsField => 'Die Akkorde im Text sind Griffe';
+
+  @override
+  String get capoGripsFieldHint =>
+      'So schreiben es Gitarrenseiten. Beim Speichern werden daraus klingende Akkorde, angezeigt werden weiter die Griffe.';
+
+  @override
+  String get fieldCapo => 'Kapo (Original)';
+
+  @override
+  String get fieldCapoHint =>
+      'Im Text stehen die Akkorde, wie sie klingen. Beim Lesen siehst du die Griffe.';
+
+  @override
+  String get namesTitle => 'Wie heißt der Song?';
+
+  @override
+  String get namesHint => 'In der Datei stand nicht alles.';
+
+  @override
+  String get namesLater => 'Später';
+
+  @override
+  String get namesSwap => 'Titel und Interpret tauschen';
+
+  @override
+  String namesMissing(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Bei $n Songs fehlt der Interpret',
+      one: 'Bei einem Song fehlt der Interpret',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get namesMissingHint => 'Einen nach dem anderen ergänzen';
+
+  @override
+  String get importPdfText => 'Text und Akkorde aus dem PDF gelesen';
+
+  @override
   String get singTitle => 'Mitsingen';
 
   @override

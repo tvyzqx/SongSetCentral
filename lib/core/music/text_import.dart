@@ -9,7 +9,7 @@ import 'dart:typed_data';
 
 import 'package:xml/xml.dart';
 
-import 'capo.dart' show capoFret;
+import 'capo.dart' show capoFret, settleCapo;
 
 /// What a line of the source is.
 enum LineKind { chords, text }
@@ -115,6 +115,17 @@ SongText readSongText(String source,
           kinds: r.kinds,
           changed: r.found)
       : SongText(body: source);
+}
+
+/// [readSongText] as the app keeps it: with the chords that sound, also where
+/// the source has grips and a capo.
+SongText readForApp(String source,
+    {Map<int, LineKind> kinds = const {}, bool onSong = false}) {
+  final r = readSongText(source, kinds: kinds, onSong: onSong);
+  final body = settleCapo(r.body, sounding: onSong);
+  return body == r.body
+      ? r
+      : SongText(body: body, doubts: r.doubts, kinds: r.kinds, changed: true);
 }
 
 /// Signs around chords and tabs in texts of some web pages.
@@ -289,6 +300,13 @@ final _filler =
 
 /// Names of chords that are words, too.
 final _words = RegExp(r'^(?:A|Am|As|Es|E|Dis|Des|Ces|Ges|H|D|C|G|B|F)$');
+
+/// Whether [line] is nothing but chords and the signs between them.
+bool isChordLine(String line) {
+  final t = _tokens(line);
+  return t.any((t) => _chord.hasMatch(t.text)) &&
+      t.every((t) => _chord.hasMatch(t.text) || _filler.hasMatch(t.text));
+}
 
 typedef _Token = ({String text, int at});
 

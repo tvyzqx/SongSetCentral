@@ -5,6 +5,7 @@ import 'package:songsetcentral/core/music/performance_markup.dart';
 import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
+import 'package:songsetcentral/core/widgets/tab_text.dart';
 import 'package:songsetcentral/features/songs/widgets/stage_columns.dart'
     show StageBlock;
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -162,8 +163,7 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-/// Renders a tab/notation section verbatim in a horizontally scrollable
-/// monospace block so ASCII alignment is preserved.
+/// Renders tablature as it stands: the strings stay one below the other.
 class _TabSection extends StatelessWidget {
   const _TabSection({
     required this.section,
@@ -178,17 +178,13 @@ class _TabSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = section.lines.map((l) => l.rawText).join('\n');
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Text(
-        text,
-        style: TextStyle(
-          fontFamily: 'monospace',
-          fontSize: 14 * fontScale,
-          height: 1.3,
-          color: color,
-        ),
-      ),
+    return TabText(
+      text,
+      style: DefaultTextStyle.of(context).style.copyWith(
+            fontSize: 14 * fontScale,
+            color: color,
+            fontWeight: FontWeight.w600,
+          ),
     );
   }
 }

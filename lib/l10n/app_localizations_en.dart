@@ -5525,6 +5525,85 @@ class AppLocalizationsEn extends AppLocalizations {
       'In a setlist, swipe left or right for another song. Two fingers enlarge text, notes and PDF; the usual size and light or dark are under Settings → “Stage”.';
 
   @override
+  String capoOriginal(String text) {
+    return '$text (original)';
+  }
+
+  @override
+  String capoToOriginal(String capo) {
+    return 'As in the original: $capo';
+  }
+
+  @override
+  String capoGripsHint(String capo) {
+    return 'Is the text from a page for guitarists? Then it usually has the shapes with $capo already, and the app counts the capo twice.';
+  }
+
+  @override
+  String capoGripsLikely(String capo) {
+    return 'The chords in the text seem to be shapes with $capo already. Then the app counts the capo twice now.';
+  }
+
+  @override
+  String get capoGripsYes => 'These are shapes already';
+
+  @override
+  String get capoGripsNo => 'No, that is how it sounds';
+
+  @override
+  String capoGripsDone(String capo) {
+    return 'Done. With $capo you see the shapes from the text.';
+  }
+
+  @override
+  String capoSoundsDone(String capo) {
+    return '$capo is kept as the original, the chords stay.';
+  }
+
+  @override
+  String get capoGripsField => 'The chords in the text are shapes';
+
+  @override
+  String get capoGripsFieldHint =>
+      'Pages for guitarists write them that way. Saving turns them into the chords that sound; you still see the shapes.';
+
+  @override
+  String get fieldCapo => 'Capo (original)';
+
+  @override
+  String get fieldCapoHint =>
+      'The text has the chords as they sound. When reading you see the shapes.';
+
+  @override
+  String get namesTitle => 'What is the song called?';
+
+  @override
+  String get namesHint => 'The file did not say everything.';
+
+  @override
+  String get namesLater => 'Later';
+
+  @override
+  String get namesSwap => 'Swap title and artist';
+
+  @override
+  String namesMissing(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n songs have no artist',
+      one: 'One song has no artist',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get namesMissingHint => 'Add them one after the other';
+
+  @override
+  String get importPdfText => 'Text and chords read from the PDF';
+
+  @override
   String get singTitle => 'Sing along';
 
   @override

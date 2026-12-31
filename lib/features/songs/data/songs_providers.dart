@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/legacy.dart';
 
 import 'package:songsetcentral/core/sync/private_library.dart';
 import 'package:songsetcentral/core/files/file_store.dart';
+import 'package:songsetcentral/core/music/capo.dart';
 import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/music/chord.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
@@ -356,34 +357,51 @@ final mergeShiftProvider = StreamProvider.family<int, String>((ref, id) {
 SongRequest songRequest(String id, {String? version, String? keyOverride}) =>
     (songId: id, version: version, keyOverride: keyOverride);
 
-/// Where the capo is for the person: [usual] is what the version says, [own]
-/// whether they chose something else.
-typedef SongCapo = ({int fret, int usual, bool own, SongVersion? version});
+/// Where the capo is for the person: [usual] is what the version says, or
+/// without one the original; [own] whether they chose something else.
+/// [original] is the capo the song was written with, 0 = none.
+typedef SongCapo = ({
+  int fret,
+  int usual,
+  bool own,
+  int original,
+  SongVersion? version,
+});
 
 final songCapoProvider = Provider.family<SongCapo, SongRequest>((ref, r) {
   final view = ref.watch(songViewProvider(r.songId)).value ?? const SongView();
   final version =
       ref.watch(songVersionViewProvider(r).select((v) => v.value?.version));
+  final original = ref.watch(songVersionViewProvider(r)
+      .select((v) => capoOf(v.value?.original.bodyChordPro ?? '')));
   if (version == null) {
-    return (fret: view.capo, usual: 0, own: false, version: null);
+    return (
+      fret: view.capo ?? original,
+      usual: original,
+      own: view.capo != null && view.capo != original,
+      original: original,
+      version: null,
+    );
   }
   final own = view.capos[version.id];
   return (
     fret: own ?? version.capo,
     usual: version.capo,
     own: own != null && own != version.capo,
+    original: original,
     version: version,
   );
 });
 
 /// Moves the person's capo. In a version of their own that is what it says.
 Future<void> setSongCapo(WidgetRef ref, SongRequest r, int fret) async {
-  final version = ref.read(songCapoProvider(r)).version;
+  final capo = ref.read(songCapoProvider(r));
+  final version = capo.version;
   if (version != null && version.workspaceId == null) {
     return keepSongCapo(ref, r, fret);
   }
   await ref.read(songViewProvider(r.songId).notifier).setCapo(
-        fret == version?.capo ? null : fret,
+        fret == capo.usual ? null : fret,
         version: version?.id,
       );
 }

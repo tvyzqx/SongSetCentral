@@ -10,6 +10,7 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/group_dialogs.dart'
     show textDialog;
+import 'package:songsetcentral/features/songs/data/grips.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/song_version_view.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
@@ -46,6 +47,17 @@ String capoText(AppLocalizations l10n, int fret, String? sounding) =>
         ? '${l10n.viewCapoAt(fret)} · '
             '${l10n.capoShapes(spelled(transposeKey(sounding!, -fret)))}'
         : l10n.viewCapoAt(fret);
+
+/// "3. Bund: Griffe wie in G", for choosing; marked when it is the [original].
+String capoLabel(AppLocalizations l10n, int fret, String? sounding,
+    {bool original = false}) {
+  final text = fret == 0
+      ? l10n.viewCapoNone
+      : isKey(sounding)
+          ? l10n.viewCapoFret(fret, spelled(transposeKey(sounding!, -fret)))
+          : l10n.viewCapoAt(fret);
+  return original && fret > 0 ? l10n.capoOriginal(text) : text;
+}
 
 /// The same beside the sign of a capo: "2 · F-Griffe", "–" without one.
 String capoShort(AppLocalizations l10n, int fret, String? sounding) =>
@@ -221,9 +233,13 @@ class CapoChoice extends StatelessWidget {
     required this.capo,
     required this.sounding,
     required this.onCapo,
+    this.original = 0,
   });
 
   final int capo;
+
+  /// Where it was in the original; 0 = the original has none.
+  final int original;
 
   /// The key that is heard; null = not known.
   final String? sounding;
@@ -255,10 +271,7 @@ class CapoChoice extends StatelessWidget {
               DropdownMenuItem(
                 value: f,
                 child: Text(
-                  isKey(sounding)
-                      ? l10n.viewCapoFret(
-                          f, spelled(transposeKey(sounding!, -f)))
-                      : l10n.viewCapoAt(f),
+                  capoLabel(l10n, f, sounding, original: f == original),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -301,9 +314,17 @@ class SongCapoChoice extends ConsumerWidget {
       children: [
         CapoChoice(
           capo: capo.fret,
+          original: capo.original,
           sounding: sounding,
           onCapo: (fret) => setSongCapo(ref, request, fret),
         ),
+        if (version == null && capo.own && capo.usual > 0)
+          TextButton(
+            onPressed: () => setSongCapo(ref, request, capo.usual),
+            child: Text(l10n.capoToOriginal(name(capo.usual))),
+          ),
+        if (ref.watch(gripsProvider(request)) case final grips?)
+          _Grips(request: request, fret: grips.fret, likely: grips.likely),
         if (shared && capo.own) ...[
           Text(
             l10n.capoOnlyMe(name(capo.usual)),
@@ -328,6 +349,78 @@ class SongCapoChoice extends ConsumerWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Sheets from the web are written as they are gripped. Says so, and turns the
+/// text into what sounds; what is shown stays the same.
+class _Grips extends ConsumerWidget {
+  const _Grips({
+    required this.request,
+    required this.fret,
+    required this.likely,
+  });
+
+  final SongRequest request;
+  final int fret;
+
+  /// The chords or the text itself say that they are grips.
+  final bool likely;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    Future<void> settle({required bool grips}) async {
+      final messenger = ScaffoldMessenger.of(context);
+      final back =
+          await settleGrips(ref, request, fret: fret, grips: grips);
+      if (back == null) return;
+      messenger.showSnackBar(SnackBar(
+        persist: false,
+        content: Text(grips
+            ? l10n.capoGripsDone(l10n.viewCapoAt(fret))
+            : l10n.capoSoundsDone(l10n.viewCapoAt(fret))),
+        action: SnackBarAction(label: l10n.undo, onPressed: back),
+      ));
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: AppTokens.space8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            likely
+                ? l10n.capoGripsLikely(l10n.viewCapoAt(fret))
+                : l10n.capoGripsHint(l10n.viewCapoAt(fret)),
+            style: Theme.of(context)
+                .textTheme
+                .bodySmall
+                ?.copyWith(color: context.palette.muted),
+          ),
+          Wrap(
+            spacing: AppTokens.space8,
+            children: [
+              if (likely)
+                FilledButton.tonal(
+                  onPressed: () => settle(grips: true),
+                  child: Text(l10n.capoGripsYes),
+                )
+              else
+                OutlinedButton(
+                  onPressed: () => settle(grips: true),
+                  child: Text(l10n.capoGripsYes),
+                ),
+              if (likely)
+                TextButton(
+                  onPressed: () => settle(grips: false),
+                  child: Text(l10n.capoGripsNo),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

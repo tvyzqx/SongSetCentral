@@ -5,6 +5,7 @@ import 'package:songsetcentral/core/music/instrument_tuning.dart';
 import 'package:songsetcentral/core/music/tab.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
+import 'package:songsetcentral/core/widgets/tab_text.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/features/tuner/tuner_screen.dart'
@@ -284,7 +285,7 @@ class _TabBuilderScreenState extends State<TabBuilderScreen> {
             scrollDirection: Axis.horizontal,
             child: Text(
               _ascii,
-              style: const TextStyle(fontFamily: 'monospace', height: 1.3),
+              style: monoStyle.copyWith(height: 1.3),
             ),
           ),
         ],
@@ -381,9 +382,7 @@ class _Cell extends StatelessWidget {
           ),
           child: Text(
             fret?.toString() ?? '–',
-            style: TextStyle(
-              fontFamily: 'monospace',
-              fontWeight: FontWeight.w700,
+            style: monoStyle.copyWith(fontWeight: FontWeight.w700,
               color: fret == null ? context.palette.muted : theme.colorScheme.onSurface,
             ),
           ),

@@ -72,6 +72,10 @@ String withCapo(String body, int fret) =>
 /// [body] without what it says about the capo, for writing.
 String withoutCapo(String body) => _saying(body, capoDirective, null);
 
+/// [body] without any word about a capo, also one that means grips.
+String withoutCapoSaid(String body) =>
+    _saying(withoutCapo(body), 'capo', null);
+
 final _token = RegExp(r'\[([^\]\n]*)\]');
 final _tabStart = RegExp(r'^\s*\{\s*(start_of_tab|sot)\b', caseSensitive: false);
 final _tabEnd = RegExp(r'^\s*\{\s*(end_of_tab|eot)\b', caseSensitive: false);

@@ -61,9 +61,9 @@ class SongViewNotifier extends AsyncNotifier<SongView> {
       ));
 
   /// Where the person's capo is: in the song itself, or in a version. Null = as
-  /// the version says.
+  /// the version says, or as the song was written.
   Future<void> setCapo(int? fret, {String? version}) => _save(version == null
-      ? _current.copyWith(capo: (fret ?? 0).clamp(0, 11))
+      ? _current.copyWith(capo: () => fret?.clamp(0, 11))
       : _current.copyWith(capos: {
           ..._current.capos,
           version: ?fret?.clamp(0, 11),

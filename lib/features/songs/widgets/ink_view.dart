@@ -31,7 +31,7 @@ ButtonStyle inkButton(BuildContext context, {required bool on}) {
         backgroundColor: on ? theme.colorScheme.secondaryContainer : null);
   }
   return IconButton.styleFrom(
-    backgroundColor: on ? Colors.white : Colors.white70,
+    backgroundColor: Colors.white,
     side: on ? const BorderSide(width: 3, color: AppColors.gold) : null,
   );
 }

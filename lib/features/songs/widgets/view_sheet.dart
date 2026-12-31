@@ -4,9 +4,12 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/music/arrangement.dart'
     show keyOfScore, transposeKey;
-import 'package:songsetcentral/core/music/musicxml_writer.dart' show ScoreLayer;
+import 'package:songsetcentral/core/music/harmony_text.dart' show hasHarmonies;
+import 'package:songsetcentral/core/music/musicxml_writer.dart' show hasFrets;
 import 'package:songsetcentral/core/music/read_as.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
+import 'package:songsetcentral/core/music/song_score_musicxml.dart';
+import 'package:songsetcentral/core/music/tab_sheet.dart';
 import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
@@ -47,7 +50,11 @@ class ShownScore {
     required this.ownParts,
     required this.view,
     this.pitch = InstrumentPitch.c,
+    this.tab = const TabLook(),
   });
+
+  /// Whose tablature stands under the notes.
+  final TabLook tab;
 
   /// What the person's instrument is in.
   final InstrumentPitch pitch;
@@ -91,8 +98,40 @@ class ShownScore {
       ownParts: view.visiblePartIds != null,
       view: view,
       pitch: ref.watch(readingPitchProvider).value ?? InstrumentPitch.c,
+      tab: ref.watch(tabLookProvider).value ?? const TabLook(),
     );
   }
+
+  /// The layers of the plain notes.
+  Set<ScoreLayer> get plain => {
+        ScoreLayer.notes,
+        ScoreLayer.text,
+        if (view.tab) ScoreLayer.tab,
+      };
+
+  /// The tablature for [score], which is in concert pitch.
+  TabSheet tabs(AppLocalizations l10n, SongScore score) => tabSheet(
+        score,
+        visible: parts,
+        look: tab,
+        capo: capo,
+        gripsName: l10n.tabGrips,
+      );
+
+  /// [score] as it is engraved for the person.
+  String feed(AppLocalizations l10n, SongScore score,
+          {required Set<ScoreLayer> layers, SongScore? read}) =>
+      songScoreToMusicXml(
+        read ?? readAs(score, pitch),
+        visibleParts: parts,
+        options: MusicXmlOptions.view(
+          layers: layers,
+          capo: capo,
+          autoClef: view.autoClef,
+          verses: verses,
+          tabs: layers.contains(ScoreLayer.tab) ? tabs(l10n, score) : null,
+        ),
+      );
 }
 
 /// What the sheet is about: the key, the parts, or how it looks.
@@ -317,6 +356,23 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
                   child: Text(l10n.viewReset),
                 ),
             ],
+            if (has(ViewSection.look) && !widget.layers && canTab(score))
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.tabUnder),
+                subtitle: Text(l10n.tabUnderHint),
+                value: shown.view.tab,
+                onChanged: notifier.setTab,
+              ),
+            if (has(ViewSection.look) &&
+                canTab(score) &&
+                (widget.layers
+                    ? shown.layers.contains(ScoreLayer.tab)
+                    : shown.view.tab) &&
+                // What the file says needs no choice.
+                !score.parts
+                    .any((p) => shown.parts.contains(p.id) && hasFrets(p)))
+              _TabChoice(look: shown.tab, chords: hasHarmonies(score)),
             // In both places: looked for in either.
             if (widget.only != ViewSection.look && score.parts.length > 1)
               if (ref.watch(myPartProvider(widget.request)) case final mine?)
@@ -474,6 +530,56 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Whose strings, and what of the song is on them.
+class _TabChoice extends ConsumerWidget {
+  const _TabChoice({required this.look, required this.chords});
+
+  final TabLook look;
+  final bool chords;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final notifier = ref.read(tabLookProvider.notifier);
+    return Padding(
+      padding: const EdgeInsets.only(top: AppTokens.space8),
+      child: Wrap(
+        spacing: AppTokens.space8,
+        runSpacing: AppTokens.space4,
+        children: [
+          for (final i in TabInstrument.values)
+            ChoiceChip(
+              label: Text(switch (i) {
+                TabInstrument.guitar => l10n.tuningGuitar,
+                TabInstrument.bass => l10n.tuningBass,
+                TabInstrument.ukulele => l10n.tuningUkulele,
+              }),
+              selected: look.instrument == i,
+              onSelected: (_) => notifier.choose(look.copyWith(instrument: i)),
+            ),
+          if (chords) ...[
+            // One of the two always stays.
+            FilterChip(
+              label: Text(l10n.tabMelody),
+              selected: look.melody,
+              onSelected: (on) => notifier.choose(
+                  look.copyWith(melody: on, grips: on ? null : true)),
+            ),
+            FilterChip(
+              label: Text(look.instrument == TabInstrument.bass
+                  ? l10n.tabRoots
+                  : l10n.tabGrips),
+              selected: look.grips,
+              onSelected: (on) => notifier.choose(
+                  look.copyWith(grips: on, melody: on ? null : true)),
+            ),
+          ],
+        ],
       ),
     );
   }

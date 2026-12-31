@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:songsetcentral/core/music/musicxml_writer.dart' show ScoreLayer;
+import 'package:songsetcentral/core/music/tab_sheet.dart';
 import 'package:songsetcentral/core/music/read_as.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/features/songs/data/song_view.dart';
@@ -76,6 +77,9 @@ class SongViewNotifier extends AsyncNotifier<SongView> {
   /// Whether the clef follows the height of the notes.
   Future<void> setAutoClef(bool on) => _save(_current.copyWith(autoClef: on));
 
+  /// Whether the plain notes have tablature under them.
+  Future<void> setTab(bool on) => _save(_current.copyWith(tab: on));
+
   /// Saves the current effective visibility + lens as a named preset (replacing
   /// any existing preset of the same name).
   Future<void> savePreset(String name, Set<String> visible,
@@ -123,6 +127,24 @@ class ReadingPitch extends AsyncNotifier<InstrumentPitch> {
 
 final readingPitchProvider =
     AsyncNotifierProvider<ReadingPitch, InstrumentPitch>(ReadingPitch.new);
+
+/// Whose tablature the person reads, for all songs on this device.
+class TabLooks extends AsyncNotifier<TabLook> {
+  static const _key = 'tab_look';
+
+  @override
+  Future<TabLook> build() async => TabLook.decode(
+      (await ref.watch(sharedPreferencesProvider.future)).getString(_key));
+
+  Future<void> choose(TabLook look) async {
+    final prefs = await ref.read(sharedPreferencesProvider.future);
+    await prefs.setString(_key, look.encode());
+    state = AsyncData(look);
+  }
+}
+
+final tabLookProvider =
+    AsyncNotifierProvider<TabLooks, TabLook>(TabLooks.new);
 
 final songViewProvider =
     AsyncNotifierProvider.family<SongViewNotifier, SongView, String>(

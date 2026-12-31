@@ -328,13 +328,8 @@ class _NotationViewState extends ConsumerState<NotationView> {
     if (song == null) return;
     if (layers.contains(ScoreLayer.notes) || layers.contains(ScoreLayer.tab)) {
       setState(() => _print = (
-            xml: songScoreToMusicXml(_read(score, shown.pitch),
-                visibleParts: shown.parts,
-                options: MusicXmlOptions.view(
-                    layers: layers,
-                    capo: shown.capo,
-                    autoClef: shown.view.autoClef,
-                    verses: shown.verses)),
+            xml: shown.feed(context.l10n, score,
+                layers: layers, read: _read(score, shown.pitch)),
             ratio: notesPageHeight / notesPageWidth,
             request: (_print?.request ?? 0) + 1,
           ));
@@ -360,7 +355,10 @@ class _NotationViewState extends ConsumerState<NotationView> {
     }
     final capo = ref.read(songCapoProvider(_request)).fret;
     await shareNotesPdf(song, pages,
-        note: capo == 0 || widget.mode == NotationMode.notes
+        note: capo == 0 ||
+                widget.mode == NotationMode.notes &&
+                    !(ref.read(songViewProvider(widget.songId)).value?.tab ??
+                        false)
             ? ''
             : context.l10n.viewCapoAt(capo));
   }
@@ -440,7 +438,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
         final shown = ShownScore.watch(ref, request, score);
         final layers = combined
             ? shown.layers
-            : const {ScoreLayer.notes, ScoreLayer.text};
+            : shown.plain;
         final visible = shown.parts;
         final mine = ref.watch(myPartProvider(request));
         final controller = ref.read(songViewProvider(widget.songId).notifier);
@@ -480,7 +478,8 @@ class _NotationViewState extends ConsumerState<NotationView> {
                         '· ${pitchName(l10n, shown.pitch)}',
                       if (combined &&
                           shown.capo > 0 &&
-                          layers.contains(ScoreLayer.chords))
+                          layers.contains(ScoreLayer.chords) ||
+                          shown.capo > 0 && layers.contains(ScoreLayer.tab))
                         '· ${l10n.viewCapoAt(shown.capo)}',
                     ].join(' '),
               parts: score.parts.length < 2
@@ -725,15 +724,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
         ),
       );
     }
-    final xml = songScoreToMusicXml(
-      score,
-      visibleParts: visible,
-      options: MusicXmlOptions.view(
-          layers: layers,
-          capo: shown.capo,
-          autoClef: shown.view.autoClef,
-          verses: shown.verses),
-    );
+    final xml = shown.feed(l10n, moved, layers: layers, read: score);
     final look = ref.watch(inkLookProvider(target));
     return Column(
       children: [
@@ -851,7 +842,11 @@ class LayerNotes extends ConsumerWidget {
           for (final p in score.parts)
             if (has.sung.contains(p.id)) p.name,
         ].join(', ')),
-      if (shown.layers.contains(ScoreLayer.tab) && !has.tab) l10n.missingTab,
+      if (shown.layers.contains(ScoreLayer.tab))
+        if (!has.tab)
+          l10n.missingTab
+        else if (shown.tabs(l10n, score).octaves case final n when n != 0)
+          l10n.tabOctave(n < 0 ? 'low' : 'high', n.abs()),
     ];
     final outdated =
         merge != null && song != null && SongJoiner.outdated(merge, song);

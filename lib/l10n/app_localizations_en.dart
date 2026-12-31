@@ -3282,6 +3282,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get layerTab => 'Tablature';
 
   @override
+  String get tabUnder => 'Tablature below the notes';
+
+  @override
+  String get tabUnderHint => 'Shows string and fret for every note';
+
+  @override
+  String get tabMelody => 'Melody';
+
+  @override
+  String get tabGrips => 'Chord shapes';
+
+  @override
+  String get tabRoots => 'Root notes';
+
+  @override
+  String tabOctave(String way, int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n octaves',
+      one: 'an octave',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n octaves',
+      one: 'an octave',
+    );
+    String _temp2 = intl.Intl.selectLogic(way, {
+      'low': 'The tablature sounds $_temp0 lower than the notes.',
+      'other': 'The tablature sounds $_temp1 higher than the notes.',
+    });
+    return '$_temp2';
+  }
+
+  @override
   String get viewParts => 'Parts';
 
   @override

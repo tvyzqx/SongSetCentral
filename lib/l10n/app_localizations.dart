@@ -5936,6 +5936,42 @@ abstract class AppLocalizations {
   /// **'Tablature'**
   String get layerTab;
 
+  /// No description provided for @tabUnder.
+  ///
+  /// In en, this message translates to:
+  /// **'Tablature below the notes'**
+  String get tabUnder;
+
+  /// No description provided for @tabUnderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows string and fret for every note'**
+  String get tabUnderHint;
+
+  /// No description provided for @tabMelody.
+  ///
+  /// In en, this message translates to:
+  /// **'Melody'**
+  String get tabMelody;
+
+  /// No description provided for @tabGrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Chord shapes'**
+  String get tabGrips;
+
+  /// No description provided for @tabRoots.
+  ///
+  /// In en, this message translates to:
+  /// **'Root notes'**
+  String get tabRoots;
+
+  /// No description provided for @tabOctave.
+  ///
+  /// In en, this message translates to:
+  /// **'{way, select, low{The tablature sounds {n, plural, =1{an octave} other{{n} octaves}} lower than the notes.} other{The tablature sounds {n, plural, =1{an octave} other{{n} octaves}} higher than the notes.}}'**
+  String tabOctave(String way, int n);
+
   /// No description provided for @viewParts.
   ///
   /// In en, this message translates to:

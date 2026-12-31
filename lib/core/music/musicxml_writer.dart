@@ -10,6 +10,7 @@ import 'auto_clef.dart';
 import 'harmony_text.dart';
 import 'song_score.dart';
 import 'score_time.dart';
+import 'tab_sheet.dart' show TabSheet;
 
 /// Divisions per quarter note; 480 divides dotted notes and common tuplets.
 const int musicXmlDivisions = 480;
@@ -25,6 +26,7 @@ class MusicXmlOptions {
         layers = const {ScoreLayer.notes, ScoreLayer.text, ScoreLayer.chords},
         capo = 0,
         autoClef = false,
+        tabs = null,
         verses = null;
 
   /// The feed for the engraver.
@@ -37,6 +39,7 @@ class MusicXmlOptions {
     this.capo = 0,
     this.autoClef = false,
     this.verses,
+    this.tabs,
   }) : view = true;
 
   final bool view;
@@ -50,6 +53,9 @@ class MusicXmlOptions {
 
   /// Only these verses; null = all.
   final Set<int>? verses;
+
+  /// The tablature made for this view; null = only what the score has.
+  final TabSheet? tabs;
 
   bool get text => layers.contains(ScoreLayer.text);
   bool get chords => layers.contains(ScoreLayer.chords);
@@ -66,15 +72,23 @@ class MusicXmlWriter {
 
   /// The staves to write: a part as notes, or its frets as tablature.
   String write(List<int> partIndexes) {
-    final staves = <({int part, bool tab, String id})>[
+    final notes = !options.view || options.layers.contains(ScoreLayer.notes);
+    final tabs = options.view && options.layers.contains(ScoreLayer.tab);
+    final staves = <({int at, Part part, bool tab, String id})>[
       for (final i in partIndexes) ...[
-        if (!options.view || options.layers.contains(ScoreLayer.notes))
-          (part: i, tab: false, id: 'P$i'),
-        if (options.view &&
-            options.layers.contains(ScoreLayer.tab) &&
-            hasFrets(score.parts[i]))
-          (part: i, tab: true, id: 'P${i}T'),
+        if (notes) (at: i, part: score.parts[i], tab: false, id: 'P$i'),
+        if (tabs)
+          if (options.tabs?.parts[i] ??
+                  (hasFrets(score.parts[i]) ? score.parts[i] : null)
+              case final part?)
+            (at: i, part: part, tab: true, id: 'P${i}T'),
       ],
+      // Behind all parts, so that nothing of the score is taken for it.
+      if (tabs)
+        if (options.tabs?.grips case final part?) ...[
+          if (notes) (at: score.parts.length, part: part, tab: false, id: 'PG'),
+          (at: score.parts.length, part: part, tab: true, id: 'PGT'),
+        ],
     ];
     _b.writeln('<?xml version="1.0" encoding="UTF-8"?>');
     if (!options.view) {
@@ -86,11 +100,12 @@ class MusicXmlWriter {
     _head();
     _b.writeln('  <part-list>');
     for (final s in staves) {
-      _partEntry(s.part, s.id, tab: s.tab);
+      // Directly below its notes a second name would only take room.
+      _partEntry(s.part, s.at, s.id, named: !s.tab || !notes);
     }
     _b.writeln('  </part-list>');
     for (final (i, s) in staves.indexed) {
-      _part(s.part, s.id, tab: s.tab, top: i == 0);
+      _part(s.part, s.at, s.id, tab: s.tab, top: i == 0);
     }
     _b.writeln('</score-partwise>');
     return _b.toString();
@@ -123,12 +138,11 @@ class MusicXmlWriter {
     _b.writeln('  </identification>');
   }
 
-  void _partEntry(int i, String id, {required bool tab}) {
-    final p = score.parts[i];
+  void _partEntry(Part p, int i, String id, {required bool named}) {
     _b
       ..writeln('    <score-part id="$id">')
-      ..writeln('      <part-name>${_esc(p.name)}</part-name>');
-    if (p.abbreviation case final a?) {
+      ..writeln('      <part-name>${named ? _esc(p.name) : ''}</part-name>');
+    if (p.abbreviation case final a? when named) {
       _b.writeln('      <part-abbreviation>${_esc(a)}</part-abbreviation>');
     }
     if (!options.view) {
@@ -155,8 +169,8 @@ class MusicXmlWriter {
     _b.writeln('    </score-part>');
   }
 
-  void _part(int pIndex, String id, {required bool tab, required bool top}) {
-    final part = score.parts[pIndex];
+  void _part(Part part, int pIndex, String id,
+      {required bool tab, required bool top}) {
     _b.writeln('  <part id="$id">');
     var fifths = 0;
     for (final (mi, measure) in part.measures.indexed) {

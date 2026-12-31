@@ -1427,9 +1427,11 @@ class _StageScreenState extends ConsumerState<StageScreen>
       );
 
   Widget _notesView(SongScore score, ShownScore shown) {
-    final layers = shown.drawn
-        ? shown.layers
-        : {...shown.layers, ScoreLayer.notes};
+    final layers = {
+      ...shown.layers,
+      if (!shown.drawn) ScoreLayer.notes,
+      if (shown.view.tab) ScoreLayer.tab,
+    };
     final target = scoreInk(
       widget.songId,
       inkVersion(
@@ -1446,15 +1448,8 @@ class _StageScreenState extends ConsumerState<StageScreen>
               onSwipe: _swiping,
               child: Center(child: Text(context.l10n.notationUnsupported)))
           : VerovioView(
-              musicXml: songScoreToMusicXml(
-                _read(score, shown.pitch),
-                visibleParts: shown.parts,
-                options: MusicXmlOptions.view(
-                    layers: layers,
-                    capo: shown.capo,
-                    autoClef: shown.view.autoClef,
-                    verses: shown.verses),
-              ),
+              musicXml: shown.feed(context.l10n, score,
+                  layers: layers, read: _read(score, shown.pitch)),
               stage: true,
               dark: _c != StageColors.light,
               zoom: _look.size,

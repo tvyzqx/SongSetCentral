@@ -205,19 +205,14 @@ class _SongBookScreenState extends ConsumerState<SongBookScreen> {
         );
       case BookPart.notes:
         if (score == null || shown == null) return null;
-        final layers =
-            shown.drawn ? shown.layers : {...shown.layers, ScoreLayer.notes};
+        final layers = {
+          ...shown.layers,
+          if (!shown.drawn) ScoreLayer.notes,
+          if (shown.view.tab) ScoreLayer.tab,
+        };
         return BookSong.pages(
           song,
-          await _engrave(songScoreToMusicXml(
-            readAs(score, shown.pitch),
-            visibleParts: shown.parts,
-            options: MusicXmlOptions.view(
-                layers: layers, 
-                capo: shown.capo,
-                autoClef: shown.view.autoClef,
-                verses: shown.verses),
-          )),
+          await _engrave(shown.feed(l10n, score, layers: layers)),
         );
       case BookPart.pdf:
         final files = sheetsOf(

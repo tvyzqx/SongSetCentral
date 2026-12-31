@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:songsetcentral/core/sync/private_library.dart';
 import 'package:songsetcentral/core/logging/app_logger.dart';
+import 'package:songsetcentral/core/music/tab_sheet.dart' show canTab;
 import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/harmony_text.dart';
@@ -602,8 +603,7 @@ final songJoinedProvider = Provider.family<bool, String>((ref, id) =>
 class ScoreContents {
   ScoreContents(SongScore score)
       : chords = hasHarmonies(score),
-        tab = score.parts.any(
-            (p) => p.measures.any((m) => m.voices.any((v) => v.events.any((e) => e.fretting.isNotEmpty)))),
+        tab = canTab(score),
         sung = {
           for (final p in score.parts)
             if (p.measures.any((m) =>
@@ -612,6 +612,8 @@ class ScoreContents {
         };
 
   final bool chords;
+
+  /// Frets of its own, or notes to find them for.
   final bool tab;
 
   /// The parts that have text.

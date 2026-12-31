@@ -83,7 +83,11 @@ class SongView {
     this.capos = const {},
     this.verses,
     this.autoClef = false,
+    this.tab = false,
   });
+
+  /// Tablature under the plain notes, where no layers are chosen.
+  final bool tab;
 
   /// The clef follows the height of the notes.
   final bool autoClef;
@@ -113,6 +117,7 @@ class SongView {
     Map<String, int>? capos,
     Set<int>? Function()? verses,
     bool? autoClef,
+    bool? tab,
     Set<String>? visiblePartIds,
     bool clearVisible = false,
     NotationLens? lens,
@@ -127,6 +132,7 @@ class SongView {
       capos: capos ?? this.capos,
       verses: verses == null ? this.verses : verses(),
       autoClef: autoClef ?? this.autoClef,
+      tab: tab ?? this.tab,
     );
   }
 
@@ -159,6 +165,7 @@ class SongView {
         if (capos.isNotEmpty) 'capos': capos,
         if (verses != null) 'verses': verses!.toList(),
         if (autoClef) 'autoClef': true,
+        if (tab) 'tab': true,
       };
 
   factory SongView.fromJson(Map<String, Object?> json) {
@@ -186,6 +193,7 @@ class SongView {
         _ => null,
       },
       autoClef: json['autoClef'] == true,
+      tab: json['tab'] == true,
     );
   }
 

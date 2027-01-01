@@ -44,14 +44,20 @@ final editionsProvider = Provider<Map<String, List<EditionView>>>((ref) {
       if (s.editionsJson != null) s,
   ];
   if (own.isEmpty) return const {};
-  final urls = {
+  final servers = {
     for (final s in ref.watch(serversProvider).value ?? const <Server>[])
-      s.id: s.url,
+      s.id: s,
   };
+  final allGroups = ref.watch(groupsProvider).value ?? const <Workspace>[];
+  // Two servers may have a group of the same name; only then the place is said.
+  String nameOf(Workspace g) => allGroups
+          .any((o) => o.name == g.name && o.serverId != g.serverId)
+      ? [g.name, ?servers[g.serverId]?.name].join(' · ')
+      : g.name;
   final there = {
     for (final s in songs)
       if (s.serverId != null && s.remoteId != null)
-        (urls[s.serverId] ?? '', s.remoteId!): s,
+        (servers[s.serverId]?.url ?? '', s.remoteId!): s,
   };
   final result = <String, List<EditionView>>{};
   for (final o in own) {
@@ -66,7 +72,7 @@ final editionsProvider = Provider<Map<String, List<EditionView>>>((ref) {
             name: groups.isEmpty
                 ? ref.watch(organizationProvider(song.organizationId))?.name ??
                     ''
-                : [for (final g in groups) g.name].join(', '),
+                : groups.map(nameOf).join(', '),
             may: ref.watch(songEditableProvider(song)),
             news: keepTogether(
               mine: editionFields(o),

@@ -420,6 +420,11 @@ void main() {
     await settle(t);
     expect(await edition('s'), hasLength(2));
     expect((await db.select(db.setlists).get()), hasLength(2));
+
+    // Two groups are called the same: the library says which one has it.
+    router.go('/songs');
+    await settle(t);
+    expect(find.text('Chor · Süd'), findsNWidgets(2));
     await close(t);
   });
 

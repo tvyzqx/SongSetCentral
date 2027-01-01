@@ -143,4 +143,12 @@ void main() {
       expect(await shown(g), ['A']);
     }
   });
+
+  test('a copy of a set is where the set is', () async {
+    final band = await groups.create('Band');
+    await groups.add(band, LocalKind.set, ['a']);
+    await groups.addLike(LocalKind.set, from: 'a', to: 'b');
+    expect(await groupsOf('b'), {band});
+    expect(await groupsOf('a'), {band});
+  });
 }

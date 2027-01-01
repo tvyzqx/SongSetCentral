@@ -62,6 +62,10 @@ class LocalGroupRepository {
             ));
       });
 
+  /// What is made from [from] belongs where that is.
+  Future<void> addLike(LocalKind kind, {required String from, required String to}) =>
+      copyLocalGroups(_db, from: from, to: to, kind: kind);
+
   Future<void> remove(String groupId, LocalKind kind, Iterable<String> ids) =>
       (_db.delete(_db.localGroupItems)
             ..where((t) =>
@@ -71,14 +75,17 @@ class LocalGroupRepository {
           .go();
 }
 
-/// Lets song [to] be in every group [from] is in, when the two become one.
+/// Lets [to] be in every group [from] is in: two songs that become one, or a
+/// copy of a set.
 Future<void> copyLocalGroups(AppDatabase db,
-        {required String from, required String to}) =>
+        {required String from,
+        required String to,
+        LocalKind kind = LocalKind.song}) =>
     db.customUpdate(
       'INSERT OR IGNORE INTO local_group_items (group_id, kind, item_id) '
       'SELECT group_id, kind, ? FROM local_group_items '
       'WHERE kind = ? AND item_id = ?',
-      variables: [Variable(to), Variable(LocalKind.song.name), Variable(from)],
+      variables: [Variable(to), Variable(kind.name), Variable(from)],
       updates: {db.localGroupItems},
       updateKind: UpdateKind.insert,
     );

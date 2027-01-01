@@ -404,8 +404,12 @@ List<PopupMenuEntry<VoidCallback>> setlistKeepingItems(
           l10n.localManage),
     if (editable) ...[
       menuItem(
-        () => repo.duplicate(setlist.id,
-            name: l10n.setlistCopyName(setlist.name)),
+        () async {
+          final locals = ref.read(localGroupRepositoryProvider);
+          final copy = await repo.duplicate(setlist.id,
+              name: l10n.setlistCopyName(setlist.name));
+          await locals.addLike(LocalKind.set, from: setlist.id, to: copy);
+        },
         LucideIcons.copy,
         l10n.setlistDuplicate,
       ),

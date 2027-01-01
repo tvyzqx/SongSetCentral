@@ -58,3 +58,9 @@ Die App spricht Deutsch, Englisch, Spanisch, Französisch und Italienisch. Deuts
 - Französisch: geschütztes Leerzeichen vor : ; ! ? und in « ».
 - Rechtstexte werden nicht übersetzt. Die Seiten der App gibt es auf Deutsch und Englisch, die Texte eines Betreibers in den Sprachen, in denen er sie schreibt; sonst zeigt die App Englisch.
 - Inhalte von Nutzern (Songs, Kommentare, Ansagen) werden nie übersetzt.
+
+## Zentrale
+- Seiten, Mails, Einladungen und die Befehle `check` und `diagnose` sprechen dieselben fünf Sprachen; Glossar und Anrede gelten auch dort. Liste der Sprachen: `server/pb_hooks/lib/lang.js`.
+- Die App nennt ihre Sprache in jeder Anfrage (`Accept-Language`, `core/sync/pocketbase_api.dart`). Eine ältere Zentrale ohne die Sprache antwortet englisch.
+- `server/test/languages_test.dart` prüft dort gleiche Schlüssel, Platzhalter, Anrede und Leerzeichen.
+- Anleitungen für Betreiber: `docs/anleitung/*.{de,en,es,fr,it}.md`; im Zweifel gilt der deutsche Text.

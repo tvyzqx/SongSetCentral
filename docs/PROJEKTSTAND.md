@@ -20,7 +20,12 @@ Struktur: `lib/core` (übergreifend), `lib/db` (Datenbank), `lib/features/<name>
 | 6 Rollen/Zusammenarbeit, 8 Sync/Offline/Settings | Zentrale in `main`, Gerätetest offen |
 | 10 Polish/QA/Release | offen |
 
-Zuletzt (2026-12-31, noch nicht veröffentlicht): Import, Kapo, Tabulatur, Symbol
+Zuletzt (2027-01-01, Teil von 0.1.17): Spanisch, Französisch, Italienisch
+- Alle Texte, „Verstehen“ und die Fragen von iOS in fünf Sprachen; Tonnamen auch als Do Re Mi; Glossar und Regeln in [`SPRACHEN.md`](SPRACHEN.md)
+- Import erkennt Abschnitte, Tonart, Kapo und Akkorde in diesen Sprachen, die Suche übergeht Akzente
+- Übersetzt von einer KI, von keinem Muttersprachler gelesen. Rechtstexte bleiben deutsch und englisch. Datenbank weiter Version 11, keine neuen Pakete
+
+Davor (2026-12-31, Teil von 0.1.17): Import, Kapo, Tabulatur, Symbol
 - Import liest Titel, Interpret, Tonart und Kapo aus Akkordblättern und PDFs mit Text; was fehlt, wird gefragt
 - Kapo des Originals: Griffe werden klingend gespeichert und als Griffe gezeigt, Feld im Editor, Markierung „(Original)“
 - Tabulatur im Text im festen Raster; unter den Noten Melodie und Griffe für Gitarre, Bass und Ukulele

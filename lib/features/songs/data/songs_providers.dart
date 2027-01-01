@@ -12,6 +12,7 @@ import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/features/songs/data/edition_providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/data/local_groups.dart';
 import 'package:songsetcentral/features/setlists/data/played.dart';
 import 'package:songsetcentral/features/songs/data/song_letters.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
@@ -193,7 +194,8 @@ final filteredSongsProvider = Provider<AsyncValue<List<Song>>>((ref) {
   final tagMap = ref.watch(songTagMapProvider).value ?? const {};
   final filter = ref.watch(songFilterProvider);
   final group = ref.watch(currentGroupProvider);
-  final groupSongs = group == null || group == personalSongs
+  final local = ref.watch(localGroupProvider(group)) != null;
+  final groupSongs = group == null || group == personalSongs || local
       ? null
       : ref.watch(songsOfGroupProvider(group)).value;
 
@@ -205,6 +207,11 @@ final filteredSongsProvider = Provider<AsyncValue<List<Song>>>((ref) {
     var list = songs;
     if (group == personalSongs) {
       list = list.where((s) => s.serverId == null).toList();
+    } else if (local) {
+      final ids = ref.watch(localGroupIdsProvider((group!, LocalKind.song)));
+      list = list
+          .where((s) => s.serverId == null && ids.contains(s.id))
+          .toList();
     } else if (group == null) {
       // Editions of an own song stand under it, see [SongCard].
       final bundled = ref.watch(bundledIdsProvider);
@@ -268,7 +275,8 @@ final filteredSongsProvider = Provider<AsyncValue<List<Song>>>((ref) {
 
 /// The group whose songs are open ("gerade geöffnete Gruppe"): the filter of
 /// the library, the first choice when sharing, and whose default version is
-/// shown. Null = everything.
+/// shown. Null = everything. It may also be a group on this device, which is
+/// only a filter.
 final currentGroupProvider = StateProvider<String?>((ref) => null);
 
 /// [currentGroupProvider] for "only my own songs".

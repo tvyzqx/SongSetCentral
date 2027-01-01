@@ -15,6 +15,7 @@ import 'package:songsetcentral/core/music/song_merge.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/data/local_groups.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/syllable_store.dart';
@@ -255,6 +256,8 @@ class SongJoiner {
         await _songs.saveSongScore(keep.id, score);
         if (keep.serverId != null) await _songs.keepOriginal(keep.id, score);
       }
+      // The other one keeps its groups for the day it is taken apart.
+      await copyLocalGroups(_db, from: other.id, to: keep.id);
       await _songs.updateSong(
           other.id, const SongsCompanion(deleted: Value(true)));
       await _db.into(_db.songMerges).insertOnConflictUpdate(

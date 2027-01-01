@@ -5,6 +5,7 @@ import 'package:songsetcentral/core/sync/editions_sync.dart';
 import 'package:songsetcentral/core/sync/merge.dart';
 import 'package:songsetcentral/core/sync/record_mapping.dart' show notOnServer;
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/data/local_groups.dart';
 import 'package:songsetcentral/features/songs/data/same_song.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 
@@ -110,6 +111,7 @@ Future<void> mergeIntoLibrary(
           updateKind: UpdateKind.update,
         );
       }
+      await copyLocalGroups(db, from: here.id, to: there.id);
       if (here.isFavorite && !there.isFavorite) {
         await songs.setFavorite(there.id, true);
       }

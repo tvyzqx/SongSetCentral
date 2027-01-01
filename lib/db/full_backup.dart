@@ -265,13 +265,15 @@ class FullBackup {
     'song_tags': ('song_id', 'songs'),
     'workspace_tasks': ('rehearsal_id', 'rehearsals'),
     'event_documents': ('event_id', 'events'),
+    'local_group_items': ('group_id', 'local_groups'),
   };
 
   /// What is restored first, because others point to it.
   static const _first = [
     'servers', 'organizations', 'workspaces', 'songs', 'song_versions', //
     'song_attachments', 'events', 'rehearsals', 'setlists',
-    'availability_polls', 'posts', 'tags', 'practice_plans', 'song_voices', //
+    'availability_polls', 'posts', 'tags', 'practice_plans', 'song_voices',
+    'local_groups', //
   ];
 
   /// Columns that point to a row of another table by its id.
@@ -279,7 +281,7 @@ class FullBackup {
     'song_id', 'version_id', 'active_version_id', 'setlist_id', 'event_id', //
     'rehearsal_id', 'poll_id', 'post_id', 'workspace_id', 'organization_id',
     'attachment_id', 'voice_id', 'parent_id', 'tag_id', 'plan_id',
-    'channel_id', 'ref_id', //
+    'channel_id', 'ref_id', 'item_id', //
   };
 
   Future<void> _merge(OpenBackup backup, BackupResult result) async {

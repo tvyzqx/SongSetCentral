@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:songsetcentral/core/sync/editions_sync.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/data/leave_group.dart';
+import 'package:songsetcentral/features/groups/data/local_groups.dart';
 import 'package:songsetcentral/features/songs/data/editions.dart';
 import 'package:songsetcentral/features/songs/data/library_merge.dart';
 
@@ -384,9 +385,13 @@ void main() {
       expect(plan.going, isEmpty);
 
       // Without the library both still belong together.
+      final local = LocalGroupRepository(anna.db);
+      await local.add(await local.create('Band'), LocalKind.song,
+          [(await editionsHere(anna.db)).single.$1.id]);
       await (await anna.api(id)).deletePrivateLibrary();
       await anna.sync(id);
       final (o, _, _) = (await editionsHere(anna.db)).single;
+      expect((await local.watchItems().first).single.itemId, o.id);
       expect((o.serverId, o.inLibrary), (null, false));
       await write(anna, o, '[C]Danach');
       await anna.sync(id);

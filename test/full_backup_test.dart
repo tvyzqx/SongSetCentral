@@ -49,6 +49,7 @@ void main() {
                 'setlist_id' => 'setlists-$i$mark',
                 'rehearsal_id' => 'rehearsals-$i$mark',
                 'event_id' => 'events-$i$mark',
+                'group_id' => 'local_groups-$i$mark',
                 'server_id' => 'servers-$i$mark',
                 'url' => 'https://$i.example.org$mark',
                 'id' || 'remote_id' => '$name-$i$mark',

@@ -6,6 +6,7 @@ import 'tables/chat.dart';
 import 'tables/events.dart';
 import 'tables/extras.dart';
 import 'tables/ink.dart';
+import 'tables/local_groups.dart';
 import 'tables/merges.dart';
 import 'tables/practice.dart';
 import 'tables/rehearsals.dart';
@@ -62,13 +63,15 @@ part 'app_database.g.dart';
     // On this device only
     SongNotes,
     PagePlans,
+    LocalGroups,
+    LocalGroupItems,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? openConnection());
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -135,6 +138,11 @@ class AppDatabase extends _$AppDatabase {
           // v11: what the organization decides about copies of songs.
           if (from <= 10 && from > 3) {
             await m.addColumn(organizations, organizations.copies);
+          }
+          // v12: groups on this device.
+          if (from <= 11) {
+            await m.createTable(localGroups);
+            await m.createTable(localGroupItems);
           }
         },
       );

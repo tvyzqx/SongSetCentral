@@ -16,6 +16,7 @@ import 'package:songsetcentral/core/music/song_score_musicxml.dart';
 import 'package:songsetcentral/core/music/syllables.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/data/local_groups.dart';
 import 'package:songsetcentral/features/practice/data/practice_list.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/songs/data/song_importer.dart';
@@ -84,6 +85,14 @@ void main() {
       final set = await sets.createSetlist(name: 'Probe');
       await sets.addSong(set, n);
       await PracticeListRepository(db).add([n]);
+      final groups = LocalGroupRepository(db);
+      final band = await groups.create('Band'), duo = await groups.create('Duo');
+      await groups.add(band, LocalKind.song, [t]);
+      await groups.add(duo, LocalKind.song, [n]);
+      Future<Set<(String, String)>> grouped() async => {
+            for (final i in await db.select(db.localGroupItems).get())
+              (i.groupId, i.itemId),
+          };
       final before = (await get(t), await get(n));
 
       final pair = (await joiner().pairs()).single;
@@ -114,8 +123,10 @@ void main() {
       // The notes as they came have neither.
       expect(hasHarmonies(decodeSongScore(one.scoreDoc!)), isFalse);
       expect(await joiner().pairs(), isEmpty);
+      expect(await grouped(), containsAll({(band, t), (duo, t)}));
 
       await joiner().takeApart(t);
+      expect(await grouped(), containsAll({(band, t), (duo, n)}));
       final after = (await get(t), await get(n));
       expect(after.$1.scoreDoc, isNull);
       expect(after.$1.bodyChordPro, before.$1.bodyChordPro);

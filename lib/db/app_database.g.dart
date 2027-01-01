@@ -37600,6 +37600,527 @@ class PagePlansCompanion extends UpdateCompanion<PagePlan> {
   }
 }
 
+class $LocalGroupsTable extends LocalGroups
+    with TableInfo<$LocalGroupsTable, LocalGroup> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalGroupsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_groups';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalGroup> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalGroup map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalGroup(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalGroupsTable createAlias(String alias) {
+    return $LocalGroupsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalGroup extends DataClass implements Insertable<LocalGroup> {
+  final String id;
+  final String name;
+  final DateTime createdAt;
+  const LocalGroup({
+    required this.id,
+    required this.name,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  LocalGroupsCompanion toCompanion(bool nullToAbsent) {
+    return LocalGroupsCompanion(
+      id: Value(id),
+      name: Value(name),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory LocalGroup.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalGroup(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  LocalGroup copyWith({String? id, String? name, DateTime? createdAt}) =>
+      LocalGroup(
+        id: id ?? this.id,
+        name: name ?? this.name,
+        createdAt: createdAt ?? this.createdAt,
+      );
+  LocalGroup copyWithCompanion(LocalGroupsCompanion data) {
+    return LocalGroup(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalGroup(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalGroup &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.createdAt == this.createdAt);
+}
+
+class LocalGroupsCompanion extends UpdateCompanion<LocalGroup> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const LocalGroupsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalGroupsCompanion.insert({
+    required String id,
+    required String name,
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       createdAt = Value(createdAt);
+  static Insertable<LocalGroup> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalGroupsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return LocalGroupsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalGroupsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalGroupItemsTable extends LocalGroupItems
+    with TableInfo<$LocalGroupItemsTable, LocalGroupItem> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalGroupItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _groupIdMeta = const VerificationMeta(
+    'groupId',
+  );
+  @override
+  late final GeneratedColumn<String> groupId = GeneratedColumn<String>(
+    'group_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [groupId, kind, itemId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_group_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalGroupItem> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('group_id')) {
+      context.handle(
+        _groupIdMeta,
+        groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_groupIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {groupId, kind, itemId};
+  @override
+  LocalGroupItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalGroupItem(
+      groupId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalGroupItemsTable createAlias(String alias) {
+    return $LocalGroupItemsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalGroupItem extends DataClass implements Insertable<LocalGroupItem> {
+  final String groupId;
+  final String kind;
+  final String itemId;
+  const LocalGroupItem({
+    required this.groupId,
+    required this.kind,
+    required this.itemId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['group_id'] = Variable<String>(groupId);
+    map['kind'] = Variable<String>(kind);
+    map['item_id'] = Variable<String>(itemId);
+    return map;
+  }
+
+  LocalGroupItemsCompanion toCompanion(bool nullToAbsent) {
+    return LocalGroupItemsCompanion(
+      groupId: Value(groupId),
+      kind: Value(kind),
+      itemId: Value(itemId),
+    );
+  }
+
+  factory LocalGroupItem.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalGroupItem(
+      groupId: serializer.fromJson<String>(json['groupId']),
+      kind: serializer.fromJson<String>(json['kind']),
+      itemId: serializer.fromJson<String>(json['itemId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'groupId': serializer.toJson<String>(groupId),
+      'kind': serializer.toJson<String>(kind),
+      'itemId': serializer.toJson<String>(itemId),
+    };
+  }
+
+  LocalGroupItem copyWith({String? groupId, String? kind, String? itemId}) =>
+      LocalGroupItem(
+        groupId: groupId ?? this.groupId,
+        kind: kind ?? this.kind,
+        itemId: itemId ?? this.itemId,
+      );
+  LocalGroupItem copyWithCompanion(LocalGroupItemsCompanion data) {
+    return LocalGroupItem(
+      groupId: data.groupId.present ? data.groupId.value : this.groupId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalGroupItem(')
+          ..write('groupId: $groupId, ')
+          ..write('kind: $kind, ')
+          ..write('itemId: $itemId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(groupId, kind, itemId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalGroupItem &&
+          other.groupId == this.groupId &&
+          other.kind == this.kind &&
+          other.itemId == this.itemId);
+}
+
+class LocalGroupItemsCompanion extends UpdateCompanion<LocalGroupItem> {
+  final Value<String> groupId;
+  final Value<String> kind;
+  final Value<String> itemId;
+  final Value<int> rowid;
+  const LocalGroupItemsCompanion({
+    this.groupId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.itemId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalGroupItemsCompanion.insert({
+    required String groupId,
+    required String kind,
+    required String itemId,
+    this.rowid = const Value.absent(),
+  }) : groupId = Value(groupId),
+       kind = Value(kind),
+       itemId = Value(itemId);
+  static Insertable<LocalGroupItem> custom({
+    Expression<String>? groupId,
+    Expression<String>? kind,
+    Expression<String>? itemId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (groupId != null) 'group_id': groupId,
+      if (kind != null) 'kind': kind,
+      if (itemId != null) 'item_id': itemId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalGroupItemsCompanion copyWith({
+    Value<String>? groupId,
+    Value<String>? kind,
+    Value<String>? itemId,
+    Value<int>? rowid,
+  }) {
+    return LocalGroupItemsCompanion(
+      groupId: groupId ?? this.groupId,
+      kind: kind ?? this.kind,
+      itemId: itemId ?? this.itemId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (groupId.present) {
+      map['group_id'] = Variable<String>(groupId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalGroupItemsCompanion(')
+          ..write('groupId: $groupId, ')
+          ..write('kind: $kind, ')
+          ..write('itemId: $itemId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -37654,6 +38175,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PostReadsTable postReads = $PostReadsTable(this);
   late final $SongNotesTable songNotes = $SongNotesTable(this);
   late final $PagePlansTable pagePlans = $PagePlansTable(this);
+  late final $LocalGroupsTable localGroups = $LocalGroupsTable(this);
+  late final $LocalGroupItemsTable localGroupItems = $LocalGroupItemsTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -37698,6 +38223,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     postReads,
     songNotes,
     pagePlans,
+    localGroups,
+    localGroupItems,
   ];
 }
 
@@ -54605,6 +55132,336 @@ typedef $$PagePlansTableProcessedTableManager =
       PagePlan,
       PrefetchHooks Function()
     >;
+typedef $$LocalGroupsTableCreateCompanionBuilder =
+    LocalGroupsCompanion Function({
+      required String id,
+      required String name,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$LocalGroupsTableUpdateCompanionBuilder =
+    LocalGroupsCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$LocalGroupsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalGroupsTable> {
+  $$LocalGroupsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LocalGroupsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalGroupsTable> {
+  $$LocalGroupsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocalGroupsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalGroupsTable> {
+  $$LocalGroupsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$LocalGroupsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalGroupsTable,
+          LocalGroup,
+          $$LocalGroupsTableFilterComposer,
+          $$LocalGroupsTableOrderingComposer,
+          $$LocalGroupsTableAnnotationComposer,
+          $$LocalGroupsTableCreateCompanionBuilder,
+          $$LocalGroupsTableUpdateCompanionBuilder,
+          (
+            LocalGroup,
+            BaseReferences<_$AppDatabase, $LocalGroupsTable, LocalGroup>,
+          ),
+          LocalGroup,
+          PrefetchHooks Function()
+        > {
+  $$LocalGroupsTableTableManager(_$AppDatabase db, $LocalGroupsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalGroupsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalGroupsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalGroupsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalGroupsCompanion(
+                id: id,
+                name: name,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalGroupsCompanion.insert(
+                id: id,
+                name: name,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalGroupsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalGroupsTable,
+      LocalGroup,
+      $$LocalGroupsTableFilterComposer,
+      $$LocalGroupsTableOrderingComposer,
+      $$LocalGroupsTableAnnotationComposer,
+      $$LocalGroupsTableCreateCompanionBuilder,
+      $$LocalGroupsTableUpdateCompanionBuilder,
+      (
+        LocalGroup,
+        BaseReferences<_$AppDatabase, $LocalGroupsTable, LocalGroup>,
+      ),
+      LocalGroup,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalGroupItemsTableCreateCompanionBuilder =
+    LocalGroupItemsCompanion Function({
+      required String groupId,
+      required String kind,
+      required String itemId,
+      Value<int> rowid,
+    });
+typedef $$LocalGroupItemsTableUpdateCompanionBuilder =
+    LocalGroupItemsCompanion Function({
+      Value<String> groupId,
+      Value<String> kind,
+      Value<String> itemId,
+      Value<int> rowid,
+    });
+
+class $$LocalGroupItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalGroupItemsTable> {
+  $$LocalGroupItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get groupId => $composableBuilder(
+    column: $table.groupId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LocalGroupItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalGroupItemsTable> {
+  $$LocalGroupItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get groupId => $composableBuilder(
+    column: $table.groupId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocalGroupItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalGroupItemsTable> {
+  $$LocalGroupItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get groupId =>
+      $composableBuilder(column: $table.groupId, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+}
+
+class $$LocalGroupItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalGroupItemsTable,
+          LocalGroupItem,
+          $$LocalGroupItemsTableFilterComposer,
+          $$LocalGroupItemsTableOrderingComposer,
+          $$LocalGroupItemsTableAnnotationComposer,
+          $$LocalGroupItemsTableCreateCompanionBuilder,
+          $$LocalGroupItemsTableUpdateCompanionBuilder,
+          (
+            LocalGroupItem,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalGroupItemsTable,
+              LocalGroupItem
+            >,
+          ),
+          LocalGroupItem,
+          PrefetchHooks Function()
+        > {
+  $$LocalGroupItemsTableTableManager(
+    _$AppDatabase db,
+    $LocalGroupItemsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalGroupItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalGroupItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalGroupItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> groupId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> itemId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalGroupItemsCompanion(
+                groupId: groupId,
+                kind: kind,
+                itemId: itemId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String groupId,
+                required String kind,
+                required String itemId,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalGroupItemsCompanion.insert(
+                groupId: groupId,
+                kind: kind,
+                itemId: itemId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalGroupItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalGroupItemsTable,
+      LocalGroupItem,
+      $$LocalGroupItemsTableFilterComposer,
+      $$LocalGroupItemsTableOrderingComposer,
+      $$LocalGroupItemsTableAnnotationComposer,
+      $$LocalGroupItemsTableCreateCompanionBuilder,
+      $$LocalGroupItemsTableUpdateCompanionBuilder,
+      (
+        LocalGroupItem,
+        BaseReferences<_$AppDatabase, $LocalGroupItemsTable, LocalGroupItem>,
+      ),
+      LocalGroupItem,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -54686,4 +55543,8 @@ class $AppDatabaseManager {
       $$SongNotesTableTableManager(_db, _db.songNotes);
   $$PagePlansTableTableManager get pagePlans =>
       $$PagePlansTableTableManager(_db, _db.pagePlans);
+  $$LocalGroupsTableTableManager get localGroups =>
+      $$LocalGroupsTableTableManager(_db, _db.localGroups);
+  $$LocalGroupItemsTableTableManager get localGroupItems =>
+      $$LocalGroupItemsTableTableManager(_db, _db.localGroupItems);
 }

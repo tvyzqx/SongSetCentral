@@ -235,8 +235,9 @@ class StudioRow extends StatelessWidget {
           horizontal: AppTokens.space12,
           vertical: AppTokens.space4,
         ),
-        child: Row(
-          children: [
+        // The width of the row, not of the screen: it may stand in a column.
+        child: LayoutBuilder(
+          builder: (context, box) => Row(children: [
             if (leading != null || icon != null) ...[
               leading ?? Icon(icon, size: 22),
               const SizedBox(width: AppTokens.space12),
@@ -254,13 +255,12 @@ class StudioRow extends StatelessWidget {
               const SizedBox(width: AppTokens.space8),
               // The title keeps some room, however long the words beside it.
               ConstrainedBox(
-                constraints: BoxConstraints(
-                    maxWidth: MediaQuery.sizeOf(context).width * 0.55),
+                constraints: BoxConstraints(maxWidth: box.maxWidth * 0.6),
                 child: trailing!,
               ),
             ],
             if (chevron) const Icon(LucideIcons.chevronRight, size: 18),
-          ],
+          ]),
         ),
       ),
     );

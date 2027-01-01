@@ -8185,4 +8185,189 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get helpChords2 =>
       'In Studio → «Accordi» cerchi qualsiasi accordo, oppure imposti una posizione e scopri come si chiama. Lo strumento si sceglie lì o nelle impostazioni, in «Musica».';
+
+  @override
+  String get aiSongsTitle => 'Digitalizzare brani con l\'IA';
+
+  @override
+  String get aiSongsHint =>
+      'Istruzioni da copiare, controllare la risposta e importarla';
+
+  @override
+  String get aiSongsIntro =>
+      'Dai a un\'IA di tua scelta uno spartito e queste istruzioni. Scriverà il brano in un formato che l\'app legge. Songvelope non invia nulla a un\'IA.';
+
+  @override
+  String get aiSongsStep1 => '1. Che cosa ti serve?';
+
+  @override
+  String get aiSongsText => 'Testo con accordi';
+
+  @override
+  String get aiSongsNotes => 'Spartito con voci';
+
+  @override
+  String get aiSongsScore => 'Partitura completa';
+
+  @override
+  String get aiSongsTextHint =>
+      'Per fogli di canzoni: testo, accordi, strofe e ritornello (formato ChordPro).';
+
+  @override
+  String get aiSongsNotesHint =>
+      'Per la maggior parte degli spartiti: più voci con testo, accordi e ripetizioni (formato ABC). Abbastanza breve per una chat.';
+
+  @override
+  String get aiSongsScoreHint =>
+      'Per partiture complesse, se l\'IA può creare file (formato MusicXML). I brani lunghi si interrompono più spesso.';
+
+  @override
+  String get aiSongsStep2 => '2. Dai le istruzioni all\'IA';
+
+  @override
+  String get aiSongsStep2Hint =>
+      'Incolla le istruzioni nella chat e allega la foto, la scansione o il PDF. Sono in inglese perché questi formati si descrivono così ovunque. Il brano mantiene la sua lingua.';
+
+  @override
+  String get aiSongsCopy => 'Copia le istruzioni';
+
+  @override
+  String get aiSongsCopied => 'Copiato';
+
+  @override
+  String get aiSongsShow => 'Mostra le istruzioni';
+
+  @override
+  String get aiSongsStep3 => '3. Incolla la risposta';
+
+  @override
+  String get aiSongsStep3Hint =>
+      'Copia tutta la risposta dell\'IA. L\'app vi cerca i brani e controlla che tutto torni. Se hai ricevuto un file, importalo come gli altri.';
+
+  @override
+  String get aiSongsPaste => 'Incolla dagli appunti';
+
+  @override
+  String get aiSongsAnswer => 'Risposta dell\'IA';
+
+  @override
+  String get aiSongsNone => 'Non contiene brani che l\'app possa leggere.';
+
+  @override
+  String get aiSongsFile => 'Importa un file';
+
+  @override
+  String get aiSongsUntitled => 'Senza titolo';
+
+  @override
+  String aiSongsBars(int bars) {
+    String _temp0 = intl.Intl.pluralLogic(
+      bars,
+      locale: localeName,
+      other: '$bars battute',
+      one: '1 battuta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiSongsVoices(int voices) {
+    String _temp0 = intl.Intl.pluralLogic(
+      voices,
+      locale: localeName,
+      other: '$voices voci',
+      one: '1 voce',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiSongsSections(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n sezioni',
+      one: '1 sezione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiSongsFine => 'Tutto torna';
+
+  @override
+  String get aiSongsBroken => 'Non leggibile o interrotto';
+
+  @override
+  String aiSongsProblems(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n punti da controllare',
+      one: '1 punto da controllare',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiSongsMore(int n) {
+    return 'e altri $n';
+  }
+
+  @override
+  String aiSongsAt(int n, String voice) {
+    return '$voice, battuta $n';
+  }
+
+  @override
+  String aiFaultLength(String at, String count, String want) {
+    return '$at: $count semiminime invece di $want';
+  }
+
+  @override
+  String aiFaultCount(String count, String voice, String want) {
+    return '$voice: $count battute, la voce più lunga ne ha $want';
+  }
+
+  @override
+  String aiFaultSyllables(String at, String count, String want) {
+    return '$at: $count sillabe per $want note';
+  }
+
+  @override
+  String aiFaultWords(String at) {
+    return '$at: testo senza note';
+  }
+
+  @override
+  String aiFaultSign(String at, String sign) {
+    return '$at: «$sign» non compreso';
+  }
+
+  @override
+  String aiFaultChord(String sign) {
+    return '«$sign» non è un accordo';
+  }
+
+  @override
+  String get aiSongsFix => 'Copia gli errori per l\'IA';
+
+  @override
+  String get aiSongsFixHint =>
+      'Incollali nella stessa chat e l\'IA li correggerà. Oppure importa comunque e modifica quei punti nell\'editor.';
+
+  @override
+  String aiSongsImport(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Importa $n brani',
+      one: 'Importa il brano',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiSongsCompare =>
+      'Confronta poi il brano con l\'originale: che tutto torni non significa che ogni nota sia giusta.';
 }

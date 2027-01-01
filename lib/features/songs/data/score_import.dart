@@ -1,18 +1,22 @@
 /// Routes a picked music file to the right `SongScore` importer (§5A): MusicXML
-/// (`.musicxml`/`.xml`/`.mxl`) or Guitar Pro (`.gp`; legacy `.gp3/4/5`/`.gpx`
+/// (`.musicxml`/`.xml`/`.mxl`), ABC (`.abc`) or Guitar Pro (`.gp`; legacy `.gp3/4/5`/`.gpx`
 /// detected but not yet parsed). Pure so the dispatch is unit-testable;
 /// `SongRepository.importSongScore` persists the result.
 library;
 
 import 'dart:typed_data';
 
+import 'package:songsetcentral/core/music/abc_score.dart';
 import 'package:songsetcentral/core/music/guitarpro.dart';
 import 'package:songsetcentral/core/music/musicxml_score.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
+import 'package:songsetcentral/core/music/text_import.dart'
+    show decodeSongText;
 
 /// File extensions offered in the score-import picker.
 const List<String> kScoreImportExtensions = [
   'musicxml', 'xml', 'mxl', // MusicXML
+  'abc',
   'gp', 'gpx', 'gp5', 'gp4', 'gp3', // Guitar Pro
 ];
 
@@ -21,6 +25,10 @@ const List<String> kScoreImportExtensions = [
 /// to trying both importers (content sniffing).
 SongScore? parseMusicScoreFile(Uint8List bytes, String filename) {
   final ext = _extension(filename);
+  if (ext == 'abc') {
+    final tunes = abcTunes(decodeSongText(bytes));
+    return tunes.isEmpty ? null : readAbc(tunes.first)?.score;
+  }
   if (_guitarProExts.contains(ext)) {
     return GuitarProImport.fromBytes(bytes) ?? MusicXmlScoreImport.fromBytes(bytes);
   }

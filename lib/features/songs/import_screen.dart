@@ -150,9 +150,13 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
           .showSnackBar(SnackBar(content: Text(l10n.importClipboardEmpty)));
       return;
     }
+    final bytes = Uint8List.fromList(utf8.encode(text));
+    if (notesInText('${l10n.songUntitled}.txt', bytes) case final notes?) {
+      await _import(notes);
+      return;
+    }
     // Kept as a file, too, for looking at it once more.
-    final id = await ref.read(songImporterProvider).import(
-        '${l10n.songUntitled}.txt', Uint8List.fromList(utf8.encode(text)));
+    final id = await ref.read(songImporterProvider).import('${l10n.songUntitled}.txt', bytes);
     await ref.read(takeNewSongsProvider)([id]);
     await _open(id);
   }

@@ -46,6 +46,18 @@
 			</dict>
 			<dict>
 				<key>CFBundleTypeName</key>
+				<string>ABC</string>
+				<key>CFBundleTypeRole</key>
+				<string>Viewer</string>
+				<key>LSHandlerRank</key>
+				<string>Alternate</string>
+				<key>LSItemContentTypes</key>
+				<array>
+					<string>org.abcnotation.abc</string>
+				</array>
+			</dict>
+			<dict>
+				<key>CFBundleTypeName</key>
 				<string>Guitar Pro</string>
 				<key>CFBundleTypeRole</key>
 				<string>Viewer</string>
@@ -79,6 +91,25 @@
 		</array>
 		<key>UTImportedTypeDeclarations</key>
 		<array>
+			<dict>
+				<key>UTTypeIdentifier</key>
+				<string>org.abcnotation.abc</string>
+				<key>UTTypeDescription</key>
+				<string>ABC notation</string>
+				<key>UTTypeConformsTo</key>
+				<array>
+					<string>public.plain-text</string>
+				</array>
+				<key>UTTypeTagSpecification</key>
+				<dict>
+					<key>public.filename-extension</key>
+					<array>
+						<string>abc</string>
+					</array>
+					<key>public.mime-type</key>
+					<string>text/vnd.abc</string>
+				</dict>
+			</dict>
 			<dict>
 				<key>UTTypeIdentifier</key>
 				<string>com.recordare.musicxml</string>

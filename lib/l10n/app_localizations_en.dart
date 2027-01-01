@@ -8145,4 +8145,189 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpChords2 =>
       'Under Practice → “Chords” you look up any chord, or set a shape and learn its name. Choose the instrument there or in the settings under “Music view”.';
+
+  @override
+  String get aiSongsTitle => 'Digitize songs with AI';
+
+  @override
+  String get aiSongsHint =>
+      'Instruction to copy, check the answer and import it';
+
+  @override
+  String get aiSongsIntro =>
+      'Give an AI of your choice a sheet and this instruction. It writes the song in a format the app reads. Songvelope itself sends nothing to an AI.';
+
+  @override
+  String get aiSongsStep1 => '1. What do you need?';
+
+  @override
+  String get aiSongsText => 'Lyrics with chords';
+
+  @override
+  String get aiSongsNotes => 'Notes with parts';
+
+  @override
+  String get aiSongsScore => 'Full score';
+
+  @override
+  String get aiSongsTextHint =>
+      'For song sheets: lyrics, chords, verses and chorus (ChordPro format).';
+
+  @override
+  String get aiSongsNotesHint =>
+      'For most sheets: several parts with lyrics, chords and repeats (ABC format). Short enough for a chat.';
+
+  @override
+  String get aiSongsScoreHint =>
+      'For elaborate scores, if the AI can create files (MusicXML format). Long pieces break off more often.';
+
+  @override
+  String get aiSongsStep2 => '2. Give the instruction to the AI';
+
+  @override
+  String get aiSongsStep2Hint =>
+      'Paste the instruction into the chat and attach the photo, scan or PDF. The song keeps its language.';
+
+  @override
+  String get aiSongsCopy => 'Copy the instruction';
+
+  @override
+  String get aiSongsCopied => 'Copied';
+
+  @override
+  String get aiSongsShow => 'View the instruction';
+
+  @override
+  String get aiSongsStep3 => '3. Paste the answer';
+
+  @override
+  String get aiSongsStep3Hint =>
+      'Copy the whole answer of the AI. The app finds the songs in it and checks whether everything adds up. If you got a file, import it like any other.';
+
+  @override
+  String get aiSongsPaste => 'Paste from the clipboard';
+
+  @override
+  String get aiSongsAnswer => 'Answer of the AI';
+
+  @override
+  String get aiSongsNone => 'There is no song in it that the app can read.';
+
+  @override
+  String get aiSongsFile => 'Import a file';
+
+  @override
+  String get aiSongsUntitled => 'Untitled';
+
+  @override
+  String aiSongsBars(int bars) {
+    String _temp0 = intl.Intl.pluralLogic(
+      bars,
+      locale: localeName,
+      other: '$bars bars',
+      one: '1 bar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiSongsVoices(int voices) {
+    String _temp0 = intl.Intl.pluralLogic(
+      voices,
+      locale: localeName,
+      other: '$voices parts',
+      one: '1 part',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiSongsSections(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n sections',
+      one: '1 section',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiSongsFine => 'Everything adds up';
+
+  @override
+  String get aiSongsBroken => 'Cannot be read or breaks off';
+
+  @override
+  String aiSongsProblems(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n places to check',
+      one: '1 place to check',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiSongsMore(int n) {
+    return 'and $n more';
+  }
+
+  @override
+  String aiSongsAt(int n, String voice) {
+    return '$voice, bar $n';
+  }
+
+  @override
+  String aiFaultLength(String at, String count, String want) {
+    return '$at: $count instead of $want quarter notes';
+  }
+
+  @override
+  String aiFaultCount(String count, String voice, String want) {
+    return '$voice: $count bars, the longest part has $want';
+  }
+
+  @override
+  String aiFaultSyllables(String at, String count, String want) {
+    return '$at: $count syllables for $want notes';
+  }
+
+  @override
+  String aiFaultWords(String at) {
+    return '$at: lyrics without notes';
+  }
+
+  @override
+  String aiFaultSign(String at, String sign) {
+    return '$at: “$sign” not understood';
+  }
+
+  @override
+  String aiFaultChord(String sign) {
+    return '“$sign” is no chord';
+  }
+
+  @override
+  String get aiSongsFix => 'Copy the mistakes for the AI';
+
+  @override
+  String get aiSongsFixHint =>
+      'Paste them into the same chat and the AI corrects them. Or import anyway and change the places in the editor.';
+
+  @override
+  String aiSongsImport(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Import $n songs',
+      one: 'Import the song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiSongsCompare =>
+      'Compare the song with the original afterwards: that everything adds up does not mean that every note is right.';
 }

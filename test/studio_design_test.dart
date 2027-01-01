@@ -94,6 +94,7 @@ List<String> _pages({
       '/home/settings/music',
       '/home/settings/stage',
       '/home/settings/ai',
+      '/home/settings/ai-songs',
       '/home/settings/backup',
       '/songs',
       '/home/help',

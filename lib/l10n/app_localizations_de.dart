@@ -8191,4 +8191,189 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get helpChords2 =>
       'Unter Üben → „Akkorde“ schlägst du jeden Akkord nach oder stellst einen Griff ein und erfährst, wie er heißt. Das Instrument wählst du dort oder in den Einstellungen unter „Musikansicht“.';
+
+  @override
+  String get aiSongsTitle => 'Songs mit KI digitalisieren';
+
+  @override
+  String get aiSongsHint =>
+      'Anweisung zum Kopieren, Antwort prüfen und importieren';
+
+  @override
+  String get aiSongsIntro =>
+      'Gib einer KI deiner Wahl ein Notenblatt und diese Anweisung. Sie schreibt den Song in einem Format, das die App liest. Songvelope selbst schickt dabei nichts an eine KI.';
+
+  @override
+  String get aiSongsStep1 => '1. Was soll entstehen?';
+
+  @override
+  String get aiSongsText => 'Text mit Akkorden';
+
+  @override
+  String get aiSongsNotes => 'Noten mit Stimmen';
+
+  @override
+  String get aiSongsScore => 'Große Partitur';
+
+  @override
+  String get aiSongsTextHint =>
+      'Für Liedblätter: Text, Akkorde, Strophen und Refrain (Format ChordPro).';
+
+  @override
+  String get aiSongsNotesHint =>
+      'Für die meisten Notenblätter: mehrere Stimmen mit Text, Akkorden und Wiederholungen (Format ABC). Kurz genug für einen Chat.';
+
+  @override
+  String get aiSongsScoreHint =>
+      'Für aufwendige Sätze, wenn die KI Dateien erstellen kann (Format MusicXML). Lange Stücke brechen dabei öfter ab.';
+
+  @override
+  String get aiSongsStep2 => '2. Anweisung an die KI geben';
+
+  @override
+  String get aiSongsStep2Hint =>
+      'Füge die Anweisung in den Chat ein und hänge das Foto, den Scan oder die PDF an. Sie ist englisch, weil diese Formate überall so beschrieben werden. Der Song bleibt in seiner Sprache.';
+
+  @override
+  String get aiSongsCopy => 'Anweisung kopieren';
+
+  @override
+  String get aiSongsCopied => 'Kopiert';
+
+  @override
+  String get aiSongsShow => 'Anweisung ansehen';
+
+  @override
+  String get aiSongsStep3 => '3. Antwort einfügen';
+
+  @override
+  String get aiSongsStep3Hint =>
+      'Kopiere die ganze Antwort der KI. Die App sucht die Songs darin und zählt nach, ob alles aufgeht. Hast du eine Datei bekommen, importierst du sie wie jede andere.';
+
+  @override
+  String get aiSongsPaste => 'Aus der Zwischenablage einfügen';
+
+  @override
+  String get aiSongsAnswer => 'Antwort der KI';
+
+  @override
+  String get aiSongsNone => 'Darin ist kein Song, den die App lesen kann.';
+
+  @override
+  String get aiSongsFile => 'Datei importieren';
+
+  @override
+  String get aiSongsUntitled => 'Ohne Titel';
+
+  @override
+  String aiSongsBars(int bars) {
+    String _temp0 = intl.Intl.pluralLogic(
+      bars,
+      locale: localeName,
+      other: '$bars Takte',
+      one: '1 Takt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiSongsVoices(int voices) {
+    String _temp0 = intl.Intl.pluralLogic(
+      voices,
+      locale: localeName,
+      other: '$voices Stimmen',
+      one: '1 Stimme',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiSongsSections(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Abschnitte',
+      one: '1 Abschnitt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiSongsFine => 'Alles geht auf';
+
+  @override
+  String get aiSongsBroken => 'Nicht lesbar oder abgebrochen';
+
+  @override
+  String aiSongsProblems(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Stellen prüfen',
+      one: '1 Stelle prüfen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aiSongsMore(int n) {
+    return 'und $n weitere';
+  }
+
+  @override
+  String aiSongsAt(int n, String voice) {
+    return '$voice, Takt $n';
+  }
+
+  @override
+  String aiFaultLength(String at, String count, String want) {
+    return '$at: $count statt $want Viertel';
+  }
+
+  @override
+  String aiFaultCount(String count, String voice, String want) {
+    return '$voice: $count Takte, die längste Stimme hat $want';
+  }
+
+  @override
+  String aiFaultSyllables(String at, String count, String want) {
+    return '$at: $count Silben für $want Noten';
+  }
+
+  @override
+  String aiFaultWords(String at) {
+    return '$at: Liedtext ohne Noten';
+  }
+
+  @override
+  String aiFaultSign(String at, String sign) {
+    return '$at: „$sign“ nicht verstanden';
+  }
+
+  @override
+  String aiFaultChord(String sign) {
+    return '„$sign“ ist kein Akkord';
+  }
+
+  @override
+  String get aiSongsFix => 'Fehler für die KI kopieren';
+
+  @override
+  String get aiSongsFixHint =>
+      'Füge sie im selben Chat ein, dann bessert die KI nach. Oder importiere trotzdem und ändere die Stellen im Noteneditor.';
+
+  @override
+  String aiSongsImport(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Songs importieren',
+      one: 'Song importieren',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiSongsCompare =>
+      'Vergleiche den Song danach mit dem Original: Dass alles aufgeht, heißt nicht, dass jeder Ton stimmt.';
 }

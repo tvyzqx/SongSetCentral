@@ -120,6 +120,8 @@ class SettingsScreen extends ConsumerWidget {
               l10n.settingsSecurityHint),
           section(
               SettingsSection.ai, LucideIcons.sparkles, l10n.settingsAiUse),
+          entry(LucideIcons.fileScan, l10n.aiSongsTitle, l10n.aiSongsHint,
+              '/home/settings/ai-songs'),
           entry(LucideIcons.helpCircle, l10n.helpTitle, l10n.helpStart,
               '/home/help'),
           section(

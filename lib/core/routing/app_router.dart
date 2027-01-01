@@ -37,6 +37,7 @@ import 'package:songsetcentral/features/practice/exercises/exercise_screen.dart'
 import 'package:songsetcentral/features/practice/exercises/exercise_trainer_screen.dart';
 import 'package:songsetcentral/features/rehearsals/rehearsal_detail_screen.dart';
 import 'package:songsetcentral/features/rehearsals/rehearsals_screen.dart';
+import 'package:songsetcentral/features/settings/ai_songs_screen.dart';
 import 'package:songsetcentral/features/settings/help_screen.dart';
 import 'package:songsetcentral/features/settings/settings_screen.dart';
 import 'package:songsetcentral/features/settings/shortcuts_screen.dart';
@@ -135,6 +136,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             _page('keys', (_) => const KeysScreen()),
             _page('shortcuts', (_) => const ShortcutsScreen()),
             _page('settings', (_) => const SettingsScreen(), routes: [
+              // Before ":section".
+              _page('ai-songs', (_) => const AiSongsScreen()),
               _page(
                 ':section',
                 (state) => SettingsSectionScreen(

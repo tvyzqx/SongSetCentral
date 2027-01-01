@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:songsetcentral/core/files/file_store.dart';
 import 'package:songsetcentral/core/files/pick_file.dart';
 import 'package:songsetcentral/core/logging/app_logger.dart';
+import 'package:songsetcentral/core/music/abc_score.dart';
 import 'package:songsetcentral/core/music/musicxml.dart';
 import 'package:songsetcentral/core/music/mxl.dart' show isZip;
 import 'package:songsetcentral/core/music/text_import.dart';
@@ -355,6 +356,29 @@ final textsToReviewProvider = Provider<List<(Song, int)>>((ref) {
   ];
 });
 
+/// A text that is notes: ABC and MusicXML are often passed on as plain text.
+/// Each tune in it becomes a file of its own; null when [bytes] is what its
+/// name says.
+List<ChosenFile>? notesInText(String name, Uint8List bytes) {
+  final file = PickedFile(name: name, bytes: bytes);
+  final text = file.extension == 'txt';
+  if (!text && file.extension != 'abc') return null;
+  final source = decodeSongText(bytes);
+  ChosenFile as(String stem, String ext, String content) => ChosenFile(
+        name: '$stem.$ext',
+        read: () async => Uint8List.fromList(utf8.encode(content)),
+      );
+  if (text && source.contains('<score-partwise')) {
+    return [as(file.stem, 'musicxml', source.trim())];
+  }
+  final tunes = abcTunes(source);
+  if (tunes.isEmpty || !text && tunes.length == 1) return null;
+  return [
+    for (final (i, t) in tunes.indexed)
+      as(tunes.length == 1 ? file.stem : '${file.stem} ${i + 1}', 'abc', t),
+  ];
+}
+
 /// The files in a ZIP file that can become songs. Hidden files and folders of
 /// the system are left out.
 List<ChosenFile> filesInZip(Uint8List bytes) {
@@ -529,6 +553,10 @@ class ImportQueue extends Notifier<List<ImportJob>> {
       if (isZip(bytes) && file.name.toLowerCase().endsWith('.zip')) {
         // Its files join the queue.
         _put(filesInZip(bytes));
+        return ImportJob(file.name, state: ImportState.done);
+      }
+      if (notesInText(file.name, bytes) case final tunes?) {
+        _put(tunes);
         return ImportJob(file.name, state: ImportState.done);
       }
       if (_isList(file.name)) {

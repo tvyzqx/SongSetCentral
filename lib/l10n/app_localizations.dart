@@ -13441,6 +13441,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Under Practice → “Chords” you look up any chord, or set a shape and learn its name. Choose the instrument there or in the settings under “Music view”.'**
   String get helpChords2;
+
+  /// No description provided for @aiSongsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Digitize songs with AI'**
+  String get aiSongsTitle;
+
+  /// No description provided for @aiSongsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Instruction to copy, check the answer and import it'**
+  String get aiSongsHint;
+
+  /// No description provided for @aiSongsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Give an AI of your choice a sheet and this instruction. It writes the song in a format the app reads. Songvelope itself sends nothing to an AI.'**
+  String get aiSongsIntro;
+
+  /// No description provided for @aiSongsStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'1. What do you need?'**
+  String get aiSongsStep1;
+
+  /// No description provided for @aiSongsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics with chords'**
+  String get aiSongsText;
+
+  /// No description provided for @aiSongsNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes with parts'**
+  String get aiSongsNotes;
+
+  /// No description provided for @aiSongsScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Full score'**
+  String get aiSongsScore;
+
+  /// No description provided for @aiSongsTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For song sheets: lyrics, chords, verses and chorus (ChordPro format).'**
+  String get aiSongsTextHint;
+
+  /// No description provided for @aiSongsNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For most sheets: several parts with lyrics, chords and repeats (ABC format). Short enough for a chat.'**
+  String get aiSongsNotesHint;
+
+  /// No description provided for @aiSongsScoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For elaborate scores, if the AI can create files (MusicXML format). Long pieces break off more often.'**
+  String get aiSongsScoreHint;
+
+  /// No description provided for @aiSongsStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Give the instruction to the AI'**
+  String get aiSongsStep2;
+
+  /// No description provided for @aiSongsStep2Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the instruction into the chat and attach the photo, scan or PDF. The song keeps its language.'**
+  String get aiSongsStep2Hint;
+
+  /// No description provided for @aiSongsCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the instruction'**
+  String get aiSongsCopy;
+
+  /// No description provided for @aiSongsCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get aiSongsCopied;
+
+  /// No description provided for @aiSongsShow.
+  ///
+  /// In en, this message translates to:
+  /// **'View the instruction'**
+  String get aiSongsShow;
+
+  /// No description provided for @aiSongsStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'3. Paste the answer'**
+  String get aiSongsStep3;
+
+  /// No description provided for @aiSongsStep3Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the whole answer of the AI. The app finds the songs in it and checks whether everything adds up. If you got a file, import it like any other.'**
+  String get aiSongsStep3Hint;
+
+  /// No description provided for @aiSongsPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste from the clipboard'**
+  String get aiSongsPaste;
+
+  /// No description provided for @aiSongsAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer of the AI'**
+  String get aiSongsAnswer;
+
+  /// No description provided for @aiSongsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no song in it that the app can read.'**
+  String get aiSongsNone;
+
+  /// No description provided for @aiSongsFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a file'**
+  String get aiSongsFile;
+
+  /// No description provided for @aiSongsUntitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled'**
+  String get aiSongsUntitled;
+
+  /// No description provided for @aiSongsBars.
+  ///
+  /// In en, this message translates to:
+  /// **'{bars, plural, =1{1 bar} other{{bars} bars}}'**
+  String aiSongsBars(int bars);
+
+  /// No description provided for @aiSongsVoices.
+  ///
+  /// In en, this message translates to:
+  /// **'{voices, plural, =1{1 part} other{{voices} parts}}'**
+  String aiSongsVoices(int voices);
+
+  /// No description provided for @aiSongsSections.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 section} other{{n} sections}}'**
+  String aiSongsSections(int n);
+
+  /// No description provided for @aiSongsFine.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything adds up'**
+  String get aiSongsFine;
+
+  /// No description provided for @aiSongsBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot be read or breaks off'**
+  String get aiSongsBroken;
+
+  /// No description provided for @aiSongsProblems.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 place to check} other{{n} places to check}}'**
+  String aiSongsProblems(int n);
+
+  /// No description provided for @aiSongsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'and {n} more'**
+  String aiSongsMore(int n);
+
+  /// No description provided for @aiSongsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{voice}, bar {n}'**
+  String aiSongsAt(int n, String voice);
+
+  /// No description provided for @aiFaultLength.
+  ///
+  /// In en, this message translates to:
+  /// **'{at}: {count} instead of {want} quarter notes'**
+  String aiFaultLength(String at, String count, String want);
+
+  /// No description provided for @aiFaultCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{voice}: {count} bars, the longest part has {want}'**
+  String aiFaultCount(String count, String voice, String want);
+
+  /// No description provided for @aiFaultSyllables.
+  ///
+  /// In en, this message translates to:
+  /// **'{at}: {count} syllables for {want} notes'**
+  String aiFaultSyllables(String at, String count, String want);
+
+  /// No description provided for @aiFaultWords.
+  ///
+  /// In en, this message translates to:
+  /// **'{at}: lyrics without notes'**
+  String aiFaultWords(String at);
+
+  /// No description provided for @aiFaultSign.
+  ///
+  /// In en, this message translates to:
+  /// **'{at}: “{sign}” not understood'**
+  String aiFaultSign(String at, String sign);
+
+  /// No description provided for @aiFaultChord.
+  ///
+  /// In en, this message translates to:
+  /// **'“{sign}” is no chord'**
+  String aiFaultChord(String sign);
+
+  /// No description provided for @aiSongsFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the mistakes for the AI'**
+  String get aiSongsFix;
+
+  /// No description provided for @aiSongsFixHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste them into the same chat and the AI corrects them. Or import anyway and change the places in the editor.'**
+  String get aiSongsFixHint;
+
+  /// No description provided for @aiSongsImport.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Import the song} other{Import {n} songs}}'**
+  String aiSongsImport(int n);
+
+  /// No description provided for @aiSongsCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare the song with the original afterwards: that everything adds up does not mean that every note is right.'**
+  String get aiSongsCompare;
 }
 
 class _AppLocalizationsDelegate

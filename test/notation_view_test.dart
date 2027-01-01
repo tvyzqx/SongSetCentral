@@ -320,9 +320,10 @@ void main() {
       await pump(t);
       expect([
         for (final m
-            in RegExp('<measure number="(\\d+)"').allMatches(view.musicXml))
+            in RegExp('<measure number="([^"]+)"').allMatches(view.musicXml))
           m[1],
-      ], ['1', '2', '3', '1', '2', '3']);
+        // The same on paper, and each unique for Verovio.
+      ], ['1', '2', '3', '1 ', '2 ', '3 ']);
       expect([
         for (final m in RegExp('<text>(.*?)</text>').allMatches(view.musicXml))
           m[1],

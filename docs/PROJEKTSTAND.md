@@ -20,7 +20,7 @@ Struktur: `lib/core` (übergreifend), `lib/db` (Datenbank), `lib/features/<name>
 | 6 Rollen/Zusammenarbeit, 8 Sync/Offline/Settings | Zentrale in `main`, Gerätetest offen |
 | 10 Polish/QA/Release | offen |
 
-Zuletzt (2027-01-01, Teil von 0.1.17): Spanisch, Französisch, Italienisch
+Zuletzt (2027-01-01, mit 0.1.17 veröffentlicht, TestFlight-Build 17): Spanisch, Französisch, Italienisch
 - Alle Texte, „Verstehen“ und die Fragen von iOS in fünf Sprachen; Tonnamen auch als Do Re Mi; Glossar und Regeln in [`SPRACHEN.md`](SPRACHEN.md)
 - Import erkennt Abschnitte, Tonart, Kapo und Akkorde in diesen Sprachen, die Suche übergeht Akzente
 - Übersetzt von einer KI, von keinem Muttersprachler gelesen. Rechtstexte bleiben deutsch und englisch. Datenbank weiter Version 11, keine neuen Pakete
@@ -31,7 +31,7 @@ Davor (2026-12-31, Teil von 0.1.17): Import, Kapo, Tabulatur, Symbol
 - Tabulatur im Text im festen Raster; unter den Noten Melodie und Griffe für Gitarre, Bass und Ukulele
 - Neues Symbol auf Creme. Der Song-Editor lädt das Original, nicht mehr die gewählte Fassung. Datenbank weiter Version 11, keine neuen Pakete
 
-Davor (2026-12-31, noch nicht veröffentlicht): PDF und Bilder als vollwertige Notenansicht
+Davor (2026-12-31, Teil von 0.1.17): PDF und Bilder als vollwertige Notenansicht
 - Bilder und PDF öffnen die Bühne: halbe Seiten, zwei Seiten nebeneinander, Seitenregler, Lesezeichen, eigene Ränder je Seite, Sprünge
 - Fotos werden ein Stück, geradegerückt und aufgehellt; iOS mit dem Scanner des Systems (Swift, noch nicht gebaut)
 - Viele Dateien auf einmal: Titel aus Dateinamen, gemeinsame Angaben; Liederbücher in Songs teilen

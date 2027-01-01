@@ -1,0 +1,7 @@
+"NSMicrophoneUsageDescription" = "Songvelope braucht das Mikrofon für das Stimmgerät, für Aufnahmen beim Üben und um zu zeigen, ob du den Ton triffst.";
+"NSLocalNetworkUsageDescription" = "Songvelope verbindet sich mit der Zentrale deiner Gruppe, wenn sie in deinem Heimnetz läuft.";
+"NSCameraUsageDescription" = "Songvelope braucht die Kamera, um Noten zu fotografieren und QR-Codes von Einladungen zu lesen.";
+"NSPhotoLibraryUsageDescription" = "Songvelope braucht Zugriff auf Fotos, um Bilder von Noten zu importieren.";
+"NSBluetoothAlwaysUsageDescription" = "Songvelope verbindet sich mit Bluetooth-Pedalen zum Blättern und mit MIDI-Geräten.";
+"NSBluetoothPeripheralUsageDescription" = "Songvelope verbindet sich mit Bluetooth-Pedalen zum Blättern und mit MIDI-Geräten.";
+"NSFaceIDUsageDescription" = "Songvelope kann die App mit Face ID sperren, damit sie privat bleibt.";

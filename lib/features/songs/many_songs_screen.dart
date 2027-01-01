@@ -136,7 +136,7 @@ class _ManySongsScreenState extends ConsumerState<ManySongsScreen> {
               onPressed: _busy || songs.isEmpty
                   ? null
                   : () => _changed ? _save(songs) : context.pop(),
-              child: Text(l10n.songSave),
+              child: HeaderLabel(l10n.songSave),
             ),
           ],
         ),

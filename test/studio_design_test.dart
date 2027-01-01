@@ -307,6 +307,7 @@ void main() {
     Size size = const Size(375, 760),
     double text = 1,
     ThemeMode mode = ThemeMode.light,
+    String? lang,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -327,6 +328,7 @@ void main() {
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
           themeMode: mode,
+          locale: lang == null ? null : Locale(lang),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [
             AppLocalizations.delegate,
@@ -667,13 +669,22 @@ void main() {
 
   // Every page of the design on a narrow phone, with doubled text, dark, and
   // on wide screens: an overflow or an exception fails the test.
-  for (final (name, size, text, mode) in [
-    ('phone', const Size(375, 760), 1.0, ThemeMode.light),
-    ('small phone', const Size(320, 568), 1.0, ThemeMode.dark),
-    ('large text', const Size(375, 760), 2.0, ThemeMode.light),
-    ('phone, landscape', const Size(760, 375), 1.0, ThemeMode.light),
-    ('tablet', const Size(1180, 820), 1.0, ThemeMode.light),
-    ('tablet, large text', const Size(820, 1180), 2.0, ThemeMode.dark),
+  for (final (name, size, text, mode, lang) in [
+    for (final (name, size, text, mode) in [
+      ('phone', const Size(375, 760), 1.0, ThemeMode.light),
+      ('small phone', const Size(320, 568), 1.0, ThemeMode.dark),
+      ('large text', const Size(375, 760), 2.0, ThemeMode.light),
+      ('phone, landscape', const Size(760, 375), 1.0, ThemeMode.light),
+      ('tablet', const Size(1180, 820), 1.0, ThemeMode.light),
+      ('tablet, large text', const Size(820, 1180), 2.0, ThemeMode.dark),
+    ]) (name, size, text, mode, null),
+    // Longer words than in English. Both at once is the worst case.
+    for (final lang in ['de', 'es', 'fr', 'it']) ...[
+      ('small phone, $lang', const Size(320, 568), 1.0, ThemeMode.dark, lang),
+      ('small phone, large text, $lang', const Size(320, 568), 2.0,
+          ThemeMode.light, lang),
+      ('tablet, $lang', const Size(1180, 820), 1.0, ThemeMode.light, lang),
+    ],
   ]) {
     testWidgets('all pages fit: $name', (tester) async {
       await PracticeListRepository(db).add(songs);
@@ -683,7 +694,8 @@ void main() {
           .createVersion(songId: songs[0], name: 'Gottesdienst');
       final joined = await joinedSong(db);
       final (:event, :rehearsal, :poll, :group) = await groupDates(db);
-      await start(tester, size: size, text: text, mode: mode);
+      await start(tester, size: size, text: text, mode: mode, lang: lang);
+      final l10n = lookupAppLocalizations(Locale(lang ?? 'en'));
       final problems = <String>[];
       final before = FlutterError.onError;
       var page = '';
@@ -700,9 +712,9 @@ void main() {
         router.go(path);
         await settle(tester);
         if (path == '/practice') {
-          await tester.tap(find.text('History'));
+          await tester.tap(find.text(l10n.historyTitle));
           await settle(tester);
-          expect(find.text('1h 01m'), findsWidgets);
+          if (lang == null) expect(find.text('1h 01m'), findsWidgets);
         }
       }
       FlutterError.onError = before;

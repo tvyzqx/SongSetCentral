@@ -2572,5 +2572,10 @@
   "forScoreLeave": "Leave out",
   "forScoreRunning": "Working on it …",
   "forScoreDone": "Taken over from forScore",
-  "forScoreFailed": "That did not work completely. Please try again."
+  "forScoreFailed": "That did not work completely. Please try again.",
+
+  "musicNamesSolfege": "Do Re Mi",
+  "musicNamesEditingSolfege": "Letters are used here: {letters}.",
+  "@musicNamesEditingSolfege": {"placeholders": {"letters": {"type": "String"}}},
+  "doubtSyllables": "Do Re Mi: the chords were rewritten in letters (Sol became G)."
 }

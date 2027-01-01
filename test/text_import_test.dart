@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:songsetcentral/core/music/score_time.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/text_import.dart';
 
@@ -120,5 +121,74 @@ void main() {
     expect(decodeSongText(Uint8List.fromList([0x46, 0xfc, 0x72, 0x20, 0x93, 0x94])), 'Für “”');
     expect(decodeSongText(Uint8List.fromList(utf8.encode('﻿Für'))), 'Für');
     expect(decodeSongText(Uint8List.fromList([0xff, 0xfe, 0x46, 0, 0xfc, 0])), 'Fü');
+  });
+
+  group('sheets in Spanish, French and Italian', () {
+    test('chords as Do Re Mi become letters and stay where they were', () {
+      final r = readSongText('''
+Título: La luna
+Artista: Anónimo
+Tonalidad: Sol mayor
+Cejilla: 2
+
+Estribillo
+Sol      Re/Fa#   Mim
+Canta la luna sobre
+Do  Sol
+el mar
+''');
+      expect(r.body, startsWith('{title: La luna}\n{artist: Anónimo}\n'
+          '{key: G}\n{capo: 2}\n'));
+      expect(r.body, contains('Estribillo:\n[G]Canta la [D/F#]luna sobr[Em]e'));
+      expect(r.body, contains('[C]el m[G]ar'));
+      expect([for (final d in r.doubts) d.doubt], contains(TextDoubt.syllables));
+    });
+
+    test('a line that is words after all stays words', () {
+      const text = 'Sol Re\nCanta\nSi La\nbella';
+      final line = readSongText(text).body.split('\n');
+      expect(line, hasLength(2));
+      final r = readSongText(text, kinds: {2: LineKind.text});
+      expect(r.body, contains('Si La\nbella'));
+    });
+
+    test('words that look like notes are no chords', () {
+      const text = 'Si la notte\nLa la la\nMi amor\nDo you';
+      expect(readSongText(text).body, text);
+    });
+
+    test('French and Italian heads', () {
+      final fr = readSongText('Titre : La mer calme\nTonalité : La mineur\n'
+          'Capodastre : 3\nAccordage : DADGAD\n\nCouplet 1\nAm G\nLe vent\n');
+      expect(fr.body, startsWith('{title: La mer calme}\n{key: Am}\n{capo: 3}\n'));
+      expect(fr.body, contains('{comment: Accordage : DADGAD}'));
+      expect(fr.body, contains('Couplet 1:'));
+      final it = readSongText('Titolo: Il mare\nTonalità: LA-\n'
+          'Capotasto al 2° tasto\nAccordatura: standard\n\n'
+          'Ritornello\nLA-  SOL\nIl mare\n');
+      expect(it.body, startsWith('{title: Il mare}\n{key: Am}\n{capo: 2}\n'));
+      expect(it.body, isNot(contains('Accordatura')));
+      expect(it.body, contains('Ritornello:\n[Am]Il ma[G]re'));
+    });
+
+    test('ChordPro with syllables', () {
+      expect(readSongText('{title: X}\n[Sol]Uno [Lam7]dos').body,
+          '{title: X}\n[G]Uno [Am7]dos');
+    });
+  });
+
+  test('parts of a song are known in every language', () {
+    for (final (word, kind) in [
+      ('Estribillo', 'chorus'), ('Coro', 'chorus'), ('Ritornello 2', 'chorus'),
+      ('Couplet 1', 'verse'), ('Estrofa', 'verse'), ('Strofa', 'verse'),
+      ('Puente', 'bridge'), ('Pont', 'bridge'), ('Ponte', 'bridge'),
+      ('Pré-refrain', 'prechorus'), ('Introduzione', 'intro'), //
+      ('Strophe 2', 'verse'), ('Refrain', 'chorus'), ('Fine', null),
+    ]) {
+      expect(sectionKindOf(word), kind, reason: word);
+    }
+    final doc = ChordProDocument.parse('Estribillo:\n[C]la\n\nFin\n');
+    expect(doc.sections.first.kind, 'chorus');
+    expect(doc.sections.first.label, 'Estribillo');
   });
 }

@@ -115,8 +115,8 @@
           }
         },
         marks: function (json) { marks = json; window.sccNotes.mark(document.getElementById('out'), json); },
-        print: function (xml, ratio, german) {
-          window.sccNotes.print(tk, xml, ratio, function (pages) { post('onPages', JSON.stringify(pages)); }, german);
+        print: function (xml, ratio, names) {
+          window.sccNotes.print(tk, xml, ratio, function (pages) { post('onPages', JSON.stringify(pages)); }, names);
         },
         turn: function (by) {
           window.sccNotes.turn(document.scrollingElement, document.getElementById('out'), by, window.innerHeight);

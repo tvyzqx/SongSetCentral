@@ -174,10 +174,18 @@ class _InvitationCardState extends State<_InvitationCard> {
                 ),
               ),
               const SizedBox(width: AppTokens.space8),
-              FilledButton(
-                style: goldButtonStyle,
-                onPressed: _join,
-                child: Text(l10n.inviteJoin),
+              Flexible(
+                flex: 0,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                      maxWidth: MediaQuery.sizeOf(context).width * 0.4),
+                  child: FilledButton(
+                    style: goldButtonStyle,
+                    onPressed: _join,
+                    child: FittedBox(
+                        fit: BoxFit.scaleDown, child: Text(l10n.inviteJoin)),
+                  ),
+                ),
               ),
             ],
           ),
@@ -383,12 +391,14 @@ class _GroupTile extends ConsumerWidget {
                 Icon(LucideIcons.checkCircle,
                     size: 16, color: context.palette.success),
                 const SizedBox(width: AppTokens.space4),
-                Text(
-                  status,
-                  style: Theme.of(context)
-                      .textTheme
-                      .labelMedium
-                      ?.copyWith(color: context.palette.success),
+                Flexible(
+                  child: Text(
+                    status,
+                    style: Theme.of(context)
+                        .textTheme
+                        .labelMedium
+                        ?.copyWith(color: context.palette.success),
+                  ),
                 ),
               ],
             ),

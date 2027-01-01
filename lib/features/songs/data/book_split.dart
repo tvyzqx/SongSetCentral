@@ -145,7 +145,10 @@ final _noSong = RegExp(
     r'^\W*(inhalt|inhaltsverzeichnis|inhaltsübersicht|contents|table of contents|'
     r'index|register|cover|titel|titelseite|titelblatt|title page|umschlag|'
     r'vorwort|preface|foreword|impressum|imprint|anhang|appendix|'
-    r'grifftabelle|quellen|credits)\W*$',
+    r'grifftabelle|quellen|credits|[ií]ndice|contenido|sumario|portada|'
+    r'pr[oó]logo|ap[eé]ndice|sommaire|table des mati[eè]res|couverture|'
+    r'pr[eé]face|avant-propos|annexes?|sommario|copertina|frontespizio|'
+    r'prefazione|appendice)\W*$',
     caseSensitive: false);
 
 /// [page] begins a song, or no longer does: then it belongs to the one before.

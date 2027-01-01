@@ -89,7 +89,12 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                   0,
                 ),
                 child: GlassCard(
-                  child: TableCalendar<Event>(
+                  // Seven columns and the heading with its buttons: beyond
+                  // this they no longer fit on a phone.
+                  child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor:
+                        MediaQuery.sizeOf(context).width < 360 ? 1.3 : 2,
+                    child: TableCalendar<Event>(
                     locale: Localizations.localeOf(context).toString(),
                     firstDay: DateTime.utc(2020),
                     lastDay: DateTime.utc(2035, 12, 31),
@@ -139,6 +144,7 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                       rightChevronIcon: Icon(LucideIcons.chevronRight,
                           semanticLabel: l10n.calendarNext),
                     ),
+                  ),
                   ),
                 ),
               ),

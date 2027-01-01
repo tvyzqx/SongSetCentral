@@ -76,62 +76,64 @@ class PartLabel {
 
 const _voices = {
   'sopran': 'sopran soprano sopr sop s canto cantus superius discant diskant '
-      'soprani dessus',
+      'soprani dessus sopranos',
   'mezzo': 'mezzosopran mezzosoprano mezzo ms',
-  'alt': 'alt alto a contralto altus alti altos',
-  'tenor': 'tenor tenore ten t tenori tenors',
-  'bariton': 'bariton baritone baritono bar',
-  'bass': 'bass basso b bassus bassi basses basse',
+  'alt': 'alt alto a contralto altus alti altos contraltos contralti',
+  'tenor': 'tenor tenore ten t tenori tenors tenores',
+  'bariton': 'bariton baritone baritono baryton baritoni barytons bar',
+  'bass': 'bass basso b bassus bassi basses basse bajo bajos',
 };
 
 /// Parts that are sung without saying by whom.
 const _anyVoice = 'voice voices vocal vocals gesang stimme stimmen singstimme '
     'singstimmen vo vox voce voci voix chant melodie melody solo chor choir coro '
-    'choeur';
+    'choeur voz voces melodia chorale';
 
 const _instruments = {
-  'violine': 'violine violin violino violini violinen violins vl vln vn viol '
+  'violine': 'violine violin violino violini violinen violins violon violons violines vl vln vn viol '
       'geige geigen',
   'viola': 'viola violas viole bratsche bratschen va vla',
-  'cello': 'cello violoncello violoncelli celli cellos vc vcl violoncelle',
+  'cello': 'cello violoncello violoncelli celli cellos vc vcl violoncelle violonchelo violoncelo chelo',
   'kontrabass': 'kontrabass contrabass contrabasso doublebass contrabasses kb '
-      'cb db violone',
+      'cb db violone contrabajo contrebasse contrabbasso',
   'floete': 'flote floete flute flutes floten flauto flauti fl querflote '
-      'traverso',
+      'traverso flauta flautas',
   'piccolo': 'piccolo pikkolo picc piccoloflote ottavino',
   'blockfloete': 'blockflote blockfloten recorder recorders',
   'oboe': 'oboe oboen oboes oboi ob hautbois',
   'englischhorn': 'englischhorn',
   'klarinette': 'klarinette clarinet clarinets clarinetto clarinetti '
-      'klarinetten kl cl klar clar',
+      'klarinetten clarinette clarinettes clarinete clarinetes kl cl klar clar',
   'bassklarinette': 'bassklarinette',
-  'fagott': 'fagott bassoon bassoons fagotto fagotti fagotte fg bsn',
+  'fagott': 'fagott bassoon bassoons fagotto fagotti fagotte fagot basson bassons fg bsn',
   'kontrafagott': 'kontrafagott contrabassoon',
-  'saxophon': 'saxophon saxophone saxofon sax saxophones',
-  'horn': 'horn horns horner corno corni hn hr waldhorn cor',
-  'trompete': 'trompete trumpet trumpets tromba trombe trompeten tpt trp tr',
-  'posaune': 'posaune trombone trombones tromboni posaunen pos tbn trb',
+  'saxophon': 'saxophon saxophone saxofon sax saxophones sassofono saxo',
+  'horn': 'horn horns horner corno corni hn hr waldhorn cor cors trompa trompas',
+  'trompete': 'trompete trumpet trumpets tromba trombe trompeten trompette trompettes trompeta trompetas tpt trp tr',
+  'posaune': 'posaune trombone trombones tromboni trombon trombones posaunen pos tbn trb',
   'tuba': 'tuba',
   'fluegelhorn': 'flugelhorn',
   'euphonium': 'euphonium',
-  'pauke': 'pauke pauken timpani timp timpano',
+  'pauke': 'pauke pauken timpani timp timpano timbales timbal',
   'klavier': 'klavier piano pianoforte pno pf klav',
-  'orgel': 'orgel organ org organo',
-  'cembalo': 'cembalo harpsichord',
-  'harfe': 'harfe harp arpa',
-  'gitarre': 'gitarre guitar git gtr gitarren guitars',
+  'orgel': 'orgel organ org organo orgue',
+  'cembalo': 'cembalo harpsichord clavecin clave clavicembalo',
+  'harfe': 'harfe harp arpa harpe',
+  'gitarre': 'gitarre guitar git gtr gitarren guitars guitarra guitare chitarra guitarras chitarre guitares',
   'ebass': 'ebass bassgitarre bassguitar',
-  'schlagzeug': 'schlagzeug drums drumset percussion perc',
+  'schlagzeug': 'schlagzeug drums drumset percussion perc bateria batterie batteria percusion percussioni',
   'continuo': 'continuo bc',
 };
 
 /// Several words, or compounds, that mean one thing; looked for first.
 final _phrases = <RegExp, String>{
   RegExp(r'\b(double|string) ?bass(es)?\b'): 'kontrabass',
-  RegExp(r'\b(e|electric|elektro) ?bass\b|\bbass ?(guitar|gitarre)\b'): 'ebass',
-  RegExp(r'\b(english horn|cor anglais|corno inglese)\b'): 'englischhorn',
+  RegExp(r'\b(e|electric|elektro) ?bass\b|\bbass ?(guitar|gitarre)\b|'
+      r'\bbajo electrico\b|\bguitare basse\b|\bbasso elettrico\b'): 'ebass',
+  RegExp(r'\b(english horn|cor anglais|corno ingles|corno inglese)\b'): 'englischhorn',
   RegExp(r'\bfrench horns?\b'): 'horn',
-  RegExp(r'\bbass ?(clarinet|klarinette)\b|\bclarinetto basso\b'):
+  RegExp(r'\bbass ?(clarinet|klarinette)\b|\bclarinetto basso\b|'
+          r'\bclarinete bajo\b|\bclarinette basse\b'):
       'bassklarinette',
   RegExp(r'\bbasso continuo\b|\bgeneralbass\b'): 'continuo',
   RegExp(r'\btenorhorn\b'): 'euphonium',
@@ -155,6 +157,9 @@ const _numbers = {
   'i': 1, 'ii': 2, 'iii': 3, 'iv': 4, '1st': 1, '2nd': 2, '3rd': 3, '4th': 4, //
   'first': 1, 'second': 2, 'third': 3, 'erste': 1, 'zweite': 2, 'dritte': 3,
   'primo': 1, 'secondo': 2, 'terzo': 3, 'prima': 1, 'seconda': 2,
+  'primero': 1, 'primera': 1, 'segundo': 2, 'segunda': 2, 'tercero': 3, //
+  'tercera': 3, 'premier': 1, 'premiere': 1, 'deuxieme': 2, 'troisieme': 3,
+  'terza': 3,
 };
 
 const _choirs = {
@@ -223,7 +228,7 @@ _Reading _read(String text) {
   var anyVoice = false;
   // "Violone e Organo", "Sopran/Alt": each side names something of its own.
   for (var segment
-      in folded.split(RegExp(r'[/,;+&]| (?:und|and|e|et|y) '))) {
+      in folded.split(RegExp(r'[/,;+&]| (?:und|and|e|et|y|ed) '))) {
     // "B2", "Tenor1", but not "2nd".
     if (!RegExp(r'\d(st|nd|rd|th)\b').hasMatch(segment)) {
       segment = segment.replaceAllMapped(

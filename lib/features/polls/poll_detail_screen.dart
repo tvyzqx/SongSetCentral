@@ -174,6 +174,8 @@ class _OptionCard extends ConsumerWidget {
               ),
               if (isBest)
                 Container(
+                  constraints: BoxConstraints(
+                      maxWidth: MediaQuery.sizeOf(context).width * 0.4),
                   padding: const EdgeInsets.symmetric(
                       horizontal: AppTokens.space8, vertical: 2),
                   decoration: BoxDecoration(
@@ -186,11 +188,13 @@ class _OptionCard extends ConsumerWidget {
                       Icon(LucideIcons.star,
                           size: 12, color: context.palette.success),
                       const SizedBox(width: 4),
-                      Text(l10n.pollBestOption,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: context.palette.success,
-                            fontWeight: FontWeight.w700,
-                          )),
+                      Flexible(
+                        child: Text(l10n.pollBestOption,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: context.palette.success,
+                              fontWeight: FontWeight.w700,
+                            )),
+                      ),
                     ],
                   ),
                 ),

@@ -84,7 +84,7 @@ class _PollCreateScreenState extends ConsumerState<PollCreateScreen> {
           TextButton(
             style: headerButtonStyle,
             onPressed: canSave ? _save : null,
-            child: Text(l10n.songSave),
+            child: HeaderLabel(l10n.songSave),
           ),
         ],
       ),

@@ -140,7 +140,16 @@ class _VerovioViewState extends State<VerovioView>
       };
 
   /// As drawn last.
-  bool _german = false;
+  String _names = '';
+
+  /// What notes.js makes of the letters; '' = nothing.
+  String get _wanted => widget.international
+      ? ''
+      : switch (noteNames) {
+          NoteNames.international => '',
+          NoteNames.german => 'german',
+          NoteNames.solfege => syllableOf('D') == 'Re' ? 'solfege' : 'solfege-fr',
+        };
 
   String get _options => jsonEncode({
         'zoom': widget.zoom,
@@ -148,7 +157,7 @@ class _VerovioViewState extends State<VerovioView>
         'stage': widget.stage,
         'bars': widget.barTaps,
         'places': widget.placeTaps,
-        'german': _german = germanNames && !widget.international,
+        'names': _names = _wanted,
         'step': ?_steps[_stepKey],
       });
 
@@ -399,7 +408,7 @@ class _VerovioViewState extends State<VerovioView>
   void _askPrint() {
     final print = widget.print;
     if (print == null || print.request == _printed || !_pageReady) return;
-    _script('window.scc.print(${jsonEncode(print.xml)}, ${print.ratio}, $_german);');
+    _script('window.scc.print(${jsonEncode(print.xml)}, ${print.ratio}, ${jsonEncode(_names)});');
   }
 
   @override
@@ -414,7 +423,7 @@ class _VerovioViewState extends State<VerovioView>
         oldWidget.dark != widget.dark ||
         oldWidget.barTaps != widget.barTaps ||
         oldWidget.stage != widget.stage ||
-        _german != (germanNames && !widget.international)) {
+        _names != _wanted) {
       _render();
     } else if (oldWidget.selectedElementId != widget.selectedElementId) {
       _highlight();

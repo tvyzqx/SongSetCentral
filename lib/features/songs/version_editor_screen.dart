@@ -13,6 +13,7 @@ import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/core/widgets/unsaved_guard.dart';
@@ -110,7 +111,7 @@ class _VersionEditorScreenState extends ConsumerState<VersionEditorScreen> {
     final old = _loaded!;
     Value<T> changed<T>(T now, T before) =>
         now == before ? const Value.absent() : Value(now);
-    final body = _ownText ? chordProWithoutGermanH(_text.text) : '';
+    final body = _ownText ? chordProWithoutOtherNames(_text.text) : '';
     final sequence = encodeSequence(_steps);
     final name = _name.text.trim().isEmpty ? old.name : _name.text.trim();
     await ref.read(songRepositoryProvider).updateVersion(
@@ -139,7 +140,7 @@ class _VersionEditorScreenState extends ConsumerState<VersionEditorScreen> {
     final songKey = song.songKey?.trim() ?? '';
     if (_ownText) {
       final key = _orNull(_key);
-      return key == null ? null : withoutGermanH(key);
+      return key == null ? null : withoutOtherNames(key);
     }
     // A version from before schema 4 may name a key without a transposition.
     return songKey.isEmpty || _transpose == 0 ? _loaded!.songKey : null;
@@ -191,7 +192,7 @@ class _VersionEditorScreenState extends ConsumerState<VersionEditorScreen> {
           if (edit)
             TextButton(
               onPressed: () => _save(song),
-              child: Text(l10n.songSave),
+              child: HeaderLabel(l10n.songSave),
             ),
         ],
       ),

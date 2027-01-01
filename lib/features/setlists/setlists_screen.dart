@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/features/songs/data/song_letters.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
@@ -35,7 +36,7 @@ class _SetlistsScreenState extends ConsumerState<SetlistsScreen> {
   _Period _period = _Period.all;
 
   bool _shown(Setlist s, DateTime today) =>
-      s.name.toLowerCase().contains(_query) &&
+      searchKey(s.name).contains(_query) &&
       s.archived == (_period == _Period.archive) &&
       (_period == _Period.archive ||
           s.template == (_period == _Period.templates)) &&
@@ -97,7 +98,7 @@ class _SetlistsScreenState extends ConsumerState<SetlistsScreen> {
                       children: [
                         TextField(
                           onChanged: (v) => setState(
-                              () => _query = v.trim().toLowerCase()),
+                              () => _query = searchKey(v.trim())),
                           decoration: InputDecoration(
                             hintText: l10n.setlistsSearch,
                             prefixIcon:
@@ -329,8 +330,8 @@ class SetlistTile extends ConsumerWidget {
       subtitle: info,
       subtitleIcon: date == null ? null : LucideIcons.calendar,
       onTap: () => context.push('/setlists/${setlist.id}'),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
+      trailing: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           if (setlist.pinned)
             Padding(

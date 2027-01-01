@@ -7,18 +7,24 @@ import 'package:songsetcentral/core/providers.dart';
 import 'spelling.dart';
 
 /// How notes are named and what sung voices sound like; only on this device.
-typedef MusicSettings = ({bool german, VoiceSound voice});
+typedef MusicSettings = ({NoteNames names, VoiceSound voice});
 
 class MusicSettingsNotifier extends Notifier<MusicSettings> {
+  /// As it was kept while there were two ways; still written, so that an older
+  /// version of the app finds it.
   static const _german = 'music_german_names';
+  static const _names = 'music_note_names';
   static const _voice = 'music_voice_sound';
 
   @override
   MusicSettings build() {
     final prefs = ref.watch(sharedPreferencesInstanceProvider);
-    germanNames = prefs.getBool(_german) ?? false;
+    noteNames = NoteNames.values.asNameMap()[prefs.getString(_names)] ??
+        (prefs.getBool(_german) ?? false
+            ? NoteNames.german
+            : NoteNames.international);
     return (
-      german: germanNames,
+      names: noteNames,
       voice: VoiceSound.values.asNameMap()[prefs.getString(_voice)] ??
           VoiceSound.piano,
     );
@@ -28,17 +34,19 @@ class MusicSettingsNotifier extends Notifier<MusicSettings> {
   bool get hasNames =>
       ref.read(sharedPreferencesInstanceProvider).containsKey(_german);
 
-  Future<void> setGerman(bool german) async {
-    if (german != state.german) {
-      germanNames = german;
-      state = (german: german, voice: state.voice);
+  Future<void> setNames(NoteNames names) async {
+    if (names != state.names) {
+      noteNames = names;
+      state = (names: names, voice: state.voice);
       _buildAnew();
     }
-    await ref.read(sharedPreferencesInstanceProvider).setBool(_german, german);
+    final prefs = ref.read(sharedPreferencesInstanceProvider);
+    await prefs.setString(_names, names.name);
+    await prefs.setBool(_german, names == NoteNames.german);
   }
 
   Future<void> setVoice(VoiceSound voice) async {
-    state = (german: state.german, voice: voice);
+    state = (names: state.names, voice: voice);
     await ref
         .read(sharedPreferencesInstanceProvider)
         .setString(_voice, voice.name);

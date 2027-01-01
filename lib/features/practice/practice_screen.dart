@@ -608,8 +608,8 @@ class _SessionTile extends ConsumerWidget {
         if (session.tempoBpm != null) '${session.tempoBpm} BPM',
         if (session.notes?.isNotEmpty ?? false) session.notes!,
       ].join(' · '),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
+      trailing: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(formatPracticeDuration(session.durationSeconds)),
           IconButton(

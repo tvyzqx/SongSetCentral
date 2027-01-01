@@ -340,7 +340,7 @@ class _PhotoPagesScreenState extends ConsumerState<PhotoPagesScreen> {
               TextButton(
                 style: headerButtonStyle,
                 onPressed: _busy ? null : _save,
-                child: Text(l10n.songSave),
+                child: HeaderLabel(l10n.songSave),
               ),
           ],
         ),
@@ -565,7 +565,7 @@ class _PhotoCropScreenState extends State<PhotoCropScreen> {
             style: headerButtonStyle,
             onPressed: () => Navigator.pop(
                 context, page.copyWith(corners: _corners, even: _even)),
-            child: Text(l10n.songSave),
+            child: HeaderLabel(l10n.songSave),
           ),
         ],
       ),

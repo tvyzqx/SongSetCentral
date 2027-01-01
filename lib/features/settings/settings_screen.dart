@@ -280,20 +280,15 @@ class _AppearanceCards extends ConsumerWidget {
                           .read(localeSettingsProvider.notifier)
                           .setLocale(null),
                     ),
-                    _LangChip(
-                      label: 'Deutsch',
-                      selected: locale?.languageCode == 'de',
-                      onTap: () => ref
-                          .read(localeSettingsProvider.notifier)
-                          .setLocale(const Locale('de')),
-                    ),
-                    _LangChip(
-                      label: 'English',
-                      selected: locale?.languageCode == 'en',
-                      onTap: () => ref
-                          .read(localeSettingsProvider.notifier)
-                          .setLocale(const Locale('en')),
-                    ),
+                    for (final MapEntry(key: code, value: name)
+                        in languageNames.entries)
+                      _LangChip(
+                        label: name,
+                        selected: locale?.languageCode == code,
+                        onTap: () => ref
+                            .read(localeSettingsProvider.notifier)
+                            .setLocale(Locale(code)),
+                      ),
                   ],
                 ),
               ],
@@ -663,9 +658,11 @@ class _WebDavCardState extends ConsumerState<_WebDavCard> {
             children: [
               Icon(LucideIcons.cloud, size: 18, color: theme.colorScheme.primary),
               const SizedBox(width: AppTokens.space8),
-              Text(l10n.settingsWebDavTitle,
-                  style: theme.textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w700)),
+              Expanded(
+                child: Text(l10n.settingsWebDavTitle,
+                    style: theme.textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w700)),
+              ),
             ],
           ),
           const SizedBox(height: AppTokens.space4),
@@ -1231,6 +1228,6 @@ class _LangChip extends StatelessWidget {
 Future<void> _replayIntro(WidgetRef ref) async {
   await ref
       .read(musicSettingsProvider.notifier)
-      .setGerman(ref.read(musicSettingsProvider).german);
+      .setNames(ref.read(musicSettingsProvider).names);
   await ref.read(profileSettingsProvider.notifier).resetOnboarding();
 }

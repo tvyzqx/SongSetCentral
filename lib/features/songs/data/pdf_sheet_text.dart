@@ -139,8 +139,8 @@ String? sheetText(List<List<List<Glyph>>> pages) {
 }
 
 bool _isPageNumber(String line) => RegExp(
-      r'^\s*(?:(?:page|seite|s\.|p\.)\s*\d{1,2}(?:\s*(?:/|of|von)\s*\d{1,2})?'
-      r'|\d{1,2}\s*(?:/|of|von)\s*\d{1,2}|[-–]\s*\d{1,2}\s*[-–])\s*$',
+      r'^\s*(?:(?:page|seite|p[aá]gina|p[aá]g\.?|s\.|p\.)\s*\d{1,2}(?:\s*(?:/|of|von|de|sur|di)\s*\d{1,2})?'
+      r'|\d{1,2}\s*(?:/|of|von|de|sur|di)\s*\d{1,2}|[-–]\s*\d{1,2}\s*[-–])\s*$',
       caseSensitive: false,
     ).hasMatch(line);
 

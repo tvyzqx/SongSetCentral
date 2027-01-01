@@ -98,7 +98,7 @@ class _RehearsalEditScreenState extends ConsumerState<RehearsalEditScreen> {
         title: Text(l10n.rehearsalEdit),
         actions: [
           TextButton(
-            style: headerButtonStyle,onPressed: _save, child: Text(l10n.songSave)),
+            style: headerButtonStyle,onPressed: _save, child: HeaderLabel(l10n.songSave)),
         ],
       ),
       body: ListView(

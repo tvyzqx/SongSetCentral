@@ -135,7 +135,7 @@ class _EventEditScreenState extends ConsumerState<EventEditScreen> {
           TextButton(
             style: headerButtonStyle,
             onPressed: _save,
-            child: Text(l10n.songSave),
+            child: HeaderLabel(l10n.songSave),
           ),
         ],
       ),

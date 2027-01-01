@@ -128,6 +128,7 @@ class _TextReviewScreenState extends ConsumerState<TextReviewScreen> {
         TextDoubt.tabs => l10n.doubtTabs,
         TextDoubt.germanNames => l10n.doubtGerman,
         TextDoubt.smallLetters => l10n.doubtSmall,
+        TextDoubt.syllables => l10n.doubtSyllables,
       };
 }
 

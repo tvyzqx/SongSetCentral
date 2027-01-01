@@ -1,0 +1,7 @@
+"NSMicrophoneUsageDescription" = "Songvelope uses the microphone for the tuner, recording practice takes and live pitch feedback.";
+"NSLocalNetworkUsageDescription" = "Songvelope connects to your group's server when it runs in your home network.";
+"NSCameraUsageDescription" = "Songvelope uses the camera to scan sheet-music photos and QR codes for joining a workspace.";
+"NSPhotoLibraryUsageDescription" = "Songvelope needs photo access to import sheet-music images.";
+"NSBluetoothAlwaysUsageDescription" = "Songvelope connects to Bluetooth page-turn pedals and MIDI devices.";
+"NSBluetoothPeripheralUsageDescription" = "Songvelope connects to Bluetooth page-turn pedals and MIDI devices.";
+"NSFaceIDUsageDescription" = "Songvelope can lock the app behind Face ID for privacy.";

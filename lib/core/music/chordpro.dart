@@ -1,5 +1,6 @@
 import 'chord.dart';
 import 'performance_markup.dart';
+import 'section_words.dart';
 
 /// A parsed ChordPro document: an ordered list of [ChordProSection]s.
 ///
@@ -36,18 +37,10 @@ class ChordProDocument {
   static final _directivePattern = RegExp(r'^\{([^:}]+)(?::\s*(.*))?\}$');
   static final _tokenPattern = RegExp(r'\[([^\]]*)\]|([^\[]+)');
 
-  /// A bare section label on its own line, e.g. "Chorus:", "Verse 2", "Refrain".
-  static final _labelPattern = RegExp(
-    r'^(intro|verse|vers|strophe|pre-?chorus|chorus|refrain|bridge|solo|outro|interlude|coda)\s*\d*\s*:?\s*$',
-    caseSensitive: false,
-  );
-
-  static const _labelKinds = {
-    'chorus': 'chorus',
-    'refrain': 'chorus',
-    'bridge': 'bridge',
-    'solo': 'solo',
-  };
+  /// A bare section label on its own line, e.g. "Chorus:", "Verse 2", "Coro".
+  static final _labelPattern =
+      RegExp('^($sectionWords)\\s*\\d*\\s*:?\\s*\$',
+          caseSensitive: false, unicode: true);
 
   factory ChordProDocument.parse(String source) {
     final directives = <String, String>{};
@@ -127,9 +120,11 @@ class ChordProDocument {
       final labelMatch = _labelPattern.firstMatch(line.trim());
       if (labelMatch != null) {
         flush();
-        final raw = labelMatch.group(1)!.toLowerCase();
+        final kind = sectionKind(labelMatch.group(1)!);
         current = ChordProSection(
-          kind: _labelKinds[raw] ?? 'verse',
+          kind: const {'chorus', 'bridge', 'solo'}.contains(kind)
+              ? kind!
+              : 'verse',
           label: line.trim().replaceAll(':', '').trim(),
           lines: [],
         );

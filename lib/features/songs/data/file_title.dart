@@ -11,7 +11,7 @@ String fileTitle(String stem, {bool numbered = false}) {
   var t = stem.replaceAll('_', ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
   // "Lied (1)", "Lied Kopie": what a system adds to a second one.
   t = t.replaceFirst(
-      RegExp(r'( ?\(\d{1,2}\)| - (Kopie|copy)| (Kopie|copy)( \d+)?)$',
+      RegExp(r'( ?\(\d{1,2}\)| - (Kopie|copy|copia|copie)| (Kopie|copy|copia|copie)( \d+)?)$',
           caseSensitive: false),
       '');
   final number = RegExp(r'^\d{1,4}\s*[.)\-–]\s*(?=[^\d\s])').firstMatch(t) ??
@@ -57,7 +57,20 @@ const _parts = {
   'parts', 'melodie', 'melody', 'text', 'lyrics', 'akkorde', 'chords',
   'chord', 'chart', 'leadsheet', 'lead', 'sheet', 'tab', 'tabs', 'solo',
   'version', 'live', 'in', 'für', 'for', 'and', 'und', 'dur', 'moll', 'major',
-  'minor', 'seite', 'page', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', //
+  'minor', 'seite', 'page',
+  'guitarra', 'guitare', 'chitarra', 'órgano', 'orgue', 'organo', 'violín',
+  'violon', 'violino', 'violonchelo', 'violoncelle', 'contrabajo',
+  'contrebasse', 'contrabbasso', 'flauta', 'flûte', 'flauto', 'clarinete',
+  'clarinette', 'clarinetto', 'saxofón', 'sassofono', 'trompeta', 'trompette',
+  'tromba', 'trombón', 'trompa', 'batería', 'batterie', 'batteria', 'arpa',
+  'harpe', 'acordeón', 'accordéon', 'fisarmonica', 'bajo', 'basse', 'basso',
+  'coro', 'chœur', 'chorale', 'voz', 'voces', 'voix', 'voce', 'voci', 'chant',
+  'partitura', 'partition', 'spartito', 'letra', 'paroles', 'testo',
+  'melodía', 'mélodie', 'melodia', 'acordes', 'accords', 'accordi',
+  'tablatura', 'tablature', 'mayor', 'menor', 'majeur', 'mineur', 'maggiore',
+  'minore', 'página', 'pagina', 'versión', 'versione', 'para', 'pour', 'per',
+  'y', 'et', 'en', //
+  'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', //
 };
 
 /// Title and composer a notation program wrote into a PDF; null when there is
@@ -93,7 +106,8 @@ const _parts = {
       s == null ||
       s.isEmpty ||
       s.length > 120 ||
-      RegExp(r'^(untitled|unbenannt|ohne titel|anonymous|unknown|unbekannt|'
+      RegExp(r'^(untitled|unbenannt|ohne titel|sin t[ií]tulo|sans titre|senza titolo|desconocido|inconnu|'
+              r'sconosciuto|compositor|compositeur|compositore|t[ií]tulo|titre|titolo|anonymous|unknown|unbekannt|'
               r'composer|komponist|title|titel)\b',
               caseSensitive: false)
           .hasMatch(s);

@@ -38,16 +38,23 @@ final _signsInFront = RegExp(r'^[^\p{L}\p{N}]+', unicode: true);
 final _marks = RegExp('[̀-ͯ]');
 final _letter = RegExp(r'^\p{L}', unicode: true);
 
-/// [name] as it is sorted: small, without accents ("Ä" is with "A") and
-/// without signs in front ("'O sole mio" is under O).
-String sortKey(String name) {
-  final lower = name.trim().toLowerCase().replaceAll(_marks, '');
+/// [text] as it is searched: small and without accents, so that "cafe" finds
+/// "Café" and the other way round.
+String searchKey(String text) {
+  final lower = text.toLowerCase().replaceAll(_marks, '');
+  if (!lower.runes.any((r) => r >= 128)) return lower;
   final out = StringBuffer();
   for (final r in lower.runes) {
     final f = r < 128 ? null : _fold[r];
     f == null ? out.writeCharCode(r) : out.write(f);
   }
-  final all = '$out';
+  return '$out';
+}
+
+/// [name] as it is sorted: small, without accents ("Ä" is with "A") and
+/// without signs in front ("'O sole mio" is under O).
+String sortKey(String name) {
+  final all = searchKey(name.trim());
   final bare = all.replaceFirst(_signsInFront, '');
   return bare.isEmpty ? all : bare;
 }

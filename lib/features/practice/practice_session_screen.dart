@@ -372,8 +372,8 @@ class _TempoControl extends StatelessWidget {
     final l10n = context.l10n;
     return ListenableBuilder(
       listenable: engine,
-      builder: (context, _) => Row(
-        mainAxisSize: MainAxisSize.min,
+      builder: (context, _) => Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           IconButton.filledTonal(
             tooltip: l10n.metronomeTitle,

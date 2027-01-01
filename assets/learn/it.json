@@ -1,0 +1,1425 @@
+{
+ "cards": [
+  {
+   "id": "voice_breath",
+   "area": "voice",
+   "level": 1,
+   "title": "Respirare: in basso, non tanto",
+   "gist": "L'aria buona va in basso e ai lati, non nelle spalle.",
+   "text": "Quando inspiri, il diaframma si abbassa. Addome, fianchi e zona lombare si allargano, le spalle restano ferme. Non servono i polmoni pieni: troppa aria irrigidisce la gola.",
+   "steps": [
+    "Metti una mano sull'addome e una sulle costole. Espira del tutto e aspetta un attimo.",
+    "Lascia entrare l'aria da sola, in silenzio e a bocca aperta.",
+    "Ripeti cinque volte. Poi una lunga «sss» con un solo respiro."
+   ],
+   "mistake": "Prendere aria con rumore e in fretta, alzando le spalle.",
+   "sign": "Le costole si allargano e quasi non si sente che inspiri.",
+   "go": [
+    "ex:voice/sustain"
+   ],
+   "myth": {
+    "wrong": "«Si respira con la pancia.»",
+    "right": "L'aria resta nei polmoni. L'addome cede soltanto, perché il diaframma spinge verso il basso."
+   }
+  },
+  {
+   "id": "voice_support",
+   "area": "voice",
+   "level": 1,
+   "title": "Appoggio: frenare l'aria",
+   "gist": "Appoggiare vuol dire far uscire l'aria piano e in modo regolare, non spingere.",
+   "text": "Dopo l'inspirazione l'aria vuole uscire da sola. Tieni le costole aperte ancora un po', come quando inspiri. Così esce sempre proprio l'aria che serve alla nota.",
+   "steps": [
+    "Inspira e lascia scorrere una «sss» leggera, 15 secondi, senza tremare.",
+    "Senti che le costole si chiudono solo alla fine.",
+    "Lo stesso con una nota cantata, nel registro medio, non forte."
+   ],
+   "mistake": "Tirare in dentro l'addome con forza o spingerlo fuori. Allora la pressione sale e la gola si chiude.",
+   "sign": "La nota resta uguale di volume e non cala alla fine.",
+   "go": [
+    "ex:voice/sustain"
+   ],
+   "myth": {
+    "wrong": "«Più appoggio vuol dire più forza.»",
+    "right": "Di solito aiuta meno pressione. Piano e con calma è il miglior esercizio per l'appoggio."
+   }
+  },
+  {
+   "id": "voice_posture",
+   "area": "voice",
+   "level": 1,
+   "title": "Postura: dritta e sciolta",
+   "gist": "Una gola libera ha bisogno di un corpo che sostiene senza essere rigido.",
+   "text": "Stai su entrambi i piedi, senza bloccare le ginocchia. La testa è sopra le spalle, il mento è orizzontale. Chi canta verso l'alto nel microfono o verso il basso sul telefono allunga il collo.",
+   "steps": [
+    "Alza le spalle, tieni, lasciale cadere. Tre volte.",
+    "Metti il dispositivo all'altezza degli occhi.",
+    "Canta una riga e intanto muovi la testa sciolta, come un piccolo «no»."
+   ],
+   "mistake": "Spingere avanti il mento appena si sale.",
+   "sign": "Mentre canti puoi muovere testa e mandibola in ogni momento."
+  },
+  {
+   "id": "voice_warmup",
+   "area": "voice",
+   "level": 1,
+   "title": "Scaldare la voce in cinque minuti",
+   "gist": "Prima svegliare, poi cantare: dal mormorio alla canzone.",
+   "text": "Far vibrare le labbra, cantare a bocca chiusa e cantare in una cannuccia è delicato: la bocca semichiusa alleggerisce le corde vocali. Molti dopo sentono la voce più leggera.",
+   "steps": [
+    "Un minuto di vibrazione delle labbra, su e giù come una piccola sirena.",
+    "Un minuto a bocca chiusa, finché senti un formicolio a naso e labbra.",
+    "Tre minuti di esercizio su cinque note, partendo dal centro."
+   ],
+   "mistake": "Iniziare subito con il brano più forte o più acuto.",
+   "sign": "La voce al mattino non salta più e gli acuti arrivano senza rincorsa.",
+   "go": [
+    "ex:voice/five_note"
+   ]
+  },
+  {
+   "id": "voice_onset",
+   "area": "voice",
+   "level": 1,
+   "title": "Attaccare con dolcezza",
+   "gist": "Nota e aria iniziano nello stesso momento.",
+   "text": "Se prima stringi le corde vocali, l'attacco schiocca. Se prima esce aria, è soffiato. In mezzo c'è l'attacco morbido, quello che protegge di più la voce.",
+   "steps": [
+    "Sospira un «hm», come in «sì, è vero».",
+    "Trasformalo in «gnam», poi in «ia» su una nota.",
+    "Canta la prima riga del tuo brano e bada solo agli attacchi."
+   ],
+   "mistake": "Far schioccare ogni parola che inizia per vocale per renderla più chiara.",
+   "sign": "Nessuno schiocco e nessun soffio prima della nota.",
+   "go": [
+    "ex:voice/octave_leap"
+   ]
+  },
+  {
+   "id": "voice_pitch",
+   "area": "voice",
+   "level": 1,
+   "title": "Prendere le note",
+   "gist": "Prima ascoltare, poi pensare, poi cantare.",
+   "text": "Quasi tutti possono imparare a prendere le note. Spesso non manca l'orecchio, ma il momento in cui ci si immagina la nota. Anche troppa o troppo poca aria fa stonare.",
+   "steps": [
+    "Suona una nota e continua a sentirla dentro di te per due secondi.",
+    "Cantala a bocca chiusa. L'allenatore mostra se devi salire o scendere.",
+    "Tienila finché l'indicatore sta fermo."
+   ],
+   "mistake": "Scivolare dal basso in ogni nota.",
+   "sign": "Ti accorgi da te che non è intonato, prima che qualcuno lo dica.",
+   "go": [
+    "intonation",
+    "range"
+   ],
+   "myth": {
+    "wrong": "«Non sono portato per la musica, non ne prendo una.»",
+    "right": "Davvero sorde ai suoni sono pochissime persone. Di solito manca la pratica con un riscontro."
+   }
+  },
+  {
+   "id": "voice_range",
+   "area": "voice",
+   "level": 1,
+   "title": "Quale tonalità va bene per me?",
+   "gist": "Non sei tu ad adattarti al brano, ma il brano a te.",
+   "text": "L'originale è fatto per un'altra voce. Scegli la tonalità in modo che il punto più acuto stia uno o due toni sotto il tuo limite. Spostare un brano di qualche semitono è del tutto normale.",
+   "steps": [
+    "Misura la tua estensione quando hai la voce calda.",
+    "Apri un brano e cambia la tonalità finché il punto più acuto è comodo.",
+    "Salvalo come versione."
+   ],
+   "mistake": "Restare nell'originale e spingere il ritornello.",
+   "sign": "Puoi cantare il brano due volte di fila senza diventare rauco.",
+   "go": [
+    "range"
+   ],
+   "myth": {
+    "wrong": "«Trasportare è barare.»",
+    "right": "I professionisti cantano lo stesso brano in tonalità diverse a seconda della serata."
+   }
+  },
+  {
+   "id": "voice_health",
+   "area": "voice",
+   "level": 1,
+   "title": "Mantenere sana la voce",
+   "gist": "Cantare può stancare, ma mai far male.",
+   "text": "Bevi un po' per volta durante il giorno, fai pause e parla poco dopo prove rumorose. Schiarirsi la gola e sussurrare affaticano: meglio deglutire, bere un sorso o parlare piano. Se sei rauco o raffreddato, non forzare la voce cantando.",
+   "steps": [
+    "Conta oggi quante volte ti schiarisci la gola.",
+    "Ogni volta, invece, deglutisci o bevi.",
+    "Dopo 40 minuti di canto, dieci minuti di silenzio."
+   ],
+   "mistake": "Prendere antidolorifici o pastiglie per la gola per poter continuare a cantare. Tolgono solo il segnale d'allarme.",
+   "sign": "Dopo il canto la voce suona come prima.",
+   "myth": {
+    "wrong": "«La raucedine dopo le prove è normale.»",
+    "right": "La raucedine vuol dire sovraccarico. La prossima volta canta più piano, più in basso o meno a lungo."
+   },
+   "care": "Vai dal medico, meglio dall'otorino, se la raucedine dura più di quattro settimane. Subito in caso di dolore, sangue, mancanza di respiro, difficoltà a deglutire o se la voce sparisce all'improvviso mentre canti."
+  },
+  {
+   "id": "voice_registers",
+   "area": "voice",
+   "level": 2,
+   "title": "Petto, testa e il passaggio in mezzo",
+   "gist": "La voce cambia marcia come una bicicletta: il passaggio è normale e si può ammorbidire.",
+   "text": "In basso le corde vocali vibrano spesse e forti (voce di petto), in alto sottili e leggere (voce di testa). In mezzo la voce si spezza, finché impari a mescolarle. Piano riesce meglio che forte.",
+   "steps": [
+    "Scivola su «u» dal grave all'acuto e ritorno, pianissimo.",
+    "Ricorda su quale nota si spezza.",
+    "Inizia ad alleggerire prima, due note prima di quel punto."
+   ],
+   "mistake": "Spingere con forza la voce di petto verso l'alto. Sembra un grido e stanca presto.",
+   "sign": "La sirena passa senza salti, anche se è piano.",
+   "go": [
+    "ex:voice/siren_octave",
+    "ex:voice/major_arpeggio"
+   ]
+  },
+  {
+   "id": "voice_high",
+   "area": "voice",
+   "level": 2,
+   "title": "Acuti senza pressione",
+   "gist": "Acuto vuol dire vibrare più veloce, non premere di più.",
+   "text": "Per gli acuti le corde vocali si tendono. Serve un po' più di pressione d'aria, ma molta meno di quanto si pensi. Più spazio in bocca aiuta più della forza: lascia cadere la mandibola e arrotonda un po' la vocale.",
+   "steps": [
+    "Canta il punto difficile una quarta sotto, finché è facile.",
+    "Poi un semitono in più a ogni giro.",
+    "Alla prima sensazione di pressione, due semitoni indietro."
+   ],
+   "mistake": "Prendere tantissima aria prima dell'acuto e trattenerla.",
+   "sign": "La nota acuta riesce anche piano.",
+   "go": [
+    "ex:voice/stretch_top"
+   ]
+  },
+  {
+   "id": "voice_low",
+   "area": "voice",
+   "level": 2,
+   "title": "Gravi che arrivano",
+   "gist": "Si scende lasciando andare, non premendo.",
+   "text": "In basso le corde vocali sono rilassate. Chi spinge giù la laringe ottiene un suono cupo e debole. Detto chiaro e da vicino, il grave suona più pieno che borbottato.",
+   "steps": [
+    "Di' la riga con la tua voce normale.",
+    "Dilla all'altezza grave, come un annuncio.",
+    "Trasformala in canto senza cambiare la bocca."
+   ],
+   "mistake": "Tirare il mento sul petto.",
+   "sign": "Il testo si capisce anche nella riga più grave.",
+   "go": [
+    "ex:voice/stretch_bottom"
+   ]
+  },
+  {
+   "id": "voice_resonance",
+   "area": "voice",
+   "level": 2,
+   "title": "Risonanza: più volume senza forza",
+   "gist": "Il volume nasce nello spazio sopra le corde vocali, non nella gola.",
+   "text": "Faringe e bocca rinforzano certe parti del suono. Se formi bene la vocale, la voce arriva più lontano senza dare più aria. Il formicolio intorno a naso e guance ne è un segno.",
+   "steps": [
+    "Canta «mmm» finché le labbra formicolano.",
+    "Apri in «mmmi» e conserva il formicolio.",
+    "Poi «mi, me, ma, mo, mu» su una nota, con la stessa brillantezza."
+   ],
+   "mistake": "Cantare nel naso. Tappalo: se la «a» cambia molto, ci passa troppa aria.",
+   "sign": "Una registrazione suona più piena, anche se la senti più facile.",
+   "go": [
+    "ex:voice/major_arpeggio"
+   ]
+  },
+  {
+   "id": "voice_words",
+   "area": "voice",
+   "level": 2,
+   "title": "Farsi capire",
+   "gist": "Si canta sulle vocali, si parla con le consonanti.",
+   "text": "La nota vive della vocale, quindi tienila a lungo. Le consonanti sono brevi e chiare, soprattutto a fine parola. «Amor» si canta «amooo-r», non «amorrr».",
+   "steps": [
+    "Sussurra il testo una volta, con chiarezza. Una sola, sussurrare affatica.",
+    "Canta solo le vocali della riga.",
+    "Rimetti le consonanti, appena prima del battito."
+   ],
+   "mistake": "Fermarsi a lungo su «m» o «n».",
+   "sign": "Chi non conosce il brano riesce a scriverne il testo."
+  },
+  {
+   "id": "voice_phrase",
+   "area": "voice",
+   "level": 2,
+   "title": "Dove respiro nel brano?",
+   "gist": "Respira dove il senso fa una pausa e decidilo prima.",
+   "text": "Chi respira solo quando l'aria è finita respira in fretta. Segna i punti in cui faresti una pausa anche parlando. Meglio spesso e poco che di rado e tanto.",
+   "steps": [
+    "Leggi il testo ad alta voce e nota dove prendi aria.",
+    "Segna lì una virgola nello spartito o nel testo.",
+    "Canta la riga e togli all'ultima nota il tempo per il respiro."
+   ],
+   "mistake": "Respirare a metà parola o ritardare l'entrata successiva.",
+   "sign": "Alla fine della riga ti resta ancora un po' d'aria.",
+   "go": [
+    "ex:voice/octave_scale"
+   ]
+  },
+  {
+   "id": "voice_mic",
+   "area": "voice",
+   "level": 2,
+   "title": "Cantare al microfono",
+   "gist": "Il microfono dà il volume, il suono lo fai tu.",
+   "text": "Tienilo da due dita a un palmo dalla bocca, sempre alla stessa distanza. Più è vicino, più i bassi sono pieni. Un po' più lontano sulle note forti. Se copri la griglia con la mano, fischia più facilmente.",
+   "steps": [
+    "Canta una riga molto vicino, poi a un palmo. Senti la differenza.",
+    "Punta il microfono verso la bocca, non verso l'alto.",
+    "Sistema la spia in modo da sentirti senza cantare più forte."
+   ],
+   "mistake": "Urlare contro la band perché non ti senti. È la band che deve suonare più piano, non tu più forte.",
+   "sign": "Le righe piano si capiscono, quelle forti non danno fastidio a nessuno."
+  },
+  {
+   "id": "voice_choir",
+   "area": "voice",
+   "level": 2,
+   "title": "Tenere la propria voce",
+   "gist": "Chi è sicuro non ha bisogno di cantare più forte.",
+   "text": "Le seconde voci si perdono perché l'orecchio segue la melodia. Impara prima la tua riga da sola, come un brano a sé. Poi ascolta gli altri, ma canta solo tanto forte da sentirli ancora.",
+   "steps": [
+    "Studia con «La mia voce», solo la tua riga.",
+    "Poi tutte le voci, la tua un po' più forte.",
+    "Alla fine nascondi la tua riga in «Vista»: l'app suona le altre, tu canti."
+   ],
+   "mistake": "Tapparsi un orecchio. Allora la tua nota è giusta, ma non più insieme alle altre.",
+   "sign": "Dopo una pausa ritrovi subito la tua voce."
+  },
+  {
+   "id": "voice_vibrato",
+   "area": "voice",
+   "level": 3,
+   "title": "Il vibrato viene da sé",
+   "gist": "Il vibrato è un segno di equilibrio, non un trucco.",
+   "text": "Se la nota oscilla leggermente intorno alla sua altezza, circa cinque-sette volte al secondo, suona viva. Succede quando aria e voce sono in equilibrio. Fatto con l'addome o la mandibola, suona forzato.",
+   "steps": [
+    "Tieni una nota comoda per otto tempi, prima ferma.",
+    "Lasciala andare nella seconda metà, senza calare di volume.",
+    "Non forzare nulla. Se non vibra, continua con note lunghe e calme."
+   ],
+   "mistake": "Far tremare la mandibola.",
+   "sign": "Puoi metterlo e toglierlo.",
+   "go": [
+    "ex:voice/sustain"
+   ],
+   "myth": {
+    "wrong": "«Senza vibrato si canta male.»",
+    "right": "Le note ferme sono una scelta di stile. Nel pop e nel coro sono spesso richieste."
+   }
+  },
+  {
+   "id": "voice_agility",
+   "area": "voice",
+   "level": 3,
+   "title": "Passaggi veloci e puliti",
+   "gist": "Veloce è solo lento con meno strada.",
+   "text": "I passaggi vengono sporchi quando alcune note non sono mai state chiare. Dividili in gruppi di tre o quattro note con una nota d'arrivo. La lingua resta sciolta.",
+   "steps": [
+    "Tempo al 50%, tutte le note uguali.",
+    "Accenta la prima nota di ogni gruppo.",
+    "Più veloce solo dopo tre giri puliti."
+   ],
+   "mistake": "Spingere ogni nota con una «h».",
+   "sign": "Ricantata lentamente, ogni nota è giusta.",
+   "go": [
+    "ex:voice/agility_run"
+   ]
+  },
+  {
+   "id": "theory_beat",
+   "area": "theory",
+   "level": 1,
+   "title": "Pulsazione, battuta e l'uno",
+   "gist": "La pulsazione va come i passi, la battuta dice quale passo è forte.",
+   "text": "In 4/4 conti fino a quattro, in 3/4 fino a tre. L'uno è il pavimento: lì cambiano quasi tutti gli accordi. Nel pop e nel rock si battono le mani su 2 e 4, non su 1 e 3.",
+   "steps": [
+    "Cammina a tempo per la stanza e conta ad alta voce.",
+    "Batti le mani solo su 2 e 4, i piedi continuano.",
+    "Ascolta un brano e trova l'uno senza badare al testo."
+   ],
+   "mistake": "Accelerare appena diventa forte o difficile.",
+   "sign": "Puoi stare in silenzio per una strofa e rientrare giusto.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "beat",
+   "pic": "beat:4:1,3|2,4",
+   "legend": [
+    "tempo forte",
+    "battere le mani"
+   ]
+  },
+  {
+   "id": "theory_values",
+   "area": "theory",
+   "level": 1,
+   "title": "Figure: metà della metà",
+   "gist": "Ogni figura dura la metà di quella prima.",
+   "text": "La semibreve dura quattro tempi, la minima due, la semiminima uno, la croma mezzo. Un punto allunga ogni nota della metà. Le pause hanno le stesse durate.",
+   "steps": [
+    "Di' le semiminime «ta» e le crome «ti-ti».",
+    "Batti le mani su «ta ti-ti ta ta».",
+    "Cerca questo schema in un brano con spartito."
+   ],
+   "mistake": "Saltare le pause. Una pausa è una nota che tace.",
+   "sign": "Sai battere una battuta senza averla sentita prima.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "C4:1 C4:.5 C4:.5 C4:1 C4:1",
+   "pic": "beat:8:1,3,4,5,7|",
+   "legend": [
+    "battere le mani"
+   ]
+  },
+  {
+   "id": "theory_notes",
+   "area": "theory",
+   "level": 1,
+   "title": "Leggere le note: disegno, non lettere",
+   "gist": "Più in alto sul foglio è più acuto, un gradino è la nota vicina.",
+   "text": "Non devi sapere ogni nome. Ricorda due àncore: in chiave di violino {G4} è sulla seconda linea, in chiave di basso {F3} sulla quarta. Da lì conti i gradini.",
+   "steps": [
+    "Segui la linea con il dito e cantala a bocca chiusa, su e giù.",
+    "Distingui: nota vicina, salto di terza, salto grande.",
+    "Leggi ogni giorno una riga che non conosci ancora."
+   ],
+   "mistake": "Scrivere i nomi sopra tutte le note. Allora leggi solo le lettere.",
+   "sign": "Riconosci sulla carta una melodia nota.",
+   "go": [
+    "ex:voice/five_note"
+   ],
+   "sound": "C4 D4 E4 F4 G4:2",
+   "pic": "keys:C4 D4 E4 F4 G4"
+  },
+  {
+   "id": "theory_scale",
+   "area": "theory",
+   "level": 1,
+   "title": "Scala: lo schema",
+   "gist": "Il maggiore suona maggiore perché i passi sono distribuiti sempre allo stesso modo.",
+   "text": "Dalla tonica: tono, tono, semitono, tono, tono, tono, semitono. Un semitono è il tasto successivo, un tono sono due. Da {C} sono proprio i tasti bianchi.",
+   "steps": [
+    "Suona o canta la scala da {C}.",
+    "Parti da {G}. Perché suoni uguale serve {F#}.",
+    "Cantale entrambe su «la, la, la»."
+   ],
+   "mistake": "Vedere le scale come un esercizio per le dita e non ascoltare.",
+   "sign": "Senti quando una nota non appartiene alla scala.",
+   "go": [
+    "ex:voice/octave_scale",
+    "ex:piano/scale_8"
+   ],
+   "sound": "C4 D4 E4 F4 G4 A4 B4 C5:2",
+   "pic": "keys:C4 D4 E4 F4 G4 A4 B4 C5"
+  },
+  {
+   "id": "theory_chords",
+   "area": "theory",
+   "level": 1,
+   "title": "Accordi: tre note, una sensazione",
+   "gist": "Un accordo è una nota sì e una no della scala, suonate insieme.",
+   "text": "{C}, {E} e {G} formano {C} maggiore. Se la nota di mezzo scende di un semitono, diventa minore e suona più scuro. «{C}m» vuol dire minore, «{C}7» ha una quarta nota che spinge avanti.",
+   "steps": [
+    "Ascolta maggiore, poi minore, e bada solo alla nota di mezzo.",
+    "Canta le tre note una alla volta salendo.",
+    "Trova in un brano tutti gli accordi minori."
+   ],
+   "mistake": "Imparare gli accordi solo come disegno delle dita, senza sapere qual è la fondamentale.",
+   "sign": "Senti senza guardare se è maggiore o minore.",
+   "sound": "C4 E4 G4 C4+E4+G4:3 C4 Eb4 G4 C4+Eb4+G4:3",
+   "pic": "keys:C4 E4 G4"
+  },
+  {
+   "id": "theory_form",
+   "area": "theory",
+   "level": 1,
+   "title": "Struttura di una canzone",
+   "gist": "Chi conosce le parti non si perde.",
+   "text": "La strofa racconta, il ritornello è il cuore, il ponte porta qualcosa di nuovo. Quasi tutto avviene in gruppi di quattro o otto battute. Conta i gruppi e saprai quando si va avanti.",
+   "steps": [
+    "Ascolta un brano e alza un dito a ogni nuova parte.",
+    "Conta le battute della strofa.",
+    "Confronta con le sezioni nell'app."
+   ],
+   "mistake": "Fare al secondo ritornello la stessa cosa del primo. Di solito dopo segue qualcosa di diverso.",
+   "sign": "Sai scrivere la struttura su un foglietto."
+  },
+  {
+   "id": "theory_key",
+   "area": "theory",
+   "level": 2,
+   "title": "Tonalità: la casa del brano",
+   "gist": "La tonalità è la nota su cui il brano vuole finire.",
+   "text": "L'armatura a inizio riga fa risparmiare scrittura: un # vuol dire {G} maggiore o {E} minore, un b vuol dire {F} maggiore o {D} minore. L'ultimo accordo di solito rivela quale delle due.",
+   "steps": [
+    "Ascolta un brano e alla fine canta a bocca chiusa la nota che dà riposo.",
+    "Confrontala con la tonalità nell'app.",
+    "Cambia la tonalità e ritrova la nota."
+   ],
+   "mistake": "Scambiare il primo accordo per la tonalità. Spesso è così, ma non sempre.",
+   "sign": "Trovi la tonica senza controllare.",
+   "sound": "G3+B3+D4:2 C4+E4+G4:2 D4+F#4+A4:2 G3+B3+D4:4"
+  },
+  {
+   "id": "theory_intervals",
+   "area": "theory",
+   "level": 2,
+   "title": "Sentire le distanze",
+   "gist": "Ogni distanza ha una canzone che conosci già.",
+   "text": "Due note formano un intervallo. Si ricordano con inizi famosi: il cucù è una terza minore discendente, «Fra Martino» comincia per gradi e la marcia nuziale di Wagner con una quarta.",
+   "steps": [
+    "Ascolta l'esempio: quinta, quarta, terza maggiore.",
+    "Canta ogni volta la seconda nota prima che arrivi.",
+    "Trova per ogni distanza un tuo inizio di canzone."
+   ],
+   "mistake": "Limitarsi a contare gli intervalli. Contare aiuta a leggere, non a cantare.",
+   "sign": "Prendi il primo salto di un brano nuovo.",
+   "go": [
+    "intonation"
+   ],
+   "sound": "C4 G4:2 C4 F4:2 C4 E4:2"
+  },
+  {
+   "id": "theory_progression",
+   "area": "theory",
+   "level": 2,
+   "title": "Perché quattro accordi bastano per mille canzoni",
+   "gist": "In ogni tonalità stanno bene insieme gli stessi gradi.",
+   "text": "Numera la scala. Gli accordi su 1, 4 e 5 sono maggiori, su 6 minore. In {C} quindi {C}, {F}, {G} e {Am}. Chi pensa in numeri suona subito il brano in ogni tonalità.",
+   "steps": [
+    "Ascolta l'esempio: 1, 5, 6, 4.",
+    "In un brano scegli «Nashville» in «Vista». Lì ci sono i numeri.",
+    "Suona gli stessi numeri in {G}: {G}, {D}, {Em}, {C}."
+   ],
+   "mistake": "Imparare a memoria ogni brano come una nuova lista di accordi.",
+   "sign": "Intuisci l'accordo successivo prima che arrivi.",
+   "sound": "C4+E4+G4:2 B3+D4+G4:2 C4+E4+A4:2 C4+F4+A4:2 C4+E4+G4:3"
+  },
+  {
+   "id": "theory_transpose",
+   "area": "theory",
+   "level": 2,
+   "title": "Trasporto e capotasto",
+   "gist": "Il trasporto cambia il suono, il capotasto solo le posizioni.",
+   "text": "Se vuoi cantare più in alto, trasporti: tutto suona più acuto. Il capotasto fa sì che la chitarra abbia comunque posizioni facili. Capotasto al 2° tasto e posizioni come in {G} suonano come {A}.",
+   "steps": [
+    "Apri un brano e alza la tonalità di due semitoni.",
+    "Nel capotasto scegli il tasto con cui le posizioni tornano facili.",
+    "Di' alla band la tonalità reale, non le posizioni."
+   ],
+   "mistake": "Dire alla band solo «suono in {G}» e tacere il capotasto.",
+   "sign": "Chitarra e pianoforte suonano lo stesso brano e combacia.",
+   "sound": "G3+B3+D4:2 A3+C#4+E4:2"
+  },
+  {
+   "id": "theory_winds",
+   "area": "theory",
+   "level": 3,
+   "title": "Perché tromba e pianoforte hanno note diverse",
+   "gist": "Alcuni strumenti suonano diversamente da ciò che dicono le loro note.",
+   "text": "Se una tromba in {Bb} suona un {C} scritto, si sente {Bb}. Perciò le sue note devono stare un tono più in alto. Il sassofono contralto è in {Eb}, il corno in {F}, il flauto traverso suona come è scritto.",
+   "steps": [
+    "Imposta in «Vista» in che tonalità è il tuo strumento.",
+    "Confronta la tonalità con quella del pianoforte.",
+    "Alle prove parla sempre di suoni reali."
+   ],
+   "mistake": "Suonare dallo spartito del pianoforte e stupirsi che stoni.",
+   "sign": "Quando si chiede una nota, tutti suonano lo stesso suono reale.",
+   "go": [
+    "tuner"
+   ],
+   "sound": "C5:2 Bb4:2"
+  },
+  {
+   "id": "practice_slow",
+   "area": "practice",
+   "level": 1,
+   "title": "Lento è la via più veloce",
+   "gist": "Studi sempre ciò che fai, errori compresi.",
+   "text": "Se suoni un punto dieci volte sbagliato, lo impari sbagliato. Scegli un tempo in cui non va storto niente. Da lì sali a piccoli passi.",
+   "steps": [
+    "A metà tempo, tre volte senza errori.",
+    "Cinque battiti più veloce, di nuovo tre volte.",
+    "Al primo errore, dieci battiti indietro."
+   ],
+   "mistake": "Studiare sempre al tempo originale e inciampare nello stesso punto.",
+   "sign": "Al tempo obiettivo ti avanza tempo.",
+   "go": [
+    "speed",
+    "metronome"
+   ]
+  },
+  {
+   "id": "practice_spots",
+   "area": "practice",
+   "level": 1,
+   "title": "Prima il punto difficile",
+   "gist": "Dieci volte due battute rendono più di due volte tutto il brano.",
+   "text": "Di solito si inceppa solo il passaggio. Aggiungi la battuta prima e quella dopo e studia solo quel ponte. Poi suona il punto nel suo contesto.",
+   "steps": [
+    "Segna le due battute in cui ti blocchi.",
+    "Mettile in loop nello spartito, tempo al 60%.",
+    "Inizia la prossima sessione proprio da quel punto."
+   ],
+   "mistake": "Ricominciare ogni volta da capo. Così l'inizio viene perfetto e la fine mai.",
+   "sign": "Sai attaccare a metà brano, proprio lì."
+  },
+  {
+   "id": "practice_often",
+   "area": "practice",
+   "level": 1,
+   "title": "Poco e spesso batte tanto e di rado",
+   "gist": "Dieci minuti al giorno rendono più di un'ora la domenica.",
+   "text": "La memoria si consolida nelle pause. Distribuisci lo studio e alterna due o tre compiti. Sembra più faticoso, ma spesso resta meglio.",
+   "steps": [
+    "Fissa un orario, ad esempio dopo colazione.",
+    "Tre minuti di riscaldamento, cinque di punto difficile, due di brano preferito.",
+    "Lascia lo strumento in vista."
+   ],
+   "mistake": "Non fare nulla per una settimana e recuperare il giorno prima delle prove.",
+   "sign": "Dopo due settimane noti che qualcosa è diventato facile.",
+   "go": [
+    "session"
+   ],
+   "myth": {
+    "wrong": "«Senza talento studiare non serve.»",
+    "right": "Studiare con regolarità e un obiettivo chiaro fa la differenza più grande per chi inizia."
+   }
+  },
+  {
+   "id": "practice_ears",
+   "area": "practice",
+   "level": 1,
+   "title": "Proteggere l'udito",
+   "gist": "Un danno all'udito non guarisce, quindi proteggiti prima.",
+   "text": "Il valore di riferimento è 85 decibel per otto ore al giorno. Ogni tre decibel in più dimezzano il tempo: a 100 decibel resta solo un quarto d'ora. Le prove con la batteria spesso sono oltre.",
+   "steps": [
+    "Porta alle prossime prove dei tappi per musicisti. Abbassano il volume senza rendere il suono cupo.",
+    "Non metterti proprio accanto ai piatti o all'amplificatore.",
+    "Dopo le prove fai riposare le orecchie."
+   ],
+   "mistake": "Mettere l'amplificatore all'altezza delle ginocchia e alzare il volume perché si sente male. Puntalo verso le orecchie.",
+   "sign": "Dopo le prove non fischia niente.",
+   "care": "Un fischio o una sensazione di orecchio ovattato ancora presenti il giorno dopo vanno fatti vedere all'otorino."
+  },
+  {
+   "id": "practice_record",
+   "area": "practice",
+   "level": 2,
+   "title": "Registrarsi",
+   "gist": "Mentre suoni senti ciò che intendi. La registrazione dice com'è andata.",
+   "text": "La propria voce nelle registrazioni sembra estranea, perché manca il suono che passa dalle ossa. Ci si abitua. Bada ogni volta a una cosa sola, ad esempio il tempo o le entrate.",
+   "steps": [
+    "Registra una strofa con il telefono.",
+    "Ascolta prima: che cosa è riuscito?",
+    "Poi scegli una sola cosa e registra di nuovo."
+   ],
+   "mistake": "Voler migliorare tutto insieme.",
+   "sign": "Senti differenze tra due registrazioni."
+  },
+  {
+   "id": "practice_together",
+   "area": "practice",
+   "level": 2,
+   "title": "Suonare insieme: ascoltare prima di suonare",
+   "gist": "Una band suona bene quando tutti ascoltano la stessa cosa.",
+   "text": "Il tempo viene da batteria e basso, non da chi suona più forte. Suona meno quando si canta. Se non senti qualcuno, sei troppo forte.",
+   "steps": [
+    "Suonate un brano così piano che si senta la voce senza microfono.",
+    "Poi ognuno dice chi ha ascoltato.",
+    "Poi lo stesso a volume normale."
+   ],
+   "mistake": "Alzare il volume perché lo alzano gli altri.",
+   "sign": "Sapete rallentare insieme e riattaccare insieme."
+  },
+  {
+   "id": "practice_rehearse",
+   "area": "practice",
+   "level": 2,
+   "title": "Preparare una prova",
+   "gist": "A casa si impara la propria parte, alle prove a suonare insieme.",
+   "text": "Tre obiettivi chiari bastano per una serata. Iniziate con qualcosa che riesce, poi il difficile, alla fine una passata completa. Scrivete ciò che resta aperto.",
+   "steps": [
+    "Crea una scaletta con i brani della prova.",
+    "Mandala prima in giro con tonalità e versione.",
+    "Scrivete alla fine: che cosa studiamo per la prossima settimana?"
+   ],
+   "mistake": "Suonare tutti i brani una volta e non migliorarne nessuno.",
+   "sign": "Quando vanno via, tutti sanno che cosa fare a casa."
+  },
+  {
+   "id": "practice_nerves",
+   "area": "practice",
+   "level": 2,
+   "title": "Paura del palco",
+   "gist": "L'agitazione è energia. Non deve sparire, solo trovare il suo posto.",
+   "text": "Batticuore e mani sudate sono normali, anche nei professionisti. Espirare a lungo calma. Aiuta soprattutto sapere l'inizio a occhi chiusi e provare prima l'esibizione.",
+   "steps": [
+    "Quattro tempi inspirando, otto espirando, dieci volte.",
+    "Suona il brano davanti a due persone senza ricominciare.",
+    "Studia le prime quattro battute più del resto."
+   ],
+   "mistake": "Fare una smorfia dopo un errore. Altrimenti quasi nessuno se ne sarebbe accorto.",
+   "sign": "Dopo un errore continui come se niente fosse.",
+   "myth": {
+    "wrong": "«L'alcol rilassa.»",
+    "right": "Soprattutto rende imprecisi, e la voce si secca."
+   }
+  },
+  {
+   "id": "guitar_hold",
+   "area": "guitar",
+   "level": 1,
+   "title": "Tenere e accordare la chitarra",
+   "gist": "Una chitarra scordata suona male anche se fai tutto giusto.",
+   "text": "Il manico punta leggermente verso l'alto, l'avambraccio destro tiene la cassa. La mano sinistra non regge il manico, preme soltanto. Accorda prima di ogni sessione, più spesso con corde nuove.",
+   "steps": [
+    "Accorda dalla corda grossa alla sottile: {E}, {A}, {D}, {G}, {B}, {E}.",
+    "Arriva sempre alla nota dal basso, così la corda tiene meglio.",
+    "Togli la mano sinistra: se la chitarra resta ferma, la posizione è buona."
+   ],
+   "mistake": "Inclinare la chitarra sulle gambe per vedere le dita.",
+   "sign": "Le corde a vuoto suonano insieme calme, senza battimenti.",
+   "go": [
+    "tuner"
+   ],
+   "sound": "E2 A2 D3 G3 B3 E4:2"
+  },
+  {
+   "id": "guitar_buzz",
+   "area": "guitar",
+   "level": 1,
+   "title": "Perché frigge",
+   "gist": "Non premere più forte, avvicinati alla barretta.",
+   "text": "Subito dietro la barretta basta poca forza. Se il dito è al centro del tasto, la corda frigge. Le corde mute di solito le tocca un dito vicino troppo piatto.",
+   "steps": [
+    "Prendi un accordo e pizzica ogni corda da sola.",
+    "Se una frigge, sposta il dito verso la barretta.",
+    "Poi premi il meno possibile, finché suona appena."
+   ],
+   "mistake": "Fare forza con il pollice da dietro finché la mano fa male.",
+   "sign": "Tutte le corde suonano e dopo un minuto la mano non è stanca.",
+   "myth": {
+    "wrong": "«Il male alle dita per mesi è normale.»",
+    "right": "Dopo due-quattro settimane i polpastrelli si induriscono. Il dolore al polso è un segnale d'allarme: fai una pausa."
+   }
+  },
+  {
+   "id": "guitar_changes",
+   "area": "guitar",
+   "level": 1,
+   "title": "Cambiare accordo più in fretta",
+   "gist": "Studia il percorso, non la posizione.",
+   "text": "Tra molte posizioni un dito resta fermo o scivola soltanto. Cercalo, è il tuo corrimano. Da {C} ad {Am} restano fermi addirittura due dita.",
+   "steps": [
+    "Alterna per un minuto due accordi e conta i cambi.",
+    "Alza le dita solo quanto serve.",
+    "Suona comunque sull'uno, anche se l'accordo non è ancora a posto."
+   ],
+   "mistake": "Fermare il ritmo finché l'accordo è a posto.",
+   "sign": "30 cambi puliti al minuto.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "C3+E3+G3+C4+E4:2 A2+E3+A3+C4+E4:2 C3+E3+G3+C4+E4:2 A2+E3+A3+C4+E4:2"
+  },
+  {
+   "id": "guitar_strum",
+   "area": "guitar",
+   "level": 1,
+   "title": "Pennata: la mano non si ferma mai",
+   "gist": "Giù sul numero, su sulla «e».",
+   "text": "La mano oscilla regolare come un pendolo, anche quando non tocca le corde. Lo schema nasce saltando dei colpi, non fermandosi. Si muove il polso, non tutto il braccio.",
+   "steps": [
+    "Smorza le corde e suona otto colpi: giù, su, giù, su.",
+    "Togli il colpo in su dopo l'uno, la mano oscilla lo stesso.",
+    "Ora con un accordo, poi con due."
+   ],
+   "mistake": "Stringere il plettro come un martello. Più sciolto suona più morbido.",
+   "sign": "Riesci a parlare mentre suoni.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "beat",
+   "pic": "beat:8:1,3,5,7|4,6,8",
+   "legend": [
+    "giù",
+    "su"
+   ]
+  },
+  {
+   "id": "guitar_barre",
+   "area": "guitar",
+   "level": 2,
+   "title": "Barré senza crampi",
+   "gist": "L'indice poggia di taglio, il braccio aiuta.",
+   "text": "Gira un po' l'indice di lato, lì è più duro. La forza viene dal braccio che tira indietro, non dal pollice. Devono suonare solo le corde che nessun altro dito preme.",
+   "steps": [
+    "Studia al 5° tasto, lì è più facile.",
+    "Metti prima il barré, poi le altre dita. Poi al contrario.",
+    "Due minuti, poi scuoti la mano."
+   ],
+   "mistake": "Iniziare subito con {F} al primo tasto. È il punto più difficile.",
+   "sign": "L'accordo suona anche se il pollice lascia per un attimo."
+  },
+  {
+   "id": "guitar_picking",
+   "area": "guitar",
+   "level": 2,
+   "title": "Arpeggio: posti fissi",
+   "gist": "Ogni dito ha la sua corda, il pollice fa il basso.",
+   "text": "Il pollice suona le tre corde gravi, indice, medio e anulare una acuta ciascuno. Così non devi pensarci e puoi concentrarti sul cambio.",
+   "steps": [
+    "Tieni {C} e pizzica: pollice, indice, medio, anulare.",
+    "Ritorno: medio, indice. Sono sei note.",
+    "Cambia accordo solo quando va da sé."
+   ],
+   "mistake": "Strappare la mano in alto a ogni nota.",
+   "sign": "Tutte le note hanno lo stesso volume, il basso un po' di più.",
+   "go": [
+    "ex:guitar/arpeggio"
+   ],
+   "sound": "C3:.5 G3:.5 C4:.5 E4:.5 C4:.5 G3:.5 C3:.5 G3:.5 C4:.5 E4:.5 C4:.5 G3:.5"
+  },
+  {
+   "id": "piano_hands",
+   "area": "piano",
+   "level": 1,
+   "title": "Mani e seduta al pianoforte",
+   "gist": "Polsi sciolti, dita arrotondate, gomiti all'altezza dei tasti.",
+   "text": "Siediti abbastanza lontano da muovere le braccia davanti alla pancia. Le dita sono tonde, come con una pallina in mano. Il suono nasce dal peso del braccio, non dal colpo.",
+   "steps": [
+    "Lascia pendere il braccio, alzalo e appoggia la mano così com'è.",
+    "Suona cinque note vicine, una per dito.",
+    "Intanto fai dondolare leggermente il polso."
+   ],
+   "mistake": "Suonare con le dita piatte e tese e le spalle alzate.",
+   "sign": "Tutte e cinque le note hanno lo stesso volume, anche quella del mignolo.",
+   "go": [
+    "ex:piano/scale_5"
+   ],
+   "sound": "C4 D4 E4 F4 G4:2",
+   "pic": "keys:C4 D4 E4 F4 G4"
+  },
+  {
+   "id": "piano_thumb",
+   "area": "piano",
+   "level": 1,
+   "title": "Il pollice passa sotto",
+   "gist": "Otto note con cinque dita: il pollice fa spazio.",
+   "text": "In {C} maggiore la destra suona 1-2-3, poi il pollice passa sotto la mano e segue 1-2-3-4-5. Preparalo presto, così non c'è uno strappo.",
+   "steps": [
+    "Solo le note del passaggio: {E}, {F}, {E}, {F}.",
+    "Il pollice si sposta già mentre suona il secondo dito.",
+    "Poi tutta la scala, piano e senza vuoti."
+   ],
+   "mistake": "Usare ogni volta dita diverse. Una diteggiatura fissa fa risparmiare settimane.",
+   "sign": "A occhi chiusi non si sente dove passa il pollice.",
+   "go": [
+    "ex:piano/scale_8"
+   ],
+   "sound": "C4 D4 E4 F4 G4 A4 B4 C5:2",
+   "pic": "keys:C4 D4 E4 F4 G4 A4 B4 C5"
+  },
+  {
+   "id": "piano_both",
+   "area": "piano",
+   "level": 2,
+   "title": "Le due mani insieme",
+   "gist": "Prima sicure da sole, poi insieme a metà velocità.",
+   "text": "Il cervello impara le due mani come un solo movimento. Cerca i punti in cui suonano insieme, sono i pilastri. In mezzo una mano riempie.",
+   "steps": [
+    "Batti i due ritmi sulle ginocchia, sinistra e destra.",
+    "Suona insieme solo i pilastri.",
+    "Poi completa una mano, quindi l'altra."
+   ],
+   "mistake": "Unirle troppo presto e imparare le due mani insieme.",
+   "sign": "Sai suonare una mano forte e l'altra piano.",
+   "go": [
+    "ex:piano/scale_5"
+   ]
+  },
+  {
+   "id": "piano_inversion",
+   "area": "piano",
+   "level": 2,
+   "title": "Accordi senza saltare",
+   "gist": "Le stesse note in un altro ordine: la mano resta dov'è.",
+   "text": "{C}, {E}, {G} oppure {E}, {G}, {C}: entrambi sono {C} maggiore. Questi rivolti ti fanno accompagnare con piccoli movimenti. La sinistra suona la fondamentale, la destra l'accordo più vicino.",
+   "steps": [
+    "Ascolta l'esempio e nota quanto poco si muove.",
+    "Suona {C}, poi {F} come {C}, {F}, {A}.",
+    "Cerca per {G} la forma più vicina."
+   ],
+   "mistake": "Prendere ogni accordo dalla fondamentale e saltare per tutta la tastiera.",
+   "sign": "Cambi accordo senza guardare i tasti.",
+   "sound": "C4+E4+G4:2 C4+F4+A4:2 B3+D4+G4:2 C4+E4+G4:3",
+   "pic": "keys:C4 F4 A4"
+  },
+  {
+   "id": "piano_pedal",
+   "area": "piano",
+   "level": 3,
+   "title": "Il pedale cambia dopo la nota",
+   "gist": "Nuovo accordo, piede su, piede giù.",
+   "text": "Il pedale destro fa suonare tutte le corde. Se resta giù, gli accordi si confondono. Alza il piede proprio con il nuovo accordo e premi di nuovo subito dopo.",
+   "steps": [
+    "Suona un accordo, poi premi.",
+    "Accordo seguente: piede su nello stesso momento, poi premi di nuovo.",
+    "Intanto di' «suona, premi»."
+   ],
+   "mistake": "Battere il pedale a tempo, insieme alle mani.",
+   "sign": "Gli accordi passano l'uno nell'altro senza buchi né confusione."
+  },
+  {
+   "id": "flute_tone",
+   "area": "flute",
+   "level": 1,
+   "title": "La prima nota sul flauto",
+   "gist": "L'aria colpisce il bordo, non riempie il flauto.",
+   "text": "Immagina di soffiare sopra una bottiglia. Un getto sottile d'aria si divide sul bordo opposto. Studia prima solo con la testata, finché il suono arriva subito.",
+   "steps": [
+    "Testata sul labbro inferiore, il labbro copre un quarto del foro.",
+    "Di' «pu» e ruota lentamente finché suona.",
+    "Tieni la nota otto tempi, senza tremare."
+   ],
+   "mistake": "Dare più aria quando non esce nulla. Di solito è sbagliata la direzione.",
+   "sign": "La nota arriva senza fruscio prima.",
+   "go": [
+    "ex:flute/scale_5"
+   ]
+  },
+  {
+   "id": "flute_tongue",
+   "area": "flute",
+   "level": 1,
+   "title": "Colpo di lingua: l'aria continua",
+   "gist": "La lingua divide l'aria, non la produce.",
+   "text": "Di' «du-du-du» su un lungo flusso d'aria. La lingua tocca solo un attimo dietro i denti. Se l'aria si ferma tra le note, suona spezzato.",
+   "steps": [
+    "Una nota lunga, poi la stessa con quattro colpi di lingua leggeri.",
+    "Metti una mano davanti alla bocca: l'aria non si interrompe.",
+    "Poi una scala con due colpi per nota."
+   ],
+   "mistake": "Dire «ciu» o «hu» invece di «du».",
+   "sign": "Le note veloci sono ben separate eppure legate.",
+   "go": [
+    "ex:flute/scale_8"
+   ]
+  },
+  {
+   "id": "flute_octave",
+   "area": "flute",
+   "level": 2,
+   "title": "Acuto e grave con le labbra",
+   "gist": "Per salire il getto d'aria diventa più veloce, non più grosso.",
+   "text": "Nelle prime due ottave molte diteggiature sono uguali. L'ottava la fanno le labbra: apertura più piccola, getto un po' più in avanti. Più forza rende la nota solo stridula e crescente.",
+   "steps": [
+    "Suona {G4} e passa senza colpo di lingua a {G5} e ritorno.",
+    "Studia piano, così gli errori si sentono subito.",
+    "Controlla le due note con l'accordatore."
+   ],
+   "mistake": "Premere il flauto contro le labbra salendo.",
+   "sign": "L'ottava risponde anche suonando piano.",
+   "go": [
+    "ex:flute/octave",
+    "tuner"
+   ],
+   "sound": "G4:2 G5:2 G4:2"
+  },
+  {
+   "id": "flute_tuning",
+   "area": "flute",
+   "level": 2,
+   "title": "Flauto e intonazione",
+   "gist": "Un flauto caldo suona più alto, le note piano calano.",
+   "text": "Suona cinque minuti prima di accordare. Se sei troppo alto, tira fuori la testata di qualche millimetro, se sei basso spingila dentro. Suonando piano, alza un po' il getto d'aria.",
+   "steps": [
+    "Accorda {A4} con l'accordatore.",
+    "Suona la stessa nota prima forte, poi piano, e osserva la lancetta.",
+    "Correggi con le labbra, non con le mani."
+   ],
+   "mistake": "Accordare a freddo e poi non controllare più.",
+   "sign": "La lancetta resta ferma anche quando suoni più piano.",
+   "go": [
+    "tuner"
+   ],
+   "sound": "A4:3"
+  },
+  {
+   "id": "bass_role",
+   "area": "bass",
+   "level": 1,
+   "title": "Che cosa fa il basso",
+   "gist": "Il basso unisce batteria e accordi.",
+   "text": "Sull'uno suoni quasi sempre la fondamentale dell'accordo. Insieme alla cassa è il pavimento. Poche note, precise a tempo, suonano meglio di tante.",
+   "steps": [
+    "Accompagna un brano solo con le fondamentali, una per battuta.",
+    "Poi quattro semiminime uguali.",
+    "Ascolta la cassa e suona esattamente con lei."
+   ],
+   "mistake": "Suonare un abbellimento a ogni passaggio.",
+   "sign": "Se manca il basso, se ne accorgono tutti.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "C2 C2 C2 C2 G1 G1 G1 G1 A1 A1 A1 A1 F1 F1 F1 F1"
+  },
+  {
+   "id": "bass_hands",
+   "area": "bass",
+   "level": 1,
+   "title": "Dita alternate e mano calma",
+   "gist": "Indice e medio si alternano sempre.",
+   "text": "Il pollice riposa sul pickup o sulla corda più grave. Le dita attraversano la corda e si fermano sulla successiva. Con la sinistra premi subito dietro la barretta.",
+   "steps": [
+    "Corda a vuoto, due minuti di crome, alternando sempre.",
+    "Ogni nota con lo stesso volume. Registra e riascolta.",
+    "Poi aggiungi cambi di nota, il ritmo resta."
+   ],
+   "mistake": "Suonare tutto con un dito e stancarsi al ritornello.",
+   "sign": "Le crome restano regolari per tutta una strofa.",
+   "go": [
+    "metronome",
+    "tuner"
+   ]
+  },
+  {
+   "id": "bass_mute",
+   "area": "bass",
+   "level": 2,
+   "title": "Il silenzio fa parte del basso",
+   "gist": "Quando finisce una nota conta quanto il suo inizio.",
+   "text": "Le corde che continuano a suonare impastano il suono. Smorzale con la mano che in quel momento non fa nulla. Le note corte rendono ballabile la stessa linea.",
+   "steps": [
+    "Suona quattro semiminime lunghe, poi quattro corte.",
+    "Allenta il dito sinistro invece di toglierlo.",
+    "Bada se dopo lo stop qualcosa ronza ancora."
+   ],
+   "mistake": "Alzare il basso sull'amplificatore quando è poco chiaro.",
+   "sign": "Una pausa è davvero silenziosa."
+  },
+  {
+   "id": "bass_walk",
+   "area": "bass",
+   "level": 2,
+   "title": "Oltre la fondamentale",
+   "gist": "Fondamentale, quinta e ottava stanno bene quasi sempre.",
+   "text": "La quinta è una corda più su e due tasti più avanti, l'ottava due corde più su e due tasti più avanti. Lo schema è uguale ovunque. Prima del cambio di accordo ci porta una nota vicina.",
+   "steps": [
+    "Suona fondamentale, quinta, ottava, quinta.",
+    "Sposta lo schema sull'accordo seguente.",
+    "Sull'ultimo tempo usa la nota subito sotto la nuova fondamentale."
+   ],
+   "mistake": "Tirare a indovinare la terza. Decide tra maggiore e minore e stride se è sbagliata.",
+   "sign": "Si sente arrivare il cambio di accordo.",
+   "sound": "C2 G2 C3 G2 C2 G2 C3 E2 F2 C3 F3 C3"
+  },
+  {
+   "id": "drums_grip",
+   "area": "drums",
+   "level": 1,
+   "title": "Tenere le bacchette, lasciarle rimbalzare",
+   "gist": "La bacchetta torna da sola. Non fermarla.",
+   "text": "Tieni la bacchetta tra pollice e indice, a un terzo dall'estremità. Le altre dita stanno morbide. Lanciala sulla pelle come una palla e lasciala tornare.",
+   "steps": [
+    "Lascia rimbalzare una bacchetta finché si ferma.",
+    "Destra, sinistra, destra, sinistra, stessa altezza, stesso volume.",
+    "Esercitati su un cuscino, sveglia il polso."
+   ],
+   "mistake": "Colpire con il braccio e stringere le bacchette. Vengono vesciche e dolori.",
+   "sign": "A occhi chiusi non si sente quale mano colpisce.",
+   "go": [
+    "metronome"
+   ]
+  },
+  {
+   "id": "drums_beat",
+   "area": "drums",
+   "level": 1,
+   "title": "Il primo groove",
+   "gist": "Crome sul charleston, cassa su 1 e 3, rullante su 2 e 4.",
+   "text": "Quasi ogni brano pop e rock si basa su questo. Costruiscilo strato per strato e conta ad alta voce. Lento e regolare è meglio che veloce.",
+   "steps": [
+    "Solo charleston: 1 e 2 e 3 e 4 e.",
+    "Aggiungi il rullante su 2 e 4.",
+    "Per ultimo il piede su 1 e 3."
+   ],
+   "mistake": "Suonare il charleston forte come il rullante.",
+   "sign": "Riesci a contare ad alta voce senza perderti.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "groove",
+   "pic": "beat:8:1,5|3,7",
+   "legend": [
+    "cassa",
+    "rullante"
+   ]
+  },
+  {
+   "id": "drums_soft",
+   "area": "drums",
+   "level": 1,
+   "title": "Piano eppure bene",
+   "gist": "Piano vuol dire movimento piccolo, non poca energia.",
+   "text": "L'altezza della bacchetta decide il volume. Alzala solo di un palmo e mantieni il tempo. Bacchette sottili, rod o un panno sul rullante aiutano in una stanza piccola.",
+   "steps": [
+    "Suona lo stesso groove a tre altezze: alta, media, bassa.",
+    "Il tempo resta uguale.",
+    "Chiedi a qualcuno di parlare intanto normalmente. Capisci tutto?"
+   ],
+   "mistake": "Confondere piano con lento.",
+   "sign": "Si capisce il canto senza microfono."
+  },
+  {
+   "id": "drums_time",
+   "area": "drums",
+   "level": 2,
+   "title": "Tenere il tempo",
+   "gist": "Sei l'orologio della band, soprattutto nelle parti piano.",
+   "text": "Quasi tutti accelerano nel ritornello e rallentano nelle strofe piano. Continua a sentire dentro di te le crome. Studia con un metronomo che batte solo su 2 e 4, così devi guidare tu.",
+   "steps": [
+    "Metronomo a metà tempo: i clic sono ora il 2 e il 4.",
+    "Suona quattro battute forte, quattro piano.",
+    "Togli il suono per quattro battute e controlla dove sei dopo."
+   ],
+   "mistake": "Accelerare nei fill perché ci sono tanti colpi.",
+   "sign": "L'uno dopo il fill cade esattamente sul clic.",
+   "go": [
+    "metronome",
+    "speed"
+   ]
+  },
+  {
+   "id": "drums_fill",
+   "area": "drums",
+   "level": 2,
+   "title": "Fill che arrivano a destinazione",
+   "gist": "Il colpo più importante è l'uno che segue.",
+   "text": "Un fill annuncia una nuova parte. Spesso basta mezza battuta. Contalo, il piede continua. Lascialo stare quando si sta cantando.",
+   "steps": [
+    "Tre battute di groove, nella quarta quattro crome sul rullante su 3 e 4.",
+    "Poi distribuiscile su due tamburi.",
+    "Piatto solo sull'uno."
+   ],
+   "mistake": "Mostrare in ogni spazio vuoto che cosa si sa fare.",
+   "sign": "Dopo il fill la band attacca compatta.",
+   "go": [
+    "metronome"
+   ]
+  },
+  {
+   "id": "uke_start",
+   "area": "ukulele",
+   "level": 1,
+   "title": "Ukulele: il primo accordo in cinque minuti",
+   "gist": "Quattro corde, un dito, una canzone.",
+   "text": "Si accorda in {G}, {C}, {E}, {A}. La corda in alto è acuta, da qui il suono così tipico. Per {C} maggiore solo l'anulare preme la corda più in basso al 3° tasto.",
+   "steps": [
+    "Accorda. Le corde nuove nei primi giorni cedono di continuo.",
+    "Prendi {C} e suona quattro volte verso il basso.",
+    "Poi {Am}: solo il medio, corda in alto, 2° tasto."
+   ],
+   "mistake": "Reggere l'ukulele con la mano sinistra. Stringilo al corpo con l'avambraccio destro.",
+   "sign": "{C} e {Am} suonano senza friggere.",
+   "go": [
+    "tuner"
+   ],
+   "myth": {
+    "wrong": "«L'ukulele è una piccola chitarra.»",
+    "right": "Le posizioni sono simili, ma suonano più acute, come le quattro corde sottili della chitarra con il capotasto al 5° tasto."
+   },
+   "sound": "G4 C4 E4 A4 G4+C4+E4+C5:3"
+  },
+  {
+   "id": "uke_strum",
+   "area": "ukulele",
+   "level": 1,
+   "title": "La pennata con l'indice",
+   "gist": "Giù con l'unghia, su con il polpastrello.",
+   "text": "Suona dove il manico si unisce alla cassa, lì il suono è più rotondo. Il polso ruota come quando scrolli via l'acqua. Il dito resta sciolto.",
+   "steps": [
+    "Solo giù, quattro colpi, regolari.",
+    "Poi giù, giù-su, su-giù-su.",
+    "Di' il ritmo ad alta voce finché va da sé."
+   ],
+   "mistake": "Suonare sopra la buca e remare con tutto il braccio.",
+   "sign": "I colpi in su e in giù hanno quasi lo stesso volume.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "beat",
+   "pic": "beat:8:1,3,7|4,6,8",
+   "legend": [
+    "giù",
+    "su"
+   ]
+  },
+  {
+   "id": "uke_chords",
+   "area": "ukulele",
+   "level": 1,
+   "title": "Quattro posizioni per tante canzoni",
+   "gist": "{C}, {Am}, {F} e {G}: bastano per una serata intera.",
+   "text": "Da {Am} a {F} si aggiunge solo un dito, l'altro resta. {G} è un piccolo triangolo. Studia i cambi in quest'ordine, a ogni passo un po' più difficile.",
+   "steps": [
+    "{C} e {Am} alternati, quattro colpi per accordo.",
+    "{Am} e {F}: il medio resta.",
+    "Poi tutti e quattro in cerchio."
+   ],
+   "mistake": "Togliere tutte le dita insieme nel cambio.",
+   "sign": "Il giro va per un minuto senza pause.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "G4+C4+E4+C5:2 A4+C4+E4+A4:2 A4+C4+F4+A4:2 G4+D4+G4+B4:2"
+  }
+ ],
+ "problems": [
+  {
+   "id": "p_air",
+   "area": "voice",
+   "title": "A metà riga resto senza fiato",
+   "first": "Di solito si perde troppa aria all'inizio, non è che ne entri troppo poca.",
+   "cards": [
+    "voice_support",
+    "voice_phrase",
+    "voice_breath",
+    "voice_onset"
+   ]
+  },
+  {
+   "id": "p_high",
+   "area": "voice",
+   "title": "Gli acuti si stringono o si spezzano",
+   "first": "Canta più piano e due toni più in basso. Se lì riesce facile, è pressione, non mancanza di acuti.",
+   "cards": [
+    "voice_high",
+    "voice_registers",
+    "voice_range"
+   ]
+  },
+  {
+   "id": "p_hoarse",
+   "area": "voice",
+   "title": "Dopo aver cantato sono rauco",
+   "first": "Oggi non cantare più, parla poco, bevi. Non sussurrare.",
+   "cards": [
+    "voice_health",
+    "voice_support",
+    "voice_range",
+    "voice_mic"
+   ]
+  },
+  {
+   "id": "p_pitch",
+   "area": "voice",
+   "title": "Stono e non me ne accorgo",
+   "first": "Studia con un riscontro: una nota, l'indicatore, tenere.",
+   "cards": [
+    "voice_pitch",
+    "theory_intervals",
+    "voice_choir"
+   ]
+  },
+  {
+   "id": "p_quiet",
+   "area": "voice",
+   "title": "Non mi si sente",
+   "first": "Più risonanza invece di più forza: canta a bocca chiusa, poi apri la vocale.",
+   "cards": [
+    "voice_resonance",
+    "voice_words",
+    "voice_mic"
+   ]
+  },
+  {
+   "id": "p_flip",
+   "area": "voice",
+   "title": "La mia voce si spezza",
+   "first": "Il passaggio è normale. Alleggerisci già due note prima.",
+   "cards": [
+    "voice_registers",
+    "voice_onset",
+    "voice_warmup"
+   ]
+  },
+  {
+   "id": "p_part",
+   "area": "voice",
+   "title": "Scivolo sempre nella melodia",
+   "first": "Impara prima la tua voce tutta da sola.",
+   "cards": [
+    "voice_choir",
+    "theory_intervals"
+   ]
+  },
+  {
+   "id": "p_time",
+   "area": "theory",
+   "title": "Vado fuori tempo",
+   "first": "Conta ad alta voce. Ciò che non riesci a contare è ancora troppo veloce.",
+   "cards": [
+    "theory_beat",
+    "theory_values",
+    "practice_slow",
+    "practice_together"
+   ]
+  },
+  {
+   "id": "p_read",
+   "area": "theory",
+   "title": "Le note non mi dicono nulla",
+   "first": "Bada prima solo se sale o scende, non ai nomi.",
+   "cards": [
+    "theory_notes",
+    "theory_values",
+    "theory_scale"
+   ]
+  },
+  {
+   "id": "p_clash",
+   "area": "theory",
+   "title": "Insieme suona stonato",
+   "first": "Prima accordate tutti, poi controllate: stessa tonalità, capotasto, strumento in {Bb} o {Eb}?",
+   "cards": [
+    "theory_transpose",
+    "theory_winds",
+    "practice_together"
+   ]
+  },
+  {
+   "id": "p_stuck",
+   "area": "practice",
+   "title": "Studio tanto e non miglioro",
+   "first": "Studia solo le due battute che non riescono, a metà velocità.",
+   "cards": [
+    "practice_spots",
+    "practice_slow",
+    "practice_often",
+    "practice_record"
+   ]
+  },
+  {
+   "id": "p_nerves",
+   "area": "practice",
+   "title": "A casa riesce, davanti agli altri no",
+   "first": "Studia proprio l'esibizione: una passata, senza ricominciare.",
+   "cards": [
+    "practice_nerves",
+    "practice_record",
+    "practice_spots"
+   ]
+  },
+  {
+   "id": "p_loud",
+   "area": "practice",
+   "title": "Alle prove è tutto troppo forte",
+   "first": "Suonate una volta tutto così piano che si senta la voce senza microfono.",
+   "cards": [
+    "practice_together",
+    "practice_ears",
+    "voice_mic"
+   ]
+  },
+  {
+   "id": "p_buzz",
+   "area": "guitar",
+   "title": "Gli accordi friggono o suonano muti",
+   "first": "Pizzica ogni corda da sola e avvicina il dito alla barretta.",
+   "cards": [
+    "guitar_buzz",
+    "guitar_hold",
+    "guitar_barre"
+   ]
+  },
+  {
+   "id": "p_change",
+   "area": "guitar",
+   "title": "Non sto dietro ai cambi di accordo",
+   "first": "Metà tempo, e cerca il dito che resta fermo.",
+   "cards": [
+    "guitar_changes",
+    "guitar_strum",
+    "practice_slow"
+   ]
+  },
+  {
+   "id": "p_hands",
+   "area": "piano",
+   "title": "Le mani non fanno ciò che devono",
+   "first": "Ogni mano da sola, poi solo le note in comune.",
+   "cards": [
+    "piano_both",
+    "piano_hands",
+    "practice_slow"
+   ]
+  },
+  {
+   "id": "p_flute",
+   "area": "flute",
+   "title": "Il flauto soffia o stride",
+   "first": "Non più aria, cambia la direzione. Studia solo con la testata.",
+   "cards": [
+    "flute_tone",
+    "flute_octave"
+   ]
+  },
+  {
+   "id": "p_mud",
+   "area": "bass",
+   "title": "Il basso suona impastato",
+   "first": "Chiudi ogni nota di proposito e smorza le altre corde.",
+   "cards": [
+    "bass_mute",
+    "bass_hands",
+    "bass_role"
+   ]
+  },
+  {
+   "id": "p_rush",
+   "area": "drums",
+   "title": "Vado sempre più veloce",
+   "first": "Conta le crome ad alta voce, anche nei fill.",
+   "cards": [
+    "drums_time",
+    "drums_fill",
+    "theory_beat"
+   ]
+  },
+  {
+   "id": "p_uke",
+   "area": "ukulele",
+   "title": "L'ukulele si scorda di continuo",
+   "first": "Le corde nuove si allungano per giorni. Accorda più volte al giorno, poi si stabilizza.",
+   "cards": [
+    "uke_start"
+   ]
+  },
+  {
+   "id": "p_wrist",
+   "area": "practice",
+   "title": "Mi fa male la mano o il braccio quando suono",
+   "first": "Smetti subito e scuoti la mano. Il dolore non è un segno di allenamento. Se resta qualche giorno, vai dal medico.",
+   "cards": [
+    "guitar_buzz",
+    "piano_hands",
+    "drums_grip",
+    "practice_often"
+   ]
+  }
+ ]
+}

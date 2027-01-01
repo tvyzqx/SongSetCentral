@@ -46,6 +46,22 @@
     });
   }
 
+  // Do Re Mi: the letter at the beginning and behind a line becomes a syllable.
+  function solfege(root, french) {
+    var names = { C: 'Do', D: french ? 'R\u00E9' : 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' };
+    all(root, '.harm').forEach(function (h) {
+      all(h, 'tspan').filter(function (t) { return !t.querySelector('tspan'); }).forEach(function (t, i) {
+        t.textContent = t.textContent.replace(i === 0 ? /(^\s*|\/)([A-G])/g : /(\/)([A-G])/g,
+          function (hit, before, letter) { return before + names[letter]; });
+      });
+    });
+  }
+
+  function rename(root, names) {
+    if (names === 'german') german(root);
+    else if (names) solfege(root, names === 'solfege-fr');
+  }
+
   window.sccNotes = {
     // tk: the toolkit; el: gets the drawing; opt: {zoom, dark, width, step}.
     // opt.step: where to begin with the room for syllables; then what was needed.
@@ -74,7 +90,7 @@
           s.style.display = 'block';
           s.style.filter = opt.dark ? 'invert(1)' : '';
         });
-        if (opt.german) german(el);
+        rename(el, opt.names);
         if (!crowded(el)) break;
       }
       all(el, '.measure').forEach(function (m, n) {
@@ -99,7 +115,7 @@
       for (var p = 1; p <= tk.getPageCount(); p++) svgs.push(tk.renderToSVG(p));
       if (names) svgs = svgs.map(function (svg) {
         var doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
-        german(doc.documentElement);
+        rename(doc.documentElement, names);
         return new XMLSerializer().serializeToString(doc.documentElement);
       });
       tk.setOptions({ adjustPageHeight: true, pageHeight: 2970, unit: 9,

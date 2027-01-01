@@ -15,8 +15,15 @@ class ShortcutsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final german = Localizations.localeOf(context).languageCode == 'de';
-    final command = usesCommandKey ? '⌘' : (german ? 'Strg' : 'Ctrl');
+    // What stands on the keyboards there.
+    final (control, enter) = switch (Localizations.localeOf(context).languageCode) {
+      'de' => ('Strg', 'Eingabe'),
+      'es' => ('Ctrl', 'Intro'),
+      'fr' => ('Ctrl', 'Entrée'),
+      'it' => ('Ctrl', 'Invio'),
+      _ => ('Ctrl', 'Enter'),
+    };
+    final command = usesCommandKey ? '⌘' : control;
     final alt = usesCommandKey ? '⌥' : 'Alt';
     final areas = [
       l10n.navHome, l10n.navSongs, l10n.navSets, l10n.navPractice, //
@@ -35,7 +42,7 @@ class ShortcutsScreen extends StatelessWidget {
           SectionTitle(l10n.keysOnPage),
           _Row(l10n.keysSave, [command, 'S']),
           _Row(l10n.keysEdit, [command, 'E']),
-          _Row(l10n.keysStage, [command, german ? 'Eingabe' : 'Enter']),
+          _Row(l10n.keysStage, [command, enter]),
           _Row(l10n.keysPlay, [command, '.']),
           StudioRow(
             icon: LucideIcons.keyboard,

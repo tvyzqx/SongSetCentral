@@ -2309,5 +2309,9 @@
   "forScoreLeave": "Weglassen",
   "forScoreRunning": "Wird übernommen …",
   "forScoreDone": "Aus forScore übernommen",
-  "forScoreFailed": "Das hat nicht ganz geklappt. Versuch es noch einmal."
+  "forScoreFailed": "Das hat nicht ganz geklappt. Versuch es noch einmal.",
+
+  "musicNamesSolfege": "Do Re Mi",
+  "musicNamesEditingSolfege": "Hier stehen die Tonbuchstaben: {letters}.",
+  "doubtSyllables": "Do Re Mi: Die Akkorde wurden in Buchstaben umgeschrieben (Sol wurde zu G)."
 }

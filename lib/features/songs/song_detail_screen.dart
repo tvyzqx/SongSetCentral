@@ -872,7 +872,10 @@ class _Toolbar extends ConsumerWidget {
         const SizedBox(height: AppTokens.space8),
         Row(
           children: [
-            Text(l10n.settingsTextSize, style: theme.textTheme.titleSmall),
+            Flexible(
+              child: Text(l10n.settingsTextSize,
+                  style: theme.textTheme.titleSmall),
+            ),
             Expanded(
               child: Slider(
                 value: fontScale,

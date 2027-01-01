@@ -29,24 +29,28 @@ Iterable<String> _texts(LearnContent c) => [
     ];
 
 void main() {
-  final de = _read('de'), en = _read('en');
+  final de = _read('de');
+  final all = {for (final l in ['de', 'en', 'es', 'fr', 'it']) l: _read(l)};
 
   group('the cards', () {
-    test('are the same in both languages', () {
-      expect([for (final c in de.cards) (c.id, c.level, c.steps.length, c.go.join())],
-          [for (final c in en.cards) (c.id, c.level, c.steps.length, c.go.join())]);
-      expect([for (final p in de.problems) (p.id, p.cards.join())],
-          [for (final p in en.problems) (p.id, p.cards.join())]);
+    test('are the same in every language', () {
       expect({for (final c in de.cards) c.area}, learnAreas.toSet());
-      for (final (a, b) in [
-        for (final (i, t) in _texts(de).indexed) (t, _texts(en).elementAt(i)),
-      ]) {
-        expect(a.trim(), isNotEmpty);
-        // The same notes are meant.
-        List<String> names(String s) => [
-              for (final m in RegExp(r'\{([^{}]+)\}').allMatches(s)) m[1]!,
-            ];
-        expect(names(a), unorderedEquals(names(b)), reason: a);
+      for (final MapEntry(key: lang, value: other) in all.entries) {
+        expect([for (final c in other.cards) (c.id, c.level, c.steps.length, c.go.join())],
+            [for (final c in de.cards) (c.id, c.level, c.steps.length, c.go.join())],
+            reason: lang);
+        expect([for (final p in other.problems) (p.id, p.cards.join())],
+            [for (final p in de.problems) (p.id, p.cards.join())], reason: lang);
+        final texts = _texts(other).toList();
+        for (final (i, a) in _texts(de).indexed) {
+          final b = texts[i];
+          expect(b.trim(), isNotEmpty);
+          // The same notes are meant.
+          List<String> names(String s) => [
+                for (final m in RegExp(r'\{([^{}]+)\}').allMatches(s)) m[1]!,
+              ];
+          expect(names(b), unorderedEquals(names(a)), reason: '$lang: $b');
+        }
       }
     });
 
@@ -89,19 +93,19 @@ void main() {
 
     test('name notes as they are read: H and B or B and Bb', () {
       expect(learnText('{Bb} und {B7}, {C}'), 'Bb und B7, C');
-      germanNames = true;
-      addTearDown(() => germanNames = false);
+      noteNames = NoteNames.german;
+      addTearDown(() => noteNames = NoteNames.international);
       expect(learnText('{Bb} und {B7}, {C}'), 'B und H7, C');
       // No note stands there without braces, or it would not follow.
-      for (final t in [..._texts(de), ..._texts(en)]) {
+      for (final t in all.values.expand(_texts)) {
         final rest = t.replaceAll(RegExp(r'\{[^{}]+\}'), '');
-        expect(RegExp(r'(?<![\wäöü])[B-H](#|b|m|7)?(?![\wäöü’])').hasMatch(rest),
+        expect(RegExp(r'(?<![\wà-ÿ])[B-H](#|b|m|7)?(?![\wà-ÿ’\x27])').hasMatch(rest),
             isFalse, reason: t);
       }
     });
 
     test('are short enough for two minutes', () {
-      for (final c in de.cards) {
+      for (final c in all.values.expand((l) => l.cards)) {
         final words = [c.gist, c.text, ...c.steps, c.mistake, c.sign]
             .join(' ')
             .split(' ')

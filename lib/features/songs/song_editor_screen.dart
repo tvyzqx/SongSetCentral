@@ -113,10 +113,10 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
     setState(() => _saving = true);
     final minutes = _intOrNull('duration');
     var key = switch (_strOrNull('key')) {
-      final key? => withoutGermanH(key),
+      final key? => withoutOtherNames(key),
       null => null,
     };
-    var body = chordProWithoutGermanH(_c('body').text);
+    var body = chordProWithoutOtherNames(_c('body').text);
     if (_capo == 0) {
       body = settleCapo(body);
     } else if (_grips ?? false) {
@@ -177,7 +177,7 @@ class _SongEditorScreenState extends ConsumerState<SongEditorScreen> {
               TextButton(
             style: headerButtonStyle,
                 onPressed: _saving ? null : _save,
-                child: Text(l10n.songSave),
+                child: HeaderLabel(l10n.songSave),
               ),
             ],
           ),
@@ -403,7 +403,7 @@ Future<String?> createTagDialog(BuildContext context, WidgetRef ref) async {
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, controller.text.trim()),
-          child: Text(l10n.songSave),
+          child: HeaderLabel(l10n.songSave),
         ),
       ],
     ),

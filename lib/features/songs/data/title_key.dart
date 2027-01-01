@@ -10,7 +10,14 @@ String titleKey(String title) {
       .replaceAll('ö', 'oe')
       .replaceAll('ü', 'ue')
       .replaceAll('ß', 'ss')
-      .replaceAll(RegExp('[éèê]'), 'e')
+      .replaceAll(RegExp('[éèêë]'), 'e')
+      .replaceAll(RegExp('[áàâã]'), 'a')
+      .replaceAll(RegExp('[íìîï]'), 'i')
+      .replaceAll(RegExp('[óòôõ]'), 'o')
+      .replaceAll(RegExp('[úùû]'), 'u')
+      .replaceAll('ñ', 'n')
+      .replaceAll('ç', 'c')
+      .replaceAll('œ', 'oe')
       .replaceAll(RegExp("['’`´]"), '');
   final words = [
     for (final w in t.split(RegExp(r'[^\p{L}\p{N}]+', unicode: true)))
@@ -21,5 +28,7 @@ String titleKey(String title) {
 
 const _noise = {
   'noten', 'akkorde', 'text', 'chords', 'lyrics', 'score', 'sheet', 'lead',
-  'leadsheet', 'melodie', 'melody', 'satb', 'partitur', 'the', 'chordpro', //
+  'leadsheet', 'melodie', 'melody', 'satb', 'partitur', 'the', 'chordpro',
+  'acordes', 'letra', 'partitura', 'accords', 'paroles', 'partition', //
+  'accordi', 'testo', 'spartito',
 };

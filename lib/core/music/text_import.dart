@@ -10,6 +10,8 @@ import 'dart:typed_data';
 import 'package:xml/xml.dart';
 
 import 'capo.dart' show capoFret, settleCapo;
+import 'section_words.dart';
+import 'spelling.dart' show fromSyllables, hasSyllables;
 
 /// What a line of the source is.
 enum LineKind { chords, text }
@@ -30,6 +32,9 @@ enum TextDoubt {
 
   /// Small letters read as minor chords.
   smallLetters,
+
+  /// Do Re Mi read as chords.
+  syllables,
 }
 
 typedef LineDoubt = ({int line, TextDoubt doubt});
@@ -103,19 +108,82 @@ SongText readSongText(String source,
   final open = _openSong(text);
   if (open != null) return open;
   if (onSong) return _onSong(text, kinds);
-  if (isChordPro(text)) return SongText(body: source);
-  final lines = text.split('\n');
+  final lettered = _lettered(text);
+  if (isChordPro(lettered)) {
+    return lettered == text
+        ? SongText(body: source)
+        : SongText(body: lettered, changed: true);
+  }
+  final (lines, sung) = _withLetters(text.split('\n'), kinds);
   final head = readSheetHead(lines);
   final r = _Reader(kinds, head.used).read(lines);
   // A plain text without any chords stays as it is.
   return r.found || r.kinds.isNotEmpty
       ? SongText(
           body: '${head.directives}${r.body}',
-          doubts: r.doubts,
-          kinds: r.kinds,
+          doubts: [
+            if (sung.isNotEmpty) (line: sung.first, doubt: TextDoubt.syllables),
+            for (final d in r.doubts)
+              if (d.line != sung.firstOrNull) d,
+          ],
+          kinds: {
+            if (sung.isNotEmpty) sung.first: LineKind.chords,
+            ...r.kinds,
+          },
           changed: r.found)
       : SongText(body: source);
 }
+
+/// [text] with chords in brackets in letters: "[Sol7]" is "[G7]".
+String _lettered(String text) {
+  final chord = RegExp(r'\[([^\[\]\n]+)\]');
+  if (!hasSyllables(chord.allMatches(text).map((m) => m[1]!))) return text;
+  return text.replaceAllMapped(
+      chord, (m) => '[${fromSyllables(m[1]!) ?? m[1]!}]');
+}
+
+/// [lines] with chords above the words in letters, each where it stood, and
+/// which lines had syllables. "Si" and "La" are words, too: at least one line
+/// must have several chords and nothing else.
+(List<String>, List<int>) _withLetters(
+    List<String> lines, Map<int, LineKind> kinds) {
+  List<String>? chords(int i) {
+    final all = [
+      for (final t in _tokens(lines[i]))
+        if (!_filler.hasMatch(t.text)) t.text,
+    ];
+    return all.isNotEmpty && all.every((t) => fromSyllables(_bare(t)) != null)
+        ? all
+        : null;
+  }
+
+  bool certain(int i) =>
+      chords(i) is List<String> &&
+      chords(i)!.length > 1 &&
+      hasSyllables(chords(i)!.map(_bare));
+  if (!lines.indexed.any((l) => certain(l.$1))) return (lines, const []);
+  final sung = <int>[];
+  return (
+    [
+      for (var i = 0; i < lines.length; i++)
+        if (kinds[i] == LineKind.text || chords(i) == null)
+          lines[i]
+        else
+          () {
+            sung.add(i);
+            return lines[i].replaceAllMapped(RegExp(r'\S+'), (m) {
+              final to = fromSyllables(_bare(m[0]!));
+              return to == null ? m[0]! : to.padRight(m[0]!.length);
+            }).trimRight();
+          }(),
+    ],
+    sung,
+  );
+}
+
+/// A chord without brackets and commas around it: "(Sol)", "Do,".
+String _bare(String token) =>
+    token.replaceAll(RegExp(r'^[(\[]|[)\],*.]+$'), '');
 
 /// [readSongText] as the app keeps it: with the chords that sound, also where
 /// the source has grips and a capo.
@@ -136,35 +204,61 @@ final _marks = RegExp(r'\[/?(?:ch|tab)\]');
 /// "Title Chords by Artist", as pages for guitarists call their sheets.
 final _byLine = RegExp(
   r'^(.+?)\s+(?:(?:official|guitar|acoustic|ukulele|bass|easy)\s+)*'
-  r'(?:chords?|tabs?|tablature|akkorde)(?:\s*\(?ver(?:sion)?\.?\s*\d+\)?)?\s+'
-  r'(?:by|von)\s+(.+?)(?:\s*(?:@|\||–|-)\s*ultimate[- ]guitar.*)?$',
+  r'(?:chords?|tabs?|tablature|akkorde|acordes|accords|accordi|tablatura)'
+  r'(?:\s*\(?ver(?:sion)?\.?\s*\d+\)?)?\s+'
+  r'(?:by|von|de|par|di)\s+(.+?)(?:\s*(?:@|\||–|-)\s*ultimate[- ]guitar.*)?$',
   caseSensitive: false,
 );
 
-/// "Key: Bb", "Capo 3", "Kapo: 3. Bund".
-final _fact = RegExp(
-  r'^\s*\[?\s*(title|titel|song|artist|interpret|band|key|tonart|capo|kapo|'
-  r'kapodaster|tempo|bpm|time|takt|tuning|stimmung|difficulty|schwierigkeit|'
-  r'strumming)\b\s*(?::|=|\bon\b|\bat\b|(?=\s*\d))\s*(.*?)\s*\]?\s*$',
-  caseSensitive: false,
-);
-const _factNames = {
-  'title': 'title', 'titel': 'title', 'song': 'title', 'artist': 'artist',
-  'interpret': 'artist', 'band': 'artist', 'key': 'key', 'tonart': 'key',
-  'capo': 'capo', 'kapo': 'capo', 'kapodaster': 'capo', 'tempo': 'tempo',
-  'bpm': 'tempo', 'time': 'time', 'takt': 'time', //
+/// What a word before a fact says: "Key: Bb", "Kapo: 3. Bund", "Cejilla 2".
+const _factWords = {
+  'title': 'title|titel|song|título|titulo|titre|titolo',
+  'artist': 'artist|interpret|band|artista|artiste|intérprete|interprete|'
+      'interprète',
+  'key': 'key|tonart|tonalidad|tonalité|tonalite|tonalità|tonalita|tono|ton',
+  'capo': 'capo|kapo|kapodaster|cejilla|cejuela|capodastre|capotasto|'
+      'capotraste',
+  'tempo': 'tempo|bpm',
+  'time': 'time|takt|compás|compas|mesure|metro',
+  'tuning': 'tuning|stimmung|afinación|afinacion|accordage|accordatura',
+  'strumming': 'strumming|rasgueo|rythmique|ritmica',
+  'difficulty': 'difficulty|schwierigkeit|dificultad|difficulté|difficulte|'
+      'difficoltà|difficolta',
 };
+final _factNames = {
+  for (final MapEntry(:key, :value) in _factWords.entries)
+    for (final word in value.split('|')) word: key,
+};
+final _fact = RegExp(
+  '^\\s*\\[?\\s*(${_factWords.values.join('|')})(?![\\p{L}\\p{N}])\\s*'
+  r'(?::|=|(?:on|at|au|al|en(?:\s+el)?|in)(?=\s)|(?=\s*\d))\s*(.*?)\s*\]?\s*$',
+  caseSensitive: false,
+  unicode: true,
+);
+
+/// A key as people write it: "Bb", "A minor", "Sol mayor", "la mineur".
+String _keyOf(String value) {
+  final words = value.split(RegExp(r'[\s,;(]+'));
+  final first = words.first;
+  final key = fromSyllables(first.isEmpty
+          ? first
+          : first[0].toUpperCase() + first.substring(1)) ??
+      chordName(first);
+  final minor = words.length > 1 &&
+      RegExp(r'^(?:min|moll|men)', caseSensitive: false).hasMatch(words[1]);
+  return minor && !RegExp('m(?!aj)').hasMatch(key) ? '${key}m' : key;
+}
 
 /// What pages write around a sheet and nobody plays.
 final _chatter = RegExp(
-  r'^\s*(?:[\d.,]+[kKmM]?\s+(?:views|aufrufe)\b.*|.*\badded to favou?rites\b.*|'
+  r'^\s*(?:[\d.,]+[kKmM]?\s+(?:views|aufrufe|vistas|vues|visualizzazioni)\b.*|.*\badded to favou?rites\b.*|'
   r'author:?\s.*\bcontributors?\b.*|last (?:edit|update)\b.*|'
   r'https?://\S*ultimate-guitar\S*)\s*$',
   caseSensitive: false,
 );
 
 /// The usual tuning says nothing.
-final _usualTuning = RegExp(r'^(?:standard\b.*|E\W*A\W*D\W*G\W*B\W*[Ee])$',
+final _usualTuning = RegExp(r'^(?:standard\b.*|est[aá]ndar\b.*|(?:mi\W*la\W*re\W*sol\W*si\W*mi)|E\W*A\W*D\W*G\W*B\W*[Ee])$',
     caseSensitive: false);
 
 /// Title, artist, key and capo in the first lines of a sheet, as directives,
@@ -218,19 +312,19 @@ final _usualTuning = RegExp(r'^(?:standard\b.*|E\W*A\W*D\W*G\W*B\W*[Ee])$',
         used.add(i);
         switch (known) {
           case 'key':
-            put('key', chordName(value.split(RegExp(r'[\s,;(]')).first));
+            put('key', _keyOf(value));
           case 'capo':
             put('capo', '${capoFret(value)}');
           case 'tempo':
             put('tempo', RegExp(r'\d+').firstMatch(value)![0]!);
-          case final name?:
+          case 'tuning':
+            if (!_usualTuning.hasMatch(value)) notes.add(line);
+          case 'strumming':
+            notes.add(line);
+          case 'difficulty' || null:
+            break;
+          case final name:
             put(name, value);
-          case null:
-            if (name.startsWith('t') || name.startsWith('stim')) {
-              if (!_usualTuning.hasMatch(value)) notes.add(line);
-            } else if (name.startsWith('stru')) {
-              notes.add(line);
-            }
         }
         ended = true;
         continue;
@@ -271,7 +365,13 @@ final _usualTuning = RegExp(r'^(?:standard\b.*|E\W*A\W*D\W*G\W*B\W*[Ee])$',
   );
 }
 
-final _keyValue = RegExp(r'^[A-Ha-h](?:#|b|♯|♭|is|es)?\s*(?:m|min|minor|moll|maj|major|dur)?\b');
+final _keyValue = RegExp(
+  r'^(?:[A-Ha-h]|do|ut|r[eé]|mi|fa|sol|la|si)(?:#|b|♯|♭|is|es)?\s*'
+  r'(?:-|(?:m|min|minor|moll|maj|major|dur|mayor|menor|majeur|mineur|maggiore|'
+  r'minore|M)?(?![\p{L}]))',
+  caseSensitive: false,
+  unicode: true,
+);
 
 /// "e|--0--2h3--|": a string of a guitar.
 bool isTabLine(String line) {
@@ -383,12 +483,7 @@ class _Reader {
     return LineKind.text;
   }
 
-  static final _heading = RegExp(
-    r'^\s*\[?\s*((?:intro|vorspiel|verse?|strophe|pre-?chorus|chorus|refrain|'
-    r'kehrvers|bridge|solo|interlude|zwischenspiel|outro|nachspiel|schluss|'
-    r'coda|instrumental|tag|ending)\s*\d*(?:\s*[x×]\s*\d+)?)\s*\]?\s*:?\s*$',
-    caseSensitive: false,
-  );
+  static final _heading = sectionHeading('|tag|ending|final|finale|fin');
 
   static String? _bracketed(String line) {
     final m = RegExp(r'^\s*\[([^\]]+)\]\s*$').firstMatch(line);

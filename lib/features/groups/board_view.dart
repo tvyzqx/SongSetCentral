@@ -295,7 +295,7 @@ class _PostEditScreenState extends ConsumerState<PostEditScreen> {
               builder: (context, _) => TextButton(
                 style: headerButtonStyle,
                 onPressed: _title.text.trim().isEmpty ? null : _save,
-                child: Text(l10n.songSave),
+                child: HeaderLabel(l10n.songSave),
               ),
             ),
           ],

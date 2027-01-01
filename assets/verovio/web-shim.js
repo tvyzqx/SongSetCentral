@@ -77,8 +77,8 @@
     if (el) window.sccNotes.mark(el, json);
   };
 
-  window.sccWebPrint = function (divId, xml, ratio, german) {
-    window.sccNotes.print(tk, xml, ratio, function (pages) { window.sccWebOnPages(divId, JSON.stringify(pages)); }, german);
+  window.sccWebPrint = function (divId, xml, ratio, names) {
+    window.sccNotes.print(tk, xml, ratio, function (pages) { window.sccWebOnPages(divId, JSON.stringify(pages)); }, names);
   };
 
   window.sccWebTurn = function (divId, by) {

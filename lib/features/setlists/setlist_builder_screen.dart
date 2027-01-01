@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/features/songs/data/song_letters.dart';
 import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/music/setlist_analysis.dart';
@@ -919,8 +920,8 @@ class _SongRow extends StatelessWidget {
             title: title,
             subtitle: info,
             onTap: onOpen,
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
+            trailing: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 if ((song?.songKey ?? '').isNotEmpty) Text(spelled(song!.songKey!)),
                 if (seconds != null) ...[
@@ -1069,7 +1070,7 @@ class _SongPickerSheetState extends ConsumerState<SongPickerSheet> {
                   border: const OutlineInputBorder(),
                   isDense: true,
                 ),
-                onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
+                onChanged: (v) => setState(() => _query = searchKey(v.trim())),
               ),
             ),
             if (played.isNotEmpty)
@@ -1117,9 +1118,8 @@ class _SongPickerSheetState extends ConsumerState<SongPickerSheet> {
                       ? songs
                       : songs
                           .where((s) =>
-                              s.title.toLowerCase().contains(_query) ||
-                              (s.artist ?? '')
-                                  .toLowerCase()
+                              searchKey(s.title).contains(_query) ||
+                              searchKey(s.artist ?? '')
                                   .contains(_query))
                           .toList();
                   if (filtered.isEmpty) {

@@ -28,12 +28,12 @@ class MusicChoices extends StatelessWidget {
   const MusicChoices({
     super.key,
     required this.now,
-    required this.onGerman,
+    required this.onNames,
     required this.onVoice,
   });
 
   final MusicSettings now;
-  final ValueChanged<bool> onGerman;
+  final ValueChanged<NoteNames> onNames;
   final ValueChanged<VoiceSound> onVoice;
 
   @override
@@ -47,20 +47,24 @@ class MusicChoices extends StatelessWidget {
       children: [
         Text(l10n.musicNamesTitle, style: title),
         const SizedBox(height: AppTokens.space12),
-        WrappingChoice<bool>(
+        WrappingChoice<NoteNames>(
           segments: [
-            ButtonSegment(value: true, label: Text(l10n.musicNamesGerman)),
             ButtonSegment(
-                value: false, label: Text(l10n.musicNamesInternational)),
+                value: NoteNames.german, label: Text(l10n.musicNamesGerman)),
+            ButtonSegment(
+                value: NoteNames.international,
+                label: Text(l10n.musicNamesInternational)),
+            ButtonSegment(
+                value: NoteNames.solfege, label: Text(l10n.musicNamesSolfege)),
           ],
-          selected: {now.german},
-          onSelectionChanged: (s) => onGerman(s.first),
+          selected: {now.names},
+          onSelectionChanged: (s) => onNames(s.first),
         ),
         const SizedBox(height: AppTokens.space8),
         Text(
           l10n.musicNamesExample([
             for (final c in const ['Bm7', 'Bb', 'F#m', 'G/B'])
-              spelled(c, german: now.german),
+              spelled(c, names: now.names),
           ].join('   ')),
           style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
@@ -95,7 +99,7 @@ class MusicCard extends ConsumerWidget {
     return GlassCard(
       child: MusicChoices(
         now: ref.watch(musicSettingsProvider),
-        onGerman: notifier.setGerman,
+        onNames: notifier.setNames,
         onVoice: notifier.setVoice,
       ),
     );
@@ -103,15 +107,14 @@ class MusicCard extends ConsumerWidget {
 }
 
 /// Where chords and keys are written: which names apply, for people who read
-/// the German ones.
+/// other ones.
 class EditingNames extends ConsumerWidget {
   const EditingNames({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(musicSettingsProvider.select((m) => m.german))) {
-      return const SizedBox.shrink();
-    }
+    final names = ref.watch(musicSettingsProvider.select((m) => m.names));
+    if (names == NoteNames.international) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppTokens.space4),
       child: Row(
@@ -120,7 +123,13 @@ class EditingNames extends ConsumerWidget {
           Icon(LucideIcons.info, size: 16, color: context.palette.muted),
           const SizedBox(width: AppTokens.space8),
           Expanded(
-            child: Text(context.l10n.musicNamesEditing,
+            child: Text(
+                names == NoteNames.german
+                    ? context.l10n.musicNamesEditing
+                    : context.l10n.musicNamesEditingSolfege([
+                        for (final l in const ['C', 'D', 'E', 'F', 'G', 'A', 'B'])
+                          '$l = ${syllableOf(l)}',
+                      ].join(', ')),
                 style: Theme.of(context).textTheme.bodySmall),
           ),
         ],

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/features/songs/data/song_letters.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
@@ -510,7 +511,7 @@ class _SongPickerSheetState extends ConsumerState<_SongPickerSheet> {
                   isDense: true,
                 ),
                 onChanged: (v) =>
-                    setState(() => _query = v.trim().toLowerCase()),
+                    setState(() => _query = searchKey(v.trim())),
               ),
             ),
             Expanded(
@@ -522,8 +523,8 @@ class _SongPickerSheetState extends ConsumerState<_SongPickerSheet> {
                       ? songs
                       : songs
                           .where((s) =>
-                              s.title.toLowerCase().contains(_query) ||
-                              (s.artist ?? '').toLowerCase().contains(_query))
+                              searchKey(s.title).contains(_query) ||
+                              searchKey(s.artist ?? '').contains(_query))
                           .toList();
                   if (filtered.isEmpty) {
                     return Center(

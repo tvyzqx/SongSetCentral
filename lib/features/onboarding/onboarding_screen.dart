@@ -4,6 +4,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/audio/voice_sound.dart';
 import 'package:songsetcentral/core/music/music_settings.dart';
+import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/profile/profile_settings.dart';
 import 'package:songsetcentral/core/profile/profile_settings_provider.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
@@ -31,16 +32,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   int _page = 0;
 
   /// What the person chose, or what fits the language.
-  bool? _german;
+  NoteNames? _names;
   VoiceSound? _voice;
 
   MusicSettings _music(BuildContext context) {
     final now = ref.read(musicSettingsProvider);
     return (
-      german: _german ??
+      names: _names ??
           (ref.read(musicSettingsProvider.notifier).hasNames
-              ? now.german
-              : Localizations.localeOf(context).languageCode == 'de'),
+              ? now.names
+              // Where people say Do Re Mi, chords mostly are letters, too.
+              : Localizations.localeOf(context).languageCode == 'de'
+                  ? NoteNames.german
+                  : NoteNames.international),
       voice: _voice ?? now.voice,
     );
   }
@@ -56,7 +60,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     // Also when the tour is skipped: then what fits the language.
     final music = _music(context);
     final notifier = ref.read(musicSettingsProvider.notifier);
-    await notifier.setGerman(music.german);
+    await notifier.setNames(music.names);
     await notifier.setVoice(music.voice);
     if (!mounted) return;
     await ref
@@ -125,7 +129,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   for (final s in slides) _SlideView(slide: s),
                   _MusicStep(
                     now: _music(context),
-                    onGerman: (v) => setState(() => _german = v),
+                    onNames: (v) => setState(() => _names = v),
                     onVoice: (v) => setState(() => _voice = v),
                   ),
                   _NameStep(controller: _name),
@@ -202,12 +206,12 @@ class _SlideView extends StatelessWidget {
 class _MusicStep extends StatelessWidget {
   const _MusicStep({
     required this.now,
-    required this.onGerman,
+    required this.onNames,
     required this.onVoice,
   });
 
   final MusicSettings now;
-  final ValueChanged<bool> onGerman;
+  final ValueChanged<NoteNames> onNames;
   final ValueChanged<VoiceSound> onVoice;
 
   @override
@@ -238,7 +242,7 @@ class _MusicStep extends StatelessWidget {
               Material(
                 type: MaterialType.transparency,
                 child: MusicChoices(
-                    now: now, onGerman: onGerman, onVoice: onVoice),
+                    now: now, onNames: onNames, onVoice: onVoice),
               ),
             ],
           ),

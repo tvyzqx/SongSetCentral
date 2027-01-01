@@ -122,7 +122,15 @@ class LegalDocument {
   final Map<String, String> texts;
   final DateTime? updated;
 
-  String? text(String lang) => texts[lang] ?? texts.values.firstOrNull;
+  /// What the operator wrote in [lang], else in English, else in any.
+  String? text(String lang) => texts[textLang(lang)];
+
+  /// The language of [text]; null without any.
+  String? textLang(String lang) => texts.containsKey(lang)
+      ? lang
+      : texts.containsKey('en')
+          ? 'en'
+          : texts.keys.firstOrNull;
 }
 
 /// What the operator of a server says. Never the words of the app's provider.

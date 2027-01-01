@@ -1,4 +1,5 @@
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/songs/data/song_letters.dart';
 
 /// Free-text search over the whole song, including its lyrics.
 ///
@@ -18,7 +19,7 @@ String stripChordProMarkup(String body) {
       .replaceAll(RegExp(r'\{[^}]*\}'), ' ');
 }
 
-/// The lowercased text searched for a [song]: metadata plus stripped lyrics.
+/// The text searched, small and without accents, for a [song]: metadata plus stripped lyrics.
 String songHaystack(Song song) {
   final parts = <String?>[
     song.title,
@@ -29,14 +30,13 @@ String songHaystack(Song song) {
     song.songKey,
     stripChordProMarkup(song.bodyChordPro),
   ];
-  return parts.where((p) => p != null && p.isNotEmpty).join(' ').toLowerCase();
+  return searchKey(parts.where((p) => p != null && p.isNotEmpty).join(' '));
 }
 
 /// True when every whitespace-separated term in [query] appears in [haystack].
 /// An empty query matches everything.
 bool matchesQuery(String haystack, String query) {
-  final terms = query
-      .toLowerCase()
+  final terms = searchKey(query)
       .split(RegExp(r'\s+'))
       .where((t) => t.isNotEmpty);
   return terms.every(haystack.contains);

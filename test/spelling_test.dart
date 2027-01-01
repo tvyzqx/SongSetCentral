@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:songsetcentral/core/audio/voice_sound.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
@@ -17,7 +18,7 @@ import 'package:songsetcentral/features/songs/widgets/chordpro_view.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
 
 void main() {
-  tearDown(() => germanNames = false);
+  tearDown(() => noteNames = NoteNames.international);
 
   test('B is H and Bb is B, nothing else changes', () {
     for (final (from, to) in [
@@ -29,24 +30,62 @@ void main() {
       ('N.C.', 'N.C.'), ('Break', 'Break'), ('Bass', 'Bass'), ('–', '–'),
       ('Band', 'Band'), ('Begin', 'Begin'),
     ]) {
-      expect(spelled(from, german: true), to, reason: from);
-      expect(spelled(from, german: false), from);
+      expect(spelled(from, names: NoteNames.german), to, reason: from);
+      expect(spelled(from, names: NoteNames.international), from);
     }
   });
 
   test('a typed H is kept as B; a B and words stay', () {
-    expect(withoutGermanH('H7'), 'B7');
-    expect(withoutGermanH('Hm/F#'), 'Bm/F#');
-    expect(withoutGermanH('G/H'), 'G/B');
-    expect(withoutGermanH('B'), 'B');
-    expect(withoutGermanH('Halt'), 'Halt');
-    expect(withoutGermanH('Hook'), 'Hook');
-    expect(chordProWithoutGermanH('{c: Hallo}\n[H]Hei[Hm7]mat [Hook] [G/H]'),
+    expect(withoutOtherNames('H7'), 'B7');
+    expect(withoutOtherNames('Hm/F#'), 'Bm/F#');
+    expect(withoutOtherNames('G/H'), 'G/B');
+    expect(withoutOtherNames('B'), 'B');
+    expect(withoutOtherNames('Halt'), 'Halt');
+    expect(withoutOtherNames('Hook'), 'Hook');
+    expect(chordProWithoutOtherNames('{c: Hallo}\n[H]Hei[Hm7]mat [Hook] [G/H]'),
         '{c: Hallo}\n[B]Hei[Bm7]mat [Hook] [G/B]');
   });
 
+  test('Do Re Mi: every root and bass, and only those', () {
+    for (final (from, to) in [
+      ('C', 'Do'), ('Bbmaj7', 'Sibmaj7'), ('F#m7', 'Fa#m7'), ('G/B', 'Sol/Si'),
+      ('Am/G#', 'Lam/Sol#'), ('C6/9', 'Do6/9'), ('D', 'Re'), ('E♭4', 'Mi♭4'),
+      ('B minor', 'Si minor'), ('N.C.', 'N.C.'), ('Break', 'Break'), ('–', '–'),
+      ('', ''), ('Coda', 'Coda'), ('Gsus4', 'Solsus4'),
+    ]) {
+      expect(spelled(from, names: NoteNames.solfege), to, reason: from);
+    }
+    Intl.defaultLocale = 'fr';
+    addTearDown(() => Intl.defaultLocale = null);
+    expect(spelled('D/F#', names: NoteNames.solfege), 'Ré/Fa#');
+  });
+
+  test('chords in syllables are kept as letters', () {
+    for (final (from, to) in [
+      ('Sol', 'G'), ('SOL7', 'G7'), ('Solm7/Sib', 'Gm7/Bb'), ('LA-', 'Am'),
+      ('LA-7', 'Am7'), ('Ré', 'D'), ('Mi♭', 'Eb'), ('Fa#m', 'F#m'),
+      ('Simaj7', 'Bmaj7'), ('La6/9', 'A6/9'), ('Resus4', 'Dsus4'),
+      ('REm', 'Dm'), ('Do', 'C'), ('Lamin', 'Am'),
+    ]) {
+      expect(fromSyllables(from), to, reason: from);
+    }
+    for (final word in ['Solo', 'Refrain', 'Mix', 'Dom', 'la', 'Sin', 'Mia']) {
+      if (word == 'Dom') continue; // C minor in Spanish.
+      expect(fromSyllables(word), isNull, reason: word);
+    }
+    expect(withoutOtherNames('Sol7'), 'G7');
+    // D diminished for who reads letters, C for who reads syllables.
+    expect(withoutOtherNames('Do'), 'Do');
+    noteNames = NoteNames.solfege;
+    expect(withoutOtherNames('Do'), 'C');
+    noteNames = NoteNames.international;
+    expect(chordProWithoutOtherNames('[Do]Uno [Sol7]dos [Solo] [Am]tres'),
+        '[C]Uno [G7]dos [Solo] [Am]tres');
+    expect(chordProWithoutOtherNames('[Do]eins [Am]zwei'), '[Do]eins [Am]zwei');
+  });
+
   test('note names, the page for guests and paper follow; files do not', () {
-    germanNames = true;
+    noteNames = NoteNames.german;
     expect(noteName(59), 'H3');
     expect(noteName(60), 'C4');
     final doc = ChordProDocument.parse('[Bb]Eins [Bm]zwei');
@@ -109,16 +148,18 @@ void main() {
         overrides: [sharedPreferencesInstanceProvider.overrideWithValue(p)]);
     addTearDown(c.dispose);
     expect(c.read(musicSettingsProvider),
-        (german: false, voice: VoiceSound.piano));
+        (names: NoteNames.international, voice: VoiceSound.piano));
   });
 
-  for (final (lang, german) in [('de', true), ('en', false)]) {
+  for (final (lang, german) in [
+    ('de', true), ('en', false), ('es', false), ('fr', false), ('it', false), //
+  ]) {
     testWidgets('the first start in $lang: skipped it fits the language',
         (t) async {
       final p = await prefs();
       await t.pumpWidget(app(p, const OnboardingScreen(), lang: lang));
       await t.pump();
-      await t.tap(find.text(lang == 'de' ? 'Überspringen' : 'Skip'));
+      await t.tap(find.text(lookupAppLocalizations(Locale(lang)).onboardingSkip));
       await t.pumpAndSettle();
       expect(p.getBool('music_german_names'), german);
       expect(p.getString('music_voice_sound'), 'piano');

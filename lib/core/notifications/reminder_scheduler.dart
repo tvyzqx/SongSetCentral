@@ -121,7 +121,7 @@ class ReminderScheduler extends AsyncNotifier<int> {
     try {
       final list = await readReminders(db, settings, DateTime.now());
       final platform = WidgetsBinding.instance.platformDispatcher.locale;
-      final code = (locale ?? platform).languageCode == 'de' ? 'de' : 'en';
+      final code = appLanguage(locale ?? platform);
       final l10n = lookupAppLocalizations(Locale(code));
       await service.replaceAll([
         for (final r in list) (r, reminderText(l10n, code, r)),

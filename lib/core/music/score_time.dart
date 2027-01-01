@@ -4,6 +4,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'section_words.dart';
 import 'song_score.dart';
 
 /// Length of bar [measureIndex] by its time signature.
@@ -111,25 +112,14 @@ bool _plain(double q) => (q * 16 - (q * 16).round()).abs() < 1e-6;
 
 /// The kind of section a mark such as "Refrain" or "Verse 2" stands for; null
 /// for anything else.
-String? sectionKindOf(String label) {
-  final m = RegExp(
-    r'^(intro|vorspiel|einleitung|verse|vers|strophe|pre-?chorus|chorus|refrain|'
-    r'kehrvers|bridge|solo|interlude|zwischenspiel|outro|nachspiel|schluss|coda)'
-    r'\s*\d*\s*[:.]?$',
-    caseSensitive: false,
-  ).firstMatch(label.trim());
-  return switch (m?.group(1)?.toLowerCase()) {
-    null => null,
-    'intro' || 'vorspiel' || 'einleitung' => 'intro',
-    'verse' || 'vers' || 'strophe' => 'verse',
-    'chorus' || 'refrain' || 'kehrvers' => 'chorus',
-    'bridge' => 'bridge',
-    'solo' => 'solo',
-    'interlude' || 'zwischenspiel' => 'interlude',
-    'outro' || 'nachspiel' || 'schluss' || 'coda' => 'outro',
-    _ => 'prechorus',
-  };
-}
+String? sectionKindOf(String label) => switch (RegExp(
+      '^($sectionWords)\\s*\\d*\\s*[:.]?\$',
+      caseSensitive: false,
+      unicode: true,
+    ).firstMatch(label.trim())) {
+      final m? => sectionKind(m[1]!),
+      null => null,
+    };
 
 /// Bars [start]–[end] (without [end]) played for the [pass]th time (from 0).
 typedef PlayedRange = ({int start, int end, int pass});

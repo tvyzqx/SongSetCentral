@@ -1,0 +1,1425 @@
+{
+ "cards": [
+  {
+   "id": "voice_breath",
+   "area": "voice",
+   "level": 1,
+   "title": "Respirar: abajo, no mucho",
+   "gist": "El buen aire va hacia abajo y hacia los lados, no a los hombros.",
+   "text": "Al inspirar, el diafragma baja. El abdomen, los costados y la zona lumbar se ensanchan y los hombros quedan quietos. No necesitas los pulmones llenos: demasiado aire pone rígida la garganta.",
+   "steps": [
+    "Pon una mano en el abdomen y otra en las costillas. Suelta todo el aire y espera un momento.",
+    "Deja que el aire entre solo, en silencio y con la boca abierta.",
+    "Repite cinco veces. Después, un «sss» largo con un solo aire."
+   ],
+   "mistake": "Coger aire con ruido y prisa, subiendo los hombros.",
+   "sign": "Las costillas se abren y casi no se te oye inspirar.",
+   "go": [
+    "ex:voice/sustain"
+   ],
+   "myth": {
+    "wrong": "«Se respira con la barriga.»",
+    "right": "El aire se queda en los pulmones. El abdomen solo cede porque el diafragma empuja hacia abajo."
+   }
+  },
+  {
+   "id": "voice_support",
+   "area": "voice",
+   "level": 1,
+   "title": "Apoyo: frenar el aire",
+   "gist": "Apoyar es soltar el aire despacio y por igual, no empujar.",
+   "text": "Después de inspirar, el aire quiere salir solo. Mantén las costillas abiertas un rato más, como al inspirar. Así sale siempre justo el aire que la nota necesita.",
+   "steps": [
+    "Inspira y deja salir un «sss» suave, 15 segundos, sin temblar.",
+    "Nota cómo las costillas se cierran solo al final.",
+    "Lo mismo con una nota cantada, en registro medio y sin fuerza."
+   ],
+   "mistake": "Meter el abdomen con fuerza o sacarlo. Entonces sube la presión y la garganta se cierra.",
+   "sign": "La nota mantiene el volumen y no cae al final.",
+   "go": [
+    "ex:voice/sustain"
+   ],
+   "myth": {
+    "wrong": "«Más apoyo es más fuerza.»",
+    "right": "Casi siempre ayuda menos presión. Cantar suave y tranquilo es el mejor ejercicio para el apoyo."
+   }
+  },
+  {
+   "id": "voice_posture",
+   "area": "voice",
+   "level": 1,
+   "title": "Postura: erguida y suelta",
+   "gist": "Una garganta libre necesita un cuerpo que sostenga sin estar rígido.",
+   "text": "Apóyate en los dos pies, sin bloquear las rodillas. La cabeza va sobre los hombros y la barbilla, horizontal. Quien canta hacia arriba al micrófono o hacia abajo al móvil estira el cuello.",
+   "steps": [
+    "Sube los hombros, aguanta y déjalos caer. Tres veces.",
+    "Pon el dispositivo a la altura de los ojos.",
+    "Canta una línea y mueve la cabeza con suavidad, como un pequeño «no»."
+   ],
+   "mistake": "Adelantar la barbilla en cuanto sube la melodía.",
+   "sign": "Mientras cantas puedes mover la cabeza y la mandíbula en todo momento."
+  },
+  {
+   "id": "voice_warmup",
+   "area": "voice",
+   "level": 1,
+   "title": "Calentar la voz en cinco minutos",
+   "gist": "Primero despertar, luego cantar: del murmullo a la canción.",
+   "text": "Vibrar los labios, cantar a boca cerrada y cantar por una pajita es suave: la boca medio cerrada descarga las cuerdas vocales. A mucha gente la voz le resulta después más ligera.",
+   "steps": [
+    "Un minuto de vibración de labios, subiendo y bajando como una pequeña sirena.",
+    "Un minuto a boca cerrada, hasta notar un cosquilleo en la nariz y los labios.",
+    "Tres minutos del ejercicio de cinco notas, empezando por el centro."
+   ],
+   "mistake": "Empezar directamente con la canción más fuerte o más aguda.",
+   "sign": "La voz ya no salta por la mañana y los agudos salen sin impulso.",
+   "go": [
+    "ex:voice/five_note"
+   ]
+  },
+  {
+   "id": "voice_onset",
+   "area": "voice",
+   "level": 1,
+   "title": "Empezar con suavidad",
+   "gist": "La nota y el aire empiezan en el mismo momento.",
+   "text": "Si primero aprietas las cuerdas vocales, el comienzo hace un chasquido. Si primero sale aire, suena soplado. En medio está el ataque suave, el que mejor cuida la voz.",
+   "steps": [
+    "Suspira un «hm», como en «sí, es verdad».",
+    "Conviértelo en «ñam» y luego en «ya» sobre una nota.",
+    "Canta la primera línea de tu canción y fíjate solo en los comienzos."
+   ],
+   "mistake": "Dar un golpe a cada palabra que empieza por vocal para que se entienda mejor.",
+   "sign": "Ni chasquido ni soplo antes de la nota.",
+   "go": [
+    "ex:voice/octave_leap"
+   ]
+  },
+  {
+   "id": "voice_pitch",
+   "area": "voice",
+   "level": 1,
+   "title": "Afinar las notas",
+   "gist": "Primero oír, luego pensar, luego cantar.",
+   "text": "Casi todo el mundo puede aprender a afinar. A menudo no falta oído, sino el momento de imaginar la nota. Demasiado poco o demasiado aire también desafina.",
+   "steps": [
+    "Toca una nota y sigue oyéndola por dentro dos segundos.",
+    "Cántala a boca cerrada. El entrenador indica si tienes que subir o bajar.",
+    "Mantenla hasta que el indicador se quede quieto."
+   ],
+   "mistake": "Llegar a cada nota resbalando desde abajo.",
+   "sign": "Notas tú antes que nadie que algo no está afinado.",
+   "go": [
+    "intonation",
+    "range"
+   ],
+   "myth": {
+    "wrong": "«No tengo oído, no acierto nada.»",
+    "right": "Muy pocas personas son realmente sordas a los tonos. Casi siempre falta práctica con respuesta inmediata."
+   }
+  },
+  {
+   "id": "voice_range",
+   "area": "voice",
+   "level": 1,
+   "title": "¿Qué tonalidad me va bien?",
+   "gist": "No te adaptas tú a la canción: la canción se adapta a ti.",
+   "text": "El original se hizo para otra voz. Elige la tonalidad de modo que el punto más agudo quede uno o dos tonos por debajo de tu límite. Mover una canción unos semitonos es de lo más normal.",
+   "steps": [
+    "Mide tu extensión cuando tengas la voz caliente.",
+    "Abre una canción y cambia la tonalidad hasta que el punto más agudo sea cómodo.",
+    "Guárdalo como versión."
+   ],
+   "mistake": "Quedarse en el original y forzar el estribillo.",
+   "sign": "Puedes cantar la canción dos veces seguidas sin quedarte ronco.",
+   "go": [
+    "range"
+   ],
+   "myth": {
+    "wrong": "«Transportar es hacer trampa.»",
+    "right": "Los profesionales cantan la misma canción en distintas tonalidades según la noche."
+   }
+  },
+  {
+   "id": "voice_health",
+   "area": "voice",
+   "level": 1,
+   "title": "Cuidar la voz",
+   "gist": "Cantar puede cansar, pero nunca doler.",
+   "text": "Bebe repartido a lo largo del día, haz pausas y habla poco tras ensayos ruidosos. Carraspear y susurrar cansan la voz: mejor traga, bebe un sorbo o habla bajo. Si tienes ronquera o un resfriado, no fuerces la voz cantando.",
+   "steps": [
+    "Cuenta hoy cuántas veces carraspeas.",
+    "En su lugar, traga o bebe cada vez.",
+    "Después de 40 minutos cantando, diez minutos en silencio."
+   ],
+   "mistake": "Tomar analgésicos o pastillas para la garganta para poder seguir cantando. Solo quitan el aviso.",
+   "sign": "Después de cantar, la voz suena como antes.",
+   "myth": {
+    "wrong": "«Quedarse ronco después del ensayo es normal.»",
+    "right": "La ronquera significa sobrecarga. La próxima vez, canta más suave, más grave o menos tiempo."
+   },
+   "care": "Ve al médico, mejor al otorrino, si la ronquera dura más de cuatro semanas. De inmediato si hay dolor, sangre, falta de aire, molestias al tragar o si la voz desaparece de golpe al cantar."
+  },
+  {
+   "id": "voice_registers",
+   "area": "voice",
+   "level": 2,
+   "title": "Pecho, cabeza y el salto entre los dos",
+   "gist": "La voz cambia de marcha como una bicicleta: el paso es normal y se puede suavizar.",
+   "text": "En el grave, las cuerdas vocales vibran gruesas y con fuerza (voz de pecho); en el agudo, finas y ligeras (voz de cabeza). En medio se rompe hasta que aprendes a mezclar las dos. Suave sale más fácil que fuerte.",
+   "steps": [
+    "Deslízate con «u» de grave a agudo y vuelve, muy suave.",
+    "Fíjate en qué nota se rompe.",
+    "Empieza a aligerar antes, dos notas antes de ese punto."
+   ],
+   "mistake": "Empujar la voz de pecho hacia arriba con fuerza. Suena a grito y cansa enseguida.",
+   "sign": "La sirena pasa sin saltos, aunque sea suave.",
+   "go": [
+    "ex:voice/siren_octave",
+    "ex:voice/major_arpeggio"
+   ]
+  },
+  {
+   "id": "voice_high",
+   "area": "voice",
+   "level": 2,
+   "title": "Agudos sin presión",
+   "gist": "Agudo es vibrar más rápido, no apretar más.",
+   "text": "En los agudos se tensan las cuerdas vocales. Para eso necesitan algo más de presión de aire, pero mucha menos de lo que se cree. Más espacio en la boca ayuda más que más fuerza: suelta la mandíbula y redondea un poco la vocal.",
+   "steps": [
+    "Canta el pasaje difícil una cuarta más abajo, hasta que sea fácil.",
+    "Después, un semitono más en cada vuelta.",
+    "A la primera sensación de presión, dos semitonos atrás."
+   ],
+   "mistake": "Coger muchísimo aire antes del agudo y retenerlo.",
+   "sign": "La nota aguda también sale suave.",
+   "go": [
+    "ex:voice/stretch_top"
+   ]
+  },
+  {
+   "id": "voice_low",
+   "area": "voice",
+   "level": 2,
+   "title": "Graves que llegan",
+   "gist": "Al grave se llega soltando, no apretando.",
+   "text": "Abajo, las cuerdas vocales están sueltas. Quien empuja la laringe hacia abajo consigue un sonido apagado y débil. Dicho claro y cerca, el grave suena con más cuerpo que murmurado.",
+   "steps": [
+    "Di la línea con tu voz normal.",
+    "Dila en la altura grave, como un anuncio.",
+    "Conviértelo en canto sin cambiar la boca."
+   ],
+   "mistake": "Pegar la barbilla al pecho.",
+   "sign": "La letra se entiende hasta en la línea más grave.",
+   "go": [
+    "ex:voice/stretch_bottom"
+   ]
+  },
+  {
+   "id": "voice_resonance",
+   "area": "voice",
+   "level": 2,
+   "title": "Timbre: más volumen sin fuerza",
+   "gist": "El volumen nace en el espacio sobre las cuerdas vocales, no en la garganta.",
+   "text": "La faringe y la boca refuerzan ciertas partes del sonido. Si formas bien la vocal, la voz llega más lejos sin dar más aire. El cosquilleo en la nariz y las mejillas es una señal de ello.",
+   "steps": [
+    "Canta «mmm» hasta notar un cosquilleo en los labios.",
+    "Abre a «mmmi» y conserva el cosquilleo.",
+    "Después, «mi, me, ma, mo, mu» en una nota, con el mismo brillo."
+   ],
+   "mistake": "Cantar por la nariz. Tápatela: si la «a» cambia mucho, pasa demasiado aire por ella.",
+   "sign": "En una grabación suena más lleno, aunque se siente más fácil.",
+   "go": [
+    "ex:voice/major_arpeggio"
+   ]
+  },
+  {
+   "id": "voice_words",
+   "area": "voice",
+   "level": 2,
+   "title": "Que se entienda la letra",
+   "gist": "Se canta en las vocales y se habla con las consonantes.",
+   "text": "La nota vive de la vocal, así que alárgala. Las consonantes son cortas y claras, sobre todo al final de la palabra. «Flor» se canta «flooo-r», no «florrr».",
+   "steps": [
+    "Susurra la letra una vez con claridad. Solo una: susurrar cansa.",
+    "Canta solo las vocales de la línea.",
+    "Vuelve a poner las consonantes, justo antes del pulso."
+   ],
+   "mistake": "Quedarse mucho rato en la «m» o la «n».",
+   "sign": "Alguien que no conoce la canción puede escribir la letra al oírla."
+  },
+  {
+   "id": "voice_phrase",
+   "area": "voice",
+   "level": 2,
+   "title": "¿Dónde respiro en la canción?",
+   "gist": "Respira donde el sentido hace una pausa y decídelo antes.",
+   "text": "Quien respira solo cuando ya no le queda aire respira con prisa. Marca los sitios donde también pararías al hablar. Mejor más veces y poco que pocas veces y mucho.",
+   "steps": [
+    "Lee la letra en voz alta y fíjate en dónde coges aire.",
+    "Anota ahí una coma en la partitura o en la letra.",
+    "Canta la línea y quítale a la última nota el tiempo de respirar."
+   ],
+   "mistake": "Respirar en mitad de una palabra o llegar tarde a la entrada siguiente.",
+   "sign": "Al final de la línea todavía te queda algo de aire.",
+   "go": [
+    "ex:voice/octave_scale"
+   ]
+  },
+  {
+   "id": "voice_mic",
+   "area": "voice",
+   "level": 2,
+   "title": "Cantar con micrófono",
+   "gist": "El micrófono da el volumen; el sonido lo pones tú.",
+   "text": "Sujétalo entre dos dedos y un palmo de la boca, siempre a la misma distancia. Cuanto más cerca, más graves. En las notas fuertes, un poco más lejos. Si tapas la rejilla con la mano, es más fácil que pite.",
+   "steps": [
+    "Canta una línea muy cerca y luego a un palmo. Oye la diferencia.",
+    "Apunta con el micrófono a la boca, no hacia arriba.",
+    "Coloca el monitor de modo que te oigas sin subir la voz."
+   ],
+   "mistake": "Gritar contra la banda porque no te oyes. Tiene que bajar la banda, no subir tú.",
+   "sign": "Las líneas suaves se entienden y las fuertes no molestan a nadie."
+  },
+  {
+   "id": "voice_choir",
+   "area": "voice",
+   "level": 2,
+   "title": "Mantener tu propia voz",
+   "gist": "Quien va seguro no necesita cantar más fuerte.",
+   "text": "Las segundas voces se pierden porque el oído sigue la melodía. Aprende primero tu línea sola, como una canción propia. Después escucha a los demás, pero canta solo tan fuerte que aún los oigas.",
+   "steps": [
+    "Practica con «Mi voz», solo tu línea.",
+    "Después, todas las voces, la tuya un poco más fuerte.",
+    "Al final, oculta tu línea en «Vista»: la aplicación toca las demás y tú cantas."
+   ],
+   "mistake": "Taparse un oído. Entonces tu nota encaja, pero ya no con las de los demás.",
+   "sign": "Después de un silencio vuelves enseguida a tu voz."
+  },
+  {
+   "id": "voice_vibrato",
+   "area": "voice",
+   "level": 3,
+   "title": "El vibrato llega solo",
+   "gist": "El vibrato es señal de equilibrio, no un truco.",
+   "text": "Si la nota oscila ligeramente alrededor de su altura unas cinco a siete veces por segundo, suena viva. Surge cuando el aire y la voz están equilibrados. Hecho con el abdomen o la mandíbula, suena forzado.",
+   "steps": [
+    "Mantén una nota cómoda ocho tiempos, primero recta.",
+    "Suéltala en la segunda mitad, sin bajar el volumen.",
+    "No fuerces nada. Si no vibra, sigue practicando notas largas y tranquilas."
+   ],
+   "mistake": "Hacer temblar la mandíbula.",
+   "sign": "Puedes ponerlo y quitarlo.",
+   "go": [
+    "ex:voice/sustain"
+   ],
+   "myth": {
+    "wrong": "«Sin vibrato se canta mal.»",
+    "right": "Las notas rectas son un recurso de estilo. En el pop y en el coro suelen gustar."
+   }
+  },
+  {
+   "id": "voice_agility",
+   "area": "voice",
+   "level": 3,
+   "title": "Pasajes rápidos y limpios",
+   "gist": "Rápido es solo lento con menos recorrido.",
+   "text": "Los pasajes salen sucios cuando algunas notas nunca estuvieron claras. Divídelos en grupos de tres o cuatro notas con una nota de llegada. La lengua se queda suelta.",
+   "steps": [
+    "Tempo al 50 %, todas las notas iguales.",
+    "Acentúa la primera nota de cada grupo.",
+    "Más rápido solo cuando tres vueltas hayan salido limpias."
+   ],
+   "mistake": "Empujar cada nota con una «j».",
+   "sign": "Repetido despacio, cada nota está en su sitio.",
+   "go": [
+    "ex:voice/agility_run"
+   ]
+  },
+  {
+   "id": "theory_beat",
+   "area": "theory",
+   "level": 1,
+   "title": "Pulso, compás y el uno",
+   "gist": "El pulso va como los pasos y el compás dice qué paso es fuerte.",
+   "text": "En 4/4 cuentas hasta cuatro, en 3/4 hasta tres. El uno es el suelo: ahí cambian casi todos los acordes. En el pop y el rock se dan palmas en 2 y 4, no en 1 y 3.",
+   "steps": [
+    "Camina por la habitación al compás y cuenta en voz alta.",
+    "Da palmas solo en 2 y 4, los pies siguen.",
+    "Escucha una canción y encuentra el uno sin fijarte en la letra."
+   ],
+   "mistake": "Acelerar en cuanto suena fuerte o se pone difícil.",
+   "sign": "Puedes callar una estrofa entera y volver a entrar bien.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "beat",
+   "pic": "beat:4:1,3|2,4",
+   "legend": [
+    "tiempo fuerte",
+    "palmas"
+   ]
+  },
+  {
+   "id": "theory_values",
+   "area": "theory",
+   "level": 1,
+   "title": "Figuras: la mitad de la mitad",
+   "gist": "Cada figura dura la mitad que la anterior.",
+   "text": "La redonda dura cuatro tiempos, la blanca dos, la negra uno y la corchea medio. Un puntillo alarga cualquier figura la mitad de su valor. Los silencios duran lo mismo.",
+   "steps": [
+    "Di las negras como «ta» y las corcheas como «ti-ti».",
+    "Da palmas con «ta ti-ti ta ta».",
+    "Busca ese patrón en una canción con partitura."
+   ],
+   "mistake": "Saltarse los silencios. Un silencio es una nota que calla.",
+   "sign": "Puedes dar palmas a un compás sin haberlo oído antes.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "C4:1 C4:.5 C4:.5 C4:1 C4:1",
+   "pic": "beat:8:1,3,4,5,7|",
+   "legend": [
+    "palmas"
+   ]
+  },
+  {
+   "id": "theory_notes",
+   "area": "theory",
+   "level": 1,
+   "title": "Leer notas: dibujo en vez de letras",
+   "gist": "Más arriba en el papel es más agudo; un paso es la nota de al lado.",
+   "text": "No tienes que saberte todos los nombres. Recuerda dos anclas: en clave de sol, {G4} está en la segunda línea; en clave de fa, {F3} está en la cuarta. Desde ahí cuentas pasos.",
+   "steps": [
+    "Sigue la línea con el dedo y cántala a boca cerrada, subiendo y bajando.",
+    "Distingue: nota de al lado, salto de una tercera, salto grande.",
+    "Lee cada día una línea que aún no conozcas."
+   ],
+   "mistake": "Escribir los nombres sobre todas las notas. Entonces solo lees las letras.",
+   "sign": "Reconoces en el papel una melodía conocida.",
+   "go": [
+    "ex:voice/five_note"
+   ],
+   "sound": "C4 D4 E4 F4 G4:2",
+   "pic": "keys:C4 D4 E4 F4 G4"
+  },
+  {
+   "id": "theory_scale",
+   "area": "theory",
+   "level": 1,
+   "title": "Escala: el patrón",
+   "gist": "Mayor suena a mayor porque los pasos se reparten siempre igual.",
+   "text": "Desde la tónica: tono, tono, semitono, tono, tono, tono, semitono. Un semitono es el traste o la tecla siguiente; un tono, dos. Desde {C} son justo las teclas blancas.",
+   "steps": [
+    "Toca o canta la escala desde {C}.",
+    "Empieza en {G}. Para que suene igual necesitas {F#}.",
+    "Canta las dos con «la, la, la»."
+   ],
+   "mistake": "Tomar las escalas como ejercicio de dedos y no escuchar.",
+   "sign": "Oyes cuándo una nota no es de la escala.",
+   "go": [
+    "ex:voice/octave_scale",
+    "ex:piano/scale_8"
+   ],
+   "sound": "C4 D4 E4 F4 G4 A4 B4 C5:2",
+   "pic": "keys:C4 D4 E4 F4 G4 A4 B4 C5"
+  },
+  {
+   "id": "theory_chords",
+   "area": "theory",
+   "level": 1,
+   "title": "Acordes: tres notas, una sensación",
+   "gist": "Un acorde es una nota sí y otra no de la escala, tocadas juntas.",
+   "text": "{C}, {E} y {G} forman {C} mayor. Si la nota del medio baja un semitono, es menor y suena más oscuro. «{C}m» significa menor; «{C}7» lleva una cuarta nota que empuja hacia delante.",
+   "steps": [
+    "Escucha mayor y luego menor, atento solo a la nota del medio.",
+    "Canta las tres notas una a una hacia arriba.",
+    "Encuentra en una canción todos los acordes menores."
+   ],
+   "mistake": "Aprender los acordes solo como dibujo de dedos, sin saber cuál es la fundamental.",
+   "sign": "Oyes sin mirar si es mayor o menor.",
+   "sound": "C4 E4 G4 C4+E4+G4:3 C4 Eb4 G4 C4+Eb4+G4:3",
+   "pic": "keys:C4 E4 G4"
+  },
+  {
+   "id": "theory_form",
+   "area": "theory",
+   "level": 1,
+   "title": "Estructura de una canción",
+   "gist": "Quien conoce las partes no se pierde.",
+   "text": "La estrofa cuenta, el estribillo es el centro, el puente trae algo nuevo. Casi todo ocurre en grupos de cuatro u ocho compases. Cuenta los grupos y sabrás cuándo sigue.",
+   "steps": [
+    "Escucha una canción y levanta un dedo con cada parte nueva.",
+    "Cuenta los compases de la estrofa.",
+    "Compáralo con las secciones de la aplicación."
+   ],
+   "mistake": "Hacer en el segundo estribillo lo mismo que en el primero. Casi siempre viene después algo distinto.",
+   "sign": "Puedes escribir la estructura en un papel."
+  },
+  {
+   "id": "theory_key",
+   "area": "theory",
+   "level": 2,
+   "title": "Tonalidad: la casa de la canción",
+   "gist": "La tonalidad es la nota en la que la canción quiere terminar.",
+   "text": "La armadura al principio de la línea ahorra escribir: un # significa {G} mayor o {E} menor; un b, {F} mayor o {D} menor. El último acorde suele revelar cuál de las dos.",
+   "steps": [
+    "Escucha una canción y canta al final la nota que da reposo.",
+    "Compárala con la tonalidad en la aplicación.",
+    "Cambia la tonalidad y encuentra la nota otra vez."
+   ],
+   "mistake": "Tomar el primer acorde por la tonalidad. A menudo es así, pero no siempre.",
+   "sign": "Encuentras la tónica sin mirar.",
+   "sound": "G3+B3+D4:2 C4+E4+G4:2 D4+F#4+A4:2 G3+B3+D4:4"
+  },
+  {
+   "id": "theory_intervals",
+   "area": "theory",
+   "level": 2,
+   "title": "Oír distancias",
+   "gist": "Cada distancia tiene una canción que ya conoces.",
+   "text": "Dos notas forman un intervalo. Se recuerdan con comienzos conocidos: el cucú es una tercera menor hacia abajo, «Martinillo» empieza por grados seguidos y la marcha nupcial de Wagner, con una cuarta.",
+   "steps": [
+    "Escucha el ejemplo: quinta, cuarta, tercera mayor.",
+    "Canta cada vez la segunda nota antes de que suene.",
+    "Busca para cada distancia un comienzo de canción propio."
+   ],
+   "mistake": "Limitarse a contar los intervalos. Contar ayuda a leer, no a cantar.",
+   "sign": "Aciertas el primer salto de una canción nueva.",
+   "go": [
+    "intonation"
+   ],
+   "sound": "C4 G4:2 C4 F4:2 C4 E4:2"
+  },
+  {
+   "id": "theory_progression",
+   "area": "theory",
+   "level": 2,
+   "title": "Por qué cuatro acordes bastan para mil canciones",
+   "gist": "En cada tonalidad encajan los mismos grados.",
+   "text": "Numera la escala. Los acordes sobre 1, 4 y 5 son mayores; sobre 6, menor. En {C} son {C}, {F}, {G} y {Am}. Quien piensa en números toca la canción enseguida en cualquier tonalidad.",
+   "steps": [
+    "Escucha el ejemplo: 1, 5, 6, 4.",
+    "En una canción, elige «Nashville» en «Vista». Ahí están los números.",
+    "Toca los mismos números en {G}: {G}, {D}, {Em}, {C}."
+   ],
+   "mistake": "Aprender de memoria cada canción como una lista nueva de acordes.",
+   "sign": "Intuyes el acorde siguiente antes de que llegue.",
+   "sound": "C4+E4+G4:2 B3+D4+G4:2 C4+E4+A4:2 C4+F4+A4:2 C4+E4+G4:3"
+  },
+  {
+   "id": "theory_transpose",
+   "area": "theory",
+   "level": 2,
+   "title": "Transportar y usar cejilla",
+   "gist": "Transportar cambia el sonido; la cejilla, solo las posiciones.",
+   "text": "Si quieres cantar más agudo, transportas: todo suena más alto. La cejilla hace que la guitarra conserve posiciones fáciles. Cejilla en el traste 2 y posiciones como en {G} suenan como {A}.",
+   "steps": [
+    "Abre una canción y sube la tonalidad dos semitonos.",
+    "En la cejilla, elige el traste con el que las posiciones vuelven a ser fáciles.",
+    "Di a la banda la tonalidad que suena, no las posiciones."
+   ],
+   "mistake": "Decir en la banda solo «toco en {G}» y callarse la cejilla.",
+   "sign": "La guitarra y el piano tocan la misma canción y encaja.",
+   "sound": "G3+B3+D4:2 A3+C#4+E4:2"
+  },
+  {
+   "id": "theory_winds",
+   "area": "theory",
+   "level": 3,
+   "title": "Por qué la trompeta y el piano tienen notas distintas",
+   "gist": "Algunos instrumentos suenan distinto de lo que dicen sus notas.",
+   "text": "Si una trompeta en {Bb} toca un {C} escrito, suena {Bb}. Por eso sus notas tienen que estar un tono más arriba. El saxofón alto está en {Eb}, la trompa en {F}, y la flauta travesera suena como está escrita.",
+   "steps": [
+    "Indica en «Vista» en qué tonalidad está tu instrumento.",
+    "Compara la tonalidad con la del piano.",
+    "En el ensayo, habla siempre de notas reales."
+   ],
+   "mistake": "Tocar con la partitura del piano y extrañarse de que choque.",
+   "sign": "Cuando se pide una nota, todos tocan la misma nota real.",
+   "go": [
+    "tuner"
+   ],
+   "sound": "C5:2 Bb4:2"
+  },
+  {
+   "id": "practice_slow",
+   "area": "practice",
+   "level": 1,
+   "title": "Despacio es el camino rápido",
+   "gist": "Practicas siempre lo que haces, también los errores.",
+   "text": "Si tocas un pasaje diez veces mal, te lo aprendes mal. Elige un tempo en el que no falle nada. Desde ahí, sube en pasos pequeños.",
+   "steps": [
+    "A la mitad del tempo, tres veces sin errores.",
+    "Cinco pulsos más rápido, otras tres veces.",
+    "Al primer error, diez pulsos atrás."
+   ],
+   "mistake": "Practicar siempre al tempo original y tropezar en el mismo sitio.",
+   "sign": "Al tempo final te sobra tiempo.",
+   "go": [
+    "speed",
+    "metronome"
+   ]
+  },
+  {
+   "id": "practice_spots",
+   "area": "practice",
+   "level": 1,
+   "title": "Primero lo difícil",
+   "gist": "Diez veces dos compases dan más que dos veces la canción entera.",
+   "text": "Casi siempre falla solo el paso de una cosa a otra. Añade el compás de antes y el de después y practica solo ese puente. Luego toca el pasaje dentro de la canción.",
+   "steps": [
+    "Marca los dos compases en los que te atascas.",
+    "Ponlos en bucle en la partitura, tempo al 60 %.",
+    "Empieza la próxima sesión justo por ese pasaje."
+   ],
+   "mistake": "Empezar cada vez desde el principio. Así el comienzo sale perfecto y el final nunca.",
+   "sign": "Puedes entrar en mitad de la canción, justo ahí."
+  },
+  {
+   "id": "practice_often",
+   "area": "practice",
+   "level": 1,
+   "title": "Poco y a menudo gana a mucho y pocas veces",
+   "gist": "Diez minutos al día dan más que una hora el domingo.",
+   "text": "La memoria se fija en las pausas. Reparte la práctica y alterna entre dos o tres tareas. Cuesta más, pero a menudo se queda mejor.",
+   "steps": [
+    "Fija una hora, por ejemplo después del desayuno.",
+    "Tres minutos de calentamiento, cinco del pasaje difícil, dos de tu canción favorita.",
+    "Deja el instrumento a la vista."
+   ],
+   "mistake": "No hacer nada en una semana y querer recuperarlo el día antes del ensayo.",
+   "sign": "A las dos semanas notas que algo se ha vuelto fácil.",
+   "go": [
+    "session"
+   ],
+   "myth": {
+    "wrong": "«Sin talento, practicar no sirve.»",
+    "right": "Practicar con regularidad y un objetivo claro es lo que más diferencia marca al empezar."
+   }
+  },
+  {
+   "id": "practice_ears",
+   "area": "practice",
+   "level": 1,
+   "title": "Proteger el oído",
+   "gist": "Un daño en el oído no se cura, así que protégelo antes.",
+   "text": "Como referencia valen 85 decibelios durante ocho horas al día. Cada tres decibelios más reducen el tiempo a la mitad: con 100 decibelios queda solo un cuarto de hora. Los ensayos con batería suelen superarlo.",
+   "steps": [
+    "Lleva al próximo ensayo tapones para músicos. Bajan el volumen sin apagar el sonido.",
+    "No te pongas justo al lado de los platos o del amplificador.",
+    "Da descanso a los oídos después del ensayo."
+   ],
+   "mistake": "Poner el amplificador a la altura de las rodillas y subirlo porque no se oye bien. Apúntalo a los oídos.",
+   "sign": "Después del ensayo no te pitan los oídos.",
+   "care": "Un pitido o una sensación de oído tapado que siga al día siguiente es motivo para ir al otorrino."
+  },
+  {
+   "id": "practice_record",
+   "area": "practice",
+   "level": 2,
+   "title": "Grabarse",
+   "gist": "Al tocar oyes lo que quieres hacer. La grabación dice lo que ha sido.",
+   "text": "Tu propia voz suena extraña en las grabaciones porque falta el sonido que llega por los huesos. Uno se acostumbra. Fíjate cada vez en una sola cosa, como el tempo o las entradas.",
+   "steps": [
+    "Graba una estrofa con el móvil.",
+    "Escucha primero: ¿qué ha salido bien?",
+    "Después elige una sola cosa y graba de nuevo."
+   ],
+   "mistake": "Querer mejorarlo todo a la vez.",
+   "sign": "Oyes diferencias entre dos grabaciones."
+  },
+  {
+   "id": "practice_together",
+   "area": "practice",
+   "level": 2,
+   "title": "Tocar juntos: escuchar antes que tocar",
+   "gist": "Una banda suena bien cuando todos escuchan lo mismo.",
+   "text": "El tempo viene de la batería y el bajo, no de quien toca más fuerte. Toca menos cuando se canta. Si no oyes a alguien, tocas demasiado fuerte.",
+   "steps": [
+    "Tocar juntos una canción tan suave que se oiga la voz sin micrófono.",
+    "Después, cada cual dice a quién ha escuchado.",
+    "Luego lo mismo a volumen normal."
+   ],
+   "mistake": "Subir el volumen porque los demás lo suben.",
+   "sign": "El grupo puede frenar a la vez y volver a entrar junto."
+  },
+  {
+   "id": "practice_rehearse",
+   "area": "practice",
+   "level": 2,
+   "title": "Preparar un ensayo",
+   "gist": "En casa se aprende la voz propia; en el ensayo, a tocar juntos.",
+   "text": "Tres objetivos claros bastan para una tarde. Lo mejor es empezar por algo que salga bien, seguir con lo difícil y terminar con una pasada completa. Anota lo que quede pendiente.",
+   "steps": [
+    "Crea una setlist con las canciones del ensayo.",
+    "Envíala antes con la tonalidad y la versión.",
+    "Anota al final: ¿qué hay que practicar hasta la próxima semana?"
+   ],
+   "mistake": "Tocar todas las canciones una vez y no mejorar ninguna.",
+   "sign": "Al irse, todos saben qué hacer en casa."
+  },
+  {
+   "id": "practice_nerves",
+   "area": "practice",
+   "level": 2,
+   "title": "Miedo escénico",
+   "gist": "Los nervios son energía. No tienen que irse, solo encontrar su sitio.",
+   "text": "El corazón acelerado y las manos húmedas son normales, también en profesionales. Soltar el aire despacio calma. Lo que más ayuda es saberse el comienzo de memoria y ensayar antes la actuación.",
+   "steps": [
+    "Cuatro tiempos inspirando, ocho soltando, diez veces.",
+    "Toca la canción ante dos personas sin volver a empezar.",
+    "Practica los cuatro primeros compases más que el resto."
+   ],
+   "mistake": "Poner mala cara tras un error. Si no, casi nadie lo habría notado.",
+   "sign": "Después de un error sigues como si nada.",
+   "myth": {
+    "wrong": "«El alcohol relaja.»",
+    "right": "Sobre todo resta precisión, y la voz se seca."
+   }
+  },
+  {
+   "id": "guitar_hold",
+   "area": "guitar",
+   "level": 1,
+   "title": "Sujetar y afinar la guitarra",
+   "gist": "Una guitarra desafinada suena mal aunque lo hagas todo bien.",
+   "text": "El mástil apunta un poco hacia arriba y el antebrazo derecho sujeta el cuerpo. La mano izquierda no sostiene el mástil, solo pisa. Afina antes de cada sesión; las cuerdas nuevas, más a menudo.",
+   "steps": [
+    "Afina de la cuerda gruesa a la fina: {E}, {A}, {D}, {G}, {B}, {E}.",
+    "Llega siempre a la nota desde abajo: así la cuerda aguanta mejor.",
+    "Quita la mano izquierda: si la guitarra no se mueve, la postura es buena."
+   ],
+   "mistake": "Tumbar la guitarra sobre las piernas para verse los dedos.",
+   "sign": "Las cuerdas al aire suenan juntas con calma, sin batir.",
+   "go": [
+    "tuner"
+   ],
+   "sound": "E2 A2 D3 G3 B3 E4:2"
+  },
+  {
+   "id": "guitar_buzz",
+   "area": "guitar",
+   "level": 1,
+   "title": "Por qué cerdea",
+   "gist": "No aprietes más: acércate al traste.",
+   "text": "Justo detrás de la barra del traste basta poca fuerza. Si el dedo está en medio del espacio, cerdea. Las cuerdas apagadas suele tocarlas un dedo vecino demasiado plano.",
+   "steps": [
+    "Pisa un acorde y pulsa cada cuerda por separado.",
+    "Si una cerdea, acerca el dedo al traste.",
+    "Después aprieta lo mínimo para que aún suene."
+   ],
+   "mistake": "Hacer fuerza con el pulgar por detrás hasta que duela la mano.",
+   "sign": "Suenan todas las cuerdas y la mano no se cansa en un minuto.",
+   "myth": {
+    "wrong": "«Que duelan los dedos durante meses es normal.»",
+    "right": "Tras dos a cuatro semanas, las yemas se endurecen. El dolor en la muñeca es una señal de aviso: haz una pausa."
+   }
+  },
+  {
+   "id": "guitar_changes",
+   "area": "guitar",
+   "level": 1,
+   "title": "Cambiar de acorde más rápido",
+   "gist": "Practica el camino, no la posición.",
+   "text": "Entre muchas posiciones hay un dedo que se queda o solo se desliza. Búscalo: es tu barandilla. De {C} a {Am} se quedan incluso dos dedos.",
+   "steps": [
+    "Cambia un minuto entre dos acordes y cuenta los cambios.",
+    "Levanta los dedos solo lo necesario.",
+    "Rasguea siempre en el uno, aunque el acorde aún no esté listo."
+   ],
+   "mistake": "Parar el ritmo hasta tener el acorde.",
+   "sign": "30 cambios limpios por minuto.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "C3+E3+G3+C4+E4:2 A2+E3+A3+C4+E4:2 C3+E3+G3+C4+E4:2 A2+E3+A3+C4+E4:2"
+  },
+  {
+   "id": "guitar_strum",
+   "area": "guitar",
+   "level": 1,
+   "title": "Rasguear: la mano no para nunca",
+   "gist": "Abajo en el número, arriba en la «y».",
+   "text": "La mano se mueve igual que un péndulo, aunque no toque las cuerdas. El patrón nace de saltarse golpes, no de parar. Se mueve la muñeca, no todo el brazo.",
+   "steps": [
+    "Apaga las cuerdas y rasguea ocho veces: abajo, arriba, abajo, arriba.",
+    "Quita el golpe arriba después del uno; la mano se mueve igual.",
+    "Ahora con un acorde, luego con dos."
+   ],
+   "mistake": "Agarrar la púa como un martillo. Suelta suena más suave.",
+   "sign": "Puedes hablar mientras rasgueas.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "beat",
+   "pic": "beat:8:1,3,5,7|4,6,8",
+   "legend": [
+    "abajo",
+    "arriba"
+   ]
+  },
+  {
+   "id": "guitar_barre",
+   "area": "guitar",
+   "level": 2,
+   "title": "Cejilla con el dedo, sin calambres",
+   "gist": "El índice se apoya de canto y el brazo ayuda.",
+   "text": "Gira un poco el índice hacia el lado, donde es más duro. La fuerza viene del brazo, que tira hacia atrás, no del pulgar. Solo tienen que sonar las cuerdas que no pisa otro dedo.",
+   "steps": [
+    "Practica en el traste 5, allí es más fácil.",
+    "Pon primero la cejilla y luego los otros dedos. Después, al revés.",
+    "Dos minutos y a sacudir la mano."
+   ],
+   "mistake": "Empezar directamente con {F} en el primer traste. Es el sitio más difícil.",
+   "sign": "El acorde suena aunque sueltes un momento el pulgar."
+  },
+  {
+   "id": "guitar_picking",
+   "area": "guitar",
+   "level": 2,
+   "title": "Puntear: cada dedo en su sitio",
+   "gist": "Cada dedo tiene su cuerda y el pulgar hace el bajo.",
+   "text": "El pulgar toca las tres cuerdas graves; el índice, el medio y el anular, una aguda cada uno. Así no tienes que pensar y puedes concentrarte en el cambio.",
+   "steps": [
+    "Mantén {C} y puntea: pulgar, índice, medio, anular.",
+    "De vuelta: medio, índice. Son seis notas.",
+    "Cambia de acorde solo cuando salga por sí solo."
+   ],
+   "mistake": "Levantar la mano de golpe en cada nota.",
+   "sign": "Todas las notas suenan igual, el bajo un poco más.",
+   "go": [
+    "ex:guitar/arpeggio"
+   ],
+   "sound": "C3:.5 G3:.5 C4:.5 E4:.5 C4:.5 G3:.5 C3:.5 G3:.5 C4:.5 E4:.5 C4:.5 G3:.5"
+  },
+  {
+   "id": "piano_hands",
+   "area": "piano",
+   "level": 1,
+   "title": "Manos y postura al piano",
+   "gist": "Muñecas sueltas, dedos redondos, codos a la altura de las teclas.",
+   "text": "Siéntate lo bastante lejos para mover los brazos por delante del cuerpo. Los dedos van redondos, como con una pelotita en la mano. El sonido nace del peso del brazo, no de golpear.",
+   "steps": [
+    "Deja colgar el brazo, levántalo y posa la mano tal como está.",
+    "Toca cinco notas seguidas, una con cada dedo.",
+    "Mientras, balancea un poco la muñeca."
+   ],
+   "mistake": "Tocar con los dedos planos y estirados y subir los hombros.",
+   "sign": "Las cinco notas suenan igual, también la del meñique.",
+   "go": [
+    "ex:piano/scale_5"
+   ],
+   "sound": "C4 D4 E4 F4 G4:2",
+   "pic": "keys:C4 D4 E4 F4 G4"
+  },
+  {
+   "id": "piano_thumb",
+   "area": "piano",
+   "level": 1,
+   "title": "El pulgar pasa por debajo",
+   "gist": "Ocho notas con cinco dedos: el pulgar hace sitio.",
+   "text": "En {C} mayor, la derecha toca 1-2-3, luego el pulgar pasa bajo la mano y sigue 1-2-3-4-5. Prepáralo pronto para que no haya un tirón.",
+   "steps": [
+    "Solo las notas del paso: {E}, {F}, {E}, {F}.",
+    "El pulgar ya se mueve mientras toca el segundo dedo.",
+    "Después, toda la escala, despacio y sin huecos."
+   ],
+   "mistake": "Usar cada vez otros dedos. Una digitación fija ahorra semanas.",
+   "sign": "Con los ojos cerrados no se oye dónde pasa el pulgar.",
+   "go": [
+    "ex:piano/scale_8"
+   ],
+   "sound": "C4 D4 E4 F4 G4 A4 B4 C5:2",
+   "pic": "keys:C4 D4 E4 F4 G4 A4 B4 C5"
+  },
+  {
+   "id": "piano_both",
+   "area": "piano",
+   "level": 2,
+   "title": "Las dos manos juntas",
+   "gist": "Primero seguro por separado, luego juntas a la mitad de velocidad.",
+   "text": "El cerebro aprende las dos manos como un solo movimiento. Busca los puntos en que tocan a la vez: son los pilares. Entre ellos rellena una mano.",
+   "steps": [
+    "Marca los dos ritmos sobre las rodillas, izquierda y derecha.",
+    "Toca juntos solo los pilares.",
+    "Completa una mano y después la otra."
+   ],
+   "mistake": "Juntarlas demasiado pronto y aprender las dos a la vez.",
+   "sign": "Puedes tocar una mano fuerte y la otra suave.",
+   "go": [
+    "ex:piano/scale_5"
+   ]
+  },
+  {
+   "id": "piano_inversion",
+   "area": "piano",
+   "level": 2,
+   "title": "Acordes sin saltar",
+   "gist": "Las mismas notas en otro orden: la mano se queda donde está.",
+   "text": "{C}, {E}, {G} o {E}, {G}, {C}: las dos cosas son {C} mayor. Con estas inversiones acompañas con movimientos pequeños. La izquierda toca la fundamental y la derecha, el acorde más cercano.",
+   "steps": [
+    "Escucha el ejemplo y fíjate en lo poco que se mueve.",
+    "Toca {C} y luego {F} como {C}, {F}, {A}.",
+    "Busca para {G} la forma más cercana."
+   ],
+   "mistake": "Tocar cada acorde desde la fundamental y saltar por todo el teclado.",
+   "sign": "Cambias de acorde sin mirar las teclas.",
+   "sound": "C4+E4+G4:2 C4+F4+A4:2 B3+D4+G4:2 C4+E4+G4:3",
+   "pic": "keys:C4 F4 A4"
+  },
+  {
+   "id": "piano_pedal",
+   "area": "piano",
+   "level": 3,
+   "title": "El pedal cambia después de la nota",
+   "gist": "Acorde nuevo, pie arriba, pie abajo.",
+   "text": "El pedal derecho deja sonar todas las cuerdas. Si no lo levantas, los acordes se mezclan. Levanta el pie justo con el acorde nuevo y vuelve a pisar enseguida.",
+   "steps": [
+    "Toca un acorde y pisa después.",
+    "Siguiente acorde: pie arriba en ese momento y pisar otra vez.",
+    "Di a la vez «tocar, pisar»."
+   ],
+   "mistake": "Golpear el pedal al compás, junto con las manos.",
+   "sign": "Los acordes se unen sin huecos ni barullo."
+  },
+  {
+   "id": "flute_tone",
+   "area": "flute",
+   "level": 1,
+   "title": "La primera nota en la flauta",
+   "gist": "El aire da en el borde, no llena la flauta.",
+   "text": "Imagina que soplas sobre una botella. Un chorro fino de aire se divide en el borde de enfrente. Practica primero solo con la cabeza de la flauta, hasta que la nota salga enseguida.",
+   "steps": [
+    "La cabeza de la flauta en el labio inferior, que tapa un cuarto del agujero.",
+    "Di «pu» y gira despacio hasta que suene.",
+    "Mantén la nota ocho tiempos, sin temblar."
+   ],
+   "mistake": "Dar más aire cuando no sale nada. Casi siempre falla la dirección.",
+   "sign": "La nota sale sin soplido previo.",
+   "go": [
+    "ex:flute/scale_5"
+   ]
+  },
+  {
+   "id": "flute_tongue",
+   "area": "flute",
+   "level": 1,
+   "title": "Golpe de lengua: el aire sigue",
+   "gist": "La lengua divide el aire, no lo produce.",
+   "text": "Di «du-du-du» sobre un aire largo. La lengua solo toca un momento detrás de los dientes. Si el aire se para entre las notas, suena entrecortado.",
+   "steps": [
+    "Una nota larga y luego la misma con cuatro golpes de lengua ligeros.",
+    "Pon una mano delante de la boca: el aire no se corta.",
+    "Después, una escala con dos golpes por nota."
+   ],
+   "mistake": "Decir «chu» o «ju» en vez de «du».",
+   "sign": "Las notas rápidas están bien separadas y aun así unidas.",
+   "go": [
+    "ex:flute/scale_8"
+   ]
+  },
+  {
+   "id": "flute_octave",
+   "area": "flute",
+   "level": 2,
+   "title": "Agudo y grave con los labios",
+   "gist": "Para subir, el chorro de aire va más rápido, no más grueso.",
+   "text": "En las dos primeras octavas, muchas digitaciones son iguales. La octava la hacen los labios: abertura más pequeña y chorro un poco más hacia delante. Con más fuerza, la nota solo sale chillona y alta.",
+   "steps": [
+    "Toca {G4} y pasa sin golpe de lengua a {G5} y vuelve.",
+    "Practica suave: así se notan los fallos enseguida.",
+    "Comprueba las dos notas con el afinador."
+   ],
+   "mistake": "Apretar la flauta contra los labios al subir.",
+   "sign": "La octava responde también tocando suave.",
+   "go": [
+    "ex:flute/octave",
+    "tuner"
+   ],
+   "sound": "G4:2 G5:2 G4:2"
+  },
+  {
+   "id": "flute_tuning",
+   "area": "flute",
+   "level": 2,
+   "title": "La flauta y la afinación",
+   "gist": "Una flauta caliente suena más alta; las notas suaves bajan.",
+   "text": "Toca cinco minutos antes de afinar. Si estás alto, saca la cabeza unos milímetros; si estás bajo, métela. Al tocar suave, sube un poco el chorro de aire.",
+   "steps": [
+    "Afina {A4} con el afinador.",
+    "Toca la misma nota fuerte y luego suave, y mira la aguja.",
+    "Corrige con los labios, no con las manos."
+   ],
+   "mistake": "Afinar en frío y no volver a comprobarlo.",
+   "sign": "La aguja se queda quieta aunque toques más suave.",
+   "go": [
+    "tuner"
+   ],
+   "sound": "A4:3"
+  },
+  {
+   "id": "bass_role",
+   "area": "bass",
+   "level": 1,
+   "title": "Qué hace el bajo",
+   "gist": "El bajo une la batería y los acordes.",
+   "text": "En el uno tocas casi siempre la fundamental del acorde. Junto con el bombo, ese es el suelo. Pocas notas, justo a tiempo, suenan mejor que muchas.",
+   "steps": [
+    "Acompaña una canción solo con fundamentales, una por compás.",
+    "Después, cuatro negras iguales.",
+    "Escucha el bombo y coincide con él."
+   ],
+   "mistake": "Tocar un adorno en cada cambio de parte.",
+   "sign": "Si falta el bajo, lo nota todo el mundo.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "C2 C2 C2 C2 G1 G1 G1 G1 A1 A1 A1 A1 F1 F1 F1 F1"
+  },
+  {
+   "id": "bass_hands",
+   "area": "bass",
+   "level": 1,
+   "title": "Dedos alternos y mano tranquila",
+   "gist": "El índice y el medio se alternan siempre.",
+   "text": "El pulgar descansa en la pastilla o en la cuerda más grave. Los dedos atraviesan la cuerda y se quedan en la siguiente. Con la izquierda pisas justo detrás del traste.",
+   "steps": [
+    "Cuerda al aire, dos minutos de corcheas, alternando siempre.",
+    "Todas las notas igual de fuertes. Grábalo y escúchalo.",
+    "Luego añade cambios de nota, con el mismo ritmo."
+   ],
+   "mistake": "Tocar todo con un dedo y cansarse en el estribillo.",
+   "sign": "Las corcheas van regulares toda una estrofa.",
+   "go": [
+    "metronome",
+    "tuner"
+   ]
+  },
+  {
+   "id": "bass_mute",
+   "area": "bass",
+   "level": 2,
+   "title": "El silencio es parte del bajo",
+   "gist": "Cuándo acaba una nota importa tanto como cuándo empieza.",
+   "text": "Las cuerdas que siguen sonando ensucian el sonido. Apágalas con la mano que no esté haciendo nada. Con notas cortas, la misma línea invita a bailar.",
+   "steps": [
+    "Toca cuatro negras largas y luego cuatro cortas.",
+    "Afloja el dedo izquierdo en vez de quitarlo.",
+    "Fíjate en si algo sigue zumbando tras parar."
+   ],
+   "mistake": "Subir el bajo en el amplificador cuando no se distingue.",
+   "sign": "Un silencio es silencio de verdad."
+  },
+  {
+   "id": "bass_walk",
+   "area": "bass",
+   "level": 2,
+   "title": "Más allá de la fundamental",
+   "gist": "Fundamental, quinta y octava encajan casi siempre.",
+   "text": "La quinta está una cuerda más arriba y dos trastes más allá; la octava, dos cuerdas más arriba y dos trastes más allá. El patrón es igual en todas partes. Antes del cambio de acorde, una nota vecina conduce a él.",
+   "steps": [
+    "Toca fundamental, quinta, octava, quinta.",
+    "Desplaza el patrón al siguiente acorde.",
+    "En el último tiempo, usa la nota justo por debajo de la nueva fundamental."
+   ],
+   "mistake": "Adivinar la tercera. Decide entre mayor y menor, y choca si es la otra.",
+   "sign": "Se oye venir el cambio de acorde.",
+   "sound": "C2 G2 C3 G2 C2 G2 C3 E2 F2 C3 F3 C3"
+  },
+  {
+   "id": "drums_grip",
+   "area": "drums",
+   "level": 1,
+   "title": "Sujetar las baquetas y dejarlas rebotar",
+   "gist": "La baqueta vuelve sola. No la frenes.",
+   "text": "Sujeta la baqueta entre el pulgar y el índice, a un tercio del extremo. Los otros dedos la rodean sueltos. Lánzala al parche como una pelota y deja que vuelva.",
+   "steps": [
+    "Deja rebotar una baqueta hasta que se pare.",
+    "Derecha, izquierda, derecha, izquierda, misma altura, mismo volumen.",
+    "Practica sobre un cojín: despierta la muñeca."
+   ],
+   "mistake": "Golpear desde el brazo y agarrar fuerte las baquetas. Salen ampollas y dolor.",
+   "sign": "Con los ojos cerrados no se oye qué mano golpea.",
+   "go": [
+    "metronome"
+   ]
+  },
+  {
+   "id": "drums_beat",
+   "area": "drums",
+   "level": 1,
+   "title": "El primer ritmo",
+   "gist": "Corcheas en el charles, bombo en 1 y 3, caja en 2 y 4.",
+   "text": "Casi todas las canciones de pop y rock se basan en esto. Móntalo capa a capa y cuenta en voz alta. Lento y regular es mejor que rápido.",
+   "steps": [
+    "Solo charles: 1 y 2 y 3 y 4 y.",
+    "Añade la caja en 2 y 4.",
+    "Por último, el pie en 1 y 3."
+   ],
+   "mistake": "Tocar el charles tan fuerte como la caja.",
+   "sign": "Puedes contar en voz alta sin perderte.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "groove",
+   "pic": "beat:8:1,5|3,7",
+   "legend": [
+    "bombo",
+    "caja"
+   ]
+  },
+  {
+   "id": "drums_soft",
+   "area": "drums",
+   "level": 1,
+   "title": "Suave y aun así bien",
+   "gist": "Suave es un movimiento pequeño, no poca energía.",
+   "text": "La altura de la baqueta decide el volumen. Levántala solo un palmo y mantén el tempo. En una sala pequeña ayudan baquetas finas, varillas o un paño sobre la caja.",
+   "steps": [
+    "Toca el mismo ritmo con tres alturas: alta, media, baja.",
+    "El tempo no cambia.",
+    "Pide a alguien que hable normal a la vez. ¿Lo entiendes todo?"
+   ],
+   "mistake": "Confundir suave con lento.",
+   "sign": "Se entiende a quien canta sin micrófono."
+  },
+  {
+   "id": "drums_time",
+   "area": "drums",
+   "level": 2,
+   "title": "Mantener el tempo",
+   "gist": "Eres el reloj de la banda, sobre todo en las partes suaves.",
+   "text": "Casi todo el mundo acelera en el estribillo y frena en las estrofas suaves. Sigue oyendo las corcheas por dentro. Practica con un metrónomo que suene solo en 2 y 4: así tienes que llevar tú.",
+   "steps": [
+    "Metrónomo a la mitad: los clics son ahora el 2 y el 4.",
+    "Toca cuatro compases fuerte y cuatro suave.",
+    "Quita el sonido cuatro compases y comprueba dónde estás después."
+   ],
+   "mistake": "Acelerar en los redobles porque hay muchos golpes.",
+   "sign": "El uno después del redoble cae justo en el clic.",
+   "go": [
+    "metronome",
+    "speed"
+   ]
+  },
+  {
+   "id": "drums_fill",
+   "area": "drums",
+   "level": 2,
+   "title": "Redobles que llegan a su sitio",
+   "gist": "El golpe más importante es el uno de después.",
+   "text": "Un redoble anuncia una parte nueva. A menudo basta medio compás. Cuéntalo, el pie sigue. Y no lo toques mientras se canta.",
+   "steps": [
+    "Tres compases de ritmo; en el cuarto, cuatro corcheas de caja en 3 y 4.",
+    "Después, repártelas en dos tambores.",
+    "Plato solo en el uno."
+   ],
+   "mistake": "Enseñar en cada hueco todo lo que sabes.",
+   "sign": "La banda entra a la vez después del redoble.",
+   "go": [
+    "metronome"
+   ]
+  },
+  {
+   "id": "uke_start",
+   "area": "ukulele",
+   "level": 1,
+   "title": "Ukelele: el primer acorde en cinco minutos",
+   "gist": "Cuatro cuerdas, un dedo, una canción.",
+   "text": "Se afina en {G}, {C}, {E}, {A}. La cuerda de arriba es aguda, de ahí su sonido tan típico. Para {C} mayor solo pisa el anular la cuerda de abajo en el traste 3.",
+   "steps": [
+    "Afina. Las cuerdas nuevas ceden sin parar los primeros días.",
+    "Pisa {C} y rasguea cuatro veces hacia abajo.",
+    "Después {Am}: solo el dedo medio, cuerda de arriba, traste 2."
+   ],
+   "mistake": "Sujetar el ukelele con la mano izquierda. Sostenlo contra el cuerpo con el antebrazo derecho.",
+   "sign": "{C} y {Am} suenan sin cerdear.",
+   "go": [
+    "tuner"
+   ],
+   "myth": {
+    "wrong": "«El ukelele es una guitarra pequeña.»",
+    "right": "Las posiciones se parecen, pero suenan más agudas, como las cuatro cuerdas finas de la guitarra con cejilla en el traste 5."
+   },
+   "sound": "G4 C4 E4 A4 G4+C4+E4+C5:3"
+  },
+  {
+   "id": "uke_strum",
+   "area": "ukulele",
+   "level": 1,
+   "title": "El rasgueo con el índice",
+   "gist": "Abajo con la uña, arriba con la yema.",
+   "text": "Rasguea donde el mástil se une al cuerpo: ahí suena más redondo. La muñeca gira como al sacudirse el agua. El dedo queda suelto.",
+   "steps": [
+    "Solo hacia abajo, cuatro golpes, regulares.",
+    "Después: abajo, abajo-arriba, arriba-abajo-arriba.",
+    "Di el ritmo en voz alta hasta que salga solo."
+   ],
+   "mistake": "Rasguear sobre la boca y remar con todo el brazo.",
+   "sign": "Los golpes arriba y abajo suenan casi igual.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "beat",
+   "pic": "beat:8:1,3,7|4,6,8",
+   "legend": [
+    "abajo",
+    "arriba"
+   ]
+  },
+  {
+   "id": "uke_chords",
+   "area": "ukulele",
+   "level": 1,
+   "title": "Cuatro acordes para muchas canciones",
+   "gist": "{C}, {Am}, {F} y {G}: con eso pasas una tarde entera.",
+   "text": "De {Am} a {F} solo se añade un dedo, el otro se queda. {G} es un pequeño triángulo. Practica los cambios en este orden: cada paso es un poco más difícil.",
+   "steps": [
+    "{C} y {Am} alternos, cuatro golpes por acorde.",
+    "{Am} y {F}: el dedo medio se queda.",
+    "Después, los cuatro en círculo."
+   ],
+   "mistake": "Quitar todos los dedos a la vez al cambiar.",
+   "sign": "El círculo sale un minuto sin parar.",
+   "go": [
+    "metronome"
+   ],
+   "sound": "G4+C4+E4+C5:2 A4+C4+E4+A4:2 A4+C4+F4+A4:2 G4+D4+G4+B4:2"
+  }
+ ],
+ "problems": [
+  {
+   "id": "p_air",
+   "area": "voice",
+   "title": "Me quedo sin aire en mitad de la línea",
+   "first": "Casi siempre se pierde demasiado aire al principio, no es que entre poco.",
+   "cards": [
+    "voice_support",
+    "voice_phrase",
+    "voice_breath",
+    "voice_onset"
+   ]
+  },
+  {
+   "id": "p_high",
+   "area": "voice",
+   "title": "Los agudos se cierran o se rompen",
+   "first": "Canta más suave y dos tonos más abajo. Si ahí sale fácil, es presión, no falta de agudos.",
+   "cards": [
+    "voice_high",
+    "voice_registers",
+    "voice_range"
+   ]
+  },
+  {
+   "id": "p_hoarse",
+   "area": "voice",
+   "title": "Después de cantar me quedo ronco",
+   "first": "Hoy no cantes más, habla poco y bebe. No susurres.",
+   "cards": [
+    "voice_health",
+    "voice_support",
+    "voice_range",
+    "voice_mic"
+   ]
+  },
+  {
+   "id": "p_pitch",
+   "area": "voice",
+   "title": "Desafino y no lo noto",
+   "first": "Practica con respuesta: una nota, el indicador, mantener.",
+   "cards": [
+    "voice_pitch",
+    "theory_intervals",
+    "voice_choir"
+   ]
+  },
+  {
+   "id": "p_quiet",
+   "area": "voice",
+   "title": "No se me oye",
+   "first": "Más timbre en vez de más fuerza: canta a boca cerrada y luego abre la vocal.",
+   "cards": [
+    "voice_resonance",
+    "voice_words",
+    "voice_mic"
+   ]
+  },
+  {
+   "id": "p_flip",
+   "area": "voice",
+   "title": "Se me rompe la voz",
+   "first": "El paso es normal. Aligera ya dos notas antes.",
+   "cards": [
+    "voice_registers",
+    "voice_onset",
+    "voice_warmup"
+   ]
+  },
+  {
+   "id": "p_part",
+   "area": "voice",
+   "title": "Siempre me voy a la melodía",
+   "first": "Aprende primero tu voz completamente sola.",
+   "cards": [
+    "voice_choir",
+    "theory_intervals"
+   ]
+  },
+  {
+   "id": "p_time",
+   "area": "theory",
+   "title": "Pierdo el compás",
+   "first": "Cuenta en voz alta. Lo que no puedes contar aún va demasiado rápido.",
+   "cards": [
+    "theory_beat",
+    "theory_values",
+    "practice_slow",
+    "practice_together"
+   ]
+  },
+  {
+   "id": "p_read",
+   "area": "theory",
+   "title": "Las notas no me dicen nada",
+   "first": "Fíjate primero solo en si sube o baja, no en los nombres.",
+   "cards": [
+    "theory_notes",
+    "theory_values",
+    "theory_scale"
+   ]
+  },
+  {
+   "id": "p_clash",
+   "area": "theory",
+   "title": "Juntos suena mal",
+   "first": "Primero afinan todos y luego se comprueba: ¿misma tonalidad, cejilla, instrumento en {Bb} o {Eb}?",
+   "cards": [
+    "theory_transpose",
+    "theory_winds",
+    "practice_together"
+   ]
+  },
+  {
+   "id": "p_stuck",
+   "area": "practice",
+   "title": "Practico mucho y no mejoro",
+   "first": "Practica solo los dos compases que no salen, a la mitad de velocidad.",
+   "cards": [
+    "practice_spots",
+    "practice_slow",
+    "practice_often",
+    "practice_record"
+   ]
+  },
+  {
+   "id": "p_nerves",
+   "area": "practice",
+   "title": "En casa me sale, delante de gente no",
+   "first": "Practica la propia actuación: una pasada, sin volver a empezar.",
+   "cards": [
+    "practice_nerves",
+    "practice_record",
+    "practice_spots"
+   ]
+  },
+  {
+   "id": "p_loud",
+   "area": "practice",
+   "title": "En el ensayo todo suena demasiado fuerte",
+   "first": "Una vez, tocar todo tan suave que se oiga la voz sin micrófono.",
+   "cards": [
+    "practice_together",
+    "practice_ears",
+    "voice_mic"
+   ]
+  },
+  {
+   "id": "p_buzz",
+   "area": "guitar",
+   "title": "Los acordes cerdean o suenan apagados",
+   "first": "Pulsa cada cuerda por separado y acerca el dedo al traste.",
+   "cards": [
+    "guitar_buzz",
+    "guitar_hold",
+    "guitar_barre"
+   ]
+  },
+  {
+   "id": "p_change",
+   "area": "guitar",
+   "title": "No llego a cambiar de acorde",
+   "first": "La mitad del tempo, y busca el dedo que se queda.",
+   "cards": [
+    "guitar_changes",
+    "guitar_strum",
+    "practice_slow"
+   ]
+  },
+  {
+   "id": "p_hands",
+   "area": "piano",
+   "title": "Las manos no hacen lo que quiero",
+   "first": "Cada mano por separado y después solo las notas comunes.",
+   "cards": [
+    "piano_both",
+    "piano_hands",
+    "practice_slow"
+   ]
+  },
+  {
+   "id": "p_flute",
+   "area": "flute",
+   "title": "La flauta sopla o chilla",
+   "first": "No más aire: cambia la dirección. Practica solo con la cabeza de la flauta.",
+   "cards": [
+    "flute_tone",
+    "flute_octave"
+   ]
+  },
+  {
+   "id": "p_mud",
+   "area": "bass",
+   "title": "El bajo suena sucio",
+   "first": "Termina cada nota a propósito y apaga las otras cuerdas.",
+   "cards": [
+    "bass_mute",
+    "bass_hands",
+    "bass_role"
+   ]
+  },
+  {
+   "id": "p_rush",
+   "area": "drums",
+   "title": "Cada vez voy más rápido",
+   "first": "Cuenta las corcheas en voz alta, también en los redobles.",
+   "cards": [
+    "drums_time",
+    "drums_fill",
+    "theory_beat"
+   ]
+  },
+  {
+   "id": "p_uke",
+   "area": "ukulele",
+   "title": "El ukelele se desafina todo el tiempo",
+   "first": "Las cuerdas nuevas se estiran durante días. Afina varias veces al día y se calmará.",
+   "cards": [
+    "uke_start"
+   ]
+  },
+  {
+   "id": "p_wrist",
+   "area": "practice",
+   "title": "Me duele la mano o el brazo al tocar",
+   "first": "Para enseguida y sacude la mano. El dolor no es señal de que entrenas bien. Si dura unos días, ve al médico.",
+   "cards": [
+    "guitar_buzz",
+    "piano_hands",
+    "drums_grip",
+    "practice_often"
+   ]
+  }
+ ]
+}

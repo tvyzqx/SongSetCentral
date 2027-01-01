@@ -748,18 +748,26 @@ class _SingScreenState extends ConsumerState<SingScreen>
           ),
         // An exercise is made for the person's range already.
         if (!_running && widget.exercise == null)
-          RangeHint(
-            score: score,
-            partId: part,
-            onMove: (by) => setState(
-                () => _transpose = clampTranspose(_transpose + by)),
+          AtMost(
+            0.25,
+            child: RangeHint(
+              score: score,
+              partId: part,
+              onMove: (by) => setState(
+                  () => _transpose = clampTranspose(_transpose + by)),
+            ),
           ),
         Expanded(child: _done ? _result() : _band(score, look)),
-        ListenableBuilder(
-          listenable: _frame,
-          builder: (_, _) => _feedback(look),
+        AtMost(
+          0.25,
+          child: ListenableBuilder(
+            listenable: _frame,
+            builder: (_, _) => _feedback(look),
+          ),
         ),
-        Padding(
+        AtMost(
+          0.35,
+          child: Padding(
           padding: const EdgeInsets.all(AppTokens.space12),
           child: Wrap(
             alignment: WrapAlignment.center,
@@ -795,6 +803,7 @@ class _SingScreenState extends ConsumerState<SingScreen>
                   label: Text(_done ? l10n.singAgain : l10n.singStart),
                 ),
             ],
+          ),
           ),
         ),
       ],

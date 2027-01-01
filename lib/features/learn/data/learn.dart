@@ -4,13 +4,16 @@
 library;
 
 import 'dart:convert';
+import 'dart:ui' show Locale;
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:songsetcentral/core/audio/playback_schedule.dart';
+import 'package:songsetcentral/core/locale/locale_settings.dart';
 import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/providers.dart';
+import 'package:songsetcentral/features/songs/data/song_letters.dart';
 
 /// In this order they are offered.
 const learnAreas = [
@@ -125,9 +128,12 @@ class LearnContent {
 
   /// Everything with all words of [query]; what has them in the title first.
   ({List<LearnProblem> problems, List<LearnCard> cards}) search(String query) {
-    final words = query.toLowerCase().split(RegExp(r'\s+'))
+    final words = searchKey(query).split(RegExp(r'\s+'))
       ..removeWhere((w) => w.isEmpty);
-    bool has(String text) => words.every(text.contains);
+    bool has(String text) {
+      final plain = searchKey(text);
+      return words.every(plain.contains);
+    }
     return (
       problems: [
         for (final p in problems)
@@ -147,7 +153,7 @@ class LearnContent {
 final learnProvider = FutureProvider.family<LearnContent, String>(
   (ref, language) async => LearnContent.fromJson(jsonDecode(
           await rootBundle.loadString(
-              'assets/learn/${language == 'de' ? 'de' : 'en'}.json'))
+              'assets/learn/${appLanguage(Locale(language))}.json'))
       as Map<String, Object?>),
 );
 

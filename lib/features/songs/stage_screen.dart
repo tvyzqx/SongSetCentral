@@ -1741,9 +1741,14 @@ class _StageScreenState extends ConsumerState<StageScreen>
                   context.l10n.a11yDecrease,
                 ),
                 const SizedBox(width: AppTokens.space8),
-                Text(
-                  _percent,
-                  style: TextStyle(color: _c.textStrong),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      _percent,
+                      style: TextStyle(color: _c.textStrong),
+                    ),
+                  ),
                 ),
                 const SizedBox(width: AppTokens.space8),
                 _roundButton(

@@ -37,6 +37,38 @@ AppBar areaHeader(
 final ButtonStyle headerButtonStyle =
     TextButton.styleFrom(foregroundColor: Colors.white);
 
+/// The word of a [headerButtonStyle] button: smaller rather than over the edge,
+/// with large letters or in a language with long words.
+class HeaderLabel extends StatelessWidget {
+  const HeaderLabel(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+        // The way back and the padding of the button.
+        constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width - 128),
+        child: FittedBox(fit: BoxFit.scaleDown, child: Text(text)),
+      );
+}
+
+/// Scrolls instead of taking more than [part] of the screen's height: for what
+/// stands above or below notes that need the room.
+class AtMost extends StatelessWidget {
+  const AtMost(this.part, {super.key, required this.child});
+
+  final double part;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+        constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * part),
+        child: SingleChildScrollView(child: child),
+      );
+}
+
 /// Gold: starting and continuing, nothing else.
 final ButtonStyle goldButtonStyle = FilledButton.styleFrom(
   backgroundColor: AppColors.gold,
@@ -220,7 +252,12 @@ class StudioRow extends StatelessWidget {
             ),
             if (!large && trailing != null) ...[
               const SizedBox(width: AppTokens.space8),
-              trailing!,
+              // The title keeps some room, however long the words beside it.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                    maxWidth: MediaQuery.sizeOf(context).width * 0.55),
+                child: trailing!,
+              ),
             ],
             if (chevron) const Icon(LucideIcons.chevronRight, size: 18),
           ],

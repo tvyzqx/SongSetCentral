@@ -22,7 +22,7 @@ int? capoFret(String? text) {
   if (text == null) return null;
   final n = int.tryParse(RegExp(r'\d+').firstMatch(text)?[0] ?? '');
   if (n != null) return n <= maxCapo ? n : null;
-  return RegExp(r'\b(no|none|kein|keiner|ohne)\b', caseSensitive: false)
+  return RegExp(r'\b(no|none|kein|keiner|ohne|sin|sans|senza|ninguno|aucun|nessuno)\b', caseSensitive: false)
           .hasMatch(text)
       ? 0
       : null;

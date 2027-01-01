@@ -5,6 +5,19 @@ import 'package:songsetcentral/core/providers.dart';
 
 const _kLocaleKey = 'app_locale';
 
+/// The languages of the app, each by its own name.
+const languageNames = {
+  'de': 'Deutsch',
+  'en': 'English',
+  'es': 'Español',
+  'fr': 'Français',
+  'it': 'Italiano',
+};
+
+/// The language of the app for [locale]: English where there is no other.
+String appLanguage(Locale locale) =>
+    languageNames.containsKey(locale.languageCode) ? locale.languageCode : 'en';
+
 /// Persisted app [Locale]. `null` means follow the system language.
 class LocaleSettings extends AsyncNotifier<Locale?> {
   @override

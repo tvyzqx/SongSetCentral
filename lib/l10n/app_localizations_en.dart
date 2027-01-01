@@ -7784,4 +7784,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get forScoreFailed =>
       'That did not work completely. Please try again.';
+
+  @override
+  String get musicNamesSolfege => 'Do Re Mi';
+
+  @override
+  String musicNamesEditingSolfege(String letters) {
+    return 'Letters are used here: $letters.';
+  }
+
+  @override
+  String get doubtSyllables =>
+      'Do Re Mi: the chords were rewritten in letters (Sol became G).';
 }

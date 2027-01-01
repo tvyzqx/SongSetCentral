@@ -64,7 +64,7 @@ external void _sccWebPlay(JSString divId, JSString json);
 
 @JS('sccWebPrint')
 external void _sccWebPrint(
-    JSString divId, JSString xml, JSNumber ratio, JSBoolean german);
+    JSString divId, JSString xml, JSNumber ratio, JSString names);
 
 /// Receivers of printed pages, keyed by the embedded div id.
 final Map<String, ValueChanged<String>> _pageHandlers = {};
@@ -218,7 +218,16 @@ class _VerovioViewState extends State<VerovioView> {
       };
 
   /// As drawn last.
-  bool _german = false;
+  String _names = '';
+
+  /// What notes.js makes of the letters; '' = nothing.
+  String get _wanted => widget.international
+      ? ''
+      : switch (noteNames) {
+          NoteNames.international => '',
+          NoteNames.german => 'german',
+          NoteNames.solfege => syllableOf('D') == 'Re' ? 'solfege' : 'solfege-fr',
+        };
 
   String get _options => jsonEncode({
         'zoom': widget.zoom,
@@ -226,7 +235,7 @@ class _VerovioViewState extends State<VerovioView> {
         'stage': widget.stage,
         'bars': widget.barTaps,
         'places': widget.placeTaps,
-        'german': _german = germanNames && !widget.international,
+        'names': _names = _wanted,
         'step': ?_steps[_stepKey],
       });
 
@@ -303,7 +312,7 @@ class _VerovioViewState extends State<VerovioView> {
         oldWidget.dark != widget.dark ||
         oldWidget.barTaps != widget.barTaps ||
         oldWidget.stage != widget.stage ||
-        _german != (germanNames && !widget.international)) {
+        _names != _wanted) {
       _render();
     } else if (oldWidget.selectedElementId != widget.selectedElementId) {
       _highlight();
@@ -318,7 +327,7 @@ class _VerovioViewState extends State<VerovioView> {
     final print = widget.print;
     if (print != null && print != oldWidget.print) {
       _sccWebPrint(_divId.toJS, print.xml.toJS, print.ratio.toJS,
-          _german.toJS);
+          _names.toJS);
     }
     if (oldWidget.ink != widget.ink) _ink();
     if (oldWidget.play != widget.play) {

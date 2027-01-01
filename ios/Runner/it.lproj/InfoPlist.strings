@@ -1,0 +1,7 @@
+"NSMicrophoneUsageDescription" = "Songvelope usa il microfono per l'accordatore, per registrare mentre studi e per mostrare se prendi la nota.";
+"NSLocalNetworkUsageDescription" = "Songvelope si collega al server del tuo gruppo quando si trova nella tua rete domestica.";
+"NSCameraUsageDescription" = "Songvelope usa la fotocamera per fotografare spartiti e leggere i codici QR degli inviti.";
+"NSPhotoLibraryUsageDescription" = "Songvelope ha bisogno dell'accesso alle foto per importare immagini di spartiti.";
+"NSBluetoothAlwaysUsageDescription" = "Songvelope si collega a pedali Bluetooth per voltare pagina e a dispositivi MIDI.";
+"NSBluetoothPeripheralUsageDescription" = "Songvelope si collega a pedali Bluetooth per voltare pagina e a dispositivi MIDI.";
+"NSFaceIDUsageDescription" = "Songvelope può bloccare l'app con Face ID per proteggere la tua privacy.";

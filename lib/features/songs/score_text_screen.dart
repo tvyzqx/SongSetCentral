@@ -13,6 +13,7 @@ import 'package:songsetcentral/core/notation/verovio_view.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
+import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/core/widgets/unsaved_guard.dart';
 import 'package:songsetcentral/features/settings/music_card.dart';
 import 'package:songsetcentral/features/songs/data/score_save.dart';
@@ -534,13 +535,16 @@ class _ScoreTextScreenState extends ConsumerState<ScoreTextScreen> {
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _PlaceBar(
-                        places: _places,
-                        here: _here,
-                        onNext: () => _goTo((_here ?? -1) + 1),
-                        onOk: _confirm,
-                        onSinger: _singer,
-                        joined: _joined,
+                      AtMost(
+                        0.3,
+                        child: _PlaceBar(
+                          places: _places,
+                          here: _here,
+                          onNext: () => _goTo((_here ?? -1) + 1),
+                          onOk: _confirm,
+                          onSinger: _singer,
+                          joined: _joined,
+                        ),
                       ),
                       Expanded(child: _canvas()),
                       const Divider(height: 1),
@@ -589,9 +593,12 @@ class _ScoreTextScreenState extends ConsumerState<ScoreTextScreen> {
     if (!chosen) {
       return SafeArea(
         top: false,
-        child: Padding(
-          padding: AppTokens.pagePadding,
-          child: Text(l10n.scoreTextHint),
+        child: AtMost(
+          0.25,
+          child: Padding(
+            padding: AppTokens.pagePadding,
+            child: Text(l10n.scoreTextHint),
+          ),
         ),
       );
     }

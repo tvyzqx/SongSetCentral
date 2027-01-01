@@ -20,7 +20,13 @@ Struktur: `lib/core` (übergreifend), `lib/db` (Datenbank), `lib/features/<name>
 | 6 Rollen/Zusammenarbeit, 8 Sync/Offline/Settings | Zentrale in `main`, Gerätetest offen |
 | 10 Polish/QA/Release | offen |
 
-Zuletzt (2027-01-01, mit 0.1.18): Griffe zu Akkorden, Songs mit KI digitalisieren
+Zuletzt (2027-01-01, nach 0.1.18, noch nicht veröffentlicht): Ausgeschriebene Noten, Setlisten, Organisationen
+- „Ausgeschrieben“ unter „Ansicht“, auf der Bühne und für alle Songs in den Einstellungen: jede Strophe mit eigenen Noten (`lib/core/music/written_out.dart`)
+- „Zu einer Setliste hinzufügen“ auch im Menü der Songansicht, mit den Setlisten aller Gruppen des Bündels
+- Gruppen stehen in jeder Auswahl unter ihrer Organisation, wenn eine Zentrale mehrere hat (`byPlace`)
+- Datenbank weiter Version 12, keine neuen Pakete
+
+Davor (2027-01-01, mit 0.1.18): Griffe zu Akkorden, Songs mit KI digitalisieren
 - Tipp auf einen Akkord zeigt den Griff, auf der Bühne langes Drücken; 14 Instrumente, Gitarre und Ukulele auch in anderen Stimmungen, Linkshänder. Üben → „Akkorde“ geht in beide Richtungen (`lib/features/chords`, `lib/core/music/chord_grips.dart`)
 - Einstellungen → „Songs mit KI digitalisieren“: Anweisung zum Kopieren für ChordPro, ABC und MusicXML, prüft die Antwort und importiert sie. Die App sendet nichts
 - ABC-Import neu (`abc_score.dart`). Paket `flutter_guitar_chord` entfernt, kein neues, Datenbank weiter Version 12

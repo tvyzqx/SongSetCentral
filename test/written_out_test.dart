@@ -124,8 +124,9 @@ void main() {
     expect('light-heavy'.allMatches(xml), hasLength(1));
     // The numbers are those on everyone else's paper.
     expect([
-      for (final m in RegExp('<measure number="(\\d+)"').allMatches(xml)) m[1],
-    ], ['1', '2', '1', '3', '4']);
+      for (final m in RegExp('<measure number="([^"]+)"').allMatches(xml)) m[1],
+      // Verovio needs each to be unique, or it hangs all chords on the first.
+    ], ['1', '2', '1 ', '3', '4']);
 
     final fine = WrittenOut.of(SongScore(
       global: GlobalTimeline(repeats: [mark(0, 'fine'), mark(1, 'dacapo')]),

@@ -175,6 +175,17 @@ class MusicXmlWriter {
     _b.writeln('    </score-part>');
   }
 
+  /// The number of the bar at [index]. Verovio hangs chords, slurs and
+  /// headings on the first bar with their number, so a bar that comes again
+  /// gets a space more each time: unique to Verovio, the same on paper.
+  String _barNumber(int index) {
+    final numbers = options.numbers;
+    final own = numbers?.elementAtOrNull(index);
+    if (numbers == null || own == null) return '${index + 1}';
+    final before = numbers.take(index).where((n) => n == own).length;
+    return '${own + 1}${' ' * before}';
+  }
+
   void _part(Part part, int pIndex, String id,
       {required bool tab, required bool top}) {
     _b.writeln('  <part id="$id">');
@@ -182,8 +193,7 @@ class MusicXmlWriter {
     for (final (mi, measure) in part.measures.indexed) {
       final index = measure.index;
       final bar = barLength(score, index);
-      _b.writeln('    <measure number="'
-          '${(options.numbers?.elementAtOrNull(index) ?? index) + 1}">');
+      _b.writeln('    <measure number="${_barNumber(index)}">');
       _shared = options.verses == null ? null : _onlyVerse(measure);
 
       final own = measure.attributes;

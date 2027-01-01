@@ -37,6 +37,7 @@ Die App spricht Deutsch, Englisch, Spanisch, Französisch und Italienisch. Deuts
 | Tonart | key | tonalidad | tonalité | tonalità |
 | Halbton | semitone | semitono | demi-ton | semitono |
 | Takt | bar | compás | mesure | battuta |
+| ausgeschrieben (Noten) | written out | escrita por completo | écrite en entier | scritto per esteso |
 | Noten | notes, score | partitura | partition | spartito |
 | Liedtext | lyrics | letra | paroles | testo |
 | Probe | rehearsal | ensayo | répétition | prova |

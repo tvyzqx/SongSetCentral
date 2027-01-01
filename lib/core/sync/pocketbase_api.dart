@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
+import 'package:intl/intl.dart';
 import 'package:pocketbase/pocketbase.dart';
 
 import 'server_api.dart';
@@ -497,6 +498,10 @@ class _VersionedClient extends http.BaseClient {
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) {
     request.headers['X-SSC-Version'] = _version;
+    // The server writes its mails in this language; PocketBase's client
+    // would always ask for English.
+    request.headers['Accept-Language'] =
+        Intl.getCurrentLocale().split(RegExp('[_-]')).first;
     return _inner.send(request);
   }
 

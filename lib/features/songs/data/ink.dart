@@ -19,6 +19,45 @@ InkTool inkColorOf(InkTool? tool) =>
         ? InkTool.red
         : tool;
 
+/// Marks on notes that are written out: each lies at every place its bar is
+/// played. [source]: which bar of the original each bar is.
+List<InkStroke> spreadInk(List<InkStroke> strokes, List<int> source) => [
+      for (final s in strokes)
+        for (final (i, b) in source.indexed)
+          if (b == s.anchor) s.onto(i),
+    ];
+
+/// The marks to keep after [spreadInk] of [before] was changed to [after]: what
+/// was erased at one place is gone, what was drawn belongs to the bar of the
+/// original.
+List<InkStroke> gatherInk(
+    List<InkStroke> before, List<InkStroke> after, List<int> source) {
+  final left = <String, int>{};
+  String key(InkStroke s) => jsonEncode(s.toJson());
+  for (final s in after) {
+    left.update(key(s), (n) => n + 1, ifAbsent: () => 1);
+  }
+  final kept = <InkStroke>[];
+  for (final s in before) {
+    var all = true;
+    for (final copy in spreadInk([s], source)) {
+      final k = key(copy);
+      final n = left[k] ?? 0;
+      if (n == 0) all = false;
+      if (n > 0) left[k] = n - 1;
+    }
+    if (all) kept.add(s);
+  }
+  for (final s in after) {
+    final k = key(s);
+    final n = left[k] ?? 0;
+    if (n == 0) continue;
+    left[k] = n - 1;
+    kept.add(s.onto(source.elementAtOrNull(s.anchor) ?? s.anchor));
+  }
+  return kept;
+}
+
 /// One line drawn with the pen, on a page of a PDF or at a bar of the notes.
 @immutable
 class InkStroke {
@@ -85,6 +124,9 @@ class InkStroke {
   /// lose when they store the marks again.
   static bool isNewer(Object? json) =>
       json is Map && const ['w', 's', 'n', 'z'].any(json.containsKey);
+
+  /// The same at another bar or page.
+  InkStroke onto(int anchor) => moved(0, 0, page: anchor);
 
   /// The same somewhere else.
   InkStroke moved(double dx, double dy, {int? page}) => InkStroke(

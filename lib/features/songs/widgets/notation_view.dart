@@ -21,6 +21,7 @@ import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/music/song_score_musicxml.dart';
 import 'package:songsetcentral/core/music/song_score_projection.dart';
 import 'package:songsetcentral/core/music/spelling.dart';
+import 'package:songsetcentral/core/music/written_out.dart';
 import 'package:songsetcentral/core/notation/verovio_view.dart';
 import 'package:songsetcentral/core/music/voice_match.dart' show VoiceStatus;
 import 'package:songsetcentral/core/styles/tokens.dart';
@@ -119,6 +120,43 @@ class _NotationViewState extends ConsumerState<NotationView> {
   bool _settings = false;
   int? _loopFrom; // null = the whole song
   int? _loopTo;
+
+  /// Which bar of the original each bar on the page is, when the notes are
+  /// written out; null = they are as they were written. All bars here are those
+  /// on the page.
+  List<int>? _source;
+
+  /// The number printed at [bar], from 1.
+  int _number(int bar) => (_source?.elementAtOrNull(bar) ?? bar) + 1;
+
+  /// The notes were written out, or that was taken back: what was chosen stays
+  /// at its bar.
+  void _follows(List<int>? source) {
+    if (listEquals(source, _source)) return;
+    int? moved(int? bar, {int near = 0}) {
+      if (bar == null) return null;
+      final original = _number(bar) - 1;
+      if (source == null) return original;
+      return nearestBar(source, original, near: near);
+    }
+
+    final start = moved(_start);
+    final from = moved(_loopFrom);
+    final to = moved(_loopTo, near: from ?? 0);
+    _source = source;
+    _start = start;
+    _loopFrom = from;
+    _loopTo = from != null && to != null && to < from ? from : to;
+    _selectedId = null;
+    _selectedEvent = null;
+    _barNow = null;
+    if (_schedule != null) {
+      _schedule = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _playing.stop();
+      });
+    }
+  }
 
   /// Where playing begins; null = at the beginning.
   int? _start;
@@ -291,7 +329,10 @@ class _NotationViewState extends ConsumerState<NotationView> {
   /// and marks its first note.
   void _goTo(SongPlayer player, SongScore score, Set<String> visible,
       SequenceStep step) {
-    final bar = (step.from ?? 1) - 1;
+    int placed(int bar, int near) => _source == null
+        ? bar
+        : nearestBar(_source!, bar, near: near) ?? bar;
+    final bar = placed((step.from ?? 1) - 1, _start ?? 0);
     for (final (p, part) in score.parts.indexed) {
       if (!visible.contains(part.id)) continue;
       for (final m in part.measures) {
@@ -305,7 +346,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
           _jump = (id: id, request: (_jump?.request ?? 0) + 1);
           if (_loop) {
             _loopFrom = bar;
-            _loopTo = (step.to ?? step.from ?? 1) - 1;
+            _loopTo = placed((step.to ?? step.from ?? 1) - 1, bar);
             _picking = false;
           }
         });
@@ -457,6 +498,10 @@ class _NotationViewState extends ConsumerState<NotationView> {
             ? shown.layers
             : shown.plain;
         final visible = shown.parts;
+        final out = shown.out(score);
+        _follows(out?.source);
+        // What is on the page, and what is played.
+        final page = out?.score ?? score;
         final mine = ref.watch(myPartProvider(request));
         final controller = ref.read(songViewProvider(widget.songId).notifier);
         final player = ref.watch(songPlayerProvider);
@@ -585,12 +630,12 @@ class _NotationViewState extends ConsumerState<NotationView> {
               LayerNotes(songId: widget.songId, score: score, shown: shown),
             SequenceBar(
               request: request,
-              onStep: (s) => _goTo(player, score, visible, s),
+              onStep: (s) => _goTo(player, page, visible, s),
             ),
             const Divider(height: 1),
             Expanded(
               child: drawn
-                  ? _buildStaff(player, score, visible, layers, shown, target)
+                  ? _buildStaff(player, score, page, visible, layers, shown, target)
                   : ScoreSheet(score: score, shown: shown),
             ),
             // While drawing only the pens are there.
@@ -603,7 +648,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
                   children: [
                     if (!playing && _start != null)
                       _StartLine(
-                        bar: _start! + 1,
+                        bar: _number(_start!),
                         event: _selectedEvent,
                         onClear: () => setState(() {
                           _start = null;
@@ -630,13 +675,15 @@ class _NotationViewState extends ConsumerState<NotationView> {
                         settings: _settings,
                         tempo: _tempoFactor,
                         onTempo: (v) => setState(() => _tempoFactor = v),
-                        onTempoEnd: () => _again(player, score, visible),
+                        onTempoEnd: () => _again(player, page, visible),
                         countIn: _countIn,
                         onCountIn: (v) => setState(() => _countIn = v),
                         loop: _loop,
                         picking: _picking,
-                        from: _loopFrom,
-                        to: _loopTo,
+                        from: _loopFrom == null
+                            ? null
+                            : _number(_loopFrom!) - 1,
+                        to: _loopTo == null ? null : _number(_loopTo!) - 1,
                         onPick: () => setState(() {
                           _loopFrom = _loopTo = null;
                           _picking = !_picking;
@@ -646,8 +693,8 @@ class _NotationViewState extends ConsumerState<NotationView> {
                       loading:
                           player.status.value == PlaybackStatus.loading,
                       playing: playing,
-                      start: _start,
-                      onPlayStop: () => _togglePlay(player, score, visible),
+                      start: _start == null ? null : _number(_start!) - 1,
+                      onPlayStop: () => _togglePlay(player, page, visible),
                       tempo: _tempoFactor,
                       settings: _settings,
                       onSettings: () =>
@@ -658,7 +705,7 @@ class _NotationViewState extends ConsumerState<NotationView> {
                           _loop = !_loop;
                           _picking = _loop && _loopFrom == null;
                         });
-                        if (!_picking) _again(player, score, visible);
+                        if (!_picking) _again(player, page, visible);
                       },
                       onSing: () {
                         player.stop();
@@ -729,7 +776,8 @@ class _NotationViewState extends ConsumerState<NotationView> {
     return _readResult!;
   }
 
-  Widget _buildStaff(SongPlayer player, SongScore moved, Set<String> visible,
+  Widget _buildStaff(SongPlayer player, SongScore moved, SongScore page,
+      Set<String> visible,
       Set<ScoreLayer> layers, ShownScore shown, InkTarget target) {
     final score = _read(moved, shown.pitch);
     final l10n = context.l10n;
@@ -743,6 +791,9 @@ class _NotationViewState extends ConsumerState<NotationView> {
     }
     final xml = shown.feed(l10n, moved, layers: layers, read: score);
     final look = ref.watch(inkLookProvider(target));
+    final source = _source;
+    List<InkStroke> marks(List<InkStroke> strokes) =>
+        source == null ? strokes : spreadInk(strokes, source);
     return Column(
       children: [
         Expanded(
@@ -764,15 +815,20 @@ class _NotationViewState extends ConsumerState<NotationView> {
                     to: _loop ? _loopTo ?? _loopFrom : null,
                   ),
             onElementTap: (id) =>
-                _onTapElement(player, moved, visible, id),
+                _onTapElement(player, page, visible, id),
             ink: (
-              strokes: InkStroke.encode(look.state.strokes),
+              strokes: InkStroke.encode(marks(look.state.strokes)),
               tool: look.state.tool?.name ?? '',
-              under: InkStroke.encode(look.under),
+              under: InkStroke.encode(marks(look.under)),
             ),
             onInk: (json) => ref
                 .read(inkProvider(look.active).notifier)
-                .change(InkStroke.decode(json)),
+                .change(source == null
+                    ? InkStroke.decode(json)
+                    : gatherInk(
+                        ref.read(inkProvider(look.active)).strokes,
+                        InkStroke.decode(json),
+                        source)),
           ),
         ),
         InkBar(

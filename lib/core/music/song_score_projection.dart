@@ -14,6 +14,7 @@ library;
 import 'harmony_text.dart';
 import 'score_time.dart';
 import 'song_score.dart';
+import 'sung_order.dart';
 import 'tab.dart';
 
 /// Projects [score] to a ChordPro chord/lyric sheet.
@@ -42,10 +43,9 @@ String songScoreToChordPro(
       (textFromAnyPart ? _firstWithLyrics(score.parts) : null);
   final tabPart = includeTab ? _firstFretted(parts) : null;
   final sheet = _Sheet(score, lyricPart);
-  final sections = _sectionRanges(score.global.sections, count);
 
   final blocks = <(String, int)>[];
-  for (final block in sheet.blocks(sections)) {
+  for (final block in sheet.blocks()) {
     final text = _blockText(sheet, block, tabPart, sung: lyricPart != null);
     if (text.isEmpty) continue;
     if (blocks.isNotEmpty && blocks.last.$1 == text) {
@@ -64,7 +64,7 @@ String songScoreToChordPro(
 }
 
 /// One stretch with its heading: "Refrain", "Strophe 2" or just "2.".
-String _blockText(_Sheet sheet, _Block block, Part? tabPart,
+String _blockText(_Sheet sheet, SungBlock block, Part? tabPart,
     {required bool sung}) {
   final label = block.section.label;
   final verse = block.verse;
@@ -129,18 +129,6 @@ void _writeHeader(StringBuffer out, SongScore score) {
 
 // ── chords and text in lines ──────────────────────────────────────────────────
 
-/// A stretch of bars with the verse that is sung to it.
-typedef _Block = ({
-  List<int> bars,
-  _Range section,
-  /// Printed before the text when the bars have several verses.
-  int? verse,
-  /// The verse to read.
-  int text,
-  bool sung,
-  bool refrain,
-});
-
 class _Syllable {
   _Syllable(this.at, this.length, this.text, this.wordEnds);
   final double at;
@@ -152,117 +140,17 @@ class _Syllable {
 /// Reads the text of one part and the chords of the score along the bars.
 class _Sheet {
   _Sheet(this.score, this.part) {
-    if (part case final p?) {
-      for (final m in p.measures) {
-        _verses[m.index] = {
-          for (final v in m.voices)
-            for (final e in v.events)
-              for (final l in e.lyrics)
-                if (l.text.trim().isNotEmpty) l.verse,
-        };
-      }
-    }
+    if (part case final p?) _verses = versesByBar([p]);
   }
 
   final SongScore score;
   final Part? part;
-  final Map<int, Set<int>> _verses = {};
+  Map<int, Set<int>> _verses = const {};
 
-  Set<int> _versesIn(int start, int end) => {
-        for (var b = start; b < end; b++) ...?_verses[b],
-      };
-
-  /// The stretches in the order they are sung. Verses printed under each other
-  /// follow one after the other: by the repeats of the score, and where there
-  /// are more verses than repeats the whole song starts again.
-  List<_Block> blocks(List<_Range> sections) {
-    final order = playingOrder(score);
-    // Cut at sections, and where a text under several verses turns into one
-    // with a single verse: there the refrain begins.
-    final cuts = {for (final s in sections) s.start};
-    for (var b = 1; b < barCount(score); b++) {
-      final before = _verses[b - 1] ?? const {};
-      final now = _verses[b] ?? const {};
-      if (now.isEmpty || before.isEmpty) continue;
-      if ((before.length > 1) != (now.length > 1)) cuts.add(b);
-    }
-    final pieces = <PlayedRange>[
-      for (final r in order)
-        for (final p in _cut(r, cuts)) p,
-    ];
-    if (pieces.isEmpty) return const [];
-    _Range sectionOf(int bar) =>
-        sections.lastWhere((s) => s.start <= bar, orElse: () => sections.first);
-
-    final passes = pieces.fold(0, (m, p) => p.pass > m ? p.pass : m) + 1;
-    final written = {for (final v in _verses.values) ...v};
-    final last = written.isEmpty ? 1 : written.reduce((a, b) => a > b ? a : b);
-
-    final several = _verses.values.any((v) => v.length > 1);
-    final out = <_Block>[];
-    final done = <int>{};
-    for (var round = 0; round * passes < last || round == 0; round++) {
-      final these = <_Block>[];
-      var fresh = round == 0;
-      for (final p in pieces) {
-        final there = _versesIn(p.start, p.end);
-        final wanted = round * passes + p.pass + 1;
-        // Verses are only counted by passes where the bars are repeated.
-        final verse = there.contains(wanted)
-            ? wanted
-            : there.isEmpty
-                ? 1
-                : there.length == 1
-                    ? there.first
-                    : there.contains(round + 1)
-                        ? round + 1
-                        : null;
-        if (verse == null) continue;
-        if (there.length > 1 && done.add(verse)) fresh = true;
-        final section = sectionOf(p.start);
-        final numbered = there.length > 1;
-        final bars = [for (var b = p.start; b < p.end; b++) b];
-        // Brackets do not tear a verse apart: it goes on in the next bars.
-        if (these.lastOrNull case final last?
-            when last.section == section &&
-                last.sung &&
-                there.isNotEmpty &&
-                last.text == verse &&
-                (last.verse != null) == numbered &&
-                last.bars.last < p.start) {
-          last.bars.addAll(bars);
-          continue;
-        }
-        these.add((
-          bars: bars,
-          section: section,
-          verse: numbered ? verse : null,
-          text: verse,
-          sung: there.isNotEmpty,
-          refrain: !numbered && there.isNotEmpty && several,
-        ));
-      }
-      if (!fresh) break;
-      out.addAll(these);
-    }
-    return out;
-  }
-
-  static List<PlayedRange> _cut(PlayedRange r, Set<int> cuts) {
-    final at = [
-      r.start,
-      for (final c in cuts.toList()..sort())
-        if (c > r.start && c < r.end) c,
-      r.end,
-    ];
-    return [
-      for (var i = 0; i + 1 < at.length; i++)
-        (start: at[i], end: at[i + 1], pass: r.pass),
-    ];
-  }
+  List<SungBlock> blocks() => sungOrder(score, _verses);
 
   /// The lines of [block] with chords in brackets.
-  List<String> lines(_Block block) {
+  List<String> lines(SungBlock block) {
     final chords = <(double, String)>[];
     final sung = <_Syllable>[];
     final bars = <double>[];
@@ -507,38 +395,6 @@ int _maxString(Part part) => part.measures
     .expand((v) => v.events)
     .expand((e) => e.fretting)
     .fold(0, (most, f) => f.string > most ? f.string : most);
-
-/// A half-open measure range with the section label that opened it.
-class _Range {
-  _Range(this.start, this.end, this.label, this.kind);
-  final int start;
-  final int end;
-  final String? label;
-
-  /// Null where the score has no mark.
-  final String? kind;
-}
-
-List<_Range> _sectionRanges(List<ScoreSection> sections, int measureCount) {
-  if (measureCount == 0) return const [];
-  if (sections.isEmpty) return [_Range(0, measureCount, null, null)];
-
-  final sorted = [...sections]..sort((a, b) => a.measureIndex.compareTo(b.measureIndex));
-  final ranges = <_Range>[];
-  // Content before the first section (if any).
-  if (sorted.first.measureIndex > 0) {
-    ranges.add(_Range(0, sorted.first.measureIndex, null, null));
-  }
-  for (var i = 0; i < sorted.length; i++) {
-    final start = sorted[i].measureIndex;
-    final end = i + 1 < sorted.length ? sorted[i + 1].measureIndex : measureCount;
-    if (end > start) {
-      ranges.add(_Range(start, end, sorted[i].label ?? sorted[i].kind,
-          sorted[i].kind));
-    }
-  }
-  return ranges;
-}
 
 // ── key / chord-kind naming ────────────────────────────────────────────────────
 

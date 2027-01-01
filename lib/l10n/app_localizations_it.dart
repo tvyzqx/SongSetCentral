@@ -8370,4 +8370,18 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get aiSongsCompare =>
       'Confronta poi il brano con l\'originale: che tutto torni non significa che ogni nota sia giusta.';
+
+  @override
+  String get writtenOut => 'Scritto per esteso';
+
+  @override
+  String get writtenOutHint =>
+      'Ogni strofa con le proprie note, senza segni di ritornello';
+
+  @override
+  String get writtenOutAlways => 'Scrivi sempre lo spartito per esteso';
+
+  @override
+  String get writtenOutAlwaysHint =>
+      'Ogni strofa ha le proprie note. Per un singolo brano si cambia nel suo spartito, in «Vista».';
 }

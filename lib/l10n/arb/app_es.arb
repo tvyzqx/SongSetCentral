@@ -2265,5 +2265,10 @@
   "aiSongsFix": "Copiar los errores para la IA",
   "aiSongsFixHint": "Pégalos en el mismo chat y la IA los corregirá. O importa igualmente y cambia esos puntos en el editor.",
   "aiSongsImport": "{n, plural, =1{Importar la canción} other{Importar {n} canciones}}",
-  "aiSongsCompare": "Compara después la canción con el original: que todo cuadre no significa que cada nota sea correcta."
+  "aiSongsCompare": "Compara después la canción con el original: que todo cuadre no significa que cada nota sea correcta.",
+
+  "writtenOut": "Escrita por completo",
+  "writtenOutHint": "Cada estrofa con sus propias notas, sin signos de repetición",
+  "writtenOutAlways": "Escribir siempre la partitura por completo",
+  "writtenOutAlwaysHint": "Cada estrofa tiene sus propias notas. En una sola canción se cambia en su partitura, en «Vista»."
 }

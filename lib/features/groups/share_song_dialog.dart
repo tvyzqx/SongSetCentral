@@ -286,9 +286,9 @@ Future<bool> shareSongsDialog(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(l10n.selectedSongs(songs.length)),
-              for (final p in byServer(ref, [for (final (_, g) in targets) g])) ...[
+              for (final p in byPlace(ref, [for (final (_, g) in targets) g])) ...[
                 const SizedBox(height: AppTokens.space12),
-                if (p.server.isNotEmpty) PlaceHeading.server(p.server),
+                if (p.place.isNotEmpty) PlaceHeading.server(p.place),
                 for (final g in p.groups)
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
@@ -298,7 +298,7 @@ Future<bool> shareSongsDialog(
                         .firstWhere((t) => t.$2.id == g.id)
                         .$1
                         .name) {
-                      final name when name != p.server => Text(name),
+                      final name when name != p.place => Text(name),
                       _ => null,
                     },
                     onChanged: (v) => setState(

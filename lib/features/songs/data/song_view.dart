@@ -84,7 +84,12 @@ class SongView {
     this.verses,
     this.autoClef = false,
     this.tab = false,
+    this.writtenOut,
   });
+
+  /// Every verse with notes of its own, without repeats; null = as the person
+  /// has it for all songs.
+  final bool? writtenOut;
 
   /// Tablature under the plain notes, where no layers are chosen.
   final bool tab;
@@ -118,6 +123,7 @@ class SongView {
     Set<int>? Function()? verses,
     bool? autoClef,
     bool? tab,
+    bool? Function()? writtenOut,
     Set<String>? visiblePartIds,
     bool clearVisible = false,
     NotationLens? lens,
@@ -133,6 +139,7 @@ class SongView {
       verses: verses == null ? this.verses : verses(),
       autoClef: autoClef ?? this.autoClef,
       tab: tab ?? this.tab,
+      writtenOut: writtenOut == null ? this.writtenOut : writtenOut(),
     );
   }
 
@@ -166,6 +173,7 @@ class SongView {
         if (verses != null) 'verses': verses!.toList(),
         if (autoClef) 'autoClef': true,
         if (tab) 'tab': true,
+        'writtenOut': ?writtenOut,
       };
 
   factory SongView.fromJson(Map<String, Object?> json) {
@@ -194,6 +202,7 @@ class SongView {
       },
       autoClef: json['autoClef'] == true,
       tab: json['tab'] == true,
+      writtenOut: json['writtenOut'] as bool?,
     );
   }
 

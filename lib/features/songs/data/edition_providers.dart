@@ -4,6 +4,7 @@ import 'package:songsetcentral/core/sync/editions_sync.dart';
 import 'package:songsetcentral/core/sync/merge.dart';
 import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/places.dart';
 import 'package:songsetcentral/features/songs/data/editions.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
@@ -49,10 +50,11 @@ final editionsProvider = Provider<Map<String, List<EditionView>>>((ref) {
       s.id: s,
   };
   final allGroups = ref.watch(groupsProvider).value ?? const <Workspace>[];
-  // Two servers may have a group of the same name; only then the place is said.
-  String nameOf(Workspace g) => allGroups
-          .any((o) => o.name == g.name && o.serverId != g.serverId)
-      ? [g.name, ?servers[g.serverId]?.name].join(' · ')
+  // There may be two groups of the same name; only then the place is said.
+  String nameOf(Workspace g) => allGroups.any((o) =>
+          o.name == g.name &&
+          (o.serverId != g.serverId || o.organizationId != g.organizationId))
+      ? nameInPlace(g.name, ref.watch(groupPlaceProvider(g)))
       : g.name;
   final there = {
     for (final s in songs)

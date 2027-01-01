@@ -27,7 +27,8 @@ class MusicXmlOptions {
         capo = 0,
         autoClef = false,
         tabs = null,
-        verses = null;
+        verses = null,
+        numbers = null;
 
   /// The feed for the engraver.
   const MusicXmlOptions.view({
@@ -40,6 +41,7 @@ class MusicXmlOptions {
     this.autoClef = false,
     this.verses,
     this.tabs,
+    this.numbers,
   }) : view = true;
 
   final bool view;
@@ -56,6 +58,10 @@ class MusicXmlOptions {
 
   /// The tablature made for this view; null = only what the score has.
   final TabSheet? tabs;
+
+  /// The bar each bar was written as, from 0, where the notes are written out:
+  /// that number is printed. Null = its own.
+  final List<int>? numbers;
 
   bool get text => layers.contains(ScoreLayer.text);
   bool get chords => layers.contains(ScoreLayer.chords);
@@ -176,7 +182,8 @@ class MusicXmlWriter {
     for (final (mi, measure) in part.measures.indexed) {
       final index = measure.index;
       final bar = barLength(score, index);
-      _b.writeln('    <measure number="${index + 1}">');
+      _b.writeln('    <measure number="'
+          '${(options.numbers?.elementAtOrNull(index) ?? index) + 1}">');
       _shared = options.verses == null ? null : _onlyVerse(measure);
 
       final own = measure.attributes;

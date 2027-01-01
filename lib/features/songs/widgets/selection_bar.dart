@@ -161,7 +161,7 @@ class SelectionBar extends ConsumerWidget {
     if (!context.mounted) return;
     final set = await chooseSetlist(context, ref, songs);
     if (set == null) return;
-    for (final id in ids) {
+    for (final id in set.songs) {
       await addSongToSet(ref, set.id, id);
     }
     ref.read(songSelectionProvider.notifier).state = null;

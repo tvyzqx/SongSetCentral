@@ -2743,5 +2743,10 @@
   "aiSongsFixHint": "Paste them into the same chat and the AI corrects them. Or import anyway and change the places in the editor.",
   "aiSongsImport": "{n, plural, =1{Import the song} other{Import {n} songs}}",
   "@aiSongsImport": {"placeholders": {"n": {"type": "int"}}},
-  "aiSongsCompare": "Compare the song with the original afterwards: that everything adds up does not mean that every note is right."
+  "aiSongsCompare": "Compare the song with the original afterwards: that everything adds up does not mean that every note is right.",
+
+  "writtenOut": "Written out",
+  "writtenOutHint": "Every verse with its own notes, without repeat signs",
+  "writtenOutAlways": "Always write notes out",
+  "writtenOutAlwaysHint": "Every verse gets its own notes. For a single song, change it in its notes under “View”."
 }

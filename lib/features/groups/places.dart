@@ -12,7 +12,7 @@ import 'package:songsetcentral/features/setlists/setlists_screen.dart'
 import 'package:songsetcentral/features/songs/data/songs_providers.dart'
     show currentGroupProvider;
 import 'package:songsetcentral/features/songs/data/version_providers.dart'
-    show groupsProvider, organizationsProvider;
+    show groupsProvider, organizationProvider, organizationsProvider;
 import 'package:songsetcentral/l10n/l10n.dart';
 
 // Where a group is: on this device or on a server. Every choice of groups says
@@ -25,6 +25,24 @@ const IconData serverPlaceIcon = LucideIcons.cloud;
 String nameInPlace(String name, String? place) =>
     place == null || place.isEmpty || place == name ? name : '$name · $place';
 
+/// Where the groups of an organization are: its server, and before it its own
+/// name where the server has several of them.
+final organizationPlaceProvider =
+    Provider.family<String?, Organization>((ref, organization) {
+  final server = ref.watch(serverNameProvider(organization.serverId));
+  final others = (ref.watch(organizationsProvider).value ?? const [])
+      .any((o) => o.serverId == organization.serverId && o.id != organization.id);
+  return others ? nameInPlace(organization.name, server) : server;
+});
+
+/// The same for a group.
+final groupPlaceProvider = Provider.family<String?, Workspace>((ref, group) {
+  final organization = ref.watch(organizationProvider(group.organizationId));
+  return organization == null
+      ? ref.watch(serverNameProvider(group.serverId))
+      : ref.watch(organizationPlaceProvider(organization));
+});
+
 /// The name of the server a group is on.
 final serverNameProvider = Provider.family<String?, String?>((ref, id) => ref
     .watch(serversProvider)
@@ -33,13 +51,13 @@ final serverNameProvider = Provider.family<String?, String?>((ref, id) => ref
     .firstOrNull
     ?.name);
 
-/// A group of a server with the server's name; null for what is no such group.
+/// A group of a server with its place; null for what is no such group.
 final groupTitleProvider = Provider.family<String?, String>((ref, id) {
   final group =
       ref.watch(groupsProvider).value?.where((g) => g.id == id).firstOrNull;
   return group == null
       ? null
-      : nameInPlace(group.name, ref.watch(serverNameProvider(group.serverId)));
+      : nameInPlace(group.name, ref.watch(groupPlaceProvider(group)));
 });
 
 /// The groups something is in, with the place, for the line below its title.
@@ -75,20 +93,38 @@ Future<void> loadGroups(WidgetRef ref) => Future.wait([
       freshValue(ref, localGroupsProvider),
     ]);
 
-/// [groups] under the servers they are on, in the person's order.
-List<({String server, List<Workspace> groups})> byServer(
+/// [groups] under the places they are in: the servers in the person's order,
+/// and on a server with several organizations each of them.
+List<({String place, List<Workspace> groups})> byPlace(
     WidgetRef ref, Iterable<Workspace> groups) {
   final servers = ref.read(serversProvider).value ?? const <Server>[];
-  final known = {for (final s in servers) s.id};
-  return [
-    for (final s in servers)
-      if ([for (final g in groups) if (g.serverId == s.id) g]
-          case final here when here.isNotEmpty)
-        (server: s.name, groups: here),
-    if ([for (final g in groups) if (!known.contains(g.serverId)) g]
-        case final rest when rest.isNotEmpty)
-      (server: '', groups: rest),
-  ];
+  final organizations =
+      ref.read(organizationsProvider).value ?? const <Organization>[];
+  final left = [...groups];
+  List<Workspace> take(bool Function(Workspace g) test) {
+    final taken = left.where(test).toList();
+    left.removeWhere(test);
+    return taken;
+  }
+
+  final found = <({String place, List<Workspace> groups})>[];
+  void add(String? place, List<Workspace> here) {
+    if (here.isNotEmpty) found.add((place: place ?? '', groups: here));
+  }
+
+  for (final s in servers) {
+    final several = organizations.where((o) => o.serverId == s.id).length > 1;
+    if (several) {
+      for (final o in organizations) {
+        if (o.serverId != s.id) continue;
+        add(ref.read(organizationPlaceProvider(o)),
+            take((g) => g.serverId == s.id && g.organizationId == o.id));
+      }
+    }
+    add(s.name, take((g) => g.serverId == s.id));
+  }
+  add('', left);
+  return found;
 }
 
 /// The heading of a place in a menu or a dialog: of this device, or of [server].
@@ -125,16 +161,16 @@ class PlaceHeading extends StatelessWidget {
   }
 }
 
-/// The entries of a dropdown of groups: under the heading of their server.
+/// The entries of a dropdown of groups: under the heading of their place.
 List<DropdownMenuItem<String>> groupMenuItems(
         WidgetRef ref, List<Workspace> groups) =>
     [
-      for (final (i, p) in byServer(ref, groups).indexed) ...[
-        if (p.server.isNotEmpty)
+      for (final (i, p) in byPlace(ref, groups).indexed) ...[
+        if (p.place.isNotEmpty)
           DropdownMenuItem(
             enabled: false,
             value: 'place-$i',
-            child: PlaceHeading.server(p.server),
+            child: PlaceHeading.server(p.place),
           ),
         for (final g in p.groups)
           DropdownMenuItem(
@@ -144,14 +180,14 @@ List<DropdownMenuItem<String>> groupMenuItems(
       ],
     ];
 
-/// The same entries when the dropdown is closed: with the server.
+/// The same entries when the dropdown is closed: with the place.
 List<Widget> groupMenuTitles(WidgetRef ref, List<Workspace> groups) => [
-      for (final p in byServer(ref, groups)) ...[
-        if (p.server.isNotEmpty) const SizedBox.shrink(),
+      for (final p in byPlace(ref, groups)) ...[
+        if (p.place.isNotEmpty) const SizedBox.shrink(),
         for (final g in p.groups)
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: Text(nameInPlace(g.name, p.server),
+            child: Text(nameInPlace(g.name, p.place),
                 overflow: TextOverflow.ellipsis),
           ),
       ],
@@ -176,7 +212,7 @@ Future<GroupChoice?> chooseGroup(
   final here = local
       ? ref.read(localGroupsProvider).value ?? const <LocalGroup>[]
       : const <LocalGroup>[];
-  final places = byServer(ref, ref.read(setlistGroupsProvider));
+  final places = byPlace(ref, ref.read(setlistGroupsProvider));
   if (here.isEmpty && places.isEmpty) return none;
   if (!context.mounted) return null;
   final current = ref.read(currentGroupProvider);
@@ -205,7 +241,7 @@ Future<GroupChoice?> chooseGroup(
           for (final g in here)
             option(g.name, (workspaceId: null, localId: g.id), id: g.id),
           for (final p in places) ...[
-            if (p.server.isNotEmpty) heading(PlaceHeading.server(p.server)),
+            if (p.place.isNotEmpty) heading(PlaceHeading.server(p.place)),
             for (final g in p.groups)
               option(g.name, (workspaceId: g.id, localId: null), id: g.id),
           ],

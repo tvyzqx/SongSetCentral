@@ -20,6 +20,7 @@ import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/music/read_as.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/music/song_score_musicxml.dart';
+import 'package:songsetcentral/core/music/written_out.dart';
 import 'package:songsetcentral/core/notation/verovio_view.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
@@ -340,7 +341,8 @@ class _StageScreenState extends ConsumerState<StageScreen>
       item: widget.itemId,
       place: switch (_shown) {
         StageContent.sheet => StagePlace(part: _sheetPart),
-        StageContent.notes => StagePlace(kind: 'notes', bar: _bar ?? 0, part: _part),
+        StageContent.notes => StagePlace(
+            kind: 'notes', bar: _original(_bar ?? 0), part: _part),
         StageContent.pdf => StagePlace(
             kind: 'pdf',
             page: _pdfOrder.isEmpty
@@ -378,8 +380,9 @@ class _StageScreenState extends ConsumerState<StageScreen>
           curve: Curves.easeOut,
         );
       case StageContent.notes:
-        final bar =
+        final there =
             place.bar ?? (_measures * place.part).floor().clamp(0, _measures);
+        final bar = _out?.nearest(there, near: _bar ?? 0) ?? there;
         setState(() => _jump = (id: 'bar:$bar', request: ++_turns));
       case StageContent.pdf:
         final other = place.file == null
@@ -404,6 +407,12 @@ class _StageScreenState extends ConsumerState<StageScreen>
   }
 
   int _measures = 0;
+
+  /// The notes as they are drawn, when they are written out.
+  WrittenOut? _out;
+
+  /// The bar of the original that bar [drawn] is.
+  int _original(int drawn) => _out?.source.elementAtOrNull(drawn) ?? drawn;
 
   /// How the text is set in columns; null = in one that scrolls.
   StageFit? _fit;
@@ -872,6 +881,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
               final shown = score == null
                   ? null
                   : ShownScore.watch(ref, _request, score);
+              _out = score == null ? null : shown!.out(score);
               _files = sheetsOf(
                   ref.watch(songAttachmentsProvider(widget.songId)).value ??
                       const []);
@@ -1436,6 +1446,11 @@ class _StageScreenState extends ConsumerState<StageScreen>
   void _showChord(String chord) =>
       showChordSheet(context, chord, capo: _capo);
 
+  List<InkStroke> _marks(List<InkStroke> strokes) => switch (_out) {
+        final out? => spreadInk(strokes, out.source),
+        null => strokes,
+      };
+
   Widget _notesView(SongScore score, ShownScore shown) {
     final layers = {
       ...shown.layers,
@@ -1467,15 +1482,16 @@ class _StageScreenState extends ConsumerState<StageScreen>
               scrollTo: _jump,
               // The own pen marks, to read.
               ink: (
-                strokes: InkStroke.encode(look.state.strokes),
+                strokes: InkStroke.encode(_marks(look.state.strokes)),
                 tool: '',
-                under: InkStroke.encode(look.under),
+                under: InkStroke.encode(_marks(look.under)),
               ),
               onElementTap: (id) {
                 if (id.startsWith('tap:')) {
                   _tapAt(double.tryParse(id.substring(4)) ?? 0.5);
                 } else if (id.startsWith('hold:')) {
-                  final chord = tappedChord(score, id.substring(5),
+                  final chord = tappedChord(
+                      _out?.score ?? score, id.substring(5),
                       by: shown.pitch.semitones - shown.capo);
                   if (chord != null) _showChord(chord);
                 } else if (id.startsWith('pinch:')) {
@@ -1698,6 +1714,14 @@ class _StageScreenState extends ConsumerState<StageScreen>
                     _toggleLight,
                     _isLight ? LucideIcons.moon : LucideIcons.sun,
                     _isLight ? l10n.stageDarkPages : l10n.stageLightPages),
+                if (content == StageContent.notes && WrittenOut.useful(score!))
+                  CheckedPopupMenuItem(
+                    checked: _out != null,
+                    value: () => ref
+                        .read(songViewProvider(widget.songId).notifier)
+                        .setWrittenOut(_out == null),
+                    child: Text(l10n.writtenOut),
+                  ),
                 if (content == StageContent.sheet)
                   menuItem(_chooseColumns, LucideIcons.columns,
                       l10n.stageColumns),

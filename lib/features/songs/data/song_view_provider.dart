@@ -80,6 +80,11 @@ class SongViewNotifier extends AsyncNotifier<SongView> {
   /// Whether the plain notes have tablature under them.
   Future<void> setTab(bool on) => _save(_current.copyWith(tab: on));
 
+  /// Whether this song is written out; the same as for all songs is not kept,
+  /// so that it goes along when that changes.
+  Future<void> setWrittenOut(bool on) => _save(_current.copyWith(
+      writtenOut: () => on == ref.read(alwaysWrittenOutProvider) ? null : on));
+
   /// Saves the current effective visibility + lens as a named preset (replacing
   /// any existing preset of the same name).
   Future<void> savePreset(String name, Set<String> visible,
@@ -106,6 +111,24 @@ class SongViewNotifier extends AsyncNotifier<SongView> {
         ],
       ));
 }
+
+/// Whether notes are written out in every song, where nothing else was chosen
+/// for it; only on this device.
+class AlwaysWrittenOut extends Notifier<bool> {
+  static const _key = 'notes_written_out';
+
+  @override
+  bool build() =>
+      ref.watch(sharedPreferencesInstanceProvider).getBool(_key) ?? false;
+
+  Future<void> choose(bool on) async {
+    state = on;
+    await ref.read(sharedPreferencesInstanceProvider).setBool(_key, on);
+  }
+}
+
+final alwaysWrittenOutProvider =
+    NotifierProvider<AlwaysWrittenOut, bool>(AlwaysWrittenOut.new);
 
 /// What the person's instrument is in, for all songs on this device.
 class ReadingPitch extends AsyncNotifier<InstrumentPitch> {

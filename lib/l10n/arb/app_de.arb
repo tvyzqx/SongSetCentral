@@ -2479,5 +2479,10 @@
   "aiSongsFixHint": "Füge sie im selben Chat ein, dann bessert die KI nach. Oder importiere trotzdem und ändere die Stellen im Noteneditor.",
   "aiSongsImport": "{n, plural, =1{Song importieren} other{{n} Songs importieren}}",
   "@aiSongsImport": {"placeholders": {"n": {"type": "int"}}},
-  "aiSongsCompare": "Vergleiche den Song danach mit dem Original: Dass alles aufgeht, heißt nicht, dass jeder Ton stimmt."
+  "aiSongsCompare": "Vergleiche den Song danach mit dem Original: Dass alles aufgeht, heißt nicht, dass jeder Ton stimmt.",
+
+  "writtenOut": "Ausgeschrieben",
+  "writtenOutHint": "Jede Strophe mit eigenen Noten, ohne Wiederholungszeichen",
+  "writtenOutAlways": "Noten immer ausschreiben",
+  "writtenOutAlwaysHint": "Jede Strophe bekommt eigene Noten. Für einen einzelnen Song stellst du es in seinen Noten unter „Ansicht“ um."
 }

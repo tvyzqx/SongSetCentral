@@ -8330,4 +8330,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiSongsCompare =>
       'Compare the song with the original afterwards: that everything adds up does not mean that every note is right.';
+
+  @override
+  String get writtenOut => 'Written out';
+
+  @override
+  String get writtenOutHint =>
+      'Every verse with its own notes, without repeat signs';
+
+  @override
+  String get writtenOutAlways => 'Always write notes out';
+
+  @override
+  String get writtenOutAlwaysHint =>
+      'Every verse gets its own notes. For a single song, change it in its notes under “View”.';
 }

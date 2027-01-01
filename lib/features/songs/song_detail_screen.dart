@@ -1005,6 +1005,9 @@ class _OverflowMenu extends ConsumerWidget {
           case 'practice':
             togglePractice(context, ref, songId);
             return;
+          case 'to_set':
+            if (song != null) addToSetlist(context, ref, song);
+            return;
         }
         if (value == 'export_cho' ||
             value == 'export_pdf' ||
@@ -1147,6 +1150,8 @@ class _OverflowMenu extends ConsumerWidget {
           LucideIcons.target,
           practicing ? l10n.practiceListRemove : l10n.practiceListAdd,
         ),
+        if (entry == null)
+          menuItem('to_set', LucideIcons.listPlus, l10n.songAddToSet),
         if (entry == null && (shared ? editable : targets.isNotEmpty))
           menuItem('share', LucideIcons.users, shared ? l10n.shareChange : l10n.shareWithGroup),
         if (entry == null &&

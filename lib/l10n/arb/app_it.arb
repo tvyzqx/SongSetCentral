@@ -2265,5 +2265,10 @@
   "aiSongsFix": "Copia gli errori per l'IA",
   "aiSongsFixHint": "Incollali nella stessa chat e l'IA li correggerà. Oppure importa comunque e modifica quei punti nell'editor.",
   "aiSongsImport": "{n, plural, =1{Importa il brano} other{Importa {n} brani}}",
-  "aiSongsCompare": "Confronta poi il brano con l'originale: che tutto torni non significa che ogni nota sia giusta."
+  "aiSongsCompare": "Confronta poi il brano con l'originale: che tutto torni non significa che ogni nota sia giusta.",
+
+  "writtenOut": "Scritto per esteso",
+  "writtenOutHint": "Ogni strofa con le proprie note, senza segni di ritornello",
+  "writtenOutAlways": "Scrivi sempre lo spartito per esteso",
+  "writtenOutAlwaysHint": "Ogni strofa ha le proprie note. Per un singolo brano si cambia nel suo spartito, in «Vista»."
 }

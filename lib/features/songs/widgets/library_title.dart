@@ -28,7 +28,8 @@ class LibraryTitle extends ConsumerWidget {
     ];
     if (groups.isEmpty && local.isEmpty) return Text(l10n.libraryTitle);
     ref.watch(serversProvider);
-    final places = byServer(ref, groups);
+    ref.watch(organizationsProvider);
+    final places = byPlace(ref, groups);
     final current = ref.watch(currentGroupProvider);
 
     final options = [
@@ -36,7 +37,7 @@ class LibraryTitle extends ConsumerWidget {
       (id: personalSongs, name: l10n.filterPersonal, place: ''),
       for (final g in local) (id: g.id, name: g.name, place: l10n.localHere),
       for (final p in places)
-        for (final g in p.groups) (id: g.id, name: g.name, place: p.server),
+        for (final g in p.groups) (id: g.id, name: g.name, place: p.place),
     ];
     final chosen =
         options.where((o) => o.id == current).firstOrNull ?? options.first;
@@ -70,7 +71,7 @@ class LibraryTitle extends ConsumerWidget {
             ],
             for (final p in places) ...[
               const PopupMenuDivider(),
-              if (p.server.isNotEmpty) heading(PlaceHeading.server(p.server)),
+              if (p.place.isNotEmpty) heading(PlaceHeading.server(p.place)),
               for (final g in p.groups) option(g.id, g.name),
             ],
           ],

@@ -58,7 +58,7 @@ Future<void> transferLocalGroup(
             if (!there(g, s)) s.id,
       };
   // Under the first heading, as the menu shows them.
-  var group = byServer(ref, groups).first.groups.first;
+  var group = byPlace(ref, groups).first.groups.first;
   var songs = content.songs.isNotEmpty;
   var sets = fresh(group);
   final ok = await showDialog<bool>(

@@ -14,6 +14,7 @@ import 'package:songsetcentral/core/music/voice_match.dart' show VoiceKind;
 import 'package:songsetcentral/core/notation/verovio_view_io.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/songs/data/ink.dart';
 import 'package:songsetcentral/features/songs/data/my_voice.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart' show personalSongs;
@@ -79,6 +80,32 @@ SongScore _score(int n, {List<String> parts = const ['Alt'], bool repeat = false
                 ]),
               ]),
           ]),
+      ],
+    );
+
+/// Two bars with two verses, and a third for both.
+SongScore _verses() => SongScore(
+      work: const Work(title: 'T'),
+      parts: [
+        Part(id: 'Alt', name: 'Alt', kind: PartKind.voice, measures: [
+          for (final (i, text) in const [
+            ['eins', 'zwei'],
+            ['dort', 'dann'],
+            ['da'],
+          ].indexed)
+            Measure(index: i, voices: [
+              Voice(id: '1', events: [
+                MusicEvent(
+                  duration: const NoteDuration(base: 'whole'),
+                  pitches: const [Pitch(step: 'G', octave: 4)],
+                  lyrics: [
+                    for (final (v, x) in text.indexed)
+                      Lyric(verse: v + 1, text: x),
+                  ],
+                ),
+              ]),
+            ]),
+        ]),
       ],
     );
 
@@ -277,6 +304,77 @@ void main() {
       await tapNotes(t, 'measure:6');
       expect(player.played.last.loop, isFalse);
       expect(player.played.last.from, closeTo(14.4, 0.01));
+      await settle(t);
+    });
+
+    testWidgets('written out: each verse once more, with the same numbers',
+        (t) async {
+      await show(t, _verses());
+      expect('<measure '.allMatches(view.musicXml), hasLength(3));
+      // A mark at the first bar, and a start at the third.
+      await tapNotes(t, 'measure:2');
+      await press(t, 'View');
+      await press(t, 'Written out');
+      expect(find.text('Verses'), findsNothing, reason: 'each has its turn');
+      await t.tap(find.byTooltip('Close'));
+      await pump(t);
+      expect([
+        for (final m
+            in RegExp('<measure number="(\\d+)"').allMatches(view.musicXml))
+          m[1],
+      ], ['1', '2', '3', '1', '2', '3']);
+      expect([
+        for (final m in RegExp('<text>(.*?)</text>').allMatches(view.musicXml))
+          m[1],
+      ], ['eins', 'dort', 'da', 'zwei', 'dann', 'da']);
+      expect(find.text('From bar 3'), findsOneWidget, reason: 'kept');
+      // The fifth bar on the page is the second of the song.
+      await tapNotes(t, 'measure:4');
+      await press(t, 'From bar 2');
+      expect(player.played.single.plan.bars, hasLength(6));
+      expect(player.played.single.from, closeTo(9.6, 0.01));
+      // Back: what played was another page.
+      await press(t, 'View');
+      await press(t, 'Written out');
+      await pump(t);
+      expect(player.status.value, PlaybackStatus.idle);
+      expect('<measure '.allMatches(view.musicXml), hasLength(3));
+      await settle(t);
+    });
+
+    testWidgets('written out in all songs, and not in one of them', (t) async {
+      await prefs.setBool('notes_written_out', true);
+      await show(t, _verses());
+      expect('<measure '.allMatches(view.musicXml), hasLength(6));
+      await press(t, 'View');
+      await press(t, 'Written out');
+      expect('<measure '.allMatches(view.musicXml), hasLength(3));
+      expect(prefs.getString('song_view_$id'), contains('"writtenOut":false'));
+      await press(t, 'Written out');
+      // As in all songs: nothing to keep.
+      expect(prefs.getString('song_view_$id'), isNot(contains('writtenOut')));
+      await settle(t);
+    });
+
+    testWidgets('marks lie in every verse and are kept once', (t) async {
+      await prefs.setBool('notes_written_out', true);
+      await show(t, _verses());
+      const line = '{"a":4,"x":0.5,"t":"red","p":[0.0,1.0,2.0,1.5]}';
+      view.onInk!('[$line]');
+      await pump(t);
+      final marks = InkStroke.decode(view.ink!.strokes);
+      expect([for (final s in marks) s.anchor], [1, 4]);
+      // Erased in one verse: gone in both.
+      view.onInk!(InkStroke.encode([marks.first]));
+      await pump(t);
+      expect(InkStroke.decode(view.ink!.strokes), isEmpty);
+      await settle(t);
+    });
+
+    testWidgets('a song with one verse has nothing to write out', (t) async {
+      await show(t, _score(3));
+      await press(t, 'View');
+      expect(find.text('Written out'), findsNothing);
       await settle(t);
     });
 

@@ -9,6 +9,7 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
+import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -97,10 +98,22 @@ class MusicCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(musicSettingsProvider.notifier);
     return GlassCard(
-      child: MusicChoices(
-        now: ref.watch(musicSettingsProvider),
-        onNames: notifier.setNames,
-        onVoice: notifier.setVoice,
+      child: Column(
+        children: [
+          MusicChoices(
+            now: ref.watch(musicSettingsProvider),
+            onNames: notifier.setNames,
+            onVoice: notifier.setVoice,
+          ),
+          const SizedBox(height: AppTokens.space12),
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.l10n.writtenOutAlways),
+            subtitle: Text(context.l10n.writtenOutAlwaysHint),
+            value: ref.watch(alwaysWrittenOutProvider),
+            onChanged: ref.read(alwaysWrittenOutProvider.notifier).choose,
+          ),
+        ],
       ),
     );
   }

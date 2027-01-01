@@ -8385,4 +8385,18 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get aiSongsCompare =>
       'Compara después la canción con el original: que todo cuadre no significa que cada nota sea correcta.';
+
+  @override
+  String get writtenOut => 'Escrita por completo';
+
+  @override
+  String get writtenOutHint =>
+      'Cada estrofa con sus propias notas, sin signos de repetición';
+
+  @override
+  String get writtenOutAlways => 'Escribir siempre la partitura por completo';
+
+  @override
+  String get writtenOutAlwaysHint =>
+      'Cada estrofa tiene sus propias notas. En una sola canción se cambia en su partitura, en «Vista».';
 }

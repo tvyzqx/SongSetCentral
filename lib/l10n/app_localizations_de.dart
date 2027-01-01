@@ -8376,4 +8376,18 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get aiSongsCompare =>
       'Vergleiche den Song danach mit dem Original: Dass alles aufgeht, heißt nicht, dass jeder Ton stimmt.';
+
+  @override
+  String get writtenOut => 'Ausgeschrieben';
+
+  @override
+  String get writtenOutHint =>
+      'Jede Strophe mit eigenen Noten, ohne Wiederholungszeichen';
+
+  @override
+  String get writtenOutAlways => 'Noten immer ausschreiben';
+
+  @override
+  String get writtenOutAlwaysHint =>
+      'Jede Strophe bekommt eigene Noten. Für einen einzelnen Song stellst du es in seinen Noten unter „Ansicht“ um.';
 }

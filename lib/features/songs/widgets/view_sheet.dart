@@ -11,6 +11,7 @@ import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/music/song_score_musicxml.dart';
 import 'package:songsetcentral/core/music/tab_sheet.dart';
 import 'package:songsetcentral/core/music/spelling.dart';
+import 'package:songsetcentral/core/music/written_out.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/features/songs/data/my_voice.dart';
@@ -51,7 +52,15 @@ class ShownScore {
     required this.view,
     this.pitch = InstrumentPitch.c,
     this.tab = const TabLook(),
+    this.writtenOut = false,
   });
+
+  /// Every verse with notes of its own; only where that changes something.
+  final bool writtenOut;
+
+  /// [score] written out; null = it is shown as it is.
+  WrittenOut? out(SongScore score) =>
+      writtenOut ? WrittenOut.of(score) : null;
 
   /// Whose tablature stands under the notes.
   final TabLook tab;
@@ -59,8 +68,8 @@ class ShownScore {
   /// What the person's instrument is in.
   final InstrumentPitch pitch;
 
-  /// The verses under the notes; null = all.
-  Set<int>? get verses => view.verses;
+  /// The verses under the notes; null = all. Written out, each has its turn.
+  Set<int>? get verses => writtenOut ? null : view.verses;
 
   final Set<ScoreLayer> layers;
   final Set<String> parts;
@@ -99,6 +108,9 @@ class ShownScore {
       view: view,
       pitch: ref.watch(readingPitchProvider).value ?? InstrumentPitch.c,
       tab: ref.watch(tabLookProvider).value ?? const TabLook(),
+      writtenOut:
+          (view.writtenOut ?? ref.watch(alwaysWrittenOutProvider)) &&
+              WrittenOut.useful(score),
     );
   }
 
@@ -120,18 +132,24 @@ class ShownScore {
 
   /// [score] as it is engraved for the person.
   String feed(AppLocalizations l10n, SongScore score,
-          {required Set<ScoreLayer> layers, SongScore? read}) =>
-      songScoreToMusicXml(
-        read ?? readAs(score, pitch),
-        visibleParts: parts,
-        options: MusicXmlOptions.view(
-          layers: layers,
-          capo: capo,
-          autoClef: view.autoClef,
-          verses: verses,
-          tabs: layers.contains(ScoreLayer.tab) ? tabs(l10n, score) : null,
-        ),
-      );
+      {required Set<ScoreLayer> layers, SongScore? read}) {
+    final written = read ?? readAs(score, pitch);
+    final out = this.out(score);
+    return songScoreToMusicXml(
+      this.out(written)?.score ?? written,
+      visibleParts: parts,
+      options: MusicXmlOptions.view(
+        layers: layers,
+        capo: capo,
+        autoClef: view.autoClef,
+        verses: verses,
+        tabs: layers.contains(ScoreLayer.tab)
+            ? tabs(l10n, out?.score ?? score)
+            : null,
+        numbers: out?.source,
+      ),
+    );
+  }
 }
 
 /// What the sheet is about: the key, the parts, or how it looks.
@@ -406,8 +424,18 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
                 ],
               ),
             ],
+            if (has(ViewSection.look) && WrittenOut.useful(score))
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.writtenOut),
+                subtitle: Text(l10n.writtenOutHint),
+                value: shown.writtenOut,
+                onChanged: notifier.setWrittenOut,
+              ),
             if (versesOf(score, shown.parts) case final verses
-                when has(ViewSection.look) && verses.length > 1) ...[
+                when has(ViewSection.look) &&
+                    verses.length > 1 &&
+                    !shown.writtenOut) ...[
               title(l10n.viewVerses),
               Wrap(
                 spacing: AppTokens.space8,

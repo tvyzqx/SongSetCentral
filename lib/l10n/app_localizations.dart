@@ -13681,6 +13681,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Compare the song with the original afterwards: that everything adds up does not mean that every note is right.'**
   String get aiSongsCompare;
+
+  /// No description provided for @writtenOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Written out'**
+  String get writtenOut;
+
+  /// No description provided for @writtenOutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every verse with its own notes, without repeat signs'**
+  String get writtenOutHint;
+
+  /// No description provided for @writtenOutAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Always write notes out'**
+  String get writtenOutAlways;
+
+  /// No description provided for @writtenOutAlwaysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every verse gets its own notes. For a single song, change it in its notes under “View”.'**
+  String get writtenOutAlwaysHint;
 }
 
 class _AppLocalizationsDelegate

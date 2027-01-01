@@ -7,6 +7,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:songsetcentral/core/audio/audio_engine.dart';
 import 'package:songsetcentral/core/audio/metronome_engine.dart';
@@ -20,6 +21,7 @@ import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/data/local_groups.dart';
 import 'package:songsetcentral/features/events/data/events_repository.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
+import 'package:songsetcentral/features/songs/data/editions.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
@@ -226,6 +228,118 @@ void main() {
       await close(t);
     });
   }
+
+  /// A second organization on server [id] with a group.
+  Future<void> second(String id, String name, String group) async {
+    await db.into(db.organizations).insert(OrganizationsCompanion.insert(
+        id: 'o2$id', name: name, serverId: Value(id), remoteId: Value('o2$id'),
+        myRole: const Value('admin')));
+    await db.into(db.workspaces).insert(WorkspacesCompanion.insert(
+        id: 'g2$id', name: group, serverId: Value(id), remoteId: Value('g2$id'),
+        organizationId: Value('o2$id'), myRole: const Value('admin')));
+  }
+
+  for (final (width, text) in [(375.0, 1.0), (320.0, 2.0)]) {
+    testWidgets('two organizations on a server, $width dp, type $text',
+        (t) async {
+      await server('n', 'Nord', 'Alt');
+      await second('n', 'Blasorchester', 'Alt');
+      await start(t, size: Size(width, 760), text: text);
+      router.go('/songs');
+      await settle(t);
+      await t.tap(find.text('Library'));
+      await settle(t);
+      // Each has its own heading, and its group stands below it.
+      expect(find.text('Nord'), findsNWidgets(1));
+      final other = find.text('Blasorchester · Nord');
+      expect(other, findsOneWidget);
+      final groups = find.text('Alt');
+      expect(groups, findsNWidgets(2));
+      final first = t.getTopLeft(groups.first).dy;
+      final last = t.getTopLeft(groups.last).dy;
+      final heads = [
+        t.getTopLeft(find.text('Nord')).dy,
+        t.getTopLeft(other).dy,
+      ]..sort();
+      expect(heads[0], lessThan(first));
+      expect(first, lessThan(heads[1]));
+      expect(heads[1], lessThan(last));
+      await t.tap(groups.first);
+      await settle(t);
+      expect(
+          find.descendant(
+              of: find.byType(AppBar),
+              matching: find.text('Blasorchester · Nord')),
+          findsOneWidget);
+      expect(t.takeException(), isNull);
+      await close(t);
+    });
+  }
+
+  testWidgets('from the song into a set: those of all its editions', (t) async {
+    await server('n', 'Nord', 'Chor');
+    await server('s', 'Süd', 'Band');
+    await server('w', 'West', 'Fremd');
+    final own = await songs.createSong(title: 'Lied', bodyChordPro: '[C]a');
+    final ids = <String, String>{};
+    for (final at in ['n', 's']) {
+      final id = ids[at] =
+          await songs.createSong(title: 'Lied', bodyChordPro: '[C]a');
+      await (db.update(db.songs)..where((x) => x.id.equals(id))).write(
+          SongsCompanion(
+              serverId: Value(at),
+              remoteId: Value('r$at'),
+              organizationId: Value('o$at')));
+      await db.into(db.songShares).insert(SongSharesCompanion.insert(
+          id: 'share$at', songRemoteId: 'r$at', organizationId: 'o$at',
+          serverId: Value(at), remoteId: Value('share$at'),
+          workspaceId: Value('g$at')));
+    }
+    final servers = await db.select(db.servers).get();
+    await (db.update(db.songs)..where((x) => x.id.equals(own))).write(
+        SongsCompanion(
+            editionsJson: Value(Edition.write([
+      for (final x in servers)
+        if (ids.containsKey(x.id)) Edition(server: x.url, song: 'r${x.id}'),
+    ]))));
+    await sets.createSetlist(name: 'Meine');
+    for (final (name, at) in [
+      ('Advent', 'n'), ('Sommer', 's'), ('Nichts', 'w'), //
+    ]) {
+      await sets.createSetlist(name: name, workspaceId: 'g$at');
+    }
+    await start(t);
+
+    Future<List<String?>> added() async => [
+          for (final i in await db.select(db.setlistItems).get()) i.songId,
+        ];
+    Future<void> open(String id) async {
+      router.go('/songs/$id');
+      await settle(t);
+      await t.tap(find.byIcon(LucideIcons.moreVertical).last);
+      await settle(t);
+      await t.tap(find.text('Add to a setlist'));
+      await settle(t);
+    }
+
+    await open(own);
+    expect(find.text('Meine'), findsOneWidget);
+    expect(find.text('Only for me'), findsOneWidget);
+    expect(find.text('Chor · Nord'), findsOneWidget);
+    expect(find.text('Band · Süd'), findsOneWidget);
+    expect(find.text('Nichts'), findsNothing, reason: 'it has no edition');
+    // The group gets its own edition.
+    await t.tap(find.text('Advent'));
+    await settle(t);
+    expect(await added(), [ids['n']]);
+    // Also from the edition of another group.
+    await open(ids['n']!);
+    await t.tap(find.text('Sommer'));
+    await settle(t);
+    expect((await added()).toSet(), {ids['n'], ids['s']});
+    expect(t.takeException(), isNull);
+    await close(t);
+  });
 
   testWidgets('several songs at once: a dash for some, those of a server out',
       (t) async {

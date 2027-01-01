@@ -8414,4 +8414,18 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get aiSongsCompare =>
       'Comparez ensuite le morceau avec l\'original : que tout concorde ne veut pas dire que chaque note est juste.';
+
+  @override
+  String get writtenOut => 'Écrite en entier';
+
+  @override
+  String get writtenOutHint =>
+      'Chaque couplet avec ses propres notes, sans signes de reprise';
+
+  @override
+  String get writtenOutAlways => 'Toujours écrire la partition en entier';
+
+  @override
+  String get writtenOutAlwaysHint =>
+      'Chaque couplet a ses propres notes. Pour un seul morceau, cela se règle dans sa partition, sous « Vue ».';
 }

@@ -7,6 +7,9 @@ import 'package:songsetcentral/core/sync/private_library.dart';
 import 'package:songsetcentral/core/widgets/info_pill.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/data/local_groups.dart';
+import 'package:songsetcentral/features/groups/local_group_dialogs.dart';
+import 'package:songsetcentral/features/groups/places.dart';
 import 'package:songsetcentral/features/groups/report_dialog.dart';
 import 'package:songsetcentral/features/groups/share_song_dialog.dart';
 import 'package:songsetcentral/features/practice/data/practice_list.dart';
@@ -310,6 +313,12 @@ Future<void> showSongMenu(
               ),
               entry(LucideIcons.listPlus, l10n.songAddToSet,
                   () => addToSetlist(context, ref, original)),
+              if (original.serverId == null)
+                entry(
+                    localPlaceIcon,
+                    l10n.localManage,
+                    () => chooseLocalGroups(
+                        context, ref, LocalKind.song, [song.id])),
               if (original.serverId != null ? editable : targets.isNotEmpty)
                 entry(
                   LucideIcons.users,

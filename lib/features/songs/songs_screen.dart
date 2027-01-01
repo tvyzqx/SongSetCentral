@@ -10,6 +10,7 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/data/new_song_group.dart';
 import 'package:songsetcentral/features/songs/data/song_importer.dart';
 import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
@@ -123,9 +124,20 @@ class SongsScreen extends ConsumerWidget {
               error: (_, _) => const ErrorState(),
               data: (songs) {
                 if (songs.isEmpty) {
-                  final searching = filtered ||
-                      ref.watch(songSearchProvider).trim().isNotEmpty ||
-                      ref.watch(currentGroupProvider) != null;
+                  final narrowed = filtered ||
+                      ref.watch(songSearchProvider).trim().isNotEmpty;
+                  final local = ref.watch(openLocalGroupProvider);
+                  if (local != null && !narrowed) {
+                    return EmptyState(
+                      icon: LucideIcons.music,
+                      title: l10n.localNothing,
+                      actionLabel: l10n.localAddSongs,
+                      onAction: () =>
+                          context.go('/collaborate/local/${local.id}'),
+                    );
+                  }
+                  final searching =
+                      narrowed || ref.watch(currentGroupProvider) != null;
                   return EmptyState(
                     icon: LucideIcons.music,
                     title: searching

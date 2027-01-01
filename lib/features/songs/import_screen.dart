@@ -20,6 +20,8 @@ import 'package:songsetcentral/core/music/capo.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/data/new_song_group.dart';
+import 'package:songsetcentral/features/groups/local_group_dialogs.dart';
 import 'package:songsetcentral/features/legal/song_rights.dart';
 import 'package:songsetcentral/features/songs/data/forscore.dart';
 import 'package:songsetcentral/features/songs/data/sheet_source.dart';
@@ -58,6 +60,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     if (!mounted) return;
     if (read) {
       _ready = true;
+      ref.read(intoOpenGroupProvider.notifier).set(true);
       _takeOpened();
     } else {
       ref.read(openedFilesProvider.notifier).take();
@@ -93,6 +96,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       body: CustomScrollView(
         slivers: [
           SliverList.list(children: [
+          const IntoGroupRow(),
           way(LucideIcons.files, l10n.importFiles, l10n.importFilesHint,
               _importFiles),
           const _QueueHead(),
@@ -128,6 +132,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     final id = await ref
         .read(songRepositoryProvider)
         .createSong(title: context.l10n.songUntitled);
+    await ref.read(takeNewSongsProvider)([id]);
     if (context.mounted) context.pushReplacement('/songs/$id/edit');
   }
 
@@ -148,6 +153,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     // Kept as a file, too, for looking at it once more.
     final id = await ref.read(songImporterProvider).import(
         '${l10n.songUntitled}.txt', Uint8List.fromList(utf8.encode(text)));
+    await ref.read(takeNewSongsProvider)([id]);
     await _open(id);
   }
 
@@ -308,6 +314,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
         .read(songRepositoryProvider)
         .importChordPro(
             content: settleCapo(chordPro), fallbackTitle: fallbackTitle);
+    await ref.read(takeNewSongsProvider)([id]);
     await _open(id);
   }
 }

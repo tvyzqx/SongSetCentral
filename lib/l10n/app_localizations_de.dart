@@ -2812,7 +2812,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get homePracticeHint => 'Songs trainieren';
 
   @override
-  String get homeGroupsHint => 'Zusammenarbeiten';
+  String get homeGroupsHint => 'Ordnen und planen';
 
   @override
   String get songOpen => 'Öffnen';
@@ -4021,7 +4021,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpInvite1 =>
-      'Du brauchst eine Zentrale: Einstellungen → „Zentrale verbinden“, dann Adresse eingeben oder QR-Code scannen. Danach gibt es unten den Bereich „Gruppen“.';
+      'Du brauchst eine Zentrale: Einstellungen → „Zentrale verbinden“, dann Adresse eingeben oder QR-Code scannen. Danach stehen ihre Gruppen unten im Bereich „Gruppen“.';
 
   @override
   String get helpInvite2 =>
@@ -4036,7 +4036,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get helpDates1 =>
-      'Termine, Proben und Umfragen findest du unter Gruppen, ohne Zentrale auf der Startseite unter „Planung“. Beim Anlegen wählst du, für welche Gruppe sie sind.';
+      'Termine, Proben und Umfragen findest du unter Gruppen → „Planung“. Beim Anlegen wählst du, für welche Gruppe sie sind.';
 
   @override
   String get helpDates2 =>
@@ -7415,10 +7415,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get serverConnect => 'Zentrale verbinden';
 
   @override
-  String get serverConnectHint => 'Für Gruppen, gemeinsame Songs und Setlisten';
-
-  @override
-  String get homePlanningHint => 'Termine, Proben, Umfragen';
+  String get serverConnectHint => 'Für gemeinsame Gruppen, Songs und Setlisten';
 
   @override
   String get learnNoAdvice => 'Das ersetzt keinen ärztlichen Rat.';
@@ -7838,4 +7835,180 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get doubtSyllables =>
       'Do Re Mi: Die Akkorde wurden in Buchstaben umgeschrieben (Sol wurde zu G).';
+
+  @override
+  String get localHere => 'Auf diesem Gerät';
+
+  @override
+  String get localHereHint => 'Nur für dich, ohne Abgleich mit anderen Geräten';
+
+  @override
+  String get localHint =>
+      'Die Gruppe gibt es nur auf diesem Gerät. Niemand sonst sieht sie, und sie kommt nicht auf deine anderen Geräte, auch nicht mit der privaten Bibliothek. In „Alles sichern“ ist sie enthalten.';
+
+  @override
+  String get localIntro =>
+      'Ordne deine Songs, Setlisten und Termine in Gruppen, zum Beispiel für jede Band. Eine Zentrale brauchst du dafür nicht.';
+
+  @override
+  String get localCreate => 'Gruppe anlegen';
+
+  @override
+  String localSetCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Setlisten',
+      one: '1 Setliste',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String localDateCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Termine',
+      one: '1 Termin',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get localManage => 'Gruppen auf diesem Gerät';
+
+  @override
+  String get localSaved => 'Gruppen geändert';
+
+  @override
+  String get localAddSongs => 'Songs aufnehmen';
+
+  @override
+  String get localAddSets => 'Setlisten aufnehmen';
+
+  @override
+  String get localAddDates => 'Termine und Proben aufnehmen';
+
+  @override
+  String get localNothing => 'In dieser Gruppe ist hier noch nichts.';
+
+  @override
+  String get localPickNone => 'Nichts gefunden, was du noch aufnehmen kannst.';
+
+  @override
+  String get localTakeOut => 'Aus der Gruppe nehmen';
+
+  @override
+  String localTakenOut(String title) {
+    return '„$title“ ist nicht mehr in der Gruppe.';
+  }
+
+  @override
+  String localSetSongs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Songs der Setliste sind noch nicht in der Gruppe.',
+      one: '1 Song der Setliste ist noch nicht in der Gruppe.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get localSetSongsAdd => 'Auch aufnehmen';
+
+  @override
+  String localNewSong(String group) {
+    return 'Neue Songs kommen in die Gruppe „$group“';
+  }
+
+  @override
+  String localNotMine(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          '$n Songs gehören Gruppen auf einer Zentrale und wurden ausgelassen.',
+      one:
+          '1 Song gehört einer Gruppe auf einer Zentrale und wurde ausgelassen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get localRename => 'Gruppe umbenennen';
+
+  @override
+  String get localDelete => 'Gruppe löschen';
+
+  @override
+  String localDeleteTitle(String name) {
+    return '„$name“ löschen?';
+  }
+
+  @override
+  String get localDeleteHint => 'Deine Songs, Setlisten und Termine bleiben.';
+
+  @override
+  String get localTransfer => 'Auf eine Zentrale übertragen';
+
+  @override
+  String get localTransferHint => 'Gibt Songs und Setlisten einer Gruppe dort';
+
+  @override
+  String get localTransferTo => 'An welche Gruppe?';
+
+  @override
+  String get localTransferDo => 'Übertragen';
+
+  @override
+  String get localTransferStays =>
+      'Die Gruppe auf der Zentrale bekommt Kopien. Hier bleibt alles, wie es ist.';
+
+  @override
+  String get localTransferDates =>
+      'Termine und Proben werden nicht übertragen.';
+
+  @override
+  String get localTransferThere => 'Gibt es dort schon';
+
+  @override
+  String get localTransferNoSongs =>
+      'In dieser Gruppe darfst du keine Songs teilen.';
+
+  @override
+  String get localTransferNoSets =>
+      'In dieser Gruppe darfst du keine Setlisten anlegen.';
+
+  @override
+  String get localTransferNoServer =>
+      'Dafür brauchst du eine Zentrale. Deine Gruppe hier bleibt auch danach bestehen.';
+
+  @override
+  String get localTransferNoRight =>
+      'Du darfst auf deinen Zentralen noch keiner Gruppe Songs oder Setlisten geben. Frag deren Leitung.';
+
+  @override
+  String get localTransferRunning => 'Wird übertragen …';
+
+  @override
+  String localTransferDone(String group) {
+    return 'An „$group“ übertragen';
+  }
+
+  @override
+  String get localTransferFailed =>
+      'Das hat nicht ganz geklappt. Versuch es noch einmal: Was schon dort ist, kommt nicht doppelt.';
+
+  @override
+  String get helpLocal => 'Gruppen nur für dich';
+
+  @override
+  String get helpLocal1 =>
+      'Unter Gruppen → „Auf diesem Gerät“ legst du Gruppen ohne Zentrale an und nimmst Songs, Setlisten und Termine auf. Ein Song kann in mehreren sein und bleibt trotzdem einmal in der Bibliothek.';
+
+  @override
+  String get helpLocal2 =>
+      'Tippe oben auf „Bibliothek“, um nur die Songs einer Gruppe zu sehen.';
 }

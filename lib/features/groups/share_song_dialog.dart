@@ -6,6 +6,7 @@ import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/places.dart';
 import 'package:songsetcentral/features/groups/same_song_dialog.dart';
 import 'package:songsetcentral/features/groups/share_notice.dart';
 import 'package:songsetcentral/features/songs/data/same_song.dart';
@@ -41,6 +42,7 @@ final songTargetsProvider = Provider<List<Organization>>((ref) {
 /// the groups; suggested is the group that is open.
 Future<void> shareSongDialog(
     BuildContext context, WidgetRef ref, Song song) async {
+  await loadGroups(ref);
   final repo = ref.read(serverRepositoryProvider);
   final groups = ref.read(groupsProvider).value ?? const <Workspace>[];
   final onServer = song.serverId != null;
@@ -92,6 +94,8 @@ Future<void> shareSongDialog(
             .bodySmall
             ?.copyWith(color: context.palette.muted);
         final nobody = !all && !targets.any((g) => chosen.contains(g.id));
+        final server =
+            ref.read(serverNameProvider(organization.serverId)) ?? '';
         return AlertDialog(
           title: Text(l10n.shareTitle),
           content: SizedBox(
@@ -101,12 +105,21 @@ Future<void> shareSongDialog(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (server.isNotEmpty) PlaceHeading.server(server),
                   if (organizations.length > 1)
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue: organization.id,
                       items: [
                         for (final o in organizations)
-                          DropdownMenuItem(value: o.id, child: Text(o.name)),
+                          DropdownMenuItem(
+                            value: o.id,
+                            child: Text(
+                              nameInPlace(o.name,
+                                  ref.read(serverNameProvider(o.serverId))),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                       ],
                       onChanged: (id) => setState(() {
                         organization =
@@ -115,7 +128,7 @@ Future<void> shareSongDialog(
                         all = false;
                       }),
                     )
-                  else
+                  else if (organization.name != server)
                     Text(organization.name, style: muted),
                   if (manages)
                     CheckboxListTile(
@@ -254,13 +267,14 @@ Future<bool> shareSongsDialog(
     BuildContext context, WidgetRef ref, List<Song> songs) async {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
+  await loadGroups(ref);
   final repo = ref.read(serverRepositoryProvider);
   final groups = ref.read(groupsProvider).value ?? const <Workspace>[];
   final targets = [
     for (final o in ref.read(songTargetsProvider))
       for (final g in shareTargets(o, groups)) (o, g),
   ];
-  if (targets.isEmpty) return false;
+  if (targets.isEmpty || !context.mounted) return false;
   final chosen = <String>{};
   final ok = await showDialog<bool>(
     context: context,
@@ -272,15 +286,25 @@ Future<bool> shareSongsDialog(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(l10n.selectedSongs(songs.length)),
-              for (final (o, g) in targets)
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  value: chosen.contains(g.id),
-                  title: Text(g.name),
-                  subtitle: Text(o.name),
-                  onChanged: (v) => setState(
-                      () => v! ? chosen.add(g.id) : chosen.remove(g.id)),
-                ),
+              for (final p in byServer(ref, [for (final (_, g) in targets) g])) ...[
+                const SizedBox(height: AppTokens.space12),
+                if (p.server.isNotEmpty) PlaceHeading.server(p.server),
+                for (final g in p.groups)
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: chosen.contains(g.id),
+                    title: Text(g.name),
+                    subtitle: switch (targets
+                        .firstWhere((t) => t.$2.id == g.id)
+                        .$1
+                        .name) {
+                      final name when name != p.server => Text(name),
+                      _ => null,
+                    },
+                    onChanged: (v) => setState(
+                        () => v! ? chosen.add(g.id) : chosen.remove(g.id)),
+                  ),
+              ],
               ShareNotice([
                 for (final (_, g) in targets)
                   if (chosen.contains(g.id)) g,

@@ -23,6 +23,8 @@ class LocalGroupRepository {
   Stream<List<LocalGroupItem>> watchItems() =>
       _db.select(_db.localGroupItems).watch();
 
+  Future<List<LocalGroupItem>> items() => _db.select(_db.localGroupItems).get();
+
   Future<String> create(String name) async {
     final id = newId();
     await _db.into(_db.localGroups).insert(LocalGroupsCompanion.insert(

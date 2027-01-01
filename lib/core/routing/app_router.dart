@@ -8,6 +8,7 @@ import 'package:songsetcentral/core/routing/app_transitions.dart';
 import 'package:songsetcentral/features/events/event_detail_screen.dart';
 import 'package:songsetcentral/features/events/calendar_link_screen.dart';
 import 'package:songsetcentral/features/events/events_screen.dart';
+import 'package:songsetcentral/features/groups/local_group_screen.dart';
 import 'package:songsetcentral/features/groups/connect_screen.dart';
 import 'package:songsetcentral/features/groups/delete_account_screen.dart';
 import 'package:songsetcentral/features/groups/board_view.dart';
@@ -311,6 +312,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 server: s.uri.queryParameters['server'],
               ),
             ),
+            _page('local/:id', (s) => LocalGroupScreen(groupId: _id(s))),
             _page('account/:id', (s) => DeleteAccountScreen(serverId: _id(s))),
             _page(
                 'group/:id',

@@ -6,11 +6,10 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
-import 'package:songsetcentral/features/groups/data/groups_area.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
-/// The areas of the app, "Groups" only with a server, with their navigation at the bottom or, on wide
-/// screens, at the side.
+/// The areas of the app with their navigation at the bottom or, on wide screens,
+/// at the side.
 class HomeShell extends ConsumerWidget {
   const HomeShell({super.key, required this.navigationShell});
 
@@ -29,12 +28,9 @@ class HomeShell extends ConsumerWidget {
       (LucideIcons.music, LucideIcons.music, l10n.navSongs),
       (LucideIcons.listMusic, LucideIcons.listMusic, l10n.navSets),
       (LucideIcons.target, LucideIcons.target, l10n.navPractice),
-      if (ref.watch(groupsAreaProvider))
-        (Icons.groups_outlined, Icons.groups, l10n.navGroups),
+      (Icons.groups_outlined, Icons.groups, l10n.navGroups),
     ];
-    // Dates without a server are opened from Home and belong to it.
-    final current = navigationShell.currentIndex;
-    final selected = current < areas.length ? current : 0;
+    final selected = navigationShell.currentIndex;
     final wide = MediaQuery.sizeOf(context).width >= kRailBreakpoint;
     return PopScope(
       // The system's back leads to Home first, like the arrow in the header.

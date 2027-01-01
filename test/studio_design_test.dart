@@ -25,6 +25,7 @@ import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/data/local_groups.dart';
 import 'package:songsetcentral/features/events/data/events_repository.dart';
 import 'package:songsetcentral/features/groups/data/board.dart';
 import 'package:songsetcentral/features/groups/data/cast.dart';
@@ -41,6 +42,7 @@ import 'package:songsetcentral/features/songs/data/song_repository.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/song_detail_screen.dart';
 import 'package:songsetcentral/features/songs/stage_screen.dart';
+import 'package:songsetcentral/features/workspaces/workspaces_screen.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
 
 import 'support/abc.dart';
@@ -81,6 +83,7 @@ List<String> _pages({
 }) =>
     [
       '/collaborate/group/$group',
+      '/collaborate/local/local',
       '/collaborate/group/$group?tab=board',
       '/collaborate/group/$group/post',
       '/songs/$shared?tab=files',
@@ -159,6 +162,12 @@ List<String> _pages({
 /// A date, a rehearsal and a poll of a group, with replies.
 Future<({String event, String rehearsal, String poll, String group})>
     groupDates(AppDatabase db) async {
+  await db.into(db.localGroups).insert(LocalGroupsCompanion.insert(
+      id: 'local', name: 'Tanzkapelle mit einem sehr langen Namen',
+      createdAt: DateTime(2027)));
+  for (final s in await db.select(db.songs).get()) {
+    await LocalGroupRepository(db).add('local', LocalKind.song, [s.id]);
+  }
   await db.into(db.organizations).insert(OrganizationsCompanion.insert(
       id: 'o', name: 'Kammerchor', serverId: const Value('z'),
       remoteId: const Value('o'), myRole: const Value('admin')));
@@ -365,20 +374,47 @@ void main() {
       ((tester.widget<AppBar>(find.byType(AppBar).last).title)! as Text).data!;
 
   group('navigation', () {
-    testWidgets('without a server there are no groups, but dates of one\'s own',
+    testWidgets(
+        'without a server there are only groups on this device, without people',
         (tester) async {
       await db.delete(db.servers).go();
       await start(tester);
-      expect(
-          find.descendant(
-              of: find.byType(NavigationBar), matching: find.text('Groups')),
-          findsNothing);
-      await tester.tap(find.text('Planning'));
-      await settle(tester);
-      expect(find.widgetWithText(AppBar, 'Planning'), findsOneWidget);
-      expect(find.text('Events'), findsOneWidget);
+      await tapNav(tester, 'Groups');
+      expect(find.widgetWithText(AppBar, 'Groups'), findsOneWidget);
       expect(tester.widget<NavigationBar>(find.byType(NavigationBar))
-          .selectedIndex, 0);
+          .selectedIndex, 4);
+      // One's own dates are here, and nothing of a server but the way to one.
+      for (final text in ['On this device', 'Planning', 'Events']) {
+        expect(find.text(text), findsOneWidget);
+      }
+      final list = find
+          .descendant(
+              of: find.byType(WorkspacesScreen),
+              matching: find.byType(Scrollable))
+          .first;
+      for (final text in ['Availability polls', 'Connect a server']) {
+        await tester.scrollUntilVisible(find.text(text), 100,
+            scrollable: list);
+      }
+      expect(find.text('Join'), findsNothing);
+      await tester.drag(list, const Offset(0, 2000));
+      await settle(tester);
+      await tester.tap(find.text('Create a group'));
+      await settle(tester);
+      await tester.enterText(find.byType(TextField).last, 'Band');
+      await tester.tap(find.text('Save'));
+      await settle(tester);
+      expect(find.widgetWithText(AppBar, 'Band'), findsOneWidget);
+      expect(find.text('Members'), findsNothing);
+      expect(find.byTooltip('Invite'), findsNothing);
+      await tester.ensureVisible(find.text('Manage'));
+      await tester.tap(find.text('Manage'));
+      await settle(tester);
+      expect(find.text('Invite'), findsNothing);
+      expect(await db.select(db.workspaces).get(), isEmpty);
+      // It leaves the device only over a server, which there is not.
+      await tester.tap(find.text('Transfer to a server'));
+      await settle(tester);
       await tester.tap(find.text('Connect a server'));
       await settle(tester);
       expect(find.widgetWithText(AppBar, 'Add server'), findsOneWidget);

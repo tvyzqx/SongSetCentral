@@ -13,6 +13,7 @@ import 'package:songsetcentral/core/sync/sync_engine.dart' show PlainTable;
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/conflict_card.dart';
 import 'package:songsetcentral/features/groups/data/date_groups.dart';
+import 'package:songsetcentral/features/groups/data/local_groups.dart';
 import 'package:songsetcentral/features/groups/date_widgets.dart';
 import 'package:songsetcentral/features/rehearsals/data/rehearsal_plan.dart';
 import 'package:songsetcentral/features/rehearsals/data/rehearsal_repository.dart';
@@ -108,6 +109,8 @@ class _HeaderCard extends StatelessWidget {
           const SizedBox(height: AppTokens.space12),
           Consumer(
             builder: (context, ref, _) => DateGroupLine(
+              kind: LocalKind.rehearsal,
+              id: rehearsal.id,
               workspaceId: rehearsal.workspaceId,
               onGive: (g) => ref
                   .read(rehearsalRepositoryProvider)

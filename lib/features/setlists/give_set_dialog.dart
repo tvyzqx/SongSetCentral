@@ -8,6 +8,7 @@ import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/places.dart';
 import 'package:songsetcentral/features/groups/same_song_dialog.dart';
 import 'package:songsetcentral/features/groups/share_notice.dart';
 import 'package:songsetcentral/features/groups/share_song_dialog.dart';
@@ -24,7 +25,7 @@ import 'package:songsetcentral/l10n/l10n.dart';
 ///
 /// [same]: what the group has already as another entry, by the id of the
 /// person's song.
-typedef _Songs = ({
+typedef SongsToGive = ({
   Organization? organization,
   List<Song> give,
   List<Song> left,
@@ -42,8 +43,15 @@ Future<T> _now<T>(WidgetRef ref, StreamProvider<T> provider) async {
   }
 }
 
-Future<_Songs> _songsFor(
-    WidgetRef ref, Setlist set, Workspace group) async {
+/// The songs of a set, each once.
+Future<Set<String>> songIdsOfSet(WidgetRef ref, String setId) async => {
+      for (final i in await ref.read(setlistRepositoryProvider).items(setId))
+        ?i.songId,
+    };
+
+/// Sorts [songIds] by what giving them to [group] would do.
+Future<SongsToGive> songsToGive(
+    WidgetRef ref, Iterable<String> songIds, Workspace group) async {
   final has = await _now(ref, songsOfGroupProvider(group.id));
   final organization = (await _now(ref, organizationsProvider))
       .where((o) => o.id == group.organizationId)
@@ -52,10 +60,8 @@ Future<_Songs> _songsFor(
       shareTargets(organization, ref.read(groupsProvider).value ?? const [])
           .any((g) => g.id == group.id);
   final give = <Song>[], left = <Song>[];
-  final seen = <String>{};
-  for (final i in await ref.read(setlistRepositoryProvider).items(set.id)) {
-    if (i.songId == null || !seen.add(i.songId!)) continue;
-    final song = await ref.read(songRepositoryProvider).getSong(i.songId!);
+  for (final id in songIds.toSet()) {
+    final song = await ref.read(songRepositoryProvider).getSong(id);
     if (song == null || has.contains((song.serverId ?? '', song.remoteId ?? ''))) {
       continue;
     }
@@ -77,10 +83,12 @@ Future<void> giveSetDialog(
     BuildContext context, WidgetRef ref, Setlist set) async {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
+  await loadGroups(ref);
   final groups = ref.read(setlistGroupsProvider);
   if (groups.isEmpty) return;
   final current = ref.read(currentGroupProvider);
-  final songs = {for (final g in groups) g.id: await _songsFor(ref, set, g)};
+  final ids = await songIdsOfSet(ref, set.id);
+  final songs = {for (final g in groups) g.id: await songsToGive(ref, ids, g)};
   if (!context.mounted) return;
   var group = groups.where((g) => g.id == current).firstOrNull ?? groups.first;
   var move = true;
@@ -110,13 +118,8 @@ Future<void> giveSetDialog(
                   value: group.id,
                   onChanged: (id) => setState(
                       () => group = groups.firstWhere((g) => g.id == id)),
-                  items: [
-                    for (final g in groups)
-                      DropdownMenuItem(
-                        value: g.id,
-                        child: Text(g.name, overflow: TextOverflow.ellipsis),
-                      ),
-                  ],
+                  items: groupMenuItems(ref, groups),
+                  selectedItemBuilder: (_) => groupMenuTitles(ref, groups),
                 ),
                 const SizedBox(height: AppTokens.space12),
                 WrappingChoice<bool>(
@@ -162,17 +165,33 @@ Future<void> giveSetDialog(
     }),
   );
   if (ok != true || !context.mounted) return;
-  final server = ref.read(serverRepositoryProvider);
   final repo = ref.read(setlistRepositoryProvider);
+  final instead = await giveSongsTo(context, ref, group, songs[group.id]!);
+  if (instead == null) return;
+  await repo.giveToGroup(set.id, group.id, move: move, instead: instead);
+  messenger.showSnackBar(SnackBar(
+      content: Text(move
+          ? l10n.giveSetDone(set.name, group.name)
+          : l10n.giveSetCopied(set.name, group.name))));
+}
+
+/// Gives the songs of [plan] to [group], after asking about those it has
+/// already. Returns which song of the group is played in place of an own one,
+/// for the sets that follow; null = cancelled, and nothing happened.
+/// [onSong] hears how many are done, and of how many.
+Future<Map<String, String>?> giveSongsTo(BuildContext context, WidgetRef ref,
+    Workspace group, SongsToGive plan,
+    {void Function(int done, int of)? onSong}) async {
+  final server = ref.read(serverRepositoryProvider);
   final all = ref.read(groupsProvider).value ?? const <Workspace>[];
-  final (:organization, :give, :left, :same) = songs[group.id]!;
+  final (:organization, :give, :left, :same) = plan;
   var instead = const <String, String>{};
   if (same.isNotEmpty) {
     final answer = await askSameSongs(context, [
       for (final s in [...give, ...left])
         if (same.containsKey(s.id)) '${s.title} (${group.name})',
     ]);
-    if (answer == null || !context.mounted) return;
+    if (answer == null) return null;
     if (answer == SameSongs.take) {
       instead = {for (final e in same.entries) e.key: e.value.id};
       for (final s in [...give, ...left]) {
@@ -183,7 +202,8 @@ Future<void> giveSetDialog(
     }
   }
   // First the songs: the group's set refers to them.
-  for (final song in give) {
+  for (final (i, song) in give.indexed) {
+    onSong?.call(i, give.length);
     if (instead.containsKey(song.id)) continue;
     if (song.isPersonal) {
       final id = await server.giveSong(song.id,
@@ -204,9 +224,5 @@ Future<void> giveSetDialog(
       allGroups: now.any((s) => s.allGroups),
     );
   }
-  await repo.giveToGroup(set.id, group.id, move: move, instead: instead);
-  messenger.showSnackBar(SnackBar(
-      content: Text(move
-          ? l10n.giveSetDone(set.name, group.name)
-          : l10n.giveSetCopied(set.name, group.name))));
+  return instead;
 }

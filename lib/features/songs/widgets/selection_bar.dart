@@ -7,6 +7,9 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/sync/private_library.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/data/local_groups.dart';
+import 'package:songsetcentral/features/groups/local_group_dialogs.dart';
+import 'package:songsetcentral/features/groups/places.dart';
 import 'package:songsetcentral/features/groups/share_song_dialog.dart';
 import 'package:songsetcentral/features/practice/data/practice_list.dart';
 import 'package:songsetcentral/features/songs/copy_to_mine.dart';
@@ -77,6 +80,8 @@ class SelectionBar extends ConsumerWidget {
                       () => _toPractice(context, ref, ids)),
                   action(LucideIcons.book, l10n.bookTitle,
                       () => context.push('/songs/book?songs=${ids.join(',')}')),
+                  action(localPlaceIcon, l10n.localManage,
+                      () => _toLocal(context, ref, ids)),
                   if (targets.isNotEmpty)
                     action(LucideIcons.users, l10n.shareWithGroup,
                         () => _toGroup(context, ref, ids)),
@@ -179,6 +184,26 @@ class SelectionBar extends ConsumerWidget {
     final selection = ref.read(songSelectionProvider.notifier);
     await copyToMine(context, ref, ids);
     selection.state = null;
+  }
+
+  Future<void> _toLocal(
+      BuildContext context, WidgetRef ref, List<String> ids) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final selection = ref.read(songSelectionProvider.notifier);
+    final own = [
+      for (final s in await _songs(ref, ids))
+        if (s.serverId == null) s.id,
+    ];
+    if (!context.mounted) return;
+    final left = ids.length - own.length;
+    final done =
+        await chooseLocalGroups(context, ref, LocalKind.song, own);
+    if (done) selection.state = null;
+    if (left > 0 && (done || own.isEmpty)) {
+      messenger
+          .showSnackBar(SnackBar(content: Text(l10n.localNotMine(left))));
+    }
   }
 
   Future<void> _toGroup(

@@ -21,6 +21,7 @@ import 'package:songsetcentral/features/groups/conflict_card.dart';
 import 'package:songsetcentral/features/groups/cast_view.dart';
 import 'package:songsetcentral/features/groups/data/cast.dart';
 import 'package:songsetcentral/features/groups/data/date_groups.dart';
+import 'package:songsetcentral/features/groups/data/local_groups.dart';
 import 'package:songsetcentral/features/groups/date_widgets.dart';
 import 'package:songsetcentral/features/events/event_edit_screen.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
@@ -222,6 +223,8 @@ class _HeaderCard extends StatelessWidget {
           const SizedBox(height: AppTokens.space12),
           Consumer(
             builder: (context, ref, _) => DateGroupLine(
+              kind: LocalKind.event,
+              id: event.id,
               workspaceId: event.workspaceId,
               onGive: (g) =>
                   ref.read(eventsRepositoryProvider).giveTo(event.id, g),

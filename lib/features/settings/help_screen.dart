@@ -45,6 +45,13 @@ class HelpScreen extends StatelessWidget {
         '/songs/join',
       ),
       (
+        LucideIcons.smartphone,
+        l10n.helpLocal,
+        [l10n.helpLocal1, l10n.helpLocal2],
+        l10n.navGroups,
+        '/collaborate',
+      ),
+      (
         LucideIcons.userPlus,
         l10n.helpInvite,
         [l10n.helpInvite1, l10n.helpInvite2, l10n.helpInvite3],

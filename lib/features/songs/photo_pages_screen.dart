@@ -18,6 +18,8 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/core/widgets/unsaved_guard.dart';
+import 'package:songsetcentral/features/groups/data/new_song_group.dart';
+import 'package:songsetcentral/features/groups/local_group_dialogs.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
 import 'package:songsetcentral/features/songs/data/longer_pdf.dart';
 import 'package:songsetcentral/features/songs/data/photo_pages.dart';
@@ -209,9 +211,11 @@ class _PhotoPagesScreenState extends ConsumerState<PhotoPagesScreen> {
   Future<String> _song(String title, List<PhotoPage> pages) async {
     final name = title.trim().isEmpty ? context.l10n.songUntitled : title.trim();
     final repo = ref.read(songRepositoryProvider);
+    final take = ref.read(takeNewSongsProvider);
     final pdf = await buildPhotoPdf(name, pages);
     final id = await repo.createSong(title: name);
     await repo.addFile(id, kind: 'pdf', title: '$name.pdf', bytes: pdf);
+    await take([id]);
     return id;
   }
 
@@ -226,6 +230,7 @@ class _PhotoPagesScreenState extends ConsumerState<PhotoPagesScreen> {
     // All pages first: a bad one must not leave half of the songs behind.
     final l10n = context.l10n;
     final repo = ref.read(songRepositoryProvider);
+    final take = ref.read(takeNewSongsProvider);
     final songs = [
       for (final (i, p) in _pages.indexed)
         (_single(l10n, i), await buildPhotoPdf(_single(l10n, i), [p])),
@@ -233,6 +238,7 @@ class _PhotoPagesScreenState extends ConsumerState<PhotoPagesScreen> {
     for (final (name, pdf) in songs) {
       final id = await repo.createSong(title: name);
       await repo.addFile(id, kind: 'pdf', title: '$name.pdf', bytes: pdf);
+      await take([id]);
     }
     return null;
   }
@@ -354,7 +360,7 @@ class _PhotoPagesScreenState extends ConsumerState<PhotoPagesScreen> {
                 title: title,
                 message: '${l10n.photoEmpty} ${l10n.photoOnlyHere}',
               ),
-            if (more) Text(_where(context)),
+            if (more) Text(_where(context)) else const IntoGroupRow(),
             if (several)
               Wrap(
                 spacing: AppTokens.space8,

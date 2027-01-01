@@ -10,8 +10,9 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/data/local_groups.dart';
+import 'package:songsetcentral/features/groups/places.dart';
 import 'package:songsetcentral/features/groups/data/date_groups.dart';
-import 'package:songsetcentral/features/groups/date_widgets.dart';
 import 'package:songsetcentral/features/rehearsals/data/rehearsal_plan.dart';
 import 'package:songsetcentral/features/rehearsals/data/rehearsal_repository.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
@@ -66,13 +67,18 @@ class RehearsalsScreen extends ConsumerWidget {
   Future<void> _create(BuildContext context, WidgetRef ref) async {
     final name = await promptRehearsalTitle(context);
     if (name == null || name.isEmpty || !context.mounted) return;
-    final group = await chooseDateGroup(context, ref);
+    final group =
+        await chooseGroup(context, ref, title: context.l10n.dateFor);
     if (group == null) return;
+    final locals = ref.read(localGroupRepositoryProvider);
     final id = await ref.read(rehearsalRepositoryProvider).createRehearsal(
           title: name,
           workspaceId:
-              group.isEmpty ? RehearsalRepository.localWorkspace : group,
+              group.workspaceId ?? RehearsalRepository.localWorkspace,
         );
+    if (group.localId case final local?) {
+      await locals.add(local, LocalKind.rehearsal, [id]);
+    }
     if (context.mounted) context.push('/collaborate/rehearsals/$id');
   }
 }
@@ -93,7 +99,8 @@ class _RehearsalTile extends ConsumerWidget {
       rehearsal.startsAt == null
           ? l10n.rehearsalNoSchedule
           : DateFormat.yMMMEd().add_Hm().format(rehearsal.startsAt!),
-      ?ref.watch(groupNameProvider(rehearsal.workspaceId)),
+      ?placeLine(context, ref, LocalKind.rehearsal, rehearsal.id,
+          rehearsal.workspaceId),
     ].join(' · ');
 
     return GlassCard(

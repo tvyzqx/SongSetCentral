@@ -292,9 +292,10 @@ class StudioRow extends StatelessWidget {
 
 /// A heading within a page.
 class SectionTitle extends StatelessWidget {
-  const SectionTitle(this.text, {super.key, this.trailing});
+  const SectionTitle(this.text, {super.key, this.icon, this.trailing});
 
   final String text;
+  final IconData? icon;
   final Widget? trailing;
 
   @override
@@ -303,6 +304,10 @@ class SectionTitle extends StatelessWidget {
             AppTokens.space12, AppTokens.space16, 0, AppTokens.space4),
         child: Row(
           children: [
+            if (icon != null) ...[
+              Icon(icon, size: 20, color: context.palette.muted),
+              const SizedBox(width: AppTokens.space8),
+            ],
             Expanded(
               child: Semantics(
                 header: true,

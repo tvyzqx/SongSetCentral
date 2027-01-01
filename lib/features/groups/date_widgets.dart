@@ -8,74 +8,72 @@ import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/data/date_groups.dart';
+import 'package:songsetcentral/features/groups/data/local_groups.dart';
+import 'package:songsetcentral/features/groups/local_group_dialogs.dart';
+import 'package:songsetcentral/features/groups/places.dart';
 import 'package:songsetcentral/features/setlists/setlists_screen.dart'
     show setlistGroupsProvider;
-import 'package:songsetcentral/features/songs/data/songs_providers.dart'
-    show currentGroupProvider;
 import 'package:songsetcentral/features/songs/data/version_providers.dart'
     show groupsProvider;
 import 'package:songsetcentral/l10n/l10n.dart';
 
-/// Asks which group something new is for. '' = only this person, null =
-/// cancelled. Without groups to plan for nothing is asked.
-Future<String?> chooseDateGroup(BuildContext context, WidgetRef ref,
-    {bool personal = true}) async {
-  final groups = ref.read(setlistGroupsProvider);
-  if (groups.isEmpty) return '';
-  final current = ref.read(currentGroupProvider);
-  return showDialog<String>(
-    context: context,
-    builder: (context) => SimpleDialog(
-      title: Text(context.l10n.dateFor),
-      children: [
-        for (final Workspace g in [
-          ...groups.where((g) => g.id == current),
-          ...groups.where((g) => g.id != current),
-        ])
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(context, g.id),
-            child: Text(g.name),
-          ),
-        if (personal)
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(context, ''),
-            child: Text(context.l10n.dateOnlyMe),
-          ),
-      ],
-    ),
-  );
-}
-
-/// Which group a date is for; one's own can be given to a group.
+/// Which group a date is for. One's own can be given to a group of a server,
+/// and be in groups on this device.
 class DateGroupLine extends ConsumerWidget {
   const DateGroupLine({
     super.key,
+    required this.kind,
+    required this.id,
     required this.workspaceId,
     required this.onGive,
   });
 
+  final LocalKind kind;
+  final String id;
   final String workspaceId;
   final Future<void> Function(String groupId) onGive;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final name = ref.watch(groupNameProvider(workspaceId));
+    final shared = ref.watch(groupTitleProvider(workspaceId));
+    final place = placeLine(context, ref, kind, id, workspaceId);
     final groups = ref.watch(setlistGroupsProvider);
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: AppTokens.space8,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(name == null ? LucideIcons.user : LucideIcons.users,
-            size: 18, color: context.palette.muted),
-        Text(name ?? l10n.dateOnlyMe),
-        if (name == null && groups.isNotEmpty)
-          TextButton(
-            onPressed: () async {
-              final id = await chooseDateGroup(context, ref, personal: false);
-              if (id != null && id.isNotEmpty) await onGive(id);
-            },
-            child: Text(l10n.dateGiveGroup),
+        Row(
+          children: [
+            Icon(
+                shared != null
+                    ? serverPlaceIcon
+                    : place == null
+                        ? LucideIcons.user
+                        : localPlaceIcon,
+                size: 18,
+                color: context.palette.muted),
+            const SizedBox(width: AppTokens.space8),
+            Expanded(child: Text(place ?? l10n.dateOnlyMe)),
+          ],
+        ),
+        if (shared == null)
+          Wrap(
+            spacing: AppTokens.space8,
+            children: [
+              TextButton(
+                onPressed: () => chooseLocalGroups(context, ref, kind, [id]),
+                child: Text(l10n.localManage),
+              ),
+              if (groups.isNotEmpty)
+                TextButton(
+                  onPressed: () async {
+                    final to = await chooseGroup(context, ref,
+                        title: l10n.dateFor, local: false, personal: false);
+                    if (to?.workspaceId case final id?) await onGive(id);
+                  },
+                  child: Text(l10n.dateGiveGroup),
+                ),
+            ],
           ),
       ],
     );

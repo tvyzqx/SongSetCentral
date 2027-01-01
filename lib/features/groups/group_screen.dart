@@ -406,14 +406,17 @@ class _MemberMenu extends ConsumerWidget {
   }
 }
 
+/// [action] is the word of the button, where the title is a whole question.
 Future<bool> confirmDialog(
   BuildContext context, {
   required String title,
   required String body,
+  String? action,
 }) async =>
     await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(title),
         content: body.isEmpty ? null : Text(body),
         actions: [
@@ -423,7 +426,7 @@ Future<bool> confirmDialog(
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(title),
+            child: Text(action ?? title),
           ),
         ],
       ),

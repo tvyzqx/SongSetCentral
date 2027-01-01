@@ -2811,7 +2811,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homePracticeHint => 'Ensayar canciones';
 
   @override
-  String get homeGroupsHint => 'Trabajar en común';
+  String get homeGroupsHint => 'Ordenar y planificar';
 
   @override
   String get songOpen => 'Abrir';
@@ -4024,7 +4024,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get helpInvite1 =>
-      'Necesitas un servidor: Ajustes → «Conectar un servidor», y luego escribe la dirección o escanea el código QR. Después aparece abajo la sección «Grupos».';
+      'Necesitas un servidor: Ajustes → «Conectar un servidor», y luego escribe la dirección o escanea el código QR. Después sus grupos aparecen abajo, en la sección «Grupos».';
 
   @override
   String get helpInvite2 =>
@@ -4039,7 +4039,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get helpDates1 =>
-      'Los eventos, ensayos y encuestas están en Grupos; sin servidor, en el inicio, en «Planificación». Al crearlos eliges para qué grupo son.';
+      'Los eventos, ensayos y encuestas están en Grupos → «Planificación». Al crearlos eliges para qué grupo son.';
 
   @override
   String get helpDates2 =>
@@ -7423,10 +7423,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get serverConnect => 'Conectar un servidor';
 
   @override
-  String get serverConnectHint => 'Para grupos, canciones comunes y setlists';
-
-  @override
-  String get homePlanningHint => 'Eventos, ensayos, encuestas';
+  String get serverConnectHint => 'Para grupos, canciones y setlists en común';
 
   @override
   String get learnNoAdvice => 'Esto no sustituye el consejo de un médico.';
@@ -7847,4 +7844,178 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get doubtSyllables =>
       'Do Re Mi: los acordes se han pasado a letras (Sol es ahora G).';
+
+  @override
+  String get localHere => 'En este dispositivo';
+
+  @override
+  String get localHereHint =>
+      'Solo para ti, sin sincronizar con otros dispositivos';
+
+  @override
+  String get localHint =>
+      'El grupo existe solo en este dispositivo. Nadie más lo ve y no llega a tus otros dispositivos, tampoco con la biblioteca privada. «Hacer copia de todo» lo incluye.';
+
+  @override
+  String get localIntro =>
+      'Ordena tus canciones, setlists y eventos en grupos, por ejemplo uno para cada banda. Para eso no necesitas servidor.';
+
+  @override
+  String get localCreate => 'Crear un grupo';
+
+  @override
+  String localSetCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n setlists',
+      one: '1 setlist',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String localDateCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n fechas',
+      one: '1 fecha',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get localManage => 'Grupos en este dispositivo';
+
+  @override
+  String get localSaved => 'Grupos cambiados';
+
+  @override
+  String get localAddSongs => 'Añadir canciones';
+
+  @override
+  String get localAddSets => 'Añadir setlists';
+
+  @override
+  String get localAddDates => 'Añadir eventos y ensayos';
+
+  @override
+  String get localNothing => 'En este grupo aún no hay nada aquí.';
+
+  @override
+  String get localPickNone => 'No se ha encontrado nada más que añadir.';
+
+  @override
+  String get localTakeOut => 'Sacar del grupo';
+
+  @override
+  String localTakenOut(String title) {
+    return '«$title» ya no está en el grupo.';
+  }
+
+  @override
+  String localSetSongs(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n canciones de la setlist aún no están en el grupo.',
+      one: '1 canción de la setlist aún no está en el grupo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get localSetSongsAdd => 'Añadir también';
+
+  @override
+  String localNewSong(String group) {
+    return 'Las canciones nuevas van al grupo «$group»';
+  }
+
+  @override
+  String localNotMine(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n canciones son de grupos en un servidor y se han omitido.',
+      one: '1 canción es de un grupo en un servidor y se ha omitido.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get localRename => 'Cambiar el nombre del grupo';
+
+  @override
+  String get localDelete => 'Eliminar el grupo';
+
+  @override
+  String localDeleteTitle(String name) {
+    return '¿Eliminar «$name»?';
+  }
+
+  @override
+  String get localDeleteHint =>
+      'Tus canciones, setlists y eventos se conservan.';
+
+  @override
+  String get localTransfer => 'Transferir a un servidor';
+
+  @override
+  String get localTransferHint => 'Da canciones y setlists a un grupo de allí';
+
+  @override
+  String get localTransferTo => '¿A qué grupo?';
+
+  @override
+  String get localTransferDo => 'Transferir';
+
+  @override
+  String get localTransferStays =>
+      'El grupo del servidor recibe copias. Aquí todo queda como está.';
+
+  @override
+  String get localTransferDates => 'Los eventos y ensayos no se transfieren.';
+
+  @override
+  String get localTransferThere => 'Ya está allí';
+
+  @override
+  String get localTransferNoSongs =>
+      'En este grupo no puedes compartir canciones.';
+
+  @override
+  String get localTransferNoSets => 'En este grupo no puedes crear setlists.';
+
+  @override
+  String get localTransferNoServer =>
+      'Para eso necesitas un servidor. Tu grupo de aquí se conserva también después.';
+
+  @override
+  String get localTransferNoRight =>
+      'Aún no puedes dar canciones ni setlists a ningún grupo de tus servidores. Pregunta a sus responsables.';
+
+  @override
+  String get localTransferRunning => 'Transfiriendo…';
+
+  @override
+  String localTransferDone(String group) {
+    return 'Transferido a «$group»';
+  }
+
+  @override
+  String get localTransferFailed =>
+      'No ha salido del todo bien. Inténtalo otra vez: lo que ya está allí no se duplica.';
+
+  @override
+  String get helpLocal => 'Grupos solo para ti';
+
+  @override
+  String get helpLocal1 =>
+      'En Grupos → «En este dispositivo» creas grupos sin servidor y añades canciones, setlists y eventos. Una canción puede estar en varios y sigue estando una sola vez en la biblioteca.';
+
+  @override
+  String get helpLocal2 =>
+      'Toca «Biblioteca» arriba para ver solo las canciones de un grupo.';
 }

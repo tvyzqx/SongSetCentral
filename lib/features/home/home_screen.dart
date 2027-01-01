@@ -11,7 +11,6 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/data/board.dart';
-import 'package:songsetcentral/features/groups/data/groups_area.dart';
 import 'package:songsetcentral/features/setlists/data/current_setlist.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/songs/data/recent_songs.dart';
@@ -276,11 +275,11 @@ class _Slant extends CustomClipper<Path> {
   bool shouldReclip(_Slant oldClipper) => false;
 }
 
-class _Areas extends ConsumerWidget {
+class _Areas extends StatelessWidget {
   const _Areas();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final ivory = context.palette.surfaceAlt;
     final onIvory = Theme.of(context).colorScheme.onSurface;
@@ -291,12 +290,8 @@ class _Areas extends ConsumerWidget {
           '/setlists', ivory, onIvory),
       _Tile(LucideIcons.target, l10n.practiceTitle, l10n.homePracticeHint,
           '/practice', ivory, onIvory),
-      if (ref.watch(groupsAreaProvider))
-        _Tile(LucideIcons.users, l10n.navGroups, l10n.homeGroupsHint,
-            '/collaborate', AppColors.primary, Colors.white)
-      else
-        _Tile(LucideIcons.calendarDays, l10n.groupsPlanning,
-            l10n.homePlanningHint, '/collaborate', ivory, onIvory),
+      _Tile(LucideIcons.users, l10n.navGroups, l10n.homeGroupsHint,
+          '/collaborate', AppColors.primary, Colors.white),
     ];
     return LayoutBuilder(builder: (context, box) {
       final columns = box.maxWidth >= 640 ? 4 : (largeText(context) ? 1 : 2);

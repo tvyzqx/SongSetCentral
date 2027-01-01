@@ -21,6 +21,7 @@ import 'package:songsetcentral/features/songs/data/photo_pages.dart'
     show photoName;
 import 'package:songsetcentral/features/songs/data/score_import.dart';
 import 'package:songsetcentral/features/songs/data/song_io.dart';
+import 'package:songsetcentral/features/groups/data/new_song_group.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
@@ -562,6 +563,7 @@ class ImportQueue extends Notifier<List<ImportJob>> {
   Future<String> _new(int index, String name, Uint8List bytes) async {
     final id = await ref.read(songImporterProvider).import(name, bytes,
         numbered: _numbered.contains(index));
+    await ref.read(takeNewSongsProvider)([id]);
     await ref.read(dashNamesProvider.notifier).look(id);
     return id;
   }

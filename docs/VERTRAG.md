@@ -57,11 +57,12 @@ Auch nicht die private des Anbieters: weder im Code noch in Store-Texten noch in
 oder öffnet eine Einladung.
 - Schutz: `test/contract_test.dart` „A7 no server is named in the app or the store texts“
 
-### A8 „Gruppen“ gibt es nur mit eingetragener Zentrale
-Ohne Zentrale fehlt der Reiter; eigene Termine, Proben und Umfragen bleiben auf Home unter „Planung“ erreichbar. Ein Einladungslink
-öffnet die App trotzdem.
-- Ort: `lib/features/groups/data/groups_area.dart`
-- Schutz: `test/studio_design_test.dart` „without a server there are no groups, but dates of one's own“
+### A8 Gruppen gibt es immer, ohne Zentrale nur auf diesem Gerät
+Ohne Zentrale gibt es nur lokale Gruppen auf diesem Gerät, ohne Mitglieder und ohne Einladungen. Sie ordnen nur eigene Inhalte und
+verlassen das Gerät nur, wenn die Person sie selbst auf eine Zentrale überträgt. Der Reiter „Gruppen“ ist immer da; eigene Termine,
+Proben und Umfragen stehen dort unter „Planung“. Ein Einladungslink öffnet die App auch ohne Zentrale.
+- Ort: `lib/features/groups/data/local_groups.dart`
+- Schutz: `test/studio_design_test.dart` „without a server there are only groups on this device, without people“
 
 ## Konto auf einer Zentrale
 
@@ -117,3 +118,4 @@ Sichtbar steht nirgends mehr der frühere Name „SongSetCentral“, auch nicht 
 |---|---|
 | 2026-12-31 | Erste Fassung nach den Vorgaben von Thomas |
 | 2026-12-31 | Neuer Name Songvelope (A16) |
+| 2027-01-01 | A8: Gruppen gibt es auch ohne Zentrale, dann nur lokal auf diesem Gerät (Entscheidung von Thomas) |

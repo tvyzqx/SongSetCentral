@@ -11,6 +11,8 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/core/widgets/unsaved_guard.dart';
+import 'package:songsetcentral/features/groups/data/new_song_group.dart';
+import 'package:songsetcentral/features/groups/local_group_dialogs.dart';
 import 'package:songsetcentral/features/legal/song_rights.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
 import 'package:songsetcentral/features/songs/data/book_split.dart';
@@ -101,6 +103,7 @@ class _SplitBookScreenState extends ConsumerState<SplitBookScreen> {
     final l10n = context.l10n;
     final parts = [for (final p in _parts!) if (p.chosen) p];
     final repo = ref.read(songRepositoryProvider);
+    final take = ref.read(takeNewSongsProvider);
     setState(() {
       _progress = (0, parts.length);
       _stop = false;
@@ -115,13 +118,15 @@ class _SplitBookScreenState extends ConsumerState<SplitBookScreen> {
         final title = p.title.trim();
         try {
           final pdf = await book!.cut(p.first, p.last);
-          _made.add(await repo.createFromBook(
+          final id = await repo.createFromBook(
             file.files.first,
             pdf,
             title: title.isEmpty ? l10n.pagesPage(p.first) : title,
             first: p.first,
             last: p.last,
-          ));
+          );
+          _made.add(id);
+          await take([id]);
           // Not twice, when someone goes on after a stop.
           p
             ..chosen = false
@@ -197,6 +202,7 @@ class _SplitBookScreenState extends ConsumerState<SplitBookScreen> {
           absorbing: _progress != null,
           child: Column(
             children: [
+              const IntoGroupRow(),
               if (!both)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(AppTokens.space12,

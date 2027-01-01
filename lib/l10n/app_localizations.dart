@@ -5081,7 +5081,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeGroupsHint.
   ///
   /// In en, this message translates to:
-  /// **'Work together'**
+  /// **'Sort and plan'**
   String get homeGroupsHint;
 
   /// No description provided for @songOpen.
@@ -7049,7 +7049,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpInvite1.
   ///
   /// In en, this message translates to:
-  /// **'You need a server: Settings → “Connect a server”, then enter its address or scan the QR code. After that there is the area “Groups” at the bottom.'**
+  /// **'You need a server: Settings → “Connect a server”, then enter its address or scan the QR code. After that its groups are in the area “Groups” at the bottom.'**
   String get helpInvite1;
 
   /// No description provided for @helpInvite2.
@@ -7073,7 +7073,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpDates1.
   ///
   /// In en, this message translates to:
-  /// **'You find events, rehearsals and polls under Groups; without a server on the start page under “Planning”. When you create one, you choose the group it is for.'**
+  /// **'You find events, rehearsals and polls under Groups → “Planning”. When you create one, you choose the group it is for.'**
   String get helpDates1;
 
   /// No description provided for @helpDates2.
@@ -12311,14 +12311,8 @@ abstract class AppLocalizations {
   /// No description provided for @serverConnectHint.
   ///
   /// In en, this message translates to:
-  /// **'For groups, shared songs and sets'**
+  /// **'For shared groups, songs and sets'**
   String get serverConnectHint;
-
-  /// No description provided for @homePlanningHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Events, rehearsals, polls'**
-  String get homePlanningHint;
 
   /// No description provided for @learnNoAdvice.
   ///
@@ -12919,6 +12913,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Do Re Mi: the chords were rewritten in letters (Sol became G).'**
   String get doubtSyllables;
+
+  /// No description provided for @localHere.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device'**
+  String get localHere;
+
+  /// No description provided for @localHereHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for you, not synced with other devices'**
+  String get localHereHint;
+
+  /// No description provided for @localHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The group exists on this device only. Nobody else sees it, and it does not get to your other devices, not even with the private library. “Back up everything” includes it.'**
+  String get localHint;
+
+  /// No description provided for @localIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort your songs, setlists and events into groups, for example one for each band. You do not need a server for that.'**
+  String get localIntro;
+
+  /// No description provided for @localCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a group'**
+  String get localCreate;
+
+  /// No description provided for @localSetCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 setlist} other{{n} setlists}}'**
+  String localSetCount(int n);
+
+  /// No description provided for @localDateCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 date} other{{n} dates}}'**
+  String localDateCount(int n);
+
+  /// No description provided for @localManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups on this device'**
+  String get localManage;
+
+  /// No description provided for @localSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups changed'**
+  String get localSaved;
+
+  /// No description provided for @localAddSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'Add songs'**
+  String get localAddSongs;
+
+  /// No description provided for @localAddSets.
+  ///
+  /// In en, this message translates to:
+  /// **'Add setlists'**
+  String get localAddSets;
+
+  /// No description provided for @localAddDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Add events and rehearsals'**
+  String get localAddDates;
+
+  /// No description provided for @localNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing here in this group yet.'**
+  String get localNothing;
+
+  /// No description provided for @localPickNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found that you can still add.'**
+  String get localPickNone;
+
+  /// No description provided for @localTakeOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out of the group'**
+  String get localTakeOut;
+
+  /// No description provided for @localTakenOut.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” is no longer in the group.'**
+  String localTakenOut(String title);
+
+  /// No description provided for @localSetSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 song of the setlist is not in the group yet.} other{{n} songs of the setlist are not in the group yet.}}'**
+  String localSetSongs(int n);
+
+  /// No description provided for @localSetSongsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add them too'**
+  String get localSetSongsAdd;
+
+  /// No description provided for @localNewSong.
+  ///
+  /// In en, this message translates to:
+  /// **'New songs go into the group “{group}”'**
+  String localNewSong(String group);
+
+  /// No description provided for @localNotMine.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 song belongs to a group on a server and was left out.} other{{n} songs belong to groups on a server and were left out.}}'**
+  String localNotMine(int n);
+
+  /// No description provided for @localRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename the group'**
+  String get localRename;
+
+  /// No description provided for @localDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the group'**
+  String get localDelete;
+
+  /// No description provided for @localDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String localDeleteTitle(String name);
+
+  /// No description provided for @localDeleteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your songs, setlists and events stay.'**
+  String get localDeleteHint;
+
+  /// No description provided for @localTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer to a server'**
+  String get localTransfer;
+
+  /// No description provided for @localTransferHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Gives songs and setlists to a group there'**
+  String get localTransferHint;
+
+  /// No description provided for @localTransferTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To which group?'**
+  String get localTransferTo;
+
+  /// No description provided for @localTransferDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get localTransferDo;
+
+  /// No description provided for @localTransferStays.
+  ///
+  /// In en, this message translates to:
+  /// **'The group on the server gets copies. Everything here stays as it is.'**
+  String get localTransferStays;
+
+  /// No description provided for @localTransferDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Events and rehearsals are not transferred.'**
+  String get localTransferDates;
+
+  /// No description provided for @localTransferThere.
+  ///
+  /// In en, this message translates to:
+  /// **'Is there already'**
+  String get localTransferThere;
+
+  /// No description provided for @localTransferNoSongs.
+  ///
+  /// In en, this message translates to:
+  /// **'You may not share songs in this group.'**
+  String get localTransferNoSongs;
+
+  /// No description provided for @localTransferNoSets.
+  ///
+  /// In en, this message translates to:
+  /// **'You may not create setlists in this group.'**
+  String get localTransferNoSets;
+
+  /// No description provided for @localTransferNoServer.
+  ///
+  /// In en, this message translates to:
+  /// **'You need a server for that. Your group here stays afterwards, too.'**
+  String get localTransferNoServer;
+
+  /// No description provided for @localTransferNoRight.
+  ///
+  /// In en, this message translates to:
+  /// **'You may not give songs or setlists to any group on your servers yet. Ask its leaders.'**
+  String get localTransferNoRight;
+
+  /// No description provided for @localTransferRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Transferring …'**
+  String get localTransferRunning;
+
+  /// No description provided for @localTransferDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Transferred to “{group}”'**
+  String localTransferDone(String group);
+
+  /// No description provided for @localTransferFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That did not quite work. Try again: what is there already does not come twice.'**
+  String get localTransferFailed;
+
+  /// No description provided for @helpLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups only for you'**
+  String get helpLocal;
+
+  /// No description provided for @helpLocal1.
+  ///
+  /// In en, this message translates to:
+  /// **'Under Groups → “On this device” you create groups without a server and add songs, setlists and events. A song can be in several and is still in the library only once.'**
+  String get helpLocal1;
+
+  /// No description provided for @helpLocal2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap “Library” at the top to see only the songs of one group.'**
+  String get helpLocal2;
 }
 
 class _AppLocalizationsDelegate

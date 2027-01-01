@@ -13,16 +13,21 @@ import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/data/board.dart';
 import 'package:songsetcentral/features/groups/data/groups_area.dart';
+import 'package:songsetcentral/features/groups/data/local_group_content.dart';
+import 'package:songsetcentral/features/groups/data/local_groups.dart';
 import 'package:songsetcentral/features/groups/group_dialogs.dart';
 import 'package:songsetcentral/features/groups/group_screen.dart';
 import 'package:songsetcentral/features/groups/legal_links.dart';
+import 'package:songsetcentral/features/groups/local_group_dialogs.dart';
+import 'package:songsetcentral/features/groups/places.dart';
 import 'package:songsetcentral/features/groups/sync_texts.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_rights.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
-/// Everything shared: the servers with their organizations and groups, what
-/// needs attention, and the ways to rehearsals, polls, setlists and events.
+/// The groups by where they are: those on this device, then the servers with
+/// their organizations and groups. Also what needs attention, and the ways to
+/// events, rehearsals and polls.
 class WorkspacesScreen extends ConsumerWidget {
   const WorkspacesScreen({super.key});
 
@@ -37,8 +42,7 @@ class WorkspacesScreen extends ConsumerWidget {
     return Scaffold(
       appBar: areaHeader(
         context,
-        // Without a server there are no groups, only one's own dates.
-        connected ? l10n.navGroups : l10n.groupsPlanning,
+        l10n.navGroups,
         actions: [
           if (webServerUrl == null)
             IconButton(
@@ -59,6 +63,7 @@ class WorkspacesScreen extends ConsumerWidget {
                 padding: const EdgeInsets.only(bottom: AppTokens.space24),
                 children: [
                   for (final n in notices) _NoticeCard(notice: n),
+                  const _LocalSection(),
                   if (connected && list.isEmpty)
                     EmptyState(
                       icon: LucideIcons.users,
@@ -81,7 +86,7 @@ class WorkspacesScreen extends ConsumerWidget {
                             },
                     ),
                   if (list.isNotEmpty) const _InvitationCard(),
-                  if (connected) SectionTitle(l10n.groupsPlanning),
+                  SectionTitle(l10n.groupsPlanning, icon: LucideIcons.calendar),
                   for (final (icon, title, path) in [
                     (LucideIcons.calendarDays, l10n.eventsTitle, 'events'),
                     (
@@ -110,6 +115,67 @@ class WorkspacesScreen extends ConsumerWidget {
                 ],
               ),
             ),
+    );
+  }
+}
+
+/// The groups on this device.
+class _LocalSection extends ConsumerWidget {
+  const _LocalSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final groups = ref.watch(localGroupsProvider).value ?? const <LocalGroup>[];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionTitle(l10n.localHere, icon: localPlaceIcon),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppTokens.space12),
+          child: Text(
+            groups.isEmpty ? l10n.localIntro : l10n.localHereHint,
+            style: Theme.of(context)
+                .textTheme
+                .bodySmall
+                ?.copyWith(color: context.palette.muted),
+          ),
+        ),
+        for (final g in groups) _LocalTile(group: g),
+        TextButton.icon(
+          onPressed: () async {
+            final id = await createLocalGroup(context, ref);
+            if (id != null && context.mounted) {
+              await context.push('/collaborate/local/$id');
+            }
+          },
+          icon: const Icon(LucideIcons.plus, size: 18),
+          label: Text(l10n.localCreate),
+        ),
+      ],
+    );
+  }
+}
+
+class _LocalTile extends ConsumerWidget {
+  const _LocalTile({required this.group});
+
+  final LocalGroup group;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final (:songs, :sets, :dates) = ref.watch(localContentProvider(group.id));
+    return StudioRow(
+      icon: LucideIcons.users,
+      title: group.name,
+      subtitle: [
+        l10n.setlistSongCount(songs.length),
+        if (sets.isNotEmpty) l10n.localSetCount(sets.length),
+        if (dates.isNotEmpty) l10n.localDateCount(dates.length),
+      ].join(' · '),
+      chevron: true,
+      onTap: () => context.push('/collaborate/local/${group.id}'),
     );
   }
 }
@@ -254,6 +320,8 @@ class _ServerSection extends ConsumerWidget {
                 AppTokens.space12, AppTokens.space12, 0, 0),
             child: Row(
             children: [
+              Icon(serverPlaceIcon, size: 20, color: context.palette.muted),
+              const SizedBox(width: AppTokens.space8),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

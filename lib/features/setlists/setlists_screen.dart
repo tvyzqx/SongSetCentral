@@ -13,9 +13,11 @@ import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/core/widgets/wrapping_choice.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/events/data/events_repository.dart';
+import 'package:songsetcentral/features/groups/data/local_groups.dart';
+import 'package:songsetcentral/features/groups/local_group_dialogs.dart';
+import 'package:songsetcentral/features/groups/places.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/setlists/give_set_dialog.dart';
-import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -146,16 +148,10 @@ class _SetlistsScreenState extends ConsumerState<SetlistsScreen> {
   }
 
   Future<void> _create(BuildContext context, WidgetRef ref) async {
-    final groups = ref.read(setlistGroupsProvider);
-    final current = ref.read(currentGroupProvider);
-    String? group;
-    if (groups.isNotEmpty) {
-      final chosen = await _chooseGroup(context, groups, current);
-      if (chosen == null) return;
-      group = chosen.isEmpty ? null : chosen;
-    }
-    if (!context.mounted) return;
-    final workspace = group ?? SetlistRepository.localWorkspace;
+    final group =
+        await chooseGroup(context, ref, title: context.l10n.setlistFor);
+    if (group == null || !context.mounted) return;
+    final workspace = group.workspaceId ?? SetlistRepository.localWorkspace;
     final templates = [
       for (final s in ref.read(setlistsStreamProvider).value ??
           const <Setlist>[])
@@ -170,9 +166,13 @@ class _SetlistsScreenState extends ConsumerState<SetlistsScreen> {
     final name = await _promptName(context);
     if (name == null || name.isEmpty) return;
     final repo = ref.read(setlistRepositoryProvider);
+    final locals = ref.read(localGroupRepositoryProvider);
     final id = from.isEmpty
         ? await repo.createSetlist(name: name, workspaceId: workspace)
         : await repo.duplicate(from, name: name);
+    if (group.localId case final local?) {
+      await locals.add(local, LocalKind.set, [id]);
+    }
     if (context.mounted) context.push('/setlists/$id');
   }
 }
@@ -202,30 +202,6 @@ bool maySetlists(Workspace group, Organization? organization) =>
     group.myRole == 'admin' ||
     group.myRole == 'planner' ||
     organization?.myRole == 'admin';
-
-/// The chosen group's id, '' for a personal set, null when cancelled.
-Future<String?> _chooseGroup(
-        BuildContext context, List<Workspace> groups, String? current) =>
-    showDialog<String>(
-      context: context,
-      builder: (context) => SimpleDialog(
-        title: Text(context.l10n.setlistFor),
-        children: [
-          for (final g in [
-            ...groups.where((g) => g.id == current),
-            ...groups.where((g) => g.id != current),
-          ])
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, g.id),
-              child: Text(g.name),
-            ),
-          SimpleDialogOption(
-            onPressed: () => Navigator.pop(context, ''),
-            child: Text(context.l10n.setlistPersonal),
-          ),
-        ],
-      ),
-    );
 
 /// A template's id, '' for an empty set, null when cancelled.
 Future<String?> _chooseTemplate(BuildContext context, List<Setlist> list) =>
@@ -319,7 +295,7 @@ class SetlistTile extends ConsumerWidget {
       if (date != null)
         DateFormat.yMMMd(Localizations.localeOf(context).toString())
             .format(date),
-      ?group?.name,
+      ?placeLine(context, ref, LocalKind.set, setlist.id, setlist.workspaceId),
       ?ref.watch(eventProvider(setlist.eventId ?? '')).value?.title,
       if (setlist.archived) l10n.setlistArchived,
     ].join(' · ');
@@ -421,6 +397,11 @@ List<PopupMenuEntry<VoidCallback>> setlistKeepingItems(
         ref.read(setlistGroupsProvider).isNotEmpty)
       menuItem(() => giveSetDialog(context, ref, setlist), LucideIcons.users,
           l10n.shareWithGroup),
+    if (setlist.serverId == null)
+      menuItem(
+          () => chooseLocalGroups(context, ref, LocalKind.set, [setlist.id]),
+          localPlaceIcon,
+          l10n.localManage),
     if (editable) ...[
       menuItem(
         () => repo.duplicate(setlist.id,

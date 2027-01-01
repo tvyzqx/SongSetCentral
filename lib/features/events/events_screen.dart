@@ -12,9 +12,10 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/data/local_groups.dart';
+import 'package:songsetcentral/features/groups/places.dart';
 import 'package:songsetcentral/features/events/data/events_repository.dart';
 import 'package:songsetcentral/features/groups/data/date_groups.dart';
-import 'package:songsetcentral/features/groups/date_widgets.dart';
 import 'package:songsetcentral/features/events/event_detail_screen.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -195,8 +196,9 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
       ),
     );
     if (title == null || title.isEmpty || !context.mounted) return;
-    final group = await chooseDateGroup(context, ref);
+    final group = await chooseGroup(context, ref, title: l10n.dateFor);
     if (group == null) return;
+    final locals = ref.read(localGroupRepositoryProvider);
     // Default the start to 20:00 on the selected day.
     final start = DateTime(
       _selectedDay.year,
@@ -204,14 +206,16 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
       _selectedDay.day,
       20,
     );
-    await ref
+    final id = await ref
         .read(eventsRepositoryProvider)
         .createEvent(
           title: title,
           startsAt: start,
-          workspaceId:
-              group.isEmpty ? EventsRepository.localWorkspace : group,
+          workspaceId: group.workspaceId ?? EventsRepository.localWorkspace,
         );
+    if (group.localId case final local?) {
+      await locals.add(local, LocalKind.event, [id]);
+    }
   }
 }
 
@@ -225,7 +229,8 @@ class _EventTile extends ConsumerWidget {
     final theme = Theme.of(context);
     final time = DateFormat.Hm().format(event.startsAt);
     final l10n = context.l10n;
-    final group = ref.watch(groupNameProvider(event.workspaceId));
+    final group =
+        placeLine(context, ref, LocalKind.event, event.id, event.workspaceId);
     final mine = ref
         .watch(repliesProvider((event.id, event.workspaceId)))
         .value

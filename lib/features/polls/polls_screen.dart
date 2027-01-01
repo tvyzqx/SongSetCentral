@@ -9,6 +9,7 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/groups/places.dart';
 import 'package:songsetcentral/features/groups/data/date_groups.dart';
 import 'package:songsetcentral/features/polls/data/availability_poll.dart';
 import 'package:songsetcentral/features/polls/data/poll_repository.dart';
@@ -72,7 +73,7 @@ class _PollTile extends ConsumerWidget {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final optionCount = decodePollOptions(poll.optionsJson).length;
-    final group = ref.watch(groupNameProvider(poll.workspaceId));
+    final group = ref.watch(groupTitleProvider(poll.workspaceId));
     final responseCount =
         ref.watch(pollResponsesProvider(poll.id)).value?.length ?? 0;
 

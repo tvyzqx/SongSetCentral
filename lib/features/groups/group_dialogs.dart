@@ -30,6 +30,7 @@ Future<String?> textDialog(
   final result = await showDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
+      scrollable: true,
       title: Text(title),
       content: Column(
         mainAxisSize: MainAxisSize.min,

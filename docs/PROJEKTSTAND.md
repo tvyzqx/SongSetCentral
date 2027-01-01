@@ -20,7 +20,13 @@ Struktur: `lib/core` (übergreifend), `lib/db` (Datenbank), `lib/features/<name>
 | 6 Rollen/Zusammenarbeit, 8 Sync/Offline/Settings | Zentrale in `main`, Gerätetest offen |
 | 10 Polish/QA/Release | offen |
 
-Zuletzt (2027-01-01, mit 0.1.17 veröffentlicht, TestFlight-Build 17): Spanisch, Französisch, Italienisch
+Zuletzt (2027-01-01, noch nicht veröffentlicht): Gruppen auf diesem Gerät, Vertrag A8 mit Zustimmung geändert
+- Der Reiter „Gruppen“ ist immer da. Lokale Gruppen ordnen Songs, Setlisten, Termine und Proben, ohne Kopien, ohne Mitglieder; eigene Termine, Proben und Umfragen stehen dort unter „Planung“
+- Bibliothek nach lokaler Gruppe gefiltert; neue Songs kommen mit Hinweis hinein. Überall steht, ob eine Gruppe auf dem Gerät oder auf welcher Zentrale sie ist (`lib/features/groups/places.dart`)
+- „Auf eine Zentrale übertragen“ gibt Songs und Setlisten über den vorhandenen Weg weiter, lokal bleibt alles
+- Datenbank Version 12 (zwei Tabellen für lokale Gruppen), keine neuen Pakete
+
+Davor (2027-01-01, mit 0.1.17 veröffentlicht, TestFlight-Build 17): Spanisch, Französisch, Italienisch
 - Alle Texte, „Verstehen“ und die Fragen von iOS in fünf Sprachen; Tonnamen auch als Do Re Mi; Glossar und Regeln in [`SPRACHEN.md`](SPRACHEN.md)
 - Import erkennt Abschnitte, Tonart, Kapo und Akkorde in diesen Sprachen, die Suche übergeht Akzente
 - Übersetzt von einer KI, von keinem Muttersprachler gelesen. Rechtstexte bleiben deutsch und englisch. Datenbank weiter Version 11, keine neuen Pakete

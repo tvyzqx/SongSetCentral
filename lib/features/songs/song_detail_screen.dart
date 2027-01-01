@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/music/chord.dart';
 import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/music/arrangement.dart';
@@ -19,6 +20,7 @@ import 'package:songsetcentral/core/widgets/music_sign.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/core/sync/sync_controller.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/chords/chord_sheet.dart';
 import 'package:songsetcentral/features/groups/conflict_card.dart';
 import 'package:songsetcentral/features/groups/share_song_dialog.dart';
 import 'package:songsetcentral/features/practice/data/practice_list.dart';
@@ -522,12 +524,22 @@ class _SheetTab extends ConsumerWidget {
     final hasKey = song.songKey != null && song.songKey!.isNotEmpty;
     final parsed = ChordProDocument.parse(song.bodyChordPro);
     final base = simplify ? parsed.simplified() : parsed;
-    final doc = nashville && hasKey
-        ? base.toNashville(song.songKey!)
-        : by == 0
-            ? base
-            : transposeText(base, by,
-                targetKey: hasKey ? transposeKey(song.songKey!, by) : null);
+    final gripped = by == 0
+        ? base
+        : transposeText(base, by,
+            targetKey: hasKey ? transposeKey(song.songKey!, by) : null);
+    final numbers = nashville && hasKey;
+    final doc = numbers ? base.toNashville(song.songKey!) : gripped;
+    void open(String chord) {
+      // A number stands for the chord in the key that is played now.
+      final symbol = numbers
+          ? Chord.fromNashville(chord, transposeKey(song.songKey!, by))
+                  ?.toString() ??
+              chord
+          : chord;
+      showChordSheet(context, symbol, capo: capo);
+    }
+
     final hasContent = doc.sections.any((s) => s.lines.isNotEmpty);
 
     final sheet = Column(
@@ -562,7 +574,8 @@ class _SheetTab extends ConsumerWidget {
               if (onMatch case final match?)
                 _KeyOfNotes(
                     song: song, transpose: transpose, onMatch: match),
-              if (showChords && diagrams) ChordDiagramsBar(document: doc),
+              if (showChords && diagrams) 
+                ChordDiagramsBar(document: gripped, onChord: open),
             ],
           ),
         ),
@@ -579,6 +592,7 @@ class _SheetTab extends ConsumerWidget {
                   document: doc,
                   showChords: showChords,
                   fontScale: fontScale,
+                  onChord: open,
                 ),
         ),
       ],

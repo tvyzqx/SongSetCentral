@@ -7965,4 +7965,184 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get helpLocal2 =>
       'Tap “Library” at the top to see only the songs of one group.';
+
+  @override
+  String get chordsTitle => 'Chords';
+
+  @override
+  String get chordsHint => 'Look up shapes for your instrument';
+
+  @override
+  String get chordsTabGrip => 'Chord → shape';
+
+  @override
+  String get chordsTabName => 'Shape → chord';
+
+  @override
+  String get chordsKind => 'Kind';
+
+  @override
+  String get chordsMajor => 'Major';
+
+  @override
+  String get chordsMinor => 'Minor';
+
+  @override
+  String get chordsBass => 'Bass note';
+
+  @override
+  String get chordsBassRoot => 'Root';
+
+  @override
+  String get chordsSet => 'Set a shape, and the chord appears here.';
+
+  @override
+  String get chordsUnknown => 'No chord name known for this.';
+
+  @override
+  String chordsAlso(String names) {
+    return 'Also possible: $names';
+  }
+
+  @override
+  String get chordsClear => 'Clear';
+
+  @override
+  String chordsFrets(int from, int to) {
+    return 'Frets $from to $to';
+  }
+
+  @override
+  String get chordsDown => 'One fret lower';
+
+  @override
+  String get chordsUp => 'One fret higher';
+
+  @override
+  String get chordsHintStrings =>
+      'Tap the strings. Above the neck: open string. What is not tapped does not sound.';
+
+  @override
+  String get chordsHintKeys =>
+      'Tap all notes that sound together. The lowest is the bass note.';
+
+  @override
+  String get chordInstrumentTitle => 'Chords for your instrument';
+
+  @override
+  String get chordInstrumentHint =>
+      'Tap a chord in a song to see how it is played. On stage, press and hold it.';
+
+  @override
+  String get chordLeftHanded => 'Left-handed';
+
+  @override
+  String get chordLeftHandedHint =>
+      'Mirrors the pictures of stringed instruments';
+
+  @override
+  String get chordAccordion => 'Accordion (bass side)';
+
+  @override
+  String get chordTenorBanjo => 'Tenor banjo';
+
+  @override
+  String chordFromCapo(int n) {
+    return 'Shape with the capo at fret $n, counted from the capo';
+  }
+
+  @override
+  String get chordSounding =>
+      'This instrument plays without a capo: this is the sounding chord.';
+
+  @override
+  String chordNoGrip(String chord) {
+    return 'There is no shape for $chord here.';
+  }
+
+  @override
+  String chordGripOf(int n, int of) {
+    return 'Shape $n of $of';
+  }
+
+  @override
+  String get chordGripBefore => 'Previous shape';
+
+  @override
+  String get chordGripNext => 'Next shape';
+
+  @override
+  String chordNotes(String names) {
+    return 'Notes: $names';
+  }
+
+  @override
+  String get chordListen => 'Listen';
+
+  @override
+  String get chordBowedHint =>
+      'First position. The lines are semitones, the numbers fingers.';
+
+  @override
+  String get chordBassHint =>
+      'The notes of the chord in this position, to play one after another.';
+
+  @override
+  String get chordLeftHand => 'Square: left hand. Round: right hand.';
+
+  @override
+  String gripMuted(String string) {
+    return '$string string not played';
+  }
+
+  @override
+  String gripOpen(String string) {
+    return '$string string open';
+  }
+
+  @override
+  String gripFret(int fret, String string) {
+    return '$string string fret $fret';
+  }
+
+  @override
+  String buttonCounter(String note) {
+    return '$note, counter bass';
+  }
+
+  @override
+  String buttonBass(String note) {
+    return '$note, bass';
+  }
+
+  @override
+  String buttonMajor(String note) {
+    return '$note major';
+  }
+
+  @override
+  String buttonMinor(String note) {
+    return '$note minor';
+  }
+
+  @override
+  String buttonSeventh(String note) {
+    return '$note seventh';
+  }
+
+  @override
+  String buttonDiminished(String note) {
+    return '$note diminished';
+  }
+
+  @override
+  String get helpChords => 'Chords and shapes';
+
+  @override
+  String get helpChords1 =>
+      'Tap a chord in a song, in the text or in the notes: you see its shape and swipe to other ways. On stage, press and hold it.';
+
+  @override
+  String get helpChords2 =>
+      'Under Practice → “Chords” you look up any chord, or set a shape and learn its name. Choose the instrument there or in the settings under “Music view”.';
 }

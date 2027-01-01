@@ -1,6 +1,6 @@
 import 'package:songsetcentral/core/music/chord.dart';
 
-/// A guitar voicing in the shape `flutter_guitar_chord` expects.
+/// A guitar voicing as text, string by string from the lowest.
 ///
 /// [frets] / [fingers] are six space-separated values (low-E → high-E) **within
 /// the [baseFret] window**: `-1` = muted, `0` = open, otherwise the fret offset
@@ -20,7 +20,7 @@ class GuitarChordShape {
 /// Resolves a chord symbol (e.g. `C`, `Am7`, `F#m`, `Bb`) to a playable guitar
 /// voicing. Open shapes come from a small curated table; everything else is
 /// generated as a movable E- or A-shape barre (whichever sits lower on the
-/// neck), giving full coverage for major / minor / dominant-7 / minor-7.
+/// neck), giving full coverage for major / minor / dominant-7 / minor-7 / major-7.
 ///
 /// Returns `null` for chords we can't sensibly diagram (exotic qualities), so
 /// the UI can simply skip them.
@@ -75,6 +75,35 @@ List<String> uniqueChordSymbols(Iterable<String?> rawChords) {
   return result;
 }
 
+/// The grips that stand in every book, for a root with a sharp or none ("C",
+/// "A#m7"): the open one, then the two that can be moved, the lower first.
+/// String by string from the lowest; null = not played.
+List<({List<int?> frets, List<int> fingers})> bookGuitarGrips(
+    int root, String quality) {
+  final q = _normalizeQuality(quality);
+  if (q == null) return const [];
+  ({List<int?> frets, List<int> fingers}) read(
+          String frets, String fingers, int base) =>
+      (
+        frets: [
+          for (final f in frets.split(' '))
+            switch (int.parse(f)) { -1 => null, 0 => 0, final n => n + base - 1 },
+        ],
+        fingers: [for (final f in fingers.split(' ')) int.parse(f)],
+      );
+  final open = _openShapes['${_sharpNames[root]}${_qualitySuffix[q]}'];
+  final moved = [
+    (base: (root - _eIndex) % 12, pattern: _eBarre[q]),
+    (base: (root - _aIndex) % 12, pattern: _aBarre[q]),
+  ]..sort((a, b) => a.base - b.base);
+  return [
+    if (open != null) read(open.frets, open.fingers, open.baseFret),
+    for (final m in moved)
+      if (m.base > 0 && m.base < 11)
+        if (m.pattern case final p?) read(p.frets, p.fingers, m.base),
+  ];
+}
+
 // ── internals ──────────────────────────────────────────────────────────────
 
 const _sharpNames = [
@@ -113,13 +142,16 @@ const _qualitySuffix = {
 };
 
 _Quality? _normalizeQuality(String q) {
-  final s = q.trim().toLowerCase();
+  final t = q.trim();
+  // A capital M is major: CM7 is no Cm7.
+  final s = t.startsWith('M') ? t.replaceFirst(RegExp('^M(aj)?'), 'maj') : t.toLowerCase();
   return switch (s) {
+    'maj' => _Quality.major,
     '' => _Quality.major,
     'm' || 'min' || '-' => _Quality.minor,
     '7' || 'dom7' => _Quality.dom7,
     'm7' || 'min7' || '-7' => _Quality.min7,
-    'maj7' || 'M7' || 'ma7' => _Quality.maj7,
+    'maj7' || 'ma7' => _Quality.maj7,
     _ => null,
   };
 }
@@ -132,12 +164,14 @@ const Map<_Quality, _Pattern> _eBarre = {
   _Quality.minor: (frets: '1 3 3 1 1 1', fingers: '1 3 4 1 1 1'),
   _Quality.dom7: (frets: '1 3 1 2 1 1', fingers: '1 3 1 2 1 1'),
   _Quality.min7: (frets: '1 3 1 1 1 1', fingers: '1 3 1 1 1 1'),
+  _Quality.maj7: (frets: '1 -1 2 2 1 -1', fingers: '1 0 3 4 2 0'),
 };
 const Map<_Quality, _Pattern> _aBarre = {
   _Quality.major: (frets: '-1 1 3 3 3 1', fingers: '0 1 3 4 4 1'),
   _Quality.minor: (frets: '-1 1 3 3 2 1', fingers: '0 1 3 4 2 1'),
   _Quality.dom7: (frets: '-1 1 3 1 3 1', fingers: '0 1 3 1 4 1'),
   _Quality.min7: (frets: '-1 1 3 1 2 1', fingers: '0 1 3 1 2 1'),
+  _Quality.maj7: (frets: '-1 1 3 2 3 1', fingers: '0 1 3 2 4 1'),
 };
 
 // Curated open voicings (absolute frets, baseFret 1).

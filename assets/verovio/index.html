@@ -71,6 +71,7 @@
           return;
         }
         if (opt.stage) {
+          if (window.sccNotes.held()) return;
           post('onElementTap', 'tap:' + ev.clientX / window.innerWidth);
           return;
         }

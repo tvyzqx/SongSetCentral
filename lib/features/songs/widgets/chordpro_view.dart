@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:songsetcentral/core/music/chord.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/performance_markup.dart';
 import 'package:songsetcentral/core/music/spelling.dart';
@@ -21,10 +22,14 @@ class ChordProView extends StatelessWidget {
     this.chordColor,
     this.fontScale = 1.0,
     this.stageMode = false,
+    this.onChord,
   });
 
   final ChordProDocument document;
   final bool showChords;
+
+  /// A chord was tapped; on the stage, where a tap turns the page, it was held.
+  final ValueChanged<String>? onChord;
 
   /// Off: only the chords, for someone who knows the words.
   final bool showText;
@@ -86,6 +91,7 @@ class ChordProView extends StatelessWidget {
                 mutedColor: stageMode ? stage.muted : context.palette.muted,
                 fontScale: fontScale,
                 stageMode: stageMode,
+                onChord: onChord,
               ),
       ];
       final wide = section.kind == 'tab';
@@ -241,8 +247,10 @@ class _Line extends StatelessWidget {
     required this.mutedColor,
     required this.fontScale,
     required this.stageMode,
+    this.onChord,
   });
 
+  final ValueChanged<String>? onChord;
   final ChordProLine line;
   final TextStyle lyricStyle;
   final TextStyle chordStyle;
@@ -303,7 +311,33 @@ class _Line extends StatelessWidget {
     );
   }
 
-  Widget _piece(ChordProSegment seg, {required bool words}) => Column(
+  Widget _piece(ChordProSegment seg, {required bool words}) {
+    final piece = _drawn(seg, words: words);
+    final chord = seg.chord;
+    if (!showChords || onChord == null || chord == null || !_isChord(chord)) {
+      return piece;
+    }
+    void open() => onChord!(chord);
+    return MouseRegion(
+      cursor: stageMode ? MouseCursor.defer : SystemMouseCursors.click,
+      // With its syllable, or a finger would hardly hit it. A line is read as
+      // one text; who cannot see it finds the chords in the strip and under
+      // practice.
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: stageMode ? null : open,
+        onLongPress: stageMode ? open : null,
+        child: piece,
+      ),
+    );
+  }
+
+  /// Also as a number: "6m", "b7".
+  static bool _isChord(String s) =>
+      Chord.tryParse(s) != null || RegExp('^[b#]?[1-7]').hasMatch(s);
+
+  Widget _drawn(ChordProSegment seg, {required bool words}) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [

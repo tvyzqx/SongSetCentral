@@ -34,6 +34,7 @@ import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/full_backup.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/chords/chord_sheet.dart';
 import 'package:songsetcentral/features/groups/group_dialogs.dart'
     show openAccountPage;
 import 'package:songsetcentral/features/groups/data/groups_area.dart';
@@ -164,6 +165,7 @@ class SettingsSectionScreen extends StatelessWidget {
               SettingsSection.music => const [
                   MyVoiceCard(groupId: personalSongs),
                   MusicCard(),
+                  ChordInstrumentCard(),
                   SingCard(),
                 ],
               SettingsSection.stage => const [StageCard()],

@@ -13159,6 +13159,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap “Library” at the top to see only the songs of one group.'**
   String get helpLocal2;
+
+  /// No description provided for @chordsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chords'**
+  String get chordsTitle;
+
+  /// No description provided for @chordsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Look up shapes for your instrument'**
+  String get chordsHint;
+
+  /// No description provided for @chordsTabGrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Chord → shape'**
+  String get chordsTabGrip;
+
+  /// No description provided for @chordsTabName.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape → chord'**
+  String get chordsTabName;
+
+  /// No description provided for @chordsKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind'**
+  String get chordsKind;
+
+  /// No description provided for @chordsMajor.
+  ///
+  /// In en, this message translates to:
+  /// **'Major'**
+  String get chordsMajor;
+
+  /// No description provided for @chordsMinor.
+  ///
+  /// In en, this message translates to:
+  /// **'Minor'**
+  String get chordsMinor;
+
+  /// No description provided for @chordsBass.
+  ///
+  /// In en, this message translates to:
+  /// **'Bass note'**
+  String get chordsBass;
+
+  /// No description provided for @chordsBassRoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Root'**
+  String get chordsBassRoot;
+
+  /// No description provided for @chordsSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a shape, and the chord appears here.'**
+  String get chordsSet;
+
+  /// No description provided for @chordsUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No chord name known for this.'**
+  String get chordsUnknown;
+
+  /// No description provided for @chordsAlso.
+  ///
+  /// In en, this message translates to:
+  /// **'Also possible: {names}'**
+  String chordsAlso(String names);
+
+  /// No description provided for @chordsClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get chordsClear;
+
+  /// No description provided for @chordsFrets.
+  ///
+  /// In en, this message translates to:
+  /// **'Frets {from} to {to}'**
+  String chordsFrets(int from, int to);
+
+  /// No description provided for @chordsDown.
+  ///
+  /// In en, this message translates to:
+  /// **'One fret lower'**
+  String get chordsDown;
+
+  /// No description provided for @chordsUp.
+  ///
+  /// In en, this message translates to:
+  /// **'One fret higher'**
+  String get chordsUp;
+
+  /// No description provided for @chordsHintStrings.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the strings. Above the neck: open string. What is not tapped does not sound.'**
+  String get chordsHintStrings;
+
+  /// No description provided for @chordsHintKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap all notes that sound together. The lowest is the bass note.'**
+  String get chordsHintKeys;
+
+  /// No description provided for @chordInstrumentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chords for your instrument'**
+  String get chordInstrumentTitle;
+
+  /// No description provided for @chordInstrumentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a chord in a song to see how it is played. On stage, press and hold it.'**
+  String get chordInstrumentHint;
+
+  /// No description provided for @chordLeftHanded.
+  ///
+  /// In en, this message translates to:
+  /// **'Left-handed'**
+  String get chordLeftHanded;
+
+  /// No description provided for @chordLeftHandedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirrors the pictures of stringed instruments'**
+  String get chordLeftHandedHint;
+
+  /// No description provided for @chordAccordion.
+  ///
+  /// In en, this message translates to:
+  /// **'Accordion (bass side)'**
+  String get chordAccordion;
+
+  /// No description provided for @chordTenorBanjo.
+  ///
+  /// In en, this message translates to:
+  /// **'Tenor banjo'**
+  String get chordTenorBanjo;
+
+  /// No description provided for @chordFromCapo.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape with the capo at fret {n}, counted from the capo'**
+  String chordFromCapo(int n);
+
+  /// No description provided for @chordSounding.
+  ///
+  /// In en, this message translates to:
+  /// **'This instrument plays without a capo: this is the sounding chord.'**
+  String get chordSounding;
+
+  /// No description provided for @chordNoGrip.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no shape for {chord} here.'**
+  String chordNoGrip(String chord);
+
+  /// No description provided for @chordGripOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape {n} of {of}'**
+  String chordGripOf(int n, int of);
+
+  /// No description provided for @chordGripBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous shape'**
+  String get chordGripBefore;
+
+  /// No description provided for @chordGripNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next shape'**
+  String get chordGripNext;
+
+  /// No description provided for @chordNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes: {names}'**
+  String chordNotes(String names);
+
+  /// No description provided for @chordListen.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen'**
+  String get chordListen;
+
+  /// No description provided for @chordBowedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'First position. The lines are semitones, the numbers fingers.'**
+  String get chordBowedHint;
+
+  /// No description provided for @chordBassHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The notes of the chord in this position, to play one after another.'**
+  String get chordBassHint;
+
+  /// No description provided for @chordLeftHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Square: left hand. Round: right hand.'**
+  String get chordLeftHand;
+
+  /// No description provided for @gripMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'{string} string not played'**
+  String gripMuted(String string);
+
+  /// No description provided for @gripOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{string} string open'**
+  String gripOpen(String string);
+
+  /// No description provided for @gripFret.
+  ///
+  /// In en, this message translates to:
+  /// **'{string} string fret {fret}'**
+  String gripFret(int fret, String string);
+
+  /// No description provided for @buttonCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'{note}, counter bass'**
+  String buttonCounter(String note);
+
+  /// No description provided for @buttonBass.
+  ///
+  /// In en, this message translates to:
+  /// **'{note}, bass'**
+  String buttonBass(String note);
+
+  /// No description provided for @buttonMajor.
+  ///
+  /// In en, this message translates to:
+  /// **'{note} major'**
+  String buttonMajor(String note);
+
+  /// No description provided for @buttonMinor.
+  ///
+  /// In en, this message translates to:
+  /// **'{note} minor'**
+  String buttonMinor(String note);
+
+  /// No description provided for @buttonSeventh.
+  ///
+  /// In en, this message translates to:
+  /// **'{note} seventh'**
+  String buttonSeventh(String note);
+
+  /// No description provided for @buttonDiminished.
+  ///
+  /// In en, this message translates to:
+  /// **'{note} diminished'**
+  String buttonDiminished(String note);
+
+  /// No description provided for @helpChords.
+  ///
+  /// In en, this message translates to:
+  /// **'Chords and shapes'**
+  String get helpChords;
+
+  /// No description provided for @helpChords1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a chord in a song, in the text or in the notes: you see its shape and swipe to other ways. On stage, press and hold it.'**
+  String get helpChords1;
+
+  /// No description provided for @helpChords2.
+  ///
+  /// In en, this message translates to:
+  /// **'Under Practice → “Chords” you look up any chord, or set a shape and learn its name. Choose the instrument there or in the settings under “Music view”.'**
+  String get helpChords2;
 }
 
 class _AppLocalizationsDelegate

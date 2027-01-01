@@ -8011,4 +8011,184 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get helpLocal2 =>
       'Tippe oben auf „Bibliothek“, um nur die Songs einer Gruppe zu sehen.';
+
+  @override
+  String get chordsTitle => 'Akkorde';
+
+  @override
+  String get chordsHint => 'Griffe für dein Instrument nachschlagen';
+
+  @override
+  String get chordsTabGrip => 'Akkord → Griff';
+
+  @override
+  String get chordsTabName => 'Griff → Akkord';
+
+  @override
+  String get chordsKind => 'Art';
+
+  @override
+  String get chordsMajor => 'Dur';
+
+  @override
+  String get chordsMinor => 'Moll';
+
+  @override
+  String get chordsBass => 'Basston';
+
+  @override
+  String get chordsBassRoot => 'Grundton';
+
+  @override
+  String get chordsSet => 'Stell einen Griff ein, dann steht hier der Akkord.';
+
+  @override
+  String get chordsUnknown => 'Dafür kenne ich keinen Akkordnamen.';
+
+  @override
+  String chordsAlso(String names) {
+    return 'Auch möglich: $names';
+  }
+
+  @override
+  String get chordsClear => 'Leeren';
+
+  @override
+  String chordsFrets(int from, int to) {
+    return 'Bund $from bis $to';
+  }
+
+  @override
+  String get chordsDown => 'Einen Bund tiefer';
+
+  @override
+  String get chordsUp => 'Einen Bund höher';
+
+  @override
+  String get chordsHintStrings =>
+      'Tippe auf die Saiten. Oben über dem Hals: leere Saite. Was nicht angetippt ist, klingt nicht.';
+
+  @override
+  String get chordsHintKeys =>
+      'Tippe alle Töne an, die zusammen klingen. Der tiefste ist der Basston.';
+
+  @override
+  String get chordInstrumentTitle => 'Akkorde für dein Instrument';
+
+  @override
+  String get chordInstrumentHint =>
+      'Tippe in einem Song auf einen Akkord, dann siehst du, wie man ihn greift. Auf der Bühne drückst du lange darauf.';
+
+  @override
+  String get chordLeftHanded => 'Für Linkshänder';
+
+  @override
+  String get chordLeftHandedHint =>
+      'Griffbilder von Saiteninstrumenten gespiegelt';
+
+  @override
+  String get chordAccordion => 'Akkordeon (Bassseite)';
+
+  @override
+  String get chordTenorBanjo => 'Tenorbanjo';
+
+  @override
+  String chordFromCapo(int n) {
+    return 'Griff mit Kapo im $n. Bund, gezählt ab dem Kapo';
+  }
+
+  @override
+  String get chordSounding =>
+      'Dieses Instrument spielt ohne Kapo: So heißt der Akkord klingend.';
+
+  @override
+  String chordNoGrip(String chord) {
+    return 'Für $chord gibt es hier keinen Griff.';
+  }
+
+  @override
+  String chordGripOf(int n, int of) {
+    return 'Griff $n von $of';
+  }
+
+  @override
+  String get chordGripBefore => 'Voriger Griff';
+
+  @override
+  String get chordGripNext => 'Nächster Griff';
+
+  @override
+  String chordNotes(String names) {
+    return 'Töne: $names';
+  }
+
+  @override
+  String get chordListen => 'Anhören';
+
+  @override
+  String get chordBowedHint =>
+      'Erste Lage. Die Linien sind Halbtöne, die Zahlen Finger.';
+
+  @override
+  String get chordBassHint =>
+      'Die Töne des Akkords in dieser Lage, zum Nacheinanderspielen.';
+
+  @override
+  String get chordLeftHand => 'Eckig: linke Hand. Rund: rechte Hand.';
+
+  @override
+  String gripMuted(String string) {
+    return '$string-Saite nicht spielen';
+  }
+
+  @override
+  String gripOpen(String string) {
+    return '$string-Saite leer';
+  }
+
+  @override
+  String gripFret(int fret, String string) {
+    return '$string-Saite Bund $fret';
+  }
+
+  @override
+  String buttonCounter(String note) {
+    return '$note, Terzbass';
+  }
+
+  @override
+  String buttonBass(String note) {
+    return '$note, Grundbass';
+  }
+
+  @override
+  String buttonMajor(String note) {
+    return '$note, Dur';
+  }
+
+  @override
+  String buttonMinor(String note) {
+    return '$note, Moll';
+  }
+
+  @override
+  String buttonSeventh(String note) {
+    return '$note, Septakkord';
+  }
+
+  @override
+  String buttonDiminished(String note) {
+    return '$note, vermindert';
+  }
+
+  @override
+  String get helpChords => 'Akkorde und Griffe';
+
+  @override
+  String get helpChords1 =>
+      'Tippe in einem Song auf einen Akkord, im Text oder in den Noten: Du siehst den Griff und wischst zu anderen Möglichkeiten. Auf der Bühne drückst du lange darauf.';
+
+  @override
+  String get helpChords2 =>
+      'Unter Üben → „Akkorde“ schlägst du jeden Akkord nach oder stellst einen Griff ein und erfährst, wie er heißt. Das Instrument wählst du dort oder in den Einstellungen unter „Musikansicht“.';
 }

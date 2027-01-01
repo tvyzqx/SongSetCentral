@@ -117,6 +117,26 @@ List<Harmony> barHarmonies(SongScore score, int measureIndex) {
   return [for (final k in keys) found[k]!];
 }
 
+/// The chord that was tapped in the notes, moved by [by] semitones as it is
+/// shown. [id] is `harm:bar:place`, the place counted in beats from 1.
+String? tappedChord(SongScore score, String id, {int by = 0}) {
+  final parts = id.split(':');
+  final bar = int.tryParse(parts.elementAtOrNull(1) ?? '');
+  final place = double.tryParse(parts.elementAtOrNull(2) ?? '');
+  if (bar == null || place == null) return null;
+  final beatType = score.global.timeSignatures
+          .where((t) => t.measureIndex <= bar)
+          .lastOrNull
+          ?.beatType ??
+      4;
+  final beat = (place - 1) * 4 / beatType;
+  final near = barHarmonies(score, bar)
+      .where((h) => (h.beat - beat).abs() < 0.3)
+      .toList()
+    ..sort((a, b) => (a.beat - beat).abs().compareTo((b.beat - beat).abs()));
+  return near.isEmpty ? null : harmonyLabel(moveHarmony(near.first, by));
+}
+
 bool hasHarmonies(SongScore score) => score.parts
     .any((p) => p.measures.any((m) => m.harmonies.isNotEmpty));
 

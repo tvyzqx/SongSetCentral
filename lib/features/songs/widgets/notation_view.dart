@@ -11,6 +11,7 @@ import 'package:songsetcentral/core/audio/song_player.dart';
 import 'package:songsetcentral/core/audio/song_player_provider.dart';
 import 'package:songsetcentral/core/audio/sound_delay.dart';
 import 'package:songsetcentral/core/logging/app_logger.dart';
+import 'package:songsetcentral/core/music/harmony_text.dart';
 import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/music/chord.dart' show semitonesBetween;
 import 'package:songsetcentral/core/music/chordpro.dart';
@@ -28,6 +29,7 @@ import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/chords/chord_sheet.dart';
 import 'package:songsetcentral/features/practice/widgets/range_hint.dart';
 import 'package:songsetcentral/features/songs/data/my_voice.dart';
 import 'package:songsetcentral/features/songs/data/reading_profile.dart';
@@ -363,9 +365,24 @@ class _NotationViewState extends ConsumerState<NotationView> {
             : context.l10n.viewCapoAt(capo));
   }
 
+  String? _chordAt(SongScore score, String id) => tappedChord(
+        score,
+        id,
+        by: (ref.read(readingPitchProvider).value ?? InstrumentPitch.c)
+                .semitones -
+            ref.read(songCapoProvider(_request)).fret,
+      );
+
   /// The bar of what was tapped, and the note, if it was one.
   void _onTapElement(SongPlayer player, SongScore score, Set<String> visible,
       String id) {
+    if (!_picking && id.startsWith('harm:')) {
+      if (_chordAt(score, id) case final chord?) {
+        showChordSheet(context, chord,
+            capo: ref.read(songCapoProvider(_request)).fret);
+        return;
+      }
+    }
     final address = parseScoreElementId(id);
     final bar = address?.measureIndex ??
         (id.startsWith('measure:') || id.startsWith('harm:')
@@ -786,6 +803,7 @@ class ScoreSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SectionedSheetView(
         document: scoreSheetDocument(score, shown),
+        onChord: (c) => showChordSheet(context, c, capo: shown.capo),
         showChords: shown.layers.contains(ScoreLayer.chords),
         showText: shown.layers.contains(ScoreLayer.text) ||
             !shown.layers.contains(ScoreLayer.chords),

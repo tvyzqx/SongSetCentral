@@ -2,6 +2,8 @@
 // engraved notes: drawing, colouring places to look at, taps, turning pages.
 (function () {
   var SCALE = 40;
+  // A chord is held: 1; when it was let go: the time.
+  var held = 0;
 
   function all(root, sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); }
 
@@ -144,17 +146,44 @@
 
     // Fingers on the stage: two make the notes larger ('pinch:<by>'), one to
     // the side goes to another song ('swipe:1' = on, 'swipe:-1' = back).
+    // A chord that is held says 'hold:harm:<bar>:<place>', and is no tap then.
     // area: gets the touches; el: has the drawing; on(): whether this is a stage.
     touch: function (area, el, on, tell) {
       if (area.sccTouch) return;
       area.sccTouch = true;
-      var span = 0, by = 1, from = null;
+      var span = 0, by = 1, from = null, hold = null;
       function wide(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
       function look(part) {
         all(el(), ':scope > svg').forEach(function (s) { s.style.width = part * 100 + '%'; });
       }
+      function letGo() {
+        clearTimeout(hold);
+        hold = null;
+        if (held === 1) held = Date.now();
+      }
+      function press(x, y) {
+        letGo();
+        held = 0;
+        hold = setTimeout(function () {
+          var id = window.sccNotes.chordNear(el(), x, y);
+          if (!id) return;
+          held = 1;
+          from = null;
+          tell('hold:' + id);
+        }, 500);
+      }
+      // A mouse is held the same way.
+      area.addEventListener('mousedown', function (ev) {
+        if (on() && ev.button === 0) press(ev.clientX, ev.clientY);
+      });
+      area.addEventListener('mouseup', letGo);
+      area.addEventListener('mousemove', function (ev) {
+        if (hold && held !== 1 && ev.movementX * ev.movementX + ev.movementY * ev.movementY > 16) letGo();
+      });
       area.addEventListener('touchstart', function (ev) {
         if (!on()) return;
+        if (ev.touches.length === 1 && !span) press(ev.touches[0].clientX, ev.touches[0].clientY);
+        else letGo();
         if (ev.touches.length === 2) {
           span = wide(ev.touches);
           by = 1;
@@ -165,12 +194,14 @@
         }
       }, { passive: true });
       area.addEventListener('touchmove', function (ev) {
+        if (from && Math.hypot(ev.touches[0].clientX - from.x, ev.touches[0].clientY - from.y) > 12) letGo();
         if (!span || ev.touches.length < 2) return;
         if (ev.cancelable) ev.preventDefault();
         by = Math.max(0.3, Math.min(4, wide(ev.touches) / span));
         look(by);
       }, { passive: false });
       function end(ev) {
+        letGo();
         if (span) {
           if (ev.touches.length > 1) return;
           span = 0;
@@ -188,6 +219,22 @@
       }
       area.addEventListener('touchend', end);
       area.addEventListener('touchcancel', end);
+    },
+
+    // Whether the click that comes now ends a hold.
+    held: function () {
+      return held === 1 || Date.now() - held < 500;
+    },
+
+    // The chord at a place, or close to it: letters are smaller than fingers.
+    chordNear: function (el, x, y) {
+      var best = '', least = 28;
+      all(el, '[data-harm]').forEach(function (h) {
+        var r = h.getBoundingClientRect();
+        var far = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+        if (far < least) { least = far; best = h.getAttribute('data-harm'); }
+      });
+      return best;
     },
 
     // What was tapped: a chord, a syllable with its verse, a note; '' = none.
@@ -344,6 +391,8 @@
 
     css: (window.sccFont || '') + '.scc-sel, .scc-sel * { fill:#B62435 !important; stroke:#B62435 !important; }' +
       ' .scc-look, .scc-look * { fill:#1F5FA8 !important; stroke:#1F5FA8; stroke-width:0; text-decoration: underline wavy #1F5FA8 !important; font-weight: bold; }' +
-      ' .note, .rest, .harm { cursor: pointer; }'
+      ' .note, .rest, .harm { cursor: pointer; }' +
+      // Held, it would be marked as text to copy.
+      ' .harm { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }'
   };
 })();

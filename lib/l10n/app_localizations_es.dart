@@ -8018,4 +8018,185 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get helpLocal2 =>
       'Toca «Biblioteca» arriba para ver solo las canciones de un grupo.';
+
+  @override
+  String get chordsTitle => 'Acordes';
+
+  @override
+  String get chordsHint => 'Consulta posiciones para tu instrumento';
+
+  @override
+  String get chordsTabGrip => 'Acorde → posición';
+
+  @override
+  String get chordsTabName => 'Posición → acorde';
+
+  @override
+  String get chordsKind => 'Tipo';
+
+  @override
+  String get chordsMajor => 'Mayor';
+
+  @override
+  String get chordsMinor => 'Menor';
+
+  @override
+  String get chordsBass => 'Nota del bajo';
+
+  @override
+  String get chordsBassRoot => 'Fundamental';
+
+  @override
+  String get chordsSet => 'Coloca una posición y aquí aparecerá el acorde.';
+
+  @override
+  String get chordsUnknown => 'No hay un nombre de acorde para esto.';
+
+  @override
+  String chordsAlso(String names) {
+    return 'También posible: $names';
+  }
+
+  @override
+  String get chordsClear => 'Vaciar';
+
+  @override
+  String chordsFrets(int from, int to) {
+    return 'Trastes $from a $to';
+  }
+
+  @override
+  String get chordsDown => 'Un traste más abajo';
+
+  @override
+  String get chordsUp => 'Un traste más arriba';
+
+  @override
+  String get chordsHintStrings =>
+      'Toca las cuerdas. Encima del mástil: cuerda al aire. Lo que no se toca no suena.';
+
+  @override
+  String get chordsHintKeys =>
+      'Toca todas las notas que suenan juntas. La más grave es la del bajo.';
+
+  @override
+  String get chordInstrumentTitle => 'Acordes para tu instrumento';
+
+  @override
+  String get chordInstrumentHint =>
+      'Toca un acorde en una canción para ver cómo se pone. En el escenario, mantenlo pulsado.';
+
+  @override
+  String get chordLeftHanded => 'Para zurdos';
+
+  @override
+  String get chordLeftHandedHint =>
+      'Dibujos de instrumentos de cuerda en espejo';
+
+  @override
+  String get chordAccordion => 'Acordeón (bajos)';
+
+  @override
+  String get chordTenorBanjo => 'Banjo tenor';
+
+  @override
+  String chordFromCapo(int n) {
+    return 'Posición con cejilla en el traste $n, contada desde la cejilla';
+  }
+
+  @override
+  String get chordSounding =>
+      'Este instrumento toca sin cejilla: este es el acorde en sonido real.';
+
+  @override
+  String chordNoGrip(String chord) {
+    return 'Aquí no hay ninguna posición para $chord.';
+  }
+
+  @override
+  String chordGripOf(int n, int of) {
+    return 'Posición $n de $of';
+  }
+
+  @override
+  String get chordGripBefore => 'Posición anterior';
+
+  @override
+  String get chordGripNext => 'Posición siguiente';
+
+  @override
+  String chordNotes(String names) {
+    return 'Notas: $names';
+  }
+
+  @override
+  String get chordListen => 'Escuchar';
+
+  @override
+  String get chordBowedHint =>
+      'Primera posición. Las líneas son semitonos; los números, dedos.';
+
+  @override
+  String get chordBassHint =>
+      'Las notas del acorde en esta zona, para tocarlas una tras otra.';
+
+  @override
+  String get chordLeftHand =>
+      'Cuadrado: mano izquierda. Redondo: mano derecha.';
+
+  @override
+  String gripMuted(String string) {
+    return 'cuerda $string sin tocar';
+  }
+
+  @override
+  String gripOpen(String string) {
+    return 'cuerda $string al aire';
+  }
+
+  @override
+  String gripFret(int fret, String string) {
+    return 'cuerda $string traste $fret';
+  }
+
+  @override
+  String buttonCounter(String note) {
+    return '$note, contrabajo';
+  }
+
+  @override
+  String buttonBass(String note) {
+    return '$note, bajo';
+  }
+
+  @override
+  String buttonMajor(String note) {
+    return '$note mayor';
+  }
+
+  @override
+  String buttonMinor(String note) {
+    return '$note menor';
+  }
+
+  @override
+  String buttonSeventh(String note) {
+    return '$note séptima';
+  }
+
+  @override
+  String buttonDiminished(String note) {
+    return '$note disminuido';
+  }
+
+  @override
+  String get helpChords => 'Acordes y posiciones';
+
+  @override
+  String get helpChords1 =>
+      'Toca un acorde en una canción, en la letra o en la partitura: ves la posición y deslizas para ver otras. En el escenario, mantenlo pulsado.';
+
+  @override
+  String get helpChords2 =>
+      'En Práctica → «Acordes» consultas cualquier acorde, o colocas una posición y sabes cómo se llama. El instrumento se elige allí o en los ajustes, en «Música».';
 }

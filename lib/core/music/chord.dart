@@ -107,6 +107,26 @@ class Chord {
     return '$number$quality/$bassPart';
   }
 
+  /// The chord a Nashville number stands for in [key]: `6m` in G is `Em`. Null
+  /// when [number] is none.
+  static Chord? fromNashville(String number, String key) {
+    final m = RegExp(r'^([b#]?[1-7])([^/]*)(?:/([b#]?[1-7]))?$').firstMatch(number);
+    final keyRoot = _indexOf(Chord.tryParse(key)?.root ?? '');
+    if (m == null || keyRoot == -1) return null;
+    final flats = key.contains('b') || key.startsWith('F') && !key.startsWith('F#');
+    String? note(String? degree) {
+      if (degree == null) return null;
+      final at = _degrees.indexOf(degree);
+      return at == -1
+          ? null
+          : (flats || degree.startsWith('b') ? _flatScale : _sharpScale)[(keyRoot + at) % 12];
+    }
+
+    final root = note(m.group(1));
+    if (root == null) return null;
+    return Chord(root: root, quality: m.group(2)!, bass: note(m.group(3)));
+  }
+
   @override
   String toString() => bass == null ? '$root$quality' : '$root$quality/$bass';
 }

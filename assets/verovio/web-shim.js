@@ -148,6 +148,7 @@
       return;
     }
     if ((opts[view.id] || {}).stage) {
+      if (window.sccNotes.held()) return;
       var r = view.getBoundingClientRect();
       window.sccWebOnTap(view.id, 'tap:' + (ev.clientX - r.left) / r.width);
       return;

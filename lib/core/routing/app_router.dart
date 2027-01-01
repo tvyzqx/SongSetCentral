@@ -20,6 +20,7 @@ import 'package:songsetcentral/features/home/home_shell.dart';
 import 'package:songsetcentral/features/metronome/metronome_screen.dart';
 import 'package:songsetcentral/features/tuner/tuner_screen.dart';
 import 'package:songsetcentral/features/learn/learn_screens.dart';
+import 'package:songsetcentral/features/chords/chords_screen.dart';
 import 'package:songsetcentral/features/practice/practice_screen.dart';
 import 'package:songsetcentral/features/practice/practice_session_screen.dart';
 import 'package:songsetcentral/features/polls/poll_create_screen.dart';
@@ -275,6 +276,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               'session',
               (s) => PracticeSessionScreen(
                   songId: s.uri.queryParameters['songId']),
+            ),
+            _page(
+              'chords',
+              (s) => ChordsScreen(
+                  reverse: s.uri.queryParameters['from'] == 'grip'),
             ),
             _page('metronome', (_) => const MetronomeScreen()),
             _page('tuner', (_) => const TunerScreen()),

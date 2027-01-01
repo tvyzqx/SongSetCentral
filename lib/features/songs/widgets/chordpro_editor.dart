@@ -5,6 +5,7 @@ import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/widgets/tab_text.dart';
 import 'package:songsetcentral/core/theme.dart';
+import 'package:songsetcentral/features/chords/chord_sheet.dart';
 import 'package:songsetcentral/features/settings/music_card.dart';
 import 'package:songsetcentral/features/songs/widgets/chordpro_view.dart';
 import 'package:songsetcentral/features/songs/widgets/tab_builder_screen.dart';
@@ -329,7 +330,10 @@ class _Preview extends StatelessWidget {
           color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.18),
         ),
       ),
-      child: ChordProView(document: doc),
+      child: ChordProView(
+        document: doc,
+        onChord: (c) => showChordSheet(context, c),
+      ),
     );
   }
 }

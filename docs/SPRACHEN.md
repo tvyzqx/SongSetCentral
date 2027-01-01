@@ -29,6 +29,10 @@ Die App spricht Deutsch, Englisch, Spanisch, Französisch und Italienisch. Deuts
 | Ausgabe (in einer Gruppe) | edition | edición | édition | edizione |
 | Tabulatur | tablature | tablatura | tablature | tablatura |
 | Griffe | shapes | posiciones | positions | posizioni |
+| Bund | fret | traste | case | tasto |
+| leere Saite | open string | cuerda al aire | corde à vide | corda a vuoto |
+| Grundton | root | fundamental | fondamentale | fondamentale |
+| Basston | bass note | nota del bajo | note de basse | nota al basso |
 | klingend | sounding | sonido real | sons réels | suoni reali |
 | Tonart | key | tonalidad | tonalité | tonalità |
 | Halbton | semitone | semitono | demi-ton | semitono |

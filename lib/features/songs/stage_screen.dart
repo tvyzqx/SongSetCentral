@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import 'package:songsetcentral/core/music/harmony_text.dart';
 import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/music_sign.dart';
@@ -24,6 +25,7 @@ import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/chords/chord_sheet.dart';
 import 'package:songsetcentral/features/songs/data/ink.dart';
 import 'package:songsetcentral/features/songs/data/ink_layers.dart';
 import 'package:songsetcentral/features/songs/data/reading_profile.dart';
@@ -1292,7 +1294,11 @@ class _StageScreenState extends ConsumerState<StageScreen>
           ),
         ),
       ),
-      ...ChordProView(document: doc, stageMode: true, showChords: chords)
+      ...ChordProView(
+              document: doc,
+              stageMode: true,
+              showChords: chords,
+              onChord: _showChord)
           .blocks(context),
     ];
     return _sheetTouch(
@@ -1416,6 +1422,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
               ChordProView(
                 document: doc,
                 stageMode: true,
+                onChord: _showChord,
                 fontScale: _fontScale,
                 showChords: shown == null ||
                     shown.layers.contains(ScoreLayer.chords),
@@ -1425,6 +1432,9 @@ class _StageScreenState extends ConsumerState<StageScreen>
           ),
         ),
       );
+
+  void _showChord(String chord) =>
+      showChordSheet(context, chord, capo: _capo);
 
   Widget _notesView(SongScore score, ShownScore shown) {
     final layers = {
@@ -1464,6 +1474,10 @@ class _StageScreenState extends ConsumerState<StageScreen>
               onElementTap: (id) {
                 if (id.startsWith('tap:')) {
                   _tapAt(double.tryParse(id.substring(4)) ?? 0.5);
+                } else if (id.startsWith('hold:')) {
+                  final chord = tappedChord(score, id.substring(5),
+                      by: shown.pitch.semitones - shown.capo);
+                  if (chord != null) _showChord(chord);
                 } else if (id.startsWith('pinch:')) {
                   final by = double.tryParse(id.substring(6)) ?? 1;
                   _resize((_look.size * by * 100).round() / 100);

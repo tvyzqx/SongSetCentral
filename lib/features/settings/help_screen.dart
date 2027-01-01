@@ -38,6 +38,13 @@ class HelpScreen extends StatelessWidget {
         '/home/settings/music',
       ),
       (
+        LucideIcons.grid,
+        l10n.helpChords,
+        [l10n.helpChords1, l10n.helpChords2],
+        l10n.chordsTitle,
+        '/practice/chords',
+      ),
+      (
         LucideIcons.combine,
         l10n.helpJoin,
         [l10n.helpJoin1, l10n.helpJoin2, l10n.helpJoin3],

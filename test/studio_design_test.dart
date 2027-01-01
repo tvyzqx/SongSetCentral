@@ -132,6 +132,8 @@ List<String> _pages({
       '/practice',
       '/practice/session',
       '/practice/session?songId=$song',
+      '/practice/chords',
+      '/practice/chords?from=grip',
       '/practice/metronome',
       '/practice/progress',
       '/practice/range',

@@ -13,6 +13,7 @@ import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/glass_card.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
 import 'package:songsetcentral/db/app_database.dart';
+import 'package:songsetcentral/features/chords/chord_sheet.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
 import 'package:songsetcentral/features/songs/data/song_importer.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
@@ -116,7 +117,10 @@ class _TextReviewScreenState extends ConsumerState<TextReviewScreen> {
               ),
             ),
           SectionTitle(l10n.textReviewResult),
-          ChordProView(document: ChordProDocument.parse(now.body)),
+          ChordProView(
+            document: ChordProDocument.parse(now.body),
+            onChord: (c) => showChordSheet(context, c),
+          ),
         ],
       ),
     );

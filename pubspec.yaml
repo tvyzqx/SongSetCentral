@@ -91,7 +91,6 @@ dependencies:
   dart_melty_soundfont: ^2.0.0
 
   # UI / design system (added)
-  flutter_guitar_chord: ^0.0.3        # chord-diagram rendering
   auto_size_text: ^3.0.0              # stage-mode auto-fitting type
   scrollable_positioned_list: ^0.3.8  # auto-scroll / follow-the-leader
   flutter_slidable: ^4.0.3            # swipe actions on list items

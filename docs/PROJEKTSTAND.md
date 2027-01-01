@@ -20,7 +20,12 @@ Struktur: `lib/core` (übergreifend), `lib/db` (Datenbank), `lib/features/<name>
 | 6 Rollen/Zusammenarbeit, 8 Sync/Offline/Settings | Zentrale in `main`, Gerätetest offen |
 | 10 Polish/QA/Release | offen |
 
-Zuletzt (2027-01-01, noch nicht veröffentlicht): Gruppen auf diesem Gerät, Vertrag A8 mit Zustimmung geändert
+Zuletzt (2027-01-01, mit 0.1.18): Griffe zu Akkorden, Songs mit KI digitalisieren
+- Tipp auf einen Akkord zeigt den Griff, auf der Bühne langes Drücken; 14 Instrumente, Gitarre und Ukulele auch in anderen Stimmungen, Linkshänder. Üben → „Akkorde“ geht in beide Richtungen (`lib/features/chords`, `lib/core/music/chord_grips.dart`)
+- Einstellungen → „Songs mit KI digitalisieren“: Anweisung zum Kopieren für ChordPro, ABC und MusicXML, prüft die Antwort und importiert sie. Die App sendet nichts
+- ABC-Import neu (`abc_score.dart`). Paket `flutter_guitar_chord` entfernt, kein neues, Datenbank weiter Version 12
+
+Davor (2027-01-01, mit 0.1.18): Gruppen auf diesem Gerät, Vertrag A8 mit Zustimmung geändert
 - Der Reiter „Gruppen“ ist immer da. Lokale Gruppen ordnen Songs, Setlisten, Termine und Proben, ohne Kopien, ohne Mitglieder; eigene Termine, Proben und Umfragen stehen dort unter „Planung“
 - Bibliothek nach lokaler Gruppe gefiltert; neue Songs kommen mit Hinweis hinein. Überall steht, ob eine Gruppe auf dem Gerät oder auf welcher Zentrale sie ist (`lib/features/groups/places.dart`)
 - „Auf eine Zentrale übertragen“ gibt Songs und Setlisten über den vorhandenen Weg weiter, lokal bleibt alles

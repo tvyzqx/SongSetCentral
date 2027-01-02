@@ -5,6 +5,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/files/pick_file.dart';
 import 'package:songsetcentral/core/logging/app_logger.dart';
+import 'package:songsetcentral/core/music/merge_parts.dart';
 import 'package:songsetcentral/core/music/part_edit.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/music/voice_match.dart';
@@ -21,6 +22,7 @@ import 'package:songsetcentral/features/practice/core/pitch_range.dart'
     show noteName;
 import 'package:songsetcentral/features/practice/core/sing_along.dart'
     show partSpan;
+import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
 import 'package:songsetcentral/features/songs/data/my_voice.dart';
 import 'package:songsetcentral/features/songs/data/reading_profile.dart';
 import 'package:songsetcentral/features/songs/data/score_import.dart';
@@ -486,6 +488,40 @@ class _SongVoicesTabState extends ConsumerState<SongVoicesTab> {
     );
   }
 
+  Future<void> _merge(SongScore score, Part part) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final chosen = await showDialog<({String other, String name})>(
+      context: context,
+      builder: (_) =>
+          _MergeDialog(
+        part: part,
+        partners: mergePartners(score, part),
+        order: [for (final p in score.parts) p.id],
+      ),
+    );
+    if (chosen == null || !mounted) return;
+    final before = {for (final p in score.parts) p.id};
+    await _change((s) => mergeParts(s, part.id, chosen.other, chosen.name));
+    final made =
+        _score?.parts.where((p) => !before.contains(p.id)).firstOrNull;
+    if (made == null || !mounted) return;
+    final view = ref.read(songViewProvider(widget.songId).notifier);
+    final tabs = DefaultTabController.maybeOf(context);
+    messenger.showSnackBar(SnackBar(
+      persist: false,
+      content: Text(l10n.partsMerged(made.name)),
+      action: SnackBarAction(
+        label: l10n.partsShowOnly,
+        onPressed: () {
+          view.setVisible({made.id});
+          // The notes are the second tab; the song may be closed by now.
+          if (mounted) tabs?.animateTo(1);
+        },
+      ),
+    ));
+  }
+
   Widget _partRow(SongScore score, int i, Part part, {required bool mine}) {
     final l10n = context.l10n;
     return StudioRow(
@@ -517,6 +553,9 @@ class _SongVoicesTabState extends ConsumerState<SongVoicesTab> {
               () => _edit(part), LucideIcons.pencil, l10n.notationEdit),
           menuItem(() => _change((s) => duplicatePart(s, part.id)),
               LucideIcons.copy, l10n.partsDuplicate),
+          if (mergePartners(score, part).isNotEmpty)
+            menuItem(() => _merge(score, part), LucideIcons.combine,
+                l10n.partsMerge),
           if (i > 0)
             menuItem(() => _change((s) => movePart(s, i, i - 1)),
                 LucideIcons.arrowUp, l10n.partsUp),
@@ -533,6 +572,96 @@ class _SongVoicesTabState extends ConsumerState<SongVoicesTab> {
             }, LucideIcons.trash2, l10n.partsRemove),
         ],
       ),
+    );
+  }
+}
+
+/// Which part another one is put together with, and what the new one is called.
+class _MergeDialog extends StatefulWidget {
+  const _MergeDialog(
+      {required this.part, required this.partners, required this.order});
+
+  final Part part;
+  final List<Part> partners;
+
+  /// The parts as they stand on the page.
+  final List<String> order;
+
+  @override
+  State<_MergeDialog> createState() => _MergeDialogState();
+}
+
+class _MergeDialogState extends State<_MergeDialog> {
+  int _at(Part p) => widget.order.indexOf(p.id);
+
+  /// The one below, as a rule.
+  late Part _other = widget.partners.firstWhere(
+      (p) => _at(p) > _at(widget.part),
+      orElse: () => widget.partners.last);
+  late final _name = TextEditingController(text: _proposal);
+
+  /// The upper one first, as on the page.
+  String get _proposal {
+    final both = [widget.part, _other]
+      ..sort((a, b) => _at(a).compareTo(_at(b)));
+    return [
+      for (final p in both)
+        if (p.name.isNotEmpty) p.name,
+    ].join(' + ');
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      title: Text(l10n.partsMergeTitle),
+      scrollable: true,
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(l10n.partsMergeHint(widget.part.name)),
+          const SizedBox(height: AppTokens.space8),
+          for (final p in widget.partners)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(p.id == _other.id
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_unchecked),
+              selected: p.id == _other.id,
+              title: Text(p.name.isEmpty ? '–' : p.name),
+              onTap: () => setState(() {
+                final own = _name.text != _proposal;
+                _other = p;
+                if (!own) _name.text = _proposal;
+              }),
+            ),
+          const SizedBox(height: AppTokens.space8),
+          TextField(
+            controller: _name,
+            decoration: InputDecoration(labelText: l10n.partsMergeName),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.songCancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, (
+            other: _other.id,
+            name: _name.text.trim().isEmpty ? _proposal : _name.text.trim(),
+          )),
+          child: Text(l10n.partsMergeTitle),
+        ),
+      ],
     );
   }
 }

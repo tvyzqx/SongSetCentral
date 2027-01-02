@@ -16,6 +16,7 @@ import 'package:songsetcentral/core/audio/metronome_engine.dart';
 import 'package:songsetcentral/core/audio/song_player.dart';
 import 'package:songsetcentral/core/audio/song_player_provider.dart';
 import 'package:songsetcentral/core/notation/verovio_view_io.dart';
+import 'package:songsetcentral/core/music/chord_patterns.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/song_merge.dart';
 import 'package:songsetcentral/core/music/song_score.dart';
@@ -171,6 +172,24 @@ Future<({String event, String rehearsal, String poll, String group})>
       createdAt: DateTime(2027)));
   for (final s in await db.select(db.songs).get()) {
     await LocalGroupRepository(db).add('local', LocalKind.song, [s.id]);
+  }
+  // Something for the trash, and patterns above a song.
+  final repository = SongRepository(db);
+  for (final title in ['Weg', 'Ein Lied mit einem wirklich sehr langen Titel']) {
+    await repository
+        .deleteSong(await repository.createSong(title: title));
+  }
+  final sets = SetlistRepository(db);
+  await sets.deleteSetlist(await sets.createSetlist(name: 'Altes Konzert'));
+  for (final s in await db.select(db.songs).get()) {
+    if (s.deleted || s.bodyChordPro.isEmpty) continue;
+    await repository.updateSong(
+        s.id,
+        SongsCompanion(
+            bodyChordPro: Value(withPatterns(s.bodyChordPro, const [
+          ChordPattern('Strophe und Zwischenspiel', ['G', 'D', 'Em', 'C']),
+          ChordPattern('Refrain', ['C', 'Dsus4', 'D7', 'G']),
+        ]))));
   }
   await db.into(db.organizations).insert(OrganizationsCompanion.insert(
       id: 'o', name: 'Kammerchor', serverId: const Value('z'),

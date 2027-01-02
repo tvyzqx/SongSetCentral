@@ -41,6 +41,25 @@ String layerLabel(AppLocalizations l10n, ScoreLayer l) => switch (l) {
       ScoreLayer.tab => l10n.layerTab,
     };
 
+/// The parts shown: as chosen, else the own one, else all.
+Set<String> _partsOf(MyPart? mine, SongView view, SongScore score) =>
+    view.visiblePartIds == null && (mine?.match.isClear ?? false)
+        ? {
+            for (final i in mine!.match.parts)
+              if (i < score.parts.length) score.parts[i].id,
+          }
+        : view.effectiveVisible([for (final p in score.parts) p.id], {
+            for (final p in score.parts)
+              if (p.defaultVisible) p.id,
+          });
+
+/// The same once, outside of a page.
+Set<String> shownParts(WidgetRef ref, SongRequest request, SongScore score) =>
+    _partsOf(
+        ref.read(myPartProvider(request)),
+        ref.read(songViewProvider(request.songId)).value ?? const SongView(),
+        score);
+
 /// What of a score is shown for one song: the layers chosen for it, else those
 /// of "How I read".
 class ShownScore {
@@ -89,17 +108,7 @@ class ShownScore {
     final view =
         ref.watch(songViewProvider(songId)).value ?? const SongView();
     final reading = ref.watch(songReadingProvider(songId));
-    final mine = ref.watch(myPartProvider(request));
-    final all = [for (final p in score.parts) p.id];
-    final parts = view.visiblePartIds == null && (mine?.match.isClear ?? false)
-        ? {
-            for (final i in mine!.match.parts)
-              if (i < score.parts.length) score.parts[i].id,
-          }
-        : view.effectiveVisible(all, {
-            for (final p in score.parts)
-              if (p.defaultVisible) p.id,
-          });
+    final parts = _partsOf(ref.watch(myPartProvider(request)), view, score);
     return ShownScore(
       layers: view.layers ?? reading?.layers ?? ReadingView.singGuitar.layers,
       parts: parts,

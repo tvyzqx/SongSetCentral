@@ -75,32 +75,44 @@ class PatternsBar extends ConsumerWidget {
       );
     }
 
-    return Padding(
-      padding: padding,
-      child: Wrap(
-        spacing: AppTokens.space20,
-        children: [
-          for (final p in patterns)
-            Semantics(
-              // One line to hear, as the lines of a song are.
-              label: [
-                if (p.name.isNotEmpty) '${p.name}:',
-                for (final t in p.tokens) spelled(t),
-              ].join(' '),
-              excludeSemantics: true,
-              child: Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  if (p.name.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 4),
-                      child: Text(p.name, style: quiet),
-                    ),
-                  for (final t in p.tokens) token(t),
-                ],
-              ),
-            ),
-        ],
+    // Little room (a small phone with large text, a phone on its side): one
+    // line to push along, the music keeps the rest.
+    final height = MediaQuery.sizeOf(context).height;
+    final oneLine = height / MediaQuery.textScalerOf(context).scale(1) < 480;
+    final lines = [
+      for (final p in patterns)
+        Semantics(
+          // One line to hear, as the lines of a song are.
+          label: [
+            if (p.name.isNotEmpty) '${p.name}:',
+            for (final t in p.tokens) spelled(t),
+          ].join(' '),
+          excludeSemantics: true,
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (p.name.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: Text(p.name, style: quiet),
+                ),
+              for (final t in p.tokens) token(t),
+            ],
+          ),
+        ),
+    ];
+    if (oneLine) {
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: padding,
+        child: Row(spacing: AppTokens.space20, children: lines),
+      );
+    }
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: height / 4),
+      child: SingleChildScrollView(
+        padding: padding,
+        child: Wrap(spacing: AppTokens.space20, children: lines),
       ),
     );
   }

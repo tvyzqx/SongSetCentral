@@ -3,10 +3,14 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:songsetcentral/core/audio/audio_file.dart';
 import 'package:songsetcentral/core/audio/playback_schedule.dart';
 import 'package:songsetcentral/core/audio/soundfont_song_player.dart';
 import 'package:songsetcentral/core/audio/tone_synth.dart';
+import 'package:songsetcentral/core/files/share_file.dart';
 import 'package:songsetcentral/core/music/musicxml_score.dart';
 import 'package:songsetcentral/core/music/read_as.dart';
 import 'package:songsetcentral/core/music/score_time.dart';
@@ -83,16 +87,66 @@ void main() {
     expect(p.totalSeconds, 2);
   });
 
-  test('practice track: how loud each part is', () {
+  test('sound files: how loud each part is', () {
     final s = _score([], parts: [
-      for (final id in ['a', 'b']) Part(id: id, name: id, measures: [_m(0, full)]),
+      for (final id in ['a', 'b', 'c'])
+        Part(id: id, name: id, measures: [_m(0, full)]),
     ]);
-    int loud(TrackMix m, String id) => trackVelocities(s, 'a', m)[id]!;
-    expect(loud(TrackMix.mine, 'a'), greaterThan(2 * loud(TrackMix.mine, 'b')));
-    expect(loud(TrackMix.others, 'b'), greaterThan(2 * loud(TrackMix.others, 'a')));
-    expect((loud(TrackMix.only, 'b'), loud(TrackMix.without, 'a')), (0, 0));
-    final p = buildPlaybackSchedule(s, velocities: trackVelocities(s, 'a', TrackMix.only));
-    expect(p.notes, hasLength(4));
+    final quiet = trackVelocities(s, {'a'}, others: true);
+    expect(quiet['a'], greaterThan(2 * quiet['b']!));
+    expect(quiet['b'], greaterThan(0));
+    final two = trackVelocities(s, {'a', 'c'});
+    expect((two['a'] == two['c'], two['b']), (true, 0));
+    final p = buildPlaybackSchedule(s, velocities: two);
+    expect(p.notes, hasLength(8));
+  });
+
+  test('sound files: one for all, or one for each with its name', () {
+    final s = _score([], parts: [
+      for (final (i, name) in ['Sopran', 'Alt', 'Violine', 'Violine', ''].indexed)
+        Part(id: '$i', name: name, measures: [_m(0, full)]),
+    ]);
+    List<String> names(Set<String> chosen, {bool each = false}) => [
+          for (final f in trackFiles(s, chosen, each: each, all: 'Alle')) f.name,
+        ];
+    expect(names({'1', '0'}), ['Sopran + Alt']);
+    expect(names({'0', '1', '2', '3', '4'}), ['Alle']);
+    expect(names({'0', '1', '2', '3', '4'}, each: true),
+        ['Sopran', 'Alt', 'Violine', 'Violine (2)', '5']);
+    expect(names({}), isEmpty);
+    expect(trackFileName('A/B: Lied?', 'Sopran 1'), 'A B Lied - Sopran 1');
+    expect(trackFileName('Lied', 'Alt', percent: 80, soft: 'andere leise'),
+        'Lied - Alt (andere leise, 80 %)');
+    expect(trackFileName('x' * 300, 'y' * 300).length, lessThan(150));
+  });
+
+  test('several files in one archive', () {
+    final zip = zipOf([
+      for (final n in ['Lied - Sopran.wav', 'Lied - Alt.wav'])
+        (name: n, bytes: Uint8List.fromList(n.codeUnits), mimeType: 'audio/wav'),
+    ]);
+    final back = ZipDecoder().decodeBytes(zip);
+    expect([for (final f in back) f.name],
+        ['Lied - Sopran.wav', 'Lied - Alt.wav']);
+    expect(String.fromCharCodes(back.files.last.content), 'Lied - Alt.wav');
+  });
+
+  test('M4A from the system, and the WAV where that fails', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    const channel = MethodChannel('app.tvelope.songsetcentral/audio_file');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final wav = Uint8List(5000);
+    final m4a = Uint8List(2000)..setAll(4, 'ftyp'.codeUnits);
+    messenger.setMockMethodCallHandler(channel, (_) async => m4a);
+    expect((await audioFile(wav)).extension, 'm4a');
+    // Nothing that is no file goes out.
+    messenger.setMockMethodCallHandler(channel, (_) async => Uint8List(2000));
+    expect((await audioFile(wav)).extension, 'wav');
+    messenger.setMockMethodCallHandler(
+        channel, (_) async => throw PlatformException(code: 'encode'));
+    expect((await audioFile(wav)).bytes, same(wav));
   });
 
   test('a practice track is a file with sound, small enough to share',

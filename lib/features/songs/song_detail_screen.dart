@@ -8,7 +8,6 @@ import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/files/pick_file.dart';
-import 'package:songsetcentral/core/files/share_file.dart';
 import 'package:songsetcentral/core/music/chord_patterns.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/musicxml_score.dart';
@@ -27,11 +26,8 @@ import 'package:songsetcentral/features/groups/share_song_dialog.dart';
 import 'package:songsetcentral/features/practice/data/practice_list.dart';
 import 'package:songsetcentral/features/songs/copy_to_mine.dart';
 import 'package:songsetcentral/features/songs/data/recent_songs.dart';
-import 'package:songsetcentral/features/songs/data/song_export.dart';
 import 'package:songsetcentral/features/songs/data/reading_profile.dart';
 import 'package:songsetcentral/features/songs/data/song_join.dart';
-import 'package:songsetcentral/features/songs/data/song_midi_export.dart';
-import 'package:songsetcentral/features/songs/data/song_score_export.dart';
 import 'package:songsetcentral/features/songs/data/song_version_view.dart';
 import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
 import 'package:songsetcentral/features/songs/data/edition_providers.dart';
@@ -39,6 +35,7 @@ import 'package:songsetcentral/features/songs/data/sheet_source.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/song_actions.dart';
+import 'package:songsetcentral/features/songs/widgets/export_sheet.dart';
 import 'package:songsetcentral/features/songs/widgets/chord_patterns_sheet.dart';
 import 'package:songsetcentral/features/songs/widgets/chord_patterns_view.dart';
 import 'package:songsetcentral/features/songs/widgets/chord_diagrams_bar.dart';
@@ -335,7 +332,7 @@ class _SongDetailScreenState extends ConsumerState<SongDetailScreen> {
                           '${_transpose == 0 ? '' : '?t=$_transpose'}'),
                 ),
                 _OverflowMenu(
-                    songId: song.id, request: _request, entry: entry),
+                    songId: song.id, request: _request, entry: entry, transpose: _transpose),
               ],
               bottom: TabBar(
                 isScrollable: true,
@@ -979,7 +976,13 @@ class _Toolbar extends ConsumerWidget {
 
 class _OverflowMenu extends ConsumerWidget {
   const _OverflowMenu(
-      {required this.songId, required this.request, required this.entry});
+      {required this.songId,
+      required this.request,
+      required this.entry,
+      required this.transpose});
+
+  /// The person's own moving.
+  final int transpose;
 
   final String songId;
   final SongRequest request;
@@ -1005,6 +1008,9 @@ class _OverflowMenu extends ConsumerWidget {
     return PopupMenuButton<String>(
       icon: const Icon(LucideIcons.moreVertical),
       onSelected: (value) async {
+        // A sheet takes over the looks of where it is opened from, and icons
+        // are white in the bar: the page opens it.
+        final page = Scaffold.of(context).context;
         switch (value) {
           case 'details':
             context.push('/songs/$songId/details');
@@ -1014,7 +1020,11 @@ class _OverflowMenu extends ConsumerWidget {
             return;
           case 'patterns':
             final view = ref.read(songVersionViewProvider(request)).value;
-            if (view != null) showPatternsSheet(context, view);
+            if (view != null) showPatternsSheet(page, view);
+            return;
+          case 'export':
+            showExportSheet(page, ref,
+                request: request, transpose: transpose);
             return;
           case 'start_from':
             startSetVersionFrom(context, ref, songId, entry!.itemId);
@@ -1037,79 +1047,13 @@ class _OverflowMenu extends ConsumerWidget {
             togglePractice(context, ref, songId);
             return;
           case 'to_set':
-            if (song != null) addToSetlist(context, ref, song);
+            if (song != null) addToSetlist(page, ref, song);
             return;
-        }
-        if (value == 'export_cho' ||
-            value == 'export_pdf' ||
-            value == 'export_pdf2' ||
-            value == 'export_midi' ||
-            value == 'export_musicxml') {
-          final repo = ref.read(songRepositoryProvider);
-          // What is on the screen: the version in use, in its key.
-          final view =
-              ref.read(songVersionViewProvider(request)).value;
-          if (view == null) return;
-          final song = view.song;
-          switch (value) {
-            case 'export_cho':
-              await shareChordPro(song);
-            case 'export_pdf':
-              await shareSongPdf(song);
-            case 'export_pdf2':
-              await shareSongPdf(song, columns: 2);
-            case 'export_midi':
-              final ok = await shareSongMidi(song);
-              if (!ok && context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.songExportMidiNoChords)),
-                );
-              }
-            case 'export_musicxml':
-              final original = await repo.originalScore(songId);
-              final bytes = original?.fileKey == null ||
-                      view.scoreDoc != view.original.scoreDoc ||
-                      view.scoreTranspose != 0
-                  ? null
-                  : await repo.readFile(original!.fileKey!);
-              if (bytes != null) {
-                // The notes as they were added, byte for byte.
-                final name = original!.title ?? '${song.title}.musicxml';
-                await shareBytes(
-                  bytes,
-                  name: name,
-                  mimeType: mimeTypeOf(name),
-                  subject: song.title,
-                );
-                return;
-              }
-              final score = ref.read(songRequestScoreProvider(request)).value;
-              if (score == null) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(l10n.songExportMusicXmlNoScore)),
-                  );
-                }
-              } else {
-                await shareSongScoreMusicXml(score, title: song.title);
-              }
-          }
-          return;
-        }
-        if (value == 'export_combined') {
-          final score = ref.read(combinedScoreProvider(request)).value;
-          final song =
-              ref.read(songVersionViewProvider(request)).value?.song;
-          if (score != null && song != null) {
-            await shareSongScoreMusicXml(score,
-                title: '${song.title} (${l10n.songTabCombined})');
-          }
-          return;
         }
         if (value == 'share') {
           final song = ref.read(originalSongProvider(songId)).value;
           if (song != null && context.mounted) {
-            await shareSongDialog(context, ref, song);
+            await shareSongDialog(page, ref, song);
           }
           return;
         }
@@ -1194,13 +1138,7 @@ class _OverflowMenu extends ConsumerWidget {
         if (entry == null && edition != null)
           menuItem('own', LucideIcons.check, l10n.copyIsHere),
         const PopupMenuDivider(),
-        menuItem('export_cho', LucideIcons.fileText, l10n.songExportChordPro),
-        menuItem('export_pdf', LucideIcons.fileDown, l10n.songExportPdf),
-        menuItem('export_pdf2', LucideIcons.columns, l10n.songExportPdf2),
-        menuItem('export_midi', LucideIcons.music4, l10n.songExportMidi),
-        menuItem('export_musicxml', LucideIcons.fileAudio, l10n.songExportMusicXml),
-        if (ref.watch(songMergeProvider(songId))?.versionId != null)
-          menuItem('export_combined', LucideIcons.combine, l10n.exportCombined),
+        menuItem('export', LucideIcons.download, l10n.exportTitle),
         if (entry == null && songReportable(song))
           menuItem('report', LucideIcons.flag, l10n.reportContent),
         if (entry == null && editable) const PopupMenuDivider(),

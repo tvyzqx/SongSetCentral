@@ -811,26 +811,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get songExport => 'Export';
 
   @override
-  String get songExportChordPro => 'ChordPro exportieren';
-
-  @override
-  String get songExportPdf => 'PDF exportieren';
-
-  @override
-  String get songExportPdf2 => 'PDF exportieren (2-spaltig)';
-
-  @override
-  String get songExportMidi => 'MIDI exportieren (Akkorde)';
-
-  @override
   String get songExportMidiNoChords => 'Keine Akkorde für den MIDI-Export.';
-
-  @override
-  String get songExportMusicXml => 'MusicXML exportieren';
-
-  @override
-  String get songExportMusicXmlNoScore =>
-      'Keine Noten zum Exportieren – importiere zuerst eine MusicXML- oder Guitar-Pro-Datei.';
 
   @override
   String get songExported => 'Exportiert.';
@@ -4781,26 +4762,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get playSettings => 'Tempo, Schleife, Vorzähler';
 
   @override
-  String get trackTitle => 'Übespur';
+  String get trackTitle => 'Als Sounddatei';
 
   @override
   String get trackHint =>
-      'Aus den Noten berechnet: die eigene Stimme laut und die anderen leise, oder umgekehrt.';
-
-  @override
-  String get trackPart => 'Stimme';
-
-  @override
-  String get trackMine => 'Meine Stimme laut';
-
-  @override
-  String get trackOthers => 'Meine Stimme leise';
-
-  @override
-  String get trackOnly => 'Nur meine Stimme';
-
-  @override
-  String get trackWithout => 'Ohne meine Stimme';
+      'Zum Üben in jedem Player: eine Stimme, mehrere zusammen oder jede für sich. Es klingt in der Tonart, die gerade gezeigt wird.';
 
   @override
   String get trackListen => 'Anhören';
@@ -4818,12 +4784,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trackMaking => 'Die Aufnahme wird berechnet …';
 
   @override
-  String get trackFailed => 'Die Übespur ließ sich nicht berechnen.';
-
-  @override
-  String trackName(String song, String part, String mode, int percent) {
-    return '$song – $part ($mode, $percent %)';
-  }
+  String get trackFailed => 'Die Sounddatei ließ sich nicht berechnen.';
 
   @override
   String get textReviewTitle => 'Akkorde ansehen';
@@ -8512,4 +8473,77 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sectionVerse => 'Strophe';
+
+  @override
+  String get partsMerge => 'Mit einer Stimme zusammenführen';
+
+  @override
+  String get partsMergeTitle => 'Stimmen zusammenführen';
+
+  @override
+  String partsMergeHint(String name) {
+    return 'Beide Stimmen kommen in ein Notensystem, gleiche Noten stehen nur einmal da. „$name“ und die andere Stimme bleiben, wie sie sind.';
+  }
+
+  @override
+  String get partsMergeName => 'Name der neuen Stimme';
+
+  @override
+  String partsMerged(String name) {
+    return '„$name“ ist da.';
+  }
+
+  @override
+  String get partsShowOnly => 'Nur diese zeigen';
+
+  @override
+  String get trackParts => 'Stimmen';
+
+  @override
+  String get trackTogether => 'Alle in eine Datei';
+
+  @override
+  String get trackEach => 'Je Stimme eine Datei';
+
+  @override
+  String get trackQuiet => 'Die anderen Stimmen leise dazu';
+
+  @override
+  String trackListenTo(String part) {
+    return '$part anhören';
+  }
+
+  @override
+  String trackShareMany(int n) {
+    return '$n Dateien teilen';
+  }
+
+  @override
+  String trackMakingOf(int all, int n) {
+    return 'Datei $n von $all wird berechnet …';
+  }
+
+  @override
+  String get trackSoft => 'andere leise';
+
+  @override
+  String get exportTitle => 'Exportieren';
+
+  @override
+  String get exportSoundHint => 'Zum Üben, auch jede Stimme einzeln';
+
+  @override
+  String get exportPdf => 'PDF';
+
+  @override
+  String get exportPdf2 => 'PDF, zweispaltig';
+
+  @override
+  String get exportMidi => 'MIDI (Akkorde)';
+
+  @override
+  String get exportMusicXml => 'MusicXML (Noten)';
+
+  @override
+  String get exportChordPro => 'ChordPro (Text und Akkorde)';
 }

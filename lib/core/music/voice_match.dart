@@ -387,6 +387,13 @@ VoiceMatch matchVoice(
     if (same.isNotEmpty) found = same;
   }
 
+  // "Sopran" beside "Sopran + Alt", which was put together from it.
+  final alone = [
+    for (final i in found)
+      if (readings[i].mentions.length == 1) i,
+  ];
+  if (alone.isNotEmpty) found = alone;
+
   if (found.isEmpty) {
     for (final other in _near[mention.key] ?? const <String>[]) {
       final near = where((r) => names(r, other));

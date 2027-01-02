@@ -91,6 +91,9 @@ die gemeinsamen Bausteine in `lib/core/widgets/studio.dart`.
 - Der klingende Takt ist golden hinterlegt; die Takte der Schleife sind blau hinterlegt und unterstrichen, damit sie nicht nur an der Farbe zu erkennen sind.
 - Tastenkürzel drücken den Knopf gleichen Namens (`core/keys/app_shortcuts.dart`): „Speichern“ und „Song bearbeiten“ heißen deshalb überall so. Escape schließt jedes Blatt, das man auch durch Tippen daneben schließen kann.
 - Im Stillstand wird nichts gezeichnet: kein `Ticker`, der ohne Bewegung weiterläuft. Für die Bühne prüft das `stage_extras_test.dart`.
+- Löschen heißt bei eigenen Songs, Setlisten und Dateien: in den Papierkorb. Erst dort steht „Endgültig löschen“, mit Nachfrage.
+- Menüs passen ohne Scrollen auf 375 × 667; was mehr Platz braucht, bekommt ein eigenes Blatt (`export_sheet.dart`). Blätter öffnet die Seite, nicht die Leiste: Sonst erben sie deren weiße Symbole.
+- Akkordmuster stehen in einer Zeile über der Musik. Ist wenig Höhe da, läuft sie seitlich, die Noten behalten den Platz.
 - Unwiderrufliches („Alles ersetzen“, „Für alle löschen?“) steht getrennt vom üblichen Weg und fragt nach.
 - Text in den Noten steht in Tinos (`assets/verovio/font.js`), überall gleich breit.
 - Stiftfarben sind Rot, Blau, Dunkelbraun und Gold als Textmarker; sie stehen in `ink_view.dart` und `assets/verovio/ink.js` und müssen dort gleich sein.

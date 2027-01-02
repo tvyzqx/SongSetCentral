@@ -20,7 +20,14 @@ Struktur: `lib/core` (übergreifend), `lib/db` (Datenbank), `lib/features/<name>
 | 6 Rollen/Zusammenarbeit, 8 Sync/Offline/Settings | Zentrale in `main`, Gerätetest offen |
 | 10 Polish/QA/Release | offen |
 
-Zuletzt (2027-01-01, nach 0.1.18, noch nicht veröffentlicht): Ausgeschriebene Noten, Setlisten, Organisationen
+Zuletzt (2027-01-02, nach 0.1.18, noch nicht veröffentlicht): Papierkorb, Akkordmuster, Stimmen zusammenführen, Sounddateien
+- Einstellungen → „Papierkorb“: eigene Songs, Setlisten und deren Dateien zurückholen; endgültig gelöscht nach 30 Tagen, einstellbar (`lib/features/trash`). Für früher Gelöschtes läuft die Frist ab dem Update
+- Akkordmuster je Song, als Zeile über Text, Noten und Bühne, in jeder Tonart; stehen im ChordPro-Text (`chord_patterns.dart`)
+- Zwei Stimmen in ein Notensystem als neue Stimme, gleiche Noten einmal (`merge_parts.dart`)
+- „Exportieren“ ist ein eigenes Blatt. Sounddatei für eine, mehrere oder jede Stimme einzeln, M4A auf iOS, Android und macOS (eigener Swift- und Kotlin-Code, noch nicht gebaut), sonst WAV (`audio_file.dart`)
+- Setlistenauswahl sagt, wo der Song schon drin ist. Datenbank weiter Version 12, keine neuen Pakete
+
+Davor (2027-01-01, nach 0.1.18, noch nicht veröffentlicht): Ausgeschriebene Noten, Setlisten, Organisationen
 - „Ausgeschrieben“ unter „Ansicht“, auf der Bühne und für alle Songs in den Einstellungen: jede Strophe mit eigenen Noten (`lib/core/music/written_out.dart`)
 - „Zu einer Setliste hinzufügen“ auch im Menü der Songansicht, mit den Setlisten aller Gruppen des Bündels
 - Gruppen stehen in jeder Auswahl unter ihrer Organisation, wenn eine Zentrale mehrere hat (`byPlace`)

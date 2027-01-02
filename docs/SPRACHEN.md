@@ -38,6 +38,8 @@ Die App spricht Deutsch, Englisch, Spanisch, Französisch und Italienisch. Deuts
 | Halbton | semitone | semitono | demi-ton | semitono |
 | Takt | bar | compás | mesure | battuta |
 | ausgeschrieben (Noten) | written out | escrita por completo | écrite en entier | scritto per esteso |
+| Akkordmuster | chord pattern | patrón de acordes | suite d'accords | giro di accordi |
+| Sounddatei | sound file | archivo de audio | fichier audio | file audio |
 | Noten | notes, score | partitura | partition | spartito |
 | Liedtext | lyrics | letra | paroles | testo |
 | Probe | rehearsal | ensayo | répétition | prova |

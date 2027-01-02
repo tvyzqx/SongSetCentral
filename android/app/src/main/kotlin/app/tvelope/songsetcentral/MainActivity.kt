@@ -11,11 +11,13 @@ import kotlin.concurrent.thread
 
 class MainActivity : FlutterActivity() {
     private var voiceMonitor: VoiceMonitor? = null
+    private var audioFileMaker: AudioFileMaker? = null
 
     /** Reads files the app was opened with, see lib/core/files/opened_file_io.dart. */
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         voiceMonitor = VoiceMonitor(this, flutterEngine.dartExecutor.binaryMessenger)
+        audioFileMaker = AudioFileMaker(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "app.tvelope.songsetcentral/files",
@@ -40,6 +42,8 @@ class MainActivity : FlutterActivity() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         voiceMonitor?.dispose()
         voiceMonitor = null
+        audioFileMaker?.dispose()
+        audioFileMaker = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

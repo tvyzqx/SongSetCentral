@@ -508,7 +508,8 @@ class _NotationViewState extends ConsumerState<NotationView> {
         final player = ref.watch(songPlayerProvider);
         void track() {
           player.stop();
-          showPracticeTrack(context, request: request, score: score);
+          showPracticeTrack(context,
+              request: request, score: score, parts: visible);
         }
 
         final drawn = layers.contains(ScoreLayer.notes) ||

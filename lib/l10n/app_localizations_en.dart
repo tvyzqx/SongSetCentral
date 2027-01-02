@@ -798,26 +798,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get songExport => 'Export';
 
   @override
-  String get songExportChordPro => 'Export ChordPro';
-
-  @override
-  String get songExportPdf => 'Export PDF';
-
-  @override
-  String get songExportPdf2 => 'Export PDF (2 columns)';
-
-  @override
-  String get songExportMidi => 'Export MIDI (chords)';
-
-  @override
   String get songExportMidiNoChords => 'No chords to export to MIDI.';
-
-  @override
-  String get songExportMusicXml => 'Export MusicXML';
-
-  @override
-  String get songExportMusicXmlNoScore =>
-      'No notation to export — import a MusicXML or Guitar Pro file first.';
 
   @override
   String get songExported => 'Exported.';
@@ -4749,26 +4730,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playSettings => 'Tempo, loop, count-in';
 
   @override
-  String get trackTitle => 'Practice track';
+  String get trackTitle => 'As a sound file';
 
   @override
   String get trackHint =>
-      'Made from the notes: your own part loud and the others soft, or the other way round.';
-
-  @override
-  String get trackPart => 'Part';
-
-  @override
-  String get trackMine => 'My part loud';
-
-  @override
-  String get trackOthers => 'My part soft';
-
-  @override
-  String get trackOnly => 'Only my part';
-
-  @override
-  String get trackWithout => 'Without my part';
+      'For practising in any player: one part, several together, or each on its own. It sounds in the key shown now.';
 
   @override
   String get trackListen => 'Listen';
@@ -4786,12 +4752,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trackMaking => 'Making the recording …';
 
   @override
-  String get trackFailed => 'The practice track could not be made.';
-
-  @override
-  String trackName(String song, String part, String mode, int percent) {
-    return '$song – $part ($mode, $percent %)';
-  }
+  String get trackFailed => 'The sound file could not be made.';
 
   @override
   String get textReviewTitle => 'Look at the chords';
@@ -8463,4 +8424,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sectionVerse => 'Verse';
+
+  @override
+  String get partsMerge => 'Put together with a part';
+
+  @override
+  String get partsMergeTitle => 'Put parts together';
+
+  @override
+  String partsMergeHint(String name) {
+    return 'Both parts go on one staff, and notes they share stand there once. “$name” and the other part stay as they are.';
+  }
+
+  @override
+  String get partsMergeName => 'Name of the new part';
+
+  @override
+  String partsMerged(String name) {
+    return '“$name” is there.';
+  }
+
+  @override
+  String get partsShowOnly => 'Show only this';
+
+  @override
+  String get trackParts => 'Parts';
+
+  @override
+  String get trackTogether => 'All in one file';
+
+  @override
+  String get trackEach => 'One file per part';
+
+  @override
+  String get trackQuiet => 'The other parts softly with it';
+
+  @override
+  String trackListenTo(String part) {
+    return 'Listen to $part';
+  }
+
+  @override
+  String trackShareMany(int n) {
+    return 'Share $n files';
+  }
+
+  @override
+  String trackMakingOf(int all, int n) {
+    return 'Making file $n of $all …';
+  }
+
+  @override
+  String get trackSoft => 'others soft';
+
+  @override
+  String get exportTitle => 'Export';
+
+  @override
+  String get exportSoundHint => 'For practising, also each part on its own';
+
+  @override
+  String get exportPdf => 'PDF';
+
+  @override
+  String get exportPdf2 => 'PDF, two columns';
+
+  @override
+  String get exportMidi => 'MIDI (chords)';
+
+  @override
+  String get exportMusicXml => 'MusicXML (notes)';
+
+  @override
+  String get exportChordPro => 'ChordPro (lyrics and chords)';
 }

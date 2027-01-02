@@ -1574,47 +1574,11 @@ abstract class AppLocalizations {
   /// **'Export'**
   String get songExport;
 
-  /// No description provided for @songExportChordPro.
-  ///
-  /// In en, this message translates to:
-  /// **'Export ChordPro'**
-  String get songExportChordPro;
-
-  /// No description provided for @songExportPdf.
-  ///
-  /// In en, this message translates to:
-  /// **'Export PDF'**
-  String get songExportPdf;
-
-  /// No description provided for @songExportPdf2.
-  ///
-  /// In en, this message translates to:
-  /// **'Export PDF (2 columns)'**
-  String get songExportPdf2;
-
-  /// No description provided for @songExportMidi.
-  ///
-  /// In en, this message translates to:
-  /// **'Export MIDI (chords)'**
-  String get songExportMidi;
-
   /// No description provided for @songExportMidiNoChords.
   ///
   /// In en, this message translates to:
   /// **'No chords to export to MIDI.'**
   String get songExportMidiNoChords;
-
-  /// No description provided for @songExportMusicXml.
-  ///
-  /// In en, this message translates to:
-  /// **'Export MusicXML'**
-  String get songExportMusicXml;
-
-  /// No description provided for @songExportMusicXmlNoScore.
-  ///
-  /// In en, this message translates to:
-  /// **'No notation to export — import a MusicXML or Guitar Pro file first.'**
-  String get songExportMusicXmlNoScore;
 
   /// No description provided for @songExported.
   ///
@@ -8273,44 +8237,14 @@ abstract class AppLocalizations {
   /// No description provided for @trackTitle.
   ///
   /// In en, this message translates to:
-  /// **'Practice track'**
+  /// **'As a sound file'**
   String get trackTitle;
 
   /// No description provided for @trackHint.
   ///
   /// In en, this message translates to:
-  /// **'Made from the notes: your own part loud and the others soft, or the other way round.'**
+  /// **'For practising in any player: one part, several together, or each on its own. It sounds in the key shown now.'**
   String get trackHint;
-
-  /// No description provided for @trackPart.
-  ///
-  /// In en, this message translates to:
-  /// **'Part'**
-  String get trackPart;
-
-  /// No description provided for @trackMine.
-  ///
-  /// In en, this message translates to:
-  /// **'My part loud'**
-  String get trackMine;
-
-  /// No description provided for @trackOthers.
-  ///
-  /// In en, this message translates to:
-  /// **'My part soft'**
-  String get trackOthers;
-
-  /// No description provided for @trackOnly.
-  ///
-  /// In en, this message translates to:
-  /// **'Only my part'**
-  String get trackOnly;
-
-  /// No description provided for @trackWithout.
-  ///
-  /// In en, this message translates to:
-  /// **'Without my part'**
-  String get trackWithout;
 
   /// No description provided for @trackListen.
   ///
@@ -8345,14 +8279,8 @@ abstract class AppLocalizations {
   /// No description provided for @trackFailed.
   ///
   /// In en, this message translates to:
-  /// **'The practice track could not be made.'**
+  /// **'The sound file could not be made.'**
   String get trackFailed;
-
-  /// No description provided for @trackName.
-  ///
-  /// In en, this message translates to:
-  /// **'{song} – {part} ({mode}, {percent} %)'**
-  String trackName(String song, String part, String mode, int percent);
 
   /// No description provided for @textReviewTitle.
   ///
@@ -13861,6 +13789,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Verse'**
   String get sectionVerse;
+
+  /// No description provided for @partsMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Put together with a part'**
+  String get partsMerge;
+
+  /// No description provided for @partsMergeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Put parts together'**
+  String get partsMergeTitle;
+
+  /// No description provided for @partsMergeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Both parts go on one staff, and notes they share stand there once. “{name}” and the other part stay as they are.'**
+  String partsMergeHint(String name);
+
+  /// No description provided for @partsMergeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the new part'**
+  String get partsMergeName;
+
+  /// No description provided for @partsMerged.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is there.'**
+  String partsMerged(String name);
+
+  /// No description provided for @partsShowOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Show only this'**
+  String get partsShowOnly;
+
+  /// No description provided for @trackParts.
+  ///
+  /// In en, this message translates to:
+  /// **'Parts'**
+  String get trackParts;
+
+  /// No description provided for @trackTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'All in one file'**
+  String get trackTogether;
+
+  /// No description provided for @trackEach.
+  ///
+  /// In en, this message translates to:
+  /// **'One file per part'**
+  String get trackEach;
+
+  /// No description provided for @trackQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'The other parts softly with it'**
+  String get trackQuiet;
+
+  /// No description provided for @trackListenTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to {part}'**
+  String trackListenTo(String part);
+
+  /// No description provided for @trackShareMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Share {n} files'**
+  String trackShareMany(int n);
+
+  /// No description provided for @trackMakingOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Making file {n} of {all} …'**
+  String trackMakingOf(int all, int n);
+
+  /// No description provided for @trackSoft.
+  ///
+  /// In en, this message translates to:
+  /// **'others soft'**
+  String get trackSoft;
+
+  /// No description provided for @exportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportTitle;
+
+  /// No description provided for @exportSoundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For practising, also each part on its own'**
+  String get exportSoundHint;
+
+  /// No description provided for @exportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get exportPdf;
+
+  /// No description provided for @exportPdf2.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF, two columns'**
+  String get exportPdf2;
+
+  /// No description provided for @exportMidi.
+  ///
+  /// In en, this message translates to:
+  /// **'MIDI (chords)'**
+  String get exportMidi;
+
+  /// No description provided for @exportMusicXml.
+  ///
+  /// In en, this message translates to:
+  /// **'MusicXML (notes)'**
+  String get exportMusicXml;
+
+  /// No description provided for @exportChordPro.
+  ///
+  /// In en, this message translates to:
+  /// **'ChordPro (lyrics and chords)'**
+  String get exportChordPro;
 }
 
 class _AppLocalizationsDelegate

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
+import 'package:songsetcentral/core/music/chord_patterns.dart';
 import 'package:songsetcentral/core/music/arrangement.dart'
     show keyOfScore, transposeKey;
 import 'package:songsetcentral/core/music/harmony_text.dart' show hasHarmonies;
@@ -424,6 +425,20 @@ class _ViewSheetState extends ConsumerState<ViewSheet> {
                 ],
               ),
             ],
+            if (has(ViewSection.look) &&
+                patternsOf(ref
+                            .watch(songVersionViewProvider(widget.request))
+                            .value
+                            ?.song
+                            .bodyChordPro ??
+                        '')
+                    .isNotEmpty)
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.patterns),
+                value: shown.view.patterns,
+                onChanged: notifier.setPatterns,
+              ),
             if (has(ViewSection.look) && WrittenOut.useful(score))
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,

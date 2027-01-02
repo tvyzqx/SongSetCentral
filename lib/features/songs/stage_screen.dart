@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import 'package:songsetcentral/core/music/chord_patterns.dart';
 import 'package:songsetcentral/core/music/harmony_text.dart';
 import 'package:songsetcentral/core/music/spelling.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
@@ -34,6 +35,7 @@ import 'package:songsetcentral/features/songs/data/sheet_source.dart';
 import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/widgets/chord_patterns_view.dart';
 import 'package:songsetcentral/features/songs/widgets/chordpro_view.dart';
 import 'package:songsetcentral/features/songs/widgets/key_capo.dart';
 import 'package:songsetcentral/features/songs/widgets/notation_view.dart';
@@ -923,7 +925,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
                   _withNote(note, content, switch (content) {
                     StageContent.sheet =>
                       _sheetView(song, _sheet(song, score, shown), shown),
-                    StageContent.notes => _notesView(score!, shown!),
+                    StageContent.notes => _notesView(song, score!, shown!),
                     StageContent.pdf => Padding(
                         // The bars must not lie over what is drawn on.
                         padding: _drawing
@@ -1300,6 +1302,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
                     style: TextStyle(
                         color: _c.accent, fontWeight: FontWeight.w600)),
               _facts(song),
+              _patterns(song),
             ],
           ),
         ),
@@ -1356,6 +1359,29 @@ class _StageScreenState extends ConsumerState<StageScreen>
             _sign(Icon(LucideIcons.activity, size: 18, color: _c.accent),
                 '${song.bpm} BPM', '${song.bpm} BPM'),
         ],
+      );
+
+  /// The chord patterns; [notes] when they stand above notes, whose key may be
+  /// another than that of the text.
+  Widget _patterns(Song song,
+          {double scale = 1,
+          bool notes = false,
+          EdgeInsets padding = EdgeInsets.zero}) =>
+      PatternsBar(
+        songId: widget.songId,
+        patterns: patternsShown(
+            song,
+            widget.transpose +
+                (notes
+                    ? ref.watch(songMergeProvider(widget.songId))?.shift ?? 0
+                    : 0) +
+                (ref.watch(readingPitchProvider).value ?? InstrumentPitch.c)
+                    .semitones -
+                _capo),
+        onChord: _showChord,
+        stage: true,
+        scale: scale,
+        padding: padding,
       );
 
   Widget _sheetTouch({required Widget child}) => StageTouch(
@@ -1428,6 +1454,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
                 ),
               const SizedBox(height: AppTokens.space8),
               _facts(song),
+              _patterns(song, scale: _fontScale),
               const SizedBox(height: AppTokens.space20),
               ChordProView(
                 document: doc,
@@ -1451,7 +1478,7 @@ class _StageScreenState extends ConsumerState<StageScreen>
         null => strokes,
       };
 
-  Widget _notesView(SongScore score, ShownScore shown) {
+  Widget _notesView(Song song, SongScore score, ShownScore shown) {
     final layers = {
       ...shown.layers,
       if (!shown.drawn) ScoreLayer.notes,
@@ -1472,7 +1499,15 @@ class _StageScreenState extends ConsumerState<StageScreen>
               onTap: _tapAt,
               onSwipe: _swiping,
               child: Center(child: Text(context.l10n.notationUnsupported)))
-          : VerovioView(
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _patterns(song,
+                    notes: true,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: AppTokens.space12)),
+                Expanded(
+                  child: VerovioView(
               musicXml: shown.feed(context.l10n, score,
                   layers: layers, read: _read(score, shown.pitch)),
               stage: true,
@@ -1506,6 +1541,9 @@ class _StageScreenState extends ConsumerState<StageScreen>
                   _tell();
                 }
               },
+            ),
+                ),
+              ],
             ),
     );
   }
@@ -1722,6 +1760,24 @@ class _StageScreenState extends ConsumerState<StageScreen>
                         .setWrittenOut(_out == null),
                     child: Text(l10n.writtenOut),
                   ),
+                if (content != StageContent.pdf &&
+                    patternsOf(ref
+                                .read(songVersionViewProvider(_request))
+                                .value
+                                ?.song
+                                .bodyChordPro ??
+                            '')
+                        .isNotEmpty)
+                  if (ref.read(songViewProvider(widget.songId)).value?.patterns ??
+                          true
+                      case final on)
+                    CheckedPopupMenuItem(
+                      checked: on,
+                      value: () => ref
+                          .read(songViewProvider(widget.songId).notifier)
+                          .setPatterns(!on),
+                      child: Text(l10n.patterns),
+                    ),
                 if (content == StageContent.sheet)
                   menuItem(_chooseColumns, LucideIcons.columns,
                       l10n.stageColumns),

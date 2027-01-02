@@ -233,7 +233,7 @@ abstract class AppLocalizations {
   /// No description provided for @songDeleteConfirmMessage.
   ///
   /// In en, this message translates to:
-  /// **'This song will be removed. You can\'t undo this.'**
+  /// **'The song goes to the trash. You can bring it back from there until the trash deletes it for good.'**
   String get songDeleteConfirmMessage;
 
   /// No description provided for @songUntitled.
@@ -3359,7 +3359,7 @@ abstract class AppLocalizations {
   /// No description provided for @setlistDeleteBody.
   ///
   /// In en, this message translates to:
-  /// **'“{name}” and its running order will be removed.'**
+  /// **'“{name}” goes to the trash with its running order. You can bring it back from there.'**
   String setlistDeleteBody(String name);
 
   /// No description provided for @setlistSongCount.
@@ -8567,7 +8567,7 @@ abstract class AppLocalizations {
   /// No description provided for @manyDeleteText.
   ///
   /// In en, this message translates to:
-  /// **'This cannot be undone.'**
+  /// **'They go to the trash. You can bring them back from there.'**
   String get manyDeleteText;
 
   /// No description provided for @manyDeleteShared.
@@ -13705,6 +13705,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every verse gets its own notes. For a single song, change it in its notes under “View”.'**
   String get writtenOutAlwaysHint;
+
+  /// No description provided for @setHas.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Already in it} other{Already in it {n} times}}'**
+  String setHas(int n);
+
+  /// No description provided for @setHasSome.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {all} already in it'**
+  String setHasSome(int all, int n);
+
+  /// No description provided for @trashOwnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring back deleted songs, setlists and files'**
+  String get trashOwnHint;
+
+  /// No description provided for @trashHere.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device'**
+  String get trashHere;
+
+  /// No description provided for @trashHereEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing deleted here.'**
+  String get trashHereEmpty;
+
+  /// No description provided for @trashKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for good after'**
+  String get trashKeep;
+
+  /// No description provided for @trashDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 day} other{{n} days}}'**
+  String trashDays(int n);
+
+  /// No description provided for @trashNever.
+  ///
+  /// In en, this message translates to:
+  /// **'never'**
+  String get trashNever;
+
+  /// No description provided for @trashLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{deleted for good today} =1{1 day left} other{{n} days left}}'**
+  String trashLeft(int n);
+
+  /// No description provided for @trashForGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for good'**
+  String get trashForGood;
+
+  /// No description provided for @trashForGoodText.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” will then be gone and can\'t be brought back.'**
+  String trashForGoodText(String name);
+
+  /// No description provided for @trashEmptyNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty trash'**
+  String get trashEmptyNow;
+
+  /// No description provided for @trashEmptyText.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 item will be deleted for good. This cannot be undone.} other{{n} items will be deleted for good. This cannot be undone.}}'**
+  String trashEmptyText(int n);
+
+  /// No description provided for @trashFileOf.
+  ///
+  /// In en, this message translates to:
+  /// **'File of “{name}”'**
+  String trashFileOf(String name);
+
+  /// No description provided for @trashServerDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted things stay there for 30 days.'**
+  String get trashServerDays;
+
+  /// No description provided for @trashGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash of the groups'**
+  String get trashGroups;
+
+  /// No description provided for @patterns.
+  ///
+  /// In en, this message translates to:
+  /// **'Chord patterns'**
+  String get patterns;
+
+  /// No description provided for @patternsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Chords that come again and again in the song. They stand above it and move with it into any key.'**
+  String get patternsHint;
+
+  /// No description provided for @patternsShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show above the song'**
+  String get patternsShow;
+
+  /// No description provided for @patternName.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it is played'**
+  String get patternName;
+
+  /// No description provided for @patternChords.
+  ///
+  /// In en, this message translates to:
+  /// **'Chords'**
+  String get patternChords;
+
+  /// No description provided for @patternAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a pattern'**
+  String get patternAdd;
+
+  /// No description provided for @patternFromOther.
+  ///
+  /// In en, this message translates to:
+  /// **'From another song'**
+  String get patternFromOther;
+
+  /// No description provided for @patternsNoOther.
+  ///
+  /// In en, this message translates to:
+  /// **'No other song has chord patterns yet.'**
+  String get patternsNoOther;
+
+  /// No description provided for @patternsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Found in the song'**
+  String get patternsFound;
+
+  /// No description provided for @sectionVerse.
+  ///
+  /// In en, this message translates to:
+  /// **'Verse'**
+  String get sectionVerse;
 }
 
 class _AppLocalizationsDelegate

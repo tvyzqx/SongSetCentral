@@ -11,10 +11,12 @@ import 'package:songsetcentral/core/music/song_score.dart';
 import 'package:songsetcentral/core/providers.dart';
 import 'package:songsetcentral/core/routing/app_router.dart';
 import 'package:songsetcentral/core/sync/sync_controller.dart';
+import 'package:songsetcentral/core/files/file_store.dart';
 import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/setlists/data/setlist_repository.dart';
 import 'package:songsetcentral/features/songs/data/ink.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
+import 'package:songsetcentral/features/trash/own_trash.dart';
 import 'package:songsetcentral/features/songs/data/song_version_view.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
@@ -136,6 +138,10 @@ void main() {
     await sets.removeItem((await sets.items(set)).first.id);
     expect((await songs.getVersions(song)).map((v) => v.id), [b.id]);
     await sets.deleteSetlist(set);
+    // In the trash it keeps them, until it is deleted for good.
+    final trash = OwnTrash(db, MemoryFileStore());
+    expect((await songs.getVersions(song)).map((v) => v.id), [b.id]);
+    await trash.purge(await trash.items());
     expect(await songs.getVersions(song), isEmpty);
   });
 

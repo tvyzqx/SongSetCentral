@@ -26,6 +26,7 @@ import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/widgets/song_versions_tab.dart';
 import 'package:songsetcentral/features/songs/widgets/keep_copy_row.dart';
+import 'package:songsetcentral/l10n/app_localizations.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 // What can be done with a song, for the library's menu, its details and the
@@ -122,7 +123,13 @@ Future<void> togglePractice(
 
 /// A set that [songs] may be added to, and which of their editions go into it:
 /// a group gets its own.
-typedef SetChoice = ({Setlist set, String place, List<String> songs});
+/// [has]: for each of the songs, how often the set has it already.
+typedef SetChoice = ({
+  Setlist set,
+  String place,
+  List<String> songs,
+  List<int> has,
+});
 
 /// The sets all of [songs] may be added to: personal ones, and those of the
 /// groups the person plans for that have the songs, as they are or as an
@@ -161,23 +168,66 @@ Future<List<SetChoice>> setlistsForSongs(
       for (final g in ref.read(setlistGroupsProvider))
         if (there.every((has) => has.containsKey(g.id))) g,
     ];
+    final has = <(String, String), int>{};
+    for (final i in await ref
+        .read(setlistRepositoryProvider)
+        .entriesOf([for (final s in own) s.id])) {
+      if (i.songId case final song?) {
+        has.update((i.setlistId, song), (n) => n + 1, ifAbsent: () => 1);
+      }
+    }
+    SetChoice choice(Setlist s, String place, List<String> songs) => (
+          set: s,
+          place: place,
+          songs: songs,
+          has: [for (final id in songs) has[(s.id, id)] ?? 0],
+        );
     return [
       for (final s in own)
-        if (s.serverId == null)
-          (set: s, place: '', songs: [for (final x in songs) x.id]),
+        if (s.serverId == null) choice(s, '', [for (final x in songs) x.id]),
       for (final p in byPlace(ref, planned))
         for (final g in p.groups)
           for (final s in own)
             if (s.serverId != null && s.workspaceId == g.id)
-              (
-                set: s,
-                place: nameInPlace(g.name, p.place),
-                songs: [for (final has in there) has[g.id]!],
-              ),
+              choice(s, nameInPlace(g.name, p.place),
+                  [for (final has in there) has[g.id]!]),
     ];
   } finally {
     open.close();
   }
+}
+
+/// That a set has some of the songs already; null when it has none.
+String? _hasLine(AppLocalizations l10n, List<int> has) {
+  final n = has.where((n) => n > 0).length;
+  if (n == 0) return null;
+  return has.length == 1
+      ? l10n.setHas(has.single)
+      : l10n.setHasSome(n, has.length);
+}
+
+/// Only says so: some songs are played twice.
+class AlreadyIn extends StatelessWidget {
+  const AlreadyIn(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 2),
+        child: Row(
+          children: [
+            Icon(LucideIcons.check,
+                size: 14, color: Theme.of(context).colorScheme.primary),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(text,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.primary)),
+            ),
+          ],
+        ),
+      );
 }
 
 /// Lets the person choose one of the sets for [songs], or begin a new one; with
@@ -217,6 +267,7 @@ Future<({String id, String name, List<String> songs})?> chooseSetlist(
                         ?.copyWith(color: context.palette.muted),
                   );
                 }),
+                if (_hasLine(l10n, s.has) case final line?) AlreadyIn(line),
               ],
             ),
           ),

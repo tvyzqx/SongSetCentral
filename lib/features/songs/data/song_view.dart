@@ -85,7 +85,11 @@ class SongView {
     this.autoClef = false,
     this.tab = false,
     this.writtenOut,
+    this.patterns = true,
   });
+
+  /// The chord patterns stand above the song.
+  final bool patterns;
 
   /// Every verse with notes of its own, without repeats; null = as the person
   /// has it for all songs.
@@ -124,6 +128,7 @@ class SongView {
     bool? autoClef,
     bool? tab,
     bool? Function()? writtenOut,
+    bool? patterns,
     Set<String>? visiblePartIds,
     bool clearVisible = false,
     NotationLens? lens,
@@ -140,6 +145,7 @@ class SongView {
       autoClef: autoClef ?? this.autoClef,
       tab: tab ?? this.tab,
       writtenOut: writtenOut == null ? this.writtenOut : writtenOut(),
+      patterns: patterns ?? this.patterns,
     );
   }
 
@@ -174,6 +180,7 @@ class SongView {
         if (autoClef) 'autoClef': true,
         if (tab) 'tab': true,
         'writtenOut': ?writtenOut,
+        if (!patterns) 'patterns': false,
       };
 
   factory SongView.fromJson(Map<String, Object?> json) {
@@ -203,6 +210,7 @@ class SongView {
       autoClef: json['autoClef'] == true,
       tab: json['tab'] == true,
       writtenOut: json['writtenOut'] as bool?,
+      patterns: json['patterns'] != false,
     );
   }
 

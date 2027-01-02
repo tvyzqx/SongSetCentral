@@ -74,7 +74,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get songDeleteConfirmMessage =>
-      'Dieser Song wird entfernt. Das lässt sich nicht rückgängig machen.';
+      'Der Song kommt in den Papierkorb. Von dort lässt er sich zurückholen, bis der Papierkorb ihn endgültig löscht.';
 
   @override
   String get songUntitled => 'Song ohne Titel';
@@ -1797,7 +1797,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String setlistDeleteBody(String name) {
-    return '„$name“ und die Reihenfolge werden entfernt.';
+    return '„$name“ kommt mit der Reihenfolge in den Papierkorb und lässt sich von dort zurückholen.';
   }
 
   @override
@@ -4971,7 +4971,8 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get manyDeleteText => 'Das lässt sich nicht rückgängig machen.';
+  String get manyDeleteText =>
+      'Sie kommen in den Papierkorb und lassen sich von dort zurückholen.';
 
   @override
   String manyDeleteShared(int n) {
@@ -8390,4 +8391,125 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get writtenOutAlwaysHint =>
       'Jede Strophe bekommt eigene Noten. Für einen einzelnen Song stellst du es in seinen Noten unter „Ansicht“ um.';
+
+  @override
+  String setHas(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Schon $n-mal enthalten',
+      one: 'Schon enthalten',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String setHasSome(int all, int n) {
+    return '$n von $all schon enthalten';
+  }
+
+  @override
+  String get trashOwnHint =>
+      'Gelöschte Songs, Setlisten und Dateien zurückholen';
+
+  @override
+  String get trashHere => 'Auf diesem Gerät';
+
+  @override
+  String get trashHereEmpty => 'Hier liegt nichts Gelöschtes.';
+
+  @override
+  String get trashKeep => 'Endgültig löschen nach';
+
+  @override
+  String trashDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Tagen',
+      one: '1 Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trashNever => 'nie';
+
+  @override
+  String trashLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'noch $n Tage',
+      one: 'noch 1 Tag',
+      zero: 'wird heute endgültig gelöscht',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trashForGood => 'Endgültig löschen';
+
+  @override
+  String trashForGoodText(String name) {
+    return '„$name“ ist danach weg und lässt sich nicht mehr zurückholen.';
+  }
+
+  @override
+  String get trashEmptyNow => 'Papierkorb leeren';
+
+  @override
+  String trashEmptyText(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          '$n Einträge werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.',
+      one:
+          '1 Eintrag wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trashFileOf(String name) {
+    return 'Datei von „$name“';
+  }
+
+  @override
+  String get trashServerDays => 'Gelöschtes bleibt dort 30 Tage.';
+
+  @override
+  String get trashGroups => 'Papierkörbe der Gruppen';
+
+  @override
+  String get patterns => 'Akkordmuster';
+
+  @override
+  String get patternsHint =>
+      'Akkorde, die sich im Song wiederholen. Sie stehen über dem Song und gehen in jede Tonart mit.';
+
+  @override
+  String get patternsShow => 'Über dem Song zeigen';
+
+  @override
+  String get patternName => 'Wo es gespielt wird';
+
+  @override
+  String get patternChords => 'Akkorde';
+
+  @override
+  String get patternAdd => 'Muster hinzufügen';
+
+  @override
+  String get patternFromOther => 'Aus einem anderen Song';
+
+  @override
+  String get patternsNoOther => 'Noch kein anderer Song hat Akkordmuster.';
+
+  @override
+  String get patternsFound => 'Im Song gefunden';
+
+  @override
+  String get sectionVerse => 'Strophe';
 }

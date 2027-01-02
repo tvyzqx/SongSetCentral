@@ -47,6 +47,7 @@ import 'package:songsetcentral/features/setlists/setlist_builder_screen.dart';
 import 'package:songsetcentral/features/setlists/setlist_runner_screen.dart';
 import 'package:songsetcentral/features/setlists/setlists_screen.dart';
 import 'package:songsetcentral/features/settings/keys_screen.dart';
+import 'package:songsetcentral/features/trash/own_trash_screen.dart';
 import 'package:songsetcentral/features/songs/follow_screen.dart';
 import 'package:songsetcentral/features/songs/import_screen.dart';
 import 'package:songsetcentral/features/songs/pages_screen.dart';
@@ -138,6 +139,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             _page('settings', (_) => const SettingsScreen(), routes: [
               // Before ":section".
               _page('ai-songs', (_) => const AiSongsScreen()),
+              _page('trash', (_) => const OwnTrashScreen()),
               _page(
                 ':section',
                 (state) => SettingsSectionScreen(

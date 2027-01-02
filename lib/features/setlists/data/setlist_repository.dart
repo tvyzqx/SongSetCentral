@@ -301,8 +301,6 @@ class SetlistRepository {
   Future<void> deleteSetlist(String id) async {
     await _db.transaction(() async {
       final now = DateTime.now();
-      final set = await _setlist(id);
-      final entries = await items(id);
       await (_db.update(_db.setlists)..where((t) => t.id.equals(id))).write(
         SetlistsCompanion(
           deleted: const Value(true),
@@ -310,8 +308,9 @@ class SetlistRepository {
           updatedAt: Value(now),
         ),
       );
+      // What was taken out before stays as it is: it does not come back.
       await (_db.update(_db.setlistItems)
-            ..where((t) => t.setlistId.equals(id)))
+            ..where((t) => t.setlistId.equals(id) & t.deleted.equals(false)))
           .write(
         SetlistItemsCompanion(
           deleted: const Value(true),
@@ -319,12 +318,7 @@ class SetlistRepository {
           updatedAt: Value(now),
         ),
       );
-      // A group's set can come back from the trash, with its versions.
-      if (set?.serverId == null) {
-        for (final i in entries) {
-          await _dropUnused(i.versionId);
-        }
-      }
+      // It can come back from the trash, with the versions of its entries.
     });
   }
 
@@ -332,6 +326,12 @@ class SetlistRepository {
 
   Stream<List<SetlistItem>> watchItems(String setlistId) =>
       _items(setlistId).watch();
+
+  /// The entries of several sets.
+  Future<List<SetlistItem>> entriesOf(List<String> sets) =>
+      (_db.select(_db.setlistItems)
+            ..where((t) => t.setlistId.isIn(sets) & t.deleted.equals(false)))
+          .get();
 
   Future<List<SetlistItem>> items(String setlistId) =>
       _items(setlistId).get();

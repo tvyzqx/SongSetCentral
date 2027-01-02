@@ -38,6 +38,7 @@ import 'package:songsetcentral/features/songs/data/song_export.dart';
 import 'package:songsetcentral/features/songs/data/song_join.dart';
 import 'package:songsetcentral/features/songs/data/song_view_provider.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
+import 'package:songsetcentral/features/songs/widgets/chord_patterns_view.dart';
 import 'package:songsetcentral/features/songs/widgets/key_capo.dart';
 import 'package:songsetcentral/features/songs/widgets/my_part_bar.dart';
 import 'package:songsetcentral/features/songs/widgets/practice_track.dart';
@@ -632,6 +633,27 @@ class _NotationViewState extends ConsumerState<NotationView> {
               request: request,
               onStep: (s) => _goTo(player, page, visible, s),
             ),
+            if (ref.watch(songVersionViewProvider(request)).value?.song
+                case final song?)
+              PatternsBar(
+                songId: widget.songId,
+                // The text may be kept in another key than the notes.
+                patterns: patternsShown(
+                    song,
+                    widget.transpose +
+                        (ref.watch(songMergeProvider(widget.songId))?.shift ??
+                            0) +
+                        shown.pitch.semitones -
+                        (combined || layers.contains(ScoreLayer.tab)
+                            ? shown.capo
+                            : 0)),
+                onChord: (c) => showChordSheet(context, c,
+                    capo: combined || layers.contains(ScoreLayer.tab)
+                        ? shown.capo
+                        : 0),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: AppTokens.space12),
+              ),
             const Divider(height: 1),
             Expanded(
               child: drawn

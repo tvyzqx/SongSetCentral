@@ -74,7 +74,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get songDeleteConfirmMessage =>
-      'This song will be removed. You can\'t undo this.';
+      'The song goes to the trash. You can bring it back from there until the trash deletes it for good.';
 
   @override
   String get songUntitled => 'Untitled song';
@@ -1779,7 +1779,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String setlistDeleteBody(String name) {
-    return '“$name” and its running order will be removed.';
+    return '“$name” goes to the trash with its running order. You can bring it back from there.';
   }
 
   @override
@@ -4938,7 +4938,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get manyDeleteText => 'This cannot be undone.';
+  String get manyDeleteText =>
+      'They go to the trash. You can bring them back from there.';
 
   @override
   String manyDeleteShared(int n) {
@@ -8344,4 +8345,122 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get writtenOutAlwaysHint =>
       'Every verse gets its own notes. For a single song, change it in its notes under “View”.';
+
+  @override
+  String setHas(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Already in it $n times',
+      one: 'Already in it',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String setHasSome(int all, int n) {
+    return '$n of $all already in it';
+  }
+
+  @override
+  String get trashOwnHint => 'Bring back deleted songs, setlists and files';
+
+  @override
+  String get trashHere => 'On this device';
+
+  @override
+  String get trashHereEmpty => 'Nothing deleted here.';
+
+  @override
+  String get trashKeep => 'Delete for good after';
+
+  @override
+  String trashDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trashNever => 'never';
+
+  @override
+  String trashLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n days left',
+      one: '1 day left',
+      zero: 'deleted for good today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trashForGood => 'Delete for good';
+
+  @override
+  String trashForGoodText(String name) {
+    return '“$name” will then be gone and can\'t be brought back.';
+  }
+
+  @override
+  String get trashEmptyNow => 'Empty trash';
+
+  @override
+  String trashEmptyText(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n items will be deleted for good. This cannot be undone.',
+      one: '1 item will be deleted for good. This cannot be undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trashFileOf(String name) {
+    return 'File of “$name”';
+  }
+
+  @override
+  String get trashServerDays => 'Deleted things stay there for 30 days.';
+
+  @override
+  String get trashGroups => 'Trash of the groups';
+
+  @override
+  String get patterns => 'Chord patterns';
+
+  @override
+  String get patternsHint =>
+      'Chords that come again and again in the song. They stand above it and move with it into any key.';
+
+  @override
+  String get patternsShow => 'Show above the song';
+
+  @override
+  String get patternName => 'Where it is played';
+
+  @override
+  String get patternChords => 'Chords';
+
+  @override
+  String get patternAdd => 'Add a pattern';
+
+  @override
+  String get patternFromOther => 'From another song';
+
+  @override
+  String get patternsNoOther => 'No other song has chord patterns yet.';
+
+  @override
+  String get patternsFound => 'Found in the song';
+
+  @override
+  String get sectionVerse => 'Verse';
 }

@@ -80,6 +80,9 @@ class SongViewNotifier extends AsyncNotifier<SongView> {
   /// Whether the plain notes have tablature under them.
   Future<void> setTab(bool on) => _save(_current.copyWith(tab: on));
 
+  /// Whether the chord patterns stand above the song.
+  Future<void> setPatterns(bool on) => _save(_current.copyWith(patterns: on));
+
   /// Whether this song is written out; the same as for all songs is not kept,
   /// so that it goes along when that changes.
   Future<void> setWrittenOut(bool on) => _save(_current.copyWith(

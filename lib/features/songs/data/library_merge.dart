@@ -8,6 +8,7 @@ import 'package:songsetcentral/db/app_database.dart';
 import 'package:songsetcentral/features/groups/data/local_groups.dart';
 import 'package:songsetcentral/features/songs/data/same_song.dart';
 import 'package:songsetcentral/features/songs/data/song_repository.dart';
+import 'package:songsetcentral/features/trash/own_trash.dart' show joinedAway;
 
 /// Songs only this device has that are in the private library on [serverId]
 /// already, each with the one there.
@@ -116,4 +117,7 @@ Future<void> mergeIntoLibrary(
         await songs.setFavorite(there.id, true);
       }
       await songs.deleteSong(here.id);
+      // Nobody threw it away: it is not for the trash.
+      await songs.updateSong(
+          here.id, const SongsCompanion(syncError: Value(joinedAway)));
     });

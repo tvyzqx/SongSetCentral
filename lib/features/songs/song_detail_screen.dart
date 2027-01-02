@@ -9,6 +9,7 @@ import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/music/arrangement.dart';
 import 'package:songsetcentral/core/files/pick_file.dart';
 import 'package:songsetcentral/core/files/share_file.dart';
+import 'package:songsetcentral/core/music/chord_patterns.dart';
 import 'package:songsetcentral/core/music/chordpro.dart';
 import 'package:songsetcentral/core/music/musicxml_score.dart';
 import 'package:songsetcentral/core/music/musicxml_writer.dart' show ScoreLayer;
@@ -38,6 +39,8 @@ import 'package:songsetcentral/features/songs/data/sheet_source.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
 import 'package:songsetcentral/features/songs/data/version_providers.dart';
 import 'package:songsetcentral/features/songs/song_actions.dart';
+import 'package:songsetcentral/features/songs/widgets/chord_patterns_sheet.dart';
+import 'package:songsetcentral/features/songs/widgets/chord_patterns_view.dart';
 import 'package:songsetcentral/features/songs/widgets/chord_diagrams_bar.dart';
 import 'package:songsetcentral/features/songs/widgets/key_capo.dart';
 import 'package:songsetcentral/features/songs/widgets/notation_view.dart';
@@ -574,7 +577,10 @@ class _SheetTab extends ConsumerWidget {
               if (onMatch case final match?)
                 _KeyOfNotes(
                     song: song, transpose: transpose, onMatch: match),
-              if (showChords && diagrams) 
+              if (showChords)
+                PatternsBar(
+                    songId: song.id, patterns: doc.patterns, onChord: open),
+              if (showChords && diagrams)
                 ChordDiagramsBar(document: gripped, onChord: open),
             ],
           ),
@@ -933,6 +939,25 @@ class _Toolbar extends ConsumerWidget {
                 selected: diagrams,
                 onSelected: (_) => onToggleDiagrams(),
               ),
+              if (patternsOf(ref
+                          .watch(songVersionViewProvider(request))
+                          .value
+                          ?.song
+                          .bodyChordPro ??
+                      '')
+                  .isNotEmpty)
+                FilterChip(
+                  avatar: const Icon(LucideIcons.repeat, size: 15),
+                  label: Text(l10n.patterns),
+                  selected: ref
+                          .watch(songViewProvider(request.songId))
+                          .value
+                          ?.patterns ??
+                      true,
+                  onSelected: ref
+                      .read(songViewProvider(request.songId).notifier)
+                      .setPatterns,
+                ),
             ],
           ),
           const SizedBox(height: AppTokens.space8),
@@ -968,6 +993,8 @@ class _OverflowMenu extends ConsumerWidget {
     final song = ref.watch(originalSongProvider(songId)).value;
     final editable = song == null || ref.watch(songEditableProvider(song));
     final targets = ref.watch(songTargetsProvider);
+    final view = ref.watch(songVersionViewProvider(request)).value;
+    final mayPatterns = view != null && patternsHome(ref, view) != null;
     final shared = song?.serverId != null;
     final edition = ref.watch(editionOfProvider(songId));
     final copyable = song != null &&
@@ -984,6 +1011,10 @@ class _OverflowMenu extends ConsumerWidget {
             return;
           case 'edit':
             editSong(context, ref, songId, request: request);
+            return;
+          case 'patterns':
+            final view = ref.read(songVersionViewProvider(request)).value;
+            if (view != null) showPatternsSheet(context, view);
             return;
           case 'start_from':
             startSetVersionFrom(context, ref, songId, entry!.itemId);
@@ -1128,6 +1159,8 @@ class _OverflowMenu extends ConsumerWidget {
         if (entry?.edit ?? true)
           menuItem('edit', LucideIcons.pencil,
               entry == null ? l10n.songEdit : l10n.setVersionEdit),
+        if (entry == null && mayPatterns)
+          menuItem('patterns', LucideIcons.repeat, l10n.patterns),
         if (entry?.edit ?? false)
           menuItem('start_from', LucideIcons.gitBranch, l10n.setVersionFrom),
         if (entry != null)

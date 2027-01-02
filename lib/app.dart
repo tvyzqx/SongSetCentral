@@ -22,6 +22,7 @@ import 'package:songsetcentral/features/groups/connect_screen.dart';
 import 'package:songsetcentral/features/groups/legal_links.dart';
 import 'package:songsetcentral/features/onboarding/onboarding_screen.dart';
 import 'package:songsetcentral/l10n/app_localizations.dart';
+import 'package:songsetcentral/features/trash/own_trash.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
 class SongvelopeApp extends ConsumerWidget {
@@ -56,6 +57,7 @@ class SongvelopeApp extends ConsumerWidget {
       router.go('/collaborate/connect');
     });
     ref.listen(openedWithProvider, (_, _) {});
+    ref.listen(trashCleaningProvider, (_, _) {});
 
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appTitle,

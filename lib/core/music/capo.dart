@@ -9,6 +9,7 @@ library;
 
 import 'arrangement.dart';
 import 'chord.dart';
+import 'chord_patterns.dart';
 import 'chordpro.dart';
 
 /// The capo of the original, in a text whose chords are what sounds.
@@ -94,7 +95,9 @@ String moveChords(String body, int semitones, {String? targetKey}) {
         }()
       else if (line.trimLeft().startsWith('{') ||
           line.trimLeft().startsWith('#'))
-        line
+        changePatternLine(line,
+                (p) => p.transposed(semitones, preferFlats: flats)) ??
+            line
       else
         line.replaceAllMapped(_token, (m) {
           final chord = Chord.tryParse(m[1]!);

@@ -74,7 +74,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get songDeleteConfirmMessage =>
-      'Ce morceau sera supprimé. Cette action est irréversible.';
+      'Le morceau va dans la corbeille. Vous pouvez l\'y récupérer jusqu\'à sa suppression définitive.';
 
   @override
   String get songUntitled => 'Morceau sans titre';
@@ -1797,7 +1797,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String setlistDeleteBody(String name) {
-    return '« $name » et son ordre seront supprimés.';
+    return '« $name » va dans la corbeille avec son ordre. Vous pouvez l\'y récupérer.';
   }
 
   @override
@@ -4989,7 +4989,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get manyDeleteText => 'Cette action est irréversible.';
+  String get manyDeleteText =>
+      'Ils vont dans la corbeille. Vous pouvez les y récupérer.';
 
   @override
   String manyDeleteShared(int n) {
@@ -8428,4 +8429,127 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get writtenOutAlwaysHint =>
       'Chaque couplet a ses propres notes. Pour un seul morceau, cela se règle dans sa partition, sous « Vue ».';
+
+  @override
+  String setHas(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Déjà $n fois dans la setlist',
+      one: 'Déjà dans la setlist',
+      zero: 'Pas dans la setlist',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String setHasSome(int all, int n) {
+    return '$n sur $all déjà dans la setlist';
+  }
+
+  @override
+  String get trashOwnHint =>
+      'Récupérer morceaux, setlists et fichiers supprimés';
+
+  @override
+  String get trashHere => 'Sur cet appareil';
+
+  @override
+  String get trashHereEmpty => 'Rien de supprimé ici.';
+
+  @override
+  String get trashKeep => 'Supprimer définitivement après';
+
+  @override
+  String trashDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n jours',
+      one: '$n jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trashNever => 'jamais';
+
+  @override
+  String trashLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'encore $n jours',
+      one: 'encore $n jour',
+      zero: 'supprimé définitivement aujourd\'hui',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trashForGood => 'Supprimer définitivement';
+
+  @override
+  String trashForGoodText(String name) {
+    return '« $name » disparaîtra et ne pourra plus être récupéré.';
+  }
+
+  @override
+  String get trashEmptyNow => 'Vider la corbeille';
+
+  @override
+  String trashEmptyText(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          '$n éléments seront supprimés définitivement. Cette action est irréversible.',
+      one:
+          '$n élément sera supprimé définitivement. Cette action est irréversible.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trashFileOf(String name) {
+    return 'Fichier de « $name »';
+  }
+
+  @override
+  String get trashServerDays => 'Les éléments supprimés y restent 30 jours.';
+
+  @override
+  String get trashGroups => 'Corbeilles des groupes';
+
+  @override
+  String get patterns => 'Suites d\'accords';
+
+  @override
+  String get patternsHint =>
+      'Les accords qui reviennent dans le morceau. Ils s\'affichent au-dessus et sont transposés avec lui.';
+
+  @override
+  String get patternsShow => 'Afficher au-dessus du morceau';
+
+  @override
+  String get patternName => 'Où il se joue';
+
+  @override
+  String get patternChords => 'Accords';
+
+  @override
+  String get patternAdd => 'Ajouter une suite';
+
+  @override
+  String get patternFromOther => 'D\'un autre morceau';
+
+  @override
+  String get patternsNoOther =>
+      'Aucun autre morceau n\'a encore de suites d\'accords.';
+
+  @override
+  String get patternsFound => 'Trouvées dans le morceau';
+
+  @override
+  String get sectionVerse => 'Couplet';
 }

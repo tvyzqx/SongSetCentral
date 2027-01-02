@@ -116,6 +116,8 @@ class SettingsScreen extends ConsumerWidget {
               SettingsSection.library, LucideIcons.library, l10n.libraryHint),
           section(SettingsSection.backup, LucideIcons.archive,
               l10n.settingsBackupHint),
+          entry(LucideIcons.trash2, l10n.trashTitle, l10n.trashOwnHint,
+              '/home/settings/trash'),
           section(SettingsSection.security, LucideIcons.lock,
               l10n.settingsSecurityHint),
           section(

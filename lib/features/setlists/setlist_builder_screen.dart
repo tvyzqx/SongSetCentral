@@ -35,7 +35,7 @@ import 'package:songsetcentral/features/setlists/setlists_screen.dart';
 import 'package:songsetcentral/features/songs/data/attachment_cache_service.dart';
 import 'package:songsetcentral/features/songs/data/edition_providers.dart';
 import 'package:songsetcentral/features/songs/data/songs_providers.dart';
-import 'package:songsetcentral/features/songs/song_actions.dart' show addSongToSet;
+import 'package:songsetcentral/features/songs/song_actions.dart' show AlreadyIn, addSongToSet;
 import 'package:songsetcentral/l10n/app_localizations.dart';
 import 'package:songsetcentral/l10n/l10n.dart';
 
@@ -437,12 +437,18 @@ class SetlistBuilderScreen extends ConsumerWidget {
 
   Future<void> _addSongs(
       BuildContext context, WidgetRef ref, Setlist? setlist) async {
+    final has = <String, int>{};
+    for (final i in ref.read(setlistItemsProvider(setlistId)).value ??
+        const <SetlistItem>[]) {
+      if (i.songId case final id?) has[id] = (has[id] ?? 0) + 1;
+    }
     final selected = await showModalBottomSheet<List<String>>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (context) => SongPickerSheet(
         suggestions: true,
+        has: has,
         offered: (ref, songs) => _songsFor(ref, setlist, songs),
       ),
     );
@@ -1023,7 +1029,11 @@ class SongPickerSheet extends ConsumerStatefulWidget {
     super.key,
     required this.offered,
     this.suggestions = false,
+    this.has = const {},
   });
+
+  /// How often a song is there already, by its id.
+  final Map<String, int> has;
 
   /// Offers what was played often but not lately.
   final bool suggestions;
@@ -1149,6 +1159,15 @@ class _SongPickerSheetState extends ConsumerState<SongPickerSheet> {
                           if ((song.artist ?? '').isNotEmpty) song.artist!,
                           ?playedLine(context, played[song.id]),
                         ]) {
+                          final lines
+                              when widget.has.containsKey(song.id) =>
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                for (final l in lines) Text(l),
+                                AlreadyIn(l10n.setHas(widget.has[song.id]!)),
+                              ],
+                            ),
                           [] => null,
                           final lines => Text(lines.join('\n')),
                         },

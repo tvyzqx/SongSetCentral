@@ -74,7 +74,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get songDeleteConfirmMessage =>
-      'Questo brano verrà eliminato. L\'operazione non si può annullare.';
+      'Il brano va nel cestino. Da lì puoi recuperarlo finché non viene eliminato definitivamente.';
 
   @override
   String get songUntitled => 'Brano senza titolo';
@@ -1790,7 +1790,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String setlistDeleteBody(String name) {
-    return '«$name» e il suo ordine verranno eliminati.';
+    return '«$name» va nel cestino con il suo ordine. Da lì puoi recuperarla.';
   }
 
   @override
@@ -4965,7 +4965,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get manyDeleteText => 'L\'operazione non si può annullare.';
+  String get manyDeleteText => 'Vanno nel cestino. Da lì puoi recuperarli.';
 
   @override
   String manyDeleteShared(int n) {
@@ -8384,4 +8384,124 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get writtenOutAlwaysHint =>
       'Ogni strofa ha le proprie note. Per un singolo brano si cambia nel suo spartito, in «Vista».';
+
+  @override
+  String setHas(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Già presente $n volte',
+      one: 'Già presente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String setHasSome(int all, int n) {
+    return '$n su $all già presenti';
+  }
+
+  @override
+  String get trashOwnHint => 'Recupera brani, scalette e file eliminati';
+
+  @override
+  String get trashHere => 'Su questo dispositivo';
+
+  @override
+  String get trashHereEmpty => 'Qui non c\'è niente di eliminato.';
+
+  @override
+  String get trashKeep => 'Elimina definitivamente dopo';
+
+  @override
+  String trashDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n giorni',
+      one: '1 giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trashNever => 'mai';
+
+  @override
+  String trashLeft(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'ancora $n giorni',
+      one: 'ancora 1 giorno',
+      zero: 'eliminato definitivamente oggi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trashForGood => 'Elimina definitivamente';
+
+  @override
+  String trashForGoodText(String name) {
+    return '«$name» sparirà e non si potrà più recuperare.';
+  }
+
+  @override
+  String get trashEmptyNow => 'Svuota il cestino';
+
+  @override
+  String trashEmptyText(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other:
+          '$n elementi verranno eliminati definitivamente. L\'operazione non si può annullare.',
+      one:
+          '1 elemento verrà eliminato definitivamente. L\'operazione non si può annullare.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trashFileOf(String name) {
+    return 'File di «$name»';
+  }
+
+  @override
+  String get trashServerDays => 'Ciò che è stato eliminato resta lì 30 giorni.';
+
+  @override
+  String get trashGroups => 'Cestini dei gruppi';
+
+  @override
+  String get patterns => 'Giri di accordi';
+
+  @override
+  String get patternsHint =>
+      'Accordi che si ripetono nel brano. Stanno sopra il brano e vengono trasportati con lui.';
+
+  @override
+  String get patternsShow => 'Mostra sopra il brano';
+
+  @override
+  String get patternName => 'Dove si suona';
+
+  @override
+  String get patternChords => 'Accordi';
+
+  @override
+  String get patternAdd => 'Aggiungi un giro';
+
+  @override
+  String get patternFromOther => 'Da un altro brano';
+
+  @override
+  String get patternsNoOther => 'Nessun altro brano ha ancora giri di accordi.';
+
+  @override
+  String get patternsFound => 'Trovati nel brano';
+
+  @override
+  String get sectionVerse => 'Strofa';
 }

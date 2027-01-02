@@ -1,4 +1,5 @@
 import 'chord.dart';
+import 'chord_patterns.dart';
 import 'performance_markup.dart';
 import 'section_words.dart';
 
@@ -18,6 +19,10 @@ class ChordProDocument {
 
   String? get title => directives['title'] ?? directives['t'];
   String? get key => directives['key'];
+
+  /// What is played again and again, see `chord_patterns.dart`.
+  List<ChordPattern> get patterns =>
+      decodePatterns(directives[patternDirective]);
 
   static const _sectionStart = {
     'start_of_chorus': 'chorus',
@@ -202,7 +207,12 @@ class ChordProDocument {
   /// token, preserving sections, lyrics and comments.
   ChordProDocument _mapChords(String Function(String chord) transform) {
     return ChordProDocument(
-      directives: directives,
+      directives: {
+        ...directives,
+        if (patterns.isNotEmpty)
+          patternDirective:
+              encodePatterns([for (final p in patterns) p.map(transform)]),
+      },
       sections: [
         for (final s in sections)
           ChordProSection(

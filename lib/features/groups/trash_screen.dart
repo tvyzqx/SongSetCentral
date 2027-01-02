@@ -68,6 +68,79 @@ Future<List<TrashEntry>> readTrash(
   return out;
 }
 
+/// Brings [e] back on its server, and then here.
+Future<void> restoreTrash(WidgetRef ref, String serverId, TrashEntry e) async {
+  final sync = ref.read(syncControllerProvider.notifier);
+  await sync.online(
+    serverId,
+    (api) => api.update(e.collection, e.id,
+        {'deleted': false, 'revision': e.record['revision']}),
+    thenSync: false,
+  );
+  await sync.sync(serverId);
+}
+
+/// One thing in the trash of a server.
+class TrashRow extends StatelessWidget {
+  const TrashRow({
+    super.key,
+    required this.entry,
+    required this.busy,
+    required this.onRestore,
+  });
+
+  final TrashEntry entry;
+  final bool busy;
+  final VoidCallback onRestore;
+
+  static IconData _icon(String collection) => switch (collection) {
+        'songs' => LucideIcons.music,
+        'setlists' => LucideIcons.listMusic,
+        'attachments' => LucideIcons.paperclip,
+        'song_versions' => LucideIcons.layers,
+        'polls' => LucideIcons.calendarCheck,
+        'rehearsals' => LucideIcons.clipboardList,
+        'posts' => LucideIcons.megaphone,
+        'song_media' => LucideIcons.music,
+        _ => LucideIcons.calendar,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final format =
+        DateFormat.yMMMd(Localizations.localeOf(context).toString());
+    String kind(String c) => switch (c) {
+          'songs' => l10n.trashSong,
+          'setlists' => l10n.trashSet,
+          'attachments' => l10n.trashFile,
+          'song_versions' => l10n.trashVersion,
+          'polls' => l10n.trashPoll,
+          'rehearsals' => l10n.trashRehearsal,
+          'posts' => l10n.trashPost,
+          'song_media' => l10n.mediaAudio,
+          _ => l10n.trashDate,
+        };
+    final e = entry;
+    return StudioRow(
+      icon: _icon(e.collection),
+      title: e.name.isEmpty ? kind(e.collection) : e.name,
+      subtitle: [
+        kind(e.collection),
+        if (e.at case final at?) l10n.trashDeletedAt(format.format(at)),
+      ].join(' · '),
+      trailing: busy
+          ? const SizedBox.square(
+              dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
+          : IconButton(
+              tooltip: l10n.trashRestore,
+              icon: const Icon(LucideIcons.undo2),
+              onPressed: onRestore,
+            ),
+    );
+  }
+}
+
 /// The trash of a group: what was deleted in the last 30 days, to bring back.
 class TrashScreen extends ConsumerStatefulWidget {
   const TrashScreen({super.key, required this.groupId});
@@ -101,18 +174,11 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     if (group == null) return;
     setState(() => _busy.add(e.id));
     try {
-      final sync = ref.read(syncControllerProvider.notifier);
-      await sync.online(
-        group.serverId!,
-        (api) => api.update(e.collection, e.id,
-            {'deleted': false, 'revision': e.record['revision']}),
-        thenSync: false,
-      );
+      await restoreTrash(ref, group.serverId!, e);
       messenger.showSnackBar(
           SnackBar(content: Text(l10n.trashRestored(e.name))));
       if (!mounted) return;
       setState(() => _entries = null);
-      await sync.sync(group.serverId!);
     } catch (error) {
       if (mounted) {
         messenger.showSnackBar(
@@ -123,18 +189,6 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     }
   }
 
-  static IconData _icon(String collection) => switch (collection) {
-        'songs' => LucideIcons.music,
-        'setlists' => LucideIcons.listMusic,
-        'attachments' => LucideIcons.paperclip,
-        'song_versions' => LucideIcons.layers,
-        'polls' => LucideIcons.calendarCheck,
-        'rehearsals' => LucideIcons.clipboardList,
-        'posts' => LucideIcons.megaphone,
-        'song_media' => LucideIcons.music,
-        _ => LucideIcons.calendar,
-      };
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -142,17 +196,6 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
     final group = _group;
     final org = ref.watch(organizationProvider(group?.organizationId));
     if (group != null && org != null) _entries ??= _load(group, org);
-    String kind(String c) => switch (c) {
-          'songs' => l10n.trashSong,
-          'setlists' => l10n.trashSet,
-          'attachments' => l10n.trashFile,
-          'song_versions' => l10n.trashVersion,
-          'polls' => l10n.trashPoll,
-          'rehearsals' => l10n.trashRehearsal,
-          'posts' => l10n.trashPost,
-          'song_media' => l10n.mediaAudio,
-          _ => l10n.trashDate,
-        };
     return Scaffold(
       appBar: AppBar(title: Text(l10n.trashTitle)),
       body: group == null || org == null
@@ -179,8 +222,6 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                     message: l10n.trashHint,
                   );
                 }
-                final format = DateFormat.yMMMd(
-                    Localizations.localeOf(context).toString());
                 return ListView(
                   children: [
                     Padding(
@@ -188,24 +229,10 @@ class _TrashScreenState extends ConsumerState<TrashScreen> {
                       child: Text(l10n.trashHint),
                     ),
                     for (final e in list)
-                      StudioRow(
-                        icon: _icon(e.collection),
-                        title: e.name.isEmpty ? kind(e.collection) : e.name,
-                        subtitle: [
-                          kind(e.collection),
-                          if (e.at case final at?)
-                            l10n.trashDeletedAt(format.format(at)),
-                        ].join(' · '),
-                        trailing: _busy.contains(e.id)
-                            ? const SizedBox.square(
-                                dimension: 22,
-                                child:
-                                    CircularProgressIndicator(strokeWidth: 2.5))
-                            : IconButton(
-                                tooltip: l10n.trashRestore,
-                                icon: const Icon(LucideIcons.undo2),
-                                onPressed: () => _restore(e),
-                              ),
+                      TrashRow(
+                        entry: e,
+                        busy: _busy.contains(e.id),
+                        onRestore: () => _restore(e),
                       ),
                   ],
                 );

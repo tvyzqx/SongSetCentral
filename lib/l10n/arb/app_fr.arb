@@ -2310,5 +2310,9 @@
   "exportPdf2": "PDF sur deux colonnes",
   "exportMidi": "MIDI (accords)",
   "exportMusicXml": "MusicXML (partition)",
-  "exportChordPro": "ChordPro (paroles et accords)"
+  "exportChordPro": "ChordPro (paroles et accords)",
+
+  "stageListNarrow": "Afficher seulement les numéros",
+  "stageListWide": "Afficher les titres",
+  "stageListHide": "Masquer la setlist"
 }

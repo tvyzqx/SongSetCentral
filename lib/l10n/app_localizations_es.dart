@@ -8555,4 +8555,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get exportChordPro => 'ChordPro (letra y acordes)';
+
+  @override
+  String get stageListNarrow => 'Mostrar solo los números';
+
+  @override
+  String get stageListWide => 'Mostrar los títulos';
+
+  @override
+  String get stageListHide => 'Ocultar la setlist';
 }

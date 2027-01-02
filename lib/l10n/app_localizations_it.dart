@@ -8538,4 +8538,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get exportChordPro => 'ChordPro (testo e accordi)';
+
+  @override
+  String get stageListNarrow => 'Mostra solo i numeri';
+
+  @override
+  String get stageListWide => 'Mostra i titoli';
+
+  @override
+  String get stageListHide => 'Nascondi la scaletta';
 }

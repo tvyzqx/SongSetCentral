@@ -8586,4 +8586,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get exportChordPro => 'ChordPro (paroles et accords)';
+
+  @override
+  String get stageListNarrow => 'Afficher seulement les numéros';
+
+  @override
+  String get stageListWide => 'Afficher les titres';
+
+  @override
+  String get stageListHide => 'Masquer la setlist';
 }

@@ -1273,12 +1273,13 @@ class _StageScreenState extends ConsumerState<StageScreen>
           }
           return _scrollingSheet(song, doc, shown);
         }
-        return _columnSheet(song, doc, shown, columns);
+        return _columnSheet(context, song, doc, shown, columns);
       });
 
   /// Text side by side, with everything in sight where the screen allows it.
-  Widget _columnSheet(
-      Song song, ChordProDocument doc, ShownScore? shown, int columns) {
+  /// [context] is one inside the stage: the page around it has other colours.
+  Widget _columnSheet(BuildContext context, Song song, ChordProDocument doc,
+      ShownScore? shown, int columns) {
     final chords =
         shown == null || shown.layers.contains(ScoreLayer.chords);
     final blocks = [

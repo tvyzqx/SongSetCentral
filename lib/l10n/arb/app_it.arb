@@ -2310,5 +2310,9 @@
   "exportPdf2": "PDF a due colonne",
   "exportMidi": "MIDI (accordi)",
   "exportMusicXml": "MusicXML (spartito)",
-  "exportChordPro": "ChordPro (testo e accordi)"
+  "exportChordPro": "ChordPro (testo e accordi)",
+
+  "stageListNarrow": "Mostra solo i numeri",
+  "stageListWide": "Mostra i titoli",
+  "stageListHide": "Nascondi la scaletta"
 }

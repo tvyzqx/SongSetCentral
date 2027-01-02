@@ -13915,6 +13915,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ChordPro (lyrics and chords)'**
   String get exportChordPro;
+
+  /// No description provided for @stageListNarrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show numbers only'**
+  String get stageListNarrow;
+
+  /// No description provided for @stageListWide.
+  ///
+  /// In en, this message translates to:
+  /// **'Show titles'**
+  String get stageListWide;
+
+  /// No description provided for @stageListHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the setlist'**
+  String get stageListHide;
 }
 
 class _AppLocalizationsDelegate

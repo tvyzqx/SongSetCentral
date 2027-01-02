@@ -8546,4 +8546,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get exportChordPro => 'ChordPro (Text und Akkorde)';
+
+  @override
+  String get stageListNarrow => 'Nur Nummern zeigen';
+
+  @override
+  String get stageListWide => 'Titel zeigen';
+
+  @override
+  String get stageListHide => 'Setliste ausblenden';
 }

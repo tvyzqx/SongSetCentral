@@ -20,6 +20,8 @@ class StageSettings {
     this.columns = 0,
     this.darkPages = false,
     this.twoPages,
+    this.list = true,
+    this.listNarrow = false,
   });
 
   final double size;
@@ -38,12 +40,20 @@ class StageSettings {
   /// they are large enough to read.
   final bool? twoPages;
 
+  /// The running order beside the songs of a set, on wide screens.
+  final bool list;
+
+  /// Only its numbers, to leave the song more room.
+  final bool listNarrow;
+
   StageSettings copyWith({
     double? size,
     bool? light,
     int? columns,
     bool? darkPages,
     bool? twoPages,
+    bool? list,
+    bool? listNarrow,
   }) =>
       StageSettings(
         size: size ?? this.size,
@@ -51,6 +61,8 @@ class StageSettings {
         columns: columns ?? this.columns,
         darkPages: darkPages ?? this.darkPages,
         twoPages: twoPages ?? this.twoPages,
+        list: list ?? this.list,
+        listNarrow: listNarrow ?? this.listNarrow,
       );
 }
 
@@ -60,6 +72,8 @@ class StageSettingsNotifier extends Notifier<StageSettings> {
   static const _columns = 'stage_columns';
   static const _darkPages = 'stage_dark_pages';
   static const _twoPages = 'stage_two_pages';
+  static const _list = 'stage_list';
+  static const _listNarrow = 'stage_list_narrow';
 
   SharedPreferences get _prefs => ref.read(sharedPreferencesInstanceProvider);
 
@@ -72,6 +86,8 @@ class StageSettingsNotifier extends Notifier<StageSettings> {
       columns: (prefs.getInt(_columns) ?? 0).clamp(0, 3),
       darkPages: prefs.getBool(_darkPages) ?? false,
       twoPages: prefs.getBool(_twoPages),
+      list: prefs.getBool(_list) ?? true,
+      listNarrow: prefs.getBool(_listNarrow) ?? false,
     );
   }
 
@@ -98,6 +114,16 @@ class StageSettingsNotifier extends Notifier<StageSettings> {
   Future<void> setTwoPages(bool two) async {
     state = state.copyWith(twoPages: two);
     await _prefs.setBool(_twoPages, two);
+  }
+
+  Future<void> setList(bool shown) async {
+    state = state.copyWith(list: shown);
+    await _prefs.setBool(_list, shown);
+  }
+
+  Future<void> setListNarrow(bool narrow) async {
+    state = state.copyWith(listNarrow: narrow);
+    await _prefs.setBool(_listNarrow, narrow);
   }
 }
 

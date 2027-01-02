@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 
 import 'package:songsetcentral/core/providers.dart';
+import 'package:songsetcentral/core/styles/tokens.dart';
 import 'package:songsetcentral/core/theme.dart';
 import 'package:songsetcentral/core/widgets/empty_state.dart';
 import 'package:songsetcentral/core/widgets/studio.dart';
@@ -48,9 +50,6 @@ class _SetlistRunnerScreenState extends ConsumerState<SetlistRunnerScreen> {
         _index = index;
         _way = way;
       });
-
-  /// The running order beside the song, on wide screens.
-  bool _list = true;
 
   @override
   void initState() {
@@ -106,6 +105,8 @@ class _SetlistRunnerScreenState extends ConsumerState<SetlistRunnerScreen> {
             ].join('\n'),
         ];
         final wide = MediaQuery.sizeOf(context).width >= kPanelBreakpoint;
+        final list = ref.watch(stageSettingsProvider
+            .select((s) => (shown: s.list, narrow: s.listNarrow)));
         final stage = _SlideIn(
           key: ValueKey(entry.id),
           from: _way,
@@ -132,21 +133,28 @@ class _SetlistRunnerScreenState extends ConsumerState<SetlistRunnerScreen> {
               ? () => _go(runner.next().index, 1)
               : null,
           nextSongId: runner.hasNext ? runner.next().currentSongId : null,
-          onToggleList: wide ? () => setState(() => _list = !_list) : null,
+          onToggleList: wide
+              ? () =>
+                  ref.read(stageSettingsProvider.notifier).setList(!list.shown)
+              : null,
         ));
-        if (!wide || !_list) return stage;
+        // Always in a row, so that the song stays where it is when the list
+        // comes and goes.
         return Row(
           children: [
-            SizedBox(
-              width: 264,
+            if (wide && list.shown) SizedBox(
+              width: list.narrow ? 64 : 264,
               child: _RunningOrder(
+                name: ref.watch(setlistProvider(widget.setlistId)).value?.name ??
+                    '',
+                narrow: list.narrow,
                 items: items,
                 current: entry.id,
                 onSelected: (id) =>
                     _go(entries.indexWhere((e) => e.id == id), 0),
               ),
             ),
-            Expanded(child: stage),
+            Expanded(key: const ValueKey('stage'), child: stage),
           ],
         );
       },
@@ -179,11 +187,17 @@ class _SlideIn extends StatelessWidget {
 /// The running order beside the stage view; songs can be chosen.
 class _RunningOrder extends ConsumerWidget {
   const _RunningOrder({
+    required this.name,
+    required this.narrow,
     required this.items,
     required this.current,
     required this.onSelected,
   });
 
+  final String name;
+
+  /// Only numbers.
+  final bool narrow;
   final List<SetlistItem> items;
   final String current;
   final ValueChanged<String> onSelected;
@@ -192,32 +206,97 @@ class _RunningOrder extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final songs = ref.watch(songsStreamProvider).value ?? const <Song>[];
     final titles = {for (final s in songs) s.id: s.title};
+    final l10n = context.l10n;
+    final settings = ref.read(stageSettingsProvider.notifier);
+    final buttons = [
+      IconButton(
+        tooltip: narrow ? l10n.stageListWide : l10n.stageListNarrow,
+        icon: Icon(
+            narrow ? LucideIcons.chevronsRight : LucideIcons.chevronsLeft),
+        onPressed: () => settings.setListNarrow(!narrow),
+      ),
+      IconButton(
+        tooltip: l10n.stageListHide,
+        icon: const Icon(LucideIcons.panelLeftClose),
+        onPressed: () => settings.setList(false),
+      ),
+    ];
     var number = 0;
     return _StageScaffold(
-      child: ListView(
+      child: Column(
         children: [
-          for (final e in items)
-            if (isSetlistBreak(e))
-              ListTile(
-                dense: true,
-                leading: Icon(breakIcon(e), size: 16),
-                title: Text(e.label ?? ''),
-                subtitle: (e.note ?? '').isEmpty ? null : Text(e.note!),
-              )
-            else if (e.songId != null)
-              ListTile(
-                selected: e.id == current,
-                selectedColor: AppColors.ink,
-                selectedTileColor: AppColors.gold,
-                leading: Text('${++number}'),
-                title:
-                    Text(titles[e.songId] ?? context.l10n.setlistUnknownSong),
-                onTap: () => onSelected(e.id),
+          if (narrow)
+            ...buttons
+          else
+            SizedBox(
+              height: kToolbarHeight,
+              child: Row(
+                children: [
+                  const SizedBox(width: AppTokens.space16),
+                  Expanded(
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  ...buttons,
+                ],
               ),
+            ),
+          Expanded(
+            child: ListView(
+              children: [
+                for (final e in items)
+                  if (isSetlistBreak(e))
+                    narrow
+                        ? Tooltip(
+                            message: e.label ?? '',
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: AppTokens.space8),
+                              child: Icon(breakIcon(e), size: 16),
+                            ),
+                          )
+                        : ListTile(
+                            dense: true,
+                            leading: Icon(breakIcon(e), size: 16),
+                            title: Text(e.label ?? ''),
+                            subtitle:
+                                (e.note ?? '').isEmpty ? null : Text(e.note!),
+                          )
+                  else if (e.songId != null)
+                    _song(
+                      ++number,
+                      titles[e.songId] ?? l10n.setlistUnknownSong,
+                      e.id,
+                    ),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
+
+  Widget _song(int number, String title, String id) => ListTile(
+        selected: id == current,
+        selectedColor: AppColors.ink,
+        selectedTileColor: AppColors.gold,
+        contentPadding: narrow ? EdgeInsets.zero : null,
+        leading: narrow ? null : Text('$number'),
+        title: narrow
+            ? Tooltip(
+                message: title,
+                excludeFromSemantics: true,
+                child: Text('$number',
+                    textAlign: TextAlign.center,
+                    semanticsLabel: '$number, $title'),
+              )
+            : Text(title),
+        onTap: () => onSelected(id),
+      );
 }
 
 /// In the colours of the stage, for the running order and when there is no song.

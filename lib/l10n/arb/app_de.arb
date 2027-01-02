@@ -2536,5 +2536,9 @@
   "exportPdf2": "PDF, zweispaltig",
   "exportMidi": "MIDI (Akkorde)",
   "exportMusicXml": "MusicXML (Noten)",
-  "exportChordPro": "ChordPro (Text und Akkorde)"
+  "exportChordPro": "ChordPro (Text und Akkorde)",
+
+  "stageListNarrow": "Nur Nummern zeigen",
+  "stageListWide": "Titel zeigen",
+  "stageListHide": "Setliste ausblenden"
 }

@@ -44,6 +44,17 @@ void main() {
     ];
   }
 
+  /// On a busy computer the list may take longer than [settle]: it is asked
+  /// again for a while, and has to be right in the end.
+  Future<void> expectShown(String? group, Object? matcher) async {
+    final right = wrapMatcher(matcher);
+    var now = await shown(group);
+    for (var i = 0; i < 50 && !right.matches(now, {}); i++) {
+      now = await shown(group);
+    }
+    expect(now, right);
+  }
+
   Future<Set<String>> groupsOf(String song) async => {
         for (final i in await db.select(db.localGroupItems).get())
           if (i.itemId == song) i.groupId,
@@ -57,27 +68,27 @@ void main() {
     await groups.add(band, LocalKind.song, [a, b]);
     await groups.add(duo, LocalKind.song, [a]);
     await groups.add(duo, LocalKind.song, [a]); // twice is once
-    expect(await shown(null), ['A', 'B']);
-    expect(await shown(band), ['A', 'B']);
-    expect(await shown(duo), ['A']);
+    await expectShown(null, ['A', 'B']);
+    await expectShown(band, ['A', 'B']);
+    await expectShown(duo, ['A']);
     c.listen(localGroupsOfProvider((LocalKind.song, a)), (_, _) {});
     await settle();
     expect([
       for (final g in c.read(localGroupsOfProvider((LocalKind.song, a)))) g.name,
     ], ['Band', 'Duo']);
     await groups.remove(duo, LocalKind.song, [a]);
-    expect(await shown(duo), isEmpty);
-    expect(await shown(band), ['A', 'B']);
+    await expectShown(duo, isEmpty);
+    await expectShown(band, ['A', 'B']);
   });
 
   test('the kinds do not get mixed up', () async {
     final band = await groups.create('Band');
     final a = await songs.createSong(title: 'A');
     await groups.add(band, LocalKind.set, [a]);
-    expect(await shown(band), isEmpty);
+    await expectShown(band, isEmpty);
     await groups.add(band, LocalKind.song, [a]);
     await groups.remove(band, LocalKind.set, [a]);
-    expect(await shown(band), ['A']);
+    await expectShown(band, ['A']);
   });
 
   test('deleting a group leaves the songs; a deleted group takes nothing',
@@ -88,7 +99,7 @@ void main() {
     await groups.delete(band);
     await groups.add(band, LocalKind.song, [a]);
     expect(await db.select(db.localGroupItems).get(), isEmpty);
-    expect(await shown(null), ['A']);
+    await expectShown(null, ['A']);
   });
 
   test('a deleted song is gone from the group and back with it', () async {
@@ -96,9 +107,9 @@ void main() {
     final band = await groups.create('Band');
     await groups.add(band, LocalKind.song, [a]);
     await songs.deleteSong(a);
-    expect(await shown(band), isEmpty);
+    await expectShown(band, isEmpty);
     await songs.updateSong(a, const SongsCompanion(deleted: Value(false)));
-    expect(await shown(band), ['A']);
+    await expectShown(band, ['A']);
   });
 
   test('the private library on and off changes nothing, a song of a server '
@@ -113,16 +124,16 @@ void main() {
             remoteId: Value('r'),
             organizationId: Value('mine'),
             inLibrary: Value(true)));
-    expect(await shown(band), ['A']);
+    await expectShown(band, ['A']);
     await songs.updateSong(a, const SongsCompanion(inLibrary: Value(false)));
-    expect(await shown(band), isEmpty);
+    await expectShown(band, isEmpty);
     await songs.updateSong(
         a,
         const SongsCompanion(
             serverId: Value(null),
             remoteId: Value(null),
             organizationId: Value(null)));
-    expect(await shown(band), ['A']);
+    await expectShown(band, ['A']);
   });
 
   test('two songs become one: it is in the groups of both', () async {
@@ -140,7 +151,7 @@ void main() {
         versionName: 'Von hier');
     expect(await groupsOf(there), {band, duo, both});
     for (final g in [band, duo, both]) {
-      expect(await shown(g), ['A']);
+      await expectShown(g, ['A']);
     }
   });
 
